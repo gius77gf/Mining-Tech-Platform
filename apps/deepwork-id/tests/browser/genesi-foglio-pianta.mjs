@@ -69,17 +69,18 @@ const DIFETTI = [
   /* 5 · i valori propri non sono più in grassetto nella tabella */
   [MODULO, "return '<td>' + (r.propri[c] ? '<b>' + tx + '</b>' : tx) + '</td>'; };", "return '<td>' + tx + '</td>'; };"],
   /* 6 · il foglio torna a dipendere da come si guarda lo schermo: strato nascosto, niente fori */
-  [PAGINA, "  const _rPianta=piantaPerFoglio(D2, {", "  const _rPianta=piantaPerFoglio(D2.strati.fori.visibile ? D2 : { ...D2, holes:[] }, {"],
-  /* 7 · il disegno torna largo 680 punti comunque: su un telefono le scritte scendono a 5 px */
+  [MODULO, "  const _rPianta=piantaPerFoglio(D2, {", "  const _rPianta=piantaPerFoglio(D2.strati.fori.visibile ? D2 : { ...D2, holes:[] }, {"],
+  /* 7 · il disegno torna largo 680 punti comunque: su un telefono le scritte scendono a 5 px
+     (⏱️ 28/11: il foglio lo compone `foglioReportVolata` nel modulo; la larghezza la ricava ancora la PAGINA dalla finestra e gliela passa) */
   [PAGINA, "  const _rLarga=Math.max(320, Math.min(680, (window.innerWidth||720)-32));", "  const _rLarga=680;"],
   /* 8 · la tabella non ha più il suo riquadro: su uno schermo stretto scorre tutta la pagina */
-  [PAGINA, "    +'.tfs{overflow-x:auto}@media(max-width:560px){", "    +'@media(max-width:560px){"],
+  [MODULO, "    +'.tfs{overflow-x:auto}@media(max-width:560px){", "    +'@media(max-width:560px){"],
   /* 9 · il ritardo sotto il foro non è più quello della riga */
   [MODULO, "text-anchor=\"middle\" fill=\"#555\">' + Math.round(p.t) + '</text>');", "text-anchor=\"middle\" fill=\"#555\">' + Math.round(p.t / 2) + '</text>');"],
   /* 10 · i numeri si scrivono comunque, anche dove non si leggono */
   [MODULO, "const r = raggioForoTela(passo), coiNumeri = r >= RAGGIO_MIN_NUMERO,", "const r = raggioForoTela(passo), coiNumeri = true,"],
   /* 11 · la tabella dei fori non entra più nel foglio */
-  [PAGINA, "    +body\n    +_rTabFori\n", "    +body\n"],
+  [MODULO, "    +body\n    +_rTabFori\n", "    +body\n"],
   /* 12 · la finestra della MIC diventa di 80 ms: i fori nominati non stanno più entro 8 */
   [MODULO, "export const FINESTRA_MIC_MS = 8;", "export const FINESTRA_MIC_MS = 80;"],
   /* 13 · i fori della MIC si chiamano col numero sbagliato */
@@ -87,7 +88,7 @@ const DIFETTI = [
   /* 14 · «ogni foro parte da solo» detto perché la finestra massima ha un foro solo */
   [MODULO, "daSoli: finestre.every((f) => f.dentro.length === 1),", "daSoli: true,"],
   /* 15 · il foglio non dice più quali fori formano la MIC */
-  [PAGINA, "' kg (finestra 8 ms)'+(_rM.chi?'<br>'+esc(_rM.chi):'')\n", "' kg (finestra 8 ms)'\n"],
+  [MODULO, "' kg (finestra 8 ms)'+(_rM.chi?'<br>'+esc(_rM.chi):'')\n", "' kg (finestra 8 ms)'\n"],
   /* 16 · la scheda non lo dice più (nel ramo di tutti i giorni: soglia e distanza ci sono) */
   [PAGINA, "' m: oltre, il PPV supera il limite.'+(_m2.chi?' '+_rEsc(_m2.chi):'')});", "' m: oltre, il PPV supera il limite.'});"],
   /* 17 · le barre delle cariche nel tempo non sono più proporzionali ai chili */
@@ -95,9 +96,9 @@ const DIFETTI = [
   /* 18 · nessuna barra in arancio: la MIC non si riconosce più */
   [MODULO, "'<rect class=\"t-b' + (f.kg === mic ? ' t-max' : '')", "'<rect class=\"t-b' + ('')"],
   /* 19 · il disegno delle cariche nel tempo resta largo 680 punti anche sul telefono */
-  [PAGINA, "  const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_rLarga });", "  const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg);"],
+  [MODULO, "  const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_rLarga });", "  const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg);"],
   /* 20 · il disegno delle cariche nel tempo non entra più nel foglio */
-  [PAGINA, "   +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')\n", ""],
+  [MODULO, "   +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')\n", ""],
   /* 21 · il CSV della scheda volata non dice più chi forma la MIC */
   [MODULO, "    ['Fori che formano la MIC', k.micCalcolabile?(k.micChi||''):''],\n", "    ['Fori che formano la MIC', ''],\n"],
   /* 22 · sulla pianta nessun foro ha più il fondo arancio */

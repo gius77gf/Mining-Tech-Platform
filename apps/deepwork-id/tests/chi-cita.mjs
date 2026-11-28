@@ -35,7 +35,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { senzaCommenti } from "./tokenizza.mjs";
+import { senzaCommenti, classifica, DENTRO } from "./tokenizza.mjs";
 const QUI = dirname(fileURLToPath(import.meta.url));
 const dove = process.argv[2];
 if (!dove) { console.log("uso: node chi-cita.mjs <file con il corpo>"); process.exit(0); }
@@ -63,6 +63,37 @@ for (const f of file.sort()) {
     if (t.includes(p)) visti.push(p);
   }
 }
+/* ── la domanda ROVESCIATA (28/11, quinta fetta: il foglio stampabile). Cercare le righe del corpo nei file di prova
+   trova una citazione solo se è una riga INTERA, o un pezzo fra due virgole. Ma un'iniezione cita spesso un
+   pezzo qualunque di una riga lunga (il foglio ha righe da mille caratteri): sul foglio la domanda diritta trovava
+   12 citazioni in 3 file. Rovesciata — ogni STRINGA scritta in un file di prova, cercata dentro il corpo — non
+   dipende da dove la riga è stata tagliata. Si guardano le stringhe (e le regex) da 14 caratteri in su. */
+/* ⚠️ Le stringhe si prendono con la SCANSIONE di `tokenizza.mjs` (`classifica`), non con un'espressione regolare:
+   la prima stesura le cercava con una regex su tutto il file e perdeva la fase al primo apostrofo di un commento
+   — trovava «genesi-data.js» in dieci file e NON le tre iniezioni di `genesi-foglio-pianta` che la domanda diritta
+   vedeva. È la lezione della scansione che perdeva la fase, rifatta in piccolo. Con `classifica` ogni tratto
+   DENTRO una stringa o una regex è un pezzo; le sfuggite si sciolgono (anche quelle di una regex: `\(` → `(`),
+   così entra anche una riga citata da un'asserzione di `run-kpi`. */
+const sciogli = (t) => t.replace(/\\([\s\S])/g, (_, c) => (c === "n" ? "\n" : c === "t" ? "\t" : c));
+let rovesciate = 0; const chiRov = new Map();
+for (const f of file.sort()) {
+  const t = readFileSync(f, "utf8"), tipo = classifica(t), viste = new Set();
+  for (let a = 0; a < t.length; a++) {
+    if (tipo[a] !== DENTRO) continue;
+    let b = a; while (b < t.length && tipo[b] === DENTRO) b++;
+    /* la scansione dà DENTRO anche al delimitatore che CHIUDE (non a quello che apre): si toglie, se no nessuna stringa combacia */
+    const grezza = t.slice(a, /['"`\/]/.test(t[b - 1]) ? b - 1 : b), st = sciogli(grezza); const riga = t.slice(0, a).split("\n").length; a = b;
+    if (st.trim().length < 14 || viste.has(st) || !(corpoIntero.includes(st) || corpoIntero.includes(grezza))) continue;
+    viste.add(st); rovesciate++;
+    /* una stringa che sta solo in un COMMENTO del corpo non è un'iniezione: si dichiara, così l'elenco si legge in fretta
+       (sul foglio stampabile «genesi-data.js», citato in un commento, compariva in dieci file) */
+    const soloCommento = !(corpo.includes(st) || corpo.includes(grezza));
+    chiRov.set(f, [...(chiRov.get(f) || []), `${riga}: «${st.replace(/\n/g, "⏎").slice(0, 90)}»${soloCommento ? "   (solo in un commento del corpo)" : ""}`]);
+  }
+}
+console.log("\n— DOMANDA ROVESCIATA: stringhe dei file di prova che stanno dentro il corpo (iniezioni e ancore da riancorare) —");
+for (const [f, righe] of chiRov) { console.log(`${f.slice(QUI.length + 1)} · ${righe.length}`); for (const r of righe) console.log("    " + r); }
+console.log(`stringhe dei file di prova trovate nel corpo: ${rovesciate} in ${chiRov.size} file`);
 /* ── seconda domanda: le STRINGHE del corpo nominate nelle suite node (è così che una regex cita una riga) */
 const suiteNode = file.filter((f) => !f.includes("/browser/"));
 const stringhe = [...new Set([...corpo.matchAll(/'((?:[^'\\\n]|\\.){8,})'|"((?:[^"\\\n]|\\.){8,})"/g)].map((m) => m[1] || m[2]))];

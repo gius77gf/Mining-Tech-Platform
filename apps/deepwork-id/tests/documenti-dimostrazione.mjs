@@ -165,6 +165,10 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   const RECETTORE_E_PREZZI = { recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12 };
   const kpiScheda = (d, q) => ({ maglia: "3×3.5 m · Ø102 · 10 m", setup: "ANFO standard (sfuso)", pf: 0.55, x20: 13, x50: 28, x80: 50, fragCalcolabile: true, ppv: 11, lim: 15, mic: genesi.micFinestra(d.holes, d.kg), db: 129, micCalcolabile: true,
     micChi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)), ppvBase: { breve: "da litologia (Calcare)", fonte: "manuale", referti: 0, avvisi: [] }, fly: 101, flyMezzi: 202, flyPersone: 404, flyCalcolabile: true, presplit: false, ...q });
+  const ROCCIA_E_CATALOGO = { esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, ucs: 100, valMat: 0 };
+  const daPaginaFoglio = (d, q) => ({ k: kpiScheda(d, {}), E: { nome: "ANFO standard (sfuso)" }, I: { nome: "Nonel (tubo d'urto)" }, R: { nome: "Calcare", rho: 2.6 },
+    mic: { calcolabile: true, mic: genesi.micFinestra(d.holes, d.kg), sd: 27.9, db: 129, distLeggibile: true, chi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)) },
+    sito: { K: 1906, beta: 1.55 }, larghezza: 680, campo: null, generato: "12/07/2026, 10:00:00", ...q });
   for (const [veste, d] of VESTI) {
     doc("genesi", "piantaPerFoglio " + veste, () => genesi.piantaPerFoglio(d));
     doc("genesi", "piantaPerFoglio " + veste + " (telefono)", () => genesi.piantaPerFoglio(d, { larghezza: 358 }));
@@ -175,7 +179,14 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     /* 27/11: il CSV della scheda volata lo compone il modulo. I KPI li calcola la pagina (`computeKPI`, fuori portata di node): qui sono
        quelli di una volata tipo scritti a mano, e variano con la veste solo la MIC e la sua frase, che il modulo sa contare. */
     doc("genesi", "csvSchedaVolata " + veste, () => genesi.csvSchedaVolata({ ...d, ...RECETTORE_E_PREZZI }, kpiScheda(d, {})));
+    /* 28/11: anche il foglio stampabile lo compone il modulo (`foglioReportVolata`). Dalla pagina riceve i KPI, le voci di catalogo, la MIC,
+       la legge, la larghezza, il consuntivo di Campo e l'ora: qui sono quelli di una volata tipo, scritti a mano. */
+    doc("genesi", "foglioReportVolata " + veste, () => genesi.foglioReportVolata({ ...d, ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO }, daPaginaFoglio(d, {})));
   }
+  doc("genesi", "foglioReportVolata dove niente si conta", () => genesi.foglioReportVolata({ ...VESTI[1][1], ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO, kg: null, recDist: null, cExpl: null }, daPaginaFoglio(VESTI[1][1], {
+    k: kpiScheda(VESTI[1][1], { pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false, fragChe: "la carica per foro non è leggibile", fragCome: "Scrivi la carica per foro.", ppv: null, lim: null, fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false,
+      flyChe: "la carica per foro non è leggibile", flyCome: "Scrivi la carica per foro." }), mic: { calcolabile: false, mic: null, sd: null, db: null, che: "la carica per foro non è leggibile", come: "Scrivi la carica per foro.", distLeggibile: false } })));
+  doc("genesi", "foglioReportVolata col consuntivo di Campo", () => genesi.foglioReportVolata({ ...VESTI[0][1], ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO }, daPaginaFoglio(VESTI[0][1], { larghezza: 358, campo: { colonnaEsito: true, nMisfire: 1, foriMisfire: ["F-07"], foriReg: 16, foriTot: 16 } })));
   doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata({ ...VESTI[1][1], ...RECETTORE_E_PREZZI, kg: null, recDist: null, cExpl: null }, kpiScheda(VESTI[1][1], { pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false,
     fragChe: "la carica per foro non è leggibile", ppv: null, lim: null, mic: null, db: null, micCalcolabile: false, micChe: "la carica per foro non è leggibile", fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false, flyChe: "la carica per foro non è leggibile", ppvBase: null })));
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,

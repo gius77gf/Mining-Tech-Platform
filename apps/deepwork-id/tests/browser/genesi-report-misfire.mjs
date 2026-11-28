@@ -37,7 +37,9 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  /* ⏱️ 28/11: il foglio stampabile lo compone `foglioReportVolata` in `genesi-data.js` — un difetto si rimette dove il suo
+     pezzo STA, pagina o modulo; `colpiti` li conta tutt'e due, e la riga «N difetti rimessi» resta il conto vero. */
+  if (CONTROPROVA && (p.endsWith("apps/genesi/genesi.html") || p.endsWith("apps/genesi/genesi-data.js"))) {
     let t = corpo.toString("utf8");
     for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
     corpo = Buffer.from(t, "utf8");

@@ -24,6 +24,14 @@ const HERE = dirname(fileURLToPath(import.meta.url));
    SORGENTE che cercavano le sue righe nella pagina le cercano nel CORPO di quella funzione — non nel modulo intero,
    dove «Esito costo» lo scrive anche `csvConfrontoAB` e la prova resterebbe verde con la riga tolta dalla scheda.
    Il corpo finisce alla prima graffa a colonna zero. */
+/* 28/11 — stesso disegno per il FOGLIO stampabile, che lo compone `foglioReportVolata`: le prove di sorgente sulle sue
+   righe guardano il corpo di quella funzione. */
+function _corpoFoglioReport() {
+  const m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), i = m.indexOf("export function foglioReportVolata(");
+  if (i < 0) return "";
+  const j = m.indexOf("\n}\n", i);
+  return j < 0 ? "" : m.slice(i, j + 3);
+}
 function _corpoCsvScheda() {
   const m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), i = m.indexOf("export function csvSchedaVolata(");
   if (i < 0) return "";
@@ -17873,9 +17881,10 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
      genesi-report-misfire.mjs premendo davvero il bottone. */
   test("⛔ Genesi · il report stampato compone la sezione sull'esito della detonazione (G55)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/const _repEsito = !_ricCampo \? '' : sec\('Esito della detonazione/.test(pag),
+    /* ⏱️ 28/11: il foglio lo compone `foglioReportVolata` (genesi-data.js); `_ricCampo` è il consuntivo che la pagina gli passa (`campo:`) */
+    ok(/const _repEsito = !_ricCampo \? '' : sec\('Esito della detonazione/.test(_corpoFoglioReport()) && /campo:_ricCampo \} = daPagina|campo:_ricCampo, generato:now \} = daPagina/.test(_corpoFoglioReport()) && /campo:_ricCampo, generato:/.test(pag),
       "silenziosa se non è mai stato importato nessun consuntivo — non un'omissione, non c'è ancora niente da sapere");
-    eq((pag.match(/\+_repEsito\n\s*\+firma/g) || []).length, 1, "inserita nel documento, prima della firma");
+    eq((_corpoFoglioReport().match(/\+_repEsito\n\s*\+firma/g) || []).length, 1, "inserita nel documento, prima della firma");
   });
 
   /* ═══ G56 (19/09) — LA GUIDA DI ALLINEAMENTO IN Y SUL TRASCINAMENTO DI UN
@@ -28640,7 +28649,7 @@ console.log("\n— Campo: i file che escono —");
   test("⛔ Genesi · G27: nella pagina i quattro pezzi non ci sono più", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/function _sigSpark|function _ppvBaseHtml|function shade\(|function fmtT/g) || []).length, 0, "le vecchie funzioni non ci sono più");
-    eq((pag.match(/_ppvBaseHtml\(/g) || []).length, 2, "la base della PPV la chiedono il foglio stampabile e la scheda");
+    eq([(pag.match(/_ppvBaseHtml\(/g) || []).length, (_corpoFoglioReport().match(/_ppvBaseHtml\(/g) || []).length], [1, 1], "la base della PPV la chiedono il foglio stampabile e la scheda (⏱️ 28/11: la scheda nella pagina, il foglio nel modulo)");
     eq((pag.match(/_sigSpark\(/g) || []).length, 1, "la miniatura la chiede la modale della firma");
     eq((pag.match(/fmtT\(/g) || []).length, 1, "e l'orologio della scena chiama fmtT");
     ok((pag.match(/[^a-zA-Z_]shade\(/g) || []).length >= 9, "shade si chiama ancora dai materiali della scena");
@@ -31983,10 +31992,12 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
        quattro e resta diviso: tre nella pagina, una dove si compone il file — se tornasse nella pagina sarebbero 4 e 1. */
     const chiamate = (srcG12.match(/costoVolata\s*\(/g) || []).length;
     const nellaScheda = (_corpoCsvScheda().match(/costoVolata\s*\(/g) || []).length;
-    eq([chiamate, nellaScheda], [3, 1], `i quattro punti che costavano una volata la chiedono al modulo: tre nella pagina, uno nel CSV della scheda (trovate ${chiamate} e ${nellaScheda})`);
+    /* ⏱️ 28/11: anche il foglio stampabile è salito nel modulo, con la sua chiamata: due nella pagina, una per ciascuno dei due documenti */
+    const nelFoglio = (_corpoFoglioReport().match(/costoVolata\s*\(/g) || []).length;
+    eq([chiamate, nellaScheda, nelFoglio], [2, 1, 1], `i quattro punti che costavano una volata la chiedono al modulo: due nella pagina, uno nel CSV della scheda, uno nel foglio (trovate ${chiamate}, ${nellaScheda} e ${nelFoglio})`);
     eq(/\bqtot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "la moltiplicazione dell'esplosivo non è più nella pagina");
     eq(/_kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "né nella scheda validatori");
-    eq(/kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "né nel foglio stampabile");
+    eq(/kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12) || /kgTot\s*\*\s*\(D2\.cExpl/.test(_corpoFoglioReport()), false, "né nel foglio stampabile (⏱️ 28/11: che ora è nel modulo — la guardia lo segue, se no sulla pagina passerebbe a vuoto)");
     eq(/_ton\s*\*\s*D2\.valMat\s*-\s*_cTot/.test(srcG12), false, "e il margine non si ricava più a mano");
   });
 
@@ -33274,7 +33285,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/_psOkQ = _psQnoto && _psQ>=0\.25 && _psQ<=0\.9/.test(srcG16), true,
       "la riga «Presplit» chiede se la carica lineare c'è prima di chiamarla «troppo bassa»");
     /* ⛔ e le tre cose che ESCONO: il foglio, il file, il riquadro */
-    eq(/\? \{ che:_rM\.distChe, come:_rM\.distCome \}/.test(srcG16), true,
+    eq(/\? \{ che:_rM\.distChe, come:_rM\.distCome \}/.test(_scG16(_corpoFoglioReport())), true,   // ⏱️ 28/11: il foglio lo compone `foglioReportVolata`
       "il foglio stampabile ha la terza ragione: senza distanza non c'è verdetto, e lo dice");
     eq(/dist:_m\.distLeggibile\?\+D2\.recDist:null/.test(srcG16), true,
       "⛔ e il file per Sentinella non manda più `+null` = **0**: un recettore a zero metri, in un'altra app, è un fatto");
@@ -37486,9 +37497,9 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq(quante(/\|\|\s*18\)/g), 0, "nessun `|| 18` è rimasto in tutta la pagina");
     eq(/const nf=foriDiProgetto\(D2\.perRow, D2\.file\);/.test(CODICE_G), true,
       "`computeKPI` chiede la griglia alla funzione che sa dire di no");
-    eq([quante(/metriPerforati\(/g), (_tok.senzaCommenti(_corpoCsvScheda()).match(/metriPerforati\(/g) || []).length], [3, 1],
-      "e i metri perforati sono QUATTRO chiamate (17/09: anche il CSV della scheda li rifà sui fori disegnati, non più tre) — ⏱️ 27/11: tre nella pagina e la quarta nel modulo, dentro `csvSchedaVolata`");
-    eq(quante(/\(D2\.prof\+\(D2\.sub\|\|0\)\)/g), 0, "la forma vecchia dei metri non c'è più nei KPI né nel foglio");
+    eq([quante(/metriPerforati\(/g), (_tok.senzaCommenti(_corpoCsvScheda()).match(/metriPerforati\(/g) || []).length, (_tok.senzaCommenti(_corpoFoglioReport()).match(/metriPerforati\(/g) || []).length], [2, 1, 1],
+      "e i metri perforati sono QUATTRO chiamate (17/09: anche il CSV della scheda li rifà sui fori disegnati, non più tre) — ⏱️ 27/11: tre nella pagina e la quarta nel modulo, dentro `csvSchedaVolata`; 28/11: due nella pagina, e anche quella del foglio nel modulo");
+    eq(quante(/\(D2\.prof\+\(D2\.sub\|\|0\)\)/g) + (_tok.senzaCommenti(_corpoFoglioReport()).match(/\(D2\.prof\+\(D2\.sub\|\|0\)\)/g) || []).length, 0, "la forma vecchia dei metri non c'è più nei KPI né nel foglio (⏱️ 28/11: il foglio è nel modulo, e si guarda anche lì)");
     eq(quante(/\(H\+\(D2\.sub\|\|0\)\)/g), 0, "né nella scheda");
     /* la modale della firma: la griglia inventata decideva i tempi di
        detonazione su cui si somma l'onda registrata, cioè il PPV composito */
@@ -43967,10 +43978,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([genesi.tabellaForiPerFoglio([], P), genesi.tabellaForiPerFoglio(null, P), genesi.tabellaForiPerFoglio(undefined)], ["", "", ""], "senza fori non c'è tabella");
     /* ── la pagina ── */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/const _rLarga=Math\.max\(320, Math\.min\(680, \(window\.innerWidth\|\|720\)-32\)\);\n  const _rPianta=piantaPerFoglio\(D2, \{ larghezza:_rLarga \}\), _rTabFori=tabellaForiPerFoglio\(D2\.holes, D2\);/.test(pag),
+    /* ⏱️ 28/11: il foglio lo compone `foglioReportVolata`. La larghezza la ricava ancora la pagina dalla finestra, e la passa (`larghezza:_rLarga`). */
+    ok(/const _rLarga=Math\.max\(320, Math\.min\(680, \(window\.innerWidth\|\|720\)-32\)\);\n  const doc=foglioReportVolata\(D2, \{[^}]*larghezza:_rLarga,/.test(pag) && /larghezza:_rLarga, [^}]*\} = daPagina/.test(_corpoFoglioReport())
+      && /  const _rPianta=piantaPerFoglio\(D2, \{ larghezza:_rLarga \}\), _rTabFori=tabellaForiPerFoglio\(D2\.holes, D2\);/.test(_corpoFoglioReport()),
       "⛔ il foglio compone pianta e tabella dal PROGETTO (`D2`), non dalla tela: né la vista né gli strati nascosti entrano; la larghezza è quella della finestra");
-    ok(/\(_rPianta \? '<h2>Pianta della volata<\/h2>'\+_rPianta : ''\)\n   \+sec\('Geometria',/.test(pag) && /    \+body\n    \+_rTabFori\n    \+_repEsito\n    \+firma/.test(pag), "la pianta apre il foglio, la tabella dei fori sta dopo le sezioni e prima della firma");
-    ok(/'\.tfs\{overflow-x:auto\}@media\(max-width:560px\)\{table\.tf\{font-size:10px\}/.test(pag), "sullo schermo stretto la tabella si stringe, e dove non basta scorre nel suo riquadro invece di far scorrere la pagina");
+    ok(/\(_rPianta \? '<h2>Pianta della volata<\/h2>'\+_rPianta : ''\)\n   \+sec\('Geometria',/.test(_corpoFoglioReport()) && /    \+body\n    \+_rTabFori\n    \+_repEsito\n    \+firma/.test(_corpoFoglioReport()), "la pianta apre il foglio, la tabella dei fori sta dopo le sezioni e prima della firma");
+    ok(/'\.tfs\{overflow-x:auto\}@media\(max-width:560px\)\{table\.tf\{font-size:10px\}/.test(_corpoFoglioReport()), "sullo schermo stretto la tabella si stringe, e dove non basta scorre nel suo riquadro invece di far scorrere la pagina");
   });
   test("⛔ Genesi · la MIC dice quali fori la formano e quando: una sola funzione conta le finestre, e la frase non dice più di quello che sa", () => {
     const T = (tempi, altro) => tempi.map((t, i) => ({ tDet: t, seq: i, ...((altro && altro[i]) || {}) }));
@@ -44015,7 +44028,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\)\) : '',/.test(pag), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
     eq((pag.match(/\+\(_m2\.chi\?' '\+_rEsc\(_m2\.chi\):''\)\}\);/g) || []).length, 3, "⛔ la scheda la scrive in tutti e TRE i rami in cui la MIC si conta (con la soglia, senza la soglia, senza la distanza)");
-    ok(/_rM\.calcolabile \? gnum\(_rMic,1\)\+' kg \(finestra 8 ms\)'\+\(_rM\.chi\?'<br>'\+esc\(_rM\.chi\):''\)\n/.test(pag), "e il foglio la stampa sotto il numero");
+    ok(/_rM\.calcolabile \? gnum\(_rMic,1\)\+' kg \(finestra 8 ms\)'\+\(_rM\.chi\?'<br>'\+esc\(_rM\.chi\):''\)\n/.test(_corpoFoglioReport()) && /mic:micDaMostrare\(\),/.test(pag), "e il foglio la stampa sotto il numero (⏱️ 28/11: il foglio nel modulo, che riceve `mic:micDaMostrare()` dalla pagina)");
     ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(pag) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(_corpoCsvScheda()), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");
     const mod = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
     eq([(mod.match(/_finestreDiCarica\(H, kg\)/g) || []).length, (mod.match(/t0 \+ FINESTRA_MIC_MS\)/g) || []).length, /t0 \+ 8\b/.test(mod)], [5, 1, false], "⛔ nel modulo la finestra si conta in UN posto solo: la definizione e i suoi quattro chiamanti (il numero, chi la forma, le cariche nel tempo, i fori da colorare sulla pianta), e nessun «+ 8» scritto a mano altrove");
@@ -44059,8 +44072,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([voci, voci.filter((v) => (v.length + 3) * 5 > 320 - 72)], [["barra: i chili che partono entro 8 ms da lì", "in arancio: la MIC"], []], "la legenda dice che cosa è una barra e che cosa è l'arancio, e ogni voce sta nel disegno più stretto");
     /* ── la pagina ── */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/const _rTempi=diagrammaTempiPerFoglio\(D2\.holes, D2\.kg, \{ larghezza:_rLarga \}\);/.test(pag), "⛔ il foglio lo compone dagli stessi fori e dalla stessa carica della MIC, alla stessa larghezza della pianta");
-    ok(/   \+\(_rTempi \? '<h2>Cariche nel tempo<\/h2>'\+_rTempi : ''\)\n   \+_fpSez\n/.test(pag), "e lo mette dopo «Carica & sequenza»; se non c'è niente da disegnare non resta un titolo vuoto");
+    ok(/const _rTempi=diagrammaTempiPerFoglio\(D2\.holes, D2\.kg, \{ larghezza:_rLarga \}\);/.test(_corpoFoglioReport()), "⛔ il foglio lo compone dagli stessi fori e dalla stessa carica della MIC, alla stessa larghezza della pianta");
+    ok(/   \+\(_rTempi \? '<h2>Cariche nel tempo<\/h2>'\+_rTempi : ''\)\n   \+_fpSez\n/.test(_corpoFoglioReport()), "e lo mette dopo «Carica & sequenza»; se non c'è niente da disegnare non resta un titolo vuoto");
   });
   test("⛔ Genesi · sulla pianta del foglio hanno il fondo arancio i fori dei gruppi che arrivano alla MIC — e nessun altro", () => {
     const P = { S: 3.5, B: 3, bf: 3, dir: "sx", kg: 58 };
@@ -44225,6 +44238,78 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/if\(_senzaPianta\('La scheda volata'\)\) return;\n  const k=computeKPI\(\);\n[^]{0,420}\n  const csv=csvSchedaVolata\(D2, k\);\n/.test(pag), "la pagina controlla che la pianta ci sia, calcola i KPI di questo progetto e chiede il file al modulo");
     eq([/\['Esito carica totale'/.test(pag), /Perche la MIC non e calcolabile/.test(pag), /_cKCsv/.test(pag)], [false, false, false], "⛔ e nella pagina quelle righe non ci sono più: non è rimasta una seconda copia");
     ok(/Scheda volata esportata: '\+_ricPlur\(righeDiDatoCsv\(csv\),'parametro','parametri'\)/.test(pag) && !/Scheda volata esportata: '\+_ricPlur\(rows\.length/.test(pag), "⛔ il messaggio di conferma conta le righe del FILE uscito: `rows` è salita nel modulo, e nella pagina sarebbe un nome libero");
+  });
+
+  test("⛔ Genesi · foglioReportVolata: il foglio stampabile lo compone il modulo, sezione per sezione quello che apriva la pagina", () => {
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
+      roccia: "calcare", frat: "media", bagnato: false, ucs: 100, recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, valMat: 0 };
+    const fa = (q, ritocca) => { const d = { ...P, ...q }; d.holes = genesi.generaMaglia(d.B, d.S, d.file, d.perRow, d.bf, d.stagger);
+      genesi.sequenzaSuMaglia(d.holes, d.ritardo, d.ritardoFila, d.S, d.dir, d.sequenza); if (ritocca) ritocca(d); return d; };
+    /* quello che il foglio riceve dalla PAGINA, scritto a mano coi valori che la pagina dà su questa volata */
+    const K = (q) => ({ pf: 0.55, x20: 13, x50: 28, x80: 50, fragCalcolabile: true, ppv: 11, lim: 15, fly: 101, flyMezzi: 202, flyPersone: 404, flyCalcolabile: true, presplit: false, ...q });
+    const MIC = (d, q) => ({ calcolabile: true, mic: genesi.micFinestra(d.holes, d.kg), sd: 27.9, db: 129, distLeggibile: true, chi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)), ...q });
+    const DA = (d, q) => ({ k: K({}), E: { nome: "ANFO standard (sfuso)" }, I: { nome: "Nonel (tubo d'urto)" }, R: { nome: "Calcare", rho: 2.6 }, mic: MIC(d, {}), sito: { K: 1906, beta: 1.55 }, larghezza: 680, campo: null, generato: "28/11/2026, 12:51:05", ...q });
+    /* il foglio letto per SEZIONI: «Esplosivo» è una riga di «Carica & sequenza» e un'altra di «Stima economica» */
+    const sezioni = (doc) => Object.fromEntries(doc.split("<h2>").slice(1).map((s) => [s.slice(0, s.indexOf("</h2>")), Object.fromEntries([...s.matchAll(/<tr><td>([^<]*(?:<b[^>]*>[^<]*<\/b>)?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [m[1], m[2]]))]));
+    const titoli = (doc) => [...doc.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
+    const testo = (doc) => doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
+    const d = fa({}), doc = genesi.foglioReportVolata(d, DA(d, {})), S = sezioni(doc);
+    ok(doc.startsWith("<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><title>Report volata Genesi</title><style>") && doc.endsWith("</div></body></html>")
+      && doc.includes("<h1>Report volata — Genesi</h1><div class=\"sub\">Generato il 28/11/2026, 12:51:05 · progetto/stima, non misura di campo</div>"), "è un documento intero, e l'ora è quella che la pagina gli passa, non una letta qui");
+    eq(titoli(doc), ["Pianta della volata", "Geometria", "Carica &amp; sequenza", "Cariche nel tempo", "Roccia", "Previsioni (PREVISTO — non misura)", "Stima economica (ordine di grandezza)", "Tabella dei fori"], "otto sezioni, in quest'ordine: la pianta apre, la tabella dei fori chiude");
+    eq(S["Geometria"], { "Maglia (spalla × interasse)": "3,0 × 3,5 m", "Diametro foro": "102 mm", "Fori × file": "16 (8 × 2)", "Profondità / sottoperf.": "10 / 0,9 m", "Borraggio": "2,2 m", "Inclinazione": "0°", "Fronte": "26,3 m" }, "⛔ «Geometria», riga per riga");
+    eq(S["Carica &amp; sequenza"], { "Esplosivo": "ANFO standard (sfuso)", "Carica per foro": "58 kg", "Carica totale": "928 kg", "Powder factor": "0,55 kg/m³", "Innesco": "Nonel (tubo d&#39;urto)", "Sequenza": "Diagonale (echelon)", "Ritardo foro / fila": "42 / 100 ms" }, "⛔ «Carica & sequenza», riga per riga — e l'apostrofo del nome dell'innesco è protetto");
+    eq([S["Previsioni (PREVISTO — non misura)"]["MIC (carica massima per ritardo)"], S["Previsioni (PREVISTO — non misura)"]["PPV al recettore (300 m)"], S["Previsioni (PREVISTO — non misura)"]["Base della previsione PPV"], S["Previsioni (PREVISTO — non misura)"]["Airblast (sovrappressione) a 300 m"], S["Previsioni (PREVISTO — non misura)"]["Gittata flyrock"], S["Previsioni (PREVISTO — non misura)"]["Sgombero mezzi 2× / persone 4×"]],
+      ["116 kg (finestra 8 ms)<br>La MIC la formano i fori 4 e 5, che partono fra 121 e 126 ms. Altri 4 gruppi arrivano alla stessa carica.", "11,0 mm/s (limite 15,0, DIN residenziale)<br><b>sotto soglia ma vicino</b> — monitora.",
+        "K≈1.906/β≈1,55 stimati da Calcare (valori da manuale, cautelativi)", "129 dB(L)<br><b>sotto il limite USBM/OSM di 133 dB(L)</b>", "101 m", "202 / 404 m"], "⛔ le previsioni: la MIC con la frase sui fori, la PPV col suo verdetto, la base della legge, l'airblast, la gittata e gli sgomberi");
+    eq([S["Stima economica (ordine di grandezza)"]["Metri perforati"], S["Stima economica (ordine di grandezza)"]["Esplosivo"], S["Stima economica (ordine di grandezza)"]["Inneschi"], S["Stima economica (ordine di grandezza)"]["Costo totale volata"], S["Stima economica (ordine di grandezza)"]["Volume / tonnellaggio"]],
+      ["174 m → €1.395", "928 kg → €1.392", "16 → €192", "<b>€2.979</b>", "1.680 m³ / 4.368 t"], "⛔ la stima economica: 174 m, 928 kg, 16 inneschi — 2.979 €, lo stesso costo del CSV della scheda");
+    eq([(doc.match(/<svg [^>]*class="pianta"/g) || []).length, (doc.match(/<svg [^>]*class="tempi"/g) || []).length, (doc.match(/<table class="tf">/g) || []).length, /class="firma"/.test(doc), /Esito della detonazione/.test(doc), /Fori con valori propri<\/h2>/.test(doc)],
+      [1, 1, 1, true, false, false], "una pianta, un disegno delle cariche nel tempo, una tabella dei fori, il riquadro della firma — e NIENTE sezione su Campo né sui fori propri quando non c'è niente da dire");
+    /* la larghezza che la pagina passa arriva ai due disegni */
+    const stretto = genesi.foglioReportVolata(d, DA(d, { larghezza: 358 }));
+    ok(/<svg [^>]*class="pianta" viewBox="0 0 358 /.test(stretto) && /<svg [^>]*class="tempi" viewBox="0 0 358 /.test(stretto) && /<svg [^>]*class="pianta" viewBox="0 0 680 /.test(doc), "⛔ la larghezza della finestra arriva alla pianta E al disegno delle cariche: a 358 tutt'e due si stringono");
+    /* ⛔ fori disegnati diversi dalla griglia e valori propri */
+    const dp = fa({}, (q) => { q.holes[2].kg = 0; q.holes[4].prof = 8.5; q.holes[4].stem = 1.5; q.holes.push({ ...q.holes[0], id: "x", mx: 30, my: 3 }); }), docp = genesi.foglioReportVolata(dp, DA(dp, {})), Sp = sezioni(docp);
+    eq(titoli(docp)[4], "Fori con valori propri", "coi valori propri esce la sezione sua, dopo «Cariche nel tempo»");
+    eq([Sp["Geometria"]["Fori × file"], Sp["Carica &amp; sequenza"]["Carica totale"], Sp["Stima economica (ordine di grandezza)"]["Metri perforati"], Sp["Stima economica (ordine di grandezza)"]["Inneschi"], Sp["Stima economica (ordine di grandezza)"]["Costo totale volata"]],
+      ["17 (8 × 2)", "928 kg", "184 m → €1.470", "17 → €204", "<b>€3.066</b>"], "⛔ diciassette fori disegnati su una griglia da sedici: il foglio conta i diciassette, toglie la carica del foro scarico e il metro e mezzo del foro corto — 3.066 €, come il CSV");
+    ok(Sp["Carica &amp; sequenza"]["Carica per foro"] === "58 kg <span class=\"fpn\">del progetto — 1 foro ne ha una sua: vedi «Fori con valori propri»</span>" && Sp["Geometria"]["Borraggio"] === "2,2 m <span class=\"fpn\">del progetto — 1 foro ne ha uno suo: vedi «Fori con valori propri»</span>",
+      "⛔ accanto al valore del progetto il foglio dice che un foro ne ha uno suo — «una sua» la carica, «uno suo» il borraggio");
+    ok(docp.includes("<p class=\"fpi\">2 fori su 17 hanno valori diversi da quelli del progetto") && docp.includes("<tr><td>3</td><td><b>0 (scarico)</b></td><td>10</td><td>2,2</td></tr><tr><td>7</td><td>58</td><td><b>8,5</b></td><td><b>1,5</b></td></tr>"),
+      "la tabella dei fori propri: il foro 3 scarico, il foro 7 con profondità e borraggio suoi in grassetto, il resto del progetto");
+    ok(/^101 m<br><b>Sul foro tipo<\/b> — 2 fori hanno un valore proprio di carica o borraggio/.test(Sp["Previsioni (PREVISTO — non misura)"]["Gittata flyrock"]) && /^13 \/ 28 \/ 50 cm<br><b>Sul foro tipo<\/b> — 2 fori hanno un valore proprio di carica, profondità o borraggio/.test(Sp["Previsioni (PREVISTO — non misura)"]["Frammentazione x20 / x50 / x80"]),
+      "⛔ e gittata e pezzatura dichiarano di valere per il foro tipo");
+    /* ⛔ dove niente si conta: parole, mai uno zero */
+    const dv = fa({ kg: null, recDist: null, cExpl: null }), docv = genesi.foglioReportVolata(dv, DA(dv, { k: K({ pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false, fragChe: "la carica per foro non è leggibile", fragCome: "Scrivi la carica per foro.", ppv: null, lim: null,
+      fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false, flyChe: "manca il borraggio", flyCome: "Scrivi il borraggio." }), mic: { calcolabile: false, mic: null, sd: null, db: null, che: "la carica per foro non è leggibile", come: "Scrivi la carica per foro.", distLeggibile: false } })), Sv = sezioni(docv), Pv = Sv["Previsioni (PREVISTO — non misura)"];
+    eq([Sv["Carica &amp; sequenza"]["Carica totale"], Sv["Carica &amp; sequenza"]["Powder factor"], Pv["Gittata flyrock"], Pv["Sgombero mezzi 2× / persone 4×"], Sv["Stima economica (ordine di grandezza)"]["Esplosivo"], Sv["Stima economica (ordine di grandezza)"]["Costo totale volata"]],
+      Array(6).fill("non calcolabile"), "⛔ sei righe dicono «non calcolabile»: carica totale, powder factor, gittata, sgomberi, costo dell'esplosivo e costo totale");
+    eq([Pv["Frammentazione x20 / x50 / x80"], Pv["MIC (carica massima per ritardo)"], Pv["Perché la gittata non è calcolabile"], Pv["PPV al recettore (— m)"]],
+      ["<b>Non calcolabile</b> — la carica per foro non è leggibile. Scrivi la carica per foro.", "<b>Non calcolabile</b> — la carica per foro non è leggibile. Scrivi la carica per foro.", "manca il borraggio. Scrivi il borraggio.",
+        "— mm/s (limite —, DIN residenziale)<br><b>Non si può dire se è sotto soglia</b> — la carica per foro non è leggibile. Scrivi la carica per foro."], "e la ragione è scritta accanto: che cosa manca e che cosa fare — per la gittata in una riga sua");
+    ok(!titoli(docv).includes("Cariche nel tempo") && Sv["Stima economica (ordine di grandezza)"]["Metri perforati"] === "174 m → €1.395", "senza la carica il disegno delle cariche non esce (nessun titolo vuoto), e i metri perforati — che si contano — restano");
+    eq([/undefined|NaN|\bnull\b/.test(testo(doc)), /undefined|NaN|\bnull\b/.test(testo(docp)), /undefined|NaN|\bnull\b/.test(testo(docv))], [false, false, false], "in nessuno dei tre fogli c'è «undefined», «NaN», «null»");
+    /* la MIC c'è ma la distanza no: la terza ragione */
+    const senzaDist = sezioni(genesi.foglioReportVolata(d, DA(d, { k: K({ ppv: null }), mic: MIC(d, { distLeggibile: false, distChe: "la distanza del recettore non è leggibile", distCome: "Scrivila nel progetto." }) })))["Previsioni (PREVISTO — non misura)"];
+    ok(Object.values(senzaDist).some((v) => v.includes("<b>Non si può dire se è sotto soglia</b> — la distanza del recettore non è leggibile. Scrivila nel progetto.")), "⛔ MIC contata ma distanza non leggibile: il foglio dice la ragione della DISTANZA, non quella della carica");
+    /* ⛔ il consuntivo di Campo: tre risposte, e il nome di un foro non può rompere il foglio */
+    const campo = (c) => sezioni(genesi.foglioReportVolata(d, DA(d, { campo: c })))["Esito della detonazione (da Campo)"];
+    eq(campo({ colonnaEsito: false }), { "Tracciato": "Il consuntivo importato non porta la colonna «esito»: non si sa se ci sono stati colpi ciechi (misfire)." }, "senza la colonna «esito» il foglio dice che NON SI SA — non «nessun misfire»");
+    eq(campo({ colonnaEsito: true, nMisfire: 0, foriReg: 16, foriTot: 16 }), { "Misfire dichiarati": "Nessuno (consuntivo tracciato, 16/16 fori registrati)." }, "nessun misfire, e su quanti fori lo si dice");
+    const mis = genesi.foglioReportVolata(d, DA(d, { campo: { colonnaEsito: true, nMisfire: 2, foriMisfire: ["F-3", "<b>7"], foriReg: 16, foriTot: 16 } }));
+    ok(mis.includes("<b style=\"color:#c0392b\">2 fori</b>: F-3, &lt;b&gt;7. Prima di avvicinarsi, seguire la procedura di sicurezza per un colpo inesploso.") && titoli(mis).indexOf("Esito della detonazione (da Campo)") === titoli(mis).indexOf("Tabella dei fori") + 1,
+      "⛔ i misfire in rosso, coi nomi dei fori protetti, DOPO la tabella dei fori e prima della firma");
+    /* la legge di sito, e i nomi che arrivano da un catalogo o da un file */
+    const P4 = [{ d: 300, w: 58, ppv: 6.4 }, { d: 180, w: 116, ppv: 14.2 }, { d: 420, w: 58, ppv: 3.1 }, { d: 250, w: 58, ppv: 7.9 }], fit = genesi.sitoFit(P4);
+    const sito = sezioni(genesi.foglioReportVolata(d, DA(d, { sito: { K: fit.K95, beta: fit.beta, fonte: "sito", fit }, E: { nome: "<script>x</script>" } })));
+    ok(/ricavati dai tuoi 4 referti/.test(sito["Previsioni (PREVISTO — non misura)"]["Base della previsione PPV"]) && sito["Carica &amp; sequenza"]["Esplosivo"] === "&lt;script&gt;x&lt;/script&gt;", "con la legge di sito il foglio dice su quanti referti poggia; e un nome di catalogo non entra nel foglio come codice");
+    /* il modulo non legge l'orologio, la finestra o la pagina: due chiamate danno lo stesso foglio */
+    eq([genesi.foglioReportVolata(d, DA(d, {})) === doc, /new Date|toLocaleString|window\.|document\.|micDaMostrare|ppvSite\(|computeKPI/.test(_tok.senzaCommenti(_corpoFoglioReport()))], [true, false], "⛔ la funzione è PURA: né orologio né finestra né pagina — lo stesso ingresso dà lo stesso foglio");
+    /* la pagina: raccoglie, chiede il foglio, lo apre */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/const doc=foglioReportVolata\(D2, \{ k, E, I, R, mic:micDaMostrare\(\), sito:ppvSite\(\), larghezza:_rLarga, campo:_ricCampo, generato:new Date\(\)\.toLocaleString\('it-IT'\) \}\);\n  const w=window\.open\('','_blank'\);/.test(pag), "la pagina raccoglie quello che solo lei sa, chiede il foglio al modulo e lo apre");
+    eq([/<title>Report volata Genesi<\/title>/.test(pag), /Stima economica \(ordine di grandezza\)/.test(pag), /const _fpSez=/.test(pag)], [false, false, false], "⛔ e nella pagina il foglio non c'è più: non è rimasta una seconda copia");
   });
 
   test("⛔ Genesi · eUnTocco e i tocchi sulla pianta: un dito conduce, il secondo ferma tutto, col dito si crea alzandolo", () => {
