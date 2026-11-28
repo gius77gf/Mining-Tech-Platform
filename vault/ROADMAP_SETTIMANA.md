@@ -3401,6 +3401,62 @@
   ⚠️ Di B3 resta nella pagina `computeKPI` e chi gli sta intorno
   (`micDaMostrare`, `flyrockEst`): è quello che il foglio e la scheda
   ricevono già come argomento.
+- [x] **Genesi — la barra del tempo col dito, e la qualità che si abbassa senza fermare lo sparo**
+  *(28/11)*. Due difetti veri della schermata 3D, tutt'e due sul
+  telefono, tutt'e due MISURATI prima di toccare il codice, e trovati
+  inseguendo un banco caduto una volta su quattro.
+  **1 · Col dito la barra del tempo non si trascinava.** Coi tocchi veri
+  (390 e 320 px): dopo uno o due movimenti il browser si riprendeva il
+  gesto (`pointercancel`: la barra non aveva `touch-action`) e il tempo
+  restava dov'era — sei prove su sei. E `scrubbing` restava vero per
+  sempre: la fine del gesto si ascoltava solo su `pointerup`. Ora la barra
+  tiene il gesto (la schermata 3D non scorre: non si toglie niente), il
+  gesto finisce in tre modi e tutti e tre la liberano, e l'area che si
+  tocca passa da 26 px a 49 sul telefono (44 sopra la barra di
+  navigazione), senza cambiare il disegno: il pannello fotografato prima
+  e dopo è identico byte per byte, a 390 e a 900 px.
+  ⚠️ L'area cresce verso l'ALTO sul telefono, ed è una misura a deciderlo:
+  5 px sotto la barra comincia la navigazione, e un tocco lì il browser
+  lo porta sul bottone più vicino (alla prima stesura del banco un tocco
+  7 px sotto apriva la Home). Oltre i 480 px restano 40–44 px: sopra c'è
+  solo il margine di 9 px e i bottoni della velocità non vanno coperti —
+  limite dichiarato, non nascosto.
+  **2 · Abbassando la qualità, lo sparo tornava a zero e si fermava.**
+  Sotto i 24 fotogrammi per tre secondi il regolatore scende di qualità
+  (Piena → Media → Base) e rifà la scena con `rebuild()`, che azzera il
+  tempo e mette in pausa. Misurato a 10 fotogrammi al secondo: premuto
+  Play, a 12–17 secondi lo sparo era a 0 ms, «pronto», fermo; e di nuovo a
+  20–25. Due interruzioni nella prima riproduzione, sui dispositivi lenti
+  — quelli per cui il regolatore esiste. Ora il tempo resta dov'era e, se
+  stava andando, prosegue: la forma che usavano già gli altri tre punti
+  che rifanno la scena senza cambiare volata.
+  **Due banchi nuovi, ognuno con la controprova un difetto per volta**:
+  `genesi-linea-tempo-dito.mjs` (39 prove; sul commit di prima ne cadono
+  30; cinque difetti rimessi, cinque visti) e
+  `genesi-qualita-non-ferma.mjs` (22 prove su quattro stati — in corsa,
+  in pausa, mai partita, in fondo; sul commit di prima ne cadono 8; due
+  difetti su due). Tutt'e due dichiarano la precondizione e, se manca,
+  dicono NON MISURATO invece di accusare.
+  ⛔ **COME SI È FATTO TROVARE, che vale più dei due difetti.**
+  `genesi-timeline-play-scrub` è caduto una volta nel giro di conferma, a
+  macchina carica («pronto» e 0% dopo un trascinamento); rilanciato da
+  solo, tre volte verde. Tutti i segni del banco ballerino. Sotto c'era il
+  difetto 2: la scena rifatta sotto i suoi passi. E trentasei giri a CPU
+  rallentata SUL TRASCINAMENTO non l'hanno riprodotto, perché la causa non
+  stava lì: l'ha trovata l'elenco di chi riporta il tempo a zero — quattro
+  punti, uno solo non comandato da chi usa l'app.
+  ⚠️ E quel banco, dal 21/09, scrive nell'intestazione «nessun segno di un
+  bug mai corretto»: vero per il MOUSE, che è il solo puntatore con cui
+  guarda. Col mouse `pointercancel` non arriva mai. Annotato lì accanto.
+  ⚠️ Il righello ha sbagliato tre volte prima di reggere, sempre contro
+  il prodotto sano: pretendeva `lostpointercapture` col dito (Chromium,
+  rilasciata la cattura di un tocco, non lo consegna: la prova è passata
+  al mouse, dove succede davvero); aspettava mezzo secondo invece dello
+  stato «in corsa»; e arrivava «in fondo» con un clic sull'ultimo pixel,
+  che dà 99,7%.
+  Numeri: 475 esecuzioni nel browser da 218 file.
+  *Visto e non toccato:* a 390 px la scritta «5 m» della scala della scena
+  3D finisce sotto la barra di navigazione (dallo scatto). Da misurare.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -9907,8 +9963,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **471 esecuzioni** che
-  aprono le pagine in un browser vero, da **216** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **475 esecuzioni** che
+  aprono le pagine in un browser vero, da **218** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

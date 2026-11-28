@@ -3251,8 +3251,8 @@ lettura dell'etichetta di gravità dal vocabolario invece del campo grezzo,
 e il bottone «Scadenze» al posto di «Adempimenti» nella barra in basso di
 Sentinella (bersagli di tocco a 320px saliti da 41,4 a 45,61–46,86 px),
 lanciando le suite)*, più **141** che girano con l'emulatore Firestore (**93** sulle regole
-di sicurezza, 19 sull'SDK, 24 sulle funzioni, 8 sul primo avvio) e **471
-esecuzioni** che aprono davvero le pagine in un browser *(27/11: +2, il report di Genesi con la pianta e la tabella dei fori; +3, la pianta di Genesi sullo schermo del telefono; 26/11: +2, il piano di carico foro per foro di Genesi; 21/09, aggiunti
+di sicurezza, 19 sull'SDK, 24 sulle funzioni, 8 sul primo avvio) e **475
+esecuzioni** che aprono davvero le pagine in un browser *(28/11: +4, Genesi — la barra del tempo col dito e la qualità che si abbassa senza fermare lo sparo, ognuno con la sua controprova; 27/11: +2, il report di Genesi con la pianta e la tabella dei fori; +3, la pianta di Genesi sullo schermo del telefono; 26/11: +2, il piano di carico foro per foro di Genesi; 21/09, aggiunti
 anche i banchi su Genesi sulla timeline dello sparo — play/pausa/scrub —
 sulla modellazione 3D del fronte — trascinamento cresta/piede — sui
 quattro bottoni camera della scena 3D, sulla selezione di un foro

@@ -17,7 +17,21 @@
    ────────────────────────────────────────────────────────────────────────
    Uso:
      node genesi-timeline-play-scrub.mjs [--porta=8763]
-   (nessun --controprova: non c'è un difetto da rimettere, vedi sopra) */
+   (nessun --controprova: non c'è un difetto da rimettere, vedi sopra)
+   ──────────────────────────────────────────────────────────────────
+   ⏱️ 28/11 — «NESSUN SEGNO DI UN BUG» VALEVA PER IL MOUSE, e questo banco guarda
+   solo col mouse. Due difetti veri stavano sugli stessi comandi, tutt'e due
+   fuori dal suo sguardo, e adesso hanno il loro banco:
+     · col DITO la barra non si trascinava affatto (`pointercancel` dopo uno o
+       due movimenti: mancava `touch-action`) → `genesi-linea-tempo-dito.mjs`;
+     · il regolatore della qualità, abbassandola, riportava il tempo a zero e
+       fermava lo sparo → `genesi-qualita-non-ferma.mjs`. È ANCHE la ragione
+       per cui questo banco cadeva una volta ogni tanto a macchina carica
+       («pronto» e 0% letti dopo il trascinamento): non era lui a sbagliare, e
+       non era il trascinamento — era la scena rifatta sotto i suoi passi.
+   La frase qui sopra resta com'era scritta il 21/09, con questa correzione
+   accanto: un banco che prova un gesto con un puntatore solo, a macchina
+   scarica, dice zero sugli altri puntatori e sulle macchine lente. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";

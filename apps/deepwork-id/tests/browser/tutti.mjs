@@ -485,6 +485,12 @@ const BANCHI = [
   ["Ruota/Scala tratti nascosti mentre si disegna (G57/G58)", 'genesi-ruota-scala-tratti.mjs', []],
   ['Ruota/Scala tratti · controprova', 'genesi-ruota-scala-tratti.mjs', ['--controprova'], true],
   ["la timeline dello sparo di Genesi: play/pausa/scrub", 'genesi-timeline-play-scrub.mjs', []],
+  /* 28/11 — la stessa barra, col DITO (il banco qui sopra la prova col mouse, e col mouse il difetto non c'era), e il
+     regolatore della qualità che, abbassandola, riportava lo sparo a zero e lo fermava */
+  ["la barra del tempo di Genesi col dito, sul telefono", 'genesi-linea-tempo-dito.mjs', []],
+  ['barra del tempo col dito · controprova', 'genesi-linea-tempo-dito.mjs', ['--controprova'], true],
+  ["la qualità che si abbassa non ferma lo sparo (Genesi)", 'genesi-qualita-non-ferma.mjs', []],
+  ['qualità che non ferma lo sparo · controprova', 'genesi-qualita-non-ferma.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

@@ -150,7 +150,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 #tclock small{font-size:12px;color:var(--mut)}
 #tstate{font-size:11.5px;color:var(--mut);min-width:86px}
 #fps{font-size:11px;color:var(--mut2);margin-left:auto}
-#track{position:relative;height:26px;cursor:pointer}
+#track{position:relative;height:26px;cursor:pointer;touch-action:none}
+/* 28/11 — la barra del tempo col DITO. Misurato sul telefono coi tocchi veri (390 e 320 px): trascinando, il browser si
+   riprendeva il gesto dopo uno o due movimenti (`pointercancel`: senza `touch-action` un trascinamento è suo, per
+   scorrere la pagina) e il tempo restava dov'era — sei prove su sei. La schermata 3D non scorre, quindi lasciare il
+   gesto alla barra non toglie niente. E la barra è alta 26 px: l'area che si tocca arriva a 44 senza cambiare il
+   disegno — 9 px sopra e 9 sotto, che cadono nei margini del pannello. ⚠️ Sul telefono (sotto i 480 px) i 9 di sotto
+   li copre la barra di navigazione, che comincia 5 px più giù: lì l'area cresce verso l'ALTO (18 px), dove la riga
+   che va a capo lascia solo lo stato, i fotogrammi e l'orologio — tre scritte, niente che si tocchi. Misurato pixel
+   per pixel con `elementFromPoint`: sul telefono 26 px prima, 49 dopo (44 sopra la navigazione); oltre i 480 px da
+   26 a 40–44, perché sopra la barra lì c'è solo il margine di 9 px e i bottoni della velocità non vanno coperti. */
+#track::before{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}
+@media(max-width:480px){#track::before{top:-18px}}
 #trackbar{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:rgba(255,180,120,.18)}
 #trackfill{position:absolute;left:0;top:11px;height:4px;border-radius:2px;background:var(--cu);width:0}
 #thumb{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:var(--cu);
@@ -3021,7 +3032,13 @@ function trackT(e){
 }
 track.addEventListener('pointerdown', e=>{ scrubbing=true; track.classList.add('scrubbing'); setPlaying(false); setSimT(trackT(e), true); track.setPointerCapture(e.pointerId); });
 track.addEventListener('pointermove', e=>{ if(scrubbing) setSimT(trackT(e), true); });
-track.addEventListener('pointerup', ()=>{ scrubbing=false; track.classList.remove('scrubbing'); });
+/* 28/11 — il trascinamento finisce in TRE modi, e prima se ne ascoltava uno: se il browser si riprende il tocco
+   (`pointercancel`) o la cattura si perde, `scrubbing` restava vero per sempre — la barra «ancora trascinata» col dito
+   già alzato (misurato: la classe `scrubbing` rimasta dopo ogni tocco annullato). */
+const fineScrub=()=>{ scrubbing=false; track.classList.remove('scrubbing'); };
+track.addEventListener('pointerup', fineScrub);
+track.addEventListener('pointercancel', fineScrub);
+track.addEventListener('lostpointercapture', fineScrub);
 
 /* ============ camere ============ */
 let camIdx = 0;
@@ -8815,7 +8832,15 @@ function fpsTick(dt){
       $('qlab').textContent = qLevel;
       renderer.setPixelRatio(Math.min(devicePixelRatio||1, QUALITA[qLevel].px));
       refreshComposer();
-      fpsLow = 0; rebuild();
+      /* 28/11 — ⛔ ABBASSARE LA QUALITÀ NON DEVE FERMARE LO SPARO. `rebuild()` rifà la scena e riporta il tempo a zero, in
+         pausa: giusto quando si genera una volata nuova, sbagliato qui, dove l'ha deciso il regolatore e non chi guarda.
+         Misurato con un disegno a 10 fotogrammi al secondo (un telefono lento): premuto Play, a 12–17 secondi lo sparo
+         tornava a 0 ms, «pronto», fermo — e una seconda volta a 20–25, quando la qualità scende ancora. Due interruzioni
+         nella prima riproduzione, proprio sui dispositivi per cui il regolatore esiste, con il solo messaggio «Qualità
+         ridotta». Adesso il tempo resta dov'era e, se stava andando, riparte da lì: è la forma che usano già gli altri
+         tre punti che rifanno la scena senza cambiare volata (`const t0=simT; rebuild(); setSimT(…)`). */
+      const t0=simT, andava=playing;
+      fpsLow = 0; rebuild(); setSimT(Math.min(t0, SIM.tEnd), true); if(andava) setPlaying(true);
       toast('Qualità ridotta a '+qLevel+' per fluidità');
     }
     fpsAcc=0; fpsN=0;
