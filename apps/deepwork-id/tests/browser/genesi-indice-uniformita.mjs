@@ -1,0 +1,196 @@
+/* GENESI — L'INDICE DI UNIFORMITÀ NON SI INVENTA: x20 e x80 con un ingresso illeggibile
+   ─────────────────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-indice-uniformita.mjs [--porta=8985]
+     node genesi-indice-uniformita.mjs --controprova   (rimette i difetti nella risposta HTTP:
+                                                        le righe mirate DEVONO cadere, e allora esce 0)
+
+   PERCHÉ ESISTE. Misurato il 28/11 aprendo una volata salvata con la carica scritta a mano e UN
+   valore illeggibile. La pagina all'apertura lo dice — «un valore non si legge: diametro … finché
+   manca, i numeri che dipendono da lui restano "non calcolabile" invece di essere inventati» — e
+   poi, premendo i due bottoni che fanno uscire un documento:
+     · diametro illeggibile        → CSV e foglio: «6 / 28 / 93 cm», «calcolata (Kuz-Ram / Rosin-Rammler)»
+                                     (la volata sana dà 13 / 28 / 50): `14·B/diam` va a infinito e il
+                                     clamp che viene dopo lo chiude sul MINIMO dell'indice. Un clamp
+                                     non è una guardia;
+     · borraggio illeggibile       → foglio: «Non calcolabile — . », CSV con la ragione VUOTA;
+     · sottoperforazione illeggib. → «12 / 28 / 53 cm» dichiarati calcolati (contata zero da un `||0`).
+   Cioè la pagina smentiva la propria promessa, su un file che si archivia e su un foglio che si
+   porta in cava. La cura è `indiceUniformita` nel modulo (una formula sola per i numeri della volata
+   e per la simulazione 3D); questo banco tiene chiuso l'AGGANCIO: i bottoni veri, i file veri.
+
+   ⚠️ PERCHÉ «CARICA A MANO». Con la carica automatica (`kgAuto`) il difetto non esce: senza diametro
+   o senza borraggio la carica stessa non si può derivare, diventa illeggibile e spegne tutto il
+   resto. Il caso che morde è chi ha scritto i suoi chili: il banco lo costruisce NEI DATI
+   (`localStorage`, la chiave che l'app scrive da sé) e ci arriva dalla via vera: Home → «Apri».
+
+   ⚠️ LA PRECONDIZIONE: se la volata non si apre nel 2D la domanda non ha senso. Il caso finisce fra
+   i NON MISURATI e il banco non esce zero: un soggetto non misurato non è un soggetto a posto.
+
+   La controprova rimette i difetti nella RISPOSTA HTTP del modulo (il file su disco non si tocca) e
+   pretende che cadano proprio le righe che li guardano: una per il diametro, una per la
+   sottoperforazione, una per la ragione del borraggio. */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8985;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+/* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci]. I primi due insieme rifanno il clamp sul
+   diametro com'era (`+null` fa 0, `14·B/0` fa infinito, e nessuno lo ferma). */
+const MODULO = "apps/genesi/genesi-data.js";
+const DIFETTI = [
+  [MODULO, `H = num(o.H), d = num(o.diam), stem = num(o.stem);`, `H = num(o.H), d = +o.diam, stem = num(o.stem);`],
+  [MODULO, `  if (!(d > 0)) parti.push(INDICE_SENZA_CONTO.diametro);\n`, ``],
+  [MODULO, `const sub = (o.sub === undefined) ? 0 : num(o.sub);`, `const sub = +o.sub || 0;`],
+  [MODULO, `fragChe:_fk.che||_ind.che, fragCome:_fk.come||_ind.come,`, `fragChe:_fk.che, fragCome:_fk.come,`],
+];
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    const perQui = DIFETTI.filter(([file]) => p.endsWith(file));
+    if (perQui.length) {
+      let t = corpo.toString("utf8");
+      for (const [, a, b] of perQui) if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); }
+      corpo = Buffer.from(t, "utf8");
+    }
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* il contrassegno col proprio pid, riletto DAL SERVER: una porta già occupata e riusata misura la copia di un altro */
+const SEGNO = join(R, "__genesi-indice-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-indice-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server: misurerei la sua copia.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+
+let ok = 0, ko = 0; const nonMisurati = [], caduti = new Set();
+const dice = (c, t, x, segno) => {
+  if (c) { ok++; console.log(`  ok  ${t}`); }
+  else { ko++; if (segno) caduti.add(segno); console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 260))}` : ""}`); }
+};
+
+const DESIGN = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9,
+  esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false,
+  ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300,
+  perRow: 12, file: 1 };
+
+/* apre una volata salvata e fa uscire i due documenti; `ritocca` cambia il progetto salvato */
+async function documenti(nome, ritocca) {
+  const pg = await b.newPage({ viewport: { width: 430, height: 950 }, acceptDownloads: true });
+  const errori = []; pg.on("pageerror", (e) => errori.push(e.message));
+  const d = { ...DESIGN }; ritocca(d);
+  await pg.addInitScript((dd) => {
+    localStorage.setItem("genesiDisclaimerV1", "1");
+    localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Fronte Nord", data: "2026-07-12", sintesi: "12 fori", design: dd }]));
+    window.open = () => ({ document: { write: (h) => { window.__doc = (window.__doc || "") + h; }, close() {} }, focus() {}, print() {} });
+  }, d);
+  await pg.route("https://www.gstatic.com/**", (r) => r.abort());   // senza rete vera l'import resterebbe appeso
+  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pg.waitForFunction(() => document.getElementById("loginBtn") || document.querySelector(".hg-item"), null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(1200);
+  await pg.evaluate(() => {
+    const l = document.getElementById("loginBtn"); if (l) l.click();
+    const c = document.getElementById("consensoOk");
+    if (c) { document.getElementById("disclaimerChk").checked = true; c.classList.remove("disabled"); c.click(); }
+  });
+  await pg.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'), null, { timeout: 10000 }).catch(() => {});
+  await pg.evaluate(() => { const bt = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (bt) bt.click(); });
+  const aperta = await pg.waitForFunction(() => document.body.className.includes("scr-design"), null, { timeout: 10000 }).then(() => true).catch(() => false);
+  if (!aperta) { nonMisurati.push(`${nome} (la volata non si è aperta nel 2D)`); await pg.close(); return null; }
+  await pg.waitForTimeout(600);
+  const apertura = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((t) => t.textContent.trim()).join(" | "));
+  let csv = null;
+  try {
+    const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 8000 }), pg.evaluate(() => document.getElementById("btn-scheda-csv")?.click())]);
+    csv = readFileSync(await dl.path(), "utf8");
+  } catch (e) { csv = null; }
+  await pg.evaluate(() => { window.__doc = null; document.getElementById("btn-report")?.click(); });
+  await pg.waitForFunction(() => window.__doc && window.__doc.includes("Frammentazione x20"), null, { timeout: 8000 }).catch(() => {});
+  const cella = await pg.evaluate(() => {
+    const dd = window.__doc || "", i = dd.indexOf("Frammentazione x20"); if (i < 0) return null;
+    const j = dd.indexOf("MIC (carica", i);
+    return dd.slice(i, j < 0 ? i + 600 : j).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace("Frammentazione x20 / x50 / x80", "").trim();
+  });
+  await pg.close();
+  if (csv === null || cella === null) { nonMisurati.push(`${nome} (${csv === null ? "il CSV della scheda non è uscito" : "il foglio non ha la riga della frammentazione"})`); return null; }
+  const righe = Object.fromEntries(csv.split("\n").map((r) => r.replace(/\r$/, "")).filter((r) => r.includes(";")).map((r) => { const i = r.indexOf(";"); return [r.slice(0, i), r.slice(i + 1)]; }));
+  return { apertura, errori, cella,
+    x: [righe["X20 (cm)"], righe["X50 (cm)"], righe["X80 (cm)"]], esito: righe["Esito frammentazione"] || "", perche: righe["Perche la frammentazione non e calcolabile"] || "" };
+}
+
+console.log(`\n════════ Genesi: l'indice di uniformità non si inventa${CONTROPROVA ? " · controprova" : ""} ════════`);
+
+/* 0 — il controllo: la volata sana, con la carica a mano */
+const sana = await documenti("la volata sana", () => {});
+if (sana) {
+  dice(sana.errori.length === 0, "volata sana: nessun errore di pagina", sana.errori[0]);
+  dice(sana.x.join("/") === "13/28/50" && /^calcolata/.test(sana.esito) && sana.perche === "", "volata sana: il CSV della scheda dice 13 / 28 / 50 cm, «calcolata», nessuna ragione", JSON.stringify([sana.x, sana.esito, sana.perche]));
+  dice(/^13 \/ 28 \/ 50 cm/.test(sana.cella), "volata sana: e il foglio stampabile dice lo stesso", sana.cella);
+}
+
+/* 1-3 — i tre ingressi illeggibili: la promessa all'apertura, e i due documenti che la mantengono */
+const CASI = [
+  ["diametro", "diam", "diametro", /diametro del foro non è un numero leggibile/, "6 / 28 / 93", "diam"],
+  ["borraggio", "stem", "borraggio", /borraggio non è un numero leggibile/, null, "stem"],
+  ["sottoperforazione", "sub", "sottoperforazione", /sottoperforazione non è un numero leggibile/, "12 / 28 / 53", "sub"],
+];
+for (const [nome, chiave, parola, ragione, inventata, segno] of CASI) {
+  console.log(`\n· ${nome} illeggibile, carica a mano`);
+  const r = await documenti(`${nome} illeggibile`, (d) => { d[chiave] = null; });
+  if (!r) continue;
+  dice(r.errori.length === 0, `${nome}: nessun errore di pagina`, r.errori[0]);
+  dice(r.apertura.includes("un valore non si legge: " + parola) && /restano «non calcolabile»/.test(r.apertura),
+    `${nome}: all'apertura la pagina lo NOMINA e promette «non calcolabile»`, r.apertura);
+  dice(r.x[0] === "" && r.x[2] === "" && /^non calcolabile/.test(r.esito),
+    `⛔ ${nome}: nel CSV x20 e x80 sono VUOTI e l'esito è «non calcolabile»${inventata ? ` (prima: «${inventata} cm», «calcolata»)` : ""}`, JSON.stringify([r.x, r.esito]), segno + "-numeri");
+  dice(r.x[1] === "28", `${nome}: x50 resta 28 — la mediana di Kuznetsov non dipende da lui`, r.x[1]);
+  dice(ragione.test(r.perche), `⛔ ${nome}: e il CSV dice PERCHÉ, nominando il campo${inventata ? "" : " (prima: ragione vuota)"}`, r.perche, segno + "-ragione");
+  dice(/^Non calcolabile — /.test(r.cella) && ragione.test(r.cella) && !/— \. /.test(r.cella + " ") && !/\d+ \/ \d+ \/ \d+ cm/.test(r.cella),
+    `⛔ ${nome}: il foglio stampabile scrive «Non calcolabile — » con la stessa ragione, e nessuna terna di numeri`, r.cella, segno + "-foglio");
+}
+
+/* 4 — ASSENTE non è ILLEGGIBILE: una volata salvata prima che il campo esistesse non ha un dato corrotto.
+   ⚠️ La prima stesura di questa riga pretendeva «12 / 28 / 53» (sottoperforazione a zero): è ciò che fa la FUNZIONE
+   a chi la chiama senza la chiave. La PAGINA no: aprendo un progetto senza `sub` tiene il valore che aveva (0,9 m,
+   il suo di partenza), e la curva resta 13 / 28 / 50. Misurato lanciando il banco, non dedotto. */
+console.log("\n· sottoperforazione ASSENTE (la chiave non c'è): non è un dato illeggibile");
+const assente = await documenti("sottoperforazione assente", (d) => { delete d.sub; });
+if (assente) {
+  dice(assente.x.join("/") === "13/28/50" && /^calcolata/.test(assente.esito) && /^13 \/ 28 \/ 50 cm/.test(assente.cella), "senza la chiave `sub` la pagina tiene la sottoperforazione che aveva, e la curva si conta: 13 / 28 / 50 cm nel CSV e nel foglio", JSON.stringify([assente.x, assente.esito, assente.cella]));
+  dice(!/non si legge/.test(assente.apertura), "e all'apertura la pagina non segnala niente: non è un dato corrotto, è un campo che allora non c'era", assente.apertura);
+}
+
+const ATTESE = 3 + 6 * CASI.length + 2;
+if (nonMisurati.length) {
+  console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
+  console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
+}
+console.log(`\nRisultato indice di uniformità di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
+await b.close(); srv.close();
+
+if (CONTROPROVA) {
+  /* le righe che DEVONO cadere, una famiglia per difetto rimesso */
+  const VOLUTI = ["diam-numeri", "diam-foglio", "sub-numeri", "sub-foglio", "stem-ragione", "stem-foglio"];
+  const mancati = VOLUTI.filter((v) => !caduti.has(v));
+  console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
+  const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
+  console.log(buona ? "✔ CONTROPROVA OK: col difetto rimesso il banco cade dove deve" : "✗ CONTROPROVA FALLITA: il banco non distingue (o non ha misurato tutto)");
+  process.exit(buona ? 0 : 3);
+}
+process.exit(nonMisurati.length ? 2 : (ko > 0 || ok + ko !== ATTESE ? 1 : 0));

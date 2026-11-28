@@ -1436,7 +1436,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    invenzioni si compensavano, quindi togliere la prima da sola avrebbe
    dimezzato la distanza di sgombero senza un rosso da leggere. */
          confinamentoColletto,
-         FLY_SENZA_SPALLA, FLY_SENZA_BORRAGGIO, stimaGittata, kpiVolata,
+         FLY_SENZA_SPALLA, FLY_SENZA_BORRAGGIO, stimaGittata, kpiVolata, indiceUniformita,
 /* la GRIGLIA e i METRI — vedi il blocco G21.
    ⛔ `costoVolata` sapeva già dire «non calcolabile»; a disinnescarlo erano i
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
@@ -2024,16 +2024,18 @@ function buildSim(){
      lì usciva `SIM.frag.x20/x80` — i numeri che il riquadro del 3D e la curva
      granulometrica MOSTRANO. Stessa cura di `computeKPI`: `null`, e
      `rosinRammler` lo sa già trattare. */
-  const diamMM = P.diam, stemming = (+D2.stem>0)?+D2.stem:null, A_rock = rockFactorA().A, RWS = Math.max(8, ((selEsplosivo()&&selEsplosivo().rws_pct)||100)*(1-_wetE)); // diametro foro (mm, editabile), borraggio (m, editabile), rock factor (Lilly/Cunningham da geologia), ANFO=100, RWS ridotto se foro bagnato
+  const diamMM = P.diam, A_rock = rockFactorA().A, RWS = Math.max(8, ((selEsplosivo()&&selEsplosivo().rws_pct)||100)*(1-_wetE)); // diametro foro (mm, editabile), borraggio (m, editabile), rock factor (Lilly/Cunningham da geologia), ANFO=100, RWS ridotto se foro bagnato
   /* ---- DUE ENERGIE: la quota di GAS (heave) governa lo spostamento/lancio del burden ----
      shock (VOD alta) frantuma; heave (VOD bassa, ANFO) spinge. heaveFac scala il lancio in avanti. */
   const _eVOD = (selEsplosivo()&&selEsplosivo().vod_ms)||3800;
   const _shk = Math.max(0.04, Math.min(0.96, (_eVOD*_eVOD-9e6)/(36e6-9e6)));
   const heaveFac = (0.82 + 0.48*(1-_shk)) * (1-0.5*_wetE);   // ANFO ~1.18 (lancia di piu), emulsione ~1.0, alto-shock ~0.84; ridotto se foro bagnato (lancia meno → muckpile basso/oversize)
-  const Lc = (stemming===null) ? null : Math.max(0.5, prof + (D2.sub||0) - stemming);   // lunghezza carica (m), sottoperforazione inclusa; `null` se il borraggio non si legge
+  /* ⏱️ 28/11: il conto è `indiceUniformita` nel modulo — lo stesso dei numeri della volata — col pavimento di 0,5 m
+     che questa copia aveva, e con la RAGIONE quando non si conta (prima `frag.che` restava vuota). */
+  const _indSim = indiceUniformita({ B:SPALLA, S:INTERASSE, H:prof, diam:diamMM, stem:D2.stem, sub:D2.sub, lcMin:0.5 });   // lunghezza carica (m), sottoperforazione inclusa; `null` se il borraggio non si legge
   const _fr = fragKuzRam({ kg:P.kg, vol, A:A_rock, RWS });      // blocco G13: guardia PRIMA dei clamp
   const x50 = _fr.x50;                            // cm — Kuznetsov, dal modulo (`null` se non si conta)
-  let nU = (Lc===null) ? null : (2.2 - 14*SPALLA/diamMM) * Math.sqrt((1+INTERASSE/SPALLA)/2) * (1 - 0.3/SPALLA) * (Lc/prof);  // indice uniformità — Cunningham; `null` senza borraggio
+  let nU = _indSim.calcolabile ? _indSim.n : null;  // indice uniformità — Cunningham; `null` senza borraggio
   /* precisione dell'innesco → uniformità (Cunningham 2005: ns=0.206+(1−Rs/4)^0.8, Rs=scatter/ritardo): elettronico = curva più ripida, Nonel = più dispersa */
   if(nU!==null){ const _sdT=scatterInnesco(_innId, Math.max(rit,lastDet));
     const _RsT=_sdT/Math.max(1,rit), _ns=0.206+Math.pow(Math.max(0,1-_RsT/4),0.8);
@@ -2046,7 +2048,7 @@ function buildSim(){
   /* ⚠️ `calcolabile` viaggia CON i numeri: chi disegna la granulometria deve
      poter distinguere «non si conta» da un numero, e `Math.round(null)` fa 0
      mentre `+null.toFixed(2)` solleva. */
-  const frag = { calcolabile:_fr.calcolabile && _rr.calcolabile, che:_fr.che, come:_fr.come,
+  const frag = { calcolabile:_fr.calcolabile && _rr.calcolabile, che:_fr.che||_indSim.che, come:_fr.come||_indSim.come,
     x50:x50===null?null:Math.round(x50), x80:x80===null?null:Math.round(x80), x20:x20===null?null:Math.round(x20),
     n:nU===null?null:+nU.toFixed(2), xc, pf:pf===null?null:+pf.toFixed(2),
     A:+A_rock.toFixed(3), RWS:+RWS.toFixed(1), kg:P.kg, prof:prof, sbRatio:+(INTERASSE/Math.max(0.1,SPALLA)).toFixed(3) };  // input per il calcolo inverso della maglia

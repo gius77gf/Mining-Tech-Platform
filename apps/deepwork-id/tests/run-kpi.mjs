@@ -37591,7 +37591,7 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq(/P\.fori = valoreCampo\(gvv\('pFori'\), P\.fori, 6, 24, true\);/.test(CODICE_G), true,
       "`readParams` legge i fori con la stessa funzione delle sue quattro righe vicine");
     eq(quante(/D2\.stem\|\|2\.5/g), 0, "il borraggio non entra più nell'indice di uniformità con un 2,5 di comodo");
-    eq(/const _stemKpi=\(\+D2\.stem>0\)\?\+D2\.stem:null;/.test(_corpoDelModulo("kpiVolata")), true,   // ⏱️ 28/11: i KPI sono nel modulo (`kpiVolata`)
+    eq(/const _ind=indiceUniformita\(\{ B, S, H, diam:D2\.diam, stem:D2\.stem, sub:D2\.sub, lcMin:0\.4 \}\);\n  const nU=_ind\.calcolabile \? Math\.max\(0\.7,Math\.min\(2\.2,_ind\.n\)\) : null;/.test(_corpoDelModulo("kpiVolata")), true,   // ⏱️ 28/11: i KPI sono nel modulo, e l'indice lo conta `indiceUniformita` (che al borraggio illeggibile risponde null CON la ragione)
       "e quando non si legge, l'indice è `null`: la pezzatura lo dichiara invece di stimarla");
     /* ⚠️ E questo è il ripiego MORTO dichiarato: `pRit` è un `<select>` con una
        `selected`, quindi il suo `|| 42` non può scattare. Resta scritto, e
@@ -44472,6 +44472,56 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/\nfunction flyrockEst\(\)\{ return stimaGittata\(D2, \{ esplosivo:\(typeof selEsplosivo==='function'&&selEsplosivo\(\)\)\|\|\{\}, roccia:selRoccia\(\) \}\); \}\n/.test(pag) && !/const lff=\(B\)=>/.test(pag) && !/Llund=30\.1\*Math\.pow/.test(pag),
       "la pagina passa il progetto e le due voci di catalogo, e il corpo di prima non è rimasto lì come seconda copia");
+  });
+
+  test("⛔ Genesi · indiceUniformita: la formula di Cunningham in un posto solo — un clamp non è una guardia, e un «non si conta» porta la sua ragione (28/11)", () => {
+    const b = { B: 3, S: 3.5, H: 10, diam: 102, stem: 2.2, sub: 0.9, lcMin: 0.4 };
+    const f = (q) => genesi.indiceUniformita({ ...b, ...q }), n6 = (q) => { const r = f(q); return [r.n === null ? null : +r.n.toFixed(6), r.Lc === null ? null : +r.Lc.toFixed(4), r.calcolabile]; };
+    /* i numeri: valori scritti, non la formula rifatta qui (una copia dentro la prova resterebbe verde col difetto rimesso) */
+    eq(n6({}), [1.457362, 8.7, true], "il progetto di tutti i giorni (3 × 3,5 × 10 m, Ø102, borraggio 2,2, sub 0,9): n 1,4574 su una carica di 8,7 m");
+    eq(n6({ B: 4.5, diam: 76 }), [1.049624, 8.7, true], "spalla larga su un foro piccolo: l'indice scende");
+    eq(n6({ S: 3 }), [1.400188, 8.7, true], "maglia quadrata");
+    eq(n6({ diam: 165, B: 5, S: 6, H: 15, stem: 4, sub: 1.5 }), [1.458904, 12.5, true], "una volata grossa");
+    eq(n6({ H: 6, sub: 0 }), [1.060915, 3.8, true], "banco basso senza sottoperforazione");
+    eq([f({}).che, f({}).come], ["", ""], "quando si conta non c'è nessuna ragione scritta");
+    /* il pavimento della lunghezza di carica è di chi chiama: 0,4 m i numeri della volata, 0,5 la simulazione */
+    eq([n6({ stem: 12 }), n6({ stem: 12, lcMin: 0.5 })], [[0.067005, 0.4, true], [0.083756, 0.5, true]], "borraggio più lungo del foro: la carica si ferma al pavimento, e i due chiamanti tengono ognuno il suo");
+    eq(n6({ lcMin: undefined }), [1.457362, 8.7, true], "senza pavimento dichiarato vale 0,4");
+    /* la sottoperforazione: ASSENTE vale zero (una volata salvata prima che il campo esistesse), ILLEGGIBILE no */
+    eq([n6({ sub: undefined }), n6({ sub: 0 })], [[1.306601, 7.8, true], [1.306601, 7.8, true]], "sub assente = zero, com'era");
+    for (const x of [null, "", "abc", NaN]) eq([f({ sub: x }).n, f({ sub: x }).calcolabile, f({ sub: x }).che], [null, false, genesi.INDICE_SENZA_CONTO.sub.che], "sub " + JSON.stringify(x) + ": non si conta, e dice che è la sottoperforazione (prima: contata zero da un ||0)");
+    /* ⛔ IL DIAMETRO: prima `14·B/diam` andava a infinito e il clamp lo chiudeva sul minimo 0,7 — un numero */
+    for (const x of [null, "", 0, "abc", undefined, -102]) eq([f({ diam: x }).n, f({ diam: x }).Lc, f({ diam: x }).calcolabile, f({ diam: x }).che, f({ diam: x }).come],
+      [null, null, false, genesi.INDICE_SENZA_CONTO.diametro.che, genesi.INDICE_SENZA_CONTO.diametro.come], "diametro " + JSON.stringify(x) + ": null con la ragione, non un indice chiuso sul minimo");
+    /* il borraggio: la guardia c'era, la ragione no */
+    for (const x of [null, "", 0, "x", undefined]) eq([f({ stem: x }).n, f({ stem: x }).calcolabile, f({ stem: x }).che], [null, false, genesi.INDICE_SENZA_CONTO.borraggio.che], "borraggio " + JSON.stringify(x) + ": null, e la ragione è scritta");
+    for (const q of [{ B: null }, { S: 0 }, { H: "" }]) eq([f(q).n, f(q).che], [null, genesi.INDICE_SENZA_CONTO.maglia.che], "maglia illeggibile (" + JSON.stringify(q) + ")");
+    const due = f({ diam: null, stem: null });
+    eq([due.che, due.come], [genesi.INDICE_SENZA_CONTO.diametro.che + "; e " + genesi.INDICE_SENZA_CONTO.borraggio.che, genesi.INDICE_SENZA_CONTO.diametro.come + " " + genesi.INDICE_SENZA_CONTO.borraggio.come], "se ne mancano due li nomina TUTTI E DUE");
+    eq([genesi.indiceUniformita().calcolabile, genesi.indiceUniformita(null).n], [false, null], "senza argomento non solleva");
+    ok(Object.values(genesi.INDICE_SENZA_CONTO).every((r) => r.che.length > 30 && r.come.length > 20 && !/\.$/.test(r.che) && /\.$/.test(r.come)), "le quattro ragioni: `che` senza punto (lo mette chi le stampa), `come` col suo");
+
+    /* E I NUMERI DELLA VOLATA LO LEGGONO: tre casi che prima uscivano tranquilli o muti */
+    const ESPL = JSON.parse(readFileSync(join(HERE, "../../genesi/esplosivi.json"), "utf8"));
+    const calcare = genesi.ROCCE.find((r) => r.id === "calcare"), C = { esplosivo: ESPL.find((e) => e.id === "anfo-standard"), roccia: calcare, sito: genesi.costantiPpvLitologia(calcare.vp) };
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9,
+      recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, esplosivo: "anfo-standard", roccia: "calcare" };
+    const kpi = (q) => { const d = { ...P, ...q }; d.holes = genesi.generaMaglia(3, 3.5, 2, 8, 3, true); genesi.sequenzaSuMaglia(d.holes, 42, 100, 3.5, "sx", "diagonale"); return genesi.kpiVolata(d, C); };
+    const t = (k) => [k.x20, k.x50, k.x80, k.fragCalcolabile, k.fragChe, k.fragCome];
+    eq(t(kpi({})), [13, 28, 50, true, "", ""], "il progetto sano non è cambiato: 13 / 28 / 50 cm");
+    eq(t(kpi({ diam: null })), [null, 28, null, false, genesi.INDICE_SENZA_CONTO.diametro.che, genesi.INDICE_SENZA_CONTO.diametro.come], "⛔ diametro illeggibile: x20 e x80 NON escono (prima: «6 / 28 / 93 cm» con la bandiera vera); x50 resta, non dipende dal diametro");
+    eq(t(kpi({ stem: null })), [null, 28, null, false, genesi.INDICE_SENZA_CONTO.borraggio.che, genesi.INDICE_SENZA_CONTO.borraggio.come], "⛔ borraggio illeggibile: la ragione c'è (prima `fragChe` era vuota: «La pezzatura prevista non c’è: . »)");
+    eq(t(kpi({ sub: null })), [null, 28, null, false, genesi.INDICE_SENZA_CONTO.sub.che, genesi.INDICE_SENZA_CONTO.sub.come], "⛔ sottoperforazione illeggibile: non più contata zero (prima: 12 / 28 / 53)");
+    eq(t(kpi({ sub: undefined })).slice(0, 4), [12, 28, 53, true], "sottoperforazione ASSENTE: zero, com'era");
+    const kKg = kpi({ kg: null, stem: null });
+    ok(/carica per foro/.test(kKg.fragChe) && !/borraggio/.test(kKg.fragChe), "se manca anche la carica, la prima ragione è la SUA: senza x50 l'indice non serve a niente");
+
+    /* la formula è scritta UNA volta: né la pagina né `kpiVolata` la rifanno */
+    const pag = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8")), mod = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"));
+    eq([(pag.match(/2\.2\s*-\s*14\s*\*/g) || []).length, (mod.match(/2\.2\s*-\s*14\s*\*/g) || []).length], [0, 1], "«2,2 − 14·B/d» compare zero volte nella pagina e una nel modulo");
+    ok(/const _indSim = indiceUniformita\(\{ B:SPALLA, S:INTERASSE, H:prof, diam:diamMM, stem:D2\.stem, sub:D2\.sub, lcMin:0\.5 \}\);/.test(pag) && /let nU = _indSim\.calcolabile \? _indSim\.n : null;/.test(pag), "la simulazione 3D la chiede al modulo, col suo pavimento di 0,5 m");
+    ok(/che:_fr\.che\|\|_indSim\.che, come:_fr\.come\|\|_indSim\.come,/.test(pag), "e porta la ragione dell'indice nel riquadro della granulometria");
+    ok(!/D2\.sub\s*\|\|\s*0\)\s*-\s*(stemming|_stemKpi)/.test(pag + mod), "il `(D2.sub||0)` dentro la lunghezza di carica non c'è più in nessuno dei due");
   });
 
   test("⛔ Genesi · stimaGittata: senza la resistenza della roccia risponde «non calcolabile», non NaN con la bandiera vera (28/11)", () => {

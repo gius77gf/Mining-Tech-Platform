@@ -2345,6 +2345,48 @@ export function curvaBurdenCarica(opz){
   return righe;
 }
 
+/* ⛔ L'INDICE DI UNIFORMITÀ IN UN POSTO SOLO (28/11) — e la differenza fra un clamp e una guardia, un'altra volta.
+   La formula di Cunningham era scritta DUE volte: nei numeri della volata (`kpiVolata`) e nella simulazione 3D
+   (`buildSim` nella pagina), con due pavimenti diversi per la lunghezza di carica (0,4 e 0,5 m) e gli stessi tre buchi:
+   · **diametro illeggibile** → `14·B/diam` va a infinito, e il `Math.max(0.7, …)` che viene dopo lo chiudeva sul
+     MINIMO: uscivano «6 / 28 / 93 cm» con `fragCalcolabile` vera — la curva più dispersa che il modello sappia dire,
+     su un dato che nessuno aveva letto. Misurato chiamando `kpiVolata` da node il giorno in cui è salita qui;
+   · **sottoperforazione `null`** → contata zero da un `||0` (la carica 0,9 m più corta, x20/x80 da 13/50 a 12/53);
+   · **borraggio illeggibile** → qui la guardia c'era (`null`), ma SENZA la ragione: `fragChe` restava vuota, e la
+     pagina scriveva «La pezzatura prevista non c’è: . », il foglio «Non calcolabile — . ».
+   Torna l'indice GREZZO (`n`): chi lo usa lo chiude fra 0,7 e 2,2 dopo averci messo del suo (la simulazione lo
+   moltiplica per la precisione dell'innesco PRIMA di chiuderlo, i numeri della volata no), e `lcMin` è il pavimento
+   della lunghezza di carica che ognuno dei due aveva. ⛔ La FORMULA non è cambiata: stessa espressione, stesso ordine.
+   ⚠️ `sub` ASSENTE (`undefined`: una volata salvata prima che il campo esistesse) vale zero, com'era; `null`, `''` o
+   una parola sono un valore che c'è ed è illeggibile — la stessa differenza che fa `volataSenzaValori`. */
+export const INDICE_SENZA_CONTO = {
+  maglia:    { che:'spalla, interasse o altezza del banco non sono numeri leggibili, e l’indice di uniformità — quello che decide x20 e x80 — li vuole tutti e tre',
+               come:'Reimposta spalla, interasse e altezza del banco nei parametri della volata.' },
+  diametro:  { che:'il diametro del foro non è un numero leggibile, e l’indice di uniformità — quello che decide x20 e x80 — dipende dal rapporto fra spalla e diametro',
+               come:'Reimposta il diametro del foro nei parametri della volata.' },
+  borraggio: { che:'il borraggio non è un numero leggibile, e la lunghezza della carica — da cui esce l’indice di uniformità, cioè x20 e x80 — è il foro meno il borraggio',
+               come:'Reimposta il borraggio nei parametri della volata.' },
+  sub:       { che:'la sottoperforazione non è un numero leggibile, e la lunghezza della carica — da cui esce l’indice di uniformità, cioè x20 e x80 — la comprende',
+               come:'Reimposta la sottoperforazione nei parametri della volata (zero, se non c’è).' },
+};
+export function indiceUniformita(v){
+  const o = v || {};
+  const num = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
+  const B = num(o.B), S = num(o.S), H = num(o.H), d = num(o.diam), stem = num(o.stem);
+  const sub = (o.sub === undefined) ? 0 : num(o.sub);
+  const lcMin = Number.isFinite(num(o.lcMin)) ? +o.lcMin : 0.4;
+  const parti = [];
+  if (!(B > 0) || !(S > 0) || !(H > 0)) parti.push(INDICE_SENZA_CONTO.maglia);
+  if (!(d > 0)) parti.push(INDICE_SENZA_CONTO.diametro);
+  if (!(stem > 0)) parti.push(INDICE_SENZA_CONTO.borraggio);
+  if (!Number.isFinite(sub)) parti.push(INDICE_SENZA_CONTO.sub);
+  if (parti.length) return { n:null, Lc:null, calcolabile:false,
+    che: parti.map(p => p.che).join('; e '), come: parti.map(p => p.come).join(' ') };
+  const Lc = Math.max(lcMin, H + sub - stem);
+  const n = (2.2-14*B/d)*Math.sqrt((1+S/B)/2)*(1-0.3/B)*(Lc/H);
+  return { n, Lc, calcolabile:true, che:'', come:'' };
+}
+
 /* La curva Rosin-Rammler intorno a una pezzatura mediana: dimensione
    caratteristica e i due passanti che la pagina mostra. `null` su tutt'e tre
    quando manca `x50` o l'indice di uniformità — un x20 inventato è la stessa
@@ -4269,10 +4311,11 @@ export function kpiVolata(progetto, catalogo){
      vale 2,5 qualunque cosa il progetto avesse scritto, e `fragCalcolabile`
      restava `true`. `rosinRammler` sa già rispondere «non calcolabile» a un
      indice che non c'è: gli si passa `null` invece di un numero inventato. */
-  const _stemKpi=(+D2.stem>0)?+D2.stem:null;
-  const Lc=(_stemKpi===null)?null:Math.max(0.4,H+(D2.sub||0)-_stemKpi);
-  let nU=null;
-  if(Lc!==null){ nU=(2.2-14*B/D2.diam)*Math.sqrt((1+S/B)/2)*(1-0.3/B)*(Lc/H); nU=Math.max(0.7,Math.min(2.2,nU)); }
+  /* ⏱️ 28/11: l'indice lo conta `indiceUniformita`, la stessa funzione della simulazione 3D, e porta la sua ragione.
+     Prima stava qui a mano: col diametro illeggibile il clamp qui sotto lo chiudeva sul minimo e la curva usciva
+     lo stesso («6 / 28 / 93 cm»), con la bandiera vera. Il clamp resta, per i dati veri ma estremi. */
+  const _ind=indiceUniformita({ B, S, H, diam:D2.diam, stem:D2.stem, sub:D2.sub, lcMin:0.4 });
+  const nU=_ind.calcolabile ? Math.max(0.7,Math.min(2.2,_ind.n)) : null;
   const _rr=rosinRammler(x50, nU);
   const xc=_rr.xc, x80=_rr.x80, x20=_rr.x20;
   /* ⛔ SENZA MIC NON C'È UNA PPV, E NON C'È NEMMENO UN NUMERO PICCOLO.
@@ -4353,7 +4396,7 @@ export function kpiVolata(progetto, catalogo){
   return { nf, qtot:qtot===null?null:Math.round(qtot), pf:pf===null?null:+pf.toFixed(2),
     cost:_cK.calcolabile?Math.round(_cK.tot):null, costCalcolabile:_cK.calcolabile,
     costChe:_cK.che, costCome:_cK.come,
-    fragCalcolabile:_fk.calcolabile && _rr.calcolabile, fragChe:_fk.che, fragCome:_fk.come,
+    fragCalcolabile:_fk.calcolabile && _rr.calcolabile, fragChe:_fk.che||_ind.che, fragCome:_fk.come||_ind.come,
     x20:x20===null?null:Math.round(x20), x50:x50===null?null:Math.round(x50), x80:x80===null?null:Math.round(x80),
     mic:_m.calcolabile?+mic.toFixed(1):null, micCalcolabile:_m.calcolabile,
     micChe:_m.che, micCome:_m.come, micChi:_m.chi, db:_m.db===null?null:Math.round(_m.db),

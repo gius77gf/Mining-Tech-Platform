@@ -491,6 +491,8 @@ const BANCHI = [
   ['barra del tempo col dito · controprova', 'genesi-linea-tempo-dito.mjs', ['--controprova'], true],
   ["la qualità che si abbassa non ferma lo sparo (Genesi)", 'genesi-qualita-non-ferma.mjs', []],
   ['qualità che non ferma lo sparo · controprova', 'genesi-qualita-non-ferma.mjs', ['--controprova'], true],
+  ["l'indice di uniformità di Genesi non si inventa (x20 e x80 con un ingresso illeggibile)", 'genesi-indice-uniformita.mjs', []],
+  ['indice di uniformità di Genesi · controprova', 'genesi-indice-uniformita.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
