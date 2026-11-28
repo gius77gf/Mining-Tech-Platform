@@ -3114,6 +3114,13 @@ export function capienzaFori(holes, progetto){
   });
   return out;
 }
+/* ⏱️ 28/11 (B3) — LA FRASE DELLA CAPIENZA, salita dalla pagina com'era (tre righe, pura: prende la riga che
+   `capienzaFori` ha calcolato e la dice). La usano la scheda del foro, la tabella dei fori, la scheda volata e il
+   messaggio di chi ha appena scritto un valore: un conto solo e una frase sola, in quattro posti. */
+export function capienzaFrase(q, soggetto){
+  return gnum(q.kg,0)+' kg in '+(soggetto||'un foro')+' che ne tiene circa '+gnum(q.capienza,0)
+    +' ('+gfix(q.prof,1)+' m di foro, '+gfix(q.stem,1)+' m di borraggio, Ø'+gnum(q.diam,0)+' mm)';
+}
 
 /* ══════════════════════════════════════════════════════════════════════
    F4 (26/11) — LA TABELLA DEI FORI: una riga per foro, tutti insieme.

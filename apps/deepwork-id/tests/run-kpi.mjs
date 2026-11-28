@@ -44531,6 +44531,20 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("Genesi · capienzaFrase (B3): la frase della capienza vive nel modulo, una sola per i suoi quattro posti (28/11)", () => {
+    const riga = { kg: 74, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 };
+    eq(genesi.capienzaFrase(riga), "74 kg in un foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "senza soggetto dice «un foro»");
+    eq(genesi.capienzaFrase(riga, "questo foro"), "74 kg in questo foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "col soggetto, quello");
+    eq(genesi.capienzaFrase({ kg: 1250, capienza: 1100.6, prof: 12.25, stem: 0, diam: 165 }, "un foro"), "1.250 kg in un foro che ne tiene circa 1.101 (12,3 m di foro, 0,0 m di borraggio, Ø165 mm)", "le migliaia col punto, i decimali con la virgola, il borraggio zero resta zero");
+    ok(!/null|undefined|NaN/.test(genesi.capienzaFrase({ kg: null, capienza: undefined, prof: "abc", stem: null, diam: null })), "un valore che manca esce come lo scrive il formattatore di Genesi, non come una parola del codice", genesi.capienzaFrase({ kg: null, capienza: undefined, prof: "abc", stem: null, diam: null }));
+    // dal conto vero: la riga che `capienzaFori` calcola è quella che la frase dice
+    const q = genesi.capienzaFori([{ id: "f1" }], { diam: 102, prof: 10, sub: 0.9, stem: 2.2, kg: 90, densita: 0.82 });
+    eq(q.nonEntra.length, 1, "un foro da 90 kg in una colonna che ne tiene 58: non entra");
+    eq(genesi.capienzaFrase(q.nonEntra[0], "questo foro"), "90 kg in questo foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "e la frase si compone sulla riga che `capienzaFori` ha calcolato");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq([(pag.match(/function capienzaFrase/g) || []).length, (pag.match(/capienzaFrase\(/g) || []).length], [0, 5], "nella pagina non c'è più la funzione, e i suoi cinque punti chiamano quella del modulo");
+  });
+
   test("⛔ Genesi · nel 3D la precisione dell'innesco non divide per uno quando il ritardo tra fori manca (28/11)", () => {
     /* Misurato sullo schermo: sequenza «riga per riga» (che il ritardo tra fori non lo usa) con quel campo
        illeggibile → la simulazione parte, e l'indice di uniformità usciva 1,17 invece di 1,74 (x80 58 cm invece
