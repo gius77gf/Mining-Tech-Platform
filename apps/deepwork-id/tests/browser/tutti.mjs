@@ -495,6 +495,8 @@ const BANCHI = [
   ['indice di uniformità di Genesi · controprova', 'genesi-indice-uniformita.mjs', ['--controprova'], true],
   ["nel pannello del 3D di Genesi la mediana non si nega quando manca solo la curva", 'genesi-mediana-nel-3d.mjs', []],
   ['mediana nel pannello del 3D di Genesi · controprova', 'genesi-mediana-nel-3d.mjs', ['--controprova'], true],
+  ["il ritardo che non si legge non diventa «tutti i fori a zero millisecondi» (Genesi)", 'genesi-ritardo-illeggibile.mjs', []],
+  ['ritardo illeggibile di Genesi · controprova', 'genesi-ritardo-illeggibile.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

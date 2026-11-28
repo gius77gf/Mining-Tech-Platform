@@ -1311,12 +1311,20 @@ export function xmlPianoInnesco(p){
     return v===null
       ? '<'+nome+' unit="'+unit+'" status="non-calcolabile"/>'
       : '<'+nome+' unit="'+unit+'">'+e(dec==null?v:v.toFixed(dec))+'</'+nome+'>'; };
-  const _mancanti=['B','S','diam','prof','kg','stem'].filter(k=>_num(p&&p[k])===null);
+  /* ⏱️ 28/11: e i RITARDI. Erano rimasti fuori dall'elenco, scritti `+p.ritardo||0`: col ritardo tra fori illeggibile
+     il file usciva con `<HoleDelay>0`, ogni foro a `<Delay>0.0`, e nessun avviso — cioè «sparano tutti insieme», detto
+     al software che programma i detonatori. Il ritardo fra FILE conta solo se è scritto e illeggibile (assente o zero
+     vale 2× i fori, com'è sempre stato), e si dichiara col suo nome. */
+  const _ritX=ritardiDellaSequenza(p&&p.ritardo, p&&p.ritardoFila, 2, p&&p.sequenza);
+  const _foriSenzaTempo=((p&&p.fori)||[]).filter(h=>_num(h&&h.tDet)===null).length;
+  const _mancanti=['B','S','diam','prof','kg','stem'].filter(k=>_num(p&&p[k])===null).concat(_ritX.manca);
   let xml='<?xml version="1.0" encoding="UTF-8"?>\n';
   xml+='<!-- Genesi: bozza di interscambio in stile IREDES (non conformità certificata) -->\n';
   if(!micOk) xml+='<!-- ATTENZIONE: la carica massima per ritardo (MIC) NON e\' calcolabile su questo '
     +'progetto, e per questo MaxInstantCharge esce senza valore invece che a zero. '
     +'Non usare questo piano per programmare i detonatori finche\' la MIC non c\'e\'. -->\n';
+  if(_foriSenzaTempo) xml+='<!-- ATTENZIONE: '+_foriSenzaTempo+' fori NON hanno un ritardo assegnato: il loro Delay esce '
+    +'senza valore (status="non-calcolabile") invece che a zero. Non usare questo piano per programmare i detonatori. -->\n';
   if(_mancanti.length) xml+='<!-- ATTENZIONE: '+_mancanti.length+' valori del progetto NON sono leggibili '
     +'(status="non-calcolabile"): escono senza valore invece che a zero. '
     +'Non usare questo piano per programmare i detonatori ne\' per perforare. -->\n';
@@ -1338,9 +1346,10 @@ export function xmlPianoInnesco(p){
   xml+='    <Explosive>'+e(p.esplosivo)+'</Explosive>\n';
   xml+='    <Initiation id="'+e(inn.id)+'">'+e(inn.nome)+'</Initiation>\n';
   xml+='    <Sequence>'+e(p.sequenza||'diagonale')+'</Sequence>\n';
-  xml+='    <HoleDelay unit="ms">'+e(+p.ritardo||0)+'</HoleDelay>\n';
-  xml+='    <RowDelay unit="ms">'+e(+p.ritardoFila||0)+'</RowDelay>\n';
-  xml+='    <LastDetonation unit="ms">'+e((+p.lastDet||0).toFixed(1))+'</LastDetonation>\n';
+  xml+='    '+_tag('HoleDelay','ms',p.ritardo)+'\n';
+  /* la fila assente o a zero resta «0», com'era (vale 2× i fori: chi rilegge ignora lo zero e tiene il suo) */
+  xml+='    '+((p.ritardoFila===undefined||p.ritardoFila===0) ? '<RowDelay unit="ms">0</RowDelay>' : _tag('RowDelay','ms',p.ritardoFila))+'\n';
+  xml+='    '+(_foriSenzaTempo ? _tag('LastDetonation','ms',null) : '<LastDetonation unit="ms">'+e((+p.lastDet||0).toFixed(1))+'</LastDetonation>')+'\n';
   /* ⛔ QUESTO FILE LO LEGGE IL SOFTWARE CHE PROGRAMMA I DETONATORI, e fino al
      09/08 una MIC non calcolabile ci finiva dentro come **`0.0`**: `+null||0`
      fa zero, e zero chili per ritardo è la volata più innocua che esista. È
@@ -1392,7 +1401,7 @@ export function xmlPianoInnesco(p){
     if(valoreProprioDiForo(h,'diam')!==null) xml+='      '+_tag('HoleDiameter','mm',valoreProprioDiForo(h,'diam'))+'\n';
     /* F6b — gradi dalla verticale, verso la faccia; solo quando è del foro */
     if(valoreProprioDiForo(h,'incl')!==null) xml+='      '+_tag('Inclination','deg',valoreProprioDiForo(h,'incl'))+'\n';
-    xml+='      <Delay unit="ms">'+e((+h.tDet||0).toFixed(1))+'</Delay>\n';
+    xml+='      '+_tag('Delay','ms',h.tDet,1)+'\n';
     xml+='    </Hole>\n';
   });
   xml+='  </Holes>\n';
@@ -4188,9 +4197,30 @@ export function innTaglioOk(D2, dt){ return taglioRealizzabile(dt, D2.innesco, I
    ragione di `caricaLeggibile`: la MIC senza fori e la distanza senza metri
    sono due «non lo so» diversi e mandano a correggere due campi diversi.
    Confonderli rimanderebbe a disegnare i fori chi ha solo il recettore vuoto. */
+/* ⛔ 28/11 — «NESSUNO HA ANCORA CALCOLATO LA SEQUENZA» NON È «LA SEQUENZA NON SI PUÒ CALCOLARE». `micFinestra` conta a
+   0 ms un foro senza tempo: è il verso prudente deciso in G11, e resta — una volata disegnata e non ancora sequenziata
+   non promette che i fori si separino. Ma quando i tempi mancano perché il RITARDO del progetto non si legge, la
+   pagina ha appena detto all'utente che «i numeri che dipendono da lui restano non calcolabile». Mostrare «MIC 1.392
+   kg» e sotto «PPV 75 mm/s — SUPERA: riduci la MIC, meno kg per foro» è un allarme fabbricato da un campo rovinato,
+   con un consiglio sbagliato (la carica non c'entra). Qui — nel punto unico da cui passano tutti i lettori della MIC —
+   si dice la verità: non calcolabile, e quale campo riscrivere. `micFinestra` non è toccata. */
+function _micSenzaRitardo(D2){
+  const H = Array.isArray(D2.holes) ? D2.holes : [];
+  if (!H.length) return null;
+  const fin = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
+  if (H.every((h) => fin(h && h.tDet))) return null;                       // tutti i fori hanno un tempo (anche messo a mano): si conta
+  const nFile = new Set(H.map((h) => Math.round(+h.my * 10))).size;
+  const r = ritardiDellaSequenza(D2.ritardo, D2.ritardoFila, nFile, D2.sequenza);
+  if (r.calcolabile) return null;                                          // i ritardi si leggono: è la sequenza non ancora calcolata (G11)
+  const nomi = r.manca.map((k) => CAMPI_VOLATA[k] || k);
+  return { che: (nomi.length === 1 ? 'il ' + nomi[0] + ' non è un numero leggibile' : 'il ' + nomi.join(' e il ') + ' non sono numeri leggibili')
+      + ', e senza i ritardi non si sa quali fori partono nella stessa finestra di 8 ms',
+    come: 'Reimposta ' + (nomi.length === 1 ? 'il ' + nomi[0] : 'i due ritardi') + ' nei parametri della volata.' };
+}
 export function micDaMostrareDi(progetto){
   const D2 = progetto;
-  const mic=micFinestra(D2.holes, D2.kg), es=esitoMic(mic), perche=micSenzaConto(D2.holes, D2.kg);
+  const _senzaRit=_micSenzaRitardo(D2);
+  const mic=_senzaRit ? null : micFinestra(D2.holes, D2.kg), es=esitoMic(mic), perche=micSenzaConto(D2.holes, D2.kg) || _senzaRit;
   const senzaDist=ppvSenzaDistanza(D2.recDist);
   return { mic:es.calcolabile?mic:null, calcolabile:es.calcolabile, verdetto:es.verdetto,
     classe:es.classe, che:perche?perche.che:'', come:perche?perche.come:'',
@@ -5168,12 +5198,49 @@ export function computeEnergia2D(D2){ energiaSuMaglia(D2.holes, D2.prof, D2.S, D
    principio per cui `shared/dw-ponti.js` tiene la logica FRA le app e non
    la duplica, applicato qui alla logica FRA le fasi del progetto. Il
    trasloco resta "parola per parola" sul calcolo, non un rifacimento. */
+/* ⛔ 28/11 — SENZA UN RITARDO LEGGIBILE NON C'È UNA SEQUENZA, E NON C'È NEMMENO UNO ZERO. Misurato sullo schermo: una
+   volata salvata col «ritardo tra fori» rovinato si apre con l'avviso «finché manca, i numeri che dipendono da lui
+   restano non calcolabile» — e qui `cd*null` faceva **0**: tutti i fori di una fila a 0 ms, scritti come tempi veri.
+   Da lì: «MIC 696 kg — partono insieme a 0 ms» (la vera è 58), «PPV 44,0 mm/s — SUPERA» (la vera è 6,4), e il piano
+   d'innesco XML — quello che legge chi programma i detonatori — con ogni foro a `0.0` e nessun avviso.
+   `ritardiDellaSequenza` risponde UNA volta alla domanda «con quali due ritardi si sequenzia?»:
+     · il ritardo fra FORI serve a tutte le sequenze tranne «riga» (che lungo la fila usa un passo fisso di 1,5 ms);
+     · il ritardo fra FILE: ASSENTE (`undefined`, una volata salvata prima che il campo esistesse) o ZERO vale due
+       volte quello fra fori, com'era; SCRITTO e illeggibile (`null`, `''`, una parola) è un dato mancante — ma solo
+       se le file sono più d'una, se no non serve a nessuno.
+   Quando la sequenza non si può calcolare i fori restano SENZA tempo (`tCalc` e `tDet` a `null`), tranne quelli col
+   ritardo messo a mano, che è un dato loro. Chi legge un foro senza tempo lo sa già trattare: la tabella scrive «non
+   assegnato», e la MIC lo conta a 0 ms — il verso prudente, deciso e scritto in testa a G11 — e lo DICE nella frase.
+   ⛔ Con i ritardi leggibili non cambia una cifra: stessa espressione, stesso ordine. */
+export function ritardiDellaSequenza(tHole, tRowRaw, nFile, sequenza){
+  const num = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
+  const tH = num(tHole), foroNoto = Number.isFinite(tH) && tH >= 0;
+  const usaForo = (sequenza || 'diagonale') !== 'riga', piuFile = +nFile > 1;
+  const filaAssente = tRowRaw === undefined || tRowRaw === 0, tR = num(tRowRaw);
+  const filaScritta = !filaAssente && Number.isFinite(tR) && tR > 0;
+  /* la fila: scritta e leggibile → lei; assente o zero → 2× i fori (se i fori si leggono); scritta e illeggibile → non nota */
+  const tFila = filaScritta ? tR : (filaAssente && foroNoto ? tH * 2 : null);
+  const manca = [];
+  if (usaForo && !foroNoto) manca.push('ritardo');
+  if (piuFile && tFila === null) manca.push(filaAssente ? 'ritardo' : 'ritardoFila');
+  return { tForo: foroNoto ? tH : null, tFila, calcolabile: manca.length === 0, manca: [...new Set(manca)] };
+}
 export function sequenzaSuMaglia(H, tHole, tRowRaw, S, dir, sequenza){
   if(!H||!H.length) return 0;
-  const tRow=tRowRaw||tHole*2, Snom=S||3.5;
+  const Snom=S||3.5;
   const mxs=H.map(h=>h.mx), minMx=Math.min(...mxs), maxMx=Math.max(...mxs), cxMx=(minMx+maxMx)/2;
   const rys=[...new Set(H.map(h=>Math.round(h.my*10)))].sort((a,b)=>a-b);
   const nRow=rys.length, centerRow=(nRow-1)/2, seq=sequenza||'diagonale';
+  const _rit=ritardiDellaSequenza(tHole, tRowRaw, nRow, seq);
+  if(!_rit.calcolabile){
+    /* nessun tempo inventato: resta solo quello messo a mano, foro per foro */
+    H.forEach(h=>{ h.tCalc=null; h.tDet=(h.tMano!=null && isFinite(h.tMano)) ? +(+h.tMano).toFixed(1) : null; });
+    H.map((h,i)=>i).sort((a,b)=>(H[a].tDet===null?Infinity:H[a].tDet)-(H[b].tDet===null?Infinity:H[b].tDet) || a-b).forEach((i,k)=>{ H[i].seq=k; });
+    const noti=H.map(h=>h.tDet).filter(t=>t!==null);
+    return noti.length ? Math.max(...noti) : null;
+  }
+  /* i due ritardi di sempre: con valori leggibili `tRow` è esattamente `tRowRaw||tHole*2` */
+  const tRow=(_rit.tFila===null) ? 0 : _rit.tFila;
   H.forEach(h=>{
     const rowI=rys.indexOf(Math.round(h.my*10));
     const cd=(dir==='sx'?(h.mx-minMx):(maxMx-h.mx))/Snom;

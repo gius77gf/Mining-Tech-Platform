@@ -28592,7 +28592,7 @@ console.log("\n— Campo: i file che escono —");
       () => [],
     ];
     const varianti = [];
-    for (const sequenza of ["diagonale", "vcut", "box", "riga"]) for (const dir of ["sx", "dx"]) varianti.push([42, dir === "dx" ? null : 84, 3.5, dir, sequenza]);
+    for (const sequenza of ["diagonale", "vcut", "box", "riga"]) for (const dir of ["sx", "dx"]) varianti.push([42, dir === "dx" ? undefined : 84, 3.5, dir, sequenza]);   // ⏱️ 28/11: `undefined` (fila ASSENTE → 2× i fori), non più `null`: una fila scritta e illeggibile è un dato mancante — vedi la prova sotto
     for (const gen of casi) for (const [tHole, tRow, S, dir, sequenza] of varianti) {
       const A = gen(), B = gen();
       const lastA = vecchia(A, tHole, tRow, S, dir, sequenza);
@@ -44528,6 +44528,62 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("⛔ Genesi · senza un ritardo leggibile la sequenza NON inventa i tempi: i fori restano senza tempo, e chi li legge lo dice (28/11)", () => {
+    /* Misurato sullo schermo il 28/11: volata salvata col «ritardo tra fori» rovinato → tutti i fori di una fila a 0 ms
+       (`cd*null` fa 0), «MIC 696 kg — partono insieme a 0 ms» (vera: 58), «PPV 44,0 mm/s — SUPERA» (vera: 6,4), e il
+       piano d'innesco XML con ogni foro a 0.0 ms senza un avviso. */
+    const maglia = (file) => genesi.generaMaglia(3, 3.5, file, 12, 3, false);
+    const R = genesi.ritardiDellaSequenza;
+    eq([R(42, 84, 2).calcolabile, R(42, 84, 2).tForo, R(42, 84, 2).tFila, R(42, 84, 2).manca], [true, 42, 84, []], "due ritardi leggibili: quelli");
+    eq([R(42, undefined, 2).tFila, R(42, 0, 2).tFila], [84, 84], "fila ASSENTE o a zero: due volte i fori, com'era");
+    eq([R(42, null, 2).calcolabile, R(42, null, 2).manca, R(42, "", 3).manca, R(42, "abc", 2).manca], [false, ["ritardoFila"], ["ritardoFila"], ["ritardoFila"]], "fila SCRITTA e illeggibile, con più file: manca, e si chiama per nome");
+    eq([R(42, null, 1).calcolabile, R(42, "abc", 1).manca], [true, []], "ma con una fila sola il ritardo fra file non serve a nessuno");
+    for (const x of [null, "", "abc", undefined, -3]) eq([R(x, 84, 2).calcolabile, R(x, 84, 2).manca, R(x, 84, 2).tForo], [false, ["ritardo"], null], "ritardo tra fori " + JSON.stringify(x) + ": manca");
+    eq([R(null, 84, 2, "riga").calcolabile, R(null, undefined, 2, "riga").manca], [true, ["ritardo"]], "la sequenza «riga» non usa il ritardo tra fori (passo fisso) — a meno che serva per ricavare quello fra file");
+    eq([R(0, 84, 2).calcolabile, R(0, 84, 2).tForo], [true, 0], "zero è un ritardo vero (tutti i fori della fila insieme: una scelta), non un dato mancante");
+
+    /* la sequenza: sana, poi col ritardo tra fori illeggibile */
+    const sana = maglia(2), ultimo = genesi.sequenzaSuMaglia(sana, 42, 84, 3.5, "sx", "diagonale");
+    eq([sana.slice(0, 4).map((h) => h.tDet), ultimo], [[0, 42, 84, 126], 546], "sana: 0, 42, 84, 126… e l'ultimo a 546 ms");
+    for (const x of [null, "", "abc"]) {
+      const H = maglia(2), u = genesi.sequenzaSuMaglia(H, x, 84, 3.5, "sx", "diagonale");
+      eq([H.every((h) => h.tDet === null && h.tCalc === null), u, H.map((h) => h.seq).sort((a, b) => a - b).join(",") === H.map((_, i) => i).join(",")], [true, null, true],
+        "ritardo tra fori " + JSON.stringify(x) + ": NESSUN foro ha un tempo (prima: tutta la fila a 0 ms), l'ultimo è null, e la numerazione resta una per foro");
+    }
+    /* il ritardo messo a mano è un dato del FORO: resta */
+    const conMano = maglia(1); conMano[3].tMano = 75;
+    eq([genesi.sequenzaSuMaglia(conMano, null, 84, 3.5, "sx", "diagonale"), conMano[3].tDet, conMano[3].seq, conMano[0].tDet], [75, 75, 0, null], "il foro col ritardo a mano tiene il suo (75 ms) e viene primo; gli altri restano senza tempo");
+    /* fila illeggibile con due file: nemmeno la prima fila si sequenzia a metà */
+    const dueFile = maglia(2); eq([genesi.sequenzaSuMaglia(dueFile, 42, null, 3.5, "sx", "diagonale"), dueFile.every((h) => h.tDet === null)], [null, true], "ritardo fra file scritto e illeggibile, due file: nessun tempo (prima: 2× i fori, in silenzio)");
+    const unaFila = maglia(1); eq([genesi.sequenzaSuMaglia(unaFila, 42, null, 3.5, "sx", "diagonale"), unaFila[2].tDet], [462, 84], "con una fila sola invece si sequenzia: quel ritardo non entra");
+
+    /* chi legge i fori senza tempo: la MIC (prudente e DICHIARATA), la tabella, il piano d'innesco */
+    const H = maglia(2); genesi.sequenzaSuMaglia(H, null, 84, 3.5, "sx", "diagonale");
+    const f = genesi.finestraDellaMic(H, 58);
+    eq([genesi.micFinestra(H, 58), f.senzaTempo, f.fori.length], [24 * 58, 24, 24], "la MIC conta i fori senza tempo tutti insieme (1392 kg: il verso prudente, deciso in G11)…");
+    ok(/non hanno un ritardo assegnato: per il conto partono tutti insieme/.test(genesi.fraseFinestraMic(f)), "…e la frase lo DICE, invece di «partono insieme a 0 ms» come se fosse un tempo scritto");
+    /* ⛔ MA QUELLA È LA REGOLA DEL CONTO. Ciò che si MOSTRA passa da `micDaMostrareDi`, che sa PERCHÉ i tempi mancano: */
+    const prog = { holes: H, kg: 58, recDist: 300, ritardo: null, ritardoFila: 84, sequenza: "diagonale" }, m = genesi.micDaMostrareDi(prog);
+    eq([m.mic, m.calcolabile, m.sd, m.db, m.chi], [null, false, null, null, ""], "⛔ col ritardo tra fori illeggibile la MIC mostrata è «non calcolabile» — non 1.392 kg con «PPV… SUPERA: riduci la MIC»");
+    ok(/^il ritardo tra fori non è un numero leggibile, e senza i ritardi non si sa quali fori partono/.test(m.che) && /Reimposta il ritardo tra fori/.test(m.come) && m.caricaLeggibile === true, "e dice QUALE campo riscrivere (il ritardo, non la carica: quella si legge)");
+    eq(genesi.micDaMostrareDi({ ...prog, ritardo: 42 }).mic, 1392, "se invece i ritardi si leggono e la sequenza non è ancora stata calcolata, vale la regola prudente di G11: tutti insieme");
+    const Hm = maglia(1); Hm.forEach((h, i) => { h.tMano = i * 30; }); genesi.sequenzaSuMaglia(Hm, null, 84, 3.5, "sx", "diagonale");
+    eq([genesi.micDaMostrareDi({ ...prog, holes: Hm }).mic, genesi.micDaMostrareDi({ ...prog, holes: Hm }).calcolabile], [58, true], "e se OGNI foro ha il suo ritardo messo a mano la MIC si conta, anche col ritardo del progetto illeggibile");
+    const due = genesi.micDaMostrareDi({ ...prog, ritardoFila: "abc" });
+    ok(/il ritardo tra fori e il ritardo tra file non sono numeri leggibili/.test(due.che) && /i due ritardi/.test(due.come), "con tutt'e due illeggibili li nomina tutt'e due");
+    ok((genesi.tabellaForiPerFoglio(H, { kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0 }).match(/non assegnato/g) || []).length === 24, "la tabella dei fori del foglio scrive «non assegnato» su tutte e 24 le righe");
+    const base = { B: 3, S: 3.5, diam: 102, esplosivo: "anfo-standard", innesco: { id: "nonel", nome: "Nonel" }, sequenza: "diagonale", ritardoFila: 84, prof: 10, kg: 58, stem: 2.2, incl: 0 };
+    const xml = genesi.xmlPianoInnesco({ ...base, ritardo: null, lastDet: null, mic: genesi.micFinestra(H, 58), fori: H });
+    eq([(xml.match(/<Delay unit="ms" status="non-calcolabile"\/>/g) || []).length, (xml.match(/<Delay unit="ms">/g) || []).length], [24, 0], "⛔ nel piano d'innesco i 24 Delay escono SENZA valore (prima: 24 volte «0.0»)");
+    ok(/<HoleDelay unit="ms" status="non-calcolabile"\/>/.test(xml) && /<LastDetonation unit="ms" status="non-calcolabile"\/>/.test(xml) && /<RowDelay unit="ms">84<\/RowDelay>/.test(xml), "HoleDelay e LastDetonation dichiarati non calcolabili; RowDelay, che si legge, resta 84");
+    ok(/ATTENZIONE: 24 fori NON hanno un ritardo assegnato/.test(xml) && /ATTENZIONE: 1 valori del progetto NON sono leggibili/.test(xml), "e il file lo dice due volte in testa: i fori senza ritardo, e il valore del progetto che manca");
+    const Hs = maglia(2), us = genesi.sequenzaSuMaglia(Hs, 42, 84, 3.5, "sx", "diagonale"), xs = genesi.xmlPianoInnesco({ ...base, ritardo: 42, lastDet: us, mic: 58, fori: Hs });
+    ok(!/ATTENZIONE/.test(xs) && /<HoleDelay unit="ms">42<\/HoleDelay>/.test(xs) && /<LastDetonation unit="ms">546\.0<\/LastDetonation>/.test(xs) && (xs.match(/<Delay unit="ms">\d+\.\d<\/Delay>/g) || []).length === 24, "il piano sano è quello di prima: nessun avviso, 42, 546.0, e 24 Delay coi loro numeri");
+    const xf = genesi.xmlPianoInnesco({ ...base, ritardo: 42, ritardoFila: null, lastDet: null, mic: 58, fori: (() => { const q = maglia(2); genesi.sequenzaSuMaglia(q, 42, null, 3.5, "sx", "diagonale"); return q; })() });
+    ok(/<RowDelay unit="ms" status="non-calcolabile"\/>/.test(xf) && /<HoleDelay unit="ms">42<\/HoleDelay>/.test(xf), "ritardo fra file illeggibile: RowDelay non calcolabile (prima: «0», con i fori sequenziati a 84 — il file in disaccordo con sé stesso)");
+    ok(/<RowDelay unit="ms">0<\/RowDelay>/.test(genesi.xmlPianoInnesco({ ...base, ritardo: 42, ritardoFila: undefined, lastDet: us, mic: 58, fori: Hs })), "e la fila ASSENTE resta «0», com'era: chi rilegge ignora lo zero e tiene il suo");
+  });
+
   test("⛔ Genesi · A TAPPETO: reso illeggibile UN campo del progetto alla volta, nessun numero di KPI, scheda CSV o foglio cambia restando un numero (28/11)", () => {
     /* «La seconda domanda» di `genesi-campi-assenti` — non «il campo resta vuoto?» ma «qualche numero si è inventato al
        posto suo?» — quel banco la fa nel browser per DUE campi (carica e spalla): rifarla per tutti costava trentadue
@@ -44548,7 +44604,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, ucs: 100, eMod: 55,
       valMat: 35, presplit: true, psSpacing: 0.9, psCharge: 0.4, acquaCol: 1.5, decks: 2, deckStem: 1 };
     const h0 = genesi.generaMaglia(P.B, P.S, P.file, P.perRow, P.bf, P.stagger); genesi.sequenzaSuMaglia(h0, P.ritardo, P.ritardoFila, P.S, P.dir, P.sequenza);
-    const esce = (q) => { const d = { ...P, ...q, holes: JSON.parse(JSON.stringify(h0)) }, k = genesi.kpiVolata(d, C);
+    /* ⛔ 28/11 (sera) — I FORI SI RISEQUENZIANO DOPO AVER ROVINATO IL CAMPO, come fa la pagina (`computeSeq2D` gira a ogni
+       cambio). La prima stesura li sequenziava UNA volta, sani, e poi rovinava il progetto: col ritardo tra fori
+       illeggibile i tempi restavano quelli buoni e il tappeto diceva «niente cambia» — mentre sullo schermo la MIC
+       passava da 58 a 696 kg. È la fixture che non arriva al ramo che vuole provare. */
+    const esce = (q) => { const d = { ...P, ...q, holes: JSON.parse(JSON.stringify(h0)) };
+      genesi.sequenzaSuMaglia(d.holes, d.ritardo, d.ritardoFila, d.S, d.dir, d.sequenza);
+      const k = genesi.kpiVolata(d, C);
       return { k, csv: genesi.csvSchedaVolata(d, k), foglio: genesi.foglioReportVolata(d, { k, E: anfo, I: { nome: "Nonel" }, R: calcare, mic: genesi.micDaMostrareDi(d), sito: C.sito, larghezza: 680, campo: null, generato: "x" }) }; };
     const righeCsv = (csv) => Object.fromEntries(csv.split("\n").filter((r) => r.includes(";")).map((r) => { const i = r.indexOf(";"); return [r.slice(0, i), r.slice(i + 1)]; }));
     const righeFoglio = (html) => { const o = {}; for (const m of html.replace(/<style[\s\S]*?<\/style>/g, "").matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
@@ -44562,7 +44624,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const CAMPI = Object.keys(genesi.CAMPI_VOLATA);
     ok(CAMPI.length >= 20 && ["diam", "sub", "incl", "stem", "kg", "B"].every((c) => CAMPI.includes(c)), `i campi vengono da CAMPI_VOLATA (${CAMPI.length}), e ci sono quelli che hanno già morso`);
     const inventati = []; let confronti = 0;
+    let senzaPianta = 0;
     for (const c of CAMPI) for (const v of [null, "", "abc"]) {
+      /* ⏱️ 28/11 (sera): con spalla o interasse illeggibili la pagina non disegna la pianta e NON fa uscire i documenti
+         (`nonEsceSenzaPianta`): quei casi si contano, non si giudicano — un documento che non esce non inventa niente. */
+      if (genesi.magliaAssenteMotivo({ ...P, [c]: v }.B, { ...P, [c]: v }.S)) { senzaPianta++; continue; }
       const r = esce({ [c]: v }), dove = `${c}=${JSON.stringify(v)}`;
       for (const n of Object.keys(sana.k)) { const a = sana.k[n], b = r.k[n]; confronti++;
         if (typeof b === "number" && !Number.isFinite(b)) inventati.push(`${dove} · KPI ${n}: ${b}`);
@@ -44582,7 +44648,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
         if (nuove.length) inventati.push(`${dove} · FOGLIO «${n}»: ${a.slice(0, 50)} → ${b.slice(0, 50)}`); }
       if (/NaN|undefined|Infinity/.test(r.csv + r.foglio.replace(/<style[\s\S]*?<\/style>/g, ""))) inventati.push(`${dove} · «NaN»/«undefined»/«Infinity» a testo in un documento`);
     }
-    ok(confronti > 5000, `i confronti fatti sono tanti quanti devono (${confronti}): ${CAMPI.length} campi × 3 forme × KPI, CSV e foglio`);
+    eq(senzaPianta, 6, "spalla e interasse illeggibili (2 campi × 3 forme) fermano la pianta: sei casi contati a parte");
+    ok(confronti > 5000, `i confronti fatti sono tanti quanti devono (${confronti}): ${CAMPI.length - 2} campi × 3 forme × KPI, CSV e foglio`);
     eq(inventati, [], "nessun numero cambia restando un numero");
     /* il righello su un caso che DEVE trovare: un prezzo non scritto oggi fa scendere il costo restando un numero (fuori perimetro, dichiarato) */
     const kPrezzo = esce({ cPerf: null }).k;
