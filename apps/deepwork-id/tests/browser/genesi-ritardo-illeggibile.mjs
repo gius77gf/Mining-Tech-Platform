@@ -30,7 +30,11 @@
    tre chiedono i ritardi a `ritardiDellaScheda` / `scatterDellaVolata`, e questo banco le guarda.
    ⏱️ TERZO PASSO: «Simula questa volata» partiva lo stesso, con tutti e 24 i fori a 0 ms (`h.tDet||0`) — la
    simulazione di uno sparo simultaneo che nessuno ha progettato. Adesso si ferma e dice quale ritardo
-   riscrivere (`nonSimulaSenzaTempi`); il banco preme il bottone per ultimo, perché cambia schermo. */
+   riscrivere (`nonSimulaSenzaTempi`); il banco preme il bottone per ultimo, perché cambia schermo.
+   ⏱️ QUARTO PASSO: con la sequenza «riga per riga» il ritardo tra fori non serve alla sequenza, quindi la
+   simulazione PARTE anche se quel campo è rovinato — e lì l'indice di uniformità divideva lo scatter per uno
+   (`_sdT/Math.max(1,rit)`): n 1,17 invece di 1,74, x80 58 cm invece di 45. Adesso la curva è «non calcolabile»
+   col nome del campo, e la mediana resta. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -50,6 +54,9 @@ const DIFETTI = [
   [PAGINA, `_ritS=ritardiDellaScheda(D2), msmRow=(_ritS.tFila===null?null:_ritS.tFila/B),`, `_ritS={tFila:(D2.ritardoFila||rit)||null}, msmRow=(D2.ritardoFila||rit)/B,`],
   [MODULO, `  else if (ld === null) {`, `  else if (false) {`],
   [PAGINA, `  const _st=nonSimulaSenzaTempi(D2); if(_st){ toast(_st); return; }\n`, ``],
+  [PAGINA, "`<b>${gnum(SIM.fori.length,0)} ${plurale(SIM.fori.length,'foro','fori')}</b>", "`<b>${gnum(P.fori,0)} ${plurale(P.fori,'foro','fori')}</b>"],
+  [PAGINA, `    if(_prec.quota===null) nU=null;
+    else { const _RsT=_prec.quota,`, `    { const _RsT=_prec.ms/Math.max(1,rit),`],
   [MODULO, `  if(!_rit.calcolabile){\n`, `  if(false){\n`],
   [MODULO, `  const tRow=(_rit.tFila===null) ? 0 : _rit.tFila;\n`, `  const tRow=tRowRaw||tHole*2;\n`],
   [MODULO, `  const _senzaRit=_micSenzaRitardo(D2);\n`, `  const _senzaRit=null;\n`],
@@ -140,7 +147,9 @@ async function apri(nome, ritocca) {
   await pg.waitForFunction(() => document.body.className.includes("scr-sim") || [...document.querySelectorAll(".toast, .dw-toast, #toast")].some((t) => /simulazione/i.test(t.textContent)), null, { timeout: 8000 }).catch(() => {});
   await pg.waitForTimeout(400);
   const sim = await pg.evaluate(() => { const S = window.__genesi.SIM || {}, f = S.fori || [];
-    return { schermo: document.body.className, toast: [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((t) => t.textContent.trim()).join(" | "), fori: f.length, aZero: f.filter((x) => x.tNom === 0).length }; });
+    const fr = S.frag || {};
+    return { schermo: document.body.className, toast: [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((t) => t.textContent.trim()).join(" | "), fori: f.length, aZero: f.filter((x) => x.tNom === 0).length,
+      info: (document.getElementById("infochip")?.textContent || "").replace(/\s+/g, " ").trim(), n: fr.n === undefined ? "assente" : fr.n, x50: fr.x50, curva: fr.calcolabile, mediana: fr.medianaCalcolabile, chip: (document.getElementById("fragchip")?.textContent || "").replace(/\s+/g, " ").trim() }; });
   await pg.close();
   if (xml === null || foglio.mic === null) { nonMisurati.push(`${nome} (${xml === null ? "il piano d'innesco XML non è uscito" : "il foglio non ha la riga della MIC"})`); return null; }
   const piano = { holeDelay: (xml.match(/<HoleDelay[^\n]*/) || [""])[0].trim(), rowDelay: (xml.match(/<RowDelay[^\n]*/) || [""])[0].trim(), ultimo: (xml.match(/<LastDetonation[^\n]*/) || [""])[0].trim(), mic: (xml.match(/<MaxInstantCharge[^\n]*/) || [""])[0].trim(),
@@ -162,6 +171,7 @@ if (sana) {
   dice(/^28,0 ms\/m/.test(sana.righe["Timing inter-fila"]) && /^28,0 ms\/m · sovra-throw/.test(sana.righe["Forma cumulo"]) && /^~23°/.test(sana.righe["Direzione cumulo"]) && /^11,3 ms/.test(sana.righe["Scatter innesco"]) && /~27% del ritardo inter-foro/.test(sana.righe["Scatter innesco"]),
     "volata sana: «Timing inter-fila» 28,0 ms/m, «Forma cumulo» 28,0 ms/m, direzione ~23°, scatter 11,3 ms (~27%) — i numeri di prima", JSON.stringify(sana.righe).slice(0, 300));
   dice(/scr-sim/.test(sana.sim.schermo) && sana.sim.fori === 24 && sana.sim.aZero === 1, "volata sana: «Simula questa volata» parte, coi 24 fori e uno solo a 0 ms", JSON.stringify(sana.sim).slice(0, 300));
+  dice(/^24 fori ·/.test(sana.sim.info), "⛔ e il riquadro del 3D dice «24 fori», quanti ne ha la scena (prima: «12 fori», i fori PER FILA, su due file)", sana.sim.info.slice(0, 120), "conta-fori");
 }
 
 /* 1 — il ritardo tra FORI non si legge */
@@ -234,7 +244,19 @@ if (rz) {
     "⛔ «Timing inter-fila» e «Forma cumulo» dicono lo STESSO ritardo per metro, 28,0 (prima: 14,0 «buono» e 28,0 «sovra-throw» sulla stessa volata)", JSON.stringify([rz.righe["Timing inter-fila"].slice(0, 60), rz.righe["Forma cumulo"].slice(0, 60)]), "coerenza");
 }
 
-const ATTESE = 5 + 13 + 7 + 2 + 2 + 2;
+/* 6 — «riga per riga»: il ritardo tra fori non serve alla sequenza, la simulazione parte, e l'uniformità non divide per uno */
+console.log("\n· sequenza «riga per riga»: la simulazione parte, ma l'indice di uniformità vuole il ritardo tra fori");
+const gs = await apri("riga per riga, sana", (d) => { d.sequenza = "riga"; });
+const gn = await apri("riga per riga, ritardo tra fori illeggibile", (d) => { d.sequenza = "riga"; d.ritardo = null; });
+if (gs && gn) {
+  dice(/scr-sim/.test(gs.sim.schermo) && gs.sim.curva === true && typeof gs.sim.n === "number" && gs.sim.n > 1.4 && gs.sim.n < 2.2 && /Kuz-Ram \(n=/.test(gs.sim.chip),
+    `«riga per riga» sana: la simulazione parte e l'indice di uniformità è un numero (n = ${gs.sim.n})`, JSON.stringify(gs.sim).slice(0, 300));
+  dice(/scr-sim/.test(gn.sim.schermo) && gn.sim.fori === 24, "col ritardo tra fori illeggibile la simulazione PARTE lo stesso: «riga per riga» non lo usa", JSON.stringify(gn.sim).slice(0, 200));
+  dice(gn.sim.n === null && gn.sim.curva === false && gn.sim.mediana === true && gn.sim.x50 === gs.sim.x50 && /x20 e x80 non calcolabili/.test(gn.sim.chip) && /ritardo tra fori non è un numero leggibile/.test(gn.sim.chip) && !/n=\d/.test(gn.sim.chip),
+    `⛔ e l'indice di uniformità NON è un numero inventato: la curva è «non calcolabile» col nome del campo, la mediana resta ${gs.sim.x50} cm (prima: n 1,17 invece di ${gs.sim.n}, dallo scatter diviso per uno)`, JSON.stringify(gn.sim).slice(0, 400), "uniformita");
+}
+
+const ATTESE = 6 + 13 + 7 + 2 + 2 + 2 + 3;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -243,7 +265,7 @@ console.log(`\nRisultato ritardo illeggibile di Genesi: ${ok} passati, ${ko} fal
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["tempi", "mic", "ppv", "foglio", "delay", "holedelay", "fila-tempi", "cumulo", "timing-fila", "scatter", "nan", "coerenza", "simula"];
+  const VOLUTI = ["tempi", "mic", "ppv", "foglio", "delay", "holedelay", "fila-tempi", "cumulo", "timing-fila", "scatter", "nan", "coerenza", "simula", "uniformita", "conta-fori"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

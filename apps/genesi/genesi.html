@@ -2037,10 +2037,18 @@ function buildSim(){
   const x50 = _fr.x50;                            // cm — Kuznetsov, dal modulo (`null` se non si conta)
   let nU = _indSim.calcolabile ? _indSim.n : null;  // indice uniformità — Cunningham; `null` senza borraggio
   /* precisione dell'innesco → uniformità (Cunningham 2005: ns=0.206+(1−Rs/4)^0.8, Rs=scatter/ritardo): elettronico = curva più ripida, Nonel = più dispersa */
-  if(nU!==null){ const _sdT=scatterInnesco(_innId, Math.max(rit,lastDet));
-    const _RsT=_sdT/Math.max(1,rit), _ns=0.206+Math.pow(Math.max(0,1-_RsT/4),0.8);
-    nU *= Math.max(0.8, Math.min(1.25, _ns));
-    nU = Math.max(0.7, Math.min(2.2, nU)); }
+  /* ⛔ 28/11 — Rs lo dà `scatterDellaVolata` (la `quota`: scatter sul ritardo tra fori), che senza quel ritardo
+     risponde `null`. Prima qui c'era `_sdT/Math.max(1,rit)`: col ritardo illeggibile divideva per UNO, lo scatter
+     intero diventava il rapporto e l'indice prendeva la penalità massima — misurato sullo schermo, sequenza «riga
+     per riga»: n 1,17 invece di 1,74, x80 58 cm invece di 45. Adesso l'indice resta `null`: la curva non si
+     calcola, la mediana sì, e il riquadro dice quale campo riscrivere. Coi ritardi leggibili non cambia una cifra. */
+  const _prec=scatterDellaVolata({ innesco:_innId, ritardo:rit, lastDet });
+  const _precNo=(_prec.quota===null) ? { che:(_prec.cheQuota||_prec.che)+', e la precisione dell\'innesco, che entra nell\'indice di uniformità, si misura su quello', come:(_prec.comeQuota||_prec.come) } : { che:'', come:'' };
+  if(nU!==null){
+    if(_prec.quota===null) nU=null;
+    else { const _RsT=_prec.quota, _ns=0.206+Math.pow(Math.max(0,1-_RsT/4),0.8);
+      nU *= Math.max(0.8, Math.min(1.25, _ns));
+      nU = Math.max(0.7, Math.min(2.2, nU)); } }
   const _rr = rosinRammler(x50, nU);                            // curva intorno a x50 — blocco G13
   const xc = _rr.xc;                                            // size caratteristica Rosin-Rammler
   const x80 = _rr.x80;                                          // 80% passante
@@ -2051,7 +2059,7 @@ function buildSim(){
   /* 28/11 (sera) — `medianaCalcolabile`: x50 viene da Kuznetsov e non vuole l'indice di uniformità. Chi usa SOLO la
      mediana (il calcolo inverso della maglia, il confronto con la pezzatura misurata) deve chiedere questa, non la
      bandiera della curva intera — se no, col borraggio illeggibile, nega un numero che c'è. */
-  const frag = { calcolabile:_fr.calcolabile && _rr.calcolabile, che:_fr.che||_indSim.che, come:_fr.come||_indSim.come,
+  const frag = { calcolabile:_fr.calcolabile && _rr.calcolabile, che:_fr.che||_indSim.che||_precNo.che, come:_fr.come||_indSim.come||_precNo.come,
     medianaCalcolabile:_fr.calcolabile, cheMediana:_fr.che, comeMediana:_fr.come,
     x50:x50===null?null:Math.round(x50), x80:x80===null?null:Math.round(x80), x20:x20===null?null:Math.round(x20),
     n:nU===null?null:+nU.toFixed(2), xc, pf:pf===null?null:+pf.toFixed(2),
@@ -2757,6 +2765,10 @@ function buildTicks(){
     tk.appendChild(d);
   }
 }
+/* ⛔ 28/11 — «12 FORI» SU UNA VOLATA DA 24. Il riquadro stampava `P.fori`, che dal progetto 2D arriva come fori
+   PER FILA: con due file diceva la metà del vero, accanto a una sequenza e a un consumo specifico contati su
+   tutti. Trovato guardando uno scatto fatto per un'altra ragione. Adesso conta i fori della scena (`SIM.fori`),
+   che nella volata dimostrativa a una fila sono gli stessi di prima. */
 function updateInfochip(){
   const seq = Math.round(SIM.lastDet), fr = SIM.frag;
   /* ⚠️ IL RIPIEGO ERA UNA QUINTA COPIA della divisione, e con la carica
@@ -2788,7 +2800,7 @@ function updateInfochip(){
   const _tf=$('tfori');
   if(_tf){ _tf.hidden=!_nSuoiScena;
     _tf.onclick=()=>toast('Scena simulata sul FORO TIPO del progetto: '+_nSuoiScena+' '+plurale(_nSuoiScena,'foro ha','fori hanno')+' carica, profondità o borraggio propri, e la simulazione non li usa ancora. I conti del progetto 2D e i file che escono sì.'); }
-  $('infochip').innerHTML = `<b>${gnum(P.fori,0)} ${plurale(P.fori,'foro','fori')}</b> · maglia ${gfix(SPALLA,1)}×${gfix(INTERASSE,1)} · ${_inL} <b>${gnum(P.ritardo,1)} ms</b> · ${_sqL} · ${_rkL} · sequenza <b>${gnum(seq,0)} ms</b> · ${_pfTx}${_suoiTx}`;
+  $('infochip').innerHTML = `<b>${gnum(SIM.fori.length,0)} ${plurale(SIM.fori.length,'foro','fori')}</b> · maglia ${gfix(SPALLA,1)}×${gfix(INTERASSE,1)} · ${_inL} <b>${gnum(P.ritardo,1)} ms</b> · ${_sqL} · ${_rkL} · sequenza <b>${gnum(seq,0)} ms</b> · ${_pfTx}${_suoiTx}`;
   /* ⛔ IL RIQUADRO DELLA GRANULOMETRIA DICE «NON CALCOLABILE» INVECE DI
      DISEGNARE TRE BARRE. Con la carica per foro illeggibile qui uscivano
      «x20 50 · x50 97 · x80 160 cm» e «Fini <2,5 cm: 0%», cioè una volata che

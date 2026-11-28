@@ -27911,7 +27911,7 @@ console.log("\n— Campo: i file che escono —");
     ok(Number.isNaN(v.scatterInnesco("nonel", undefined)), "un tempo assente resta NaN, com'era: chi chiama passa un numero");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/0\.03\*|0\.02\*/g) || []).length, 0, "nella pagina il ternario non c'è più");
-    eq((pag.match(/scatterInnesco\(/g) || []).length, 2, "e i due punti restanti chiamano la funzione direttamente (il foro, l'uniformità di Cunningham); il terzo — il badge/rilascio — passa per scatterMs, uscita dalla pagina il 14/09 (B3)");
+    eq((pag.match(/scatterInnesco\(/g) || []).length, 1, "e resta UN punto che chiama la funzione direttamente (lo scatter del singolo foro nel 3D); ⏱️ 28/11: l'uniformità di Cunningham chiede la quota a `scatterDellaVolata`, che senza il ritardo tra fori risponde `null` invece di dividere per uno; il terzo — il badge/rilascio — passa per scatterMs, uscita dalla pagina il 14/09 (B3)");
     eq((pag.match(/function scatterMs/g) || []).length, 0, "⚠️ 14/09, B3: scatterMs è uscita anche lei, il legame non c'è più nella pagina");
     ok(typeof v.scatterMs === "function", "scatterMs vive nel modulo, con D2 come primo argomento esplicito");
     eq((pag.match(/scatterMs\(D2\)/g) || []).length, 1, "e la pagina lo chiama dalla frase del relief, passando D2");
@@ -44521,7 +44521,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
        Sono righe di pagina (toccano il DOM): qui si guarda il SORGENTE, lo schermo lo guarda `genesi-mediana-nel-3d.mjs`. */
     const pag = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
     ok(/medianaCalcolabile:_fr\.calcolabile, cheMediana:_fr\.che, comeMediana:_fr\.come,/.test(pag), "l'oggetto della granulometria porta la bandiera della mediana, presa da Kuznetsov (`_fr`) e non dall'indice");
-    ok(/const frag = \{ calcolabile:_fr\.calcolabile && _rr\.calcolabile, che:_fr\.che\|\|_indSim\.che, come:_fr\.come\|\|_indSim\.come,/.test(pag), "accanto a quella della curva intera, che resta com'era");
+    ok(/const frag = \{ calcolabile:_fr\.calcolabile && _rr\.calcolabile, che:_fr\.che\|\|_indSim\.che\|\|_precNo\.che, come:_fr\.come\|\|_indSim\.come\|\|_precNo\.come,/.test(pag), "accanto a quella della curva intera, che resta com'era (⏱️ 28/11: con un terzo anello nella ragione, la precisione dell'innesco)");
     ok(/if\(!fr\.medianaCalcolabile\) return \{ nonCalcolabile:true, che:fr\.cheMediana, come:fr\.comeMediana \};/.test(pag), "il calcolo inverso si ferma solo se manca la mediana, e con la SUA ragione");
     const inv = pag.slice(pag.indexOf("function _inverseMesh("), pag.indexOf("function _invUpdate("));
     ok(inv.length > 300 && !/fr\.n\b|fr\.xc\b|fr\.x20\b|fr\.x80\b|stem|_indSim/.test(inv), "e nel suo corpo non compare niente della curva: né l'indice, né x20, né x80, né il borraggio (" + inv.length + " caratteri letti)");
@@ -44529,6 +44529,32 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/\(fr\.calcolabile \? _fragCurveSVG\(fr, null, m\) : `<div id="meas-senza-curva"/.test(pag), "e la curva prevista si disegna solo se c'è: altrimenti lo dice, con la ragione");
     ok(/\$\('fragchip'\)\.innerHTML = fr\.medianaCalcolabile\s*\? `<b>Granulometria prevista<\/b> · Kuz-Ram · x50 <b id="fragchip-x50">/.test(pag), "il riquadro ha tre stati: tutto, solo la mediana, niente");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
+  });
+
+  test("⛔ Genesi · nel 3D la precisione dell'innesco non divide per uno quando il ritardo tra fori manca (28/11)", () => {
+    /* Misurato sullo schermo: sequenza «riga per riga» (che il ritardo tra fori non lo usa) con quel campo
+       illeggibile → la simulazione parte, e l'indice di uniformità usciva 1,17 invece di 1,74 (x80 58 cm invece
+       di 45): `_sdT/Math.max(1,rit)` divideva lo scatter per UNO e l'indice prendeva la penalità massima. */
+    const SC = genesi.scatterDellaVolata;
+    // la quota è lo stesso numero di prima, coi dati leggibili: scatter sul tempo dell'ultimo foro, diviso il ritardo
+    let diversi = 0, provati = 0, seme = 4242; const rnd = () => (seme = (seme * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let i = 0; i < 4000; i++) {
+      const inn = ["nonel", "cordtex", "elettronico", "elettrico", undefined][i % 5], rit = [17, 25, 42, 65][i % 4], ld = i % 7 ? +(rnd() * 3000).toFixed(1) : 0;
+      const prima = genesi.scatterInnesco(inn || "nonel", Math.max(rit, ld)) / Math.max(1, rit), ora = SC({ innesco: inn || "nonel", ritardo: rit, lastDet: ld }).quota;
+      provati++; if (!Object.is(prima, ora)) diversi++;
+    }
+    eq([provati, diversi], [4000, 0], "coi ritardi leggibili la quota è quella di prima, alla cifra");
+    const senza = SC({ innesco: "nonel", ritardo: null, lastDet: 101.9 });
+    eq([senza.quota, +senza.ms.toFixed(2)], [null, 2.04], "⛔ senza il ritardo tra fori: lo scatter c'è (2% di 101,9 ms), la quota NO — prima era 2,04 diviso uno");
+    ok(/ritardo tra fori non è un numero leggibile/.test(senza.cheQuota) && /Reimposta il ritardo tra fori/.test(senza.comeQuota), "e la ragione nomina il campo", senza.cheQuota);
+    eq(SC({ innesco: "elettronico", ritardo: null, lastDet: 101.2 }).quota, null, "vale anche per l'elettronico: la dispersione è fissa, ma il rapporto vuole il ritardo");
+
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq((pag.match(/scatterDellaVolata\(\{ innesco:_innId, ritardo:rit, lastDet \}\)/g) || []).length, 1, "nella pagina il 3D chiede la quota al modulo");
+    eq((pag.match(/_sdT\/Math\.max\(1,rit\)/g) || []).filter(() => true).length, (pag.match(/`_sdT\/Math\.max\(1,rit\)`/g) || []).length, "e la divisione per `Math.max(1,rit)` resta solo nel commento che la racconta");
+    ok(/if\(_prec\.quota===null\) nU=null;/.test(pag) && /che:_fr\.che\|\|_indSim\.che\|\|_precNo\.che/.test(pag), "senza quota l'indice resta `null`, e il riquadro prende la sua ragione");
+    /* stessa schermata, stesso giorno: il riquadro in alto diceva «12 fori» su una volata da 24 (i fori PER FILA) */
+    eq([(pag.match(/\$\{gnum\(P\.fori,0\)\} \$\{plurale\(P\.fori,/g) || []).length, (pag.match(/\$\{gnum\(SIM\.fori\.length,0\)\} \$\{plurale\(SIM\.fori\.length,/g) || []).length], [0, 1], "il riquadro del 3D conta i fori della SCENA, non i fori per fila del progetto");
   });
 
   test("⛔ Genesi · la classe di brillabilità si decide in un posto solo, e una parola nel campo non sceglie il ramo (28/11)", () => {
@@ -44826,7 +44852,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8")), mod = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"));
     eq([(pag.match(/2\.2\s*-\s*14\s*\*/g) || []).length, (mod.match(/2\.2\s*-\s*14\s*\*/g) || []).length], [0, 1], "«2,2 − 14·B/d» compare zero volte nella pagina e una nel modulo");
     ok(/const _indSim = indiceUniformita\(\{ B:SPALLA, S:INTERASSE, H:prof, diam:diamMM, stem:D2\.stem, sub:D2\.sub, lcMin:0\.5 \}\);/.test(pag) && /let nU = _indSim\.calcolabile \? _indSim\.n : null;/.test(pag), "la simulazione 3D la chiede al modulo, col suo pavimento di 0,5 m");
-    ok(/che:_fr\.che\|\|_indSim\.che, come:_fr\.come\|\|_indSim\.come,/.test(pag), "e porta la ragione dell'indice nel riquadro della granulometria");
+    ok(/che:_fr\.che\|\|_indSim\.che\|\|_precNo\.che, come:_fr\.come\|\|_indSim\.come\|\|_precNo\.come,/.test(pag), "e porta la ragione dell'indice nel riquadro della granulometria (prima quella della mediana, poi dell'indice, poi della precisione dell'innesco)");
     ok(!/D2\.sub\s*\|\|\s*0\)\s*-\s*(stemming|_stemKpi)/.test(pag + mod), "il `(D2.sub||0)` dentro la lunghezza di carica non c'è più in nessuno dei due");
   });
 
