@@ -104,7 +104,7 @@ const DIFETTI = [
   /* 22 · sulla pianta nessun foro ha più il fondo arancio */
   [MODULO, "fill=\"' + (nellaMic.has(p.i) ? '#ffd9b8' : '#fff') + '\"", "fill=\"' + ('#fff') + '\""],
   /* 23 · il fondo arancio anche quando ogni foro parte da solo: tutta la pianta colorata */
-  [MODULO, "  if (finestre.every((f) => f.dentro.length === 1)) return vuoto;\n  let mic = null;", "  let mic = null;"],
+  [MODULO, "  if (finestre.every((f) => f.carichi.length <= 1)) return vuoto;   // 28/11: «da solo» = nessun altro foro CARICO negli 8 ms\n  let mic = null;", "  let mic = null;"],
 ];
 let ATTIVE = DIFETTI;
 

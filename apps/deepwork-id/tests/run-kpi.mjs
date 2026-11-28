@@ -44004,20 +44004,24 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const T = (tempi, altro) => tempi.map((t, i) => ({ tDet: t, seq: i, ...((altro && altro[i]) || {}) }));
     /* ⛔ il numero non si muove di una cifra: la finestra che dà la MIC porta gli stessi chili di `micFinestra`, con `Object.is` */
     let seme = 7; const rnd = () => { seme = (seme * 1664525 + 1013904223) >>> 0; return seme / 4294967296; };
-    let diversi = 0, fuoriFinestra = 0, sommaSbagliata = 0;
+    let diversi = 0, fuoriFinestra = 0, sommaSbagliata = 0, nominaScarico = 0, zeroConNomi = 0;
     for (let k = 0; k < 600; k++) { const n = 1 + Math.floor(rnd() * 30), kg = [58.3, 60, 0, 12.75, 33.333][Math.floor(rnd() * 5)];
       const H = Array.from({ length: n }, (_, i) => { const h = { tDet: rnd() < 0.1 ? undefined : Math.round(rnd() * 6000) / 10, seq: i }; if (rnd() < 0.2) h.kg = Math.round(rnd() * 2000) / 10; return h; });
       const f = genesi.finestraDellaMic(H, kg);
       if (!Object.is(f.kg, genesi.micFinestra(H, kg))) diversi++;
+      /* ⏱️ 28/11: una MIC di zero chili non la forma nessuno — nessun foro nominato; e MAI un foro scarico fra i nominati */
+      if (!f.fori.length) { if (f.kg !== 0) zeroConNomi++; continue; }
+      if (f.kg === 0) zeroConNomi++;
+      if (f.fori.some((q) => !((H[q - 1].kg === undefined ? kg : H[q - 1].kg) > 0))) nominaScarico++;
       /* e i fori che nomina stanno DAVVERO entro la finestra, e la loro carica fa la MIC — contata qui a mano, foro per foro */
       const miei = f.fori.map((q) => H[q - 1]), ts = miei.map((h) => h.tDet || 0);
       if (Math.max(...ts) - Math.min(...ts) >= genesi.FINESTRA_MIC_MS || Math.min(...ts) !== f.da || Math.max(...ts) !== f.a) fuoriFinestra++;
       if (Math.abs(miei.reduce((a, h) => a + (h.kg === undefined ? kg : h.kg), 0) - f.kg) > 1e-6) sommaSbagliata++; }
-    eq([diversi, fuoriFinestra, sommaSbagliata], [0, 0, 0], "⛔ su 600 volate a caso: stessi chili di `micFinestra` alla cifra, i fori nominati stanno tutti entro la finestra, e le loro cariche sommate a mano fanno la MIC");
+    eq([diversi, fuoriFinestra, sommaSbagliata, nominaScarico, zeroConNomi], [0, 0, 0, 0, 0], "⛔ su 600 volate a caso: stessi chili di `micFinestra` alla cifra, i fori nominati stanno tutti entro la finestra, le loro cariche sommate a mano fanno la MIC — e fra i nominati non c'è mai un foro scarico, né un nome dove la MIC è zero");
     eq(genesi.FINESTRA_MIC_MS, 8, "la finestra è di 8 ms, e ha un nome solo");
     /* i casi, uno per frase */
     const tre = genesi.finestraDellaMic(T([0, 42, 84, 84, 84, 126]), 58);
-    eq([tre, genesi.fraseFinestraMic(tre)], [{ kg: 174, da: 84, a: 84, fori: [3, 4, 5], altre: 0, daSoli: false, senzaTempo: 0 }, "La MIC la formano i fori 3, 4 e 5, che partono insieme a 84 ms."], "tre fori sullo stesso ritardo: chi sono e quando");
+    eq([tre, genesi.fraseFinestraMic(tre)], [{ kg: 174, da: 84, a: 84, fori: [3, 4, 5], altre: 0, daSoli: false, scarichi: 0, senzaTempo: 0 }, "La MIC la formano i fori 3, 4 e 5, che partono insieme a 84 ms."], "tre fori sullo stesso ritardo: chi sono e quando");
     eq(genesi.fraseFinestraMic(genesi.finestraDellaMic(T([0, 42, 84, 88, 91.5, 126]), 58)), "La MIC la formano i fori 3, 4 e 5, che partono fra 84 e 91,5 ms.", "tre fori su ritardi DIVERSI ma entro 8 ms: «fra … e …», non «insieme»");
     eq(genesi.finestraDellaMic(T([0, 42, 84, 92]), 58).fori, [1], "⛔ 8 ms esatti sono già fuori dalla finestra (84 e 92 non stanno insieme), come nel conto della MIC");
     const pari = genesi.finestraDellaMic(T([42, 42, 0, 0, 84]), 58);
@@ -44036,6 +44040,23 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const muti = genesi.finestraDellaMic([{}, {}, {}], 58);
     eq([muti.kg, muti.senzaTempo, genesi.fraseFinestraMic(muti)], [174, 3, "La MIC la formano i fori 1, 2 e 3, che non hanno un ritardo assegnato: per il conto partono tutti insieme."], "⛔ senza ritardi il conto li mette tutti insieme (è la scelta prudente), e la frase lo DICE invece di scrivere «partono insieme a 0 ms»");
     eq(genesi.fraseFinestraMic(genesi.finestraDellaMic([{ tDet: 0, seq: 0 }, { seq: 1 }, { tDet: 42, seq: 2 }], 58)), "La MIC la formano i fori 1 e 2, che partono insieme a 0 ms (uno non ha un ritardo assegnato, e per il conto vale 0 ms).", "uno solo senza ritardo: detto fra parentesi");
+    /* ⛔ 28/11 — I FORI SCARICHI. Uno scarico parte nella finestra ma non la FORMA: non si nomina, non si cerchia, e la
+       finestra accanto che contiene gli stessi fori carichi non è «un altro gruppo». Il NUMERO della MIC non cambia. */
+    const inMezzo = genesi.finestraDellaMic(T([84, 86, 88, 0], [null, { kg: 0 }, null, null]), 58);
+    eq([inMezzo, genesi.fraseFinestraMic(inMezzo)], [{ kg: 116, da: 84, a: 88, fori: [1, 3], altre: 0, daSoli: false, scarichi: 1, senzaTempo: 0 },
+      "La MIC la formano i fori 1 e 3, che partono fra 84 e 88 ms. Nella stessa finestra parte anche un foro scarico, che non conta."], "⛔ tre fori negli 8 ms, quello in mezzo scarico: la MIC (116) la formano gli altri due, e la frase dice che il terzo c'è ma non conta");
+    const apre = genesi.finestraDellaMic(T([80, 84, 86], [{ kg: 0 }, null, null]), 58);
+    eq([apre.kg, apre.fori, apre.da, apre.a, apre.altre, apre.scarichi], [116, [2, 3], 84, 86, 0, 1], "⛔ lo scarico parte PRIMA e apre la finestra: i tempi sono quelli dei due carichi (84 e 86, non 80), e la finestra che parte da 84 coi medesimi due fori NON è «un altro gruppo»");
+    const uno = genesi.finestraDellaMic(T([0, 0, 42], [{ kg: 0 }, null, null]), 58);
+    eq([uno.fori, uno.altre, genesi.fraseFinestraMic(uno)], [[2], 1, "La MIC la forma il foro 2: entro 8 ms parte anche un foro scarico, che non conta. Un altro gruppo arriva alla stessa carica."],
+      "⛔ un foro carico e uno scarico sullo stesso ritardo: la MIC la forma UNO — «parte da solo» sarebbe falso, «i fori 1 e 2» pure");
+    eq(genesi.fraseFinestraMic(genesi.finestraDellaMic(T([0, 0, 0, 2, 42], [{ kg: 0 }, { kg: 0 }, null, null, null]), 58)), "La MIC la formano i fori 3 e 4, che partono fra 0 e 2 ms. Nella stessa finestra partono anche 2 fori scarichi, che non contano.", "due scarichi: al plurale");
+    const tuttiScarichi = genesi.finestraDellaMic(T([0, 42, 84], [{ kg: 0 }, { kg: 0 }, { kg: 0 }]), 58), progettoAZero = genesi.finestraDellaMic(T([0, 42]), 0);
+    eq([tuttiScarichi.kg, tuttiScarichi.fori, tuttiScarichi.altre, genesi.fraseFinestraMic(tuttiScarichi), progettoAZero.kg, genesi.fraseFinestraMic(progettoAZero)], [0, [], 0, "Nessun foro è carico.", 0, "Nessun foro è carico."],
+      "⛔ nessun foro carico (tutti scarichi, o la carica del progetto a zero): la MIC è 0 e non la «forma» nessuno — prima la frase diceva «la forma il foro 1, che parte da solo. Altri 2 gruppi arrivano alla stessa carica»");
+    eq([genesi.foriNellaMic(T([84, 86, 88, 0], [null, { kg: 0 }, null, null]), 58), genesi.foriNellaMic(T([0, 0, 42], [{ kg: 0 }, null, null]), 58), genesi.foriNellaMic(T([0, 42, 84], [{ kg: 0 }, { kg: 0 }, { kg: 0 }]), 58), genesi.foriNellaMic(T([84, 86, 88, 0]), 58)],
+      [[0, 2], [], [], [0, 1, 2]], "⛔ e i cerchi sulla pianta seguono la stessa regola: lo scarico in mezzo non si cerchia; un carico con uno scarico accanto è «da solo» (niente da cerchiare); con tutti carichi resta com'era");
+    eq([genesi.micFinestra(T([84, 86, 88, 0], [null, { kg: 0 }, null, null]), 58), genesi.micFinestra(T([0, 42, 84], [{ kg: 0 }, { kg: 0 }, { kg: 0 }]), 58)], [116, 0], "il numero della MIC è quello di sempre: 116 con lo scarico in mezzo, 0 con tutti scarichi");
     /* dove la MIC non si conta, non c'è niente da dire */
     eq([genesi.finestraDellaMic([], 58), genesi.finestraDellaMic(T([0, 42]), null), genesi.finestraDellaMic(T([0, 42]), -1), genesi.fraseFinestraMic(null), genesi.fraseFinestraMic({}), genesi.fraseFinestraMic({ fori: [] })], [null, null, null, "", "", ""],
       "⛔ `null` esattamente dove è `null` la MIC (nessun foro, carica non leggibile), e nessuna frase");

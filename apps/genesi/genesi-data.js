@@ -1697,11 +1697,18 @@ function _finestreDiCarica(H, kg){
      più fori: un foro isolato da 200 kg batte due fori da 58. Per questo si
      confrontano i chili di ogni finestra, non i conteggi. */
   const scarti = H.map((h) => { const suo = valoreProprioDiForo(h, 'kg'); return suo === null ? 0 : suo - kg; });
+  /* 28/11 — ⛔ UN FORO SCARICO STA NELLA FINESTRA MA NON LA FORMA. `dentro` sono i fori che partono in quegli 8 ms;
+     `carichi` quelli che ci mettono dei chili. I due elenchi coincidono finché tutti i fori sono carichi — cioè in
+     ogni progetto di ieri — e il NUMERO della MIC non li distingue (uno scarico somma zero). Ma chi dice «la MIC la
+     formano i fori…», chi li cerchia e chi conta «altri N gruppi» leggeva `dentro`: misurato con una carica di
+     progetto a zero e UN foro da 40 kg, la frase nominava «i fori 8 e 9» (uno dei due scarico) e aggiungeva «un altro
+     gruppo arriva alla stessa carica» — che era lo STESSO foro, visto dalla finestra accanto. */
+  const cariche = H.map((h) => { const suo = valoreProprioDiForo(h, 'kg'); return suo === null ? +kg : suo; });
   const finestre = [];
   for (const t0 of ts) {
     let c = 0, s = 0; const dentro = [];
     for (let j = 0; j < ts.length; j++) if (ts[j] >= t0 && ts[j] < t0 + FINESTRA_MIC_MS) { c++; s += scarti[j]; dentro.push(j); }
-    finestre.push({ t0, kg: c * kg + s, dentro });
+    finestre.push({ t0, kg: c * kg + s, dentro, carichi: dentro.filter((j) => cariche[j] > 0) });
   }
   return { ts, finestre };
 }
@@ -1720,9 +1727,15 @@ export function finestraDellaMic(holes, kg){
   for (const f of finestre) if (m === null || f.kg > m.kg || (f.kg === m.kg && f.t0 < m.t0)) m = f;
   const fin = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
   const numero = (j) => (fin(H[j] && H[j].seq) ? +H[j].seq : j) + 1;
-  const pari = new Set(finestre.filter((f) => f.kg === m.kg).map((f) => f.dentro.join(',')));
-  return { kg: m.kg, da: m.t0, a: Math.max(...m.dentro.map((j) => ts[j])), fori: m.dentro.map(numero).sort((a, b) => a - b),
-    altre: pari.size - 1, daSoli: finestre.every((f) => f.dentro.length === 1), senzaTempo: m.dentro.filter((j) => !fin(H[j] && H[j].tDet)).length };
+  /* 28/11 — a formare la MIC sono i fori CARICHI della finestra: di loro si dicono i numeri e i tempi, e due finestre
+     coi medesimi fori carichi sono lo stesso gruppo (la finestra che parte da uno scarico poco prima non è «un altro
+     gruppo»). `scarichi` conta quelli che partono lì dentro senza chili: la frase lo dice, se no chi guarda la pianta
+     vede un foro negli 8 ms che la frase non nomina. Con tutti i fori carichi non cambia niente, campo per campo. */
+  const pari = new Set(finestre.filter((f) => f.kg === m.kg).map((f) => f.carichi.join(',')));
+  const tc = (m.carichi.length ? m.carichi : m.dentro).map((j) => ts[j]);
+  return { kg: m.kg, da: Math.min(...tc), a: Math.max(...tc), fori: m.carichi.map(numero).sort((a, b) => a - b),
+    altre: pari.size - 1, daSoli: finestre.every((f) => f.dentro.length === 1), scarichi: m.dentro.length - m.carichi.length,
+    senzaTempo: m.carichi.filter((j) => !fin(H[j] && H[j].tDet)).length };
 }
 /* LE RIGHE DEL PIANO DI CARICO (27/11, fetta di B3: Genesi continua a uscire dalla pagina).
    Il TESTO del file lo scrive `pianoCsvGenesi` di shared/ (lo stesso che Campo ricompone); le RIGHE le
@@ -1754,12 +1767,12 @@ function _indiciNellaMic(H, kg){
   const vuoto = new Set();
   if (!Array.isArray(H) || micSenzaConto(H, kg)) return vuoto;
   const { finestre } = _finestreDiCarica(H, kg);
-  if (finestre.every((f) => f.dentro.length === 1)) return vuoto;
+  if (finestre.every((f) => f.carichi.length <= 1)) return vuoto;   // 28/11: «da solo» = nessun altro foro CARICO negli 8 ms
   let mic = null;
   for (const f of finestre) if (mic === null || f.kg > mic) mic = f.kg;
   if (!(mic > 0)) return vuoto;
   const out = new Set();
-  for (const f of finestre) if (f.kg === mic) for (const j of f.dentro) out.add(j);
+  for (const f of finestre) if (f.kg === mic) for (const j of f.carichi) out.add(j);   // 28/11: uno scarico non si cerchia
   for (const j of out) { const t = H[j] && H[j].tDet; if (t === null || t === undefined || t === '' || !Number.isFinite(+t)) return vuoto; }
   return out;
 }
@@ -1771,16 +1784,23 @@ export function foriNellaMic(holes, kg){
 /* la frase, una per lo schermo e per il foglio. Sta in piedi da sola (comincia
    da «La MIC»): viene scritta in coda a testi che parlano anche d'altro. */
 export function fraseFinestraMic(f){
-  if (!f || !Array.isArray(f.fori) || !f.fori.length) return '';
+  if (!f || !Array.isArray(f.fori)) return '';
+  /* 28/11 — una MIC di zero chili non la «forma» nessuno: prima la frase diceva «la forma il foro 1, che parte da
+     solo. Altri 15 gruppi arrivano alla stessa carica» su una volata dove non c'è un foro carico. */
+  if (!f.fori.length) return f.kg === 0 ? 'Nessun foro è carico.' : '';
   const N = f.fori.length;
   if (N === 1 && f.daSoli) return 'Ogni foro parte da solo: nessun altro entro ' + FINESTRA_MIC_MS + ' ms.';
   const altre = f.altre > 0 ? ' ' + (f.altre === 1 ? 'Un altro gruppo arriva' : 'Altri ' + gnum(f.altre, 0) + ' gruppi arrivano') + ' alla stessa carica.' : '';
-  if (N === 1) return 'La MIC la forma il foro ' + f.fori[0] + ', che parte da solo.' + altre;
+  /* i fori scarichi che partono nella stessa finestra: non contano, e si dice — se no la frase e la pianta non tornano */
+  const sc = f.scarichi > 0 ? f.scarichi : 0;
+  const conScarichi = !sc ? '' : (sc === 1 ? 'parte anche un foro scarico, che non conta' : 'partono anche ' + gnum(sc, 0) + ' fori scarichi, che non contano');
+  if (N === 1) return sc ? 'La MIC la forma il foro ' + f.fori[0] + ': entro ' + FINESTRA_MIC_MS + ' ms ' + conScarichi + '.' + altre
+                         : 'La MIC la forma il foro ' + f.fori[0] + ', che parte da solo.' + altre;
   const chi = N <= 8 ? f.fori.slice(0, -1).join(', ') + ' e ' + f.fori[N - 1] : f.fori.slice(0, 6).join(', ') + ' e altri ' + (N - 6);
   const quando = f.senzaTempo === N ? 'non hanno un ritardo assegnato: per il conto partono tutti insieme'
     : (f.a === f.da ? 'partono insieme a ' + gnum(f.da, 1) + ' ms' : 'partono fra ' + gnum(f.da, 1) + ' e ' + gnum(f.a, 1) + ' ms')
       + (f.senzaTempo > 0 ? ' (' + (f.senzaTempo === 1 ? 'uno non ha' : f.senzaTempo + ' non hanno') + ' un ritardo assegnato, e per il conto vale 0 ms)' : '');
-  return 'La MIC la formano i fori ' + chi + ', che ' + quando + '.' + altre;
+  return 'La MIC la formano i fori ' + chi + ', che ' + quando + '.' + (sc ? ' Nella stessa finestra ' + conScarichi + '.' : '') + altre;
 }
 /* ══════════════════════════════════════════════════════════════════════
    LE CARICHE NEL TEMPO (27/11) — il disegno della MIC.

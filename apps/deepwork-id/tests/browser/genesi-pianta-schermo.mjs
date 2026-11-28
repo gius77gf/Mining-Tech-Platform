@@ -119,7 +119,7 @@ const DIFETTI_DETTAGLI = [
   /* la MIC: il messaggio conta tutti i fori invece di quelli cerchiati */
   ["apps/genesi/genesi.html", "const _mm=micDaMostrare(), _quanti=foriNellaMic(D2.holes, D2.kg).length;", "const _mm=micDaMostrare(), _quanti=D2.holes.length;"],
   /* la MIC: si cerchia anche quando ogni foro parte da solo (la regola sta nel modulo: vale per il foglio e per la tela) */
-  ["apps/genesi/genesi-data.js", "  if (finestre.every((f) => f.dentro.length === 1)) return vuoto;\n  let mic = null;", "  let mic = null;"],
+  ["apps/genesi/genesi-data.js", "  if (finestre.every((f) => f.carichi.length <= 1)) return vuoto;   // 28/11: «da solo» = nessun altro foro CARICO negli 8 ms\n  let mic = null;", "  let mic = null;"],
 ];
 const TABELLA = CONTRO_DETT ? DIFETTI_DETTAGLI : DIFETTI;
 /* ⛔ UNO PER VOLTA. La prima stesura rimetteva i sei dettagli insieme, e uno solo — la

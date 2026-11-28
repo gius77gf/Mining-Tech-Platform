@@ -3489,6 +3489,38 @@
   ⚠️ *Misurato e non toccato:* la pagina importa 24 nomi che non usa
   (contati con la scansione, un nome che compare solo nell'`import`):
   quattro li ho lasciati io coi traslochi di ieri e di oggi. Unità a sé.
+- [x] **Genesi — un foro scarico non «forma» la MIC** *(28/11)*.
+  Difetto vero in una cosa scritta il 27/11 (la frase «la MIC la formano i
+  fori…», i cerchi del bottone «MIC», il fondo arancio sul foglio),
+  trovato chiamando da `node` la funzione appena salita nel modulo — cioè
+  dalla prima prova che ha potuto farle una domanda scomoda.
+  Le finestre di 8 ms elencavano i fori che vi PARTONO; ma un foro scarico
+  parte e non mette chili. Il NUMERO della MIC era giusto (uno scarico
+  somma zero), la descrizione no:
+  · carica di progetto a zero e UN foro da 40 kg → «la formano i fori 8 e
+    9» (uno dei due scarico) «…un altro gruppo arriva alla stessa carica»
+    (che era lo stesso foro, visto dalla finestra accanto);
+  · nessun foro carico → «la forma il foro 1, che parte da solo. Altri 15
+    gruppi arrivano alla stessa carica», su una MIC di zero chili.
+  Ora le finestre sanno quali dei loro fori sono carichi (`carichi`,
+  accanto a `dentro`): a formare la MIC sono quelli, i tempi detti sono i
+  loro, due finestre coi medesimi fori carichi sono un gruppo solo, e gli
+  scarichi nella stessa finestra si DICONO («…parte anche un foro scarico,
+  che non conta») — se no la frase e la pianta non tornerebbero. A MIC zero:
+  «Nessun foro è carico.»
+  **Misurato su 6.000 volate a caso, prima contro dopo**: il numero della
+  MIC non cambia mai (0 differenze, `Object.is`); senza fori scarichi la
+  descrizione è identica (0 su 2.765); con fori scarichi prima 723 volate
+  nominavano uno scarico fra chi forma la MIC e 625 ne cerchiavano uno —
+  dopo, 0 e 0. Dodici difetti rimessi uno per volta, dodici visti.
+  Due iniezioni di banco riancorate (`genesi-foglio-pianta`,
+  `genesi-pianta-schermo`): le ha dette `iniezioni-fresche`, prima del
+  commit.
+  ⚠️ La lezione: la prova del 27/11 sommava a mano le cariche dei fori
+  nominati e trovava la MIC — vero anche con uno scarico in mezzo, perché
+  somma zero. Passava per un motivo diverso da quello nel suo nome («i
+  fori che la FORMANO»): mancava la domanda «ce n'è uno che non mette
+  niente?». Adesso c'è, sulle stesse 600 volate.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
