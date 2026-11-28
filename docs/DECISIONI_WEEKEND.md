@@ -1118,6 +1118,7 @@ momento.
 | **35** | Genesi: la spalla AL PIEDE dei fori inclinati — Genesi non conosce la pendenza del fronte, quindi non sa dire se il piede di un foro sta troppo vicino alla faccia (o la buca) (26/11) | come vuoi che la conosca: fronte parallelo ai fori del progetto, un campo «pendenza del fronte», oppure niente avviso. Vedi la sezione 35. |
 | **36** | Genesi (e le altre app): i file CSV che si scaricano non dichiarano come sono scritti gli accenti e i simboli — aperti con un programma che presume la scrittura di Windows, «3×3,5 m · Ø102» diventa «3Ã—3.5 m Â· Ã˜102» (27/11, misurato su quattro file veri) | prima una prova tua di due minuti (apri un file con Excel e dimmi che cosa vedi), poi se aggiungere la marca che lo dichiara ai file fatti per le persone. Vedi la sezione 36. |
 | **37** | Genesi sul telefono: per spostare un foro basta trascinarlo (com'è oggi), o prima va scelto con un tocco? Una passata del dito che parte entro 12-16 px da un foro lo trascina via di metri (27/11, misurato) | scegliere fra tre comportamenti; finché non decidi resta com'è. Vedi la sezione 37. |
+| **38** | Genesi: una sottoperforazione che non si legge (valore rovinato in una volata salvata) vale zero o ferma i conti? Oggi la carica automatica la conta zero (52 kg per foro invece di 58, presentati come calcolati), mentre l'avviso all'apertura promette «non calcolabile» (28/11, misurato) | scegliere fra tre strade; consiglio «si ferma dappertutto». Finché non decidi resta com'è. Vedi la sezione 38. |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -2957,6 +2958,55 @@ il TUO modo di lavorare in cava a decidere: se sposti fori spesso, la 3 ti
 costa meno.
 
 **Finché non decidi** resta com'è (la 1): non ho cambiato questo gesto.
+
+## 38. Genesi: una sottoperforazione che non si legge vale zero, o ferma i conti?
+
+*(28/11, nata misurando i documenti che escono da una volata salvata con un
+valore rovinato. La parte che era un difetto senza scelta — il diametro
+illeggibile che faceva uscire «6 / 28 / 93 cm» come se fossero calcolati —
+l'ho corretta. Questa invece è una scelta tua, perché in casa ci sono due
+regole scritte che dicono cose opposte.)*
+
+**Il fatto, in parole semplici.** La sottoperforazione è il pezzo di foro
+che scende sotto il piano. Può capitare che in una volata salvata quel
+valore arrivi rovinato (vuoto, o una parola al posto del numero). Quando la
+apri, Genesi te lo dice: «un valore non si legge: sottoperforazione…
+finché manca, i numeri che dipendono da lui restano "non calcolabile"
+invece di essere inventati».
+
+**Le due regole che non vanno d'accordo.**
+- **Quella dell'avviso (agosto)**: un valore rovinato non è uno zero; i
+  numeri che ne dipendono si fermano e dicono perché.
+- **Quella della carica automatica (settembre)**: «non perforo sotto il
+  piano» è il caso normale, quindi una sottoperforazione che manca vale
+  zero. C'è una prova che lo pretende anche quando il valore è rovinato.
+
+**Che cosa ho misurato** (stessa volata, sottoperforazione rovinata):
+- con la **carica automatica**, la carica per foro viene **52 kg invece di
+  58**, il consumo 0,50 kg/m³ invece di 0,55, la pezzatura mediana 30 cm
+  invece di 28 — tutti presentati come calcolati, sotto l'avviso che
+  promette il contrario;
+- con la **carica scritta a mano**, da oggi la curva della pezzatura (i due
+  estremi, x20 e x80) dice «non calcolabile» e nomina la sottoperforazione.
+  Prima usciva «12 / 28 / 53 cm». Ho seguito l'avviso, che è ciò che l'utente
+  legge; si torna indietro cambiando una riga.
+
+**Le strade.**
+1. **Rovinata = si ferma, dappertutto** *(consigliata)*: anche la carica
+   automatica risponde «non calcolabile: riscrivi la sottoperforazione».
+   È coerente con l'avviso, e chi non perfora sotto il piano scrive 0 una
+   volta. Costo: una volata rovinata non mostra numeri finché non si
+   corregge il campo.
+2. **Rovinata = zero, dappertutto**: si toglie la sottoperforazione
+   dall'avviso e la curva torna a contarla zero. Più comodo, ma un valore
+   rovinato fa cambiare i chili per foro senza che niente lo dica.
+3. **Com'è oggi**: la carica la conta zero, la curva si ferma. È lo stato
+   in cui l'ho lasciata aspettando te; non lo consiglio, perché due numeri
+   della stessa schermata seguono due regole.
+
+**Che cosa NON cambia in nessun caso**: una volata salvata prima che il
+campo esistesse (cioè senza il valore, non con un valore rovinato) continua
+ad aprirsi con la sottoperforazione che la pagina propone, e non è un errore.
 
 ## Cosa procede intanto SENZA di te
 I cicli automatici continuano su ciò che è sicuro e non gated: seconde

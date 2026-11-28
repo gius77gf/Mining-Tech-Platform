@@ -3655,6 +3655,15 @@
   calcolati. Con diametro o borraggio illeggibili invece la carica risponde
   «non calcolabile», ma la ragione nomina «la carica per foro» e non il
   campo che manca davvero.
+  ⏸️ **È una DECISIONE, non un difetto da correggere da soli** (letto il
+  28/11 prima di toccare): `caricaForoDaGeometria` conta zero la
+  sottoperforazione di proposito (G31, 11/09: «non perforo sotto il piano è
+  il caso normale»), e una prova lo pretende anche con `sub: null`. L'avviso
+  all'apertura (`volataSenzaValori`, agosto) dice l'opposto. Due regole
+  scritte in casa che non vanno d'accordo: scritta come **decisione 38** in
+  `docs/DECISIONI_WEEKEND.md`, con i numeri. Resta da fare senza aspettare
+  nessuno solo la seconda metà: la ragione che nomina «la carica per foro»
+  quando a mancare è il diametro o il borraggio.
 - [ ] **Genesi — un prezzo non scritto costa zero, e il costo si dichiara calcolabile**
   ⏱️ *trovato il 28/11, da misurare nel browser; tocca un numero di soldi:
   se è una scelta va in `DECISIONI_WEEKEND`.* `costoVolata` legge un prezzo
@@ -3662,6 +3671,20 @@
   costa 816 € invece di 2.979, con `calcolabile: true`. Il campo vuoto
   nella pagina fa `gvv(...)||0`. Zero è anche un prezzo legittimo («la
   perforazione non la conto»): la domanda è se VUOTO e ZERO vadano distinti.
+- [x] **Genesi — le prove dei documenti usano i KPI VERI, non una volata copiata dallo schermo**
+  *(28/11)*. `documenti-dimostrazione` componeva scheda CSV e foglio di
+  Genesi con un oggetto di KPI scritto a mano («0,55 · 13/28/50 · PPV 11 ·
+  101 m»), **uguale per tutte le vesti** — anche per «un foro solo» e «la
+  più fitta» (180 fori), che quei numeri non li hanno. Ora che `kpiVolata`
+  sta nel modulo ogni veste porta i suoi, col catalogo vero; il caso «dove
+  niente si conta» porta le ragioni che il prodotto scrive davvero invece di
+  una frase inventata nella prova; e si aggiungono i tre ingressi
+  dell'indice di uniformità (senza diametro, borraggio, sottoperforazione).
+  Da 190 a **196 documenti, 54 di Genesi**, 578.573 caratteri letti, nessun
+  «undefined»/«NaN»/«null» a testo. ⚠️ Scrivendolo la suite è crollata una
+  volta su un nome libero (`readFileSync` non importato): si è visto subito
+  perché crolla, non perché qualcuno lo sorvegli — `nomi-liberi` guarda le
+  suite solo dentro il giro.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

@@ -45,6 +45,7 @@
    conta a parte e fa cadere la prova 1. */
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";   // 28/11: il catalogo degli esplosivi di Genesi, per i KPI veri
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIMMI = process.argv.includes("--dimmi");
 const CONTROPROVA = process.argv.includes("--controprova");
@@ -163,12 +164,19 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     /* un foro solo: è la veste che fa uscire i singolari («1 foro», «1 istante») — senza, la prova sui plurali non avrebbe niente da leggere */
     ["un foro solo", volata({ file: 1, perRow: 1 })]];
   const RECETTORE_E_PREZZI = { recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12 };
-  const kpiScheda = (d, q) => ({ maglia: "3×3.5 m · Ø102 · 10 m", setup: "ANFO standard (sfuso)", pf: 0.55, x20: 13, x50: 28, x80: 50, fragCalcolabile: true, ppv: 11, lim: 15, mic: genesi.micFinestra(d.holes, d.kg), db: 129, micCalcolabile: true,
-    micChi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)), ppvBase: { breve: "da litologia (Calcare)", fonte: "manuale", referti: 0, avvisi: [] }, fly: 101, flyMezzi: 202, flyPersone: 404, flyCalcolabile: true, presplit: false, ...q });
+  /* ⏱️ 28/11: i KPI NON sono più scritti a mano. Fino a quel giorno li componeva la pagina (`computeKPI`, fuori portata di node) e qui
+     c'era una volata tipo copiata dallo schermo — uguale per tutte le vesti, anche per «la più fitta» e «un foro solo», che quei numeri non
+     li hanno. Ora `kpiVolata` sta nel modulo: ogni veste porta i SUOI numeri, col catalogo vero, e il caso «dove niente si conta» porta le
+     ragioni che il prodotto scrive davvero invece di una frase inventata qui. */
   const ROCCIA_E_CATALOGO = { esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, ucs: 100, valMat: 0 };
-  const daPaginaFoglio = (d, q) => ({ k: kpiScheda(d, {}), E: { nome: "ANFO standard (sfuso)" }, I: { nome: "Nonel (tubo d'urto)" }, R: { nome: "Calcare", rho: 2.6 },
-    mic: { calcolabile: true, mic: genesi.micFinestra(d.holes, d.kg), sd: 27.9, db: 129, distLeggibile: true, chi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)) },
-    sito: { K: 1906, beta: 1.55 }, larghezza: 680, campo: null, generato: "12/07/2026, 10:00:00", ...q });
+  const _anfo = JSON.parse(readFileSync(join(HERE, "..", "..", "genesi", "esplosivi.json"), "utf8")).find((e) => e.id === "anfo-standard");
+  const _calcare = genesi.ROCCE.find((r) => r.id === "calcare");
+  if (!_anfo || !_calcare) throw new Error("documenti-dimostrazione: il catalogo di Genesi non ha più «anfo-standard» o «calcare»");
+  const CATALOGO = { esplosivo: _anfo, roccia: _calcare, sito: genesi.costantiPpvLitologia(_calcare.vp) };
+  const progettoIntero = (d, q) => ({ ...d, ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO, ...(q || {}) });
+  const kpiScheda = (d, q) => genesi.kpiVolata(progettoIntero(d, q), CATALOGO);
+  const daPaginaFoglio = (d, q, extra) => ({ k: kpiScheda(d, q), E: _anfo, I: { nome: "Nonel (tubo d'urto)" }, R: _calcare,
+    mic: genesi.micDaMostrareDi(progettoIntero(d, q)), sito: CATALOGO.sito, larghezza: 680, campo: null, generato: "12/07/2026, 10:00:00", ...(extra || {}) });
   for (const [veste, d] of VESTI) {
     doc("genesi", "piantaPerFoglio " + veste, () => genesi.piantaPerFoglio(d));
     doc("genesi", "piantaPerFoglio " + veste + " (telefono)", () => genesi.piantaPerFoglio(d, { larghezza: 358 }));
@@ -176,19 +184,21 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     doc("genesi", "diagrammaTempiPerFoglio " + veste, () => genesi.diagrammaTempiPerFoglio(d.holes, d.kg));
     doc("genesi", "piano di carico " + veste, () => pontiG.pianoCsvGenesi(genesi.righePianoDiCarico(d.holes, d)));
     doc("genesi", "fraseFinestraMic " + veste, () => "MIC " + genesi.micFinestra(d.holes, d.kg) + " kg. " + genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)));
-    /* 27/11: il CSV della scheda volata lo compone il modulo. I KPI li calcola la pagina (`computeKPI`, fuori portata di node): qui sono
-       quelli di una volata tipo scritti a mano, e variano con la veste solo la MIC e la sua frase, che il modulo sa contare. */
-    doc("genesi", "csvSchedaVolata " + veste, () => genesi.csvSchedaVolata({ ...d, ...RECETTORE_E_PREZZI }, kpiScheda(d, {})));
+    /* 27/11: il CSV della scheda volata lo compone il modulo; 28/11: e i KPI che riceve li conta `kpiVolata`, veste per veste. */
+    doc("genesi", "csvSchedaVolata " + veste, () => genesi.csvSchedaVolata(progettoIntero(d), kpiScheda(d)));
     /* 28/11: anche il foglio stampabile lo compone il modulo (`foglioReportVolata`). Dalla pagina riceve i KPI, le voci di catalogo, la MIC,
-       la legge, la larghezza, il consuntivo di Campo e l'ora: qui sono quelli di una volata tipo, scritti a mano. */
-    doc("genesi", "foglioReportVolata " + veste, () => genesi.foglioReportVolata({ ...d, ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO }, daPaginaFoglio(d, {})));
+       la legge, la larghezza, il consuntivo di Campo e l'ora: KPI, MIC e legge li contano le funzioni del modulo; a mano restano larghezza e ora. */
+    doc("genesi", "foglioReportVolata " + veste, () => genesi.foglioReportVolata(progettoIntero(d), daPaginaFoglio(d)));
   }
-  doc("genesi", "foglioReportVolata dove niente si conta", () => genesi.foglioReportVolata({ ...VESTI[1][1], ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO, kg: null, recDist: null, cExpl: null }, daPaginaFoglio(VESTI[1][1], {
-    k: kpiScheda(VESTI[1][1], { pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false, fragChe: "la carica per foro non è leggibile", fragCome: "Scrivi la carica per foro.", ppv: null, lim: null, fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false,
-      flyChe: "la carica per foro non è leggibile", flyCome: "Scrivi la carica per foro." }), mic: { calcolabile: false, mic: null, sd: null, db: null, che: "la carica per foro non è leggibile", come: "Scrivi la carica per foro.", distLeggibile: false } })));
-  doc("genesi", "foglioReportVolata col consuntivo di Campo", () => genesi.foglioReportVolata({ ...VESTI[0][1], ...RECETTORE_E_PREZZI, ...ROCCIA_E_CATALOGO }, daPaginaFoglio(VESTI[0][1], { larghezza: 358, campo: { colonnaEsito: true, nMisfire: 1, foriMisfire: ["F-07"], foriReg: 16, foriTot: 16 } })));
-  doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata({ ...VESTI[1][1], ...RECETTORE_E_PREZZI, kg: null, recDist: null, cExpl: null }, kpiScheda(VESTI[1][1], { pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false,
-    fragChe: "la carica per foro non è leggibile", ppv: null, lim: null, mic: null, db: null, micCalcolabile: false, micChe: "la carica per foro non è leggibile", fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false, flyChe: "la carica per foro non è leggibile", ppvBase: null })));
+  const NIENTE = { kg: null, recDist: null, cExpl: null };
+  doc("genesi", "foglioReportVolata dove niente si conta", () => genesi.foglioReportVolata(progettoIntero(VESTI[1][1], NIENTE), daPaginaFoglio(VESTI[1][1], NIENTE)));
+  doc("genesi", "foglioReportVolata col consuntivo di Campo", () => genesi.foglioReportVolata(progettoIntero(VESTI[0][1]), daPaginaFoglio(VESTI[0][1], null, { larghezza: 358, campo: { colonnaEsito: true, nMisfire: 1, foriMisfire: ["F-07"], foriReg: 16, foriTot: 16 } })));
+  doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata(progettoIntero(VESTI[1][1], NIENTE), kpiScheda(VESTI[1][1], NIENTE)));
+  /* 28/11: e i tre ingressi dell'indice di uniformità, uno alla volta — i documenti che prima dicevano «6 / 28 / 93 cm» */
+  for (const [nome, q] of [["senza diametro", { diam: null }], ["senza borraggio", { stem: null }], ["senza sottoperforazione", { sub: null }]]) {
+    doc("genesi", "csvSchedaVolata " + nome, () => genesi.csvSchedaVolata(progettoIntero(VESTI[0][1], q), kpiScheda(VESTI[0][1], q)));
+    doc("genesi", "foglioReportVolata " + nome, () => genesi.foglioReportVolata(progettoIntero(VESTI[0][1], q), daPaginaFoglio(VESTI[0][1], q)));
+  }
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,
      e senza questo «Altri 1 gruppi» passerebbe (controprova del 27/11: rimesso il difetto, la prova restava verde) */
   doc("genesi", "fraseFinestraMic due gruppi alla pari", () => genesi.fraseFinestraMic(genesi.finestraDellaMic([0, 0, 42, 84, 84].map((t, i) => ({ tDet: t, seq: i })), 58)));
