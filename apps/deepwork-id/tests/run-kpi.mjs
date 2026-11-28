@@ -44531,6 +44531,21 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("⛔ Genesi · gli strumenti del pannello 3D leggono la virgola, non restano muti, e la legenda disegna il suo campione (28/11)", () => {
+    /* Seconda passata, misurata nel browser (il banco è `genesi-pannello-3d`): pezzatura obiettivo «35,5» letta 35
+       (`parseFloat` si ferma alla virgola); «abc» e «boh» senza una parola di risposta; il campione «Kuz-Ram»
+       della legenda con zero pixel dipinti (una linea orizzontale col tratto a gradiente); il vento «0.8». */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const corpoDi = (nome) => { const da = pag.indexOf("function " + nome + "("); return da < 0 ? "" : pag.slice(da, pag.indexOf("\nfunction ", da + 10)); };
+    const inv = corpoDi("_invUpdate"), mis = corpoDi("_measUpdate"), cur = corpoDi("_fragCurveSVG");
+    ok(inv.length > 300 && mis.length > 300 && cur.length > 800, "i tre corpi si trovano", [inv.length, mis.length, cur.length]);
+    eq([(inv.match(/parseFloat\(inp\.value\)/g) || []).length, (inv.match(/gLeggi\('inv-x50'\)/g) || []).length], [0, 1], "la pezzatura obiettivo la legge il lettore dei campi, non `parseFloat`");
+    ok(/_lt\.vuoto \? '' : '<span id="inv-nonletto"/.test(inv), "vuoto resta vuoto; scritto e illeggibile dice come scriverlo");
+    ok(/inp\.value\.trim\(\) \? '<span id="meas-nonlette"/.test(mis), "le misure: testo scritto e nessun numero letto, lo dice");
+    eq([(cur.match(/<line[^>]*stroke="url\(#fragG\)"/g) || []).length, (cur.match(/<rect x="\$\{padL\}" y="\$\{legY-3\}" width="12" height="2" fill="url\(#fragG\)"\/>/g) || []).length], [0, 1], "nessuna LINEA col tratto a gradiente (riquadro alto zero: non si dipinge); il campione è un rettangolo");
+    ok(/id="pVento" min="-4" max="4" step="0\.2" value="0,8">/.test(pag), "il vento nasce «0,8», con la virgola");
+  });
+
   test("⛔ Genesi · il riquadro del 3D dice la durata di PROGETTO e scrive i decimali come gli altri; il pannello non finisce sotto la barra (28/11)", () => {
     /* Seconda passata sulla schermata 3D, misurata nel browser (il banco è `genesi-pannello-3d`): «sequenza 560 ms»
        dove il 2D della stessa volata dice 567 (il campione dopo lo scatter al posto del nominale), «n=1.68» e

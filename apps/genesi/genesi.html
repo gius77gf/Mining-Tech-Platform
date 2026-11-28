@@ -1252,7 +1252,7 @@ body.scr-sim #tl{bottom:80px}
     <select id="pDir"><option value="sx" selected>sx → dx</option><option value="dx">dx → sx</option></select></div>
   <div class="row"><label>Profondità fori (m)</label><input type="text" inputmode="decimal" id="pProf" min="6" max="18" step="0.5" value="10"></div>
   <div class="row"><label>Carica per foro (kg)</label><input type="text" inputmode="decimal" id="pKg" min="10" max="120" step="5" value="60"></div>
-  <div class="row"><label>Vento (m/s)</label><input type="text" inputmode="decimal" id="pVento" min="-4" max="4" step="0.2" value="0.8"></div>
+  <div class="row"><label>Vento (m/s)</label><input type="text" inputmode="decimal" id="pVento" min="-4" max="4" step="0.2" value="0,8"></div>
   <div class="row"><label>Inclinazione fori (°)</label><input type="number" id="pIncl" min="0" max="30" step="1" value="0"></div>
   <button class="btn cu" id="btnApply" style="width:100%;margin-top:4px">Genera volata</button>
   <div class="sep"></div>
@@ -2865,10 +2865,14 @@ function _inverseMesh(targetX50){
   const B = Math.sqrt(area/ratio), S = B*ratio;
   return { pf:pfT, B, S };
 }
+/* ⛔ 28/11 — «35,5» VENIVA LETTO 35. Il campo era letto con `parseFloat`, che alla virgola si ferma: la pezzatura
+   obiettivo scritta all'italiana perdeva i decimali in silenzio (misurato: «35,5» dava la stessa maglia di «35»,
+   «35.5» un'altra). Adesso lo legge `gLeggi`, il lettore di tutti gli altri campi. E un ingresso che non si
+   legge («abc», zero) non resta muto: dice come scriverlo. */
 function _invUpdate(){
   const inp=$('inv-x50'), out=$('inv-res'); if(!inp||!out) return;
-  const t=parseFloat(inp.value);
-  if(!(t>0)){ out.innerHTML=''; return; }
+  const _lt=gLeggi('inv-x50'), t=_lt.ok ? _lt.valore : NaN;
+  if(!(t>0)){ out.innerHTML = _lt.vuoto ? '' : '<span id="inv-nonletto" style="color:var(--mut2)">scrivi la pezzatura obiettivo come un numero maggiore di zero, in cm (es. 35 o 35,5)</span>'; return; }
   const r=_inverseMesh(t);
   if(!r){ out.innerHTML='<span style="color:var(--mut2)">imposta prima una volata</span>'; return; }
   if(r.nonCalcolabile){ out.innerHTML=`<i style="color:#ffca28">proposta non calcolabile</i>`
@@ -2882,6 +2886,10 @@ function _invUpdate(){
    (Rosin-Rammler): P(x)=1-exp(-(x/xc)^n). Usa i valori GIÀ calcolati (xc, n,
    x20/x50/x80): è una visualizzazione, non cambia la fisica. Emula il grafico
    granulometrico dei competitor nello stile Genesi. */
+/* ⛔ 28/11 — IL CAMPIONE «KUZ-RAM» DELLA LEGENDA NON SI DISEGNAVA. Era una `<line>` orizzontale col tratto a
+   gradiente (`url(#fragG)`): un gradiente si misura sul riquadro dell'elemento, e una linea orizzontale ha il
+   riquadro alto ZERO — il browser non la dipinge e non dice niente. Misurato contando i pixel colorati: 0 su 644
+   contro i 205 del campione «Misurato». Adesso è un rettangolo alto 2, che un riquadro ce l'ha. */
 function _fragCurveSVG(fr, sw, meas){
   const W=214, H=104, padL=8, padR=8, padT=6, padB=16, iw=W-padL-padR, ih=H-padT-padB-8;
   const measMax = (meas&&meas.pts&&meas.pts.length) ? meas.pts[meas.pts.length-1][0] : 0;
@@ -2902,7 +2910,7 @@ function _fragCurveSVG(fr, sw, meas){
     mmark = meas.pts.map(pt=>`<circle cx="${PX(pt[0]).toFixed(1)}" cy="${PY(pt[1]).toFixed(1)}" r="1.6" fill="#4fc3f7"/>`).join('');
   }
   const legY=H-3;
-  const legend=`<line x1="${padL}" y1="${legY-2}" x2="${padL+12}" y2="${legY-2}" stroke="url(#fragG)" stroke-width="2"/><text x="${padL+15}" y="${legY}" fill="#9b8a60" font-size="7">Kuz-Ram</text>`
+  const legend=`<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/><text x="${padL+15}" y="${legY}" fill="#9b8a60" font-size="7">Kuz-Ram</text>`
     + (dsw?`<line x1="${padL+58}" y1="${legY-2}" x2="${padL+70}" y2="${legY-2}" stroke="#ffd54f" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${padL+73}" y="${legY}" fill="#9b8a60" font-size="7">KCO/Swebrec</text>`:'')
     + (dmeas?`<line x1="${padL+140}" y1="${legY-2}" x2="${padL+152}" y2="${legY-2}" stroke="#4fc3f7" stroke-width="1.6"/><text x="${padL+155}" y="${legY}" fill="#9b8a60" font-size="7">Misurato</text>`:'');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:2px;overflow:visible">`
@@ -2927,7 +2935,7 @@ let _measDist=null;
 function _measUpdate(){
   const inp=$('meas-in'), out=$('meas-res'); if(!inp||!out) return;
   const nums=(inp.value.match(/[\d]+(?:[.,][\d]+)?/g)||[]).map(s=>parseFloat(s.replace(',','.'))).filter(x=>x>0);
-  if(nums.length<2){ _measDist=null; out.innerHTML = nums.length ? '<span style="color:var(--mut2)">servono almeno 2 misure</span>' : ''; return; }
+  if(nums.length<2){ _measDist=null; out.innerHTML = nums.length ? '<span style="color:var(--mut2)">servono almeno 2 misure</span>' : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }
   const m=x50DaMisure(nums); _measDist=m;
   const fr=_fragLast;
   if(!fr){ out.innerHTML='<span style="color:var(--mut2)">imposta prima una volata</span>'; return; }

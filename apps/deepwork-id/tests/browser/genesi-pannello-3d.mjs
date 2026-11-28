@@ -10,6 +10,14 @@
      · il riquadro in alto diceva «sequenza 560 ms» dove il 2D della STESSA volata dice 567: stampava l'ultimo
        tempo dopo lo scatter d'innesco che la simulazione aggiunge di proposito (il campione), non il nominale;
      · «n=1.68» e «Fini <2.5 cm» col punto, accanto a «PF 0,55 kg/m³» con la virgola.
+   ⏱️ Stessa sera, gli strumenti del pannello (lo scatto guardato, poi quattro misure):
+     · la pezzatura obiettivo «35,5» dava la maglia di «35»: il campo era letto con `parseFloat`, che alla virgola
+       si ferma;
+     · «abc» nell'obiettivo e «boh» nelle misure non ricevevano una parola di risposta;
+     · il campione «Kuz-Ram» della legenda del grafico non era dipinto: una linea orizzontale col tratto a
+       gradiente ha il riquadro alto zero. Qui si CONTANO i pixel colorati dove sta il campione (uno scatto del
+       suo rettangolo, riletto su una tela): prima 0, contro i 205 del campione «Misurato»;
+     · il vento nasceva «0.8».
    La domanda sul fondo si fa col browser e non col conto dei px: `elementFromPoint` al centro dell'ultimo
    comando, che deve rispondere quel comando (o un suo discendente) — non un antenato, non la barra.
 
@@ -39,6 +47,12 @@ const DIFETTI = [
   [PAGINA, `const seq = Math.round(SIM.fori.length ? Math.max(...SIM.fori.map(f=>f.tNom)) : 0), fr = SIM.frag;`, `const seq = Math.round(SIM.lastDet), fr = SIM.frag;`],
   [PAGINA, "Kuz-Ram (n=${gfix(fr.n,2)})", "Kuz-Ram (n=${fr.n})"],
   [PAGINA, "Fini &lt;${gfix(_fThr,1)} cm", "Fini &lt;${_fThr} cm"],
+  [PAGINA, `  const _lt=gLeggi('inv-x50'), t=_lt.ok ? _lt.valore : NaN;
+  if(!(t>0)){ out.innerHTML = _lt.vuoto ? '' : '<span id="inv-nonletto" style="color:var(--mut2)">scrivi la pezzatura obiettivo come un numero maggiore di zero, in cm (es. 35 o 35,5)</span>'; return; }`, `  const t=parseFloat(inp.value);
+  if(!(t>0)){ out.innerHTML=''; return; }`],
+  [PAGINA, ` : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }`, ` : ''; return; }`],
+  [PAGINA, '<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/>', '<line x1="${padL}" y1="${legY-2}" x2="${padL+12}" y2="${legY-2}" stroke="url(#fragG)" stroke-width="2"/>'],
+  [PAGINA, `id="pVento" min="-4" max="4" step="0.2" value="0,8">`, `id="pVento" min="-4" max="4" step="0.2" value="0.8">`],
 ];
 /* il difetto che si vede solo CON la regola nuova: senza il limite sull'altezza, sugli schermi bassi il pannello sale sui bottoni */
 const DIFETTI_CIMA = [
@@ -132,6 +146,35 @@ if (pronto) {
   dice(/Kuz-Ram \(n=\d,\d\d\)/.test(t.frag) && /Fini <\d,\d cm/.test(t.frag) && !/\d\.\d/.test(t.info + " " + t.frag),
     "⛔ i decimali del riquadro escono con la virgola, come gli altri numeri («n=1,68», «<2,5 cm»; prima col punto)", (t.info + " ‖ " + t.frag).slice(0, 200), "virgole");
 
+  /* 1b — gli strumenti del pannello: la virgola, l'ingresso che non si legge, la legenda, il vento */
+  const scrivi = async (id, v) => { await pg.fill("#" + id, v); await pg.dispatchEvent("#" + id, "input"); await pg.dispatchEvent("#" + id, "change"); await pg.waitForTimeout(220); };
+  const testo = (id) => pg.evaluate((i) => (document.getElementById(i)?.textContent || "").replace(/\s+/g, " ").trim(), id);
+  await scrivi("inv-x50", "35"); const i35 = (await testo("inv-res")).slice(0, 40);
+  await scrivi("inv-x50", "35,5"); const i355v = (await testo("inv-res")).slice(0, 40);
+  await scrivi("inv-x50", "35.5"); const i355p = (await testo("inv-res")).slice(0, 40);
+  dice(/^B \d,\d\d × S \d,\d\d m/.test(i35) && i355v === i355p && i355v !== i35, "⛔ pezzatura obiettivo «35,5»: la stessa maglia di «35.5», e diversa da «35» (prima la virgola troncava, e usciva quella di 35)", JSON.stringify([i35, i355v, i355p]), "virgola-inversa");
+  await scrivi("inv-x50", "abc"); const iAbc = await testo("inv-res");
+  await scrivi("meas-in", "boh"); const mBoh = await testo("meas-res");
+  await scrivi("inv-x50", ""); await scrivi("meas-in", ""); const vuoti = (await testo("inv-res")) + (await testo("meas-res"));
+  dice(/numero maggiore di zero/.test(iAbc) && /non leggo nessuna misura/.test(mBoh) && vuoti === "", "⛔ un ingresso che non si legge non resta muto («abc», «boh»: dice come scriverlo), e i campi vuoti restano senza messaggi", JSON.stringify([iAbc.slice(0, 50), mBoh.slice(0, 50), vuoti]), "muto");
+  await scrivi("meas-in", "12 18 25 30 45 60");
+  await pg.evaluate(() => { const pan = document.getElementById("params"); pan.scrollTop = document.getElementById("meastool").offsetTop - 8; });
+  await pg.waitForTimeout(300);
+  /* il campione è l'elemento disegnato SUBITO PRIMA della sua parola; se ne conta il colore su uno scatto del suo rettangolo */
+  const campioni = await pg.evaluate(() => [...document.querySelectorAll("#meas-res svg text")].filter((t) => /^(Kuz-Ram|Misurato)$/.test(t.textContent.trim()) && t.previousElementSibling).map((t) => { const q = t.previousElementSibling.getBoundingClientRect(); return { chi: t.textContent.trim(), x: q.x, y: q.y, w: q.width, h: q.height }; }));
+  const colorati = {};
+  for (const c of campioni) {
+    const b64 = (await pg.screenshot({ clip: { x: Math.floor(c.x) - 1, y: Math.floor(c.y + c.h / 2) - 4, width: Math.ceil(c.w) + 2, height: 8 } })).toString("base64");
+    colorati[c.chi] = await pg.evaluate(async (d) => { const im = new Image(); im.src = "data:image/png;base64," + d; await im.decode(); const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height; const x = cv.getContext("2d"); x.drawImage(im, 0, 0);
+      const px = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < px.length; i += 4) { const mx = Math.max(px[i], px[i + 1], px[i + 2]), mn = Math.min(px[i], px[i + 1], px[i + 2]); if (mx > 150 && mx - mn > 70) n++; } return n; }, b64);
+  }
+  if (campioni.length !== 2) nonMisurati.push(`la legenda del grafico (trovati ${campioni.length} campioni su 2)`);
+  else dice(colorati["Kuz-Ram"] > 10 && colorati["Misurato"] > 10, `⛔ la legenda del grafico DISEGNA i suoi due campioni (pixel colorati: Kuz-Ram ${colorati["Kuz-Ram"]}, Misurato ${colorati["Misurato"]}; prima Kuz-Ram 0)`, JSON.stringify([campioni, colorati]), "legenda");
+  const vento = await pg.evaluate(() => document.getElementById("pVento").value);
+  dice(vento === "0,8", "il vento nasce «0,8», con la virgola come gli altri campi (prima «0.8»)", vento, "vento");
+  await scrivi("meas-in", "");
+  await pg.evaluate(() => { document.getElementById("params").scrollTop = 0; });
+
   /* 2 — a ogni schermo da telefono: in fondo al pannello ci si arriva, e i bottoni in alto restano liberi */
   for (const w of LARGHEZZE) for (const h of ALTEZZE) {
     await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(220);
@@ -154,16 +197,16 @@ if (pronto) {
   }
 }
 
-const ATTESE = 4 + LARGHEZZE.length * ALTEZZE.length * 2;
+const ATTESE = 8 + LARGHEZZE.length * ALTEZZE.length * 2;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato pannello del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 sui numeri, ${LARGHEZZE.length} larghezze × ${ALTEZZE.length} altezze × 2)`);
+console.log(`\nRisultato pannello del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 sui numeri, 4 sugli strumenti, ${LARGHEZZE.length} larghezze × ${ALTEZZE.length} altezze × 2)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = SOLO_CIMA ? ["cima"] : ["nominale", "virgole", "fondo"];
+  const VOLUTI = SOLO_CIMA ? ["cima"] : ["nominale", "virgole", "fondo", "virgola-inversa", "muto", "legenda", "vento"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${ATTIVI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === ATTIVI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
