@@ -15,6 +15,8 @@
                                      non è una guardia;
      · borraggio illeggibile       → foglio: «Non calcolabile — . », CSV con la ragione VUOTA;
      · sottoperforazione illeggib. → «12 / 28 / 53 cm» dichiarati calcolati (contata zero da un `||0`).
+   E, stesso giorno, nelle righe dei DATI DI PROGETTO dello stesso foglio: la sottoperforazione illeggibile
+   stampata «0 m» e l'inclinazione illeggibile stampata «0°» — «fora verticale» — dove ogni altro dato scrive «—».
    Cioè la pagina smentiva la propria promessa, su un file che si archivia e su un foglio che si
    porta in cava. La cura è `indiceUniformita` nel modulo (una formula sola per i numeri della volata
    e per la simulazione 3D); questo banco tiene chiuso l'AGGANCIO: i bottoni veri, i file veri.
@@ -48,6 +50,9 @@ const DIFETTI = [
   [MODULO, `  if (!(d > 0)) parti.push(INDICE_SENZA_CONTO.diametro);\n`, ``],
   [MODULO, `const sub = (o.sub === undefined) ? 0 : num(o.sub);`, `const sub = +o.sub || 0;`],
   [MODULO, `fragChe:_fk.che||_ind.che, fragCome:_fk.come||_ind.come,`, `fragChe:_fk.che, fragCome:_fk.come,`],
+  /* le due righe dei DATI DI PROGETTO che stampavano uno zero al posto di un valore illeggibile */
+  [MODULO, `gnum(_seAssenteZero(D2.sub),1)`, `gnum(D2.sub||0,1)`],
+  [MODULO, `gnum(_seAssenteZero(D2.incl),0)`, `gnum(D2.incl||0,0)`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -127,10 +132,13 @@ async function documenti(nome, ritocca) {
     const j = dd.indexOf("MIC (carica", i);
     return dd.slice(i, j < 0 ? i + 600 : j).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace("Frammentazione x20 / x50 / x80", "").trim();
   });
+  /* le righe dei dati di progetto: etichetta → valore, come le legge chi ha il foglio in mano */
+  const progetto = await pg.evaluate(() => { const o = {}; for (const tr of new DOMParser().parseFromString(window.__doc || "", "text/html").querySelectorAll("tr")) {
+    const td = [...tr.children].map((x) => x.textContent.replace(/\s+/g, " ").trim()); if (td.length === 2 && td[0] && !(td[0] in o)) o[td[0]] = td[1]; } return o; });
   await pg.close();
   if (csv === null || cella === null) { nonMisurati.push(`${nome} (${csv === null ? "il CSV della scheda non è uscito" : "il foglio non ha la riga della frammentazione"})`); return null; }
   const righe = Object.fromEntries(csv.split("\n").map((r) => r.replace(/\r$/, "")).filter((r) => r.includes(";")).map((r) => { const i = r.indexOf(";"); return [r.slice(0, i), r.slice(i + 1)]; }));
-  return { apertura, errori, cella,
+  return { apertura, errori, cella, progetto,
     x: [righe["X20 (cm)"], righe["X50 (cm)"], righe["X80 (cm)"]], esito: righe["Esito frammentazione"] || "", perche: righe["Perche la frammentazione non e calcolabile"] || "" };
 }
 
@@ -165,6 +173,24 @@ for (const [nome, chiave, parola, ragione, inventata, segno] of CASI) {
     `⛔ ${nome}: il foglio stampabile scrive «Non calcolabile — » con la stessa ragione, e nessuna terna di numeri`, r.cella, segno + "-foglio");
 }
 
+/* 3-bis — I DATI DI PROGETTO SUL FOGLIO: un valore che non si legge si stampa «—», non zero. Trovato il 28/11 rendendo
+   illeggibile un campo alla volta (la prova «a tappeto» di `run-kpi`): ogni riga lo faceva già, tranne due — la
+   sottoperforazione usciva «0 m» e l'inclinazione «0°», cioè «fora verticale», sul foglio che si porta in cava. */
+console.log("\n· i dati di progetto sul foglio: illeggibile si stampa «—»");
+if (sana) dice(sana.progetto["Profondità / sottoperf."] === "10 / 0,9 m" && sana.progetto["Inclinazione"] === "0°", "volata sana: «Profondità / sottoperf.» 10 / 0,9 m e «Inclinazione» 0° (la volata di prova è verticale: uno zero VERO)", JSON.stringify([sana.progetto["Profondità / sottoperf."], sana.progetto["Inclinazione"]]));
+{
+  const rs = await documenti("sottoperforazione illeggibile (riga del foglio)", (d) => { d.sub = null; });
+  if (rs) dice(rs.progetto["Profondità / sottoperf."] === "10 / — m", "⛔ sottoperforazione illeggibile: il foglio stampa «10 / — m» (prima: «10 / 0 m»)", rs.progetto["Profondità / sottoperf."], "sub-riga");
+  const ri = await documenti("inclinazione illeggibile", (d) => { d.incl = null; });
+  if (ri) {
+    dice(ri.apertura.includes("un valore non si legge: inclinazione"), "inclinazione illeggibile: all'apertura la pagina la NOMINA", ri.apertura);
+    dice(ri.progetto["Inclinazione"] === "—°", "⛔ inclinazione illeggibile: il foglio stampa «—°» (prima: «0°», cioè «fora verticale»)", ri.progetto["Inclinazione"], "incl-riga");
+    dice(ri.x.join("/") === "13/28/50" && ri.errori.length === 0, "e il resto del foglio non ne risente: la curva resta 13 / 28 / 50, nessun errore di pagina", JSON.stringify([ri.x, ri.errori[0]]));
+  }
+  const rv = await documenti("inclinazione scritta (15°)", (d) => { d.incl = 15; });
+  if (rv) dice(rv.progetto["Inclinazione"] === "15°", "e un'inclinazione scritta si stampa com'è: 15°", rv.progetto["Inclinazione"]);
+}
+
 /* 4 — ASSENTE non è ILLEGGIBILE: una volata salvata prima che il campo esistesse non ha un dato corrotto.
    ⚠️ La prima stesura di questa riga pretendeva «12 / 28 / 53» (sottoperforazione a zero): è ciò che fa la FUNZIONE
    a chi la chiama senza la chiave. La PAGINA no: aprendo un progetto senza `sub` tiene il valore che aveva (0,9 m,
@@ -176,7 +202,7 @@ if (assente) {
   dice(!/non si legge/.test(assente.apertura), "e all'apertura la pagina non segnala niente: non è un dato corrotto, è un campo che allora non c'era", assente.apertura);
 }
 
-const ATTESE = 3 + 6 * CASI.length + 2;
+const ATTESE = 3 + 6 * CASI.length + 6 + 2;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -186,7 +212,7 @@ await b.close(); srv.close();
 
 if (CONTROPROVA) {
   /* le righe che DEVONO cadere, una famiglia per difetto rimesso */
-  const VOLUTI = ["diam-numeri", "diam-foglio", "sub-numeri", "sub-foglio", "stem-ragione", "stem-foglio"];
+  const VOLUTI = ["diam-numeri", "diam-foglio", "sub-numeri", "sub-foglio", "stem-ragione", "stem-foglio", "sub-riga", "incl-riga"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

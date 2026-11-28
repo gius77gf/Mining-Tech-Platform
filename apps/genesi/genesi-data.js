@@ -4434,6 +4434,16 @@ export function kpiVolata(progetto, catalogo){
      · `.generato` l'ora, GIÀ scritta: `toLocaleString` non scrive allo stesso modo in Node e nel browser, e un
        foglio che cambia a seconda di dove gira la prova non si può provare.
    Restituisce il documento; aprirlo in una finestra e stamparlo resta alla pagina. */
+/* ⛔ ASSENTE NON È ILLEGGIBILE, nelle due righe del foglio che ancora non lo sapevano (28/11). Ogni dato di progetto che non
+   si legge il foglio lo stampa «—» (spalla, interasse, altezza, diametro, borraggio, carica, ritardi…) — tranne due, scritti
+   `gnum(D2.sub||0)` e `gnum(D2.incl||0)`: una sottoperforazione rovinata usciva «0 m» e un'inclinazione rovinata **«0°»**,
+   cioè «fora verticale», sul foglio che si porta in cava, mentre la pagina all'apertura avvisa che quel valore non si legge.
+   Trovato rendendo illeggibile un campo alla volta e confrontando ogni riga del foglio con quella sana.
+   Il `||0` aveva una ragione, e resta: la chiave ASSENTE (una volata salvata prima che il campo esistesse) vale zero. */
+const _seAssenteZero = (x) => (x === undefined ? 0 : x);
+/* E la terza, stesso giorno e stessa sonda: la riga «Decking» scriveva `D2.kg/D2.decks`, e `null/2` fa **0** — «2 cariche/foro
+   (~0 kg/deck…)» con la carica per foro illeggibile, due righe sotto un «Carica per foro — kg». */
+const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
 export function foglioReportVolata(progetto, daPagina){
   const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, generato:now } = daPagina, g = measureGeom2D(D2);
   /* ⛔ QUESTA ERA LA SECONDA DELLE TRE COPIE della formula del costo, e il
@@ -4551,8 +4561,8 @@ export function foglioReportVolata(progetto, daPagina){
   const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_rLarga });
   const body=
     (_rPianta ? '<h2>Pianta della volata</h2>'+_rPianta : '')
-   +sec('Geometria',[['Maglia (spalla × interasse)',gfix(D2.B,1)+' × '+gfix(D2.S,1)+' m'],['Diametro foro',gnum(D2.diam,0)+' mm'+_fpNota('diam',false)],['Fori × file',gnum(nf,0)+' ('+gnum(D2.perRow,0)+' × '+gnum(D2.file,0)+')'],['Profondità / sottoperf.',gnum(D2.prof,1)+' / '+gnum(D2.sub||0,1)+' m'+_fpNota('prof',true)],['Borraggio',gnum(D2.stem,1)+' m'+_fpNota('stem',false)],['Inclinazione',gnum(D2.incl||0,0)+'°'+_fpNota('incl',true)],['Fronte',gnum(g.Lm,1)+' m']])
-   +sec('Carica & sequenza',[['Esplosivo',esc(E.nome||D2.esplosivo)],['Carica per foro',gnum(D2.kg,1)+' kg'+_fpNota('kg',true)],['Carica totale',nc(kgTot,gnum(kgTot,0)+' kg')],['Powder factor',nc(k.pf,gfix(k.pf,2)+' kg/m³')],['Innesco',esc(I.nome||D2.innesco)],['Sequenza',esc(seqL)],['Ritardo foro / fila',gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila,1)+' ms']].concat((D2.decks||1)>1?[['Decking',gnum(D2.decks,0)+' cariche/foro (~'+gnum(D2.kg/D2.decks,0)+' kg/deck, borraggio tra deck '+gnum(D2.deckStem,1)+' m)']]:[]))
+   +sec('Geometria',[['Maglia (spalla × interasse)',gfix(D2.B,1)+' × '+gfix(D2.S,1)+' m'],['Diametro foro',gnum(D2.diam,0)+' mm'+_fpNota('diam',false)],['Fori × file',gnum(nf,0)+' ('+gnum(D2.perRow,0)+' × '+gnum(D2.file,0)+')'],['Profondità / sottoperf.',gnum(D2.prof,1)+' / '+gnum(_seAssenteZero(D2.sub),1)+' m'+_fpNota('prof',true)],['Borraggio',gnum(D2.stem,1)+' m'+_fpNota('stem',false)],['Inclinazione',gnum(_seAssenteZero(D2.incl),0)+'°'+_fpNota('incl',true)],['Fronte',gnum(g.Lm,1)+' m']])
+   +sec('Carica & sequenza',[['Esplosivo',esc(E.nome||D2.esplosivo)],['Carica per foro',gnum(D2.kg,1)+' kg'+_fpNota('kg',true)],['Carica totale',nc(kgTot,gnum(kgTot,0)+' kg')],['Powder factor',nc(k.pf,gfix(k.pf,2)+' kg/m³')],['Innesco',esc(I.nome||D2.innesco)],['Sequenza',esc(seqL)],['Ritardo foro / fila',gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila,1)+' ms']].concat((D2.decks||1)>1?[['Decking',gnum(D2.decks,0)+' cariche/foro (~'+gnum(_kgPerDeck(D2.kg,D2.decks),0)+' kg/deck, borraggio tra deck '+gnum(D2.deckStem,1)+' m)']]:[]))
    +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')
    +_fpSez
    +sec('Roccia',[['Litologia',esc(R.nome||D2.roccia)],['UCS',gnum(D2.ucs,0)+' MPa'],['Fratturazione',esc(D2.frat)],['Fori bagnati',D2.bagnato?'sì':'no']])

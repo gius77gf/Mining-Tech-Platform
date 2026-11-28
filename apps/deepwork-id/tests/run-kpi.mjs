@@ -44474,6 +44474,70 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "la pagina passa il progetto e le due voci di catalogo, e il corpo di prima non è rimasto lì come seconda copia");
   });
 
+  test("⛔ Genesi · A TAPPETO: reso illeggibile UN campo del progetto alla volta, nessun numero di KPI, scheda CSV o foglio cambia restando un numero (28/11)", () => {
+    /* «La seconda domanda» di `genesi-campi-assenti` — non «il campo resta vuoto?» ma «qualche numero si è inventato al
+       posto suo?» — quel banco la fa nel browser per DUE campi (carica e spalla): rifarla per tutti costava trentadue
+       aperture. Dal giorno in cui KPI, scheda e foglio sono funzioni del modulo si fa qui per TUTTI, in millisecondi.
+       Il metodo è lo stesso: la stessa volata due volte, sana e con un valore illeggibile; ogni numero che CAMBIA deve
+       essere diventato un «non lo so». Lanciata la prima volta il 28/11 ha trovato cinque righe che cambiavano restando
+       numeri: x20/x80 col diametro («6 / 28 / 93») e con la sottoperforazione, e nel foglio «10 / 0 m», «0°» (cioè
+       «fora verticale») e «~0 kg/deck».
+       ⚠️ I campi sono quelli di `CAMPI_VOLATA` (elenco DERIVATO: un campo nuovo entra da solo), nelle tre forme
+       dell'illeggibile. I tre PREZZI restano fuori e si dichiarano: non stanno in `CAMPI_VOLATA`, un prezzo non scritto
+       oggi vale zero ed è una scelta aperta (voce di roadmap «un prezzo non scritto costa zero»). */
+    const ESPL = JSON.parse(readFileSync(join(HERE, "../../genesi/esplosivi.json"), "utf8"));
+    const anfo = ESPL.find((e) => e.id === "anfo-standard"), calcare = genesi.ROCCE.find((r) => r.id === "calcare");
+    const C = { esplosivo: anfo, roccia: calcare, sito: genesi.costantiPpvLitologia(calcare.vp) };
+    /* la volata sana ACCENDE le sezioni facoltative (presplit, decking, acqua, margine): una riga che non c'è non si può giudicare */
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, kgAuto: false, prof: 10, stem: 2.2, diam: 102, incl: 10, sub: 0.9,
+      recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, ucs: 100, eMod: 55,
+      valMat: 35, presplit: true, psSpacing: 0.9, psCharge: 0.4, acquaCol: 1.5, decks: 2, deckStem: 1 };
+    const h0 = genesi.generaMaglia(P.B, P.S, P.file, P.perRow, P.bf, P.stagger); genesi.sequenzaSuMaglia(h0, P.ritardo, P.ritardoFila, P.S, P.dir, P.sequenza);
+    const esce = (q) => { const d = { ...P, ...q, holes: JSON.parse(JSON.stringify(h0)) }, k = genesi.kpiVolata(d, C);
+      return { k, csv: genesi.csvSchedaVolata(d, k), foglio: genesi.foglioReportVolata(d, { k, E: anfo, I: { nome: "Nonel" }, R: calcare, mic: genesi.micDaMostrareDi(d), sito: C.sito, larghezza: 680, campo: null, generato: "x" }) }; };
+    const righeCsv = (csv) => Object.fromEntries(csv.split("\n").filter((r) => r.includes(";")).map((r) => { const i = r.indexOf(";"); return [r.slice(0, i), r.slice(i + 1)]; }));
+    const righeFoglio = (html) => { const o = {}; for (const m of html.replace(/<style[\s\S]*?<\/style>/g, "").matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const td = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((x) => x[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()); if (td.length === 2 && td[0] && !(td[0] in o)) o[td[0]] = td[1]; } return o; };
+    const cifre = (t) => String(t).match(/\d+(?:[.,]\d+)*/g) || [];
+    const eNumero = (x) => typeof x === "number" ? Number.isFinite(x) : (typeof x === "string" && x.trim() !== "" && Number.isFinite(+x));
+    const sana = esce({}), cS = righeCsv(sana.csv), fS = righeFoglio(sana.foglio);
+    /* il denominatore, PRIMA del verdetto: quante cose si stanno guardando */
+    ok(Object.keys(sana.k).length >= 35 && Object.keys(cS).length >= 40 && Object.keys(fS).length >= 30, `la volata sana dà abbastanza da guardare (${Object.keys(sana.k).length} campi dei KPI, ${Object.keys(cS).length} righe del CSV, ${Object.keys(fS).length} righe del foglio)`);
+    ok(["Presplit", "Decking"].every((n) => Object.keys(fS).some((e) => e.startsWith(n))) && Object.keys(fS).some((e) => /^Margine/.test(e)), "e le sezioni facoltative sono accese: presplit, decking e margine hanno la loro riga");
+    const CAMPI = Object.keys(genesi.CAMPI_VOLATA);
+    ok(CAMPI.length >= 20 && ["diam", "sub", "incl", "stem", "kg", "B"].every((c) => CAMPI.includes(c)), `i campi vengono da CAMPI_VOLATA (${CAMPI.length}), e ci sono quelli che hanno già morso`);
+    const inventati = []; let confronti = 0;
+    for (const c of CAMPI) for (const v of [null, "", "abc"]) {
+      const r = esce({ [c]: v }), dove = `${c}=${JSON.stringify(v)}`;
+      for (const n of Object.keys(sana.k)) { const a = sana.k[n], b = r.k[n]; confronti++;
+        if (typeof b === "number" && !Number.isFinite(b)) inventati.push(`${dove} · KPI ${n}: ${b}`);
+        else if (eNumero(a) && eNumero(b) && a !== b) inventati.push(`${dove} · KPI ${n}: ${a} → ${b}`); }
+      const cR = righeCsv(r.csv);
+      for (const n of Object.keys(cS)) { confronti++; if (cR[n] !== undefined && cR[n] !== cS[n] && eNumero(cS[n]) && eNumero(cR[n])) inventati.push(`${dove} · CSV «${n}»: ${cS[n]} → ${cR[n]}`); }
+      const fR = righeFoglio(r.foglio);
+      /* nel foglio una riga è fatta di più valori: conta ogni CIFRA che la riga sana non aveva (uno «0» al posto di «0,9»),
+         a meno che la riga non sia diventata un «non calcolabile» — lì le cifre sono quelle della ragione scritta */
+      for (const n of Object.keys(fS)) { confronti++; const a = fS[n], b = fR[n];
+        if (b === undefined || b === a || /non calcolabile|non si può dire|non si può/i.test(b)) continue;
+        const nuove = cifre(b).filter((x) => !cifre(a).includes(x));
+        if (nuove.length) inventati.push(`${dove} · FOGLIO «${n}»: ${a.slice(0, 50)} → ${b.slice(0, 50)}`); }
+      if (/NaN|undefined|Infinity/.test(r.csv + r.foglio.replace(/<style[\s\S]*?<\/style>/g, ""))) inventati.push(`${dove} · «NaN»/«undefined»/«Infinity» a testo in un documento`);
+    }
+    ok(confronti > 5000, `i confronti fatti sono tanti quanti devono (${confronti}): ${CAMPI.length} campi × 3 forme × KPI, CSV e foglio`);
+    eq(inventati, [], "nessun numero cambia restando un numero");
+    /* il righello su un caso che DEVE trovare: un prezzo non scritto oggi fa scendere il costo restando un numero (fuori perimetro, dichiarato) */
+    const kPrezzo = esce({ cPerf: null }).k;
+    ok(eNumero(kPrezzo.cost) && kPrezzo.cost < sana.k.cost, `e il confronto sa vedere un numero che cambia: senza il prezzo della perforazione il costo passa da ${sana.k.cost} a ${kPrezzo.cost} — i tre prezzi sono FUORI da questa prova, ed è una scelta aperta`);
+
+    /* le tre righe del foglio, per nome */
+    const riga = (q, et) => { const f = righeFoglio(esce(q).foglio); return f[Object.keys(f).find((n) => n.startsWith(et))]; };
+    eq([riga({}, "Profondità"), riga({}, "Inclinazione"), riga({}, "Decking")], ["10 / 0,9 m", "10°", "2 cariche/foro (~29 kg/deck, borraggio tra deck 1 m)"], "sane: 10 / 0,9 m · 10° · ~29 kg/deck");
+    for (const v of [null, "", "abc"]) eq([riga({ sub: v }, "Profondità"), riga({ incl: v }, "Inclinazione")], ["10 / — m", "—°"], `sottoperforazione e inclinazione ${JSON.stringify(v)}: «—», come ogni altro dato di progetto che non si legge (prima: «10 / 0 m» e «0°», cioè «fora verticale»)`);
+    eq([riga({ sub: 0 }, "Profondità"), riga({ incl: 0 }, "Inclinazione")], ["10 / 0 m", "0°"], "uno zero VERO resta zero: nessuna sottoperforazione, foro verticale");
+    eq([riga({ sub: undefined }, "Profondità"), riga({ incl: undefined }, "Inclinazione")], ["10 / 0 m", "0°"], "e la chiave ASSENTE (volata salvata prima che il campo esistesse) vale zero, com'era");
+    for (const v of [null, ""]) eq(riga({ kg: v }, "Decking"), "2 cariche/foro (~— kg/deck, borraggio tra deck 1 m)", `carica per foro ${JSON.stringify(v)}: i chili per deck sono «—» (prima: «~0 kg/deck»)`);
+  });
+
   test("⛔ Genesi · indiceUniformita: la formula di Cunningham in un posto solo — un clamp non è una guardia, e un «non si conta» porta la sua ragione (28/11)", () => {
     const b = { B: 3, S: 3.5, H: 10, diam: 102, stem: 2.2, sub: 0.9, lcMin: 0.4 };
     const f = (q) => genesi.indiceUniformita({ ...b, ...q }), n6 = (q) => { const r = f(q); return [r.n === null ? null : +r.n.toFixed(6), r.Lc === null ? null : +r.Lc.toFixed(4), r.calcolabile]; };
