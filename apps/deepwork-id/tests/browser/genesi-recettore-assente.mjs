@@ -24,7 +24,8 @@ const DIFETTI = [
   ["genesi.html", "  if($('dRecFreq')) D2.recFreq = valoreCampo(gvv('dRecFreq'), D2.recFreq, 2, 120);",
    "  if($('dRecFreq')) D2.recFreq = Math.max(2, Math.min(120, +$('dRecFreq').value||D2.recFreq));"],
   // B · le guardie a valle (zero clic)
-  ["genesi.html", "    sd:(es.calcolabile && !senzaDist)?D2.recDist/Math.sqrt(Math.max(1,mic)):null,",
+  // ⏱️ 28/11: `micDaMostrare` è salita nel modulo come `micDaMostrareDi` — le sue due righe si rimettono lì
+  ["genesi-data.js", "    sd:(es.calcolabile && !senzaDist)?D2.recDist/Math.sqrt(Math.max(1,mic)):null,",
    "    sd:es.calcolabile?D2.recDist/Math.sqrt(Math.max(1,mic)):null,"],
   // ⛔ 12/09 (unità 126): la legge di Devine è salita in `ppvDaSd` (genesi-data.js),
   // che il null-check lo fa già da sé — l'ancora segue la CHIAMATA al posto
@@ -48,7 +49,7 @@ const DIFETTI = [
      seconda lettura di «non distingue» di CLAUDE.md (il codice è difeso in
      profondità): si toglie TUTTO lo strato, e allora si vede il danno vero. */
   ["genesi.html", "  } else if(!_m2.distLeggibile){", "  } else if(false){"],
-  ["genesi.html", "    distLeggibile:!senzaDist, distChe:senzaDist?senzaDist.che:'', distCome:senzaDist?senzaDist.come:'',",
+  ["genesi-data.js", "    distLeggibile:!senzaDist, distChe:senzaDist?senzaDist.che:'', distCome:senzaDist?senzaDist.come:'',",
    "    distLeggibile:true, distChe:'', distCome:'',"],
   ["genesi.html", "    const _invSd=ppvSenzaDistanza(D2.recDist);", "    const _invSd=null;"],
   ["genesi.html", "        +' '+(!_psQnoto", "        +' '+(false"],

@@ -1340,7 +1340,7 @@ import { gnum, gseg, gfix, gdata, fmtMs, fmtKg, fmtT, gEsito, gIn } from './gene
    guardano — e perché `normaPpvLab`, che la pagina **importa**, è l'unico modo
    di leggere quella tabella da fuori: la pagina se n'era scritta una copia, con
    un ripiego diverso, ed è il difetto corretto il 01/08. */
-import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportVolata, ppvLimit, ppvSenzaSoglia, ppvSenzaDistanza, airblastDb, normaPpvLab, normaConFrequenza,
+import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportVolata, ppvLimit, ppvSenzaSoglia, ppvSenzaDistanza, normaPpvLab, normaConFrequenza,
 /* il verdetto sulla vibrazione, in un posto solo: fino al 03/08 lo prendeva
    la scheda validatori e il foglio stampato non lo prendeva affatto — vedi
    l'intestazione del blocco in `genesi-data.js`. */
@@ -1385,7 +1385,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    ⚠️ `esitoMic` e `micSenzaConto` sono le DUE METÀ che rendono utile il `null`:
    la bandiera `calcolabile` (che la pagina deve leggere, se no il numero
    tranquillo si ridisegna lo stesso) e la ragione da mostrare a chi guarda. */
-         micFinestra, finestraDellaMic, fraseFinestraMic, foriNellaMic, esitoMic, micSenzaConto, scatterInnesco, scatterMs,
+         foriNellaMic, micDaMostrareDi, scatterInnesco, scatterMs,
 /* la carica totale della volata e il COSTO che la usa — vedi il blocco G12.
    ⛔ `costoVolata` è il punto UNICO in cui si decide quanto costa una volata:
    la formula era scritta tre volte (KPI, foglio stampabile, scheda
@@ -1665,42 +1665,11 @@ function ppvSite(){
    null)` fa 1, e da lì la PPV scende a 0,12 mm/s — cioè **199 volte** più
    tranquilla, peggio del difetto che si stava chiudendo. In questa pagina i
    lettori sono sette e passano tutti da `micDaMostrare`. */
-function computeMIC(){ return micFinestra(D2.holes, D2.kg); }
-/* ⛔ IL PUNTO UNICO IN CUI QUESTA PAGINA DECIDE CHE COSA FARE DI UNA MIC.
-   Sette posti la leggono — la scheda validatori, i KPI, il foglio stampabile,
-   il CSV della scheda, il piano di innesco XML, il riquadro per Sentinella e
-   il diagramma della legge di sito — e se ognuno decidesse per conto suo
-   sarebbe la «copia debole» censita in CLAUDE.md: la stessa domanda con sette
-   risposte, e quella che sbaglia è sempre quella che nessuno guarda.
-   Torna il verdetto del modulo (`esitoMic`, con la bandiera `calcolabile`) più
-   la ragione (`micSenzaConto`) e le due cose che tutti i lettori chiedono: la
-   distanza scalata e l'airblast, `null` tutt'e due quando la MIC non c'è.
-   ⛔ E DAL 10/08 LA DISTANZA SCALATA HA DUE PADRI, NON UNO. `SD = d/√MIC`:
-   senza MIC non c'è, e senza DISTANZA nemmeno. Il secondo caso qui non si
-   chiedeva, quindi `null/√58` faceva **0** e la legge di Devine, su uno zero
-   portato a 0,1 dalla guardia, dichiarava 67.627,4 mm/s con «SUPERA». La
-   domanda la fa `ppvSenzaDistanza` del modulo — una sola, per tutti e sette i
-   lettori, che è la ragione per cui questa funzione esiste.
-   ⚠️ `distLeggibile` è una bandiera SEPARATA da `calcolabile`, per la stessa
-   ragione di `caricaLeggibile`: la MIC senza fori e la distanza senza metri
-   sono due «non lo so» diversi e mandano a correggere due campi diversi.
-   Confonderli rimanderebbe a disegnare i fori chi ha solo il recettore vuoto. */
-function micDaMostrare(){
-  const mic=computeMIC(), es=esitoMic(mic), perche=micSenzaConto(D2.holes, D2.kg);
-  const senzaDist=ppvSenzaDistanza(D2.recDist);
-  return { mic:es.calcolabile?mic:null, calcolabile:es.calcolabile, verdetto:es.verdetto,
-    classe:es.classe, che:perche?perche.che:'', come:perche?perche.come:'',
-    /* ⚠️ SEPARATA dalla MIC di proposito: senza fori la carica per foro è
-       leggibilissima, e la carica TOTALE resta un numero vero. I due «non lo
-       so» non sono lo stesso, e sommarli spegnerebbe un dato sano. */
-    caricaLeggibile:!(perche && perche.carica),
-    /* 27/11 — QUALI fori la formano e QUANDO: la stessa frase per la scheda e
-       per il foglio. Vuota quando la MIC non si può contare: lì parla `che`. */
-    chi:es.calcolabile ? fraseFinestraMic(finestraDellaMic(D2.holes, D2.kg)) : '',
-    distLeggibile:!senzaDist, distChe:senzaDist?senzaDist.che:'', distCome:senzaDist?senzaDist.come:'',
-    sd:(es.calcolabile && !senzaDist)?D2.recDist/Math.sqrt(Math.max(1,mic)):null,
-    db:airblastDb(D2.recDist, es.calcolabile?mic:null) };
-}
+/* ⏱️ 28/11: `computeMIC()` non c'è più — la chiamava solo `micDaMostrare`, e quella è salita nel modulo, dove chiede
+   `micFinestra` direttamente. Il racconto qui sopra resta: vale per chiunque legga quel `null`. */
+/* ⏱️ 28/11 — «il punto unico in cui si decide che cosa fare di una MIC» è `micDaMostrareDi` in `genesi-data.js`, col
+   suo racconto intero. Qui resta il nome che i sette lettori chiamano da sempre, e il progetto che gli passa. */
+function micDaMostrare(){ return micDaMostrareDi(D2); }
 
 /* ============ costanti progetto-tipo ============ */
 let SPALLA = 3.0, INTERASSE = 3.5;            // maglia editabile — default NEUTRI da regole generali (B~28·D, S/B~1.15)

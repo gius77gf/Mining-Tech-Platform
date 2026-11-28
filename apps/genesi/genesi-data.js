@@ -4093,6 +4093,48 @@ export function taglioRealizzabile(dt, innesco, tagli){
    Trasloco B3 (14/09): il legame con l'innesco scelto è uscito anche lui —
    `D2` come primo argomento esplicito, stesso schema delle altre fette. */
 export function innTaglioOk(D2, dt){ return taglioRealizzabile(dt, D2.innesco, INN_TAGLI); }
+/* CHE COSA FARE DI UNA MIC (28/11, fetta di B3). Viveva nella pagina come `micDaMostrare()`: undici righe da cui
+   passano tutti e sette i lettori della MIC, e nessuna prova `node` le poteva chiamare. È entrata com'era, con un
+   solo cambio: la MIC la chiede a `micFinestra` invece che a `computeMIC()` della pagina, che faceva la stessa
+   chiamata. Il progetto è l'argomento. Il racconto qui sotto è il suo, portato intero (dove dice «questa pagina»
+   intende `genesi.html`, che la chiama come prima). */
+/* ⛔ IL PUNTO UNICO IN CUI QUESTA PAGINA DECIDE CHE COSA FARE DI UNA MIC.
+   Sette posti la leggono — la scheda validatori, i KPI, il foglio stampabile,
+   il CSV della scheda, il piano di innesco XML, il riquadro per Sentinella e
+   il diagramma della legge di sito — e se ognuno decidesse per conto suo
+   sarebbe la «copia debole» censita in CLAUDE.md: la stessa domanda con sette
+   risposte, e quella che sbaglia è sempre quella che nessuno guarda.
+   Torna il verdetto del modulo (`esitoMic`, con la bandiera `calcolabile`) più
+   la ragione (`micSenzaConto`) e le due cose che tutti i lettori chiedono: la
+   distanza scalata e l'airblast, `null` tutt'e due quando la MIC non c'è.
+   ⛔ E DAL 10/08 LA DISTANZA SCALATA HA DUE PADRI, NON UNO. `SD = d/√MIC`:
+   senza MIC non c'è, e senza DISTANZA nemmeno. Il secondo caso qui non si
+   chiedeva, quindi `null/√58` faceva **0** e la legge di Devine, su uno zero
+   portato a 0,1 dalla guardia, dichiarava 67.627,4 mm/s con «SUPERA». La
+   domanda la fa `ppvSenzaDistanza` del modulo — una sola, per tutti e sette i
+   lettori, che è la ragione per cui questa funzione esiste.
+   ⚠️ `distLeggibile` è una bandiera SEPARATA da `calcolabile`, per la stessa
+   ragione di `caricaLeggibile`: la MIC senza fori e la distanza senza metri
+   sono due «non lo so» diversi e mandano a correggere due campi diversi.
+   Confonderli rimanderebbe a disegnare i fori chi ha solo il recettore vuoto. */
+export function micDaMostrareDi(progetto){
+  const D2 = progetto;
+  const mic=micFinestra(D2.holes, D2.kg), es=esitoMic(mic), perche=micSenzaConto(D2.holes, D2.kg);
+  const senzaDist=ppvSenzaDistanza(D2.recDist);
+  return { mic:es.calcolabile?mic:null, calcolabile:es.calcolabile, verdetto:es.verdetto,
+    classe:es.classe, che:perche?perche.che:'', come:perche?perche.come:'',
+    /* ⚠️ SEPARATA dalla MIC di proposito: senza fori la carica per foro è
+       leggibilissima, e la carica TOTALE resta un numero vero. I due «non lo
+       so» non sono lo stesso, e sommarli spegnerebbe un dato sano. */
+    caricaLeggibile:!(perche && perche.carica),
+    /* 27/11 — QUALI fori la formano e QUANDO: la stessa frase per la scheda e
+       per il foglio. Vuota quando la MIC non si può contare: lì parla `che`. */
+    chi:es.calcolabile ? fraseFinestraMic(finestraDellaMic(D2.holes, D2.kg)) : '',
+    distLeggibile:!senzaDist, distChe:senzaDist?senzaDist.che:'', distCome:senzaDist?senzaDist.come:'',
+    sd:(es.calcolabile && !senzaDist)?D2.recDist/Math.sqrt(Math.max(1,mic)):null,
+    db:airblastDb(D2.recDist, es.calcolabile?mic:null) };
+}
+
 /* IL FOGLIO STAMPABILE DELLA VOLATA (28/11, fetta di B3: Genesi continua a uscire dalla pagina).
    Lo componeva l'`onclick` di `btn-report`: duecento righe fra conti, verdetti e sezioni, e un documento HTML
    intero. È entrato com'era, riga per riga e commento per commento, tranne TRE righe che prendevano qualcosa dalla

@@ -26,6 +26,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
    Il corpo finisce alla prima graffa a colonna zero. */
 /* 28/11 — stesso disegno per il FOGLIO stampabile, che lo compone `foglioReportVolata`: le prove di sorgente sulle sue
    righe guardano il corpo di quella funzione. */
+/* 28/11 — e la forma generale, per le funzioni che salgono dopo: il corpo di `export function <nome>(` nel modulo di Genesi. */
+function _corpoDelModulo(nome) {
+  const m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), i = m.indexOf("export function " + nome + "(");
+  if (i < 0) return "";
+  const j = m.indexOf("\n}\n", i);
+  return j < 0 ? "" : m.slice(i, j + 3);
+}
 function _corpoFoglioReport() {
   const m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), i = m.indexOf("export function foglioReportVolata(");
   if (i < 0) return "";
@@ -29554,19 +29561,24 @@ console.log("\n— Campo: i file che escono —");
        prova pretende che la pagina abbia UN punto solo (`micDaMostrare`) e che
        nessun lettore ricostruisca la MIC per conto suo. */
     const pag = senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
-    ok(/function\s+micDaMostrare\s*\(/.test(pag), "la pagina ha il punto unico");
-    /* ⚠️ `computeMIC` resta — è il legame con lo stato — ma la deve chiamare
-       SOLO `micDaMostrare`: ogni altra chiamata sarebbe un lettore che decide
-       per conto suo che cosa fare di un null. */
-    const chiamate = (pag.match(/computeMIC\(\)/g) || []).length;
-    eq(chiamate, 2, `computeMIC() compare 2 volte (la sua definizione e micDaMostrare), non ${chiamate}`);
+    /* ⏱️ 28/11: il punto unico è salito nel modulo (`micDaMostrareDi`), dove una prova lo può chiamare. La pagina tiene il
+       nome che i lettori chiamano da sempre, e gli passa il progetto — una riga, niente altro. */
+    const mdm = senzaCommenti(_corpoDelModulo("micDaMostrareDi"));
+    ok(/function micDaMostrare\(\)\{ return micDaMostrareDi\(D2\); \}/.test(pag) && mdm.length > 400, "la pagina ha il punto unico, e il punto unico è una riga che passa il progetto al modulo");
+    /* ⚠️ `computeMIC` restava nella pagina (decisione del 15/09) per tenere IN UN PUNTO SOLO la composizione fori + carica →
+       MIC. Quel punto adesso è dentro `micDaMostrareDi`: `computeMIC` la chiamava solo lei, ed è sparita con lei. La regola è
+       la stessa, più stretta: nella pagina NESSUNO chiede la MIC a `micFinestra`, e nel modulo `micDaMostrareDi` la chiede una
+       volta — ogni altra chiamata nella pagina sarebbe un lettore che decide per conto suo che cosa fare di un null. */
+    const chiamate = [(pag.match(/computeMIC\s*\(/g) || []).length, (pag.match(/micFinestra\s*\(/g) || []).length, (mdm.match(/micFinestra\(D2\.holes, D2\.kg\)/g) || []).length];
+    eq(chiamate, [0, 0, 1], `nella pagina nessuno calcola la MIC (né computeMIC né micFinestra), e micDaMostrareDi la chiede una volta: ${chiamate}`);
     /* ⛔ LA FIRMA DEL DIFETTO: `Math.max(1, mic)` su un `null` fa 1, e da lì la
        distanza scalata diventa la distanza nuda e la PPV scende a 0,12 mm/s.
        ⚠️ Una resta, ed è quella DENTRO `micDaMostrare`: lì `mic` è già passato
        dalla bandiera, quindi non è mai `null`. Si pretende che sia UNA sola e
        che stia sulla riga che legge `calcolabile` — se no non è una guardia,
        è un caso fortunato. */
-    const riparazioni = pag.split("\n")
+    /* ⏱️ 28/11: quell'UNA adesso sta nel modulo, dentro `micDaMostrareDi` — si cerca nella pagina E lì, e resta una in tutto */
+    const riparazioni = (pag + "\n" + mdm).split("\n")
       .filter((r) => /Math\.max\(1,\s*(computeMIC\(\)|_?r?Mic|_mic|mic)\)/.test(r));
     eq(riparazioni.length, 1,
       `Math.max(1, mic) resta in un punto solo, non ${riparazioni.length}: ${riparazioni.join(" | ")}`);
@@ -29574,8 +29586,9 @@ console.log("\n— Campo: i file che escono —");
       `e quel punto legge prima la bandiera: «${riparazioni[0].trim()}»`);
     const elenco = (pag.match(/import\s*\{([^}]*)\}\s*from\s*'\.\/genesi-data\.js'/) || [, ""])[1]
       .split(",").map(s2 => s2.trim());
-    ok(elenco.includes("esitoMic"), "la pagina importa esitoMic");
-    ok(elenco.includes("micSenzaConto"), "e micSenzaConto: la bandiera e la ragione");
+    /* ⏱️ 28/11: la bandiera e la ragione le chiede `micDaMostrareDi`, nel modulo; la pagina importa lei */
+    ok(elenco.includes("micDaMostrareDi") && /esitoMic\(mic\)/.test(mdm), "la pagina importa micDaMostrareDi, che chiede il verdetto a esitoMic");
+    ok(/micSenzaConto\(D2\.holes, D2\.kg\)/.test(mdm), "e la ragione a micSenzaConto: la bandiera e la ragione");
     /* la bandiera va LETTA, non solo importata (regola 20) */
     ok(/\.calcolabile/.test(pag), "e la bandiera `calcolabile` la legge davvero");
     /* i quattro documenti che ESCONO devono nominare la non-calcolabilità */
@@ -29599,12 +29612,14 @@ console.log("\n— Campo: i file che escono —");
     const pag = senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
     ok(!/t\s*<\s*t0\s*\+\s*8/.test(pag), "nella pagina non c'è più la finestra di 8 ms");
     ok(!/function\s+micFinestra\s*\(/.test(pag), "né una seconda micFinestra");
-    const corpo = (pag.match(/function\s+computeMIC\s*\(\s*\)\s*\{([^}]*)\}/) || [, ""])[1];
-    ok(/micFinestra\s*\(/.test(corpo), `computeMIC chiama il modulo: «${corpo.trim()}»`);
-    ok(!/for\s*\(/.test(corpo), `e non si è tenuta un secondo conto: «${corpo.trim()}»`);
+    /* ⏱️ 28/11: `computeMIC` non c'è più (la chiamava solo `micDaMostrare`, salita nel modulo). Chi chiede la MIC adesso è
+       `micDaMostrareDi`, e la domanda resta la stessa: la chiede a `micFinestra` e non si tiene un secondo conto. */
+    const corpo = senzaCommenti(_corpoDelModulo("micDaMostrareDi"));
+    ok(!/function\s+computeMIC\b/.test(pag) && /micFinestra\s*\(/.test(corpo), "micDaMostrareDi chiama micFinestra, e nella pagina non è rimasta una computeMIC senza nessuno che la chiami");
+    ok(!/for\s*\(/.test(corpo) && !/t0\s*\+/.test(corpo), "e non si è tenuta un secondo conto");
     const elenco = (pag.match(/import\s*\{([^}]*)\}\s*from\s*'\.\/genesi-data\.js'/) || [, ""])[1]
       .split(",").map(s2 => s2.trim());
-    ok(elenco.includes("micFinestra"), "e la pagina la importa da genesi-data.js");
+    ok(elenco.includes("micDaMostrareDi") && !elenco.includes("micFinestra"), "e la pagina importa chi la chiama (micDaMostrareDi), non più lei: un import che nessuno usa è un invito a ricalcolare");
     eq(typeof v.micFinestra, "function", "il modulo la esporta");
   });
 
@@ -33253,9 +33268,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
        tutti: se la domanda si fa lì, il foglio non può più scostarsi dallo
        schermo. Queste asserzioni pinnano i punti dove il difetto gemello si
        nascondeva, uno per uno. */
-    eq(/const senzaDist=ppvSenzaDistanza\(D2\.recDist\);/.test(srcG16), true,
+    eq(/const senzaDist=ppvSenzaDistanza\(D2\.recDist\);/.test(_scG16(_corpoDelModulo("micDaMostrareDi"))), true,   // ⏱️ 28/11: `micDaMostrare` è `micDaMostrareDi`, nel modulo
       "`micDaMostrare` chiede al modulo se la distanza c'è");
-    eq(/sd:\(es\.calcolabile && !senzaDist\)\?D2\.recDist\/Math\.sqrt/.test(srcG16), true,
+    eq(/sd:\(es\.calcolabile && !senzaDist\)\?D2\.recDist\/Math\.sqrt/.test(_scG16(_corpoDelModulo("micDaMostrareDi"))), true,
       "e la distanza scalata è `null` quando manca uno QUALUNQUE dei suoi due padri");
     /* ⛔ la bandiera giusta: `calcolabile` risponde solo «la MIC si conta», e
        con la distanza assente restava VERA mentre `sd` era già `null`.
@@ -44026,7 +44041,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "⛔ `null` esattamente dove è `null` la MIC (nessun foro, carica non leggibile), e nessuna frase");
     /* ── la pagina ── */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\)\) : '',/.test(pag), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
+    ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\)\) : '',/.test(_corpoDelModulo("micDaMostrareDi")), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
     eq((pag.match(/\+\(_m2\.chi\?' '\+_rEsc\(_m2\.chi\):''\)\}\);/g) || []).length, 3, "⛔ la scheda la scrive in tutti e TRE i rami in cui la MIC si conta (con la soglia, senza la soglia, senza la distanza)");
     ok(/_rM\.calcolabile \? gnum\(_rMic,1\)\+' kg \(finestra 8 ms\)'\+\(_rM\.chi\?'<br>'\+esc\(_rM\.chi\):''\)\n/.test(_corpoFoglioReport()) && /mic:micDaMostrare\(\),/.test(pag), "e il foglio la stampa sotto il numero (⏱️ 28/11: il foglio nel modulo, che riceve `mic:micDaMostrare()` dalla pagina)");
     ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(pag) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(_corpoCsvScheda()), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");
@@ -44310,6 +44325,40 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/const doc=foglioReportVolata\(D2, \{ k, E, I, R, mic:micDaMostrare\(\), sito:ppvSite\(\), larghezza:_rLarga, campo:_ricCampo, generato:new Date\(\)\.toLocaleString\('it-IT'\) \}\);\n  const w=window\.open\('','_blank'\);/.test(pag), "la pagina raccoglie quello che solo lei sa, chiede il foglio al modulo e lo apre");
     eq([/<title>Report volata Genesi<\/title>/.test(pag), /Stima economica \(ordine di grandezza\)/.test(pag), /const _fpSez=/.test(pag)], [false, false, false], "⛔ e nella pagina il foglio non c'è più: non è rimasta una seconda copia");
+  });
+
+  test("⛔ Genesi · micDaMostrareDi: il punto unico in cui si decide che cosa fare di una MIC, chiamato da node", () => {
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9, recNorma: "din-res", recFreq: 25, recDist: 300 };
+    const fa = (q, ritocca) => { const d = { ...P, ...q }; d.holes = genesi.generaMaglia(d.B, d.S, d.file, d.perRow, d.bf, d.stagger);
+      genesi.sequenzaSuMaglia(d.holes, d.ritardo, d.ritardoFila, d.S, d.dir, d.sequenza); if (ritocca) ritocca(d); return d; };
+    const d = fa({}), m = genesi.micDaMostrareDi(d);
+    eq({ ...m, sd: Math.round(m.sd * 1000) / 1000, db: Math.round(m.db * 100) / 100 }, { mic: 116, calcolabile: true, verdetto: "", classe: "sv-info", che: "", come: "", caricaLeggibile: true,
+      chi: "La MIC la formano i fori 4 e 5, che partono fra 121 e 126 ms. Altri 4 gruppi arrivano alla stessa carica.", distLeggibile: true, distChe: "", distCome: "", sd: 27.854, db: 129.06 },
+      "⛔ la volata di tutti i giorni: 116 kg, la frase sui fori, la distanza scalata 300/√116 = 27,854 e l'airblast 129,06 dB(L) — tredici campi, nessuno in più");
+    eq([m.mic === genesi.micFinestra(d.holes, d.kg), m.sd === 300 / Math.sqrt(116), m.db === genesi.airblastDb(300, 116), m.chi === genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg))], [true, true, true, true],
+      "⛔ e ognuno viene dalla funzione che lo decide per tutti: la MIC da `micFinestra`, la frase da `fraseFinestraMic`, l'airblast da `airblastDb` — nessun conto rifatto qui");
+    /* ⛔ senza MIC: `null`, la ragione, e i DUE figli della MIC nulli anche loro — mai uno zero, mai un numero tranquillo */
+    const senzaFori = genesi.micDaMostrareDi({ ...P, holes: [] }), senzaCarica = genesi.micDaMostrareDi(fa({ kg: null })), caricaStorta = genesi.micDaMostrareDi(fa({ kg: "abc" }));
+    eq([senzaFori, senzaCarica, caricaStorta].map((x) => [x.mic, x.calcolabile, x.verdetto, x.classe, x.chi, x.sd, x.db]), Array(3).fill([null, false, "non calcolabile", "sv-warn", "", null, null]),
+      "⛔ nessun foro, carica vuota, carica «abc»: MIC `null`, «non calcolabile», nessuna frase sui fori — e distanza scalata e airblast `null`, non il numero che verrebbe da un chilo");
+    eq([senzaFori.caricaLeggibile, senzaCarica.caricaLeggibile, caricaStorta.caricaLeggibile, /nessun foro nel disegno/.test(senzaFori.che), /la carica per foro non è un numero leggibile/.test(senzaCarica.che), senzaFori.come.length > 10 && senzaCarica.come.length > 10],
+      [true, false, false, true, true, true], "⛔ i due «non lo so» restano DUE: senza fori la carica per foro è leggibile (e la carica totale resta un numero vero), senza carica no — e ognuno dice che cosa manca e che cosa fare");
+    /* ⛔ la distanza scalata ha due padri: senza DISTANZA la MIC resta, la distanza scalata no */
+    const D = [null, 0, "abc", -5, ""].map((dist) => genesi.micDaMostrareDi(fa({ recDist: dist })));
+    eq(D.map((x) => [x.mic, x.calcolabile, x.distLeggibile, x.sd, x.db, x.chi.length > 20]), Array(5).fill([116, true, false, null, null, true]),
+      "⛔ distanza vuota, zero, «abc», negativa: la MIC resta 116 con la sua frase, ma distanza scalata e airblast sono `null` — `null/√116` faceva 0, e da lì 67.627 mm/s con «SUPERA»");
+    ok(D.every((x) => /la distanza del recettore non è un numero leggibile e positivo/.test(x.distChe) && /Reimposta la distanza/.test(x.distCome)) && m.distChe === "" && m.distCome === "", "e la ragione della distanza è sua, separata da quella della carica: manda a correggere il campo giusto");
+    /* la guardia sul chilo: una MIC sotto il chilo non fa esplodere la distanza scalata */
+    const piccola = genesi.micDaMostrareDi(fa({ kg: 0.25 }));
+    eq([piccola.mic, piccola.calcolabile, piccola.sd], [0.5, true, 300], "una MIC di mezzo chilo si conta, e la distanza scalata si ferma a quella di un chilo (300/√1): la direzione prudente, mai una PPV più bassa del vero");
+    /* un foro senza ritardo: la frase lo dice, il numero non cambia */
+    const senzaRit = genesi.micDaMostrareDi(fa({}, (q) => { delete q.holes[3].tDet; }));
+    ok(senzaRit.mic === 116 && /uno non ha un ritardo assegnato/.test(senzaRit.chi), "un foro senza ritardo entra nel conto a 0 ms, e la frase lo dichiara");
+    /* la funzione non tocca il progetto che riceve */
+    const prima = JSON.stringify(d); genesi.micDaMostrareDi(d); eq(JSON.stringify(d) === prima, true, "e il progetto che riceve resta com'era");
+    /* la pagina: una riga, per tutti e dieci i punti che la chiamano */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/\nfunction micDaMostrare\(\)\{ return micDaMostrareDi\(D2\); \}\n/.test(pag) && !/caricaLeggibile:!\(perche && perche\.carica\)/.test(pag), "la pagina passa il progetto al modulo, e il corpo di prima non è rimasto lì come seconda copia");
   });
 
   test("⛔ Genesi · eUnTocco e i tocchi sulla pianta: un dito conduce, il secondo ferma tutto, col dito si crea alzandolo", () => {
