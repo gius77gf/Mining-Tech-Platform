@@ -1344,7 +1344,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
 /* il verdetto sulla vibrazione, in un posto solo: fino al 03/08 lo prendeva
    la scheda validatori e il foglio stampato non lo prendeva affatto — vedi
    l'intestazione del blocco in `genesi-data.js`. */
-         esitoPpv, esitoAirblast, AIRBLAST_LIMITE_DB, provenienzaPpv, vincitoreKpi, stessaBasePpv,
+         esitoPpv, esitoAirblast, provenienzaPpv, vincitoreKpi, stessaBasePpv,
          _SITO_FONTI, _sitoFonte, _sitoFonteDaTesto,
          _sitoMappaColonne, _sitoTicks, _sitoNum,
 /* la riconciliazione previsto-vs-reale: il consuntivo di carico che torna da
@@ -1353,7 +1353,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    qui `riconStorico`, `riconSave`, `riconRender` e `_riconCampoHtml`, che
    leggono `localStorage`, il DOM o lo stato del progetto aperto. */
          _rEsc, _riconParseCampo, _riconRiassuntoCampo, riconDelta, csvRiconciliazione,
-         idForoMaglia, idForoNuovo, confrontoPerForo, foriDaDesign,
+         idForoNuovo, confrontoPerForo, foriDaDesign,
 /* `campoMisurato` risponde alla stessa domanda per i DUE posti che rileggono un
    consuntivo già salvato — la riga di storico qui sotto e il CSV che esce
    dall'azienda — e sta nel modulo perché scritta due volte diventerebbe la
@@ -1393,7 +1393,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    `calcolabile`: un costo con un addendo mancante non è un costo più basso,
    è un costo che non c'è — e i derivati (€/m³, €/t, margine) li restituisce
    lei, perché ricavarli qui li riportava a zero. */
-         caricaTotale, caricaSenzaConto, costoVolata,
+         caricaTotale, costoVolata,
 /* il consumo specifico e la pezzatura prevista — vedi il blocco G13.
    ⛔ La riga `A·max(0,05,pf)^-0,8·max(1,kg)^(1/6)·(115/RWS)^(19/30)` era
    scritta QUATTRO volte (il 3D, i KPI, la scheda validatori, e in mezzo il
@@ -1404,7 +1404,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    `fragSenzaConto`, che chiede se il dato c'è. La bandiera da leggere è
    `calcolabile`; senza, `pf` a zero e `x50` a 97 cm si ridisegnano tranquilli
    come prima, in due direzioni opposte. */
-         FRAG_SENZA_CONTO, fragSenzaConto, consumoSpecifico, pfNominale, pieDev, fragKuzRam, rosinRammler,
+         consumoSpecifico, pfNominale, pieDev, fragKuzRam, rosinRammler,
 /* i CAMPI, un piano sopra ai tre blocchi qui sopra — vedi il blocco G14.
    ⛔ Le tre guardie non servivano a niente finché due clic le spegnevano:
    `Math.max(5, Math.min(200, gvv('dKg')||D2.kg))` con la carica assente
@@ -1435,7 +1435,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    `flyrockEst` si inventava una carica intera (`D2.kg||P.kg||50`). Le due
    invenzioni si compensavano, quindi togliere la prima da sola avrebbe
    dimezzato la distanza di sgombero senza un rosso da leggere. */
-         CONFIN_SENZA_CONTO, confinamentoColletto,
+         confinamentoColletto,
          FLY_SENZA_SPALLA, FLY_SENZA_BORRAGGIO, stimaGittata,
 /* la GRIGLIA e i METRI — vedi il blocco G21.
    ⛔ `costoVolata` sapeva già dire «non calcolabile»; a disinnescarlo erano i
@@ -1444,12 +1444,12 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
          fattoreRoccia, x50DaMisure, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
-         quotaCresta, distanzaDaSpezzata, spaziaturaTipica, _spazTipico, tempoInPunto, passoIsocrone, isoPasso,
-         fileDeiFori, INN_TAGLI, taglioRealizzabile, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta,
-         ENECOL, ENELAB, pfCls, RELCOL, classeRelief, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
+         quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
+         fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta,
+         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
-         quotaColore, verdettoValidatore, puntoTela, indicePiuVicino, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, DXF_FRECCIA_ARCO_M, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, foriPropriPerFoglio, piantaPerFoglio, tabellaForiPerFoglio, diagrammaTempiPerFoglio, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, snapAGriglia, _snapXY, estremiDisegno, puntoSnapEstremo, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, misuraGeom2D, measureGeom2D, _puntiNuvola, magliaAssenteMotivo, curvaBurdenCarica, innescoSuMaglia, computeInnesco2D, reliefSuMaglia, computeRelief2D, energiaSuMaglia, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden } from './genesi-data.js';
+         quotaColore, verdettoValidatore, activeProf, d2HitTest, d2HitTestPt,
+         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, DXF_FRECCIA_ARCO_M, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, estremiDisegno, puntoSnapEstremo, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, _puntiNuvola, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -1478,7 +1478,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
    (`_sentCell`). Misurato aprendo la pagina: un referto chiamato `=SUM(1+1)` e
    un fronte chiamato `=cmd|'/c calc'!A1` uscivano NUDI da tutt'e due. */
 import { previstaDaGenesi, normalizzaPiano, pianoConsuntivoCsv, pianoCsvGenesi, pianoDaGenesi } from '../../shared/dw-ponti.js';
-import { numeroScritto, messaggioNumero, perCampo, montaGuardiaInteri, oggiISO, timbroLocale, numIt, leggiCsv, csvCell, plurale } from '../../shared/deepwork-id-client/dw-shell.js';
+import { messaggioNumero, perCampo, montaGuardiaInteri, oggiISO, timbroLocale, numIt, plurale } from '../../shared/deepwork-id-client/dw-shell.js';
   // I campi INTERI restano `type=number` per lo spinner: la guardia rifiuta la
   // virgola, che lì non serve e che il browser scarterebbe in silenzio.
   montaGuardiaInteri((m) => toast(m, "err"));

@@ -33,6 +33,35 @@ function _corpoDelModulo(nome) {
   const j = m.indexOf("\n}\n", i);
   return j < 0 ? "" : m.slice(i, j + 3);
 }
+/* 28/11 — «LA PAGINA IMPORTA QUELLE CHE USA, E SOLO QUELLE». Sette prove di B3 pretendevano «la pagina importa tutte
+   e sette» con un elenco scritto il giorno del trasloco: poi anche i LEGAMI sono saliti nel modulo, i chiamanti nella
+   pagina sono spariti, e l'import è rimasto — preteso da una prova. Misurato il 28/11: 24 nomi importati e mai usati,
+   e 9 di quei 24 stavano in quegli elenchi. Un import inerte non rompe niente: mente sul legame fra due file (chi
+   tocca il modulo crede di avere un chiamante in più). La forma che non invecchia non è un elenco più corto: è
+   chiedere, per ogni nome, che «importato» e «usato» diano la STESSA risposta. Si guarda il solo blocco del modulo,
+   col codice mascherato (commenti e stringhe non sono un uso; il contenuto di un ${…} sì), e le clausole di import
+   tolte, se no ogni nome «si usa» da sé. */
+let _paginaG_importUso = null;
+function _importUsoG() {
+  if (_paginaG_importUso) return _paginaG_importUso;
+  const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+  const blocco = (pag.match(/<script type="module"[^>]*>([\s\S]*?)<\/script>/) || [, ""])[1];
+  const vivo = _tok.mascheraCodice(blocco), pezzi = [];
+  for (let i = 0; i < blocco.length; i++) pezzi.push(vivo[i] ? blocco[i] : (blocco[i] === "\n" ? "\n" : " "));
+  let codice = pezzi.join("");
+  const importati = new Set();
+  codice = codice.replace(/import\s*\{([^}]*)\}\s*from/g, (tutto, dentro) => {
+    for (const a of dentro.split(",")) { const n = a.trim().split(/\s+as\s+/).pop().trim(); if (n) importati.add(n); }
+    return " ".repeat(tutto.length);
+  });
+  const usato = (n) => new RegExp("(?<![\\w$.])" + n.replace(/\$/g, "\\$") + "(?![\\w$])").test(codice);
+  return (_paginaG_importUso = { importati, usato, lunghezza: blocco.length });
+}
+/* i nomi dell'elenco per cui le due risposte NON coincidono: importato e mai usato, oppure usato e non importato */
+function _importScostatiG(nomi) {
+  const { importati, usato } = _importUsoG();
+  return nomi.filter((n) => importati.has(n) !== usato(n));
+}
 function _corpoFoglioReport() {
   const m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), i = m.indexOf("export function foglioReportVolata(");
   if (i < 0) return "";
@@ -28109,7 +28138,8 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/distanzaDaSpezzata\(/g) || []).length, 1, "un solo chiamante nella pagina, la scheda dei fori (⚠️ 2→1 il 14/09, G41: energia 2D è salita in genesi-data.js, stessa famiglia di G39/G40)");
     eq((pag.match(/tempoInPunto\(/g) || []).length, 1, "e il campo dei tempi lo chiama solo il disegno delle isocrone");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
-    ok(["quotaCresta", "distanzaDaSpezzata", "spaziaturaTipica", "_spazTipico", "tempoInPunto", "passoIsocrone", "isoPasso"].every((n) => elenco.includes(n)), "la pagina importa tutte e sette");
+    eq(_importScostatiG(["quotaCresta", "distanzaDaSpezzata", "spaziaturaTipica", "_spazTipico", "tempoInPunto", "passoIsocrone", "isoPasso"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «le importa tutte e sette», e spaziaturaTipica e passoIsocrone restavano importate senza un chiamante)");
+    ok(elenco.includes("isoPasso") && elenco.includes("_spazTipico") && !elenco.includes("passoIsocrone") && !elenco.includes("spaziaturaTipica"), "cioè i due legami sì, i due conti che stanno sotto di loro no");
   });
   test("⛔ Genesi · _spazTipico (B3, trasloco con cambio di firma)", () => {
     const H = [{ mx: 0, my: 0 }, { mx: 4, my: 0 }, { mx: 8, my: 0 }];
@@ -28165,7 +28195,8 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/fileDeiFori\(/g) || []).length, 1, "un solo chiamante nella pagina, la scheda dei fori (⚠️ 2→1 il 14/09, G41: energia 2D è salita in genesi-data.js, stessa famiglia di G39/G40)");
     eq((pag.match(/_cmp(?:Kg|Eur|Pf|Cm|Fly)\(/g) || []).length >= 10, true, "e le celle del confronto A/B si chiamano ancora dalla pagina");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
-    ok(["fileDeiFori", "INN_TAGLI", "taglioRealizzabile", "innTaglioOk", "_cmpNum", "_cmpKg", "_cmpEur", "_cmpPf", "_cmpCm", "_cmpFly"].every((n) => elenco.includes(n)), "la pagina importa tutte e dieci");
+    eq(_importScostatiG(["fileDeiFori", "INN_TAGLI", "taglioRealizzabile", "innTaglioOk", "_cmpNum", "_cmpKg", "_cmpEur", "_cmpPf", "_cmpCm", "_cmpFly"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutte e dieci», e taglioRealizzabile restava importata senza un chiamante)");
+    ok(elenco.includes("innTaglioOk") && !elenco.includes("taglioRealizzabile"), "cioè il legame sì, il conto che sta sotto di lui no");
   });
   test("⛔ Genesi · innTaglioOk (B3, trasloco con cambio di firma)", () => {
     eq(v.innTaglioOk({ innesco: "nonel" }, 42), true, "compone taglioRealizzabile con l'innesco del progetto");
@@ -28223,7 +28254,8 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/codiceVolataGenesi\(/g) || []).length, 1, "il codice lo chiede l'export per Sentinella");
     ok((pag.match(/pfCls\(/g) || []).length >= 5, "pfCls si chiama ancora dalla pagina (pianta, scheda, riepilogo)");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
-    ok(["ENECOL", "ENELAB", "pfCls", "RELCOL", "classeRelief", "reliefCls", "codiceVolataGenesi"].every((n) => elenco.includes(n)), "la pagina importa tutt'e sette");
+    eq(_importScostatiG(["ENECOL", "ENELAB", "pfCls", "RELCOL", "classeRelief", "reliefCls", "codiceVolataGenesi"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutt'e sette», e classeRelief restava importata senza un chiamante)");
+    ok(elenco.includes("reliefCls") && !elenco.includes("classeRelief"), "cioè il legame sì, il conto che sta sotto di lui no");
   });
   test("⛔ Genesi · reliefCls (B3, trasloco con cambio di firma)", () => {
     const D2x = { relLo: 5, relHi: 15 };
@@ -28328,7 +28360,8 @@ console.log("\n— Campo: i file che escono —");
       "⏱️ 15/09 (B3): il legame a zero argomenti è uscito anche lui, come le sue due sorelle");
     eq((pag.match(/h\.innFrom=best\.j/g) || []).length, 0, "il vecchio corpo non è più scritto nella pagina");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
-    ok(elenco.includes("innescoSuMaglia") && elenco.includes("computeInnesco2D"), "la pagina importa tutt'e due");
+    eq(_importScostatiG(["innescoSuMaglia", "computeInnesco2D"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutt'e due», e innescoSuMaglia restava importata senza un chiamante)");
+    ok(elenco.includes("computeInnesco2D") && !elenco.includes("innescoSuMaglia"), "cioè il legame sì, il conto che sta sotto di lui no");
   });
 
   /* ⛔ G40 — IL BURDEN RELIEF FORO PER FORO (14/09, cantiere B3, stessa
@@ -28411,7 +28444,8 @@ console.log("\n— Campo: i file che escono —");
     ok(typeof v.computeRelief2D === "function", "computeRelief2D vive nel modulo, con D2 come primo argomento esplicito");
     eq((pag.match(/computeRelief2D\(D2\)/g) || []).length, 1, "e la pagina lo chiama dal suo unico punto, passando D2");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
-    ok(elenco.includes("reliefSuMaglia") && elenco.includes("computeRelief2D"), "la pagina importa tutt'e due");
+    eq(_importScostatiG(["reliefSuMaglia", "computeRelief2D"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutt'e due», e reliefSuMaglia restava importata senza un chiamante)");
+    ok(elenco.includes("computeRelief2D") && !elenco.includes("reliefSuMaglia"), "cioè il legame sì, il conto che sta sotto di lui no");
   });
   test("⛔ Genesi · scatterMs e computeRelief2D (B3, trasloco con cambio di firma)", () => {
     const D2x = { ritardo: 42, lastDet: 200, innesco: "nonel" };
@@ -28505,7 +28539,8 @@ console.log("\n— Campo: i file che escono —");
     ok(typeof v.computeEnergia2D === "function", "computeEnergia2D vive nel modulo, con D2 come primo argomento esplicito");
     eq((pag.match(/computeEnergia2D\(D2\)/g) || []).length, 1, "e la pagina lo chiama dal suo unico punto, passando D2");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
-    ok(elenco.includes("energiaSuMaglia") && elenco.includes("computeEnergia2D"), "la pagina importa tutt'e due");
+    eq(_importScostatiG(["energiaSuMaglia", "computeEnergia2D"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutt'e due», e energiaSuMaglia restava importata senza un chiamante)");
+    ok(elenco.includes("computeEnergia2D") && !elenco.includes("energiaSuMaglia"), "cioè il legame sì, il conto che sta sotto di lui no");
   });
   test("⛔ Genesi · computeEnergia2D (B3, trasloco con cambio di firma)", () => {
     const holesA = [{ mx: 0, my: 0 }, { mx: 3.5, my: 0 }, { mx: 7, my: 0 }];
@@ -29090,7 +29125,8 @@ console.log("\n— Campo: i file che escono —");
     ok(/const v=verdettoValidatore\(x,lo,hi,wlo,whi\);/.test(pag) && /non-calcolabile/.test(pag), "badge chiede il verdetto al modulo e sa scrivere «non calcolabile»");
     eq((pag.match(/if\(x<lo\)\{ cls=/g) || []).length, 0, "la regola non è più scritta in casa");
     const dati = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map((s2) => s2.trim());
-    ok(["quotaColore", "verdettoValidatore", "puntoTela", "indicePiuVicino", "activeProf", "d2HitTest", "d2HitTestPt"].every((n) => dati.includes(n)), "la pagina importa tutti e sette");
+    eq(_importScostatiG(["quotaColore", "verdettoValidatore", "puntoTela", "indicePiuVicino", "activeProf", "d2HitTest", "d2HitTestPt"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutti e sette», e puntoTela e indicePiuVicino restavano importate senza un chiamante)");
+    ok(dati.includes("d2HitTest") && dati.includes("d2HitTestPt") && !dati.includes("puntoTela") && !dati.includes("indicePiuVicino"), "cioè i due legami sì, i due conti che stanno sotto di loro no");
   });
   test("⛔ Genesi · activeProf/d2HitTest/d2HitTestPt (B3, trasloco con cambio di firma)", () => {
     eq(v.activeProf({ tool: "piede", piede: [{ x: 1 }], profilo: [{ x: 2 }] }), [{ x: 1 }], "col tool piede risponde il piede");
@@ -44425,6 +44461,22 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/\nfunction flyrockEst\(\)\{ return stimaGittata\(D2, \{ esplosivo:\(typeof selEsplosivo==='function'&&selEsplosivo\(\)\)\|\|\{\}, roccia:selRoccia\(\) \}\); \}\n/.test(pag) && !/const lff=\(B\)=>/.test(pag) && !/Llund=30\.1\*Math\.pow/.test(pag),
       "la pagina passa il progetto e le due voci di catalogo, e il corpo di prima non è rimasto lì come seconda copia");
+  });
+
+  test("⛔ Genesi · la pagina non importa nessun nome che non usa (28/11: erano 24, residui dei traslochi di B3)", () => {
+    /* Il costo, misurato PRIMA di farne una regola: 237 import, 24 inerti, e tutti e 24 veri — nomi il cui ultimo
+       chiamante è salito nel modulo (i conti sotto i legami di G24-G41, i quattro pezzi del foglio stampabile, il
+       lettore e lo scrittore di CSV dopo che i documenti sono diventati funzioni pure). Zero falsi allarmi.
+       ⚠️ `nomi-liberi` tiene la stessa domanda come MISURA su tutte le pagine e di proposito non la fa regola: là si
+       legge su tutto il testo, commenti compresi, e nelle altre app gli inerti sono residui giusti. Qui è regola per
+       la sola pagina di Genesi, perché B3 continua a portare fuori del codice e ogni trasloco lascia dietro un import:
+       contati oggi sono ventiquattro righe che descrivono un legame che non c'è. */
+    const { importati, usato, lunghezza } = _importUsoG();
+    ok(lunghezza > 400000, "il blocco del modulo è stato letto davvero (" + lunghezza + " caratteri)");
+    ok(importati.size >= 200, "e gli import sono stati visti (" + importati.size + "): un elenco vuoto direbbe «nessun inerte» senza aver guardato");
+    ok(importati.has("stimaGittata") && usato("stimaGittata"), "il righello su un caso che DEVE trovare: stimaGittata è importata e chiamata");
+    ok(!usato("csvCell") && !usato("misuraGeom2D"), "e su due che NON deve trovare: csvCell e misuraGeom2D stanno solo nei commenti della pagina");
+    eq([...importati].filter((n) => !usato(n)), [], "nessun import inerte");
   });
 
   test("⛔ Genesi · eUnTocco e i tocchi sulla pianta: un dito conduce, il secondo ferma tutto, col dito si crea alzandolo", () => {
