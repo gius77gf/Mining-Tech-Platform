@@ -1436,7 +1436,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    invenzioni si compensavano, quindi togliere la prima da sola avrebbe
    dimezzato la distanza di sgombero senza un rosso da leggere. */
          confinamentoColletto,
-         FLY_SENZA_SPALLA, FLY_SENZA_BORRAGGIO, stimaGittata,
+         FLY_SENZA_SPALLA, FLY_SENZA_BORRAGGIO, stimaGittata, kpiVolata,
 /* la GRIGLIA e i METRI — vedi il blocco G21.
    ⛔ `costoVolata` sapeva già dire «non calcolabile»; a disinnescarlo erano i
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
@@ -3582,141 +3582,10 @@ $('meshIn').onchange = e=>{ if(e.target.files[0]) loadFrontMeshFile(e.target.fil
 dwUiAggancia({ alone: '.hg-item' });
 
 /* ===== Confronto A/B tra progetti (A10): snapshot KPI in localStorage ===== */
-function computeKPI(){
-  const B=D2.B, S=D2.S, H=D2.prof, Q=D2.kg, Dm=D2.diam/1000;
-  const wet=(D2.bagnato?(PENALITA_ACQUA[(selEsplosivo()||{}).acqua]||0):0);
-  const RWS=Math.max(8,((selEsplosivo()||{}).rws_pct||100)*(1-wet));
-  const A=rockFactorA().A;
-  /* ⛔ SENZA LA CARICA PER FORO NON C'È UN CONSUMO SPECIFICO, E NON C'È
-     NEMMENO UNO ZERO — e la pezzatura prevista sbaglia nel verso OPPOSTO.
-     `Q/(B*S*H)` con `Q` a `null` faceva **0**, scritto «0,00 kg/m³» nel CSV
-     archiviato col rapportino, nel foglio stampabile e nel confronto A/B; e i
-     due `Math.max` della riga sotto trasformavano lo stesso dato mancante in
-     un x50 di **97 cm** contro i 27 veri, con x80 a **173**. Un clamp non è
-     una guardia: la guardia è `fragSenzaConto`, i clamp restano dentro
-     `fragKuzRam` per i dati veri ma estremi. Vedi il blocco G13. */
-  const _fk=fragKuzRam({ kg:Q, vol:B*S*H, A, RWS });
-  const pf=_fk.pf, x50=_fk.x50;
-  /* ⛔ E IL BORRAGGIO ENTRAVA QUI COL SUO RIPIEGO — `D2.stem||2.5` — cioè
-     dentro l'indice di uniformità, che è quello che decide x20 e x80. Il
-     borraggio è un campo che l'utente scrive (`CAMPI_VOLATA.stem`), quindi
-     può arrivare illeggibile dalla stessa porta di tutti gli altri.
-     ⚠️ Misurato sul progetto della dimostrazione (3,0 × 3,5 × 10 m, Ø102,
-     sub 0,9): col borraggio scritto a 2,2 m viene `n` 1,4574 e x80 **36,2 cm**;
-     col 2,5 di comodo `n` 1,4071 e x80 **36,9** — il 2% in più, cioè una coda
-     più grossolana. Piccolo su QUESTO progetto, e non è il punto: il ripiego
-     vale 2,5 qualunque cosa il progetto avesse scritto, e `fragCalcolabile`
-     restava `true`. `rosinRammler` sa già rispondere «non calcolabile» a un
-     indice che non c'è: gli si passa `null` invece di un numero inventato. */
-  const _stemKpi=(+D2.stem>0)?+D2.stem:null;
-  const Lc=(_stemKpi===null)?null:Math.max(0.4,H+(D2.sub||0)-_stemKpi);
-  let nU=null;
-  if(Lc!==null){ nU=(2.2-14*B/D2.diam)*Math.sqrt((1+S/B)/2)*(1-0.3/B)*(Lc/H); nU=Math.max(0.7,Math.min(2.2,nU)); }
-  const _rr=rosinRammler(x50, nU);
-  const xc=_rr.xc, x80=_rr.x80, x20=_rr.x20;
-  /* ⛔ SENZA MIC NON C'È UNA PPV, E NON C'È NEMMENO UN NUMERO PICCOLO.
-     `Math.max(1, null)` fa **1**, quindi la distanza scalata diventerebbe la
-     distanza nuda (300 m invece di 11,2) e la PPV prevista **0,12 mm/s** —
-     duecento volte più tranquilla di una volata vera, sul numero che decide se
-     si può sparare. La bandiera `calcolabile` esiste per questo, e qui la si
-     legge: `ppv: null`, che `esitoPpv` sa già chiamare «non si può dire se è
-     sotto soglia». Il limite di norma NON si tocca: quello dipende dalla
-     normativa scelta, non dai fori, e resta il numero che è. */
-  /* ⛔ E LA GUARDIA SI FA SULLA DISTANZA SCALATA, NON SULLA BANDIERA DELLA MIC
-     (10/08): `_m.calcolabile` risponde soltanto «la MIC si conta», e con la
-     DISTANZA assente restava vera mentre `_m.sd` era `null` — `Math.max(0.1,
-     null)` fa 0,1 e la legge di Devine sputava **67.627,4 mm/s**. `sd` è
-     `null` quando manca uno QUALUNQUE dei suoi due padri, quindi è lei la cosa
-     da chiedere: una bandiera che sorveglia metà di un ingresso non sorveglia
-     niente. */
-  const _m=micDaMostrare(), mic=_m.mic, st=ppvSite();
-  const ppv=ppvDaSd(_m.sd, st.K, st.beta);
-  const lim=ppvLimit(D2.recNorma,D2.recFreq);
-  /* ⛔ LA PPV SI PORTA DIETRO LA SUA BASE. Senza, uno scatto A/B non sa da
-     dove venissero K e β, e accendere la legge di sito fra i due salvataggi
-     faceva dichiarare «B migliore» su un progetto che non era stato toccato.
-     ⚠️ Con la MIC assente la distanza scalata è `null`, e `provenienzaPpv` la
-     sa già trattare: non dichiara «fuori dall'intervallo calibrato» su un
-     numero che non esiste (`isFinite(x)` è la sua prima domanda). */
-  const ppvBase=provenienzaPpv(st, _m.sd, (selRoccia()||{}).nome||D2.roccia);
-  /* ⛔ SENZA LA CARICA PER FORO NON C'È UNA CARICA TOTALE, E NON C'È NEMMENO
-     UNO ZERO. `nf * null` fa **0** e `Math.round(0)` fa 0: la volata
-     dichiarava «Carica totale 0 kg» su un dato che nessuno aveva letto, e da
-     lì spariva l'addendo dell'esplosivo dal COSTO — 1.190 € al posto di
-     2.270, il 48% in meno, nella direzione che rassicura. Il perché lo dice
-     `caricaSenzaConto`, il conto `caricaTotale`, il costo `costoVolata`.
-     ⚠️ Il caso «nessun foro DISEGNATO» qui non morde, ed è la differenza con
-     la MIC: `nf` è la griglia di PROGETTO (`perRow × file`), che una volata
-     aperta ha sempre. Misurato: con `holes=[]` la carica totale resta quella.
-     ⛔ E il costo lo compone il modulo, non questa riga: €/m³, €/t e margine
-     erano ricavati a mano in tre punti della pagina, e un `null` che
-     attraversa tre aritmetiche scritte a mano ridiventa zero in almeno una. */
-  /* ⛔ E LA RIGA QUI SOTTO DISINNESCAVA IL BLOCCO QUI SOPRA — vedi G21.
-     `(D2.perRow||18)*(D2.file||1)` con la griglia illeggibile faceva **18**
-     fori (il progetto ne ha dodici, e diciotto non è nemmeno un default della
-     pagina): carica totale 720 → 1.080 kg, costo 2.270 → 3.406 €, e
-     `calcolabile` restava true. E `nf*(D2.prof+(D2.sub||0))` era peggio,
-     perché sbaglia nel verso che rassicura: `null+0.9` fa **0,9**, cioè
-     130,8 m di perforazione diventavano **10,8** e il costo scendeva a
-     1.310 € — il 42% in meno — senza che la guardia di `costoVolata`
-     scattasse, perché 0,9 è un numero finito e positivo. */
-  const nf=foriDiProgetto(D2.perRow, D2.file);
-  /* F2 (26/11): qui `nf` è la GRIGLIA di progetto (fori per fila × file), non
-     i fori disegnati. Lo scarto delle cariche proprie appartiene ai fori
-     disegnati: si aggiunge solo quando sono TANTI QUANTI la griglia (il caso
-     normale: maglia generata, qualche foro con la sua carica). Se in pianta
-     ci sono più o meno fori della griglia questo numero resta quello
-     nominale del progetto, com'è sempre stato — la carica vera dei fori
-     disegnati la dicono scheda dei costi, report e scheda volata. */
-  const _scartoK = (measureGeom2D(D2).n===nf) ? scartoCaricheProprie(D2.holes, D2.kg) : 0;
-  const _scartoM = (measureGeom2D(D2).n===nf) ? scartoProfonditaProprie(D2.holes, D2.prof) : 0;   // stessa regola dello scarto delle cariche: solo se i fori in pianta sono quanti la griglia
-  const _cK=costoVolata({ nf, kg:D2.kg, scartoKg:_scartoK, mPerf:metriPerforati(nf, D2.prof, D2.sub, _scartoM),
-    cPerf:D2.cPerf, cExpl:D2.cExpl, cInnesco:D2.cInnesco });
-  const qtot=_cK.qtot;
-  const fly=flyrockEst();
-  /* ⚠️ `ppv` esce `null` come `lim`: sono la stessa convenzione, e le funzioni
-     che le confrontano (`esitoPpv`, `vincitoreKpi`, `riconDelta`) la conoscono
-     già. `mic` e `micCalcolabile` viaggiano CON i KPI perché i sette lettori
-     non debbano richiamare `computeMIC` ognuno per conto suo — è così che
-     nascono le sette risposte diverse alla stessa domanda.
-     ⚠️ Stessa forma per il costo: `cost` è `null` quando non si può contare, e
-     `costCalcolabile` è la bandiera che i suoi tre lettori devono leggere —
-     `gnum(null)` scrive «—», che accanto a un `€` sembra un refuso e non una
-     non-misurabilità. `costChe`/`costCome` dicono quale campo sistemare.
-     ⚠️ E la TERZA della famiglia: `pf` e la pezzatura. `Math.round(null)` fa
-     **0** e `+null.toFixed(2)` **solleva**, quindi i due «non lo so» vanno
-     passati come `null` prima dell'arrotondamento. `fragCalcolabile` è la
-     bandiera dei loro lettori — il CSV, il foglio, il confronto A/B, lo
-     storico e la riconciliazione — e `fragChe`/`fragCome` dicono quale campo
-     sistemare, come per il costo. */
-  return { nf, qtot:qtot===null?null:Math.round(qtot), pf:pf===null?null:+pf.toFixed(2),
-    cost:_cK.calcolabile?Math.round(_cK.tot):null, costCalcolabile:_cK.calcolabile,
-    costChe:_cK.che, costCome:_cK.come,
-    fragCalcolabile:_fk.calcolabile && _rr.calcolabile, fragChe:_fk.che, fragCome:_fk.come,
-    x20:x20===null?null:Math.round(x20), x50:x50===null?null:Math.round(x50), x80:x80===null?null:Math.round(x80),
-    mic:_m.calcolabile?+mic.toFixed(1):null, micCalcolabile:_m.calcolabile,
-    micChe:_m.che, micCome:_m.come, micChi:_m.chi, db:_m.db===null?null:Math.round(_m.db),
-    /* ⛔ E LA QUARTA DELLA FAMIGLIA: LA GITTATA. `Math.round(null)` fa **0**, e
-       uno zero qui significa «non serve sgombero» — il tranquillo peggiore di
-       tutti, perché questo numero lo leggono in sei (confronto A/B, CSV della
-       scheda, foglio stampabile, storico, riconciliazione, il disco a terra
-       nel 3D). Stessa forma delle altre tre: il numero è `null` e la bandiera
-       `flyCalcolabile` è quella che i lettori devono leggere. */
-    ppv:ppv===null?null:+ppv.toFixed(1), lim:lim===null?null:+lim.toFixed(1),
-    fly:fly.calcolabile?Math.round(fly.Lpred):null, flyCalcolabile:fly.calcolabile,
-    flyChe:fly.che, flyCome:fly.come,
-    flyMezzi:fly.calcolabile?Math.round(fly.Dmez):null, flyPersone:fly.calcolabile?Math.round(fly.Dper):null,
-    ppvBase, norma:normaPpvLab(D2.recNorma), recFreq:D2.recFreq, recDist:D2.recDist,
-    presplit:!!D2.presplit,
-    /* i fori con valori LORO (26/11): tre conti, non frasi — li leggono il confronto A/B
-       (`cmpForiPropri`) e chiunque riapra uno scatto. Sul foro tipo la gittata e la
-       pezzatura non valgono per quei fori: vedi `foriFuoriDalForoTipo`. */
-    foriPropri:contaValoriPropri(D2.holes).fori,
-    flyTipo:foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_GITTATA).fori,
-    fragTipo:foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA).fori,
-    setup:(selEsplosivo()||{}).nome_breve||(selEsplosivo()||{}).nome||D2.esplosivo,
-    maglia:B+'×'+S+' m · Ø'+D2.diam+' · '+D2.prof+' m' };
-}
+/* ⏱️ 28/11 (B3): il corpo è salito nel modulo come `kpiVolata`. Qui resta la raccolta di ciò che solo la pagina sa:
+   l'esplosivo e la roccia scelti dai cataloghi, e le costanti della legge di sito. Il nome non cambia, quindi nessuna
+   delle sue chiamate cambia. */
+function computeKPI(){ return kpiVolata(D2, { esplosivo:selEsplosivo(), roccia:selRoccia(), sito:ppvSite() }); }
 /* LA GUARDIA UNICA dei comandi che fanno uscire qualcosa (27/11): con la pianta non
    disegnabile non esce niente, e il messaggio dice che cosa manca. La frase la decide
    `nonEsceSenzaPianta` nel modulo; qui si mostra e si risponde «fermati». */

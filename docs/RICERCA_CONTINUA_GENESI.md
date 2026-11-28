@@ -6198,3 +6198,44 @@ Solo domande, nessuna risposta né proposta.
 - Le fonti di DataMine sono per BlastPad (app per tablet Windows di raccolta dati), non per la progettazione delle volate: il loro gesto di pianta è un indizio, non uno standard.
 - Per O-Pitblast, Strayos e iRing non ho trovato nulla di pubblico sui gesti. Non ne ho inventati.
 - Nessuna frase di questo documento è tratta dal codice del progetto.
+
+## Indice di uniformità di Cunningham (Kuz-Ram) — metà sul mondo, 28/11
+
+Stato della verifica: NESSUN testo primario letto. WebFetch ha dato 404 sul PDF Wits, 403 sul PDF core.ac.uk, e Springer (s00603-016-1131-9) rimanda a una pagina di login: non è stato seguito. Tutto sotto viene dai risultati di ricerca (WebSearch), quindi [seconda mano]. Nessuna formula qui è verificata alla cifra.
+
+Fonti usate (solo estratti di ricerca):
+- Cunningham, "The Kuz-Ram fragmentation model – 20 years on" (EFEE, 2005). PDF: https://www.wits.ac.za/media/wits-university/conferences/misgsa/documents/The Kuz-Ram fragmentation model â 20 years on.pdf [seconda mano]
+- Slide "Kuz-Ram model" (SlideShare): https://www.slideshare.net/slideshow/kuzram-model/146008607 [seconda mano]
+- Brevetto US 11199389 (controllo drill-and-blast), https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11199389 [seconda mano]
+- Studio Czech su indice 0,65 e 0,75: citato nei risultati senza URL affidabile, da non usare come fonte.
+
+1. Formula, termine per termine.
+- [seconda mano, Wits 2005] n = (2,2 − 14·B/d) × √((1+S/B)/2) × (1 − W/B) × (|BCL−CCL|/L + 0,1)^0,1 × (…L/H…), con il termine L/H come correzione di lunghezza di carica sopra il piede. L'estratto è corrotto: la posizione esatta del termine L/H e dell'elevamento a 0,1 non è leggibile. Da verificare sul PDF.
+- [seconda mano, slide] Definizioni: B = burden (m); S = spaziatura (m); d = diametro di foro (mm); W = deviazione standard della precisione di perforazione (m); L = lunghezza di carica (m); BCL = carica di fondo (m); CCL = carica di colonna (m); H = altezza del banco (m).
+- Variante [seconda mano, brevetto US 11199389]: 2 − 30·B/D invece di 2,2 − 14·B/d. Forma diversa, stesso impianto: è una riscrittura, non una conferma.
+- Nessun fonte trovata con la forma "(2,2 − 14B/d)(1 − W/B)" da sola: la forma completa è quella sopra.
+
+2. Versione 2005.
+- [seconda mano] Il titolo 2005 è "20 years on" e la formula di n citata sopra è indicata come quella del 2005.
+- Fattore di precisione dei tempi d'innesco ns = 0,206 + (1 − Rs/4)^0,8, con Rs = 6·σt/Tx: NON TROVATO nei risultati. Né la forma né la definizione di Rs compaiono in nessun estratto. Da verificare sul PDF.
+- Termine sul fattore roccia (A/6)^0,3: NON TROVATO nei risultati.
+
+3. Intervalli di n.
+- [seconda mano] "usually between 0.7 and 2" (fonte: riassunto dei risultati su Wits 2005, non verificato).
+- [seconda mano] "usually between 0.6 and 2.2" (fonte diversa dei risultati, attribuzione non chiara).
+- [seconda mano] Un articolo scrive che per indici fra 0,8 e 2,2 il modello originale ha errori grandi sulle dimensioni caratteristiche. Questo non definisce un intervallo normale: è una nota di limite.
+- Un valore misurato [seconda mano]: 0,65 per un foro da 250 mm (polveri e massi), 0,75 per fori da 125 e 165 mm. Fonte studio Czech, non verificata.
+- Conclusione: non c'è un intervallo unico confermato. Le fonti citate danno 0,6–2,2 oppure 0,7–2, e il 0,8–2,2 non è stato trovato come intervallo attribuito.
+
+4. Valore di W quando non misurato.
+- NON TROVATO. Nessun risultato indica un valore tipico di W (in metri o come frazione di B) né chi lo proponga. Un risultato sulla precisione di perforazione dice solo che la deviazione cresce con la profondità, senza numeri.
+
+5. Maglia sfalsata (staggered), moltiplicatore 1,1.
+- [seconda mano, risultati di ricerca] Due fonti: una dice che il pattern sfalsato aumenta n del 10%, l'altra consiglia di moltiplicare per 1,1. Nessuna delle due è letta alla fonte primaria; il "1,1" non è verificato nella forma di Cunningham.
+- Nessun risultato parla di un fattore 0,9.
+
+Cosa resta da leggere alla fonte: Cunningham 1983/1987 e 2005, più Sanchidrián & Ouchterlony (2016, Rock Mech Rock Eng, DOI 10.1007/s00603-016-1131-9), che secondo i risultati riproduce la forma finale. Accesso da fare con un browser o dalla biblioteca, non con WebFetch.
+
+Dedotto (non trovato): la differenza fra n = 0,7–2 e 0,6–2,2 dipende da quale edizione si cita, quindi va fissata prima di scrivere un intervallo.
+
+⚠️ *Nota del ciclo (28/11): ricerca lanciata con un agente veloce mentre giravano i banchi. È TUTTA di seconda mano — nessun testo primario letto — quindi è una lista di candidati, non una fonte: niente di quanto sopra entra in roadmap o in una schermata. Serve da traccia per chi leggerà Cunningham 1987/2005 alla fonte. La metà del delta (che cosa fa la nostra formula) non è qui: la fa chi ha il codice in mano, partendo dal meccanismo.*

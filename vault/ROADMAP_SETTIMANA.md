@@ -3573,6 +3573,60 @@
   altre app gli inerti sono residui giusti). Qui è regola per la sola
   pagina di Genesi, col costo misurato prima: 24 allarmi, 24 veri.
   `run-kpi` 3280 → 3281.
+- [x] **Genesi — i numeri della volata salgono nel modulo: `kpiVolata` (fetta di B3)**
+  *(28/11)*. `computeKPI()` è l'oggetto da cui leggono il pannello, il
+  confronto A/B, la scheda CSV, il foglio stampabile, lo storico e la
+  riconciliazione: 135 righe nella pagina, con ogni suo pezzo già nel
+  modulo e l'oggetto che li mette insieme no. Ora
+  `kpiVolata(progetto, { esplosivo, roccia, sito })`, com'era, commenti
+  compresi; nella pagina resta una riga che raccoglie le tre scelte di
+  catalogo e chiede al modulo.
+  ⛔ **Le formule non sono state toccate, ed è misurato**: il corpo di
+  prima contro la funzione nuova su 20.000 progetti a caso, campo per
+  campo — zero differenze. ⚠️ La prima fixture non provava niente su metà
+  dell'oggetto: le norme le avevo scritte «din», «uni», «usbm» (i nomi
+  veri sono `din-res`, `usbm-old`…), quindi il limite era `null` in
+  **20.000 casi su 20.000** e nessuno aveva mai tutto calcolabile. L'ha
+  detto il conto dei rami toccati, stampato accanto allo zero.
+  ✅ **E i numeri che le prove dei documenti copiavano dallo schermo ora
+  li dà una funzione**: le prove di `csvSchedaVolata` e del foglio
+  scrivevano i KPI a mano «con i valori che la pagina dà su questa
+  volata». Rifatti da `node` col catalogo vero: sono quelli (0,55 kg/m³ ·
+  13/28/50 cm · PPV 11 su 15 mm/s · MIC 116 kg · 101 m).
+  ⛔ **La porta che il trasloco apre: senza catalogo.** La pagina passa
+  sempre esplosivo, roccia e costanti; chi chiama da `node` può non
+  averli. Misurato sul corpo appena salito: `ppv` e `fly` uscivano
+  **NaN**, e `flyCalcolabile` restava **true**. Adesso senza legge di sito
+  vale la stima dalla litologia che userebbe la pagina (e lo dichiara), e
+  `stimaGittata` senza la resistenza della roccia risponde «non
+  calcolabile» con la ragione (`FLY_SENZA_UCS`): la guardia sta sul
+  coefficiente, quindi dove prima usciva un numero esce lo stesso numero.
+  Prove nuove (`run-kpi` 3281 → 3283), controprovate con 18 difetti
+  rimessi uno alla volta: 18 visti. Undici prove di sorgente riancorate
+  sul corpo della funzione; tre iniezioni di `genesi-foro-per-foro`
+  portate dalla pagina al modulo (dette da `iniezioni-fresche`).
+  ⚠️ Trovato riancorando: la prova «`costCalcolabile` la leggono in tre»
+  contava la parola nella pagina, **commenti compresi** — nessuna riga di
+  codice la legge per nome (i lettori giudicano su `cost === null` o
+  rifanno il conto). Ora pretende ciò che protegge davvero: il numero è
+  `null` esattamente quando la bandiera è falsa.
+- [ ] **Genesi — l'indice di uniformità: tre ingressi che non si leggono** ⏱️ *trovato il
+  28/11 chiamando `kpiVolata` da node; da misurare nel browser prima di
+  toccare.* (1) borraggio illeggibile → `fragCalcolabile` falsa con la
+  ragione **vuota**: la pagina scrive «La pezzatura prevista non c'è: . »
+  e il foglio «Non calcolabile — . »; (2) **diametro illeggibile →
+  «6 / 28 / 93 cm» dichiarati calcolabili**: `14·B/diam` va a infinito e
+  il clamp lo chiude sul minimo 0,7 — un clamp non è una guardia; (3)
+  sottoperforazione `null` contata zero. E la formula di Cunningham è
+  scritta **due volte** (KPI e simulazione 3D) con due pavimenti diversi
+  per la lunghezza di carica (0,4 e 0,5 m).
+- [ ] **Genesi — un prezzo non scritto costa zero, e il costo si dichiara calcolabile**
+  ⏱️ *trovato il 28/11, da misurare nel browser; tocca un numero di soldi:
+  se è una scelta va in `DECISIONI_WEEKEND`.* `costoVolata` legge un prezzo
+  assente come 0: senza il prezzo della perforazione la volata di prova
+  costa 816 € invece di 2.979, con `calcolabile: true`. Il campo vuoto
+  nella pagina fa `gvv(...)||0`. Zero è anche un prezzo legittimo («la
+  perforazione non la conto»): la domanda è se VUOTO e ZERO vadano distinti.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -4279,6 +4333,8 @@ nome. Un nome si cerca con `grep`; una riga si sposta.
 grep -n "^- \[ \] \*\*" vault/ROADMAP_SETTIMANA.md
 ```
 
+- `Genesi — l'indice di uniformità: tre ingressi che non si leggono`
+- `Genesi — un prezzo non scritto costa zero, e il costo si dichiara calcolabile`
 - `Genesi → Campo — il piano di carico CSV non protegge l'id del foro`
 - `Genesi — il piede che esce dalla faccia`
 - `F1. \`vitaComponenti\` non distingue un componente sostituito da`
@@ -10065,7 +10121,7 @@ numero scritto dove non era stato misurato niente**.*
   il lettore non leggeva affatto le tre colonne, non una chiamata che le
   scartava): il registro infortuni esportato e ri-caricato perdeva la
   denuncia INAIL (3097→3109):
-  **3.783 prove girano senza rete** *(ricontato il 28/11, +1 con la prova sugli import che la pagina di Genesi non usa, +1 con la stima della gittata di Genesi nel modulo, +1 con `micDaMostrare` di Genesi nel modulo, +1 con il foglio stampabile di Genesi nel modulo, +1 con il CSV della scheda volata di Genesi nel modulo; il 27/11, +1 con le righe del piano di carico di Genesi nel modulo; prima +1 con il CSV del confronto A/B di Genesi nel modulo; prima +1 con il CSV della legge di sito di Genesi nel modulo; prima +1 con il bottone «MIC» sulla tela di Genesi; prima +1 con il fondo arancio ai fori della MIC sulla pianta del foglio; prima +1 con le cariche nel tempo sul foglio di Genesi; prima +1 con la MIC di Genesi che dice chi la forma; prima +1 con il foglio di Genesi che porta la pianta e la tabella dei fori; prima +1 con la vista della pianta di Genesi; prima +1 con la disciplina dei tocchi sulla pianta di Genesi; prima +4 con la pianta di Genesi in px di schermo; prima +2 con la parola del campo e la frase sulla tela dove la pianta non è disegnabile; prima +1 con la guardia sui documenti senza pianta; prima +2 col lettore PLY contro file scritti da plyfile; prima +1 con la riga dello storico che dice i fori con valori loro; prima +1 col confronto A/B che dice i fori con valori loro; prima +1 col piede dei fori nel DXF; prima +1 con la gittata sul foro tipo dichiarata; prima +1 col rientro del file di scambio; prima +1 col report che elenca i fori con valori loro; prima +1 con l'inclinazione per foro; prima +1 con le spline di un DXF; prima +1 con le ellissi di un DXF; prima +1 coi blocchi inseriti di un DXF; prima +2 con le nuvole LAS/LAZ scritte da laspy; prima +1 col diametro per foro; prima +1 con la carica che non entra nel foro; prima +2 con la quinta fetta del foro per foro [il piano d'innesco XML]; prima +1 con la quarta fetta del foro per foro [la tabella dei fori]; prima +3 con la terza fetta del foro per foro [il comando dalla scheda del foro]; prima +11 con le prime due fette del foro per foro, col lettore DXF di Genesi e i lettori di sismografo e sonda; prima, il 19/09, dopo la correzione di `syncTrattoUI` (trovata da `genesi-snap-estremo.mjs`, G48 — Ruota/Scala tratti restavano visibili mentre si disegnava ancora un tratto, spingendo la tela sotto la barra di navigazione fissa: 40 px bastavano a far cadere il clic di chiusura del tratto sull'icona della barra); 3.727 dopo `deviazioneStatistiche` (G59, media e massima della deviazione RADIALE di perforazione — `Math.hypot(dx,dy)`, non dx/dy col segno: il segno dipende dalla convenzione di assi del rilievo boretrack, ancora non confermata — segnalata dalla ricerca del 19/09 come mancanza reale rispetto al QC statistico di JKSimBlast, verificata prima con un grep per nome); 3.725 dopo `trattiScalati` (G58, terza trasformazione — scala i tratti DALL'ORIGINE, non dal centroide, per correggere un rilievo DXF in un'unità diversa dai metri di Genesi); 3.718 dopo `trattiRuotati` (G57, seconda trasformazione CAD dopo il mirror di G50: ruota tutti i tratti attorno al loro centroide comune, per correggere l'orientamento di un rilievo DXF senza dover reimportare); 3.712 dopo la stessa causa di G56c ritrovata in `innescoSuMaglia` (G56d, un foro senza nessun raccordo che lo raggiunga spariva dalla rete di innesco come il primo della volata); 3.711 dopo `relief=null` che distingue il primo foro della zona da un vicino fuori dalla distanza di adiacenza (G56c, trovato con una verifica diretta sugli export CSV/DXF/XML dopo aver tolto un foro dalla maglia, non da un agente); 3.709 dopo l'annulla premuto a metà di un trascinamento (G56b, dal deep-pass QA in background sulle nove unità appena costruite); 3.708 dopo la guida di allineamento in Y sul trascinamento di un foro (G56, dal delta di una ricerca in background su snap magnetico/tracking dinamico); 3.707 dopo il misfire nel report stampato (G55, _repEsito); 3.706 dopo il limite dello stack di annulla (G54, già scritto il 14/09 e mai provato prima d'ora); 3.705 dopo il semaforo di sintesi letto prima di esportare (G53, fraseGraviExport); 3.704 dopo l'esito della detonazione di Genesi (G52, _riconRiassuntoCampo/csvRiconciliazione); 3.702 dopo l'input relativo/polare di Genesi (G51, coordinataRelativa); 3.695 dopo rifletti la selezione di Genesi (G50, foriRiflessi); 3.691 dopo la selezione multipla dei fori (G49, foriSenzaId); 3.688 dopo lo snap a oggetti di Genesi (G48, puntoSnapEstremo/estremiDisegno); 3.682 dopo il dodicesimo giro (Sentinella, allerteTaratura/badge); 3.676 dopo il sesto
+  **3.785 prove girano senza rete** *(ricontato il 28/11, +2 con i numeri della volata di Genesi saliti nel modulo (`kpiVolata`), +1 con la prova sugli import che la pagina di Genesi non usa, +1 con la stima della gittata di Genesi nel modulo, +1 con `micDaMostrare` di Genesi nel modulo, +1 con il foglio stampabile di Genesi nel modulo, +1 con il CSV della scheda volata di Genesi nel modulo; il 27/11, +1 con le righe del piano di carico di Genesi nel modulo; prima +1 con il CSV del confronto A/B di Genesi nel modulo; prima +1 con il CSV della legge di sito di Genesi nel modulo; prima +1 con il bottone «MIC» sulla tela di Genesi; prima +1 con il fondo arancio ai fori della MIC sulla pianta del foglio; prima +1 con le cariche nel tempo sul foglio di Genesi; prima +1 con la MIC di Genesi che dice chi la forma; prima +1 con il foglio di Genesi che porta la pianta e la tabella dei fori; prima +1 con la vista della pianta di Genesi; prima +1 con la disciplina dei tocchi sulla pianta di Genesi; prima +4 con la pianta di Genesi in px di schermo; prima +2 con la parola del campo e la frase sulla tela dove la pianta non è disegnabile; prima +1 con la guardia sui documenti senza pianta; prima +2 col lettore PLY contro file scritti da plyfile; prima +1 con la riga dello storico che dice i fori con valori loro; prima +1 col confronto A/B che dice i fori con valori loro; prima +1 col piede dei fori nel DXF; prima +1 con la gittata sul foro tipo dichiarata; prima +1 col rientro del file di scambio; prima +1 col report che elenca i fori con valori loro; prima +1 con l'inclinazione per foro; prima +1 con le spline di un DXF; prima +1 con le ellissi di un DXF; prima +1 coi blocchi inseriti di un DXF; prima +2 con le nuvole LAS/LAZ scritte da laspy; prima +1 col diametro per foro; prima +1 con la carica che non entra nel foro; prima +2 con la quinta fetta del foro per foro [il piano d'innesco XML]; prima +1 con la quarta fetta del foro per foro [la tabella dei fori]; prima +3 con la terza fetta del foro per foro [il comando dalla scheda del foro]; prima +11 con le prime due fette del foro per foro, col lettore DXF di Genesi e i lettori di sismografo e sonda; prima, il 19/09, dopo la correzione di `syncTrattoUI` (trovata da `genesi-snap-estremo.mjs`, G48 — Ruota/Scala tratti restavano visibili mentre si disegnava ancora un tratto, spingendo la tela sotto la barra di navigazione fissa: 40 px bastavano a far cadere il clic di chiusura del tratto sull'icona della barra); 3.727 dopo `deviazioneStatistiche` (G59, media e massima della deviazione RADIALE di perforazione — `Math.hypot(dx,dy)`, non dx/dy col segno: il segno dipende dalla convenzione di assi del rilievo boretrack, ancora non confermata — segnalata dalla ricerca del 19/09 come mancanza reale rispetto al QC statistico di JKSimBlast, verificata prima con un grep per nome); 3.725 dopo `trattiScalati` (G58, terza trasformazione — scala i tratti DALL'ORIGINE, non dal centroide, per correggere un rilievo DXF in un'unità diversa dai metri di Genesi); 3.718 dopo `trattiRuotati` (G57, seconda trasformazione CAD dopo il mirror di G50: ruota tutti i tratti attorno al loro centroide comune, per correggere l'orientamento di un rilievo DXF senza dover reimportare); 3.712 dopo la stessa causa di G56c ritrovata in `innescoSuMaglia` (G56d, un foro senza nessun raccordo che lo raggiunga spariva dalla rete di innesco come il primo della volata); 3.711 dopo `relief=null` che distingue il primo foro della zona da un vicino fuori dalla distanza di adiacenza (G56c, trovato con una verifica diretta sugli export CSV/DXF/XML dopo aver tolto un foro dalla maglia, non da un agente); 3.709 dopo l'annulla premuto a metà di un trascinamento (G56b, dal deep-pass QA in background sulle nove unità appena costruite); 3.708 dopo la guida di allineamento in Y sul trascinamento di un foro (G56, dal delta di una ricerca in background su snap magnetico/tracking dinamico); 3.707 dopo il misfire nel report stampato (G55, _repEsito); 3.706 dopo il limite dello stack di annulla (G54, già scritto il 14/09 e mai provato prima d'ora); 3.705 dopo il semaforo di sintesi letto prima di esportare (G53, fraseGraviExport); 3.704 dopo l'esito della detonazione di Genesi (G52, _riconRiassuntoCampo/csvRiconciliazione); 3.702 dopo l'input relativo/polare di Genesi (G51, coordinataRelativa); 3.695 dopo rifletti la selezione di Genesi (G50, foriRiflessi); 3.691 dopo la selezione multipla dei fori (G49, foriSenzaId); 3.688 dopo lo snap a oggetti di Genesi (G48, puntoSnapEstremo/estremiDisegno); 3.682 dopo il dodicesimo giro (Sentinella, allerteTaratura/badge); 3.676 dopo il sesto
   giro di deep-pass QA su Sentinella/Genesi/Conti — `run-kpi` 3172→3177 — e
   il settimo giro — 3177→3178, correzione del refuso di `terra-sequenza-lotto.mjs`
   più il test sulla sezione Personale presente di Campo — le altre otto invariate)*. La frase va

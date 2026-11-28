@@ -27963,7 +27963,8 @@ console.log("\n— Campo: i file che escono —");
        ⏱️ 14/09 (G38, prima fetta di G7): ottavo chiamante, `btn-confronta-
        burden` — la stessa domanda ripetuta su un intorno di burden invece
        che su uno solo, quindi lo stesso fattore roccia. */
-    eq((pag.match(/rockFactorA\(\)/g) || []).length, 9, "e gli otto chiamanti non sono cambiati (più la dichiarazione del legame): A_rock, il PF, il rigonfiamento, Kuz-Ram, il confronto, l'obiettivo di pezzatura, il confronto burden");
+    eq((pag.match(/rockFactorA\(\)/g) || []).length, 8, "sette chiamanti nella pagina più la dichiarazione del legame: A_rock, il PF, il rigonfiamento, il confronto, l'obiettivo di pezzatura, il confronto burden (⏱️ 28/11, 9→8: l'ottavo erano i KPI, saliti nel modulo come `kpiVolata`)");
+    ok(/const A=fattoreRoccia\(_roc, D2\)\.A;/.test(_corpoDelModulo("kpiVolata")), "e i KPI nel modulo lo chiedono alla STESSA funzione che sta sotto il legame, con la roccia ricevuta dalla pagina");
     eq((pag.match(/x50DaMisure\(/g) || []).length, 1, "la misura del cumulo chiama il modulo");
     eq((pag.match(/function _measFromSizes/g) || []).length, 0, "e la vecchia funzione non c'è più");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
@@ -32045,7 +32046,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     const nellaScheda = (_corpoCsvScheda().match(/costoVolata\s*\(/g) || []).length;
     /* ⏱️ 28/11: anche il foglio stampabile è salito nel modulo, con la sua chiamata: due nella pagina, una per ciascuno dei due documenti */
     const nelFoglio = (_corpoFoglioReport().match(/costoVolata\s*\(/g) || []).length;
-    eq([chiamate, nellaScheda, nelFoglio], [2, 1, 1], `i quattro punti che costavano una volata la chiedono al modulo: due nella pagina, uno nel CSV della scheda, uno nel foglio (trovate ${chiamate}, ${nellaScheda} e ${nelFoglio})`);
+    /* ⏱️ 28/11: e i KPI (`kpiVolata`) sono saliti con la loro: una nella pagina (la scheda dei costi), una per ciascuno dei tre che stanno nel modulo */
+    const neiKpi = (_corpoDelModulo("kpiVolata").match(/costoVolata\s*\(/g) || []).length;
+    eq([chiamate, nellaScheda, nelFoglio, neiKpi], [1, 1, 1, 1], `i quattro punti che costavano una volata la chiedono al modulo: uno nella pagina, uno nel CSV della scheda, uno nel foglio, uno nei KPI (trovate ${chiamate}, ${nellaScheda}, ${nelFoglio} e ${neiKpi})`);
     eq(/\bqtot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "la moltiplicazione dell'esplosivo non è più nella pagina");
     eq(/_kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "né nella scheda validatori");
     eq(/kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12) || /kgTot\s*\*\s*\(D2\.cExpl/.test(_corpoFoglioReport()), false, "né nel foglio stampabile (⏱️ 28/11: che ora è nel modulo — la guardia lo segue, se no sulla pagina passerebbe a vuoto)");
@@ -32056,9 +32059,14 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* regola 20 in versione mirata: una bandiera che nessuno legge non
        protegge niente. Qui i soggetti sono i tre file che ESCONO e i due
        riquadri che si guardano. */
-    eq(/costCalcolabile/.test(srcG12), true, "la bandiera del costo esiste");
-    eq((srcG12.match(/costCalcolabile/g) || []).length >= 3, true,
-      "e la leggono la scheda CSV e chi la produce, non solo il modulo");
+    /* ⏱️ 28/11: i KPI sono nel modulo (`kpiVolata`), e la bandiera si cerca dove nasce. La forma di prima — «la parola
+       compare almeno 3 volte nella pagina» — contava anche i COMMENTI: misurato quel giorno, nessuna riga di codice
+       legge `costCalcolabile` per nome. I lettori del costo giudicano su `cost === null` (`_cmpEur`) oppure rifanno il
+       conto e leggono `calcolabile` di `costoVolata` (CSV e foglio, le righe qui sotto). Quindi ciò che protegge è che
+       il NUMERO sia `null` esattamente quando la bandiera è falsa — ed è questo che si pretende, sul sorgente e sul valore. */
+    eq(/cost:_cK\.calcolabile\?Math\.round\(_cK\.tot\):null, costCalcolabile:_cK\.calcolabile,/.test(_corpoDelModulo("kpiVolata")), true, "la bandiera del costo nasce accanto al numero, e il numero è null quando lei è falsa");
+    { const kNo = genesi.kpiVolata({ B: 3, S: 3.5, prof: 10, kg: 40, diam: 102, stem: 2.2, sub: 0.9, perRow: null, file: 2, holes: [], cPerf: 9, cExpl: 1.5, cInnesco: 8 }, {});
+      eq([kNo.cost, kNo.costCalcolabile, kNo.costChe.length > 10], [null, false, true], "sul valore: con la griglia illeggibile il costo è null, la bandiera è falsa e c'è scritto che cosa manca"); }
     /* ⏱️ 27/11: le tre righe si cercano nel corpo di `csvSchedaVolata`, che è chi compone il file */
     eq(/\['Esito costo', _cKCsv\.calcolabile\?/.test(_corpoCsvScheda()), true, "il CSV della scheda volata dichiara l'esito del costo");
     eq(/\['Esito carica totale', _cKCsv\.qtot===null\?/.test(_corpoCsvScheda()), true, "e quello della carica totale");
@@ -32429,7 +32437,8 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/Math\.pow\(Math\.max\(0\.05\s*,\s*pf\)\s*,\s*-0\.8\)/.test(srcG13), false,
       "e la formula diretta non è più nella pagina");
     const chiamate = (srcG13.match(/fragKuzRam\s*\(/g) || []).length;
-    eq(chiamate >= 4, true, `i punti che prevedevano la pezzatura la chiedono al modulo (trovate ${chiamate})`);
+    const neiKpiG13 = (_corpoDelModulo("kpiVolata").match(/fragKuzRam\s*\(/g) || []).length;
+    eq([chiamate >= 3, neiKpiG13], [true, 1], `i punti che prevedevano la pezzatura la chiedono al modulo (trovate ${chiamate} nella pagina e ${neiKpiG13} nei KPI — ⏱️ 28/11: i KPI sono saliti nel modulo come \`kpiVolata\`)`);
     const cs = (srcG13.match(/consumoSpecifico\s*\(/g) || []).length;
     eq(cs >= 3, true, `e le divisioni sparse chiedono il consumo specifico al modulo (trovate ${cs})`);
     eq(/D2\.kg\s*\/\s*Math\.max\(\.?0?\.1\s*,/.test(srcG13), false,
@@ -32439,9 +32448,11 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
   test("⛔ Genesi · i lettori di pf e della pezzatura leggono la non-misurabilità", () => {
     /* regola 20 in versione mirata: una bandiera che nessuno legge non
        protegge niente. I soggetti sono i file che ESCONO e i riquadri. */
-    eq(/fragCalcolabile/.test(srcG13), true, "la bandiera esiste");
-    eq((srcG13.match(/fragCalcolabile/g) || []).length >= 4, true,
-      "e la leggono il CSV, il foglio stampabile, lo storico e la riconciliazione");
+    /* ⏱️ 28/11: la bandiera nasce in `kpiVolata` (modulo). I lettori si cercano per nome e dove stanno DAVVERO, invece
+       di contare la parola nella pagina (che contava anche i commenti): il pannello della pagina, il CSV e il foglio. */
+    eq(/fragCalcolabile:_fk\.calcolabile && _rr\.calcolabile,/.test(_corpoDelModulo("kpiVolata")), true, "la bandiera esiste, e vale solo se si contano TUTT'E DUE le metà (x50 e l'indice di uniformità)");
+    eq([/!k\.fragCalcolabile\?/.test(srcG13), /k\.fragCalcolabile\?/.test(_corpoCsvScheda()), /fragCalcolabile/.test(_corpoFoglioReport())], [true, true, true],
+      "e la leggono il riquadro della pagina, il CSV e il foglio stampabile");
     /* ⏱️ 27/11: le due righe si cercano nel corpo di `csvSchedaVolata`, e con la bandiera che leggono */
     eq(/\['Esito frammentazione', k\.fragCalcolabile\?/.test(_corpoCsvScheda()), true, "il CSV della scheda volata dichiara l'esito");
     eq(/\['Perche la frammentazione non e calcolabile', k\.fragCalcolabile\?'':k\.fragChe\]/.test(_corpoCsvScheda()), true,
@@ -33316,7 +33327,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
        `Genesi · ppvDaSd`, che pretendono `ppvDaSd(null,...)===null`). Qui
        resta da pretendere che i due punti passino `_m.sd`/`_sd2` — la
        distanza scalata — e non la bandiera `calcolabile`. */
-    eq(/const ppv=ppvDaSd\(_m\.sd,\s*st\.K,\s*st\.beta\)/.test(srcG16), true,
+    eq(/const ppv=ppvDaSd\(_m\.sd,\s*st\.K,\s*st\.beta\)/.test(_corpoDelModulo("kpiVolata")), true,   // ⏱️ 28/11: i KPI sono nel modulo
       "i KPI decidono sulla distanza scalata, non sulla bandiera della MIC");
     eq(/const _ppv=ppvDaSd\(_sd2,\s*_st\.K,\s*_st\.beta\)/.test(srcG16), true, "e la scheda validatori pure");
     /* ⛔ il «null m»: l'unico valore di `D2` che finiva in una frase senza gnum */
@@ -35006,7 +35017,7 @@ test("⛔ Conti · venditePerProdotto: l'eccedenza si CONTA, perché il contenim
   test("⛔ Genesi · la bandiera `flyCalcolabile` la LEGGE qualcuno (regola 20)", () => {
     /* una non-misurabilità dichiarata che nessuno legge non protegge niente:
        il numero tranquillo si ridisegna lo stesso e il modulo sembra a posto */
-    ok(/flyCalcolabile:\s*fly\.calcolabile/.test(srcG17), "i KPI la dichiarano");
+    ok(/flyCalcolabile:\s*fly\.calcolabile/.test(_corpoDelModulo("kpiVolata")), "i KPI la dichiarano (⏱️ 28/11: nel modulo, `kpiVolata`)");
     /* ⏱️ 10/09 (G25): la cella del confronto A/B (`_cmpFly`) è salita in
        `genesi-data.js` e legge la bandiera da lì — si contano i lettori in
        tutt'e due i file, se no il trasloco farebbe sembrare persa una lettura. */
@@ -37355,7 +37366,7 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        ⏱️ 14/09: settima copia, in `btn-confronta-burden` (G38, prima fetta
        di G7) — stessa lettura, stesso passaggio a `rwsEffettiva`: la
        domanda si ripete su un intorno di burden invece che su uno solo. */
-    eq(quante(/rws_pct\s*\)?\s*\|\|\s*100/g), 7, "energia relativa: 7 copie aperte");
+    eq([quante(/rws_pct\s*\)?\s*\|\|\s*100/g), (_corpoDelModulo("kpiVolata").match(/rws_pct\s*\)?\s*\|\|\s*100/g) || []).length], [6, 1], "energia relativa: 7 copie aperte — sei nella pagina e una nei KPI, salita nel modulo con loro il 28/11 (spostata, NON chiusa: il conto resta sette)");
     eq(quante(/densita_gcc\s*\|\|\s*0\.82/g), 3, "densità: 3 copie aperte (la quarta, in `deriveCharge`, è chiusa)");
     eq(quante(/vod_ms\s*\)?\s*\|\|\s*3800/g), 5, "VOD: 5 copie, oggi mai raggiunte");
     /* ⚠️ E IL CENSIMENTO NON LE VEDE TUTTE, che è un fatto sullo STRUMENTO e
@@ -37551,10 +37562,10 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
      quelli giusti: la funzione la provano le tre prove qui sopra. */
   test("⛔ Genesi · i cinque punti di chiamata della pagina non inventano più la griglia", () => {
     eq(quante(/\|\|\s*18\)/g), 0, "nessun `|| 18` è rimasto in tutta la pagina");
-    eq(/const nf=foriDiProgetto\(D2\.perRow, D2\.file\);/.test(CODICE_G), true,
+    eq(/const nf=foriDiProgetto\(D2\.perRow, D2\.file\);/.test(_corpoDelModulo("kpiVolata")), true,   // ⏱️ 28/11: i KPI sono nel modulo (`kpiVolata`)
       "`computeKPI` chiede la griglia alla funzione che sa dire di no");
-    eq([quante(/metriPerforati\(/g), (_tok.senzaCommenti(_corpoCsvScheda()).match(/metriPerforati\(/g) || []).length, (_tok.senzaCommenti(_corpoFoglioReport()).match(/metriPerforati\(/g) || []).length], [2, 1, 1],
-      "e i metri perforati sono QUATTRO chiamate (17/09: anche il CSV della scheda li rifà sui fori disegnati, non più tre) — ⏱️ 27/11: tre nella pagina e la quarta nel modulo, dentro `csvSchedaVolata`; 28/11: due nella pagina, e anche quella del foglio nel modulo");
+    eq([quante(/metriPerforati\(/g), (_tok.senzaCommenti(_corpoCsvScheda()).match(/metriPerforati\(/g) || []).length, (_tok.senzaCommenti(_corpoFoglioReport()).match(/metriPerforati\(/g) || []).length, (_tok.senzaCommenti(_corpoDelModulo("kpiVolata")).match(/metriPerforati\(/g) || []).length], [1, 1, 1, 1],
+      "e i metri perforati sono QUATTRO chiamate (17/09: anche il CSV della scheda li rifà sui fori disegnati, non più tre) — ⏱️ 27/11: tre nella pagina e la quarta nel modulo, dentro `csvSchedaVolata`; 28/11: anche quella del foglio e quella dei KPI (`kpiVolata`) nel modulo, e nella pagina ne resta una");
     eq(quante(/\(D2\.prof\+\(D2\.sub\|\|0\)\)/g) + (_tok.senzaCommenti(_corpoFoglioReport()).match(/\(D2\.prof\+\(D2\.sub\|\|0\)\)/g) || []).length, 0, "la forma vecchia dei metri non c'è più nei KPI né nel foglio (⏱️ 28/11: il foglio è nel modulo, e si guarda anche lì)");
     eq(quante(/\(H\+\(D2\.sub\|\|0\)\)/g), 0, "né nella scheda");
     /* la modale della firma: la griglia inventata decideva i tempi di
@@ -37580,7 +37591,7 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq(/P\.fori = valoreCampo\(gvv\('pFori'\), P\.fori, 6, 24, true\);/.test(CODICE_G), true,
       "`readParams` legge i fori con la stessa funzione delle sue quattro righe vicine");
     eq(quante(/D2\.stem\|\|2\.5/g), 0, "il borraggio non entra più nell'indice di uniformità con un 2,5 di comodo");
-    eq(/const _stemKpi=\(\+D2\.stem>0\)\?\+D2\.stem:null;/.test(CODICE_G), true,
+    eq(/const _stemKpi=\(\+D2\.stem>0\)\?\+D2\.stem:null;/.test(_corpoDelModulo("kpiVolata")), true,   // ⏱️ 28/11: i KPI sono nel modulo (`kpiVolata`)
       "e quando non si legge, l'indice è `null`: la pezzatura lo dichiara invece di stimarla");
     /* ⚠️ E questo è il ripiego MORTO dichiarato: `pRit` è un `<select>` con una
        `selected`, quindi il suo `|| 42` non può scattare. Resta scritto, e
@@ -43843,7 +43854,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([scatto, genesi.cmpForiPropri(scatto).cella, genesi.cmpForiPropri(scatto).cellaGittata], [{ foriPropri: 2, flyTipo: 1, fragTipo: 2 }, "2 fori", "1 foro"], "dai fori veri: due con valori loro, uno solo fuori per la gittata");
     /* la pagina scatta e legge proprio così */
     const genesiHtml = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/foriPropri:contaValoriPropri\(D2\.holes\)\.fori,\s*flyTipo:foriFuoriDalForoTipo\(D2\.holes, CAMPI_DELLA_GITTATA\)\.fori,\s*fragTipo:foriFuoriDalForoTipo\(D2\.holes, CAMPI_DELLA_PEZZATURA\)\.fori,/.test(genesiHtml),
+    ok(/foriPropri:contaValoriPropri\(D2\.holes\)\.fori,\s*flyTipo:foriFuoriDalForoTipo\(D2\.holes, CAMPI_DELLA_GITTATA\)\.fori,\s*fragTipo:foriFuoriDalForoTipo\(D2\.holes, CAMPI_DELLA_PEZZATURA\)\.fori,/.test(_corpoDelModulo("kpiVolata")) && /function computeKPI\(\)\{ return kpiVolata\(D2, /.test(genesiHtml),   // ⏱️ 28/11: lo scatto lo compone `kpiVolata`, e la pagina passa da lì
       "lo scatto (computeKPI) porta i tre conti, presi dalle stesse funzioni della scheda");
     ok(/\(_fpA\.gittataSuTutti && _fpB\.gittataSuTutti\) \? vincitoreKpi\(A\.kpi\.fly,B\.kpi\.fly\) : null/.test(genesiHtml), "⛔ e il verde sulla gittata passa da `gittataSuTutti` di TUTT'E DUE gli scatti");
   });
@@ -44106,7 +44117,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\)\) : '',/.test(_corpoDelModulo("micDaMostrareDi")), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
     eq((pag.match(/\+\(_m2\.chi\?' '\+_rEsc\(_m2\.chi\):''\)\}\);/g) || []).length, 3, "⛔ la scheda la scrive in tutti e TRE i rami in cui la MIC si conta (con la soglia, senza la soglia, senza la distanza)");
     ok(/_rM\.calcolabile \? gnum\(_rMic,1\)\+' kg \(finestra 8 ms\)'\+\(_rM\.chi\?'<br>'\+esc\(_rM\.chi\):''\)\n/.test(_corpoFoglioReport()) && /mic:micDaMostrare\(\),/.test(pag), "e il foglio la stampa sotto il numero (⏱️ 28/11: il foglio nel modulo, che riceve `mic:micDaMostrare()` dalla pagina)");
-    ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(pag) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(_corpoCsvScheda()), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");
+    ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(_corpoDelModulo("kpiVolata")) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(_corpoCsvScheda()), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");
     const mod = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
     eq([(mod.match(/_finestreDiCarica\(H, kg\)/g) || []).length, (mod.match(/t0 \+ FINESTRA_MIC_MS\)/g) || []).length, /t0 \+ 8\b/.test(mod)], [5, 1, false], "⛔ nel modulo la finestra si conta in UN posto solo: la definizione e i suoi quattro chiamanti (il numero, chi la forma, le cariche nel tempo, i fori da colorare sulla pianta), e nessun «+ 8» scritto a mano altrove");
   });
@@ -44461,6 +44472,105 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/\nfunction flyrockEst\(\)\{ return stimaGittata\(D2, \{ esplosivo:\(typeof selEsplosivo==='function'&&selEsplosivo\(\)\)\|\|\{\}, roccia:selRoccia\(\) \}\); \}\n/.test(pag) && !/const lff=\(B\)=>/.test(pag) && !/Llund=30\.1\*Math\.pow/.test(pag),
       "la pagina passa il progetto e le due voci di catalogo, e il corpo di prima non è rimasto lì come seconda copia");
+  });
+
+  test("⛔ Genesi · stimaGittata: senza la resistenza della roccia risponde «non calcolabile», non NaN con la bandiera vera (28/11)", () => {
+    const base = { kg: 58, stem: 2.2, diam: 102, B: 3, incl: 0 }, E = { densita_gcc: 0.82 };
+    const sana = genesi.stimaGittata(base, { esplosivo: E, roccia: { ucs: 100 } });
+    eq([Math.round(sana.Lpred), sana.calcolabile, Number.isFinite(sana.kf)], [101, true, true], "con la roccia del catalogo: il numero di sempre");
+    for (const [nome, prog, cat] of [["nessuna roccia", base, { esplosivo: E }], ["nessun catalogo", base, undefined], ["roccia senza UCS", base, { esplosivo: E, roccia: { nome: "X" } }],
+                                     ["UCS scritto male nel progetto", { ...base, ucs: "abc" }, { esplosivo: E, roccia: { ucs: 100 } }]]) {
+      const g = genesi.stimaGittata(prog, cat);
+      eq([g.Lpred, g.Dmez, g.Dper, g.mech0, g.kf, g.calcolabile, g.che, g.come], [null, null, null, null, null, false, genesi.FLY_SENZA_UCS.che, genesi.FLY_SENZA_UCS.come], nome + ": null su tutto, bandiera falsa, e la ragione");
+    }
+    eq(Math.round(genesi.stimaGittata({ ...base, ucs: 0 }, { esplosivo: E, roccia: { ucs: 100 } }).Lpred), 101, "un UCS di progetto a zero ripiega su quello della roccia scelta, com'era (la guardia è su kf, non sull'UCS)");
+    eq(Math.round(genesi.stimaGittata({ ...base, ucs: 250 }, { esplosivo: E }).Lpred) > 0, true, "e l'UCS scritto nel progetto basta da solo, anche senza roccia di catalogo");
+    const senzaCarica = genesi.stimaGittata({ ...base, kg: null }, { esplosivo: E });
+    ok(senzaCarica.calcolabile === false && /carica per foro/.test(senzaCarica.che), "se mancano tutt'e due, la prima ragione resta quella che l'utente può sistemare: la carica");
+  });
+
+  test("⛔ Genesi · kpiVolata: i numeri della volata li compone il modulo, chiamati da node — e sono quelli che le prove dei documenti scrivevano a mano", () => {
+    /* Fino al 28/11 l'oggetto dei KPI lo componeva la pagina (`computeKPI`), e le prove dei due documenti che lo leggono
+       (scheda CSV, foglio stampabile) se lo scrivevano A MANO «con i valori che la pagina dà su questa volata»: un
+       numero copiato da uno schermo, che nessuna prova poteva rifare. Adesso si rifà, sullo stesso progetto e col
+       catalogo vero (`esplosivi.json`, `ROCCE`). */
+    const ESPL = JSON.parse(readFileSync(join(HERE, "../../genesi/esplosivi.json"), "utf8"));
+    const anfo = ESPL.find((e) => e.id === "anfo-standard"), emulsione = ESPL.find((e) => e.id === "emulsione-cartridge"), heavy = ESPL.find((e) => e.id === "heavy-anfo-30");
+    const calcare = genesi.ROCCE.find((r) => r.id === "calcare"), granito = genesi.ROCCE.find((r) => r.id === "granito");
+    ok(anfo && emulsione && heavy && calcare && granito, "il catalogo vero è stato letto: tre esplosivi e due rocce");
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9,
+      recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, esplosivo: "anfo-standard", roccia: "calcare" };
+    const fa = (q, ritocca) => { const d = { ...P, ...q }; d.holes = genesi.generaMaglia(d.B, d.S, d.file, d.perRow, d.bf, d.stagger);
+      genesi.sequenzaSuMaglia(d.holes, d.ritardo, d.ritardoFila, d.S, d.dir, d.sequenza); if (ritocca) ritocca(d); return d; };
+    const C = { esplosivo: anfo, roccia: calcare, sito: genesi.costantiPpvLitologia(calcare.vp) };
+    const N = ["nf", "qtot", "pf", "cost", "x20", "x50", "x80", "mic", "db", "ppv", "lim", "fly", "flyMezzi", "flyPersone"];
+    const v = (k, nomi = N) => nomi.map((n) => k[n]);
+
+    /* 1 — il progetto sano: i numeri, e le quattro bandiere tutte vere */
+    const d0 = fa({}), prima = JSON.stringify(d0), k = genesi.kpiVolata(d0, C);
+    eq(JSON.stringify(d0), prima, "il progetto NON viene modificato");
+    eq(v(k), [16, 928, 0.55, 2979, 13, 28, 50, 116, 129, 11, 15, 101, 202, 404], "fori, carica totale, consumo specifico, costo, x20/x50/x80, MIC, airblast, PPV, limite, gittata e i due sgomberi");
+    eq([k.costCalcolabile, k.fragCalcolabile, k.micCalcolabile, k.flyCalcolabile, k.costChe, k.fragChe, k.micChe, k.flyChe], [true, true, true, true, "", "", "", ""], "tutto si conta, e nessuna ragione scritta");
+    eq([k.setup, k.maglia, k.norma, k.recFreq, k.recDist, k.presplit], ["ANFO standard (sfuso)", "3×3.5 m · Ø102 · 10 m", "DIN residenziale", 25, 300, false], "le etichette: l'esplosivo col suo nome di catalogo, la maglia, la norma");
+    eq(k.micChi, "La MIC la formano i fori 4 e 5, che partono fra 121 e 126 ms. Altri 4 gruppi arrivano alla stessa carica.", "e la frase sulla MIC è quella di `micDaMostrareDi`");
+    eq([k.ppvBase.fonte, k.ppvBase.breve, k.ppvBase.K, k.ppvBase.beta], ["litologia", "da litologia (Calcare)", 1906, 1.55], "la PPV si porta dietro la sua base, col NOME della roccia scelta");
+    eq([k.foriPropri, k.flyTipo, k.fragTipo], [0, 0, 0], "nessun foro con valori suoi");
+    /* ⛔ i valori scritti a mano nelle prove di `csvSchedaVolata` e `foglioReportVolata` (K qui sopra) sono QUESTI */
+    eq([k.pf, k.x20, k.x50, k.x80, k.ppv, k.lim, k.mic, k.db, k.fly, k.flyMezzi, k.flyPersone], [0.55, 13, 28, 50, 11, 15, 116, 129, 101, 202, 404], "gli undici numeri che le prove dei documenti copiavano dallo schermo: ora li dà una funzione");
+
+    /* 2 — le assenze: ognuna spegne i SUOI numeri e nessun altro, e non esce nessuno zero */
+    const kKg = genesi.kpiVolata(fa({ kg: null }), C);
+    eq(v(kKg), [16, null, null, null, null, null, null, null, null, null, 15, null, null, null], "senza la carica per foro: restano i fori e il limite di norma, tutto il resto è null (mai 0)");
+    eq([kKg.costCalcolabile, kKg.fragCalcolabile, kKg.micCalcolabile, kKg.flyCalcolabile], [false, false, false, false], "e le quattro bandiere lo dicono");
+    ok([kKg.costChe, kKg.fragChe, kKg.micChe, kKg.flyChe].every((t) => /carica per foro/.test(t)) && [kKg.costCome, kKg.fragCome, kKg.micCome, kKg.flyCome].every((t) => t.length > 10), "ognuna con il suo perché e il suo che-fare");
+    const kDist = genesi.kpiVolata(fa({ recDist: null }), C);
+    eq(v(kDist), [16, 928, 0.55, 2979, 13, 28, 50, 116, null, null, 15, 101, 202, 404], "senza la distanza del recettore: spariscono PPV e airblast, e SOLO loro — la MIC resta 116");
+    eq(kDist.micCalcolabile, true, "la MIC si conta ancora: è la distanza scalata a mancare, non lei");
+    const kVuota = genesi.kpiVolata(fa({}, (d) => { d.holes = []; }), C);
+    eq(v(kVuota), [16, 928, 0.55, 2979, 13, 28, 50, null, null, null, 15, 101, 202, 404], "senza fori disegnati: la MIC, la PPV e l'airblast non si contano; carica e costo restano quelli della GRIGLIA di progetto");
+    ok(/nessun foro nel disegno/.test(kVuota.micChe), "e la ragione lo dice");
+    const kGriglia = genesi.kpiVolata(fa({}, (d) => { d.perRow = null; }), C);
+    eq([kGriglia.nf, kGriglia.qtot, kGriglia.cost, kGriglia.costCalcolabile], [null, null, null, false], "con la griglia illeggibile non si inventano i fori: né carica totale né costo");
+
+    /* 3 — l'acqua: la penalità dipende dalla tenuta dell'esplosivo scelto, e senza acqua non c'è */
+    eq([genesi.kpiVolata(fa({ bagnato: true }), C).x50, genesi.kpiVolata(fa({ bagnato: true }), { ...C, esplosivo: heavy }).x50, genesi.kpiVolata(fa({}), { ...C, esplosivo: heavy }).x50,
+        genesi.kpiVolata(fa({ bagnato: true }), { ...C, esplosivo: emulsione }).x50, genesi.kpiVolata(fa({}), { ...C, esplosivo: emulsione }).x50], [60, 34, 25, 26, 26],
+      "fori bagnati: l'ANFO (tenuta nulla) passa da 28 a 60 cm, l'heavy ANFO da 25 a 34, l'emulsione incartucciata resta a 26");
+
+    /* 4 — la roccia e la legge di sito arrivano dal catalogo passato, non da una costante */
+    const kGr = genesi.kpiVolata(fa({ roccia: "granito" }), { ...C, roccia: granito, sito: genesi.costantiPpvLitologia(granito.vp) });
+    eq([kGr.x20, kGr.x50, kGr.x80, kGr.ppv, kGr.ppvBase.breve], [15, 34, 60, 11.5, "da litologia (Granito)"], "in granito la pezzatura è più grossa e la PPV più alta");
+    const kSito = genesi.kpiVolata(fa({}), { ...C, sito: { K: 700, beta: 1.4, fonte: "sito", fit: { K95: 700, beta: 1.4, n: 9, r2: 0.9, sdMin: 5, sdMax: 60 } } });
+    eq([kSito.ppv, kSito.lim, kSito.ppvBase.fonte, kSito.ppvBase.referti, kSito.ppvBase.breve], [6.6, 15, "sito", 9, "legge di sito · 9 referti"], "con la legge di sito la PPV usa K e β dei referti, e lo dichiara");
+    eq(["din-res", "din-ind", "din-sens", "usbm-old", "usbm-modern"].map((n) => genesi.kpiVolata(fa({ recNorma: n }), C).lim), [15, 40, 8, 12.7, 19], "e il limite è quello della norma scelta (⛔ le soglie non si toccano: qui si legge soltanto)");
+
+    /* 5 — i fori con valori loro: lo scarto entra solo se i fori disegnati sono QUANTI la griglia */
+    const k70 = genesi.kpiVolata(fa({}, (d) => { d.holes[3].kg = 70; }), C);
+    eq([k70.qtot, k70.cost, k70.mic, k70.ppv, k70.foriPropri, k70.flyTipo, k70.fragTipo], [940, 2997, 128, 11.8, 1, 1, 1], "un foro a 70 kg invece di 58: +12 kg, +18 €, la MIC sale a 128 e i tre conti dicono 1");
+    const k70meno = genesi.kpiVolata(fa({}, (d) => { d.holes[3].kg = 70; d.holes.pop(); }), C);
+    eq([k70meno.nf, k70meno.qtot, k70meno.cost], [16, 928, 2979], "con un foro in meno della griglia lo scarto NON entra: carica e costo restano quelli nominali del progetto");
+    const k12 = genesi.kpiVolata(fa({}, (d) => { d.holes[3].prof = 12; }), C);
+    eq([k12.qtot, k12.cost, k12.foriPropri, k12.flyTipo, k12.fragTipo], [928, 2995, 1, 0, 1], "un foro a 12 m invece di 10: 2 m di perforazione in più (+16 €), e conta per la pezzatura ma non per la gittata");
+
+    /* 6 — SENZA CATALOGO: la porta che il trasloco apre. La pagina passa sempre esplosivo, roccia e costanti; chi
+       chiama da node può non averli. Misurato il 28/11 sul corpo appena salito: `ppv` e `fly` uscivano **NaN**, e
+       `flyCalcolabile` restava **true**. Adesso: nessun NaN, e ogni numero che manca ha la sua bandiera e la sua ragione. */
+    const kNudo = genesi.kpiVolata(fa({}), {}), kNiente = genesi.kpiVolata(fa({}));
+    eq(JSON.stringify(kNiente), JSON.stringify(kNudo), "senza il secondo argomento è come col catalogo vuoto, e non solleva");
+    eq(Object.entries(kNudo).filter(([, x]) => typeof x === "number" && !Number.isFinite(x)).map(([n]) => n), [], "nessun NaN in nessun campo");
+    eq([kNudo.nf, kNudo.qtot, kNudo.cost, kNudo.mic, kNudo.db, kNudo.setup], [16, 928, 2979, 116, 129, "anfo-standard"], "quello che non dipende dal catalogo resta: fori, carica, costo, MIC, airblast — e come nome dell'esplosivo quello scritto nel progetto");
+    eq([kNudo.ppv, kNudo.ppvBase.fonte, kNudo.ppvBase.K, kNudo.ppvBase.beta], [11, "litologia", 1906, 1.55], "la PPV usa la stima dalla litologia che userebbe la pagina senza legge di sito, e lo DICHIARA");
+    eq([kNudo.x50, kNudo.fragCalcolabile, /fattore roccia/.test(kNudo.fragChe)], [null, false, true], "la pezzatura non si conta senza la roccia, e dice perché");
+    eq([kNudo.fly, kNudo.flyMezzi, kNudo.flyPersone, kNudo.flyCalcolabile, kNudo.flyChe, kNudo.flyCome], [null, null, null, false, genesi.FLY_SENZA_UCS.che, genesi.FLY_SENZA_UCS.come], "⛔ la gittata non si conta senza la resistenza della roccia: null con la bandiera FALSA, non NaN con la bandiera vera");
+    const kSitoRotto = genesi.kpiVolata(fa({}), { ...C, sito: { fonte: "sito", K: null, beta: undefined } });
+    eq([kSitoRotto.ppv, kSitoRotto.ppvBase.fonte], [11, "litologia"], "e una legge di sito senza K e β non fa uscire un NaN: vale la litologia, dichiarata");
+
+    /* 7 — nella pagina resta solo il legame */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/function computeKPI\(\)\{ return kpiVolata\(D2, \{ esplosivo:selEsplosivo\(\), roccia:selRoccia\(\), sito:ppvSite\(\) \}\); \}/.test(pag), "la pagina raccoglie le tre scelte di catalogo e chiede al modulo");
+    eq((pag.match(/function computeKPI\(/g) || []).length, 1, "una sola definizione");
+    ok(!/const _fk=fragKuzRam\(\{ kg:Q,/.test(pag) && !/const _cK=costoVolata\(\{ nf, kg:D2\.kg,/.test(pag), "e il corpo di prima non c'è più");
+    ok(!/selEsplosivo|selRoccia|ppvSite|rockFactorA|flyrockEst|micDaMostrare\(\)/.test(_tok.senzaCommenti(_corpoDelModulo("kpiVolata")).replace(/"[^"]*"|'[^']*'/g, "")), "nel modulo la funzione non chiede niente alla pagina");
   });
 
   test("⛔ Genesi · la pagina non importa nessun nome che non usa (28/11: erano 24, residui dei traslochi di B3)", () => {

@@ -60,7 +60,8 @@ const DIFETTI = [
   [MODULO, `if (suo !== null) s += suo - q; }`, `}`],
   [MODULO, `return { kg: (T - somma) / liberi, propri, liberi, sommaProprie: somma };`, `return { kg: T / N, propri, liberi, sommaProprie: somma };`],
   [PAGINA, `if(_stessiFori) computeSeq2D(); else genMaglia2D();`, `genMaglia2D();`],
-  [PAGINA, `const _scartoK = (measureGeom2D(D2).n===nf) ? scartoCaricheProprie(D2.holes, D2.kg) : 0;`, `const _scartoK = 0;`],
+  /* ⏱️ 28/11: dalla PAGINA al MODULO — i KPI sono saliti in `kpiVolata` e questa riga con loro (l'ha detta `iniezioni-fresche`) */
+  [MODULO, `const _scartoK = (measureGeom2D(D2).n===nf) ? scartoCaricheProprie(D2.holes, D2.kg) : 0;`, `const _scartoK = 0;`],
   [MODULO, `const _Hb=_profSua===null ? Hb : Math.max(0.5,_profSua), _kg=_kgSua===null ? kg : _kgSua;`, `const _Hb=Hb, _kg=kg;`],
   [MODULO, `if (sua !== null) s += sua - p; }`, `}`],
   /* F3 — il comando: un valore uguale al progetto che resta «proprio», il
@@ -157,9 +158,9 @@ const DIFETTI = [
      scatto non porta i conti, le righe non compaiono, il conto per la gittata prende tutti i campi,
      la ragione tace, e nel CSV il «non lo so» diventa zero o la riga sparisce */
   [PAGINA, `(_fpA.gittataSuTutti && _fpB.gittataSuTutti) ? vincitoreKpi(A.kpi.fly,B.kpi.fly) : null],`, `vincitoreKpi(A.kpi.fly,B.kpi.fly)],`],
-  [PAGINA, `foriPropri:contaValoriPropri(D2.holes).fori,`, ``],
+  [MODULO, `foriPropri:contaValoriPropri(D2.holes).fori,`, ``],   // ⏱️ 28/11: in `kpiVolata`, nel modulo
   [PAGINA, `const _fpMostra=(a,b)=> !(a===0 && b===0);`, `const _fpMostra=(a,b)=> false;`],
-  [PAGINA, `flyTipo:foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_GITTATA).fori,`, `flyTipo:contaValoriPropri(D2.holes).fori,`],
+  [MODULO, `flyTipo:foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_GITTATA).fori,`, `flyTipo:contaValoriPropri(D2.holes).fori,`],   // ⏱️ 28/11: in `kpiVolata`, nel modulo
   [PAGINA, `'':'<div id="cmp-fly-tipo"`, `'':'<div hidden`],
   /* ⏱️ riancorate il 27/11 dalla PAGINA al MODULO: il CSV del confronto A/B è salito in `csvConfrontoAB`, e queste due righe
      con lui. `iniezioni-fresche` l'ha detto prima del commit («il file dichiarato non le contiene più»): senza, la
