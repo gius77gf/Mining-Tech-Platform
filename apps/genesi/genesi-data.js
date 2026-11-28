@@ -1660,10 +1660,7 @@ export function scatterInnesco(innesco, tRif) {
    separati da meno di così sparano di fatto insieme e non si liberano a vicenda.
    Trasloco B3 (14/09): `D2` come primo argomento esplicito, come già per
    `pfNominale`/`pieDev`/`reliefCls`/`computeEnergia2D`/`isoPasso`. */
-export function scatterMs(D2){
-  const Th=D2.ritardo||42, tmx=Math.max(Th, D2.lastDet||Th);
-  return scatterInnesco(D2.innesco, tmx);
-}
+export function scatterMs(D2){ return scatterDellaVolata(D2).ms; }
 
 /* ══════════════════════════════════════════════════════════════════════
    LA MIC DICE QUALI FORI LA FORMANO, E QUANDO (27/11).
@@ -4204,6 +4201,65 @@ export function innTaglioOk(D2, dt){ return taglioRealizzabile(dt, D2.innesco, I
    kg» e sotto «PPV 75 mm/s — SUPERA: riduci la MIC, meno kg per foro» è un allarme fabbricato da un campo rovinato,
    con un consiglio sbagliato (la carica non c'entra). Qui — nel punto unico da cui passano tutti i lettori della MIC —
    si dice la verità: non calcolabile, e quale campo riscrivere. `micFinestra` non è toccata. */
+function _fraseRitardi(manca){
+  const nomi = manca.map((k) => CAMPI_VOLATA[k] || k);
+  return { che: (nomi.length === 1 ? 'il ' + nomi[0] + ' non è un numero leggibile' : 'il ' + nomi.join(' e il ') + ' non sono numeri leggibili'),
+    come: 'Reimposta ' + (nomi.length === 1 ? 'il ' + nomi[0] : 'i due ritardi') + ' nei parametri della volata.' };
+}
+/* ⛔ 28/11 — LE RIGHE DELLA SCHEDA CHE PARLANO DI RITARDI LI CHIEDONO A UNO SOLO. Dopo che la sequenza ha smesso
+   di inventare i tempi, tre righe continuavano a farlo, ognuna con un ripiego suo: «Timing inter-fila» usava
+   `ritardoFila || ritardo`, la forma del cumulo `ritardoFila || ritardo*2`, lo scatter `ritardo || 42`. Misurato
+   sullo schermo, da una volata salvata: col ritardo tra file illeggibile la scheda diceva «MIC non calcolabile»
+   e due righe più giù «Forma cumulo 28,0 ms/m · sovra-throw»; con una parola al posto del numero «baricentro
+   ruotato di ~NaN°»; coi due ritardi vuoti «0,0 ms/m · serrato/compatto» — un'accusa di backbreak su niente; e lo
+   scatter «~2% del ritardo inter-foro» dove il vero, coi tempi, è il 27%.
+   E c'era una contraddizione anche sui dati SANI: col ritardo tra file a zero la sequenza spara le file a due
+   volte il ritardo tra fori, la forma del cumulo lo sapeva (28 ms/m) e «Timing inter-fila» no (14 ms/m, «buono»).
+   Qui la domanda si fa a `ritardiDellaSequenza`, cioè a chi decide i tempi veri. La scheda chiede SEMPRE il
+   ritardo tra file (per questo il `2`): le sue righe lo usano anche quando la fila è una sola.
+   `cheFila`/`comeFila` sono la ragione per chi ha bisogno del solo ritardo tra file. */
+export function ritardiDellaScheda(D2){
+  const r = ritardiDellaSequenza(D2.ritardo, D2.ritardoFila, 2, D2.sequenza);
+  const f = r.manca.length ? _fraseRitardi(r.manca) : { che: '', come: '' };
+  let cheFila = '', comeFila = '';
+  if (r.tFila === null) {
+    const scritto = r.manca.includes('ritardoFila'), ff = _fraseRitardi([scritto ? 'ritardoFila' : 'ritardo']);
+    cheFila = ff.che + (scritto ? '' : ', e quello tra file non è scritto (varrebbe il doppio)');
+    comeFila = ff.come;
+  }
+  return { tForo: r.tForo, tFila: r.tFila, calcolabile: r.calcolabile, manca: r.manca, che: f.che, come: f.come, cheFila, comeFila };
+}
+/* LO SCATTER DELL'INNESCO, CON LA SUA RAGIONE QUANDO NON SI CONTA. Elettronico ed elettrico hanno una dispersione
+   fissa e si dicono sempre. Nonel e cordtex la prendono dal tempo dell'ULTIMO foro: se la sequenza ha risposto
+   «non lo so» (`lastDet === null`) non c'è un 42 di ripiego che tenga — la riga dice che manca e perché.
+   `lastDet` assente o zero vuol dire «sequenza non ancora calcolata»: lì il riferimento resta il ritardo tra fori,
+   com'era. Il ritardo ASSENTE (`undefined`) vale il 42 del campo; scritto e illeggibile no.
+   `quota` è lo scatter sul ritardo tra fori (quello che la scheda scrive in percentuale): senza quel ritardo è
+   `null`, non una divisione per uno. Con i dati leggibili non cambia una cifra. */
+export function scatterDellaVolata(D2){
+  const inn = D2.innesco, fisso = inn === 'elettronico' || inn === 'elettrico';
+  const g = D2.ritardo, tH0 = (g === undefined) ? 42 : ((g === null || g === '') ? NaN : +g);
+  const tH = (Number.isFinite(tH0) && tH0 > 0) ? tH0 : null;
+  const ld = D2.lastDet, ldNoto = typeof ld === 'number' && Number.isFinite(ld) && ld > 0;
+  const senzaForo = _fraseRitardi(['ritardo']);
+  let ms = null, che = '', come = '';
+  if (fisso) ms = scatterInnesco(inn, 0);
+  else if (ld === null) {
+    const H = Array.isArray(D2.holes) ? D2.holes : [];
+    const nFile = H.length ? new Set(H.map((h) => Math.round(+h.my * 10))).size : D2.file;
+    const r = ritardiDellaSequenza(D2.ritardo, D2.ritardoFila, nFile, D2.sequenza);
+    const f = r.manca.length ? _fraseRitardi(r.manca) : null;
+    che = (f ? f.che + ', e ' : '') + 'senza i tempi dei fori la dispersione sull\'ultimo foro non si calcola';
+    come = f ? f.come : 'Calcola la sequenza di sparo: lo scatter si misura sul tempo dell\'ultimo foro.';
+  } else {
+    const tRif = Math.max(tH === null ? -Infinity : tH, ldNoto ? ld : -Infinity);
+    if (tRif > 0) ms = scatterInnesco(inn, tRif);
+    else { che = senzaForo.che + ', e nessun foro ha un tempo su cui misurare la dispersione'; come = senzaForo.come; }
+  }
+  const quota = (ms !== null && tH !== null) ? ms / Math.max(1, tH) : null;
+  return { ms, quota, calcolabile: ms !== null, che, come,
+    cheQuota: (ms !== null && tH === null) ? senzaForo.che : '', comeQuota: (ms !== null && tH === null) ? senzaForo.come : '' };
+}
 function _micSenzaRitardo(D2){
   const H = Array.isArray(D2.holes) ? D2.holes : [];
   if (!H.length) return null;
@@ -4212,10 +4268,8 @@ function _micSenzaRitardo(D2){
   const nFile = new Set(H.map((h) => Math.round(+h.my * 10))).size;
   const r = ritardiDellaSequenza(D2.ritardo, D2.ritardoFila, nFile, D2.sequenza);
   if (r.calcolabile) return null;                                          // i ritardi si leggono: è la sequenza non ancora calcolata (G11)
-  const nomi = r.manca.map((k) => CAMPI_VOLATA[k] || k);
-  return { che: (nomi.length === 1 ? 'il ' + nomi[0] + ' non è un numero leggibile' : 'il ' + nomi.join(' e il ') + ' non sono numeri leggibili')
-      + ', e senza i ritardi non si sa quali fori partono nella stessa finestra di 8 ms',
-    come: 'Reimposta ' + (nomi.length === 1 ? 'il ' + nomi[0] : 'i due ritardi') + ' nei parametri della volata.' };
+  const f = _fraseRitardi(r.manca);
+  return { che: f.che + ', e senza i ritardi non si sa quali fori partono nella stessa finestra di 8 ms', come: f.come };
 }
 export function micDaMostrareDi(progetto){
   const D2 = progetto;

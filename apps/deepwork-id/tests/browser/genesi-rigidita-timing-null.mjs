@@ -49,9 +49,9 @@ const DIFETTO_TF = [
   `  rows.push(badge(msmHole,'Timing inter-foro',`,
 ];
 const DIFETTO_TR = [
-  `  if(!(_geoOk(D2.ritardoFila||rit)&&_geoOk(B))){
-    rows.push(nonCalcolabile('Timing inter-fila',
-      'la spalla, o sia il ritardo tra file sia quello tra fori, non danno un rapporto leggibile: senza almeno uno dei due ritardi il timing fra le file non si calcola.'));
+  `  if(!(_ritS.tFila!==null&&_geoOk(B))){
+    rows.push(nonCalcolabile('Timing inter-fila', _ritS.tFila===null ? (_ritS.cheFila+'. '+_ritS.comeFila)
+      : 'la spalla non dà un rapporto leggibile: senza di lei il timing fra le file non si calcola.'));
   } else rows.push(badge(msmRow,'Timing inter-fila',`,
   `  rows.push(badge(msmRow,'Timing inter-fila',`,
 ];
@@ -148,10 +148,16 @@ const rTrKO = await leggiRiga("Timing inter-fila");
 dice(!!rTrKO && /non calcolabile/.test(rTrKO.val), "⛔ con ritardo tra fori E tra file entrambi illeggibili: «Timing inter-fila» dice «non calcolabile»", rTrKO);
 dice(!!rTrKO && rTrKO.cls.includes("sv-warn") && !rTrKO.cls.includes("sv-bad"), "e il pallino è sv-warn, non un rosso di accusa", rTrKO);
 
-// il ripiego funziona ancora: ritardoFila assente ma ritardo presente → calcolabile
-await pg.evaluate(() => { window.__genesi.D2.ritardo = 42; window.__genesi.D2.ritardoFila = null; window.__genesi.renderScheda2D(); });
+/* ⏱️ 28/11 — «ASSENTE» NON È `null`. Questa riga pretendeva che con `ritardoFila = null` la riga ripiegasse sul
+   ritardo tra fori: ma `null` è un campo SCRITTO e illeggibile, e da quel giorno la sequenza non lo sostituisce
+   più (dice «non calcolabile» e nomina il campo). Il ripiego vero resta per il campo assente (o a zero), e vale
+   DUE volte il ritardo tra fori — quello che la sequenza spara davvero: 84 ms su 3 m di spalla = 28,0 ms/m. */
+await pg.evaluate(() => { window.__genesi.D2.ritardo = 42; delete window.__genesi.D2.ritardoFila; window.__genesi.renderScheda2D(); });
 const rTrRipiego = await leggiRiga("Timing inter-fila");
-dice(!!rTrRipiego && !/non calcolabile/.test(rTrRipiego.val), "e col ripiego (ritardoFila assente ma ritardo presente) «Timing inter-fila» torna calcolabile", rTrRipiego);
+dice(!!rTrRipiego && /^28,0/.test(rTrRipiego.val.trim()), "col ritardo tra file ASSENTE (e quello tra fori presente) «Timing inter-fila» si calcola sul doppio dei fori: 28,0 ms/m, come la sequenza", rTrRipiego);
+await pg.evaluate(() => { window.__genesi.D2.ritardoFila = null; window.__genesi.renderScheda2D(); });
+const rTrScritto = await leggiRiga("Timing inter-fila");
+dice(!!rTrScritto && /non calcolabile/.test(rTrScritto.val), "⛔ e col ritardo tra file SCRITTO e illeggibile dice «non calcolabile»: non lo sostituisce col ritardo tra fori", rTrScritto);
 
 console.log(`\n${ok} ok, ${ko} KO`);
 if (CONTROPROVA) console.log(ko > 0 ? "CONTROPROVA: il difetto rimesso fa cadere il banco ✔" : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");

@@ -27914,7 +27914,8 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/scatterInnesco\(/g) || []).length, 2, "e i due punti restanti chiamano la funzione direttamente (il foro, l'uniformità di Cunningham); il terzo — il badge/rilascio — passa per scatterMs, uscita dalla pagina il 14/09 (B3)");
     eq((pag.match(/function scatterMs/g) || []).length, 0, "⚠️ 14/09, B3: scatterMs è uscita anche lei, il legame non c'è più nella pagina");
     ok(typeof v.scatterMs === "function", "scatterMs vive nel modulo, con D2 come primo argomento esplicito");
-    eq((pag.match(/scatterMs\(D2\)/g) || []).length, 2, "e la pagina lo chiama dai suoi due punti, passando D2");
+    eq((pag.match(/scatterMs\(D2\)/g) || []).length, 1, "e la pagina lo chiama dalla frase del relief, passando D2");
+    eq((pag.match(/scatterDellaVolata\(D2\)/g) || []).length, 1, "⚠️ 28/11: il badge chiede `scatterDellaVolata`, che porta anche la ragione quando lo scatter non si conta");
   });
 
   /* ⛔ G22 — IL FATTORE ROCCIA E L'x50 MISURATO (10/09, quarta fetta di B3):
@@ -44526,6 +44527,53 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/\(fr\.calcolabile \? _fragCurveSVG\(fr, null, m\) : `<div id="meas-senza-curva"/.test(pag), "e la curva prevista si disegna solo se c'è: altrimenti lo dice, con la ragione");
     ok(/\$\('fragchip'\)\.innerHTML = fr\.medianaCalcolabile\s*\? `<b>Granulometria prevista<\/b> · Kuz-Ram · x50 <b id="fragchip-x50">/.test(pag), "il riquadro ha tre stati: tutto, solo la mediana, niente");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
+  });
+
+  test("⛔ Genesi · le righe della scheda che parlano di ritardi li chiedono a uno solo: niente 42, niente «il doppio» inventati (28/11)", () => {
+    /* Misurato sullo schermo, da una volata salvata: col ritardo tra file illeggibile «Forma cumulo 28,0 ms/m ·
+       sovra-throw» sotto una MIC «non calcolabile»; con una parola «ruotato di ~NaN°»; coi due ritardi vuoti «0,0
+       ms/m · serrato/compatto»; e lo scatter «~2% del ritardo inter-foro» (il vero, coi tempi, è il 27%). */
+    const RS = genesi.ritardiDellaScheda, SC = genesi.scatterDellaVolata;
+    const due = (d) => { const r = RS(d); return [r.tForo, r.tFila, r.calcolabile]; };
+    eq(due({ ritardo: 42, ritardoFila: 84 }), [42, 84, true], "due ritardi leggibili: quelli");
+    eq(due({ ritardo: 42, ritardoFila: 0 }), [42, 84, true], "fila a zero: il doppio dei fori, cioè quello che la sequenza spara davvero");
+    eq(due({ ritardo: 42 }), [42, 84, true], "fila ASSENTE: lo stesso");
+    eq(due({ ritardo: 42, ritardoFila: null }), [42, null, false], "⛔ fila SCRITTA e illeggibile: non c'è un doppio che tenga");
+    eq(due({ ritardo: 42, ritardoFila: "abc" }), [42, null, false], "una parola al posto del numero: lo stesso");
+    eq(due({ ritardo: null, ritardoFila: 84 }), [null, 84, false], "senza il ritardo tra fori: la fila si sa, l'insieme no");
+    eq(due({ ritardo: null, ritardoFila: 84, sequenza: "riga" }), [null, 84, true], "«riga per riga» il ritardo tra fori non lo usa");
+    eq(due({ ritardo: null }), [null, null, false], "niente dei due");
+    ok(/ritardo tra file non è un numero leggibile/.test(RS({ ritardo: 42, ritardoFila: null }).cheFila), "la ragione nomina il campo da riscrivere");
+    ok(/ritardo tra fori non è un numero leggibile.*non è scritto/.test(RS({ ritardo: null }).cheFila), "e quando la fila mancava perché si ricavava dai fori, lo dice");
+    eq([RS({ ritardo: 42, ritardoFila: 84 }).che, RS({ ritardo: 42, ritardoFila: 84 }).cheFila], ["", ""], "coi dati sani nessuna ragione");
+    ok(/fori e il ritardo tra file non sono numeri leggibili/.test(RS({ ritardo: null, ritardoFila: "abc" }).che), "due campi: tutt'e due");
+
+    // lo scatter: il numero di prima sui dati leggibili…
+    eq(SC({ innesco: "nonel", ritardo: 42, ritardoFila: 84, lastDet: 567 }).ms, genesi.scatterInnesco("nonel", 567), "sana: il 2% del tempo dell'ultimo foro");
+    eq(+SC({ innesco: "nonel", ritardo: 42, lastDet: 567 }).quota.toFixed(2), 0.27, "e la quota sul ritardo tra fori è il 27%");
+    eq(SC({ innesco: "nonel", ritardo: 42 }).ms, 0.84, "sequenza non ancora calcolata: il riferimento è il ritardo tra fori, com'era");
+    eq(SC({ innesco: "nonel" }).ms, 0.84, "ritardo ASSENTE: vale il 42 del campo, com'era");
+    eq(SC({ innesco: "nonel", ritardo: 42, lastDet: 20 }).ms, 0.84, "non scende sotto il ritardo tra fori");
+    // …e nessun numero dove non si sa
+    const s1 = SC({ innesco: "nonel", ritardo: 42, ritardoFila: null, lastDet: null, holes: [{ my: 0 }, { my: 3 }] });
+    eq([s1.ms, s1.quota, s1.calcolabile], [null, null, false], "⛔ la sequenza ha detto «non lo so»: lo scatter non è il 2% di 42");
+    ok(/ritardo tra file non è un numero leggibile/.test(s1.che) && /Reimposta il ritardo tra file/.test(s1.come), "e la ragione nomina il campo", s1.che);
+    const s2 = SC({ innesco: "nonel", ritardo: null, lastDet: null, holes: [{ my: 0 }] });
+    eq(s2.ms, null); ok(/ritardo tra fori non è un numero leggibile/.test(s2.che), "senza il ritardo tra fori: lo dice", s2.che);
+    const s3 = SC({ innesco: "nonel", ritardo: null, lastDet: 300 });
+    eq([s3.ms, s3.quota], [6, null], "tempi messi a mano e ritardo illeggibile: lo scatter c'è (2% di 300), la quota no");
+    ok(/ritardo tra fori/.test(s3.cheQuota), "e la quota ha la sua ragione");
+    eq(SC({ innesco: "cordtex", ritardo: "abc", lastDet: 0 }).ms, null, "né ritardo né tempi: prima era NaN");
+    eq([SC({ innesco: "elettronico", ritardo: null, lastDet: null }).ms, SC({ innesco: "elettrico", ritardo: null, lastDet: null }).ms], [0.1, 0.5], "elettronico ed elettrico hanno una dispersione fissa: si dicono sempre");
+    eq(genesi.scatterMs({ innesco: "nonel", ritardo: 42, ritardoFila: null, lastDet: null }), null, "e `scatterMs` è la stessa risposta, non un secondo conto");
+    eq(genesi.scatterMs({ innesco: "nonel", ritardo: 42, lastDet: 567 }), SC({ innesco: "nonel", ritardo: 42, lastDet: 567 }).ms);
+
+    // la pagina non ha più i suoi tre ripieghi
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq((pag.match(/tRow=D2\.ritardoFila\|\||_geoOk\(D2\.ritardoFila\|\|rit\)|msmRow=\(D2\.ritardoFila\|\|rit\)\/B,/g) || []).length, 0, "i tre ripieghi `ritardoFila||…` non sono più nel codice della pagina (restano raccontati nei commenti)");
+    eq((pag.match(/ritardiDellaScheda\(D2\)/g) || []).length, 2, "forma del cumulo e scheda chiedono i ritardi a `ritardiDellaScheda`");
+    const mod = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
+    eq((mod.match(/D2\.ritardo\|\|42/g) || []).length, 0, "e nel modulo non c'è più il 42 di ripiego dello scatter");
   });
 
   test("⛔ Genesi · senza un ritardo leggibile la sequenza NON inventa i tempi: i fori restano senza tempo, e chi li legge lo dice (28/11)", () => {

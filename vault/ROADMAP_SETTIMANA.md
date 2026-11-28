@@ -3826,18 +3826,45 @@
   fori senza tempo «tutti insieme» (prudente, dichiarato). Sullo schermo
   sarebbe stato «MIC 1.392 kg — PPV 75 mm/s SUPERA» sotto un avviso che
   promette «non calcolabile»: un allarme più grosso di quello di partenza.
-- [ ] **Genesi — tre righe della scheda usano ancora un ritardo di ripiego**
-  ⏱️ *misurato il 28/11 con la stessa sonda, non ancora toccato.* Con un
-  ritardo illeggibile: «**Timing inter-fila** 14,0 ms/m — buono» (usa
-  `D2.ritardoFila||rit`: il ritardo tra FORI al posto di quello tra file,
-  dove la sequenza ne userebbe il doppio — due ripieghi diversi per la
-  stessa domanda); «**Forma cumulo** 28,0 ms/m» (`D2.ritardoFila||tHole*2`
-  in `muckShape`); «**Scatter innesco** 0,8 ms — ~84% del ritardo
-  inter-foro» (`scatterMs`: `D2.ritardo||42`, quarantadue millisecondi che
-  nessuno ha scritto). La risposta giusta c'è già ed è una:
-  `ritardiDellaSequenza`. Stessa famiglia nel 3D: `(D2.ritardo||25)`,
-  `(D2.ritardoFila||50)` nell'angolo del lancio, e «Simula questa volata»
-  che parte anche senza ritardi.
+- [x] **Genesi — le righe della scheda che parlano di ritardi li chiedono a uno solo** *(28/11)*
+  Era la voce aperta «tre righe della scheda usano ancora un ritardo di
+  ripiego». Rimisurato sullo schermo PRIMA di toccare, dal percorso vero
+  (volata salvata → «Apri»), sei casi:
+  · ritardo tra file illeggibile, due file: «Timing inter-fila **14,0 ms/m —
+    buono**» (col ritardo tra FORI al suo posto), «Forma cumulo **28,0 ms/m ·
+    sovra-throw**», «Scatter **0,8 ms — ~2%** del ritardo inter-foro» — sotto
+    una MIC che diceva «non calcolabile»;
+  · una parola nel campo: «baricentro ruotato di **~NaN°**», «Be — m»;
+  · tutti e due vuoti: «Forma cumulo **0,0 ms/m · serrato/compatto**», cioè
+    un'accusa di backbreak su niente;
+  · ritardo tra fori vuoto: «angolo isocrono **0°**» e scatter «~84%».
+  ⚠️ E una contraddizione sui dati SANI che la voce non conosceva: col
+  ritardo tra file a zero (arriva solo da un file: il campo della pagina ha
+  il minimo a 8) la sequenza spara a due volte il ritardo tra fori, la forma
+  del cumulo lo sapeva (28,0 ms/m) e «Timing inter-fila» no (14,0, «buono»).
+  **Cura**: `ritardiDellaScheda(D2)` (chiede a `ritardiDellaSequenza`, cioè a
+  chi decide i tempi veri) e `scatterDellaVolata(D2)` (lo scatter con la sua
+  ragione; `scatterMs` è la stessa risposta, non un secondo conto). Nella
+  pagina `muckShape` e la scheda non hanno più i loro ripieghi; elettronico
+  ed elettrico, che hanno una dispersione fissa, si dicono sempre.
+  **Prove**: identità col codice di prima su 30.000 casi coi dati leggibili
+  (0 differenze, 25 rami); `run-kpi` 3288 → 3289, controprova 10 su 10;
+  banco `genesi-ritardo-illeggibile` 18 → 28 asserzioni (controprova: 8
+  iniezioni su 8, 12 righe mirate su 12); `genesi-rigidita-timing-null`
+  riancorato e corretto — pretendeva il ripiego con `ritardoFila = null`,
+  che è un campo SCRITTO e illeggibile: adesso distingue assente (28,0 ms/m)
+  da illeggibile («non calcolabile»), 16 asserzioni.
+  ⚠️ Con una fila SOLA e il ritardo tra file illeggibile le due righe dicono
+  «non calcolabile»: lo usano comunque nel loro conto, e prima lo
+  sostituivano in silenzio.
+- [ ] **Genesi — nel 3D l'angolo del lancio e «Simula» usano ancora ritardi di ripiego**
+  ⏱️ *letto nel sorgente il 28/11, NON ancora misurato sullo schermo.* In
+  `buildSim` l'angolo del lancio è `Math.atan((SPALLA*(D2.ritardo||25))/
+  ((D2.S||INTERASSE)*(D2.ritardoFila||50)))` — venticinque e cinquanta
+  millisecondi che nessuno ha scritto — e la simulazione parte anche quando
+  i fori non hanno un tempo. Da misurare prima: che cosa mostra «Simula
+  questa volata» su una volata salvata col ritardo vuoto (parte? con quali
+  tempi? lo dice?). La risposta per i ritardi c'è già: `ritardiDellaScheda`.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -4544,7 +4571,7 @@ nome. Un nome si cerca con `grep`; una riga si sposta.
 grep -n "^- \[ \] \*\*" vault/ROADMAP_SETTIMANA.md
 ```
 
-- `Genesi — tre righe della scheda usano ancora un ritardo di ripiego`
+- `Genesi — nel 3D l'angolo del lancio e «Simula» usano ancora ritardi di ripiego`
 - `Genesi — la carica automatica conta zero una sottoperforazione illeggibile`
 - `Genesi → Campo — il piano di carico CSV non protegge l'id del foro`
 - `Genesi — il piede che esce dalla faccia`
@@ -10332,7 +10359,7 @@ numero scritto dove non era stato misurato niente**.*
   il lettore non leggeva affatto le tre colonne, non una chiamata che le
   scartava): il registro infortuni esportato e ri-caricato perdeva la
   denuncia INAIL (3097→3109):
-  **3.790 prove girano senza rete** *(ricontato il 28/11, +1 con la sequenza di Genesi che non inventa i tempi (`ritardiDellaSequenza`), +1 con i lettori della mediana nel pannello del 3D di Genesi, +1 con la mediana di Genesi che resta quando manca solo la curva, +1 con la prova «a tappeto» sui campi illeggibili di Genesi, +1 con l'indice di uniformità di Genesi in un posto solo (`indiceUniformita`), +2 con i numeri della volata di Genesi saliti nel modulo (`kpiVolata`), +1 con la prova sugli import che la pagina di Genesi non usa, +1 con la stima della gittata di Genesi nel modulo, +1 con `micDaMostrare` di Genesi nel modulo, +1 con il foglio stampabile di Genesi nel modulo, +1 con il CSV della scheda volata di Genesi nel modulo; il 27/11, +1 con le righe del piano di carico di Genesi nel modulo; prima +1 con il CSV del confronto A/B di Genesi nel modulo; prima +1 con il CSV della legge di sito di Genesi nel modulo; prima +1 con il bottone «MIC» sulla tela di Genesi; prima +1 con il fondo arancio ai fori della MIC sulla pianta del foglio; prima +1 con le cariche nel tempo sul foglio di Genesi; prima +1 con la MIC di Genesi che dice chi la forma; prima +1 con il foglio di Genesi che porta la pianta e la tabella dei fori; prima +1 con la vista della pianta di Genesi; prima +1 con la disciplina dei tocchi sulla pianta di Genesi; prima +4 con la pianta di Genesi in px di schermo; prima +2 con la parola del campo e la frase sulla tela dove la pianta non è disegnabile; prima +1 con la guardia sui documenti senza pianta; prima +2 col lettore PLY contro file scritti da plyfile; prima +1 con la riga dello storico che dice i fori con valori loro; prima +1 col confronto A/B che dice i fori con valori loro; prima +1 col piede dei fori nel DXF; prima +1 con la gittata sul foro tipo dichiarata; prima +1 col rientro del file di scambio; prima +1 col report che elenca i fori con valori loro; prima +1 con l'inclinazione per foro; prima +1 con le spline di un DXF; prima +1 con le ellissi di un DXF; prima +1 coi blocchi inseriti di un DXF; prima +2 con le nuvole LAS/LAZ scritte da laspy; prima +1 col diametro per foro; prima +1 con la carica che non entra nel foro; prima +2 con la quinta fetta del foro per foro [il piano d'innesco XML]; prima +1 con la quarta fetta del foro per foro [la tabella dei fori]; prima +3 con la terza fetta del foro per foro [il comando dalla scheda del foro]; prima +11 con le prime due fette del foro per foro, col lettore DXF di Genesi e i lettori di sismografo e sonda; prima, il 19/09, dopo la correzione di `syncTrattoUI` (trovata da `genesi-snap-estremo.mjs`, G48 — Ruota/Scala tratti restavano visibili mentre si disegnava ancora un tratto, spingendo la tela sotto la barra di navigazione fissa: 40 px bastavano a far cadere il clic di chiusura del tratto sull'icona della barra); 3.727 dopo `deviazioneStatistiche` (G59, media e massima della deviazione RADIALE di perforazione — `Math.hypot(dx,dy)`, non dx/dy col segno: il segno dipende dalla convenzione di assi del rilievo boretrack, ancora non confermata — segnalata dalla ricerca del 19/09 come mancanza reale rispetto al QC statistico di JKSimBlast, verificata prima con un grep per nome); 3.725 dopo `trattiScalati` (G58, terza trasformazione — scala i tratti DALL'ORIGINE, non dal centroide, per correggere un rilievo DXF in un'unità diversa dai metri di Genesi); 3.718 dopo `trattiRuotati` (G57, seconda trasformazione CAD dopo il mirror di G50: ruota tutti i tratti attorno al loro centroide comune, per correggere l'orientamento di un rilievo DXF senza dover reimportare); 3.712 dopo la stessa causa di G56c ritrovata in `innescoSuMaglia` (G56d, un foro senza nessun raccordo che lo raggiunga spariva dalla rete di innesco come il primo della volata); 3.711 dopo `relief=null` che distingue il primo foro della zona da un vicino fuori dalla distanza di adiacenza (G56c, trovato con una verifica diretta sugli export CSV/DXF/XML dopo aver tolto un foro dalla maglia, non da un agente); 3.709 dopo l'annulla premuto a metà di un trascinamento (G56b, dal deep-pass QA in background sulle nove unità appena costruite); 3.708 dopo la guida di allineamento in Y sul trascinamento di un foro (G56, dal delta di una ricerca in background su snap magnetico/tracking dinamico); 3.707 dopo il misfire nel report stampato (G55, _repEsito); 3.706 dopo il limite dello stack di annulla (G54, già scritto il 14/09 e mai provato prima d'ora); 3.705 dopo il semaforo di sintesi letto prima di esportare (G53, fraseGraviExport); 3.704 dopo l'esito della detonazione di Genesi (G52, _riconRiassuntoCampo/csvRiconciliazione); 3.702 dopo l'input relativo/polare di Genesi (G51, coordinataRelativa); 3.695 dopo rifletti la selezione di Genesi (G50, foriRiflessi); 3.691 dopo la selezione multipla dei fori (G49, foriSenzaId); 3.688 dopo lo snap a oggetti di Genesi (G48, puntoSnapEstremo/estremiDisegno); 3.682 dopo il dodicesimo giro (Sentinella, allerteTaratura/badge); 3.676 dopo il sesto
+  **3.791 prove girano senza rete** *(ricontato il 28/11, +1 con le righe dei ritardi nella scheda di Genesi (`ritardiDellaScheda`, `scatterDellaVolata`), +1 con la sequenza di Genesi che non inventa i tempi (`ritardiDellaSequenza`), +1 con i lettori della mediana nel pannello del 3D di Genesi, +1 con la mediana di Genesi che resta quando manca solo la curva, +1 con la prova «a tappeto» sui campi illeggibili di Genesi, +1 con l'indice di uniformità di Genesi in un posto solo (`indiceUniformita`), +2 con i numeri della volata di Genesi saliti nel modulo (`kpiVolata`), +1 con la prova sugli import che la pagina di Genesi non usa, +1 con la stima della gittata di Genesi nel modulo, +1 con `micDaMostrare` di Genesi nel modulo, +1 con il foglio stampabile di Genesi nel modulo, +1 con il CSV della scheda volata di Genesi nel modulo; il 27/11, +1 con le righe del piano di carico di Genesi nel modulo; prima +1 con il CSV del confronto A/B di Genesi nel modulo; prima +1 con il CSV della legge di sito di Genesi nel modulo; prima +1 con il bottone «MIC» sulla tela di Genesi; prima +1 con il fondo arancio ai fori della MIC sulla pianta del foglio; prima +1 con le cariche nel tempo sul foglio di Genesi; prima +1 con la MIC di Genesi che dice chi la forma; prima +1 con il foglio di Genesi che porta la pianta e la tabella dei fori; prima +1 con la vista della pianta di Genesi; prima +1 con la disciplina dei tocchi sulla pianta di Genesi; prima +4 con la pianta di Genesi in px di schermo; prima +2 con la parola del campo e la frase sulla tela dove la pianta non è disegnabile; prima +1 con la guardia sui documenti senza pianta; prima +2 col lettore PLY contro file scritti da plyfile; prima +1 con la riga dello storico che dice i fori con valori loro; prima +1 col confronto A/B che dice i fori con valori loro; prima +1 col piede dei fori nel DXF; prima +1 con la gittata sul foro tipo dichiarata; prima +1 col rientro del file di scambio; prima +1 col report che elenca i fori con valori loro; prima +1 con l'inclinazione per foro; prima +1 con le spline di un DXF; prima +1 con le ellissi di un DXF; prima +1 coi blocchi inseriti di un DXF; prima +2 con le nuvole LAS/LAZ scritte da laspy; prima +1 col diametro per foro; prima +1 con la carica che non entra nel foro; prima +2 con la quinta fetta del foro per foro [il piano d'innesco XML]; prima +1 con la quarta fetta del foro per foro [la tabella dei fori]; prima +3 con la terza fetta del foro per foro [il comando dalla scheda del foro]; prima +11 con le prime due fette del foro per foro, col lettore DXF di Genesi e i lettori di sismografo e sonda; prima, il 19/09, dopo la correzione di `syncTrattoUI` (trovata da `genesi-snap-estremo.mjs`, G48 — Ruota/Scala tratti restavano visibili mentre si disegnava ancora un tratto, spingendo la tela sotto la barra di navigazione fissa: 40 px bastavano a far cadere il clic di chiusura del tratto sull'icona della barra); 3.727 dopo `deviazioneStatistiche` (G59, media e massima della deviazione RADIALE di perforazione — `Math.hypot(dx,dy)`, non dx/dy col segno: il segno dipende dalla convenzione di assi del rilievo boretrack, ancora non confermata — segnalata dalla ricerca del 19/09 come mancanza reale rispetto al QC statistico di JKSimBlast, verificata prima con un grep per nome); 3.725 dopo `trattiScalati` (G58, terza trasformazione — scala i tratti DALL'ORIGINE, non dal centroide, per correggere un rilievo DXF in un'unità diversa dai metri di Genesi); 3.718 dopo `trattiRuotati` (G57, seconda trasformazione CAD dopo il mirror di G50: ruota tutti i tratti attorno al loro centroide comune, per correggere l'orientamento di un rilievo DXF senza dover reimportare); 3.712 dopo la stessa causa di G56c ritrovata in `innescoSuMaglia` (G56d, un foro senza nessun raccordo che lo raggiunga spariva dalla rete di innesco come il primo della volata); 3.711 dopo `relief=null` che distingue il primo foro della zona da un vicino fuori dalla distanza di adiacenza (G56c, trovato con una verifica diretta sugli export CSV/DXF/XML dopo aver tolto un foro dalla maglia, non da un agente); 3.709 dopo l'annulla premuto a metà di un trascinamento (G56b, dal deep-pass QA in background sulle nove unità appena costruite); 3.708 dopo la guida di allineamento in Y sul trascinamento di un foro (G56, dal delta di una ricerca in background su snap magnetico/tracking dinamico); 3.707 dopo il misfire nel report stampato (G55, _repEsito); 3.706 dopo il limite dello stack di annulla (G54, già scritto il 14/09 e mai provato prima d'ora); 3.705 dopo il semaforo di sintesi letto prima di esportare (G53, fraseGraviExport); 3.704 dopo l'esito della detonazione di Genesi (G52, _riconRiassuntoCampo/csvRiconciliazione); 3.702 dopo l'input relativo/polare di Genesi (G51, coordinataRelativa); 3.695 dopo rifletti la selezione di Genesi (G50, foriRiflessi); 3.691 dopo la selezione multipla dei fori (G49, foriSenzaId); 3.688 dopo lo snap a oggetti di Genesi (G48, puntoSnapEstremo/estremiDisegno); 3.682 dopo il dodicesimo giro (Sentinella, allerteTaratura/badge); 3.676 dopo il sesto
   giro di deep-pass QA su Sentinella/Genesi/Conti — `run-kpi` 3172→3177 — e
   il settimo giro — 3177→3178, correzione del refuso di `terra-sequenza-lotto.mjs`
   più il test sulla sezione Personale presente di Campo — le altre otto invariate)*. La frase va

@@ -30,6 +30,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /* I DUE DIFETTI DA RIMETTERE, parola per parola come stavano prima del 18/09 sera. */
+/* ⏱️ 28/11 — la prima iniezione è riancorata: dopo la guardia sulla geometria, `muckShape` chiede i ritardi a
+   `ritardiDellaScheda` invece di leggere `D2.ritardo` (la riga citata non esisteva più). Il difetto rimesso è lo
+   stesso: la spalla e l'interasse presi grezzi da `D2`, senza la guardia. */
 const DIFETTI = [
   ["apps/genesi/genesi.html",
    `  const _gm=measureGeom2D(D2), _geoOk=(x)=>Number.isFinite(x)&&x>0;
@@ -38,8 +41,9 @@ const DIFETTI = [
     return { calcolabile:false,
       perche:_senza ? (_senza.che+'. '+_senza.come) : 'la spalla o l\\'interasse non danno una geometria leggibile.' };
   }
-  const B=_gm.B, S=_gm.S, tHole=D2.ritardo,`,
-   `  const B=D2.B, S=D2.S, tHole=D2.ritardo,`],
+  const _rit=ritardiDellaScheda(D2);`,
+   `  const _gm={B:D2.B, S:D2.S};
+  const _rit=ritardiDellaScheda(D2);`],
   ["apps/genesi/genesi.html",
    `  return { calcolabile:true, theta:Math.round(thetaDeg),`,
    `  return { theta:Math.round(thetaDeg),`],

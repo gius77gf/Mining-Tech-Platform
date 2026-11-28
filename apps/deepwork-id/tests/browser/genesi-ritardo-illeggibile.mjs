@@ -21,8 +21,13 @@
 
    ⚠️ LA PRECONDIZIONE: se la volata non si apre nel 2D o il file non esce, il caso finisce fra i NON MISURATI
    e il banco non esce zero.
-   ⚠️ DICHIARATO, NON GUARDATO QUI: tre righe della scheda usano ancora un ritardo di ripiego — «Timing
-   inter-fila», «Forma cumulo» e «Scatter innesco» — ed è una voce aperta di roadmap. */
+   ⏱️ SECONDO PASSO, stesso giorno: tre righe della scheda usavano ancora un ritardo di ripiego, ognuna il
+   suo — «Timing inter-fila» (`ritardoFila||ritardo`), «Forma cumulo» (`ritardoFila||ritardo*2`) e «Scatter
+   innesco» (`ritardo||42`). Sullo schermo: «Forma cumulo 28,0 ms/m · sovra-throw» sotto una MIC «non
+   calcolabile», «ruotato di ~NaN°» con una parola nel campo, «~2% del ritardo inter-foro» dove il vero è il
+   27%. E sui dati sani due righe si contraddicevano: col ritardo tra file a zero la sequenza spara a due
+   volte quello tra fori, e «Timing inter-fila» diceva 14 ms/m dove «Forma cumulo» ne diceva 28. Adesso le
+   tre chiedono i ritardi a `ritardiDellaScheda` / `scatterDellaVolata`, e questo banco le guarda. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -34,8 +39,13 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — la sequenza che inventa i tempi, la MIC mostrata che tace, il Delay a zero */
-const MODULO = "apps/genesi/genesi-data.js";
+const MODULO = "apps/genesi/genesi-data.js", PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
+  [PAGINA, `  const _rit=ritardiDellaScheda(D2);
+  if(!_rit.calcolabile) return { calcolabile:false, perche:_rit.che+'. '+_rit.come };
+  const B=_gm.B, S=_gm.S, tHole=_rit.tForo, tRow=_rit.tFila, Hb=D2.prof,`, `  const B=_gm.B, S=_gm.S, tHole=D2.ritardo, tRow=D2.ritardoFila||tHole*2, Hb=D2.prof,`],
+  [PAGINA, `_ritS=ritardiDellaScheda(D2), msmRow=(_ritS.tFila===null?null:_ritS.tFila/B),`, `_ritS={tFila:(D2.ritardoFila||rit)||null}, msmRow=(D2.ritardoFila||rit)/B,`],
+  [MODULO, `  else if (ld === null) {`, `  else if (false) {`],
   [MODULO, `  if(!_rit.calcolabile){\n`, `  if(false){\n`],
   [MODULO, `  const tRow=(_rit.tFila===null) ? 0 : _rit.tFila;\n`, `  const tRow=tRowRaw||tHole*2;\n`],
   [MODULO, `  const _senzaRit=_micSenzaRitardo(D2);\n`, `  const _senzaRit=null;\n`],
@@ -109,6 +119,12 @@ async function apri(nome, ritocca) {
   const apertura = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((t) => t.textContent.trim()).join(" | "));
   const stato = await pg.evaluate(() => { const D = window.__genesi.D2; return { n: D.holes.length, conTempo: D.holes.filter((h) => typeof h.tDet === "number" && Number.isFinite(h.tDet)).length, aZero: D.holes.filter((h) => h.tDet === 0).length, ultimo: D.lastDet }; });
   const scheda = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll("#d2-scheda .sv-row")].map((r) => r.textContent.replace(/\s+/g, " ").trim()).filter((t) => /^(MIC|PPV al recettore|Airblast)/.test(t)).map((t) => [t.slice(0, 3), t])));
+  /* le righe che parlano di ritardi: valore e spiegazione, lette per etichetta */
+  const righe = await pg.evaluate(() => Object.fromEntries(["Timing inter-fila", "Forma cumulo", "Direzione cumulo", "Scatter innesco"].map((lab) => {
+    const el = document.querySelector(`#d2-scheda .sv-row[data-lab="${lab}"]`);
+    return [lab, el ? (el.querySelector(".sv-val")?.textContent || "").replace(/\s+/g, " ").trim() + " ¦ " + el.textContent.replace(/\s+/g, " ").trim() : null];
+  })));
+  if (Object.values(righe).some((v) => v === null)) { nonMisurati.push(`${nome} (una riga dei ritardi non è nella scheda: ${Object.entries(righe).filter(([, v]) => v === null).map(([k]) => k).join(", ")})`); await pg.close(); return null; }
   let xml = null;
   try { const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 8000 }), pg.evaluate(() => document.getElementById("btn-innesco-xml")?.click())]); xml = readFileSync(await dl.path(), "utf8"); } catch (e) { xml = null; }
   await pg.evaluate(() => { window.__doc = null; document.getElementById("btn-report")?.click(); });
@@ -119,7 +135,7 @@ async function apri(nome, ritocca) {
   if (xml === null || foglio.mic === null) { nonMisurati.push(`${nome} (${xml === null ? "il piano d'innesco XML non è uscito" : "il foglio non ha la riga della MIC"})`); return null; }
   const piano = { holeDelay: (xml.match(/<HoleDelay[^\n]*/) || [""])[0].trim(), rowDelay: (xml.match(/<RowDelay[^\n]*/) || [""])[0].trim(), ultimo: (xml.match(/<LastDetonation[^\n]*/) || [""])[0].trim(), mic: (xml.match(/<MaxInstantCharge[^\n]*/) || [""])[0].trim(),
     delayConNumero: (xml.match(/<Delay unit="ms">[^<]*<\/Delay>/g) || []).length, delaySenza: (xml.match(/<Delay unit="ms" status="non-calcolabile"\/>/g) || []).length, attenzione: (xml.match(/ATTENZIONE/g) || []).length, fori: (xml.match(/<Hole id=/g) || []).length };
-  return { apertura, errori, stato, scheda, foglio, piano };
+  return { apertura, errori, stato, scheda, righe, foglio, piano };
 }
 
 console.log(`\n════════ Genesi: il ritardo che non si legge${CONTROPROVA ? " · controprova" : ""} ════════`);
@@ -133,6 +149,8 @@ if (sana) {
   dice(/^MIC \(carica\/ritardo\)58 kg/.test(sana.scheda.MIC || "") && /^PPV al recettore6,4 mm\/s/.test(sana.scheda.PPV || ""), "volata sana: la scheda dice MIC 58 kg e PPV 6,4 mm/s", JSON.stringify(sana.scheda).slice(0, 200));
   dice(sana.piano.fori === 24 && sana.piano.delayConNumero === 24 && sana.piano.delaySenza === 0 && sana.piano.attenzione === 0 && /">42<\/HoleDelay>/.test(sana.piano.holeDelay) && sana.piano.ultimo.includes(">" + Number(sana.stato.ultimo).toFixed(1) + "</LastDetonation>"),
     "volata sana: il piano d'innesco ha 24 Delay coi loro numeri, HoleDelay 42, l'ultimo tempo è quello dello stato, nessun avviso", JSON.stringify(sana.piano));
+  dice(/^28,0 ms\/m/.test(sana.righe["Timing inter-fila"]) && /^28,0 ms\/m · sovra-throw/.test(sana.righe["Forma cumulo"]) && /^~23°/.test(sana.righe["Direzione cumulo"]) && /^11,3 ms/.test(sana.righe["Scatter innesco"]) && /~27% del ritardo inter-foro/.test(sana.righe["Scatter innesco"]),
+    "volata sana: «Timing inter-fila» 28,0 ms/m, «Forma cumulo» 28,0 ms/m, direzione ~23°, scatter 11,3 ms (~27%) — i numeri di prima", JSON.stringify(sana.righe).slice(0, 300));
 }
 
 /* 1 — il ritardo tra FORI non si legge */
@@ -152,6 +170,10 @@ if (rf) {
   dice(/status="non-calcolabile"/.test(rf.piano.holeDelay) && /status="non-calcolabile"/.test(rf.piano.ultimo) && /status="non-calcolabile"/.test(rf.piano.mic) && /">84<\/RowDelay>/.test(rf.piano.rowDelay),
     "⛔ HoleDelay, LastDetonation e MaxInstantCharge dichiarati «non-calcolabile»; RowDelay, che si legge, resta 84", JSON.stringify(rf.piano), "holedelay");
   dice(rf.piano.attenzione >= 2, `e il file avvisa in testa (${rf.piano.attenzione} righe «ATTENZIONE»; prima: zero)`, rf.piano.attenzione);
+  dice(/^non calcolabile/.test(rf.righe["Forma cumulo"]) && /^non calcolabile/.test(rf.righe["Direzione cumulo"]) && /ritardo tra fori non è un numero leggibile/.test(rf.righe["Forma cumulo"]) && !/isocrono|ruotato/.test(rf.righe["Direzione cumulo"]),
+    "⛔ «Forma cumulo» e «Direzione cumulo» dicono «non calcolabile» e nominano il ritardo tra fori (prima: «28,0 ms/m · sovra-throw» e «angolo isocrono 0°»)", JSON.stringify([rf.righe["Forma cumulo"], rf.righe["Direzione cumulo"]]).slice(0, 300), "cumulo");
+  dice(/^non calcolabile/.test(rf.righe["Scatter innesco"]) && !/%/.test(rf.righe["Scatter innesco"]), "⛔ «Scatter innesco» dice «non calcolabile» (prima: «0,8 ms — ~84% del ritardo inter-foro», di un ritardo che non c'è)", rf.righe["Scatter innesco"]);
+  dice(/^28,0 ms\/m/.test(rf.righe["Timing inter-fila"]), "e «Timing inter-fila» resta 28,0 ms/m: il ritardo tra file si legge, e la riga non ne chiede altri", rf.righe["Timing inter-fila"]);
 }
 
 /* 2 — il ritardo tra FILE non si legge, con due file */
@@ -163,6 +185,10 @@ if (rr) {
   dice(/^MIC \(carica\/ritardo\)non calcolabile/.test(rr.scheda.MIC || "") && /ritardo tra file non è un numero leggibile/.test(rr.scheda.MIC || ""), "la scheda dice «MIC non calcolabile» e nomina il ritardo tra FILE", rr.scheda.MIC);
   dice(/status="non-calcolabile"/.test(rr.piano.rowDelay) && /">42<\/HoleDelay>/.test(rr.piano.holeDelay) && rr.piano.delaySenza === 24,
     "il piano d'innesco: RowDelay «non-calcolabile», HoleDelay 42, e i Delay senza valore (prima: RowDelay 0 con i fori sequenziati a 84)", JSON.stringify(rr.piano));
+  dice(/^non calcolabile/.test(rr.righe["Timing inter-fila"]) && /ritardo tra file non è un numero leggibile/.test(rr.righe["Timing inter-fila"]),
+    "⛔ «Timing inter-fila» dice «non calcolabile» e nomina il ritardo tra file (prima: «14,0 ms/m — buono spostamento del cumulo», col ritardo tra FORI al suo posto)", rr.righe["Timing inter-fila"], "timing-fila");
+  dice(/^non calcolabile/.test(rr.righe["Forma cumulo"]) && /^non calcolabile/.test(rr.righe["Scatter innesco"]) && !/%/.test(rr.righe["Scatter innesco"]),
+    "⛔ «Forma cumulo» e «Scatter innesco» pure (prima: «28,0 ms/m · sovra-throw» e «~2% del ritardo inter-foro» — il vero, coi tempi, è il 27%)", JSON.stringify([rr.righe["Forma cumulo"], rr.righe["Scatter innesco"]]).slice(0, 300), "scatter");
 }
 
 /* 3 — lo stesso campo rovinato, ma con UNA fila: quel ritardo non serve a nessuno, e tutto si conta */
@@ -173,7 +199,27 @@ if (r1) {
   dice(/^MIC \(carica\/ritardo\)58 kg/.test(r1.scheda.MIC || "") && r1.piano.delayConNumero === 12 && r1.piano.delaySenza === 0, "la MIC si conta (58 kg) e il piano d'innesco ha i suoi 12 Delay", JSON.stringify([r1.scheda.MIC, r1.piano]).slice(0, 300));
 }
 
-const ATTESE = 3 + 9 + 4 + 2;
+/* 4 — una PAROLA nel ritardo tra file e il ritardo tra fori vuoto: nessun «NaN» sullo schermo */
+console.log("\n· una parola nel ritardo tra file, e il ritardo tra fori vuoto");
+const rp = await apri("una parola nel ritardo tra file", (d) => { d.ritardoFila = "abc"; d.ritardo = null; });
+if (rp) {
+  const tutte = Object.values(rp.righe).join(" ¦ ");
+  dice(rp.errori.length === 0 && !/NaN|undefined/.test(tutte), "⛔ nessun «NaN» nelle righe dei ritardi (prima: «baricentro ruotato di ~NaN°»)", tutte.slice(0, 300), "nan");
+  dice(/^non calcolabile/.test(rp.righe["Forma cumulo"]) && /non sono numeri leggibili/.test(rp.righe["Forma cumulo"]) && !/serrato|sovra-throw/.test(rp.righe["Forma cumulo"]),
+    "e «Forma cumulo» nomina tutt'e due i ritardi, senza un verdetto («serrato/compatto» era un'accusa di backbreak su niente)", rp.righe["Forma cumulo"]);
+}
+
+/* 5 — il ritardo tra file a ZERO: vale due volte quello tra fori, e le due righe che lo usano dicono lo stesso numero */
+console.log("\n· ritardo tra file a zero: la sequenza usa il doppio di quello tra fori");
+const rz = await apri("ritardo tra file a zero", (d) => { d.ritardoFila = 0; });
+if (rz) {
+  const msm = (t) => (String(t).match(/^([\d,]+) ms\/m/) || [])[1] || null;
+  dice(rz.errori.length === 0 && rz.stato.conTempo === 24 && rz.stato.ultimo === sana?.stato.ultimo, "la sequenza si calcola come con 84 scritto (stesso ultimo tempo della volata sana)", JSON.stringify([rz.stato, sana?.stato.ultimo]));
+  dice(msm(rz.righe["Timing inter-fila"]) !== null && msm(rz.righe["Timing inter-fila"]) === msm(rz.righe["Forma cumulo"]) && msm(rz.righe["Forma cumulo"]) === "28,0",
+    "⛔ «Timing inter-fila» e «Forma cumulo» dicono lo STESSO ritardo per metro, 28,0 (prima: 14,0 «buono» e 28,0 «sovra-throw» sulla stessa volata)", JSON.stringify([rz.righe["Timing inter-fila"].slice(0, 60), rz.righe["Forma cumulo"].slice(0, 60)]), "coerenza");
+}
+
+const ATTESE = 4 + 12 + 6 + 2 + 2 + 2;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -182,7 +228,7 @@ console.log(`\nRisultato ritardo illeggibile di Genesi: ${ok} passati, ${ko} fal
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["tempi", "mic", "ppv", "foglio", "delay", "holedelay", "fila-tempi"];
+  const VOLUTI = ["tempi", "mic", "ppv", "foglio", "delay", "holedelay", "fila-tempi", "cumulo", "timing-fila", "scatter", "nan", "coerenza"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
