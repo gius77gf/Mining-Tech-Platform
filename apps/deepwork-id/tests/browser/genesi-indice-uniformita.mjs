@@ -44,7 +44,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci]. I primi due insieme rifanno il clamp sul
    diametro com'era (`+null` fa 0, `14·B/0` fa infinito, e nessuno lo ferma). */
-const MODULO = "apps/genesi/genesi-data.js";
+const MODULO = "apps/genesi/genesi-data.js", PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [MODULO, `H = num(o.H), d = num(o.diam), stem = num(o.stem);`, `H = num(o.H), d = +o.diam, stem = num(o.stem);`],
   [MODULO, `  if (!(d > 0)) parti.push(INDICE_SENZA_CONTO.diametro);\n`, ``],
@@ -53,6 +53,8 @@ const DIFETTI = [
   /* le due righe dei DATI DI PROGETTO che stampavano uno zero al posto di un valore illeggibile */
   [MODULO, `gnum(_seAssenteZero(D2.sub),1)`, `gnum(D2.sub||0,1)`],
   [MODULO, `gnum(_seAssenteZero(D2.incl),0)`, `gnum(D2.incl||0,0)`],
+  /* la riconciliazione che decide sulla bandiera della curva invece che sulla mediana che usa */
+  [PAGINA, `+(prev.x50===null?'<div id="ric-x50-manca"`, `+(!k.fragCalcolabile?'<div id="ric-x50-manca"`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -120,6 +122,16 @@ async function documenti(nome, ritocca) {
   if (!aperta) { nonMisurati.push(`${nome} (la volata non si è aperta nel 2D)`); await pg.close(); return null; }
   await pg.waitForTimeout(600);
   const apertura = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((t) => t.textContent.trim()).join(" | "));
+  /* la riconciliazione (previsto vs reale): la riga di x50, l'avviso, e lo scarto con una misura scritta */
+  await pg.evaluate(() => { const o = document.getElementById("riconOpen"); if (o) { o.scrollIntoView({ block: "center" }); o.click(); } });
+  await pg.waitForFunction(() => document.getElementById("ric-x50") && getComputedStyle(document.getElementById("riconModal")).display !== "none", null, { timeout: 8000 }).catch(() => {});
+  const ricon = await pg.evaluate(() => {
+    const m = document.getElementById("riconModal"); if (!m || getComputedStyle(m).display === "none" || !document.getElementById("ric-x50")) return null;
+    const campo = document.getElementById("ric-x50"), riga = campo ? campo.parentElement.previousElementSibling : null;
+    if (campo) { campo.value = "30"; campo.dispatchEvent(new Event("input", { bubbles: true })); campo.dispatchEvent(new Event("change", { bubbles: true })); }
+    const out = { previsto: riga ? riga.textContent.replace(/\s+/g, " ").trim() : null, avviso: !!document.getElementById("ric-x50-manca"),
+      testoAvviso: (document.getElementById("ric-x50-manca") || {}).textContent || "", scarto: (document.getElementById("ric-d-x50") || {}).textContent || "" };
+    m.style.display = "none"; return out; });
   let csv = null;
   try {
     const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 8000 }), pg.evaluate(() => document.getElementById("btn-scheda-csv")?.click())]);
@@ -138,7 +150,7 @@ async function documenti(nome, ritocca) {
   await pg.close();
   if (csv === null || cella === null) { nonMisurati.push(`${nome} (${csv === null ? "il CSV della scheda non è uscito" : "il foglio non ha la riga della frammentazione"})`); return null; }
   const righe = Object.fromEntries(csv.split("\n").map((r) => r.replace(/\r$/, "")).filter((r) => r.includes(";")).map((r) => { const i = r.indexOf(";"); return [r.slice(0, i), r.slice(i + 1)]; }));
-  return { apertura, errori, cella, progetto,
+  return { apertura, errori, cella, progetto, ricon,
     x: [righe["X20 (cm)"], righe["X50 (cm)"], righe["X80 (cm)"]], esito: righe["Esito frammentazione"] || "", perche: righe["Perche la frammentazione non e calcolabile"] || "" };
 }
 
@@ -165,13 +177,31 @@ for (const [nome, chiave, parola, ragione, inventata, segno] of CASI) {
   dice(r.errori.length === 0, `${nome}: nessun errore di pagina`, r.errori[0]);
   dice(r.apertura.includes("un valore non si legge: " + parola) && /restano «non calcolabile»/.test(r.apertura),
     `${nome}: all'apertura la pagina lo NOMINA e promette «non calcolabile»`, r.apertura);
-  dice(r.x[0] === "" && r.x[2] === "" && /^non calcolabile/.test(r.esito),
-    `⛔ ${nome}: nel CSV x20 e x80 sono VUOTI e l'esito è «non calcolabile»${inventata ? ` (prima: «${inventata} cm», «calcolata»)` : ""}`, JSON.stringify([r.x, r.esito]), segno + "-numeri");
+  dice(r.x[0] === "" && r.x[2] === "" && r.esito === "x50 calcolata (Kuz-Ram), x20 e x80 non calcolabili",
+    `⛔ ${nome}: nel CSV x20 e x80 sono VUOTI e l'esito dice quale metà c'è — «x50 calcolata; x20 e x80 non calcolabili»${inventata ? ` (prima: «${inventata} cm», «calcolata»)` : ""}`, JSON.stringify([r.x, r.esito]), segno + "-numeri");
   dice(r.x[1] === "28", `${nome}: x50 resta 28 — la mediana di Kuznetsov non dipende da lui`, r.x[1]);
   dice(ragione.test(r.perche), `⛔ ${nome}: e il CSV dice PERCHÉ, nominando il campo${inventata ? "" : " (prima: ragione vuota)"}`, r.perche, segno + "-ragione");
-  dice(/^Non calcolabile — /.test(r.cella) && ragione.test(r.cella) && !/— \. /.test(r.cella + " ") && !/\d+ \/ \d+ \/ \d+ cm/.test(r.cella),
-    `⛔ ${nome}: il foglio stampabile scrive «Non calcolabile — » con la stessa ragione, e nessuna terna di numeri`, r.cella, segno + "-foglio");
+  dice(/^— \/ 28 \/ — cm x20 e x80 non calcolabili — /.test(r.cella) && ragione.test(r.cella) && !/— \. /.test(r.cella + " ") && !/\d+ \/ \d+ \/ \d+ cm/.test(r.cella),
+    `⛔ ${nome}: il foglio stampabile scrive «— / 28 / — cm», poi «x20 e x80 non calcolabili —» con la stessa ragione, e nessuna terna di numeri`, r.cella, segno + "-foglio");
+  /* ⛔ E LA RICONCILIAZIONE, che usa SOLO la mediana: sullo scatto del 28/11 diceva «X50 pezzatura — 28 cm» e subito sotto
+     «La pezzatura prevista non c’è… lo scostamento non si calcola». La mediana c'è: niente avviso, e lo scarto esce. */
+  if (!r.ricon) nonMisurati.push(`${nome} illeggibile (la riconciliazione non si è aperta)`);
+  else dice(/28 cm/.test(r.ricon.previsto || "") && r.ricon.avviso === false && /\+2/.test(r.ricon.scarto) && /%/.test(r.ricon.scarto),
+    `⛔ ${nome}: la riconciliazione mostra «28 cm», NON dice «la pezzatura prevista non c’è», e con 30 cm misurati lo scarto si calcola`, JSON.stringify(r.ricon), segno + "-ricon");
 }
+
+/* 3-ter — quando la mediana NON c'è davvero (manca la carica) l'avviso della riconciliazione resta, con la sua ragione */
+{
+  console.log("\n· la carica per foro illeggibile: lì la mediana non c'è, e la riconciliazione lo dice");
+  const rk = await documenti("carica illeggibile", (d) => { d.kg = null; });
+  if (rk) {
+    if (!rk.ricon) nonMisurati.push("carica illeggibile (la riconciliazione non si è aperta)");
+    else dice(rk.ricon.avviso === true && /La pezzatura prevista non c’è: la carica per foro non è un numero leggibile/.test(rk.ricon.testoAvviso) && !/\d/.test((rk.ricon.previsto || "").replace("cm", "")) && !/%/.test(rk.ricon.scarto),
+      "senza la carica: «La pezzatura prevista non c’è: la carica per foro…», nessun numero previsto e nessuno scarto in percentuale", JSON.stringify(rk.ricon));
+    dice(rk.esito === "non calcolabile" && rk.x.join("/") === "//" && /^Non calcolabile — la carica per foro/.test(rk.cella), "e CSV e foglio dicono «non calcolabile» per intero: nessuna mediana da mostrare", JSON.stringify([rk.x, rk.esito, rk.cella.slice(0, 60)]));
+  }
+}
+if (sana) { if (!sana.ricon) nonMisurati.push("volata sana (la riconciliazione non si è aperta)"); else dice(/28 cm/.test(sana.ricon.previsto || "") && sana.ricon.avviso === false && /\+2/.test(sana.ricon.scarto), "volata sana: la riconciliazione mostra 28 cm, nessun avviso, e lo scarto con 30 cm misurati", JSON.stringify(sana.ricon)); }
 
 /* 3-bis — I DATI DI PROGETTO SUL FOGLIO: un valore che non si legge si stampa «—», non zero. Trovato il 28/11 rendendo
    illeggibile un campo alla volta (la prova «a tappeto» di `run-kpi`): ogni riga lo faceva già, tranne due — la
@@ -202,7 +232,7 @@ if (assente) {
   dice(!/non si legge/.test(assente.apertura), "e all'apertura la pagina non segnala niente: non è un dato corrotto, è un campo che allora non c'era", assente.apertura);
 }
 
-const ATTESE = 3 + 6 * CASI.length + 6 + 2;
+const ATTESE = 3 + 7 * CASI.length + 3 + 6 + 2;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -212,7 +242,7 @@ await b.close(); srv.close();
 
 if (CONTROPROVA) {
   /* le righe che DEVONO cadere, una famiglia per difetto rimesso */
-  const VOLUTI = ["diam-numeri", "diam-foglio", "sub-numeri", "sub-foglio", "stem-ragione", "stem-foglio", "sub-riga", "incl-riga"];
+  const VOLUTI = ["diam-numeri", "diam-foglio", "sub-numeri", "sub-foglio", "stem-ragione", "stem-foglio", "sub-riga", "incl-riga", "stem-ricon"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

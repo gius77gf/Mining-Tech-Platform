@@ -4441,6 +4441,7 @@ export function kpiVolata(progetto, catalogo){
    Trovato rendendo illeggibile un campo alla volta e confrontando ogni riga del foglio con quella sana.
    Il `||0` aveva una ragione, e resta: la chiave ASSENTE (una volata salvata prima che il campo esistesse) vale zero. */
 const _seAssenteZero = (x) => (x === undefined ? 0 : x);
+const _haNumero = (x) => typeof x === 'number' && Number.isFinite(x);   // 28/11: «la mediana c'è» — un numero vero, non null
 /* E la terza, stesso giorno e stessa sonda: la riga «Decking» scriveva `D2.kg/D2.decks`, e `null/2` fa **0** — «2 cariche/foro
    (~0 kg/deck…)» con la carica per foro illeggibile, due righe sotto un «Carica per foro — kg». */
 const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
@@ -4572,7 +4573,8 @@ export function foglioReportVolata(progetto, daPagina){
            leggere, nati da un dato che non c'è. `nc` è la stessa forma che il
            foglio usa già per la carica totale e per la MIC. */
         k.fragCalcolabile ? gnum(k.x20,1)+' / '+gnum(k.x50,1)+' / '+gnum(k.x80,1)+' cm'+(_rX50Tipo?'<br><b>Sul foro tipo</b> — '+esc(_rX50Tipo):'')
-                          : '<b>Non calcolabile</b> — '+esc(k.fragChe)+'. '+esc(k.fragCome)],
+                          : (_haNumero(k.x50) ? '— / '+gnum(k.x50,1)+' / — cm<br><b>x20 e x80 non calcolabili</b> — '+esc(k.fragChe)+'. '+esc(k.fragCome)+(_rX50Tipo?'<br><b>Sul foro tipo</b> — '+esc(_rX50Tipo):'')
+                                               : '<b>Non calcolabile</b> — '+esc(k.fragChe)+'. '+esc(k.fragCome))],
       ['MIC (carica massima per ritardo)',
         _rM.calcolabile ? gnum(_rMic,1)+' kg (finestra 8 ms)'+(_rM.chi?'<br>'+esc(_rM.chi):'')
                         : '<b>Non calcolabile</b> — '+esc(_rM.che)+'. '+esc(_rM.come)],
@@ -4751,9 +4753,14 @@ export function csvSchedaVolata(progetto, kpi){
        le celle restano VUOTE (la regola della cella vuota, come per la MIC e
        il limite di norma) e questa riga dice che è una non-misurabilità e
        QUALE campo la produce. */
-    ['Esito frammentazione', k.fragCalcolabile?'calcolata (Kuz-Ram / Rosin-Rammler)':'non calcolabile'],
+    /* 28/11 — LA MEDIANA PUÒ ESSERCI ANCHE QUANDO LA CURVA NO: x50 viene da Kuznetsov (carica, maglia, roccia), x20 e x80
+       dall'indice di uniformità (che vuole anche borraggio, diametro e sottoperforazione). Con uno di quei tre
+       illeggibile la riga qui sopra scrive «X50 (cm);28» e l'esito diceva «non calcolabile»: due celle dello stesso
+       file in disaccordo. L'esito dice ora QUALE metà c'è; la ragione resta nella riga sua.
+       ⚠️ Con la VIRGOLA, non col punto e virgola: quello è il separatore del file, e la cella sarebbe uscita fra virgolette. */
+    ['Esito frammentazione', k.fragCalcolabile?'calcolata (Kuz-Ram / Rosin-Rammler)':(_haNumero(k.x50)?'x50 calcolata (Kuz-Ram), x20 e x80 non calcolabili':'non calcolabile')],
     ['Perche la frammentazione non e calcolabile', k.fragCalcolabile?'':k.fragChe],
-    ['Avviso frammentazione sul foro tipo', k.fragCalcolabile?avvisoForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA, 'la pezzatura'):''],
+    ['Avviso frammentazione sul foro tipo', (k.fragCalcolabile||_haNumero(k.x50))?avvisoForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA, 'la pezzatura'):''],
     ['PPV recettore (mm/s)', k.ppv], ['Limite PPV (mm/s)', k.lim],
     /* la norma esce ACCANTO alla sua soglia: quando la cella del limite è vuota
        è l'unica cosa che dice perché — e quando è piena dice a che cosa si

@@ -4226,7 +4226,12 @@ async function riconRender(){
        −73% — cioè la riconciliazione dava la colpa alla SUA misura invece che
        al campo mai compilato. È lo stesso difetto del confronto in fondo al
        riquadro del 3D, un piano più in là. */
-    +(!k.fragCalcolabile?'<div style="margin-top:8px;color:#ffca28;font-size:12px;line-height:1.4">'
+    /* ⛔ 28/11 — E LA GUARDIA GUARDAVA LA BANDIERA SBAGLIATA. Stava su `!k.fragCalcolabile`, che è falsa anche quando
+       manca solo la CURVA (x20 e x80: borraggio, diametro o sottoperforazione illeggibili) mentre la mediana c'è.
+       Questa schermata usa SOLO x50: sullo scatto la riga sopra diceva «X50 pezzatura — 28 cm», e subito sotto «La
+       pezzatura prevista non c’è… lo scostamento non si calcola e nel CSV la cella del previsto resta vuota» — due
+       frasi false, perché lo scarto si calcolava e la cella si riempiva. Si chiede la cosa che si usa: `prev.x50`. */
+    +(prev.x50===null?'<div id="ric-x50-manca" style="margin-top:8px;color:#ffca28;font-size:12px;line-height:1.4">'
       +'<b>La pezzatura prevista non c’è</b>: '+_rEsc(k.fragChe||'')+'. '+_rEsc(k.fragCome||'')
       +' Il valore misurato si può registrare lo stesso, ma lo scostamento non si calcola e nel CSV la cella del previsto resta vuota.</div>':'')
     +'<div id="ric-ppv-base" style="margin-top:8px;color:var(--mut);font-size:12px;line-height:1.4">Base della PPV prevista: '+_ppvBaseHtml(prev.ppvBase)+'</div>'

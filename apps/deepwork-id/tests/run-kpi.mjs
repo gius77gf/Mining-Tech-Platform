@@ -32451,8 +32451,12 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* ⏱️ 28/11: la bandiera nasce in `kpiVolata` (modulo). I lettori si cercano per nome e dove stanno DAVVERO, invece
        di contare la parola nella pagina (che contava anche i commenti): il pannello della pagina, il CSV e il foglio. */
     eq(/fragCalcolabile:_fk\.calcolabile && _rr\.calcolabile,/.test(_corpoDelModulo("kpiVolata")), true, "la bandiera esiste, e vale solo se si contano TUTT'E DUE le metà (x50 e l'indice di uniformità)");
-    eq([/!k\.fragCalcolabile\?/.test(srcG13), /k\.fragCalcolabile\?/.test(_corpoCsvScheda()), /fragCalcolabile/.test(_corpoFoglioReport())], [true, true, true],
-      "e la leggono il riquadro della pagina, il CSV e il foglio stampabile");
+    eq([/k\.fragCalcolabile\?/.test(_corpoCsvScheda()), /fragCalcolabile/.test(_corpoFoglioReport())], [true, true],
+      "e la leggono il CSV e il foglio stampabile");
+    /* ⏱️ 28/11 (sera): la RICONCILIAZIONE non la legge più, e di proposito. Usa solo x50, e la bandiera è falsa anche quando
+       manca solo la curva: diceva «La pezzatura prevista non c’è» con «X50 28 cm» scritto nella riga sopra. Chiede `prev.x50`. */
+    eq([/\(prev\.x50===null\?'<div id="ric-x50-manca"/.test(srcG13), /!k\.fragCalcolabile\?/.test(srcG13)], [true, false],
+      "la riconciliazione decide sulla cosa che usa (x50), non sulla bandiera della curva intera");
     /* ⏱️ 27/11: le due righe si cercano nel corpo di `csvSchedaVolata`, e con la bandiera che leggono */
     eq(/\['Esito frammentazione', k\.fragCalcolabile\?/.test(_corpoCsvScheda()), true, "il CSV della scheda volata dichiara l'esito");
     eq(/\['Perche la frammentazione non e calcolabile', k\.fragCalcolabile\?'':k\.fragChe\]/.test(_corpoCsvScheda()), true,
@@ -44474,6 +44478,39 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "la pagina passa il progetto e le due voci di catalogo, e il corpo di prima non è rimasto lì come seconda copia");
   });
 
+  test("⛔ Genesi · la MEDIANA c'è anche quando la curva no: CSV e foglio dicono quale metà manca, e non si contraddicono (28/11)", () => {
+    /* x50 viene da Kuznetsov (carica, maglia, roccia, esplosivo); x20 e x80 dall'indice di uniformità, che vuole ANCHE
+       borraggio, diametro e sottoperforazione. Con uno di quei tre illeggibile la mediana resta un numero vero. Prima:
+       il CSV scriveva «X50 (cm);28» e due righe sotto «Esito frammentazione;non calcolabile»; il foglio nascondeva il
+       28; e la riconciliazione — che usa SOLO x50 — diceva «La pezzatura prevista non c’è» sotto «X50 28 cm». */
+    const ESPL = JSON.parse(readFileSync(join(HERE, "../../genesi/esplosivi.json"), "utf8"));
+    const anfo = ESPL.find((e) => e.id === "anfo-standard"), calcare = genesi.ROCCE.find((r) => r.id === "calcare"), C = { esplosivo: anfo, roccia: calcare, sito: genesi.costantiPpvLitologia(calcare.vp) };
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9,
+      recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, esplosivo: "anfo-standard", roccia: "calcare" };
+    const h0 = genesi.generaMaglia(3, 3.5, 2, 8, 3, true); genesi.sequenzaSuMaglia(h0, 42, 100, 3.5, "sx", "diagonale");
+    const esce = (q, ritocca) => { const d = { ...P, ...q, holes: JSON.parse(JSON.stringify(h0)) }; if (ritocca) ritocca(d); const k = genesi.kpiVolata(d, C);
+      const csv = Object.fromEntries(shell.leggiCsv(genesi.csvSchedaVolata(d, k)).righe.filter((r) => r.length > 1).map((r) => [r[0], r[1]]));
+      const f = genesi.foglioReportVolata(d, { k, E: anfo, I: { nome: "Nonel" }, R: calcare, mic: genesi.micDaMostrareDi(d), sito: C.sito, larghezza: 680, campo: null, generato: "x" });
+      const m = /<td[^>]*>Frammentazione x20 \/ x50 \/ x80<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/.exec(f);
+      return { k, csv, cella: m ? m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : null }; };
+    const sana = esce({});
+    eq([sana.csv["X20 (cm)"], sana.csv["X50 (cm)"], sana.csv["X80 (cm)"], sana.csv["Esito frammentazione"], sana.cella], ["13", "28", "50", "calcolata (Kuz-Ram / Rosin-Rammler)", "13 / 28 / 50 cm"], "sana: tutto calcolato, e il foglio è stato letto davvero");
+    for (const [campo, che] of [["stem", genesi.INDICE_SENZA_CONTO.borraggio], ["diam", genesi.INDICE_SENZA_CONTO.diametro], ["sub", genesi.INDICE_SENZA_CONTO.sub]]) {
+      const r = esce({ [campo]: null });
+      eq([r.csv["X20 (cm)"], r.csv["X50 (cm)"], r.csv["X80 (cm)"]], ["", "28", ""], campo + " illeggibile: nel CSV la mediana resta 28, gli estremi sono vuoti");
+      eq(r.csv["Esito frammentazione"], "x50 calcolata (Kuz-Ram), x20 e x80 non calcolabili", campo + ": l'esito dice QUALE metà c'è (prima: «non calcolabile» accanto a un 28)");
+      eq(r.csv["Perche la frammentazione non e calcolabile"], che.che, campo + ": e la ragione resta nella sua riga");
+      eq(r.cella, "— / 28 / — cm x20 e x80 non calcolabili — " + che.che + ". " + che.come, campo + ": il foglio mostra la mediana, i due trattini, e la ragione");
+    }
+    const senza = esce({ kg: null });
+    eq([senza.csv["X50 (cm)"], senza.csv["Esito frammentazione"]], ["", "non calcolabile"], "senza la carica non c'è nemmeno la mediana: l'esito resta «non calcolabile»");
+    ok(/^Non calcolabile — la carica per foro/.test(senza.cella) && !/\d+ \/|\/ \d+/.test(senza.cella.split("—")[0]), "e il foglio lo dice per intero, senza nessun numero davanti");
+    /* i fori con valori loro: l'avviso «sul foro tipo» accompagna la mediana anche quando la curva manca */
+    const tipo = esce({ stem: null }, (d) => { d.holes[3].kg = 70; });
+    ok(/1 foro ha un valore proprio/.test(tipo.csv["Avviso frammentazione sul foro tipo"]) && /Sul foro tipo — 1 foro ha un valore proprio/.test(tipo.cella), "con un foro a carica sua l'avviso sul foro tipo c'è anche accanto alla sola mediana (CSV e foglio)");
+    eq(esce({ kg: null }, (d) => { d.holes[3].prof = 12; }).csv["Avviso frammentazione sul foro tipo"], "", "e non c'è quando non c'è nessun numero da avvisare");
+  });
+
   test("⛔ Genesi · A TAPPETO: reso illeggibile UN campo del progetto alla volta, nessun numero di KPI, scheda CSV o foglio cambia restando un numero (28/11)", () => {
     /* «La seconda domanda» di `genesi-campi-assenti` — non «il campo resta vuoto?» ma «qualche numero si è inventato al
        posto suo?» — quel banco la fa nel browser per DUE campi (carica e spalla): rifarla per tutti costava trentadue
@@ -44519,8 +44556,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       /* nel foglio una riga è fatta di più valori: conta ogni CIFRA che la riga sana non aveva (uno «0» al posto di «0,9»),
          a meno che la riga non sia diventata un «non calcolabile» — lì le cifre sono quelle della ragione scritta */
       for (const n of Object.keys(fS)) { confronti++; const a = fS[n], b = fR[n];
-        if (b === undefined || b === a || /non calcolabile|non si può dire|non si può/i.test(b)) continue;
-        const nuove = cifre(b).filter((x) => !cifre(a).includes(x));
+        if (b === undefined || b === a) continue;
+        /* ⏱️ 28/11 (sera): una riga diventata «non calcolabile» NON si salta più per intero — si giudica la sua TESTA, cioè
+           quello che sta prima della spiegazione («— / 28 / — cm» prima di «x20 e x80 non calcolabili — …»): le cifre
+           della ragione scritta non sono numeri del progetto, quelle davanti sì. */
+        const testa = b.split(/x20 e x80 non calcolabili|non calcolabil[ei]|non si può/i)[0];
+        const nuove = cifre(testa).filter((x) => !cifre(a).includes(x));
         if (nuove.length) inventati.push(`${dove} · FOGLIO «${n}»: ${a.slice(0, 50)} → ${b.slice(0, 50)}`); }
       if (/NaN|undefined|Infinity/.test(r.csv + r.foglio.replace(/<style[\s\S]*?<\/style>/g, ""))) inventati.push(`${dove} · «NaN»/«undefined»/«Infinity» a testo in un documento`);
     }
