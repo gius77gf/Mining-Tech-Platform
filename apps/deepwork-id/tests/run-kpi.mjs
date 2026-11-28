@@ -34957,8 +34957,9 @@ test("⛔ Conti · venditePerProdotto: l'eccedenza si CONTA, perché il contenim
 
   test("⛔ Genesi · la pagina non si tiene una seconda copia della formula", () => {
     ok(/confinamentoColletto/.test(srcG17), "la pagina importa la funzione dal modulo");
-    eq((srcG17.match(/confinamentoColletto\(\{/g) || []).length, 3,
-      "e la chiama nei TRE posti che avevano la formula: la scheda, la stima flyrock e il calcolo inverso");
+    /* ⏱️ 28/11: la stima flyrock è salita nel modulo (`stimaGittata`), con la sua chiamata: due nella pagina, una lì */
+    eq([(srcG17.match(/confinamentoColletto\(\{/g) || []).length, (_corpoDelModulo("stimaGittata").match(/confinamentoColletto\(\{/g) || []).length], [2, 1],
+      "e la chiama nei TRE posti che avevano la formula: la scheda e il calcolo inverso nella pagina, la stima flyrock nel modulo");
     eq(/D2\.kg\s*\|\|\s*P\.kg/.test(srcG17), false,
       "⛔ e non c'è più nessun `D2.kg || P.kg`: era l'invenzione scritta a lettere");
     eq(/Math\.min\(Q,\s*_ql/.test(srcG17), false, "né il `Math.min(Q, …)` che faceva zero di un `null`");
@@ -35799,10 +35800,11 @@ const SCARTI_PROVATI = new Set();
   });
 
   test("⛔ Genesi · il ripiego `D2.B||SPALLA` non è più nel codice vivo di flyrockEst", () => {
-    ok(!/D2\.B\s*\|\|\s*SPALLA/.test(srcT),
+    ok(!/D2\.B\s*\|\|\s*SPALLA/.test(srcT) && !/D2\.B\s*\|\|\s*SPALLA/.test(_tok.senzaCommenti(_corpoDelModulo("stimaGittata"))),   // ⏱️ 28/11: `flyrockEst` è `stimaGittata`, nel modulo — si guarda anche lì
       "⛔ nessun `D2.B||SPALLA` fuori dai commenti: né in `flyrockEst` né nel verdetto del flyrock inverso");
-    ok(/gittataSenzaSpalla/.test(srcT), "la pagina importa e usa la funzione del modulo");
-    eq((srcT.match(/gittataSenzaSpalla\(/g) || []).length, 1,
+    /* ⏱️ 28/11: chi la chiama è `stimaGittata`, nel modulo; la pagina chiama lei (`flyrockEst` è una riga) e non importa più `gittataSenzaSpalla` */
+    ok(/function flyrockEst\(\)\{ return stimaGittata\(D2, /.test(srcT) && !/gittataSenzaSpalla/.test(srcT), "la pagina chiede la stima al modulo, e non si tiene un import che nessuno usa");
+    eq((_tok.senzaCommenti(_corpoDelModulo("stimaGittata")).match(/gittataSenzaSpalla\(/g) || []).length, 1,
       "e la chiama in UN posto solo: la decisione sulla spalla assente non si riscrive due volte");
     ok(/FLY_SENZA_SPALLA/.test(srcT),
       "e la ragione la prende dalla costante del modulo, invece di riscriverne una seconda");
@@ -35813,10 +35815,12 @@ const SCARTI_PROVATI = new Set();
        ramo con la spalla, i due rami divergerebbero senza che nessuno lo veda.
        Nel sorgente ci deve essere UNA sola `Math.pow(sqm/…,2.6)` per il face
        burst, e il ramo con la spalla deve CHIAMARLA. */
-    eq((srcT.match(/kf\*kf\/g9\)\*Math\.pow\(sqm\//g) || []).length, 2,
-      "due potenze in tutto: il face burst (una) e il cratering (una)");
-    ok(/const lff=\(B\)=>/.test(srcT), "il face burst è una funzione del burden");
-    ok(/lff\(_B\)/.test(srcT), "e il ramo con la spalla scritta chiama quella, non una copia");
+    /* ⏱️ 28/11: le due potenze stanno in `stimaGittata` (genesi-data.js); nella pagina non ne è rimasta nessuna */
+    const sg = _tok.senzaCommenti(_corpoDelModulo("stimaGittata"));
+    eq([(sg.match(/kf\*kf\/g9\)\*Math\.pow\(sqm\//g) || []).length, (srcT.match(/kf\*kf\/g9\)\*Math\.pow\(sqm\//g) || []).length], [2, 0],
+      "due potenze in tutto: il face burst (una) e il cratering (una) — nel modulo, e nessuna copia nella pagina");
+    ok(/const lff=\(B\)=>/.test(sg), "il face burst è una funzione del burden");
+    ok(/lff\(_B\)/.test(sg), "e il ramo con la spalla scritta chiama quella, non una copia");
   });
 
   test("⛔ Genesi · chi stampa il meccanismo dominante si chiede prima se c'è", () => {
@@ -37389,7 +37393,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        e i due moltiplicatori dello sgombero sono gli stessi. Cambia solo CHI
        fornisce l'UCS quando il campo è vuoto: il catalogo invece di un 100. */
     eq(/D2\.ucs\|\|100/.test(CODICE_G), false, "il letterale 100 non fonda più nessun kf");
-    eq(quante(/D2\.ucs\|\|selRoccia\(\)\.ucs/g), 2,
+    /* ⏱️ 28/11: la diretta è `stimaGittata`, nel modulo, e la roccia scelta gliela passa la pagina (`roccia:selRoccia()`) */
+    eq([quante(/D2\.ucs\|\|selRoccia\(\)\.ucs/g), (_tok.senzaCommenti(_corpoDelModulo("stimaGittata")).match(/D2\.ucs\|\|_r\.ucs/g) || []).length, quante(/stimaGittata\(D2, \{ esplosivo:[^\n]*roccia:selRoccia\(\) \}\)/g)], [1, 1, 1],
       "le due funzioni del flyrock leggono l'UCS della roccia scelta (diretta e inversa)");
     /* ⏱️ 10/09: `rockFactorA` è diventata `fattoreRoccia` in `genesi-data.js`
        (G22), con la stessa riga: la si cerca lì, e nella pagina NON deve
@@ -44380,6 +44385,46 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     /* la pagina: una riga, per tutti e dieci i punti che la chiamano */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/\nfunction micDaMostrare\(\)\{ return micDaMostrareDi\(D2\); \}\n/.test(pag) && !/caricaLeggibile:!\(perche && perche\.carica\)/.test(pag), "la pagina passa il progetto al modulo, e il corpo di prima non è rimasto lì come seconda copia");
+  });
+
+  test("⛔ Genesi · stimaGittata: la stima da cui escono le distanze di sgombero, chiamata da node", () => {
+    const P = { kg: 58, stem: 2.2, diam: 102, B: 3, incl: 0, ucs: 100 }, C = { esplosivo: { densita_gcc: 0.85 }, roccia: { ucs: 100 } };
+    const r2 = (x) => (x === null ? null : Math.round(x * 100) / 100);
+    const g = (q, c) => genesi.stimaGittata({ ...P, ...q }, c === undefined ? C : c);
+    const base = g({});
+    eq([r2(base.Lpred), base.Dmez === 2 * base.Lpred, base.Dper === 4 * base.Lpred, base.mech0[0], r2(base.mech0[1]), Math.round(base.kf * 1000) / 1000, Math.round(base.sdob * 1000) / 1000, base.calcolabile, base.che, base.come],
+      [103.68, true, true, "McKenzie", 103.68, 17.795, 1.411, true, "", ""], "⛔ la volata di tutti i giorni: 103,68 m (McKenzie), mezzi a due volte e persone a quattro volte ESATTE, kf 17,795 e confinamento 1,411");
+    eq(Object.keys(base).sort(), ["Dmez", "Dper", "Lpred", "calcolabile", "che", "come", "kf", "mech0", "sdob"], "nove campi, quelli che la scena 3D, i KPI e la scheda leggono da sempre");
+    /* ⛔ dove un ingresso manca: `null`, la ragione, e MAI una distanza di sgombero */
+    const manca = [g({ stem: null }), g({ kg: null }), g({ diam: null }), g({ stem: "abc" }), g({ diam: 0 })];
+    eq(manca.map((x) => [x.Lpred, x.Dmez, x.Dper, x.mech0, x.calcolabile]), Array(5).fill([null, null, null, null, false]), "⛔ senza borraggio, senza carica, senza diametro (vuoti, «abc», zero): gittata e sgomberi `null` — una distanza di sgombero non si inventa");
+    ok(/il borraggio non è un numero leggibile/.test(manca[0].che) && /la carica per foro non è un numero leggibile/.test(manca[1].che) && /il diametro del foro non è un numero leggibile/.test(manca[2].che) && manca.every((x) => x.come.length > 10 && Number.isFinite(x.kf)),
+      "ognuno con la SUA ragione (borraggio, carica, diametro) e che cosa fare — e `kf`, che dipende solo dalla roccia, resta un numero");
+    /* la spalla: senza, il face burst non si può contare — e a volte è lui a governare */
+    const senzaB = g({ B: null }), bZero = g({ B: 0 });
+    ok(!senzaB.calcolabile && senzaB.Lpred === null && /la spalla \(burden\) non è un numero leggibile/.test(senzaB.che) && !bZero.calcolabile && bZero.che === senzaB.che, "⛔ senza la spalla (vuota o zero) su questa volata la gittata NON è calcolabile: potrebbe governare il face burst, e 3 metri non si inventano");
+    const cortoSenzaB = g({ B: null, stem: 1 }), cortoConB = g({ stem: 1 });
+    eq([cortoSenzaB.calcolabile, r2(cortoSenzaB.Lpred), cortoSenzaB.mech0[0], r2(cortoConB.Lpred), cortoSenzaB.Dmez === 2 * cortoSenzaB.Lpred, cortoSenzaB.Dper === 4 * cortoSenzaB.Lpred], [true, 401.02, "cratering", 401.02, true, true],
+      "ma dove un altro meccanismo supera comunque il tetto del face burst (borraggio di 1 m: cratering, 401 m) la stima c'è anche senza spalla, ed è la stessa — con gli sgomberi a due e a quattro volte anche da questa strada");
+    /* ⛔ IL FACE BURST, quando governa: poca roccia davanti al foro. È il meccanismo che dipende dalla spalla, e nei casi
+       qui sopra non governa mai (a 3 m vince McKenzie): senza questa riga la sua formula poteva cambiare esponente e
+       nessuna prova lo vedeva — controprova del 28/11, difetto rimesso e prova verde. */
+    eq([g({ B: 1.5 }).mech0[0], r2(g({ B: 1.5 }).Lpred), g({ B: 1 }).mech0[0], r2(g({ B: 1 }).Lpred), g({ B: 2 }).mech0[0]], ["face burst", 139.74, "face burst", 401.02, "McKenzie"],
+      "⛔ con la spalla stretta governa il face burst: 139,74 m a 1,5 m di spalla, 401,02 a 1 m — e da 2 m in su torna McKenzie");
+    /* l'UCS: quello del progetto, o quello della roccia scelta — mai un cento inventato */
+    eq([g({ ucs: null }, { esplosivo: C.esplosivo, roccia: { ucs: 180 } }).kf, g({ ucs: null }).kf, g({ ucs: 250 }).kf, g({ ucs: 30 }).kf, g({ ucs: 10 }).kf].map((x) => Math.round(x * 1000) / 1000), [22.705, 17.795, 27, 13.5, 13.5],
+      "⛔ con l'UCS del progetto vuoto `kf` viene dalla roccia SCELTA (180 MPa → 22,705, non i 17,795 di un cento inventato); e resta fra 13,5 e 27");
+    eq([r2(g({ ucs: 250 }).Lpred), g({ ucs: 250 }).mech0[0]], [118.85, "cratering"], "su roccia dura cambia chi governa: cratering, 118,85 m");
+    /* il tetto di Lundborg, e l'esplosivo senza densità */
+    const corto = g({ stem: 0.5 });
+    eq([r2(corto.Lpred), corto.mech0[0], r2(corto.mech0[1]) > 2000], [657.1, "cratering", true], "⛔ un borraggio di mezzo metro: il cratering darebbe più di due chilometri, e la stima si ferma al tetto di Lundborg (657,1 m) — dicendo comunque quale meccanismo governa");
+    eq([r2(g({}, null).Lpred), r2(g({}, { esplosivo: {}, roccia: { ucs: 100 } }).Lpred), r2(g({}, {}).Lpred)], [101.02, 101.02, 101.02], "senza catalogo, o con un esplosivo senza densità, la funzione non cade: usa la carica lineare che il confinamento sa ricavare (101,02 m)");
+    /* non tocca il progetto, e non legge la pagina */
+    const d = { ...P }, prima = JSON.stringify(d); genesi.stimaGittata(d, C);
+    eq([JSON.stringify(d) === prima, /selRoccia|selEsplosivo|document\.|window\./.test(_tok.senzaCommenti(_corpoDelModulo("stimaGittata")))], [true, false], "⛔ la funzione è pura: il progetto resta com'era, e catalogo e pagina non li chiede a nessuno");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/\nfunction flyrockEst\(\)\{ return stimaGittata\(D2, \{ esplosivo:\(typeof selEsplosivo==='function'&&selEsplosivo\(\)\)\|\|\{\}, roccia:selRoccia\(\) \}\); \}\n/.test(pag) && !/const lff=\(B\)=>/.test(pag) && !/Llund=30\.1\*Math\.pow/.test(pag),
+      "la pagina passa il progetto e le due voci di catalogo, e il corpo di prima non è rimasto lì come seconda copia");
   });
 
   test("⛔ Genesi · eUnTocco e i tocchi sulla pianta: un dito conduce, il secondo ferma tutto, col dito si crea alzandolo", () => {

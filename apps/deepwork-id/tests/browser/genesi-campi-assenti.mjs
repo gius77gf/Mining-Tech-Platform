@@ -150,9 +150,12 @@ const DIFETTI_MODULO = [
      scritto. Due iniezioni, perché il ripiego viveva in DUE posti — la stima e
      il verdetto del flyrock inverso — e toglierlo da uno solo lascia in piedi
      l'altro (è il contratto allargato a metà di CLAUDE.md). */
-  ["apps/genesi/genesi.html",
+  /* ⏱️ 28/11: la stima è salita nel modulo (`stimaGittata`): il ripiego si rimette lì, con la spalla tipica scritta
+     per esteso — `SPALLA` è un nome della pagina, e nel modulo sarebbe un nome libero che ferma tutto invece di
+     rifare il difetto */
+  ["apps/genesi/genesi-data.js",
    "  const _B=(+D2.B>0)?+D2.B:null;",
-   "  const _B=(+D2.B>0)?+D2.B:SPALLA;"],
+   "  const _B=(+D2.B>0)?+D2.B:3;"],
   /* ⚠️ INIEZIONE AGGIORNATA IL 14/08, e la ragione è quella buona: la riga si è
      mossa perché è MIGLIORATA. Accanto a `_Binv` è nato `_Sinv`, la sorella
      sul borraggio, che fino a quel giorno faceva ancora `(D2.stem||2.5)`.
