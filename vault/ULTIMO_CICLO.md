@@ -1,22 +1,23 @@
 # Ultimo ciclo
 
-- **Quando**: 2026-11-28T18:20:32Z (letta da `date -u`, non predetta)
-- **Commit di partenza**: 082f58e9 (Genesi: l'indice di uniformità in un posto
-  solo — un clamp non è una guardia)
-- **Cosa sto per fare**: ciclo automatico del 28/11 delle 15:45, solo Genesi.
-  ⚠️ **Il canarino arriva in ritardo, e va detto**: l'avviso delle 15:45 è
-  rimasto in coda mentre il turno precedente lavorava senza interruzioni, e
-  l'ho letto solo adesso. In quelle ore il lavoro NON si è fermato — sono
-  usciti cinque commit, tutti spinti:
-  `6363e85a` la stima della gittata nel modulo; `c9ee59c8` i 24 import che la
-  pagina non usava; `0aefcff4` i numeri della volata nel modulo (`kpiVolata`);
-  `082f58e9` l'indice di uniformità in un posto solo (col diametro illeggibile
-  CSV e foglio stampavano «6 / 28 / 93 cm» come calcolati: ora «non
-  calcolabile» con la ragione).
-  Adesso: i 59 banchi del browser di Genesi stanno girando DA SOLI su una
-  copia di `082f58e9` (15 fatti, 15 a uscita zero); nel frattempo, solo con
-  `node`, la decisione 38 per il fondatore (sottoperforazione illeggibile:
-  zero o «non calcolabile»?) e la ragione sbagliata della carica automatica.
-  Poi: il prezzo non scritto che costa zero (da misurare nel browser) e la
-  prossima fetta di B3.
-- **Canarino del ciclo precedente**: `cd5d9a76` (28/11, ciclo delle 12:45).
+- **Quando**: 2026-11-28T18:50:56Z (letta da `date -u`, non predetta)
+- **Commit di partenza**: 352d6199 (Genesi: a tappeto sui campi illeggibili —
+  tre zeri inventati sul foglio che va in cava)
+- **Cosa sto per fare**: ciclo automatico del 28/11 delle 18:45, solo Genesi.
+  Il commit di partenza ha il giro `node` verde (47 comandi, 4555
+  asserzioni); i 59 banchi del browser di Genesi sono stati rifatti da soli
+  sulla copia di `082f58e9` (59 su 59 a uscita zero), e dopo quel commit
+  sono cambiate solo tre righe del foglio stampabile, verificate con otto
+  banchi sull'albero di lavoro.
+  Adesso, nell'ordine del checkpoint più recente
+  (`genesi-a-tappeto-campi-illeggibili`):
+  1. allargare la prova «a tappeto» ai FORI — un valore di UN foro reso
+     illeggibile (carica, profondità, borraggio, diametro, inclinazione,
+     ritardo): tabella dei fori del foglio, piano di carico, MIC, carica
+     totale, piano d'innesco;
+  2. il prezzo non scritto che oggi costa zero: misurarlo nel browser e
+     scriverlo come decisione per il fondatore, senza implementarla;
+  3. la ragione sbagliata della carica automatica;
+  4. la prossima fetta di B3.
+- **Canarino del ciclo precedente**: `4c83ab47` (28/11, ciclo delle 15:45,
+  letto in ritardo alle 18:20).
