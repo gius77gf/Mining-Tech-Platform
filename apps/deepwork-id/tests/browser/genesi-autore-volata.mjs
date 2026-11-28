@@ -37,8 +37,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const DIFETTI = [
   [`autore: (GDB.utente && GDB.utente.uid) ? { uid: GDB.utente.uid, email: GDB.utente.email || null } : null,\n`,
    ``],
-  [`+(v.autore&&v.autore.email?' · '+_rEsc(v.autore.email):'')+`,
-   `+`],
+  /* ⏱️ 28/11 — riancorata: la riga della Home la compone `rigaVolataSalvata` (nel modulo), che riceve la volata
+     intera. Il difetto rimesso è lo stesso: la Home non mostra chi ha salvato. */
+  [`const _rv=rigaVolataSalvata(v, dataISOEsiste(v.data)?gdata(v.data):'');`,
+   `const _rv=rigaVolataSalvata({ ...v, autore:null }, dataISOEsiste(v.data)?gdata(v.data):'');`],
 ];
 
 const colpiti = new Set();

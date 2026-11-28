@@ -3242,6 +3242,17 @@ export function cmpForiPropri(kpi){
    quella di sempre, carattere per carattere. Un conto che non c'è (un
    oggetto di numeri composto prima) non aggiunge niente: non si inventa un
    «nessuno». */
+/* ⛔ 28/11 — LA RIGA DI UNA VOLATA SALVATA, NELLA HOME. Misurato sullo schermo con sei volate di forme diverse:
+   una col nome vuoto usciva come una riga SENZA NOME — solo «senza data · » e tre bottoni, uno dei quali la
+   elimina — e la riga sotto finiva con un separatore appeso al niente. Qui si compone una volta: il nome (o
+   «Volata senza nome», dichiarato), e sotto solo i pezzi che ci sono, uniti senza separatori orfani.
+   `dataScritta` la dà chi chiama, già formattata (o vuota se la data non esiste). */
+export function rigaVolataSalvata(v, dataScritta){
+  const o = v || {}, pulito = (x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '');
+  const nome = pulito(o.nome), email = pulito(o.autore && o.autore.email), sintesi = pulito(o.sintesi);
+  return { nome: nome || 'Volata senza nome', senzaNome: !nome,
+    sotto: [pulito(dataScritta) || 'senza data', email, sintesi].filter(Boolean).join(' · ') };
+}
 export function sintesiVolata(k){
   if (!k || typeof k !== 'object') return '';
   const propri = _cmpNum(k.foriPropri), tipo = _cmpNum(k.fragTipo);

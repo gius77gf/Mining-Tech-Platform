@@ -44531,6 +44531,25 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("⛔ Genesi · la riga di una volata salvata: un nome c'è sempre, e nessun separatore resta appeso al niente (28/11)", () => {
+    /* Misurato sullo schermo, nella Home, con sei volate di forme diverse: quella col nome vuoto usciva come una
+       riga senza nome («senza data · » e tre bottoni, uno dei quali elimina); i nomi lunghi tagliati su una riga
+       («Gradone 3 lato strada provinciale — second…») senza modo di leggerne la fine. */
+    const R = genesi.rigaVolataSalvata;
+    eq(R({ nome: "Fronte Nord", sintesi: "24 fori · 1.392 kg" }, "12/07/2026"), { nome: "Fronte Nord", senzaNome: false, sotto: "12/07/2026 · 24 fori · 1.392 kg" }, "la riga piena: come prima");
+    eq(R({ nome: "Fronte Nord", sintesi: "24 fori", autore: { email: "capo@cava.it" } }, "12/07/2026").sotto, "12/07/2026 · capo@cava.it · 24 fori", "con l'autore in mezzo, come prima");
+    eq(R({ nome: "", sintesi: "" }, ""), { nome: "Volata senza nome", senzaNome: true, sotto: "senza data" }, "⛔ nome e sintesi vuoti: il nome è dichiarato, e sotto non c'è «senza data · » col separatore appeso");
+    eq(R({ nome: "   ", sintesi: "12 fori" }, "").sotto, "senza data · 12 fori", "senza data ma con la sintesi");
+    eq([R({}, "").nome, R(null, "").nome, R({ nome: 42 }, "").nome, R({ nome: null }, "").senzaNome], ["Volata senza nome", "Volata senza nome", "Volata senza nome", true], "nome assente, nullo o non testo: lo stesso, mai «undefined»");
+    eq(R({ nome: "Gradone  3\n lato strada", sintesi: " 36 fori " }, " 18/07/2026 "), { nome: "Gradone 3 lato strada", senzaNome: false, sotto: "18/07/2026 · 36 fori" }, "spazi e a capo ricomposti");
+    ok(!/undefined|null|NaN| · $|^ · | ·  · /.test(JSON.stringify([R({}, ""), R({ autore: {} }, ""), R({ autore: { email: "" }, sintesi: null }, "01/01/2026")].map((x) => x.sotto))), "nessuna parola del codice e nessun separatore orfano, qualunque pezzo manchi");
+
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq([(pag.match(/<b>'\+_rEsc\(v\.nome\)\+'<\/b>/g) || []).length, (pag.match(/rigaVolataSalvata\(v, dataISOEsiste\(v\.data\)\?gdata\(v\.data\):''\)/g) || []).length], [0, 1], "la Home compone la riga col modulo, non più a mano");
+    ok(/title="'\+_rEsc\(_rv\.nome\)\+'">/.test(pag), "il nome intero sta anche nel `title`");
+    ok(/\.hg-item \.t b\{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;[^}]*overflow-wrap:anywhere\}/.test(pag) && !/\.hg-item \.t b\{[^}]*white-space:nowrap/.test(pag), "e nel foglio il nome va su due righe (non più tagliato su una), con le parole lunghe che si spezzano");
+  });
+
   test("⛔ Genesi · gli strumenti del pannello 3D leggono la virgola, non restano muti, e la legenda disegna il suo campione (28/11)", () => {
     /* Seconda passata, misurata nel browser (il banco è `genesi-pannello-3d`): pezzatura obiettivo «35,5» letta 35
        (`parseFloat` si ferma alla virgola); «abc» e «boh» senza una parola di risposta; il campione «Kuz-Ram»
@@ -47532,7 +47551,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
   const _gf = await app("genesi", "genesi-formato.js");   // caricato QUI, fuori dalla prova, che resta sincrona
   test("Genesi · in Home una volata con una data che non esiste dice «senza data», non ripete la stringa", () => {
     const pagina = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/dataISOEsiste\(v\.data\)\?gdata\(v\.data\):'senza data'/.test(pagina), "⛔ prima `gdata('boh')` scriveva «boh» nella riga: la forma passava per una data");
+    /* ⏱️ 28/11: la domanda «la data esiste?» resta nella pagina; la parola «senza data» la scrive `rigaVolataSalvata` */
+    ok(/dataISOEsiste\(v\.data\)\?gdata\(v\.data\):''/.test(pagina) && genesi.rigaVolataSalvata({ nome: "x", sintesi: "12 fori" }, "").sotto === "senza data · 12 fori", "⛔ prima `gdata('boh')` scriveva «boh» nella riga: la forma passava per una data");
     eq(_gf.gdata("boh"), "boh", "e questo è il comportamento di gdata che lo rendeva possibile: restituisce quello che riceve");
     eq(_gf.gdata("2026-09-05 22:49"), "05/09/2026 alle 22:49");
   });
