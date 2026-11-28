@@ -1445,7 +1445,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          fattoreRoccia, x50DaMisure, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
-         fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta,
+         fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, verdettoValidatore, activeProf, d2HitTest, d2HitTestPt,
@@ -2061,7 +2061,8 @@ function buildSim(){
   const tDetach = CAL.distacco.inizioDopoDetonazioneS*1000;
   /* sequenza di sparo → forma del cumulo (echelon spinge di più e devia; V-cut converge al centro; box diverge) */
   const _seq=D2.sequenza||'diagonale', _dirSign=(D2.dir==='sx'?1:-1);
-  const _thetaS=(_seq==='riga')?0:Math.atan((SPALLA*(D2.ritardo||25))/((D2.S||INTERASSE)*(D2.ritardoFila||50)));
+  const _rs=ritardiDellaScheda(D2);   // i due ritardi veri della sequenza; senza, l'angolo è quello neutro (0), non uno ricavato da 25 e 50 ms che nessuno ha scritto
+  const _thetaS=(_seq==='riga'||_rs.tForo===null||_rs.tFila===null)?0:Math.atan((SPALLA*_rs.tForo)/((D2.S||INTERASSE)*_rs.tFila));
   const _echelon=(_seq==='riga')?1:Math.min(1.5, 1/Math.cos(_thetaS));  // B/Be, clamp a 1.5 (boost realistico)
   const _fxs=fori.map(f=>f.x), _cxB=(Math.min(..._fxs)+Math.max(..._fxs))/2;
   const _fwdFac=(_seq==='diagonale')?_echelon:((_seq==='vcut')?0.9:1);   // spinta in avanti per schema
@@ -8270,8 +8271,12 @@ function syncDesignInputs(){
   if($('dCPerf')) gsv('dCPerf',D2.cPerf,2); if($('dCExpl')) gsv('dCExpl',D2.cExpl,2); if($('dCInn')) gsv('dCInn',D2.cInnesco,2); if($('dValMat')) gsv('dValMat',D2.valMat,2);
   if($('dDecks')) $('dDecks').value=D2.decks; if($('dDeckStem')) gsv('dDeckStem',D2.deckStem,2);
 }
+/* ⛔ 28/11 — la sequenza si ricalcola in TESTA e, se un foro resta senza tempo, la simulazione non parte
+   (`nonSimulaSenzaTempi`, nel modulo): prima partiva lo stesso, con tutti i fori a 0 ms (`h.tDet||0`). */
 function simulaVolata2D(){
   if(_senzaPianta('La simulazione', 'non parte')) return;
+  computeSeq2D();
+  const _st=nonSimulaSenzaTempi(D2); if(_st){ toast(_st); return; }
   SPALLA=D2.B; INTERASSE=D2.S; P.diam=D2.diam; P.prof=D2.prof; P.kg=D2.kg; P.ritardo=D2.ritardo; P.dir=D2.dir; P.fori=D2.perRow;
   if($('pFori')){ $('pFori').value=P.fori; gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); $('pRit').value=P.ritardo; $('pDir').value=P.dir; }
   clearFrontMesh();                                   // usa il fronte PARAMETRICO ricostruito dal progetto 2D (non un GLB importato)
@@ -8287,7 +8292,6 @@ function simulaVolata2D(){
   // modellato il piano a profondità piena, com'era)
   P.foriH = altezzeForiDaPiede(P.fori, INTERASSE, D2.prof, D2.piede, { pianoSenzaPiede: true });
   /* TUTTI i fori reali del progetto → il 3D (multi-fila, fori editati a mano, tDet della sequenza di sparo) */
-  computeSeq2D();
   if(D2.holes && D2.holes.length){
     const mxs=D2.holes.map(h=>h.mx), mys=D2.holes.map(h=>h.my), minMx=Math.min(...mxs), minMy=Math.min(...mys);
     /* F5b (26/11) — `suoi`: i valori PROPRI del foro (carica, profondità,

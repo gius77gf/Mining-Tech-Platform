@@ -27,7 +27,10 @@
    calcolabile», «ruotato di ~NaN°» con una parola nel campo, «~2% del ritardo inter-foro» dove il vero è il
    27%. E sui dati sani due righe si contraddicevano: col ritardo tra file a zero la sequenza spara a due
    volte quello tra fori, e «Timing inter-fila» diceva 14 ms/m dove «Forma cumulo» ne diceva 28. Adesso le
-   tre chiedono i ritardi a `ritardiDellaScheda` / `scatterDellaVolata`, e questo banco le guarda. */
+   tre chiedono i ritardi a `ritardiDellaScheda` / `scatterDellaVolata`, e questo banco le guarda.
+   ⏱️ TERZO PASSO: «Simula questa volata» partiva lo stesso, con tutti e 24 i fori a 0 ms (`h.tDet||0`) — la
+   simulazione di uno sparo simultaneo che nessuno ha progettato. Adesso si ferma e dice quale ritardo
+   riscrivere (`nonSimulaSenzaTempi`); il banco preme il bottone per ultimo, perché cambia schermo. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -46,6 +49,7 @@ const DIFETTI = [
   const B=_gm.B, S=_gm.S, tHole=_rit.tForo, tRow=_rit.tFila, Hb=D2.prof,`, `  const B=_gm.B, S=_gm.S, tHole=D2.ritardo, tRow=D2.ritardoFila||tHole*2, Hb=D2.prof,`],
   [PAGINA, `_ritS=ritardiDellaScheda(D2), msmRow=(_ritS.tFila===null?null:_ritS.tFila/B),`, `_ritS={tFila:(D2.ritardoFila||rit)||null}, msmRow=(D2.ritardoFila||rit)/B,`],
   [MODULO, `  else if (ld === null) {`, `  else if (false) {`],
+  [PAGINA, `  const _st=nonSimulaSenzaTempi(D2); if(_st){ toast(_st); return; }\n`, ``],
   [MODULO, `  if(!_rit.calcolabile){\n`, `  if(false){\n`],
   [MODULO, `  const tRow=(_rit.tFila===null) ? 0 : _rit.tFila;\n`, `  const tRow=tRowRaw||tHole*2;\n`],
   [MODULO, `  const _senzaRit=_micSenzaRitardo(D2);\n`, `  const _senzaRit=null;\n`],
@@ -131,11 +135,17 @@ async function apri(nome, ritocca) {
   await pg.waitForFunction(() => window.__doc && window.__doc.includes("MIC (carica"), null, { timeout: 8000 }).catch(() => {});
   const foglio = await pg.evaluate(() => { const dd = new DOMParser().parseFromString(window.__doc || "", "text/html"), o = {}; for (const tr of dd.querySelectorAll("tr")) { const td = [...tr.children].map((x) => x.textContent.replace(/\s+/g, " ").trim()); if (td.length === 2 && td[0] && !(td[0] in o)) o[td[0]] = td[1]; }
     return { mic: o["MIC (carica massima per ritardo)"] || null, ppv: Object.entries(o).filter(([n]) => /^PPV al recettore/.test(n)).map(([, v]) => v)[0] || null, ritardi: o["Ritardo foro / fila"] || null, nonAssegnati: ((window.__doc || "").match(/non assegnato/g) || []).length }; });
+  /* per ultimo, perché cambia schermo: «Simula questa volata» */
+  await pg.evaluate(() => document.getElementById("d2-cta")?.click());
+  await pg.waitForFunction(() => document.body.className.includes("scr-sim") || [...document.querySelectorAll(".toast, .dw-toast, #toast")].some((t) => /simulazione/i.test(t.textContent)), null, { timeout: 8000 }).catch(() => {});
+  await pg.waitForTimeout(400);
+  const sim = await pg.evaluate(() => { const S = window.__genesi.SIM || {}, f = S.fori || [];
+    return { schermo: document.body.className, toast: [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((t) => t.textContent.trim()).join(" | "), fori: f.length, aZero: f.filter((x) => x.tNom === 0).length }; });
   await pg.close();
   if (xml === null || foglio.mic === null) { nonMisurati.push(`${nome} (${xml === null ? "il piano d'innesco XML non è uscito" : "il foglio non ha la riga della MIC"})`); return null; }
   const piano = { holeDelay: (xml.match(/<HoleDelay[^\n]*/) || [""])[0].trim(), rowDelay: (xml.match(/<RowDelay[^\n]*/) || [""])[0].trim(), ultimo: (xml.match(/<LastDetonation[^\n]*/) || [""])[0].trim(), mic: (xml.match(/<MaxInstantCharge[^\n]*/) || [""])[0].trim(),
     delayConNumero: (xml.match(/<Delay unit="ms">[^<]*<\/Delay>/g) || []).length, delaySenza: (xml.match(/<Delay unit="ms" status="non-calcolabile"\/>/g) || []).length, attenzione: (xml.match(/ATTENZIONE/g) || []).length, fori: (xml.match(/<Hole id=/g) || []).length };
-  return { apertura, errori, stato, scheda, righe, foglio, piano };
+  return { apertura, errori, stato, scheda, righe, foglio, piano, sim };
 }
 
 console.log(`\n════════ Genesi: il ritardo che non si legge${CONTROPROVA ? " · controprova" : ""} ════════`);
@@ -151,6 +161,7 @@ if (sana) {
     "volata sana: il piano d'innesco ha 24 Delay coi loro numeri, HoleDelay 42, l'ultimo tempo è quello dello stato, nessun avviso", JSON.stringify(sana.piano));
   dice(/^28,0 ms\/m/.test(sana.righe["Timing inter-fila"]) && /^28,0 ms\/m · sovra-throw/.test(sana.righe["Forma cumulo"]) && /^~23°/.test(sana.righe["Direzione cumulo"]) && /^11,3 ms/.test(sana.righe["Scatter innesco"]) && /~27% del ritardo inter-foro/.test(sana.righe["Scatter innesco"]),
     "volata sana: «Timing inter-fila» 28,0 ms/m, «Forma cumulo» 28,0 ms/m, direzione ~23°, scatter 11,3 ms (~27%) — i numeri di prima", JSON.stringify(sana.righe).slice(0, 300));
+  dice(/scr-sim/.test(sana.sim.schermo) && sana.sim.fori === 24 && sana.sim.aZero === 1, "volata sana: «Simula questa volata» parte, coi 24 fori e uno solo a 0 ms", JSON.stringify(sana.sim).slice(0, 300));
 }
 
 /* 1 — il ritardo tra FORI non si legge */
@@ -174,6 +185,8 @@ if (rf) {
     "⛔ «Forma cumulo» e «Direzione cumulo» dicono «non calcolabile» e nominano il ritardo tra fori (prima: «28,0 ms/m · sovra-throw» e «angolo isocrono 0°»)", JSON.stringify([rf.righe["Forma cumulo"], rf.righe["Direzione cumulo"]]).slice(0, 300), "cumulo");
   dice(/^non calcolabile/.test(rf.righe["Scatter innesco"]) && !/%/.test(rf.righe["Scatter innesco"]), "⛔ «Scatter innesco» dice «non calcolabile» (prima: «0,8 ms — ~84% del ritardo inter-foro», di un ritardo che non c'è)", rf.righe["Scatter innesco"]);
   dice(/^28,0 ms\/m/.test(rf.righe["Timing inter-fila"]), "e «Timing inter-fila» resta 28,0 ms/m: il ritardo tra file si legge, e la riga non ne chiede altri", rf.righe["Timing inter-fila"]);
+  dice(/scr-design/.test(rf.sim.schermo) && !/scr-sim/.test(rf.sim.schermo) && /La simulazione non parte: nessun foro ha un tempo di sparo/.test(rf.sim.toast) && /Reimposta il ritardo tra fori/.test(rf.sim.toast),
+    "⛔ «Simula questa volata» NON parte, e dice quale ritardo riscrivere (prima: partiva con tutti e 24 i fori a 0 ms, senza una parola)", JSON.stringify(rf.sim).slice(0, 300), "simula");
 }
 
 /* 2 — il ritardo tra FILE non si legge, con due file */
@@ -189,6 +202,8 @@ if (rr) {
     "⛔ «Timing inter-fila» dice «non calcolabile» e nomina il ritardo tra file (prima: «14,0 ms/m — buono spostamento del cumulo», col ritardo tra FORI al suo posto)", rr.righe["Timing inter-fila"], "timing-fila");
   dice(/^non calcolabile/.test(rr.righe["Forma cumulo"]) && /^non calcolabile/.test(rr.righe["Scatter innesco"]) && !/%/.test(rr.righe["Scatter innesco"]),
     "⛔ «Forma cumulo» e «Scatter innesco» pure (prima: «28,0 ms/m · sovra-throw» e «~2% del ritardo inter-foro» — il vero, coi tempi, è il 27%)", JSON.stringify([rr.righe["Forma cumulo"], rr.righe["Scatter innesco"]]).slice(0, 300), "scatter");
+  dice(/scr-design/.test(rr.sim.schermo) && !/scr-sim/.test(rr.sim.schermo) && /La simulazione non parte/.test(rr.sim.toast) && /Reimposta il ritardo tra file/.test(rr.sim.toast),
+    "e «Simula questa volata» non parte: nomina il ritardo tra FILE", JSON.stringify(rr.sim).slice(0, 300));
 }
 
 /* 3 — lo stesso campo rovinato, ma con UNA fila: quel ritardo non serve a nessuno, e tutto si conta */
@@ -219,7 +234,7 @@ if (rz) {
     "⛔ «Timing inter-fila» e «Forma cumulo» dicono lo STESSO ritardo per metro, 28,0 (prima: 14,0 «buono» e 28,0 «sovra-throw» sulla stessa volata)", JSON.stringify([rz.righe["Timing inter-fila"].slice(0, 60), rz.righe["Forma cumulo"].slice(0, 60)]), "coerenza");
 }
 
-const ATTESE = 4 + 12 + 6 + 2 + 2 + 2;
+const ATTESE = 5 + 13 + 7 + 2 + 2 + 2;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -228,7 +243,7 @@ console.log(`\nRisultato ritardo illeggibile di Genesi: ${ok} passati, ${ko} fal
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["tempi", "mic", "ppv", "foglio", "delay", "holedelay", "fila-tempi", "cumulo", "timing-fila", "scatter", "nan", "coerenza"];
+  const VOLUTI = ["tempi", "mic", "ppv", "foglio", "delay", "holedelay", "fila-tempi", "cumulo", "timing-fila", "scatter", "nan", "coerenza", "simula"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

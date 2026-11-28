@@ -4260,6 +4260,25 @@ export function scatterDellaVolata(D2){
   return { ms, quota, calcolabile: ms !== null, che, come,
     cheQuota: (ms !== null && tH === null) ? senzaForo.che : '', comeQuota: (ms !== null && tH === null) ? senzaForo.come : '' };
 }
+/* ⛔ 28/11 — LA SIMULAZIONE NON PARTE SE UN FORO NON HA IL SUO TEMPO. Misurato sullo schermo: una volata salvata
+   col ritardo illeggibile si apriva con l'avviso «i numeri che dipendono da lui restano non calcolabile», e
+   «Simula questa volata» partiva lo stesso — con TUTTI e 24 i fori a 0 ms (`h.tDet||0`), cioè la simulazione di
+   uno sparo simultaneo che nessuno ha progettato, senza una parola. Da lì si esporta anche il `.volata.json`.
+   È la stessa regola della pianta che non si disegna (`nonEsceSenzaPianta`): il comando si ferma e dice che cosa
+   manca. Risponde la frase da mostrare, o `''` quando ogni foro ha un tempo (anche messo a mano). */
+export function nonSimulaSenzaTempi(D2){
+  const H = Array.isArray(D2.holes) ? D2.holes : [];
+  const fin = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
+  const senza = H.filter((h) => !fin(h && h.tDet)).length;
+  if (!senza) return '';
+  const nFile = new Set(H.map((h) => Math.round(+h.my * 10))).size;
+  const r = ritardiDellaSequenza(D2.ritardo, D2.ritardoFila, nFile, D2.sequenza);
+  const quanti = senza === H.length ? 'nessun foro ha un tempo di sparo'
+    : (senza === 1 ? 'un foro su ' + H.length + ' non ha un tempo di sparo' : senza + ' fori su ' + H.length + ' non hanno un tempo di sparo');
+  if (!r.manca.length) return 'La simulazione non parte: ' + quanti + '. Ricalcola la sequenza di sparo, o scrivi il ritardo dei fori che non ce l\'hanno.';
+  const f = _fraseRitardi(r.manca);
+  return 'La simulazione non parte: ' + quanti + ', perché ' + f.che + '. ' + f.come;
+}
 function _micSenzaRitardo(D2){
   const H = Array.isArray(D2.holes) ? D2.holes : [];
   if (!H.length) return null;

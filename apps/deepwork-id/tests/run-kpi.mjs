@@ -44529,6 +44529,39 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("⛔ Genesi · la simulazione non parte se un foro non ha il suo tempo, e dice quale ritardo riscrivere (28/11)", () => {
+    /* Misurato sullo schermo: volata salvata col ritardo illeggibile → «Simula questa volata» partiva lo stesso, con
+       tutti e 24 i fori a 0 ms (`h.tDet||0`): uno sparo simultaneo che nessuno ha progettato, senza una parola. */
+    const N = genesi.nonSimulaSenzaTempi;
+    const con = (rit, fila, file = 2, seq = "diagonale") => { const H = genesi.generaMaglia(3, 3.5, file, 12, 3, false);
+      return { holes: H, ritardo: rit, ritardoFila: fila, sequenza: seq, lastDet: genesi.sequenzaSuMaglia(H, rit, fila, 3.5, "sx", seq) }; };
+    eq(N(con(42, 84)), "", "ritardi leggibili: ogni foro ha un tempo, la simulazione parte");
+    eq(N(con(42, undefined)), "", "ritardo tra file assente: vale il doppio di quello tra fori, parte");
+    const f1 = N(con(null, 84));
+    ok(/^La simulazione non parte: nessun foro ha un tempo di sparo, perché il ritardo tra fori non è un numero leggibile\. Reimposta il ritardo tra fori nei parametri della volata\.$/.test(f1), "⛔ ritardo tra fori illeggibile: non parte, e dice quale campo riscrivere", f1);
+    ok(/perché il ritardo tra file non è un numero leggibile/.test(N(con(42, null))), "ritardo tra file illeggibile su due file: lo nomina", N(con(42, null)));
+    ok(/i due ritardi/.test(N(con("abc", ""))), "tutti e due: lo dice", N(con("abc", "")));
+    eq(N(con(42, null, 1)), "", "una fila sola: il ritardo tra file non serve a nessuno, parte");
+    const una = N(con(null, "abc", 1));
+    ok(/perché il ritardo tra fori non è un numero leggibile/.test(una) && !/ritardo tra file|due ritardi/.test(una), "e con una fila sola la ragione nomina SOLO il ritardo che serve, non quello tra file che è rovinato ma non conta", una);
+    eq(N(con(null, 84, 2, "riga")), "", "«riga per riga» non usa il ritardo tra fori: parte");
+    const aMano = con(null, 84); aMano.holes.forEach((h, i) => { h.tMano = i * 10; }); genesi.sequenzaSuMaglia(aMano.holes, null, 84, 3.5, "sx", "diagonale");
+    eq(N(aMano), "", "ogni foro col suo ritardo scritto a mano: parte anche col ritardo del progetto illeggibile");
+    const quasi = con(null, 84); quasi.holes.forEach((h, i) => { if (i) h.tMano = i * 10; }); genesi.sequenzaSuMaglia(quasi.holes, null, 84, 3.5, "sx", "diagonale");
+    ok(/^La simulazione non parte: un foro su 24 non ha un tempo di sparo, perché il ritardo tra fori/.test(N(quasi)), "ne manca uno solo: lo conta, e non parte", N(quasi));
+    const orfano = con(42, 84); orfano.holes[3].tDet = null; orfano.holes[4].tDet = "";
+    ok(/2 fori su 24 non hanno un tempo di sparo\. Ricalcola la sequenza di sparo/.test(N(orfano)), "ritardi leggibili ma due fori senza tempo: dice di ricalcolare la sequenza", N(orfano));
+    eq([N({ holes: [] }), N({})], ["", ""], "senza fori non è questa la guardia: c'è quella della pianta");
+    ok(!/undefined|NaN|null/.test(f1 + N(quasi) + N(orfano) + N(con("abc", ""))), "nessuna parola del codice nella frase");
+
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const da = pag.indexOf("function simulaVolata2D(){"), corpo = pag.slice(da, da + 900);
+    const iG = corpo.indexOf("nonSimulaSenzaTempi(D2)"), iS = corpo.indexOf("computeSeq2D();"), iP = corpo.indexOf("SPALLA=D2.B");
+    ok(da > 0 && iG > 0 && iP > 0 && iG < iP, "nella pagina la guardia sta PRIMA che il progetto tocchi la scena del 3D", [iS, iG, iP]);
+    ok(iS > 0 && iS < iG, "e DOPO aver ricalcolato la sequenza: i tempi che giudica sono quelli di adesso", [iS, iG]);
+    eq((pag.match(/\(D2\.ritardo\|\|25\)|\(D2\.ritardoFila\|\|50\)/g) || []).length, 0, "e l'angolo del lancio non si ricava più da 25 e 50 ms che nessuno ha scritto");
+  });
+
   test("⛔ Genesi · le righe della scheda che parlano di ritardi li chiedono a uno solo: niente 42, niente «il doppio» inventati (28/11)", () => {
     /* Misurato sullo schermo, da una volata salvata: col ritardo tra file illeggibile «Forma cumulo 28,0 ms/m ·
        sovra-throw» sotto una MIC «non calcolabile»; con una parola «ruotato di ~NaN°»; coi due ritardi vuoti «0,0
@@ -44571,7 +44604,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     // la pagina non ha più i suoi tre ripieghi
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/tRow=D2\.ritardoFila\|\||_geoOk\(D2\.ritardoFila\|\|rit\)|msmRow=\(D2\.ritardoFila\|\|rit\)\/B,/g) || []).length, 0, "i tre ripieghi `ritardoFila||…` non sono più nel codice della pagina (restano raccontati nei commenti)");
-    eq((pag.match(/ritardiDellaScheda\(D2\)/g) || []).length, 2, "forma del cumulo e scheda chiedono i ritardi a `ritardiDellaScheda`");
+    eq((pag.match(/ritardiDellaScheda\(D2\)/g) || []).length, 3, "forma del cumulo, scheda e angolo del lancio nel 3D chiedono i ritardi a `ritardiDellaScheda`");
     const mod = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
     eq((mod.match(/D2\.ritardo\|\|42/g) || []).length, 0, "e nel modulo non c'è più il 42 di ripiego dello scatter");
   });
