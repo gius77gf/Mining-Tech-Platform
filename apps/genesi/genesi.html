@@ -1445,7 +1445,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          fattoreRoccia, x50DaMisure, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
-         fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi,
+         fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, verdettoValidatore, activeProf, d2HitTest, d2HitTestPt,
@@ -7235,9 +7235,9 @@ function renderScheda2D(){
      spalla vera e piccolissima, accusando «spalla piccola... riduci spalla o
      aumenta Ø»: un'accusa di sicurezza fabbricata su un campo vuoto. */
   if(!(_geoOk(B)&&_geoOk(Dm))){
-    const _senzaBD=volataSenzaValori({B:D2.B});
+    const _senzaBD=volataSenzaValori({B:D2.B, diam:D2.diam});
     rows.push(nonCalcolabile('Spalla / Ø', _senzaBD ? (_senzaBD.che+'. '+_senzaBD.come)
-      : ('la spalla o il diametro non danno un rapporto leggibile (spalla '+gfix(B,2)+' m, Ø '+Dmm+' mm).')));
+      : ('la spalla o il diametro non danno un rapporto leggibile (spalla '+gfix(B,2)+' m, Ø '+gnum(Dmm,0)+' mm).')));
   } else rows.push(badge(bd,'Spalla / Ø',gnum(bd,0)+'·Ø',_kbLo,_kbHi,_kbLo-5,_kbHi+8,
     'spalla coerente con Ø ed esplosivo ('+_kbLo+'–'+_kbHi+'·Ø ≈ '+gfix(_kbLo*Dm,1)+'–'+gfix(_kbHi*Dm,1)+' m).',
     'spalla piccola per Ø'+Dmm+' mm con questo esplosivo; consigliata ~'+gfix(_Bcons,1)+' m.',
@@ -7659,7 +7659,7 @@ function renderScheda2D(){
   rows.push({lab:'Direzione cumulo',valStr:(_mk.phiDeg>0?'~'+_mk.phiDeg+'° ':'')+'<span>'+(_mk.seq==='diagonale'?'↗ asimmetrico':'↑ simmetrico')+'</span>',cls:'sv-info',
     why:_mk.dirTxt+'. Burden effettivo Be '+gfix(_mk.Be,1)+' m (angolo isocrono '+gnum(_mk.theta,0)+'°); spread laterale '+_mk.spreadLat+'.'});
   }
-  const _rk=selRoccia(), _rf=rockFactorA(), _A=_rf.A, _RWS0=(selEsplosivo()||{}).rws_pct||100, _RWS=Math.max(8,_RWS0*(1-_penE));
+  const _rk=selRoccia(), _rf=rockFactorA(), _A=_rf.A, _cb=classeBrillabilita(_A), _rfNo=fattoreRocciaSenzaConto(_rk, D2)||{che:'il fattore roccia non è un numero', come:'Controlla i parametri della roccia.'}, _RWS0=(selEsplosivo()||{}).rws_pct||100, _RWS=Math.max(8,_RWS0*(1-_penE));
   /* ⚠️ QUESTA RIGA SCRIVEVA `0.633` DOVE LE ALTRE TRE COPIE SCRIVONO `19/30`
      (0,6333…): una divergenza da 1,00005 su x50, cioè zero centimetri
      arrotondati — e la prova che due copie della stessa formula si scostano
@@ -7674,8 +7674,9 @@ function renderScheda2D(){
      al numero, invece di lasciar credere che la previsione li conosca. */
   const _x50Tipo=avvisoForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA, 'la pezzatura'), _nPropri=foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA).fori;
   const _sc=scatterDellaVolata(D2), _sd=_sc.ms, _Rs=_sc.quota;   // scatter: unica formula, condivisa col relief per foro; `null` quando non si conta
-  rows.push({lab:'Brillabilità (BI/A)',valStr:gfix(_A,1)+' <span>A · BI '+gnum(_rf.BI,0)+'</span>',cls:(_A<=6?'sv-ok':(_A<=10?'sv-warn':'sv-bad')),
-    why:'rock factor A=0,06·(RMD+JF+RDI+HF) (Lilly/Cunningham): '+_rk.nome+', UCS '+(D2.ucs||_rk.ucs)+' MPa, E '+(D2.eMod||_rk.eMod)+' GPa, fratturazione '+D2.frat+'. RDI '+_rf.RDI+', HF '+_rf.HF+', JF '+_rf.JF+'. '+(_A<=6?'roccia facile: frammenta bene con PF moderato.':(_A<=10?'brillabilità media: cura PF e timing per evitare oversize.':'roccia dura/massiccia: serve PF alto, Ø piccolo o esplosivo ad alta VOD.'))});
+  rows.push(!_cb.calcolabile ? nonCalcolabile('Brillabilità (BI/A)', _rfNo.che+'. '+_rfNo.come)
+   : {lab:'Brillabilità (BI/A)',valStr:gfix(_A,1)+' <span>A · BI '+gnum(_rf.BI,0)+'</span>',cls:_cb.cls,
+    why:'rock factor A=0,06·(RMD+JF+RDI+HF) (Lilly/Cunningham): '+_rk.nome+', UCS '+(D2.ucs||_rk.ucs)+' MPa, E '+(D2.eMod||_rk.eMod)+' GPa, fratturazione '+D2.frat+'. RDI '+_rf.RDI+', HF '+_rf.HF+', JF '+_rf.JF+'. '+({facile:'roccia facile: frammenta bene con PF moderato.',media:'brillabilità media: cura PF e timing per evitare oversize.',dura:'roccia dura/massiccia: serve PF alto, Ø piccolo o esplosivo ad alta VOD.'})[_cb.chiave]});
   rows.push(_x50===null
     ? nonCalcolabile('X50 prevista', _fg.che+'. '+_fg.come)
     : {lab:'X50 prevista',valStr:Math.round(_x50)+' <span>cm</span>'+(_penE>0?' <span>↑bagnato</span>':'')+(_nPropri?' <span id="x50-foro-tipo">foro tipo</span>':''),cls:'sv-info',
@@ -7700,7 +7701,8 @@ function renderScheda2D(){
   })();
   /* === loading rule: PF obiettivo dal rock factor A (Lilly) → carica consigliata per foro === */
   (function(){
-    const _t=_A<=6?[0.25,0.40]:(_A<=10?[0.40,0.55]:[0.55,0.80]);
+    if(!_cb.calcolabile){ rows.push(nonCalcolabile('Carica consigliata (regola)', 'la regola di caricamento parte dal fattore roccia, e quello non si calcola: '+_rfNo.che+'. '+_rfNo.come+' Regola indicativa: la carica resta decisa dal responsabile del tiro.')); return; }
+    const _t=_cb.pf;
     /* ⛔ E QUI IL CONSIGLIO SPARIVA A META STRADA: `_pfMid*B*S*H` con
        l'interasse assente fa **0**, e la riga diceva «~0 kg/foro» — cioè, sulla
        riga che consiglia quanto caricare, il numero più tranquillo che si possa
@@ -7718,12 +7720,12 @@ function renderScheda2D(){
        carica per colpa del campo che nessuno aveva compilato. */
     const _ok=pf!==null&&pf>=_t[0]&&pf<=_t[1];
     if(_Qsug===null){ rows.push(nonCalcolabile('Carica consigliata (regola)',
-      'regola di caricamento dalla brillabilità: con A='+gfix(_A,1)+' ('+(_A<=6?'roccia facile':(_A<=10?'brillabilità media':'roccia dura/massiccia'))+') il PF obiettivo è '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³, e quello resta vero perché dipende dalla roccia. Quanti kg/foro siano su QUESTA maglia non si può dire: '+_geoChe
+      'regola di caricamento dalla brillabilità: con A='+gfix(_A,1)+' ('+_cb.nome+') il PF obiettivo è '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³, e quello resta vero perché dipende dalla roccia. Quanti kg/foro siano su QUESTA maglia non si può dire: '+_geoChe
         +' Regola indicativa: la carica resta decisa dal responsabile del tiro.',
       'PF obiettivo '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³')); return; }
     rows.push({lab:'Carica consigliata (regola)',valStr:'~'+gnum(_Qsug,0)+' <span>kg/foro (PF '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+')</span>',
       cls:(_ok?'sv-ok':'sv-warn'),
-      why:'regola di caricamento dalla brillabilità: con A='+gfix(_A,1)+' ('+(_A<=6?'roccia facile':(_A<=10?'brillabilità media':'roccia dura/massiccia'))+') il PF obiettivo è '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³ → ~'+gnum(_Qsug,0)+' kg/foro su questa maglia. '
+      why:'regola di caricamento dalla brillabilità: con A='+gfix(_A,1)+' ('+_cb.nome+') il PF obiettivo è '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³ → ~'+gnum(_Qsug,0)+' kg/foro su questa maglia. '
         +(pf===null?'Il PF attuale non è calcolabile, quindi il confronto con l\'intervallo non si può fare: '+_fg.che+'. '+_fg.come
           :(_ok?'Il PF attuale ('+gfix(pf,2)+') è nell\'intervallo.':'Il PF attuale ('+gfix(pf,2)+') è '+(pf<_t[0]?'SOTTO: rischio massello grosso — più carica o maglia più stretta.':'SOPRA: energia in eccesso — meno carica o maglia più larga (costo e vibrazioni).')))
         +' Regola indicativa: la carica resta decisa dal responsabile del tiro.'});

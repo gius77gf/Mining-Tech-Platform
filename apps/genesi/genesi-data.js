@@ -3889,13 +3889,41 @@ export function riepilogoPontiGenesi(dati) {
    granulometrica strumentale. Sotto due misure positive risponde `null` —
    con un pezzo solo non c'è una distribuzione, e uno «x50» da un pezzo
    sarebbe il pezzo. Anche questa è entrata identica. */
+/* ⛔ 28/11 — UNA PAROLA NEL CAMPO NON SCEGLIE IL RAMO. `D2.eMod||r.eMod` con una parola nel modulo elastico la
+   teneva (è «vera»), `'abc'<50` risponde falso, e HF prendeva il ramo `ucs/5` come se E fosse sopra i 50 GPa: un
+   fattore roccia pieno, calcolato su un campo rovinato. Adesso un valore SCRITTO e illeggibile dà NaN — quello che
+   già dava la resistenza illeggibile — e chi legge A lo dice «non calcolabile». Assente, vuoto e zero valgono
+   ancora «quello della litologia», com'era: l'aritmetica sui numeri non cambia di una cifra. */
+const _sceltaRoccia = (v, catalogo) => (v === undefined || v === null || v === '' || v === 0 || (typeof v === 'number' && Number.isNaN(v))) ? catalogo : +v;
 export function fattoreRoccia(roccia, scelte){
   const r=roccia||{}, D2=scelte||{};
-  const rho=(r.rho||2.6)*1000, ucs=D2.ucs||r.ucs, E=D2.eMod||r.eMod;
+  const rho=(r.rho||2.6)*1000, ucs=_sceltaRoccia(D2.ucs, r.ucs), E=_sceltaRoccia(D2.eMod, r.eMod);
   const mul={fessurata:0.55,media:1,compatta:1.35}[D2.frat]||1;
-  const RDI=0.025*rho-50, HF=E<50?E/3:ucs/5, JF=(r.jcf||1)*((r.jps||50)*mul+(r.jpa||30));
+  const RDI=0.025*rho-50, HF=(Number.isNaN(E)||Number.isNaN(ucs)) ? NaN : (E<50?E/3:ucs/5), JF=(r.jcf||1)*((r.jps||50)*mul+(r.jpa||30));
   const A=Math.max(1,Math.min(16, 0.06*((r.rmd||20)+JF+RDI+HF)));
   return { A:+A.toFixed(1), BI:Math.round(A/0.06), RDI:Math.round(RDI), HF:Math.round(HF), JF:Math.round(JF) };
+}
+/* ⛔ 28/11 — LA CLASSE DI BRILLABILITÀ SI DECIDE IN UN POSTO SOLO, E UN FATTORE ROCCIA CHE NON È UN NUMERO NON HA
+   CLASSE. La scheda scriveva quattro volte lo stesso ternario (`A<=6 ? … : A<=10 ? … : dura`), e su un NaN tutt'e
+   due i confronti rispondono falso: vinceva l'ULTIMO ramo. Misurato sullo schermo, con una parola nella resistenza
+   della roccia: «Brillabilità — A · BI —» con sotto «roccia dura/massiccia: serve PF alto», e «Carica consigliata
+   ~71 kg/foro (PF 0,55–0,80)» dove con la roccia vera erano ~50 — un consiglio a caricare di più, nato da un campo
+   rovinato. Le soglie (6 e 10) e le tre fasce di consumo specifico sono quelle di prima. */
+export function classeBrillabilita(A){
+  if (typeof A !== 'number' || !Number.isFinite(A)) return { calcolabile:false, chiave:null, nome:'', pf:null, cls:null };
+  return A <= 6 ? { calcolabile:true, chiave:'facile', nome:'roccia facile', pf:[0.25,0.40], cls:'sv-ok' }
+    : (A <= 10 ? { calcolabile:true, chiave:'media', nome:'brillabilità media', pf:[0.40,0.55], cls:'sv-warn' }
+      : { calcolabile:true, chiave:'dura', nome:'roccia dura/massiccia', pf:[0.55,0.80], cls:'sv-bad' });
+}
+/* la ragione, coi nomi dei campi, quando il fattore roccia non si calcola; `null` se si calcola */
+export function fattoreRocciaSenzaConto(roccia, scelte){
+  if (Number.isFinite(fattoreRoccia(roccia, scelte).A)) return null;
+  const D2 = scelte || {}, scritto = (v) => !(v === undefined || v === null || v === '' || v === 0);
+  const nomi = ['ucs', 'eMod'].filter((k) => scritto(D2[k]) && !Number.isFinite(+D2[k])).map((k) => CAMPI_VOLATA[k] || k);
+  if (!nomi.length) return { che:'questa litologia non porta la resistenza e il modulo elastico da cui parte il fattore roccia',
+    come:'Scrivi la resistenza della roccia e il modulo elastico nei parametri della roccia.' };
+  return { che:(nomi.length === 1 ? 'un valore non si legge: ' : 'due valori non si leggono: ') + nomi.join(', ') + ', e il fattore roccia parte da lì',
+    come:(nomi.length === 1 ? 'Riscrivilo' : 'Riscrivili') + ' nei parametri della roccia (vuoto vale «quello della litologia»).' };
 }
 export function x50DaMisure(misure){
   const v=(misure||[]).filter(x=>x>0).sort((a,b)=>a-b);

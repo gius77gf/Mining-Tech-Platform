@@ -25,11 +25,15 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /* IL DIFETTO DA RIMETTERE, parola per parola come stava prima del 18/09 sera. */
+/* ⏱️ 28/11 — riancorata: la guardia adesso chiede a `volataSenzaValori` anche del DIAMETRO e non lo stampa più
+   grezzo («Ø null mm»). Il difetto rimesso è lo stesso di prima — la guardia tolta, il badge che giudica un
+   rapporto fatto con una spalla illeggibile. ⚠️ Questo banco, nonostante il nome, prova solo la SPALLA vuota: il
+   diametro vuoto lo guarda `genesi-parole-del-codice`. */
 const DIFETTO = [
   `  if(!(_geoOk(B)&&_geoOk(Dm))){
-    const _senzaBD=volataSenzaValori({B:D2.B});
+    const _senzaBD=volataSenzaValori({B:D2.B, diam:D2.diam});
     rows.push(nonCalcolabile('Spalla / Ø', _senzaBD ? (_senzaBD.che+'. '+_senzaBD.come)
-      : ('la spalla o il diametro non danno un rapporto leggibile (spalla '+gfix(B,2)+' m, Ø '+Dmm+' mm).')));
+      : ('la spalla o il diametro non danno un rapporto leggibile (spalla '+gfix(B,2)+' m, Ø '+gnum(Dmm,0)+' mm).')));
   } else rows.push(badge(bd,'Spalla / Ø',`,
   `  rows.push(badge(bd,'Spalla / Ø',`,
 ];

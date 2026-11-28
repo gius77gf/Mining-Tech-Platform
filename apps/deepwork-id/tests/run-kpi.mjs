@@ -37451,8 +37451,10 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     /* ⏱️ 10/09: `rockFactorA` è diventata `fattoreRoccia` in `genesi-data.js`
        (G22), con la stessa riga: la si cerca lì, e nella pagina NON deve
        esserci più (una seconda copia sarebbe la copia debole). */
-    eq(/ucs=D2\.ucs\|\|r\.ucs/.test(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8")), true,
-      "e `fattoreRoccia` (l'ex `rockFactorA`, salita nel modulo), che già lo faceva, non è cambiata: le tre letture dicono la stessa cosa");
+    /* ⏱️ 28/11: la lettura passa da `_sceltaRoccia(D2.ucs, r.ucs)` — vuoto, assente e zero valgono ancora la roccia
+       scelta; in più una PAROLA nel campo non viene più tenuta per buona. */
+    eq(/ucs=_sceltaRoccia\(D2\.ucs, r\.ucs\)/.test(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8")), true,
+      "e `fattoreRoccia` (l'ex `rockFactorA`, salita nel modulo) legge anche lei l'UCS della roccia scelta quando il campo è vuoto: le tre letture dicono la stessa cosa");
     eq(/ucs=D2\.ucs\|\|r\.ucs/.test(CODICE_G), false, "e nella pagina quella riga non c'è più: il conto vive in un posto solo");
     /* IL VERSO, con l'aritmetica della formula (kf entra al QUADRATO in
        face-burst e cratering). Le UCS sono quelle del catalogo inline. */
@@ -44527,6 +44529,39 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/\(fr\.calcolabile \? _fragCurveSVG\(fr, null, m\) : `<div id="meas-senza-curva"/.test(pag), "e la curva prevista si disegna solo se c'è: altrimenti lo dice, con la ragione");
     ok(/\$\('fragchip'\)\.innerHTML = fr\.medianaCalcolabile\s*\? `<b>Granulometria prevista<\/b> · Kuz-Ram · x50 <b id="fragchip-x50">/.test(pag), "il riquadro ha tre stati: tutto, solo la mediana, niente");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
+  });
+
+  test("⛔ Genesi · la classe di brillabilità si decide in un posto solo, e una parola nel campo non sceglie il ramo (28/11)", () => {
+    /* Misurato sullo schermo, a tappeto su 27 campi rovinati in due modi: con una parola nella resistenza della
+       roccia «Brillabilità — A · BI —» e sotto «roccia dura/massiccia», «HF NaN», e «Carica consigliata ~71 kg/foro
+       (PF 0,55–0,80)» dove con la roccia vera sono ~50; col diametro vuoto «Ø null mm». */
+    const C = genesi.classeBrillabilita, F = genesi.fattoreRoccia, N = genesi.fattoreRocciaSenzaConto;
+    const CALC = genesi.ROCCE.find((r) => r.id === "calcare"), TENERA = genesi.ROCCE.find((r) => r.eMod < 50);
+    ok(!!CALC && !!TENERA && CALC.eMod >= 50, "le due litologie di prova ci sono: una col modulo sopra i 50 GPa e una sotto", [CALC && CALC.eMod, TENERA && TENERA.id]);
+    eq([C(3).chiave, C(6).chiave, C(6.1).chiave, C(10).chiave, C(10.1).chiave, C(16).chiave], ["facile", "facile", "media", "media", "dura", "dura"], "le soglie sono 6 e 10, comprese, com'erano");
+    eq([C(3).pf, C(8).pf, C(12).pf], [[0.25, 0.40], [0.40, 0.55], [0.55, 0.80]], "e le tre fasce di consumo specifico sono quelle di prima");
+    eq([C(3).cls, C(8).cls, C(12).cls, C(8).nome], ["sv-ok", "sv-warn", "sv-bad", "brillabilità media"]);
+    for (const x of [NaN, null, undefined, "8", Infinity]) eq(C(x), { calcolabile: false, chiave: null, nome: "", pf: null, cls: null }, "⛔ un fattore roccia che non è un numero non ha classe (prima: «roccia dura», e 0,55–0,80)");
+
+    // la parola nel campo: NaN, qualunque ramo avrebbe preso
+    ok(Number.isNaN(F(CALC, { ucs: "abc" }).A), "una parola nella resistenza: NaN, com'era");
+    ok(Number.isNaN(F(CALC, { eMod: "abc" }).A), "⛔ una parola nel modulo elastico: NaN (prima `'abc'<50` era falso e HF prendeva il ramo UCS/5: 8,1)");
+    ok(Number.isNaN(F(TENERA, { eMod: "abc" }).A) && Number.isNaN(F(TENERA, { ucs: "abc" }).A), "e su una roccia tenera pure — lì il ramo sbagliato dava un numero DIVERSO da quello della litologia", [F(TENERA, {}).A]);
+    // e i numeri di prima sui dati leggibili
+    eq([F(CALC, {}).A, F(CALC, { ucs: null, eMod: "" }).A, F(CALC, { ucs: 0, eMod: undefined }).A, F(CALC, { ucs: NaN }).A], [8.1, 8.1, 8.1, 8.1], "assente, vuoto, zero: quello della litologia, com'era");
+    eq(F(CALC, { ucs: "200" }), F(CALC, { ucs: 200 }), "un numero scritto come testo resta quel numero");
+    eq(F(TENERA, { eMod: 30 }).HF, 10, "sotto i 50 GPa conta E/3");
+
+    eq([N(CALC, {}), N(CALC, { ucs: 200 }), N(CALC, { ucs: null })], [null, null, null], "quando il fattore roccia si calcola non c'è una ragione da dare");
+    ok(/^un valore non si legge: resistenza della roccia, e il fattore roccia parte da lì$/.test(N(CALC, { ucs: "abc" }).che) && /^Riscrivilo/.test(N(CALC, { ucs: "abc" }).come), "la ragione nomina il campo", N(CALC, { ucs: "abc" }).che);
+    ok(/^due valori non si leggono: resistenza della roccia, modulo elastico/.test(N(CALC, { ucs: "abc", eMod: "x" }).che) && /^Riscrivili/.test(N(CALC, { ucs: "abc", eMod: "x" }).come), "due campi: tutt'e due");
+    ok(!/modulo elastico/.test(N(CALC, { ucs: "abc", eMod: null }).che), "il modulo vuoto NON è accusato: vale quello della litologia, e non è lui il guasto", N(CALC, { ucs: "abc", eMod: null }).che);
+    ok(/questa litologia non porta/.test(N({ rmd: 20 }, {}).che), "una litologia senza resistenza né modulo: lo dice, senza accusare un campo");
+
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq((pag.match(/_A<=(?:6|10)\b/g) || []).length, 0, "nella pagina il ternario delle soglie non c'è più (erano quattro copie)");
+    eq((pag.match(/classeBrillabilita\(_A\)/g) || []).length, 1, "la scheda chiede la classe una volta, al modulo");
+    eq((pag.match(/Ø '\+Dmm\+' mm\)/g) || []).length, 0, "e il diametro non si stampa più grezzo nella frase del «non calcolabile»");
   });
 
   test("⛔ Genesi · la simulazione non parte se un foro non ha il suo tempo, e dice quale ritardo riscrivere (28/11)", () => {
