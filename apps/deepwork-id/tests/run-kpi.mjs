@@ -44511,6 +44511,23 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(esce({ kg: null }, (d) => { d.holes[3].prof = 12; }).csv["Avviso frammentazione sul foro tipo"], "", "e non c'è quando non c'è nessun numero da avvisare");
   });
 
+  test("⛔ Genesi · nel pannello del 3D chi usa SOLO la mediana chiede la bandiera della mediana, non quella della curva (28/11)", () => {
+    /* Tre lettori nella pagina — il riquadro «Granulometria prevista», il calcolo inverso della maglia, il confronto con la
+       pezzatura misurata — decidevano su `fr.calcolabile`, che è falsa anche quando manca solo la curva (x20, x80). Col
+       borraggio illeggibile il calcolo inverso rispondeva «proposta non calcolabile»: nel suo conto il borraggio non c'è.
+       Sono righe di pagina (toccano il DOM): qui si guarda il SORGENTE, lo schermo lo guarda `genesi-mediana-nel-3d.mjs`. */
+    const pag = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
+    ok(/medianaCalcolabile:_fr\.calcolabile, cheMediana:_fr\.che, comeMediana:_fr\.come,/.test(pag), "l'oggetto della granulometria porta la bandiera della mediana, presa da Kuznetsov (`_fr`) e non dall'indice");
+    ok(/const frag = \{ calcolabile:_fr\.calcolabile && _rr\.calcolabile, che:_fr\.che\|\|_indSim\.che, come:_fr\.come\|\|_indSim\.come,/.test(pag), "accanto a quella della curva intera, che resta com'era");
+    ok(/if\(!fr\.medianaCalcolabile\) return \{ nonCalcolabile:true, che:fr\.cheMediana, come:fr\.comeMediana \};/.test(pag), "il calcolo inverso si ferma solo se manca la mediana, e con la SUA ragione");
+    const inv = pag.slice(pag.indexOf("function _inverseMesh("), pag.indexOf("function _invUpdate("));
+    ok(inv.length > 300 && !/fr\.n\b|fr\.xc\b|fr\.x20\b|fr\.x80\b|stem|_indSim/.test(inv), "e nel suo corpo non compare niente della curva: né l'indice, né x20, né x80, né il borraggio (" + inv.length + " caratteri letti)");
+    ok(/if\(!fr\.medianaCalcolabile\)\{\s*out\.innerHTML=`<div>x50 misurato/.test(pag) && /non c'è una pezzatura prevista con cui confrontarla: \$\{fr\.cheMediana\}\. \$\{fr\.comeMediana\}/.test(pag), "il confronto con le misure dice «non c'è una previsione» solo se manca la mediana");
+    ok(/\(fr\.calcolabile \? _fragCurveSVG\(fr, null, m\) : `<div id="meas-senza-curva"/.test(pag), "e la curva prevista si disegna solo se c'è: altrimenti lo dice, con la ragione");
+    ok(/\$\('fragchip'\)\.innerHTML = fr\.medianaCalcolabile\s*\? `<b>Granulometria prevista<\/b> · Kuz-Ram · x50 <b id="fragchip-x50">/.test(pag), "il riquadro ha tre stati: tutto, solo la mediana, niente");
+    eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
+  });
+
   test("⛔ Genesi · A TAPPETO: reso illeggibile UN campo del progetto alla volta, nessun numero di KPI, scheda CSV o foglio cambia restando un numero (28/11)", () => {
     /* «La seconda domanda» di `genesi-campi-assenti` — non «il campo resta vuoto?» ma «qualche numero si è inventato al
        posto suo?» — quel banco la fa nel browser per DUE campi (carica e spalla): rifarla per tutti costava trentadue

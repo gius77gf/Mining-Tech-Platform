@@ -2048,7 +2048,11 @@ function buildSim(){
   /* ⚠️ `calcolabile` viaggia CON i numeri: chi disegna la granulometria deve
      poter distinguere «non si conta» da un numero, e `Math.round(null)` fa 0
      mentre `+null.toFixed(2)` solleva. */
+  /* 28/11 (sera) — `medianaCalcolabile`: x50 viene da Kuznetsov e non vuole l'indice di uniformità. Chi usa SOLO la
+     mediana (il calcolo inverso della maglia, il confronto con la pezzatura misurata) deve chiedere questa, non la
+     bandiera della curva intera — se no, col borraggio illeggibile, nega un numero che c'è. */
   const frag = { calcolabile:_fr.calcolabile && _rr.calcolabile, che:_fr.che||_indSim.che, come:_fr.come||_indSim.come,
+    medianaCalcolabile:_fr.calcolabile, cheMediana:_fr.che, comeMediana:_fr.come,
     x50:x50===null?null:Math.round(x50), x80:x80===null?null:Math.round(x80), x20:x20===null?null:Math.round(x20),
     n:nU===null?null:+nU.toFixed(2), xc, pf:pf===null?null:+pf.toFixed(2),
     A:+A_rock.toFixed(3), RWS:+RWS.toFixed(1), kg:P.kg, prof:prof, sbRatio:+(INTERASSE/Math.max(0.1,SPALLA)).toFixed(3) };  // input per il calcolo inverso della maglia
@@ -2790,8 +2794,12 @@ function updateInfochip(){
      fa masselli — l'ALLARME nato da un dato che nessuno ha letto. La ragione
      è quella del modulo, la stessa che leggono la scheda e i file che escono. */
   if(fr && !fr.calcolabile){
-    $('fragchip').innerHTML = `<b>Granulometria prevista</b> · <i style="color:#ffca28">non calcolabile</i>`
-      + `<div style="font-size:10px;color:var(--mut2);margin-top:5px">${fr.che}. ${fr.come}</div>`;
+    /* ⏱️ 28/11 (sera): se manca solo la CURVA la mediana si mostra, e si dice che cosa manca — come nel CSV e nel foglio */
+    $('fragchip').innerHTML = fr.medianaCalcolabile
+      ? `<b>Granulometria prevista</b> · Kuz-Ram · x50 <b id="fragchip-x50">${gnum(fr.x50,0)} cm</b> · <i style="color:#ffca28">x20 e x80 non calcolabili</i>`
+        + `<div style="font-size:10px;color:var(--mut2);margin-top:5px">${fr.che}. ${fr.come}</div>`
+      : `<b>Granulometria prevista</b> · <i style="color:#ffca28">non calcolabile</i>`
+        + `<div style="font-size:10px;color:var(--mut2);margin-top:5px">${fr.che}. ${fr.come}</div>`;
     _fragLast = fr; _invUpdate(); _measUpdate();
   } else if(fr){
     const mx = Math.max(fr.x80,1);
@@ -2815,6 +2823,8 @@ function updateInfochip(){
    spaziatura, invertendo Kuznetsov (x50=A·pf^-0.8·kg^(1/6)·(115/RWS)^(19/30)).
    È una PROPOSTA DI PARTENZA, non un ordine: il fochino verifica sempre con le
    condizioni reali del fronte. Non tocca la fisica del modello diretto. */
+/* ⏱️ 28/11 (sera): `_inverseMesh` si ferma sulla bandiera della MEDIANA (`medianaCalcolabile`) — nel suo conto non c'è né
+   l'indice di uniformità né la curva. (Scritto QUI e non dentro il corpo: il censimento dei cantieri conta anche i commenti.) */
 let _fragLast=null;
 function _inverseMesh(targetX50){
   const fr=_fragLast; if(!(targetX50>0)||!fr||!fr.A) return null;
@@ -2823,7 +2833,7 @@ function _inverseMesh(targetX50){
      «B 0,00 × S 0,00 m · PF 0,18 kg/m³», cioè una maglia di dimensione zero
      stampata come un consiglio. `calcolabile` è la stessa bandiera del
      riquadro diretto, e chi la legge è `_invUpdate`. */
-  if(!fr.calcolabile) return { nonCalcolabile:true, che:fr.che, come:fr.come };
+  if(!fr.medianaCalcolabile) return { nonCalcolabile:true, che:fr.cheMediana, come:fr.comeMediana };
   const k = fr.A * Math.pow(Math.max(1,fr.kg),1/6) * Math.pow(115/Math.max(8,fr.RWS),19/30);
   const pfT = Math.pow(k/targetX50, 1/0.8);                       // powder factor richiesto
   const area = fr.kg / (pfT * Math.max(0.5, fr.prof));            // B·S per foro (m²)
@@ -2888,6 +2898,8 @@ function _fragCurveSVG(fr, sw, meas){
 let _measDist=null;
 /* ⛔ l'x50 misurato sul cumulo (`_measFromSizes`) è salito in `genesi-data.js` come `x50DaMisure`
    (blocco G22, 10/09): nessuna variabile della pagina, e ora `node` lo prova. */
+/* ⏱️ 28/11 (sera): `_measUpdate` chiede la MEDIANA, che è la cosa con cui confronta. Con la sola curva mancante (borraggio,
+   diametro o sottoperforazione illeggibili) lo scarto c'è; quello che non si può disegnare è la curva prevista. */
 function _measUpdate(){
   const inp=$('meas-in'), out=$('meas-res'); if(!inp||!out) return;
   const nums=(inp.value.match(/[\d]+(?:[.,][\d]+)?/g)||[]).map(s=>parseFloat(s.replace(',','.'))).filter(x=>x>0);
@@ -2901,13 +2913,13 @@ function _measUpdate(){
      cumulo e un numero mai calcolato — cioè avrebbe dato la colpa al fochino
      che ha misurato bene. La misura resta e si mostra: quello che manca è il
      confronto. */
-  if(!fr.calcolabile){
+  if(!fr.medianaCalcolabile){
     out.innerHTML=`<div>x50 misurato <b style="color:#4fc3f7">${gfix(m.x50,1)} cm</b> <span style="color:var(--mut2)">(${gnum(m.n,0)} campioni)</span> · scarto <i style="color:#ffca28">non calcolabile</i></div>`
-      +`<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">non c'è una pezzatura prevista con cui confrontarla: ${fr.che}. ${fr.come}</div>`;
+      +`<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">non c'è una pezzatura prevista con cui confrontarla: ${fr.cheMediana}. ${fr.comeMediana}</div>`;
     return; }
   const dev=(m.x50-fr.x50)/fr.x50*100;
   out.innerHTML=`<div>x50 misurato <b style="color:#4fc3f7">${gfix(m.x50,1)} cm</b> vs previsto <b style="color:#ffd54f">${gfix(fr.x50,1)} cm</b> · scarto <b style="color:${Math.abs(dev)>25?'#ffa726':'var(--cu)'}">${gseg(dev,0)}%</b> <span style="color:var(--mut2)">(${gnum(m.n,0)} campioni)</span></div>`
-    + _fragCurveSVG(fr, null, m)
+    + (fr.calcolabile ? _fragCurveSVG(fr, null, m) : `<div id="meas-senza-curva" style="font-size:9.5px;color:#ffca28;line-height:1.35;margin-top:3px">La curva prevista non si disegna: ${fr.che}.</div>`)
     + `<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">Confronto qualitativo: campione pesato per volume (d³). Serve un campione rappresentativo e ben misurato; non sostituisce un'analisi granulometrica strumentale.</div>`;
 }
 /* ⛔ `fmtT` (il tempo sull'orologio della scena) è salita in `./genesi-formato.js` il 10/09 (G27). */

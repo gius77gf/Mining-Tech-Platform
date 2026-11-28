@@ -493,6 +493,8 @@ const BANCHI = [
   ['qualità che non ferma lo sparo · controprova', 'genesi-qualita-non-ferma.mjs', ['--controprova'], true],
   ["l'indice di uniformità di Genesi non si inventa (x20 e x80 con un ingresso illeggibile)", 'genesi-indice-uniformita.mjs', []],
   ['indice di uniformità di Genesi · controprova', 'genesi-indice-uniformita.mjs', ['--controprova'], true],
+  ["nel pannello del 3D di Genesi la mediana non si nega quando manca solo la curva", 'genesi-mediana-nel-3d.mjs', []],
+  ['mediana nel pannello del 3D di Genesi · controprova', 'genesi-mediana-nel-3d.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
