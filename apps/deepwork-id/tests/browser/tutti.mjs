@@ -504,6 +504,8 @@ const BANCHI = [
   ['pannello del 3D di Genesi · controprova (altezza massima)', 'genesi-pannello-3d.mjs', ['--controprova=cima'], true],
   ["nella Home di Genesi ogni volata salvata ha un nome che si legge", 'genesi-home-volate.mjs', []],
   ['volate salvate nella Home di Genesi · controprova', 'genesi-home-volate.mjs', ['--controprova'], true],
+  ["nella tabella dei fori di Genesi, sul telefono, una cella non taglia il numero scritto", 'genesi-tabella-celle.mjs', []],
+  ['celle della tabella dei fori di Genesi · controprova', 'genesi-tabella-celle.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

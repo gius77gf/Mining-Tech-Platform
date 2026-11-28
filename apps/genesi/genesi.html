@@ -666,6 +666,10 @@ body.scr-sim #tl{bottom:80px}
 }
 @media(max-width:480px){
   .ft-h,.ft-r{grid-template-columns:44px 44px 44px 54px repeat(3,minmax(48px,1fr));min-width:354px}
+  /* 28/11 — sul telefono la cella è larga 49 px e con 6 px di margine per parte ne restavano 35 utili: una
+     profondità con due decimali («10,25», 38 px) usciva tagliata dell'ultima cifra. Il corpo resta 16 px (sotto,
+     il telefono ingrandisce la pagina a ogni tocco): si stringe il margine, e i cinque caratteri ci stanno. */
+  .ft-r input{padding:6px 3px}
   .ft-largo{display:none!important}
 }
 /* ⛔ 27/11 — LA SOGLIA ERA 380, E FRA 381 E 414 PX LA TABELLA SCORREVA DI LATO: misurato a

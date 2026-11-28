@@ -44531,6 +44531,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("Genesi · nella tabella dei fori, sul telefono, una cella tiene cinque caratteri senza tagliarli (28/11)", () => {
+    /* Misurato nel browser (il banco è `genesi-tabella-celle`): cella larga 49 px, 35 utili, «10,25» ne chiede 38. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const da = pag.indexOf("@media(max-width:480px){\n  .ft-h,.ft-r{grid-template-columns:44px 44px 44px 54px repeat(3,minmax(48px,1fr));min-width:354px}"), blocco = pag.slice(da, pag.indexOf("\n}", da));
+    ok(da > 0 && /\.ft-r input\{padding:6px 3px\}/.test(blocco), "sotto i 480 px le celle della tabella hanno il margine interno stretto", blocco.slice(-80));
+    ok(/\.ft-r input\{[^}]*font-size:16px;padding:6px;/.test(pag), "e il corpo resta 16 px, nella regola di base: sotto i 16 il telefono ingrandisce la pagina a ogni tocco");
+  });
+
   test("⛔ Genesi · la riga di una volata salvata: un nome c'è sempre, e nessun separatore resta appeso al niente (28/11)", () => {
     /* Misurato sullo schermo, nella Home, con sei volate di forme diverse: quella col nome vuoto usciva come una
        riga senza nome («senza data · » e tre bottoni, uno dei quali elimina); i nomi lunghi tagliati su una riga
