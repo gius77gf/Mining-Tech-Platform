@@ -3664,7 +3664,7 @@
   `docs/DECISIONI_WEEKEND.md`, con i numeri. Resta da fare senza aspettare
   nessuno solo la seconda metà: la ragione che nomina «la carica per foro»
   quando a mancare è il diametro o il borraggio.
-- [ ] **Genesi — un prezzo non scritto costa zero, e il costo si dichiara calcolabile**
+- [x] **Genesi — un prezzo non scritto costa zero… ma dalla pagina NON si raggiunge** *(chiusa il 28/11 con la misura, senza toccare niente)*
   ⏱️ *trovato il 28/11, da misurare nel browser; tocca un numero di soldi:
   se è una scelta va in `DECISIONI_WEEKEND`.* `costoVolata` legge un prezzo
   assente come 0: senza il prezzo della perforazione la volata di prova
@@ -3678,6 +3678,29 @@
   vedono (lo «€0» è scritto), ma il CSV dice solo il totale con «contato sui
   prezzi unitari inseriti». Resta da vedere nel browser che cosa fa il CAMPO
   quando lo si svuota, poi va scritta come decisione.
+  ✅ **MISURATO NEL BROWSER IL 28/11, E LA VOCE QUI SOPRA ERA SBAGLIATA COME
+  DIFETTO DI PRODOTTO** (la lascio scritta: chi la ritrova deve vedere anche
+  la smentita). Sonda vera, dalla via vera:
+  · **svuotando il campo** «Perforazione (€/m)» e uscendo, la pagina
+    **rimette il valore di prima** (8): il campo torna «8», il progetto resta
+    a 8, e CSV e foglio dicono €2.234 come prima. La guardia che fa questo
+    c'è già (`guardiaVuoto`, con il prezzo nel suo elenco);
+  · una **volata salvata con il prezzo rovinato o senza prezzi** si apre col
+    prezzo di partenza della pagina (8 · 1,5 · 12), che si VEDE nei tre campi.
+  Quindi nella pagina un prezzo non è mai vuoto: è zero solo se qualcuno
+  scrive zero. Il «costa zero» esce solo a chi chiama `costoVolata` da `node`
+  senza passare un prezzo — ed è il perimetro che la prova «a tappeto»
+  dichiara di lasciare fuori. **Non è una decisione per il fondatore e non
+  c'è niente da correggere.**
+  ⚠️ La lezione, che è quella di sempre: l'avevo scritta come difetto dopo
+  averla vista SOLO da `node`. Una funzione chiamata da fuori ha un dominio
+  più largo della pagina che la chiama: prima di scrivere «difetto» si
+  guarda se la pagina ci arriva. (Stessa cosa, misurata lo stesso giorno,
+  per i fori: un foro senza posizione fa sollevare `misuraGeom2D` e un
+  ritardo scritto «abc» svuota il diagramma dei tempi — ma i fori entrano
+  da `foriDaDesign`, che li scarta e li CONTA, e i ritardi li scrive
+  `computeSeq2D`. Sonda in `scratchpad/assenze/tappeto-fori.mjs`: nessun
+  difetto raggiungibile, niente toccato.)
 - [x] **Genesi — le prove dei documenti usano i KPI VERI, non una volata copiata dallo schermo**
   *(28/11)*. `documenti-dimostrazione` componeva scheda CSV e foglio di
   Genesi con un oggetto di KPI scritto a mano («0,55 · 13/28/50 · PPV 11 ·
@@ -4424,7 +4447,6 @@ grep -n "^- \[ \] \*\*" vault/ROADMAP_SETTIMANA.md
 ```
 
 - `Genesi — la carica automatica conta zero una sottoperforazione illeggibile`
-- `Genesi — un prezzo non scritto costa zero, e il costo si dichiara calcolabile`
 - `Genesi → Campo — il piano di carico CSV non protegge l'id del foro`
 - `Genesi — il piede che esce dalla faccia`
 - `F1. \`vitaComponenti\` non distingue un componente sostituito da`

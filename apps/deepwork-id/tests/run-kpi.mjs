@@ -44484,7 +44484,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
        «fora verticale») e «~0 kg/deck».
        ⚠️ I campi sono quelli di `CAMPI_VOLATA` (elenco DERIVATO: un campo nuovo entra da solo), nelle tre forme
        dell'illeggibile. I tre PREZZI restano fuori e si dichiarano: non stanno in `CAMPI_VOLATA`, un prezzo non scritto
-       oggi vale zero ed è una scelta aperta (voce di roadmap «un prezzo non scritto costa zero»). */
+       vale zero SOLO per chi chiama da node — misurato nel browser lo stesso giorno: svuotando il campo la pagina rimette il
+       valore di prima, e una volata senza prezzi si apre con quelli di partenza. Dalla pagina non si raggiunge. */
     const ESPL = JSON.parse(readFileSync(join(HERE, "../../genesi/esplosivi.json"), "utf8"));
     const anfo = ESPL.find((e) => e.id === "anfo-standard"), calcare = genesi.ROCCE.find((r) => r.id === "calcare");
     const C = { esplosivo: anfo, roccia: calcare, sito: genesi.costantiPpvLitologia(calcare.vp) };
@@ -44527,7 +44528,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(inventati, [], "nessun numero cambia restando un numero");
     /* il righello su un caso che DEVE trovare: un prezzo non scritto oggi fa scendere il costo restando un numero (fuori perimetro, dichiarato) */
     const kPrezzo = esce({ cPerf: null }).k;
-    ok(eNumero(kPrezzo.cost) && kPrezzo.cost < sana.k.cost, `e il confronto sa vedere un numero che cambia: senza il prezzo della perforazione il costo passa da ${sana.k.cost} a ${kPrezzo.cost} — i tre prezzi sono FUORI da questa prova, ed è una scelta aperta`);
+    ok(eNumero(kPrezzo.cost) && kPrezzo.cost < sana.k.cost, `e il confronto sa vedere un numero che cambia: senza il prezzo della perforazione il costo passa da ${sana.k.cost} a ${kPrezzo.cost} — i tre prezzi sono FUORI da questa prova (nella pagina un prezzo non è mai vuoto: misurato)`);
 
     /* le tre righe del foglio, per nome */
     const riga = (q, et) => { const f = righeFoglio(esce(q).foglio); return f[Object.keys(f).find((n) => n.startsWith(et))]; };
