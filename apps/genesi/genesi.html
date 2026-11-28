@@ -764,6 +764,11 @@ body.scr-sim #tl{bottom:80px}
   #topright{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:74vw} #topright .btn{padding:6px 8px;font-size:11px}
   #params{display:none;left:8px;right:8px;top:auto;bottom:154px;width:auto;max-height:44vh;overflow-y:auto}
   body.show-params #params{display:block}
+  /* 28/11 — sotto i 480 px la barra del tempo va su DUE righe (`#tlrow1{flex-wrap:wrap}`) ed è alta 140 px, non 66:
+     il pannello, fermo a 154 px dal fondo, le finiva SOTTO per 66 px e l'ultima opzione («Audio») non si poteva
+     toccare. Misurato: 80 (dove sta la barra) + 140 + 8 di respiro. L'altezza massima si stringe sugli schermi
+     bassi, se no il pannello salirebbe a coprire la seconda fila dei bottoni in alto. */
+  @media(max-width:480px){ #params{bottom:228px;max-height:min(44vh, calc(100vh - 344px))} }
   /* Sul telefono la parola accanto all'ingranaggio: da chiuso il pannello non
      si vede, e un'icona da sola non dice cosa apre. Su schermo largo resta
      solo l'icona, perché lì il pannello è già visibile. */
@@ -2769,8 +2774,14 @@ function buildTicks(){
    PER FILA: con due file diceva la metà del vero, accanto a una sequenza e a un consumo specifico contati su
    tutti. Trovato guardando uno scatto fatto per un'altra ragione. Adesso conta i fori della scena (`SIM.fori`),
    che nella volata dimostrativa a una fila sono gli stessi di prima. */
+/* ⛔ 28/11 — LA DURATA DELLA SEQUENZA È QUELLA DI PROGETTO, NON IL CAMPIONE. Il riquadro stampava
+   `SIM.lastDet`, cioè l'ultimo tempo DOPO lo scatter d'innesco che la simulazione aggiunge di proposito: sulla
+   stessa volata il 2D diceva 567 ms e il 3D «sequenza 560 ms». Il nominale è conservato su ogni foro (`tNom`):
+   si mostra quello. La scena continua a sparare coi tempi dispersi, com'è giusto.
+   E i due decimali del riquadro della granulometria («n=1.68», «<2.5 cm») escono con la virgola, come ogni
+   altro numero della pagina. */
 function updateInfochip(){
-  const seq = Math.round(SIM.lastDet), fr = SIM.frag;
+  const seq = Math.round(SIM.fori.length ? Math.max(...SIM.fori.map(f=>f.tNom)) : 0), fr = SIM.frag;
   /* ⚠️ IL RIPIEGO ERA UNA QUINTA COPIA della divisione, e con la carica
      illeggibile scriveva «PF 0,00 kg/m³». Adesso è la stessa funzione del
      blocco G13 che decide il numero dentro `SIM.frag`: `gfix(null)` scrive
@@ -2825,8 +2836,8 @@ function updateInfochip(){
     // frazione FINE (% passante sotto soglia): Kuz-Ram sottostima i fini, Swebrec ne mostra di più (JKMRC)
     const _fThr=2.5, _fKR=Math.round((1-Math.exp(-Math.pow(_fThr/Math.max(0.01,fr.xc),fr.n)))*100),
       _fSW=(_swXmax>_fThr)?Math.round(1/(1+Math.pow(Math.log(_swXmax/_fThr)/Math.log(_swXmax/Math.max(1,fr.x50)),_swB))*100):0;
-    $('fragchip').innerHTML = `<b>Granulometria prevista</b> · Kuz-Ram (n=${fr.n})${seg('x20',fr.x20)}${seg('x50',fr.x50)}${seg('x80',fr.x80)}`
-      + `<div style="font-size:10px;color:var(--mut2);margin-top:5px">Fini &lt;${_fThr} cm: <b style="color:#ffd54f">${_fKR}%</b> Kuz-Ram · <b style="color:#ffd54f">${_fSW}%</b> Swebrec</div>`
+    $('fragchip').innerHTML = `<b>Granulometria prevista</b> · Kuz-Ram (n=${gfix(fr.n,2)})${seg('x20',fr.x20)}${seg('x50',fr.x50)}${seg('x80',fr.x80)}`
+      + `<div style="font-size:10px;color:var(--mut2);margin-top:5px">Fini &lt;${gfix(_fThr,1)} cm: <b style="color:#ffd54f">${_fKR}%</b> Kuz-Ram · <b style="color:#ffd54f">${_fSW}%</b> Swebrec</div>`
       + `<div style="font-size:10px;color:var(--mut2);margin:6px 0 -2px">Curva % passante · Kuz-Ram + KCO/Swebrec · dimensione cm (scala log)</div>`
       + _fragCurveSVG(fr, {xmax:_swXmax, x50:fr.x50, b:_swB});
     _fragLast = fr; _invUpdate(); _measUpdate();

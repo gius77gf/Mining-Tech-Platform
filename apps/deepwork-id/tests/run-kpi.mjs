@@ -44531,6 +44531,22 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("⛔ Genesi · il riquadro del 3D dice la durata di PROGETTO e scrive i decimali come gli altri; il pannello non finisce sotto la barra (28/11)", () => {
+    /* Seconda passata sulla schermata 3D, misurata nel browser (il banco è `genesi-pannello-3d`): «sequenza 560 ms»
+       dove il 2D della stessa volata dice 567 (il campione dopo lo scatter al posto del nominale), «n=1.68» e
+       «<2.5 cm» col punto, e sotto i 480 px l'ultima opzione del pannello coperta dalla barra del tempo. Qui la
+       guardia che gira sempre, sul sorgente. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const da = pag.indexOf("function updateInfochip(){"), corpo = pag.slice(da, pag.indexOf("\nfunction ", da + 10));
+    ok(da > 0 && corpo.length > 500 && corpo.length < 12000, "il corpo di `updateInfochip` si trova", [da, corpo.length]);
+    eq((corpo.match(/Math\.round\(SIM\.lastDet\)/g) || []).length, 0, "la durata non è più l'ultimo tempo CAMPIONATO");
+    ok(/const seq = Math\.round\(SIM\.fori\.length \? Math\.max\(\.\.\.SIM\.fori\.map\(f=>f\.tNom\)\) : 0\)/.test(corpo), "è il massimo dei tempi NOMINALI dei fori della scena");
+    eq([(corpo.match(/\(n=\$\{fr\.n\}\)/g) || []).length, (corpo.match(/\(n=\$\{gfix\(fr\.n,2\)\}\)/g) || []).length], [0, 1], "l'indice di uniformità passa dal formattatore (virgola)");
+    eq([(corpo.match(/&lt;\$\{_fThr\} cm/g) || []).length, (corpo.match(/&lt;\$\{gfix\(_fThr,1\)\} cm/g) || []).length], [0, 1], "e la soglia dei fini pure");
+    ok(/@media\(max-width:480px\)\{ #params\{bottom:228px;max-height:min\(44vh, calc\(100vh - 344px\)\)\} \}/.test(pag), "sotto i 480 px il pannello sta sopra la barra del tempo a due righe, e non sale sui bottoni in alto");
+    ok(pag.indexOf("@media(max-width:480px){ #params{bottom:228px") > pag.indexOf("#params{display:none;left:8px;right:8px;top:auto;bottom:154px"), "e la regola viene DOPO quella da 154 px: a parità di peso vince l'ultima");
+  });
+
   test("Genesi · capienzaFrase (B3): la frase della capienza vive nel modulo, una sola per i suoi quattro posti (28/11)", () => {
     const riga = { kg: 74, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 };
     eq(genesi.capienzaFrase(riga), "74 kg in un foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "senza soggetto dice «un foro»");
