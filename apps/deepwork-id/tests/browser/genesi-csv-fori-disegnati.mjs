@@ -29,7 +29,9 @@ const CONTROPROVA = process.argv.includes("--controprova");
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
-/* IL DIFETTO DA RIMETTERE, parola per parola come stava prima del 17/09. */
+/* IL DIFETTO DA RIMETTERE, parola per parola come stava prima del 17/09.
+   ⏱️ 27/11: il file lo compone `csvSchedaVolata` in `genesi-data.js` — il difetto si rimette LÌ, dove `k` è il secondo
+   argomento (i KPI della pagina) e le sostituzioni restano valide alla lettera. */
 const DIFETTI = [
   [`  const _gCsv=measureGeom2D(D2), _nfCsv=_gCsv.n;
   const _cKCsv=costoVolata({ nf:_nfCsv, kg:D2.kg, scartoKg:scartoCaricheProprie(D2.holes, D2.kg), mPerf:metriPerforati(_nfCsv, D2.prof, D2.sub, scartoProfonditaProprie(D2.holes, D2.prof)),
@@ -53,7 +55,7 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  if (CONTROPROVA && p.endsWith("apps/genesi/genesi-data.js")) {
     let t = corpo.toString("utf8");
     for (const [a, b] of DIFETTI) {
       const n = t.split(a).length - 1;

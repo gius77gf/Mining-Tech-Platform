@@ -4093,6 +4093,164 @@ export function taglioRealizzabile(dt, innesco, tagli){
    Trasloco B3 (14/09): il legame con l'innesco scelto è uscito anche lui —
    `D2` come primo argomento esplicito, stesso schema delle altre fette. */
 export function innTaglioOk(D2, dt){ return taglioRealizzabile(dt, D2.innesco, INN_TAGLI); }
+/* IL CSV DELLA SCHEDA VOLATA (27/11, l'ultima fetta dei CSV di B3).
+   Lo componeva l'`onclick` di `btn-scheda-csv`: il conto sui fori disegnati, il costo, i verdetti e
+   quaranta righe. È entrato com'era, riga per riga e commento per commento; dalla pagina prendeva solo
+   due cose — il progetto (`D2`) e i KPI che la pagina calcola (`k`, da `computeKPI`) — e sono i due
+   argomenti. Tutto il resto era già qui. Provato due volte: contro il corpo di prima sugli stessi dati, e
+   nel browser, dove il file scaricato prima e dopo il trasloco è lo stesso carattere per carattere. */
+export function csvSchedaVolata(progetto, kpi){
+  const D2 = progetto, k = kpi;
+  /* ⛔ 17/09, dal terzo giro di deep-pass: FORI/CARICA TOTALE/COSTO qui sotto
+     erano gli unici tre valori di questo file presi da `k` (cioè da
+     `computeKPI`, che conta sulla GRIGLIA di progetto — `foriDiProgetto`,
+     righe 3395-3416 — apposta per il confronto A/B fra due progetti astratti,
+     anche quando uno dei due non ha ancora un foro disegnato). Ma il
+     commento due righe sopra promette «stesse cifre della Scheda
+     validatori», e la Scheda validatori — come il Report a riga 3912 — conta
+     sui fori DISEGNATI (`g.n`): un foro aggiunto a mano sulla tela oltre la
+     griglia (12→13, azione normale dell'editor) faceva uscire dallo schermo
+     «13 fori» e nel file archiviato col rapportino «Fori;12», con carica
+     totale e costo calcolati di conseguenza sul numero sbagliato — lo stesso
+     file che il fochino porta in cava accanto al rapportino. Rifatto lo
+     stesso conto del Report, sugli stessi fori che il foglio descrive. */
+  const _gCsv=measureGeom2D(D2), _nfCsv=_gCsv.n;
+  const _cKCsv=costoVolata({ nf:_nfCsv, kg:D2.kg, scartoKg:scartoCaricheProprie(D2.holes, D2.kg), mPerf:metriPerforati(_nfCsv, D2.prof, D2.sub, scartoProfonditaProprie(D2.holes, D2.prof)),
+    cPerf:D2.cPerf, cExpl:D2.cExpl, cInnesco:D2.cInnesco });
+  /* ⛔ IL 07/08 QUESTO FILE ERA LA QUARTA SUPERFICIE CHE NON DICEVA DA DOVE
+     VIENE LA PPV, dopo il foglio stampato (corretto il 06/08), la scheda
+     validatori e il riquadro «Manda a Sentinella». Misurato aprendo DUE VOLTE
+     lo stesso identico progetto, una volta con la legge di sito accesa su tre
+     referti e una volta senza, e affiancando i due file: **una riga su
+     sedici** cambiava — «PPV recettore (mm/s);1.9» contro «;4.1» — e nel file
+     non c'era una parola per distinguerle. Il numero più che dimezzato, tutto
+     il resto identico, e lo schermo intanto scriveva «legge provvisoria:
+     sotto gli 8 referti la pendenza si muove ancora parecchio». Due schede
+     archiviate col rapportino a due mesi di distanza sono confrontabili solo
+     per sbaglio.
+     La frase la compone `provenienzaPpv`, che è la stessa funzione che decide
+     il numero, e `csvRiconciliazione` la scrive già come `ppv_prev_base`: qui
+     era l'unica delle due uscite di Genesi a non prenderla.
+     ⛔ E L'AIRBLAST NON C'ERA PROPRIO — la stessa mancanza corretta nel foglio
+     il 06/08. La scheda validatori ha la sua riga (a 60 m dà 143 dB(L), rosso,
+     dieci sopra il limite USBM/OSM), il commento qui sopra prometteva «stesse
+     cifre della Scheda validatori», e nel file archiviato col rapportino la
+     sovrappressione d'aria non compariva da nessuna parte.
+     ⚠️ Il verdetto lo dicono `esitoPpv`/`esitoAirblast`, non un `>` scritto
+     qui: in un foglio di calcolo le due celle si potrebbero confrontare a
+     mano, ma «non si può dire se è sotto soglia» — il caso in cui il limite
+     non è calcolabile — non si ricava da due celle di cui una è vuota. */
+  /* ⛔ E DAL 09/08 LA STESSA FAMIGLIA UN PIANO PIÙ SOTTO: la MIC. Il file
+     usciva con «MIC carica per ritardo (kg);60» su un progetto **senza
+     nessun foro disegnato** — la carica di un foro solo, cioè il numero più
+     basso possibile — e sotto ci scriveva un airblast di 126,8 dB(L) e un
+     «sotto il limite USBM/OSM» che nessuno aveva misurato. Adesso la MIC può
+     essere `null`, e qui non diventa né uno zero né un trattino: la cella
+     resta vuota (la regola dieci righe più giù) e accanto c'è la riga che
+     **dice perché**, con la stessa frase che legge chi guarda lo schermo.
+     ⚠️ `airblastDb` risponde `null` a sua volta, quindi `esitoAirblast`
+     scrive «non calcolabile» invece del verdetto tranquillo: la catena si
+     regge da sola, senza un `if` scritto qui dentro. */
+  const _mic=k.mic, _db=k.db;
+  const _eP=esitoPpv(k.ppv, k.lim), _eA=esitoAirblast(_db);
+  const _senzaDistCsv=ppvSenzaDistanza(D2.recDist);
+  const rows=[
+    ['Maglia', k.maglia],
+    ['Esplosivo', k.setup],
+    ['Fori', _nfCsv],
+    /* 26/11 — quanti fori hanno valori loro (uno zero è un conto, non un vuoto),
+       e più sotto le due previsioni che per quei fori NON sono state fatte */
+    ['Fori con valori propri', contaValoriPropri(D2.holes).fori],
+    ['Carica totale (kg)', _cKCsv.qtot===null?null:Math.round(_cKCsv.qtot)],
+    /* stessa forma della MIC dieci righe più giù: la cella vuota da sola dice
+       «non c'è» e lascia credere a una dimenticanza, la riga accanto dice che
+       è una non-misurabilità e QUALE campo la produce */
+    ['Esito carica totale', _cKCsv.qtot===null?'non calcolabile':'contata sui fori del disegno'],
+    ['Powder factor (kg/m3)', k.pf],
+    ['X20 (cm)', k.x20], ['X50 (cm)', k.x50], ['X80 (cm)', k.x80],
+    /* ⛔ E LE QUATTRO CELLE SOPRA MENTIVANO IN DUE VERSI INSIEME. Con la
+       carica per foro illeggibile il file archiviato col rapportino usciva
+       con «Powder factor (kg/m3);0» — che si legge «poca carica» — e
+       «X50 (cm);97» contro i 27 veri, cioè una previsione di masselli. Adesso
+       le celle restano VUOTE (la regola della cella vuota, come per la MIC e
+       il limite di norma) e questa riga dice che è una non-misurabilità e
+       QUALE campo la produce. */
+    ['Esito frammentazione', k.fragCalcolabile?'calcolata (Kuz-Ram / Rosin-Rammler)':'non calcolabile'],
+    ['Perche la frammentazione non e calcolabile', k.fragCalcolabile?'':k.fragChe],
+    ['Avviso frammentazione sul foro tipo', k.fragCalcolabile?avvisoForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA, 'la pezzatura'):''],
+    ['PPV recettore (mm/s)', k.ppv], ['Limite PPV (mm/s)', k.lim],
+    /* la norma esce ACCANTO alla sua soglia: quando la cella del limite è vuota
+       è l'unica cosa che dice perché — e quando è piena dice a che cosa si
+       riferisce quel numero, che in un file archiviato col rapportino conta */
+    /* ⛔ QUI USCIVA «DIN residenziale @ null Hz» — la parola `null` scritta in
+       un file che si apre in Excel, e la stessa frase era scritta una seconda
+       volta nel file per Sentinella. Una sola funzione, nel modulo, e le due
+       uscite non possono più scostarsi. */
+    ['Norma PPV', normaConFrequenza(D2.recNorma, D2.recFreq)],
+    ['Esito PPV', _eP.verdetto],
+    /* ⛔ QUESTA CELLA USCIVA VUOTA MENTRE LE DUE SOPRA DICEVANO «67627.4» E
+       «SUPERA» (10/08). Il file si apre in Excel a casa del cliente e si
+       archivia col rapportino: una distanza vuota accanto a un superamento si
+       legge come una cella dimenticata, non come la RAGIONE per cui quel
+       superamento non esiste. È la stessa forma già usata per la carica
+       totale, la MIC e il costo — la cella resta vuota e la riga accanto dice
+       che è una non-misurabilità e quale campo la produce. */
+    ['Distanza recettore (m)', D2.recDist],
+    ['Esito distanza recettore', _senzaDistCsv?'non leggibile':'inserita nel progetto'],
+    ['Perche la distanza recettore non e leggibile', _senzaDistCsv?_senzaDistCsv.che:''],
+    ['MIC carica per ritardo (kg)', _mic],
+    /* la ragione esce ACCANTO alla cella vuota, come la norma esce accanto al
+       limite mancante otto righe più su: una cella vuota da sola dice «non
+       c'è» e lascia credere a una dimenticanza, non a una non-misurabilità */
+    ['Esito MIC', k.micCalcolabile?'contata sui fori del disegno':'non calcolabile'],
+    ['Perche la MIC non e calcolabile', k.micCalcolabile?'':k.micChe],
+    /* 27/11 — quali fori la formano e quando: la stessa frase della scheda e del foglio (`micDaMostrare().chi`).
+       Riga in più, in coda al gruppo della MIC: chi legge il file per nome del parametro non se ne accorge. */
+    ['Fori che formano la MIC', k.micCalcolabile?(k.micChi||''):''],
+    ['Base della previsione PPV', k.ppvBase&&k.ppvBase.breve],
+    ['Referti della legge di sito', k.ppvBase&&k.ppvBase.fonte==='sito' ? k.ppvBase.referti : ''],
+    /* gli avvisi escono in una cella loro e per intero: «provvisoria» ed
+       «estrapola» sono le due ragioni per cui questo numero si muoverà, e in
+       `breve` ci stanno come due parole — qui c'è spazio per la frase che le
+       spiega, che è quella che legge lo schermo */
+    ['Avvisi sulla previsione PPV', (k.ppvBase&&k.ppvBase.avvisi||[]).join(' ')],
+    ['Airblast previsto (dB(L))', _db],
+    ['Limite airblast (dB(L))', AIRBLAST_LIMITE_DB],
+    ['Esito airblast', _eA.verdetto],
+    /* ⛔ E QUI USCIVANO TRE ZERI: `Math.round(null)` fa 0, e in un file
+       archiviato col rapportino «Sgombero persone 4x (m);0» è la riga più
+       pericolosa che questo CSV possa contenere. Le tre celle restano vuote e
+       le due righe accanto dicono che cos'è e quale campo sistemare — la
+       stessa forma già usata per la MIC e per il costo. */
+    ['Gittata flyrock (m)', k.fly],
+    ['Sgombero mezzi 2x (m)', k.flyMezzi],
+    ['Sgombero persone 4x (m)', k.flyPersone],
+    ['Esito gittata flyrock', k.flyCalcolabile?'stimata su Richards&Moore/McKenzie/Lundborg':'non calcolabile'],
+    ['Perche la gittata non e calcolabile', k.flyCalcolabile?'':k.flyChe],
+    ['Avviso gittata sul foro tipo', k.flyCalcolabile?avvisoForoTipo(D2.holes, CAMPI_DELLA_GITTATA, 'la gittata'):''],
+    ['Presplit', k.presplit?'si':'no'],
+    /* ⛔ E QUI IL FILE ARCHIVIATO COL RAPPORTINO PORTAVA UN COSTO PIÙ BASSO DEL
+       VERO: senza la carica per foro l'addendo dell'esplosivo spariva e la
+       cella diceva 1.190 al posto di 2.270, senza un segno che lo dicesse.
+       Adesso la cella resta vuota e le due righe accanto dicono che cos'è e
+       quale campo sistemare — come per la MIC e per il limite di norma. */
+    ['Costo totale stima (EUR)', _cKCsv.calcolabile?Math.round(_cKCsv.tot):null],
+    ['Esito costo', _cKCsv.calcolabile?'contato sui prezzi unitari inseriti':'non calcolabile'],
+    ['Perche il costo non e calcolabile', _cKCsv.calcolabile?'':_cKCsv.che],
+  ];
+  /* ⛔ `null` NON SI SCRIVE IN UN FILE, e qui ci finiva scritto per intero.
+     Misurato il 03/08 aprendo una volata salvata con un codice di normativa che
+     Genesi non riconosce (`apri` fa `Object.assign`, senza controlli): la riga
+     usciva «Limite PPV (mm/s);null». La stessa `null` che nel file per
+     Sentinella è una cella VUOTA da settimane, con la ragione scritta sopra
+     `_sentNum` — la risposta era in casa, duecento righe più in giù. Qui non
+     capitava perché le righe si univano con `+`, che di `null` fa la parola.
+     ⚠️ E le celle passano da `csvCell`: è un file che si apre in Excel a casa
+     del cliente, come lo storico della riconciliazione. */
+  let csv='parametro;valore\n'
+    +rows.map(r=>csvCell(r[0])+';'+csvCell(r[1]===null||r[1]===undefined?'':r[1])).join('\n')+'\n';
+  return csv;
+}
 /* IL CSV DEL CONFRONTO A/B (27/11, fetta di B3: Genesi continua a uscire dalla pagina).
    Lo componeva l'`onclick` di `cmpExport`. È entrato com'era, riga per riga e commento per commento
    (provato sugli stessi due scatti contro il corpo di prima: identico carattere per carattere): non

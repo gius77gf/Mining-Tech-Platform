@@ -20,6 +20,16 @@ import { mostra } from "./mostra.mjs";
 import * as _tok from "./tokenizza.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+/* 27/11 — il CSV della scheda volata lo compone `csvSchedaVolata` (genesi-data.js), non più la pagina. Le prove di
+   SORGENTE che cercavano le sue righe nella pagina le cercano nel CORPO di quella funzione — non nel modulo intero,
+   dove «Esito costo» lo scrive anche `csvConfrontoAB` e la prova resterebbe verde con la riga tolta dalla scheda.
+   Il corpo finisce alla prima graffa a colonna zero. */
+function _corpoCsvScheda() {
+  const m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), i = m.indexOf("export function csvSchedaVolata(");
+  if (i < 0) return "";
+  const j = m.indexOf("\n}\n", i);
+  return j < 0 ? "" : m.slice(i, j + 3);
+}
 const app = (name, file) => import(join(HERE, `../../${name}/${file}`));
 
 const scudo = await app("scudo", "scudo-data.js");
@@ -23999,7 +24009,8 @@ test("⛔ Scudo · andamento indici: il verso letto su giornate ancora da contar
        `_sentCell` è salita di là il 12/09 (unità 122), e la pagina non ne
        tiene più una copia da controllare. */
     const RIGHE = [
-      ["scheda volata", sorgente, "+rows.map(r=>csvCell(r[0])+';'+csvCell("],
+      /* ⏱️ 27/11: anche «scheda volata» si legge dal modulo — dal corpo di `csvSchedaVolata`, che è chi compone il file. */
+      ["scheda volata", _corpoCsvScheda(), "+rows.map(r=>csvCell(r[0])+';'+csvCell("],
       /* ⏱️ 27/11: anche «legge di sito» si legge dal modulo — il file lo compone `csvLeggeDiSito`. L'ancora porta con sé
          l'ultima cella (`p.fonte`): `].map(csvCell).join(';')` da solo combacerebbe anche con `csvRiconciliazione`. */
       ["legge di sito", readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"), "p.fonte||''].map(csvCell).join(';')"],
@@ -29559,8 +29570,11 @@ console.log("\n— Campo: i file che escono —");
     /* la bandiera va LETTA, non solo importata (regola 20) */
     ok(/\.calcolabile/.test(pag), "e la bandiera `calcolabile` la legge davvero");
     /* i quattro documenti che ESCONO devono nominare la non-calcolabilità */
-    for (const dove of ["Esito MIC", "non calcolabile"])
-      ok(pag.includes(dove), `il testo «${dove}» sta nella pagina`);
+    /* ⏱️ 27/11: il CSV della scheda lo compone il modulo. La riga si cerca dove il file si forma, e con la bandiera
+       che deve leggere — più stretta di prima, che si accontentava delle due parole in un punto qualunque della pagina. */
+    ok(_corpoCsvScheda().includes("['Esito MIC', k.micCalcolabile?'contata sui fori del disegno':'non calcolabile'],"),
+      "il CSV della scheda volata scrive «Esito MIC» leggendo la bandiera");
+    ok(pag.includes("non calcolabile"), "il testo «non calcolabile» sta nella pagina");
   });
 
   test("⛔ Genesi · micFinestra è USCITA dalla pagina, non copiata", () => {
@@ -31965,8 +31979,11 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
        volata usava `k.cost` (griglia di progetto) invece di rifare il conto
        sui fori disegnati come fa il foglio stampabile. Adesso lo rifà anche
        lui, con lo stesso `costoVolata`. */
+    /* ⏱️ 27/11: la quarta chiamata è salita nel modulo insieme al CSV della scheda (`csvSchedaVolata`). Il conto resta
+       quattro e resta diviso: tre nella pagina, una dove si compone il file — se tornasse nella pagina sarebbero 4 e 1. */
     const chiamate = (srcG12.match(/costoVolata\s*\(/g) || []).length;
-    eq(chiamate, 4, `i quattro punti che costavano una volata la chiedono al modulo (trovate ${chiamate})`);
+    const nellaScheda = (_corpoCsvScheda().match(/costoVolata\s*\(/g) || []).length;
+    eq([chiamate, nellaScheda], [3, 1], `i quattro punti che costavano una volata la chiedono al modulo: tre nella pagina, uno nel CSV della scheda (trovate ${chiamate} e ${nellaScheda})`);
     eq(/\bqtot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "la moltiplicazione dell'esplosivo non è più nella pagina");
     eq(/_kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "né nella scheda validatori");
     eq(/kgTot\s*\*\s*\(D2\.cExpl/.test(srcG12), false, "né nel foglio stampabile");
@@ -31980,9 +31997,10 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/costCalcolabile/.test(srcG12), true, "la bandiera del costo esiste");
     eq((srcG12.match(/costCalcolabile/g) || []).length >= 3, true,
       "e la leggono la scheda CSV e chi la produce, non solo il modulo");
-    eq(/Esito costo/.test(srcG12), true, "il CSV della scheda volata dichiara l'esito del costo");
-    eq(/Esito carica totale/.test(srcG12), true, "e quello della carica totale");
-    eq(/Perche il costo non e calcolabile/.test(srcG12), true, "con la ragione accanto alla cella vuota");
+    /* ⏱️ 27/11: le tre righe si cercano nel corpo di `csvSchedaVolata`, che è chi compone il file */
+    eq(/\['Esito costo', _cKCsv\.calcolabile\?/.test(_corpoCsvScheda()), true, "il CSV della scheda volata dichiara l'esito del costo");
+    eq(/\['Esito carica totale', _cKCsv\.qtot===null\?/.test(_corpoCsvScheda()), true, "e quello della carica totale");
+    eq(/\['Perche il costo non e calcolabile', _cKCsv\.calcolabile\?'':_cKCsv\.che\]/.test(_corpoCsvScheda()), true, "con la ragione accanto alla cella vuota");
     /* la sintesi salvata nello storico è un DOCUMENTO: ci finiva «null kg» */
     eq(/\+k\.qtot\+' kg/.test(srcG12), false, "la sintesi della volata non incolla più il valore grezzo");
   });
@@ -32362,8 +32380,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/fragCalcolabile/.test(srcG13), true, "la bandiera esiste");
     eq((srcG13.match(/fragCalcolabile/g) || []).length >= 4, true,
       "e la leggono il CSV, il foglio stampabile, lo storico e la riconciliazione");
-    eq(/Esito frammentazione/.test(srcG13), true, "il CSV della scheda volata dichiara l'esito");
-    eq(/Perche la frammentazione non e calcolabile/.test(srcG13), true,
+    /* ⏱️ 27/11: le due righe si cercano nel corpo di `csvSchedaVolata`, e con la bandiera che leggono */
+    eq(/\['Esito frammentazione', k\.fragCalcolabile\?/.test(_corpoCsvScheda()), true, "il CSV della scheda volata dichiara l'esito");
+    eq(/\['Perche la frammentazione non e calcolabile', k\.fragCalcolabile\?'':k\.fragChe\]/.test(_corpoCsvScheda()), true,
       "con la ragione accanto alle celle vuote");
     /* la sintesi salvata nello storico è un DOCUMENTO: ci finiva «X50 97 cm»
        su una volata sana, e con la correzione a metà «X50 null cm» */
@@ -33259,7 +33278,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
       "il foglio stampabile ha la terza ragione: senza distanza non c'è verdetto, e lo dice");
     eq(/dist:_m\.distLeggibile\?\+D2\.recDist:null/.test(srcG16), true,
       "⛔ e il file per Sentinella non manda più `+null` = **0**: un recettore a zero metri, in un'altra app, è un fatto");
-    eq(/\['Esito distanza recettore'/.test(srcG16), true,
+    eq(/\['Esito distanza recettore'/.test(_scG16(_corpoCsvScheda())), true,   // ⏱️ 27/11: il file lo compone `csvSchedaVolata`
       "nel CSV la cella vuota non resta muta: accanto c'è la riga che dice che è una non-misurabilità");
     /* ⛔ E LE SOGLIE, PER ISCRITTO: la riga di B0-decies che non si discute */
     eq(/case 'din-sens': return n<10\?3:\(n<50\?8:10\);/.test(_scG16(_rfG16(join(HERE, "../../genesi/genesi-data.js"), "utf8"))), true,
@@ -37467,8 +37486,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq(quante(/\|\|\s*18\)/g), 0, "nessun `|| 18` è rimasto in tutta la pagina");
     eq(/const nf=foriDiProgetto\(D2\.perRow, D2\.file\);/.test(CODICE_G), true,
       "`computeKPI` chiede la griglia alla funzione che sa dire di no");
-    eq(quante(/metriPerforati\(/g), 4,
-      "e i metri perforati sono QUATTRO chiamate (17/09: anche il CSV della scheda li rifà sui fori disegnati, non più tre)");
+    eq([quante(/metriPerforati\(/g), (_tok.senzaCommenti(_corpoCsvScheda()).match(/metriPerforati\(/g) || []).length], [3, 1],
+      "e i metri perforati sono QUATTRO chiamate (17/09: anche il CSV della scheda li rifà sui fori disegnati, non più tre) — ⏱️ 27/11: tre nella pagina e la quarta nel modulo, dentro `csvSchedaVolata`");
     eq(quante(/\(D2\.prof\+\(D2\.sub\|\|0\)\)/g), 0, "la forma vecchia dei metri non c'è più nei KPI né nel foglio");
     eq(quante(/\(H\+\(D2\.sub\|\|0\)\)/g), 0, "né nella scheda");
     /* la modale della firma: la griglia inventata decideva i tempi di
@@ -43997,7 +44016,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\)\) : '',/.test(pag), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
     eq((pag.match(/\+\(_m2\.chi\?' '\+_rEsc\(_m2\.chi\):''\)\}\);/g) || []).length, 3, "⛔ la scheda la scrive in tutti e TRE i rami in cui la MIC si conta (con la soglia, senza la soglia, senza la distanza)");
     ok(/_rM\.calcolabile \? gnum\(_rMic,1\)\+' kg \(finestra 8 ms\)'\+\(_rM\.chi\?'<br>'\+esc\(_rM\.chi\):''\)\n/.test(pag), "e il foglio la stampa sotto il numero");
-    ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(pag) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(pag), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");
+    ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(pag) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(_corpoCsvScheda()), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");
     const mod = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
     eq([(mod.match(/_finestreDiCarica\(H, kg\)/g) || []).length, (mod.match(/t0 \+ FINESTRA_MIC_MS\)/g) || []).length, /t0 \+ 8\b/.test(mod)], [5, 1, false], "⛔ nel modulo la finestra si conta in UN posto solo: la definizione e i suoi quattro chiamanti (il numero, chi la forma, le cariche nel tempo, i fori da colorare sulla pianta), e nessun «+ 8» scritto a mano altrove");
   });
@@ -44160,6 +44179,54 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/const righePiano=righePianoDiCarico\(D2\.holes, D2\);/.test(pag) && /const csv=pianoCsvGenesi\(righePiano\);/.test(pag) && /pianoDaGenesi\(righePiano,/.test(pag), "la pagina chiede le righe al modulo, e con le STESSE righe scrive il file e il piano per Campo");
     eq(/relief:h\.relief!=null/.test(pag), false, "⛔ nella pagina quelle righe non ci sono più: non è rimasta una seconda copia");
   });
+  test("⛔ Genesi · csvSchedaVolata: il file della scheda volata lo compone il modulo, identico a quello che scaricava la pagina", () => {
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9,
+      recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12 };
+    const fa = (q, ritocca) => { const d = { ...P, ...q }; d.holes = genesi.generaMaglia(d.B, d.S, d.file, d.perRow, d.bf, d.stagger);
+      genesi.sequenzaSuMaglia(d.holes, d.ritardo, d.ritardoFila, d.S, d.dir, d.sequenza); if (ritocca) ritocca(d); return d; };
+    /* i KPI li calcola la pagina (`computeKPI`): qui sono scritti a mano, con i valori che la pagina dà su questa volata */
+    const K = (q) => ({ maglia: "3×3.5 m · Ø102 · 10 m", setup: "ANFO standard (sfuso)", pf: 0.55, x20: 13, x50: 28, x80: 50, fragCalcolabile: true, ppv: 11, lim: 15, mic: 116, db: 129, micCalcolabile: true,
+      micChi: "La MIC la formano i fori 4 e 5.", ppvBase: { breve: "da litologia (Calcare)", fonte: "manuale", referti: 0, avvisi: [] }, fly: 101, flyMezzi: 202, flyPersone: 404, flyCalcolabile: true, presplit: false, ...q });
+    const righe = (csv) => Object.fromEntries(shell.leggiCsv(csv).righe.filter((r) => r.length > 1).map((r) => [r[0], r[1]]));
+    const csv = genesi.csvSchedaVolata(fa({}), K({}));
+    eq(csv, ["parametro;valore", "Maglia;3×3.5 m · Ø102 · 10 m", "Esplosivo;ANFO standard (sfuso)", "Fori;16", "Fori con valori propri;0", "Carica totale (kg);928", "Esito carica totale;contata sui fori del disegno",
+      "Powder factor (kg/m3);0.55", "X20 (cm);13", "X50 (cm);28", "X80 (cm);50", "Esito frammentazione;calcolata (Kuz-Ram / Rosin-Rammler)", "Perche la frammentazione non e calcolabile;", "Avviso frammentazione sul foro tipo;",
+      "PPV recettore (mm/s);11", "Limite PPV (mm/s);15", "Norma PPV;DIN residenziale @ 25 Hz", "Esito PPV;sotto soglia ma vicino", "Distanza recettore (m);300", "Esito distanza recettore;inserita nel progetto",
+      "Perche la distanza recettore non e leggibile;", "MIC carica per ritardo (kg);116", "Esito MIC;contata sui fori del disegno", "Perche la MIC non e calcolabile;", "Fori che formano la MIC;La MIC la formano i fori 4 e 5.",
+      "Base della previsione PPV;da litologia (Calcare)", "Referti della legge di sito;", "Avvisi sulla previsione PPV;", "Airblast previsto (dB(L));129", "Limite airblast (dB(L));133", "Esito airblast;sotto il limite USBM/OSM di 133 dB(L)",
+      "Gittata flyrock (m);101", "Sgombero mezzi 2x (m);202", "Sgombero persone 4x (m);404", "Esito gittata flyrock;stimata su Richards&Moore/McKenzie/Lundborg", "Perche la gittata non e calcolabile;", "Avviso gittata sul foro tipo;",
+      "Presplit;no", "Costo totale stima (EUR);2979", "Esito costo;contato sui prezzi unitari inseriti", "Perche il costo non e calcolabile;", ""].join("\n"),
+      "⛔ il testo esatto, quaranta righe più l'intestazione: è il file che la pagina scaricava prima del trasloco, carattere per carattere");
+    eq(genesi.righeDiDatoCsv(csv), 40, "quaranta righe di dato: è il numero che il messaggio di conferma dichiara");
+    /* ⛔ i fori si contano sul DISEGNO, non sulla griglia: un foro in più e due con valori loro */
+    const r1 = righe(genesi.csvSchedaVolata(fa({}, (d) => { d.holes[2].kg = 0; d.holes[4].prof = 8.5; d.holes[4].stem = 1.5; d.holes.push({ ...d.holes[0], id: "x", mx: 30, my: 3 }); }), K({})));
+    eq([r1["Fori"], r1["Fori con valori propri"], r1["Carica totale (kg)"], r1["Costo totale stima (EUR)"]], ["17", "2", "928", "3066"],
+      "⛔ diciassette fori disegnati su una griglia da sedici: il file conta i diciassette, toglie la carica del foro scarico (17×58−58) e rifà il costo sui metri veri");
+    ok(/^2 fori hanno un valore proprio di carica, profondità o borraggio: la pezzatura è calcolata sul FORO TIPO/.test(r1["Avviso frammentazione sul foro tipo"]) && /^2 fori hanno un valore proprio di carica o borraggio: la gittata è calcolata sul FORO TIPO/.test(r1["Avviso gittata sul foro tipo"]),
+      "e i due avvisi sul foro tipo dicono quanti fori escono dal conto della pezzatura e della gittata");
+    /* ⛔ quello che non si conta è una cella VUOTA con la ragione accanto — mai uno zero, mai la parola «null» */
+    /* (un foro ha un borraggio suo: così l'avviso sul foro tipo AVREBBE qualcosa da dire, e deve tacere lo stesso dove pezzatura e gittata non si contano) */
+    const vuoto = genesi.csvSchedaVolata(fa({ kg: null, recDist: null, cExpl: null }, (d) => { d.holes[4].stem = 1.5; }), K({ pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false, fragChe: "la carica per foro non è leggibile", ppv: null, lim: null, mic: null, db: null,
+      micCalcolabile: false, micChe: "manca la carica", micChi: "frase che non deve uscire", fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false, flyChe: "manca il borraggio", ppvBase: null })), r2 = righe(vuoto);
+    eq(["Carica totale (kg)", "Powder factor (kg/m3)", "X50 (cm)", "PPV recettore (mm/s)", "Limite PPV (mm/s)", "Distanza recettore (m)", "MIC carica per ritardo (kg)", "Fori che formano la MIC", "Base della previsione PPV", "Airblast previsto (dB(L))", "Gittata flyrock (m)", "Sgombero persone 4x (m)", "Costo totale stima (EUR)", "Avviso frammentazione sul foro tipo", "Avviso gittata sul foro tipo"].map((c) => r2[c]),
+      Array(15).fill(""), "⛔ quindici celle vuote: carica, pezzatura, PPV, limite, distanza, MIC (e la frase sui fori, che senza MIC non esce), airblast, gittata, sgomberi, costo, e nessun avviso sul foro tipo dove il conto non c'è");
+    eq([r2["Esito carica totale"], r2["Esito frammentazione"], r2["Perche la frammentazione non e calcolabile"], r2["Esito PPV"], r2["Esito distanza recettore"], r2["Esito MIC"], r2["Perche la MIC non e calcolabile"], r2["Esito airblast"], r2["Esito gittata flyrock"], r2["Perche la gittata non e calcolabile"], r2["Esito costo"]],
+      ["non calcolabile", "non calcolabile", "la carica per foro non è leggibile", "non si può dire se è sotto soglia", "non leggibile", "non calcolabile", "manca la carica", "non calcolabile", "non calcolabile", "manca il borraggio", "non calcolabile"],
+      "e accanto a ogni cella vuota c'è la riga che dice che cos'è: undici esiti, nessuno tranquillo");
+    ok(/^la distanza del recettore non è un numero leggibile/.test(r2["Perche la distanza recettore non e leggibile"]) && /^la carica per foro non è un numero leggibile/.test(r2["Perche il costo non e calcolabile"]), "con la ragione della distanza e quella del costo scritte per esteso");
+    ok(vuoto.includes("\nLimite PPV (mm/s);\n") && !/undefined|NaN|\bnull\b/.test(csv + vuoto), "⛔ «Limite PPV (mm/s);» resta una cella vuota — il 03/08 usciva «;null» — e in nessuna cella c'è «undefined», «NaN», «null»");
+    /* la legge di sito, una norma che Genesi non riconosce, il presplit, e le celle che una formula o un `;` romperebbero */
+    const sito = genesi.csvSchedaVolata(fa({ recNorma: "uni-9916" }), K({ maglia: "=1+1", setup: "ANFO; \"sfuso\"", presplit: true, ppvBase: { breve: "legge di sito (3 referti)", fonte: "sito", referti: 3, avvisi: ["Legge provvisoria.", "Pochi referti."] } })), r3 = righe(sito);
+    eq([r3["Norma PPV"], r3["Base della previsione PPV"], r3["Referti della legge di sito"], r3["Avvisi sulla previsione PPV"], r3["Presplit"]], ["uni-9916 @ 25 Hz", "legge di sito (3 referti)", "3", "Legge provvisoria. Pochi referti.", "si"],
+      "con la legge di sito il file dice su quanti referti poggia e porta gli avvisi per esteso; i referti restano VUOTI quando la legge non è di sito (qui sopra), non zero");
+    ok(sito.includes("\nMaglia;'=1+1\n") && sito.includes("\nEsplosivo;\"ANFO; \"\"sfuso\"\"\"\n") && r3["Esplosivo"] === "ANFO; \"sfuso\"", "le celle passano da `csvCell`: apostrofo davanti a una formula, virgolette attorno a un `;` — e rilette tornano intere");
+    /* la pagina chiede il file al modulo, e non ne tiene una seconda copia */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/if\(_senzaPianta\('La scheda volata'\)\) return;\n  const k=computeKPI\(\);\n[^]{0,420}\n  const csv=csvSchedaVolata\(D2, k\);\n/.test(pag), "la pagina controlla che la pianta ci sia, calcola i KPI di questo progetto e chiede il file al modulo");
+    eq([/\['Esito carica totale'/.test(pag), /Perche la MIC non e calcolabile/.test(pag), /_cKCsv/.test(pag)], [false, false, false], "⛔ e nella pagina quelle righe non ci sono più: non è rimasta una seconda copia");
+    ok(/Scheda volata esportata: '\+_ricPlur\(righeDiDatoCsv\(csv\),'parametro','parametri'\)/.test(pag) && !/Scheda volata esportata: '\+_ricPlur\(rows\.length/.test(pag), "⛔ il messaggio di conferma conta le righe del FILE uscito: `rows` è salita nel modulo, e nella pagina sarebbe un nome libero");
+  });
+
   test("⛔ Genesi · eUnTocco e i tocchi sulla pianta: un dito conduce, il secondo ferma tutto, col dito si crea alzandolo", () => {
     eq(genesi.eUnTocco(100, 100, 100, 100), true, "il dito si alza dov'era: è un tocco");
     eq([genesi.eUnTocco(100, 100, 106, 108), genesi.eUnTocco(100, 100, 107, 107.1)], [false, true], "⛔ 10 px esatti non sono più un tocco (6-8-10), 9,97 sì: la soglia è esclusiva");

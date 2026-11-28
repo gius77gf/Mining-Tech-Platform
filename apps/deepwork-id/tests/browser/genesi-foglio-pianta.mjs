@@ -99,7 +99,7 @@ const DIFETTI = [
   /* 20 · il disegno delle cariche nel tempo non entra più nel foglio */
   [PAGINA, "   +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')\n", ""],
   /* 21 · il CSV della scheda volata non dice più chi forma la MIC */
-  [PAGINA, "    ['Fori che formano la MIC', k.micCalcolabile?(k.micChi||''):''],\n", "    ['Fori che formano la MIC', ''],\n"],
+  [MODULO, "    ['Fori che formano la MIC', k.micCalcolabile?(k.micChi||''):''],\n", "    ['Fori che formano la MIC', ''],\n"],
   /* 22 · sulla pianta nessun foro ha più il fondo arancio */
   [MODULO, "fill=\"' + (nellaMic.has(p.i) ? '#ffd9b8' : '#fff') + '\"", "fill=\"' + ('#fff') + '\""],
   /* 23 · il fondo arancio anche quando ogni foro parte da solo: tutta la pianta colorata */

@@ -162,6 +162,9 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     ["una fila", volata({ file: 1 })], ["la più fitta", volata({ perRow: 30, file: 6 })],
     /* un foro solo: è la veste che fa uscire i singolari («1 foro», «1 istante») — senza, la prova sui plurali non avrebbe niente da leggere */
     ["un foro solo", volata({ file: 1, perRow: 1 })]];
+  const RECETTORE_E_PREZZI = { recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12 };
+  const kpiScheda = (d, q) => ({ maglia: "3×3.5 m · Ø102 · 10 m", setup: "ANFO standard (sfuso)", pf: 0.55, x20: 13, x50: 28, x80: 50, fragCalcolabile: true, ppv: 11, lim: 15, mic: genesi.micFinestra(d.holes, d.kg), db: 129, micCalcolabile: true,
+    micChi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)), ppvBase: { breve: "da litologia (Calcare)", fonte: "manuale", referti: 0, avvisi: [] }, fly: 101, flyMezzi: 202, flyPersone: 404, flyCalcolabile: true, presplit: false, ...q });
   for (const [veste, d] of VESTI) {
     doc("genesi", "piantaPerFoglio " + veste, () => genesi.piantaPerFoglio(d));
     doc("genesi", "piantaPerFoglio " + veste + " (telefono)", () => genesi.piantaPerFoglio(d, { larghezza: 358 }));
@@ -169,7 +172,12 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     doc("genesi", "diagrammaTempiPerFoglio " + veste, () => genesi.diagrammaTempiPerFoglio(d.holes, d.kg));
     doc("genesi", "piano di carico " + veste, () => pontiG.pianoCsvGenesi(genesi.righePianoDiCarico(d.holes, d)));
     doc("genesi", "fraseFinestraMic " + veste, () => "MIC " + genesi.micFinestra(d.holes, d.kg) + " kg. " + genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)));
+    /* 27/11: il CSV della scheda volata lo compone il modulo. I KPI li calcola la pagina (`computeKPI`, fuori portata di node): qui sono
+       quelli di una volata tipo scritti a mano, e variano con la veste solo la MIC e la sua frase, che il modulo sa contare. */
+    doc("genesi", "csvSchedaVolata " + veste, () => genesi.csvSchedaVolata({ ...d, ...RECETTORE_E_PREZZI }, kpiScheda(d, {})));
   }
+  doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata({ ...VESTI[1][1], ...RECETTORE_E_PREZZI, kg: null, recDist: null, cExpl: null }, kpiScheda(VESTI[1][1], { pf: null, x20: null, x50: null, x80: null, fragCalcolabile: false,
+    fragChe: "la carica per foro non è leggibile", ppv: null, lim: null, mic: null, db: null, micCalcolabile: false, micChe: "la carica per foro non è leggibile", fly: null, flyMezzi: null, flyPersone: null, flyCalcolabile: false, flyChe: "la carica per foro non è leggibile", ppvBase: null })));
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,
      e senza questo «Altri 1 gruppi» passerebbe (controprova del 27/11: rimesso il difetto, la prova restava verde) */
   doc("genesi", "fraseFinestraMic due gruppi alla pari", () => genesi.fraseFinestraMic(genesi.finestraDellaMic([0, 0, 42, 84, 84].map((t, i) => ({ tDet: t, seq: i })), 58)));

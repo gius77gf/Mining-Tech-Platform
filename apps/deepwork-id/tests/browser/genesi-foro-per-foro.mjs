@@ -148,7 +148,7 @@ const DIFETTI = [
   [PAGINA, `(_flyTipo?' <span id="fly-foro-tipo">foro tipo</span>':'')`, `''`],
   [PAGINA, `cls:(_flyTipo && _flyCls==='sv-ok')?'sv-warn':_flyCls,`, `cls:_flyCls,`],
   [PAGINA, `why:(_flyTipo?'<b>⚠ '+_rEsc(_flyTipo)+'</b> Le distanze di sgombero qui sopra valgono per il foro tipo. ':'')+`, `why:`],
-  [PAGINA, `['Avviso gittata sul foro tipo', k.flyCalcolabile?avvisoForoTipo(D2.holes, CAMPI_DELLA_GITTATA, 'la gittata'):''],`, `['Avviso gittata sul foro tipo', ''],`],
+  [MODULO, `['Avviso gittata sul foro tipo', k.flyCalcolabile?avvisoForoTipo(D2.holes, CAMPI_DELLA_GITTATA, 'la gittata'):''],`, `['Avviso gittata sul foro tipo', ''],`],
   [MODULO, `const C = CAMPI_PER_FORO.filter((c) => !Array.isArray(campi) || campi.includes(c));`, `const C = CAMPI_PER_FORO.slice();`],
   /* il piede nel DXF (26/11): la pagina non passa il progetto (niente piedi), e il piede va dalla parte sbagliata */
   [PAGINA, `const dxf=dxfPianoFori(D2.holes, D2.diam, D2.profilo, D2);`, `const dxf=dxfPianoFori(D2.holes, D2.diam, D2.profilo);`],
