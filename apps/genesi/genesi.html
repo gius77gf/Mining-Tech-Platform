@@ -2187,7 +2187,16 @@ function buildSim(){
   }
   /* ---- deposito muckpile: heightfield + eventi temporali ---- */
   const cell = CAL.muckpile.cellaM;
-  const gx0 = -8, gx1 = Lm+8, gz0 = -18, gz1 = depth+1;
+  /* ⏱️ 29/11 — IL FOGLIO DEL DEPOSITO CONTIENE OGNI SASSO. Era fisso: 8 m oltre i fori ai lati e 18 m davanti al
+     fronte. Misurato sulla volata d'esempio: il 2,7–4,7 % dei sassi (secondo la qualità) atterra oltre i 18 m, fino a
+     44 m, e `cidx` qui sotto lo SCHIACCIAVA sulla cella di confine — il suo volume si ammucchiava lì: su 88–94 celle
+     su 120 il cumulo finiva con un muro verticale alto fino a 3 m, e i sassi lontani si posavano a quella quota, cioè
+     sospesi in aria a 40 m dal fronte. Qui il foglio si allarga quanto serve (2 m oltre il sasso più lontano, mai
+     meno di prima): ogni sasso deposita il suo volume dove atterra. Il volume, le traiettorie, il pendio di riposo e
+     ogni formula restano quelli di prima; cambia solo dove il deposito ha spazio per stare. */
+  let _lzMin=1e9, _lxMin=1e9, _lxMax=-1e9, _lzMax=-1e9;
+  for(const c of chunks){ if(c.lz<_lzMin) _lzMin=c.lz; if(c.lz>_lzMax) _lzMax=c.lz; if(c.lx<_lxMin) _lxMin=c.lx; if(c.lx>_lxMax) _lxMax=c.lx; }
+  const gx0 = Math.min(-8, Math.floor(_lxMin)-2), gx1 = Math.max(Lm+8, Math.ceil(_lxMax)+2), gz0 = Math.min(-18, Math.floor(_lzMin)-2), gz1 = Math.max(depth+1, Math.ceil(_lzMax)+2);
   const NX = Math.ceil((gx1-gx0)/cell), NZ = Math.ceil((gz1-gz0)/cell);
   const hgt = new Float32Array(NX*NZ);
   const events = [];                                          // {t, idx, h} in ordine di tempo
@@ -9019,7 +9028,11 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
        stanno nel piano del piazzale (dove si vedeva la lastra), se il cumulo è a faccette, se gli sbuffi sono palle */
     get scena3d(){ const pa=pileGeo?pileGeo.attributes.position.array:[]; let su=0, piano=0, sotto=0;
       for(let i=1;i<pa.length;i+=3){ const y=pa[i]; if(y>0.02) su++; else if(y>-0.2) piano++; else sotto++; }
-      return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto },
+      /* quanto cumulo sta sul BORDO del foglio del deposito (dove prima si ammucchiava ciò che atterrava oltre), e quanti sassi atterrano fuori dal foglio */
+      const G=SIM&&SIM.grid; let bordo=0, fuori=0; if(G&&pa.length){ for(let ix=0;ix<G.NX;ix++) for(const iz of [0,G.NZ-1]) if(pa[(iz*G.NX+ix)*3+1]>0.02) bordo++;
+        for(let iz=1;iz<G.NZ-1;iz++) for(const ix of [0,G.NX-1]) if(pa[(iz*G.NX+ix)*3+1]>0.02) bordo++;
+        for(const c of SIM.chunks){ if(c.lx<G.gx0||c.lx>=G.gx0+G.NX*G.cell||c.lz<G.gz0||c.lz>=G.gz0+G.NZ*G.cell) fuori++; } }
+      return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0 },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */
         punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];

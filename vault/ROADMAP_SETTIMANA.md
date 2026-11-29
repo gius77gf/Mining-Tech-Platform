@@ -4538,6 +4538,19 @@
   ⚠️ Una mia iniezione cercava un pezzo che dopo la correzione del banco compariva DUE volte, e rompeva la
   pagina («f is not defined») invece di rimettere il difetto: la controprova l'ha detto (0 righe cadute su
   9, un NON MISURATO). Resa univoca.
+- [x] **Genesi — estetica dello sparo nel 3D, quarta parte: il cumulo non finisce con un muro** *(29/11)*
+  Nella vista laterale il cumulo finiva DAVANTI con un taglio verticale. Misurato: il «foglio» su cui
+  si deposita il materiale era fisso (8 m ai lati, **18 m** davanti al fronte), e il 2,7–4,7 % dei
+  sassi (secondo la qualità) atterra oltre, fino a **44 m**. `cidx` li schiacciava sulla cella di
+  confine: il loro volume si ammucchiava lì — su **88–94 celle su 120** un muro alto fino a **3 m** — e
+  i sassi lontani si posavano a quella quota, cioè sospesi in aria a 40 m dal fronte.
+  Cura: il foglio si allarga quanto serve (2 m oltre il sasso più lontano, mai meno di prima). Volume,
+  traiettorie, pendio di riposo e ogni formula restano quelli di prima; ogni sasso deposita dove
+  atterra. ⚠️ Qui, a differenza delle altre parti dell'estetica, **cambia la forma del deposito**: i
+  sassi lanciati lontano lasciano piccoli mucchi isolati invece del muro.
+  ⚠️ Provato e SCARTATO con la misura nella stessa parte: dare a ogni sasso in volo un tono suo —
+  la dispersione dei toni della massa di roccia passava da 22,8 a 22,9: la varietà la dà già la luce.
+  Banco `genesi-sparo-cumulo-polvere`: **14** prove, controprova **11** iniezioni, 10 righe mirate.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

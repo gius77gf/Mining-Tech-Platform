@@ -16,7 +16,10 @@
        contrario dello spostamento che doveva farla combaciare) e una griglia ogni 8 m su fronte, piazzale e cumulo (la
        trama della roccia non si ripeteva senza cuciture); e a 0 ms, sparo «pronto», il lampo del primo foro era già
        acceso al massimo: un bagliore arancione fra i blocchi; e il banco dietro aveva la testata a strisce verticali.
-   Le altezze del cumulo, le posizioni, i tempi e le vite della polvere NON sono toccati: cambia come si disegnano.
+     · ⏱️ (quarta parte) il cumulo finiva DAVANTI con un muro verticale alto fino a 3 m: il foglio del deposito era
+       fisso a 18 m dal fronte e i sassi che atterravano oltre venivano schiacciati sul confine. Qui, a differenza
+       delle altre parti, cambia la FORMA del deposito — il volume e le traiettorie no.
+   Posizioni, tempi e vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
    scheda grafica è lento e approssimato, e un conto sui pixel misurerebbe quello. Gli scatti si guardano a parte.
@@ -46,6 +49,7 @@ const DIFETTI = [
   [PAGINA, `const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0)`, `const pm = matWorldUV(rockMat(shade(_lt,0.92), true), INTERASSE, f.h, f.x-INTERASSE/2, 0)`],
   [PAGINA, `if(dt>0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f;`, `if(dt>=0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f;`],
   [PAGINA, `  uvDelMondo(_benchGeo, _benchPos);\n`, ``],
+  [PAGINA, `const gx0 = Math.min(-8, Math.floor(_lxMin)-2), gx1 = Math.max(Lm+8, Math.ceil(_lxMax)+2), gz0 = Math.min(-18, Math.floor(_lzMin)-2), gz1 = Math.max(depth+1, Math.ceil(_lzMax)+2);`, `const gx0 = -8, gx1 = Lm+8, gz0 = -18, gz1 = depth+1;`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -119,6 +123,7 @@ else {
   else {
     dice(s.cumulo.piano === 0 && s.cumulo.sotto > 0, `⛔ a 3,5 s nessun punto del cumulo sta nel piano del piazzale (${s.cumulo.su} punti di roccia, ${s.cumulo.sotto} sotto il suolo, ${s.cumulo.piano} nel piano) — prima le celle vuote stavano a quota 0 e dall'alto si vedeva una lastra rettangolare`, JSON.stringify(s.cumulo), "lastra");
     dice(s.cumulo.faccette === false, "⛔ il cumulo è ombreggiato morbido, non a faccette (prima: creste a zigzag su celle da 0,5 m)", JSON.stringify(s.cumulo), "faccette");
+    dice(s.cumulo.sassiFuori === 0 && s.cumulo.bordo === 0, `⛔ ogni sasso (${s.cumulo.sassi}) atterra dentro il foglio del deposito, e il cumulo non tocca il bordo (${s.cumulo.bordo} celle) — prima il 2,7 % atterrava oltre i 18 m e il suo volume si ammucchiava sul confine: un muro alto fino a 3 m su 88 celle su 120`, JSON.stringify(s.cumulo), "bordo");
     const f = await a(16000);
     dice(f.cumulo.piano === 0 && f.cumulo.su >= s.cumulo.su, "e a fine sparo è lo stesso: nessun punto nel piano del piazzale, e il cumulo non si è ristretto", JSON.stringify(f.cumulo), "lastra");
   }
@@ -135,16 +140,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 13;
+const ATTESE = 14;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 3 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 4 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
