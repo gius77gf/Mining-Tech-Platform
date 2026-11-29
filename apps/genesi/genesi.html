@@ -3097,7 +3097,24 @@ let simSource='nuova';
 /* pannello 3D come strumento di programmazione (fondatore 25/07): ogni modifica
    ricalcola subito la volata; se questa viene dal progetto 2D, fronte e fori
    disegnati vengono CONSERVATI e si aggiornano solo i numeri */
-function liveApply(){ if(playing) return;
+/* ⛔ 29/11 — «✓ VOLATA GENERATA» NON SI DICE SU UN VALORE RIFIUTATO. Misurato digitando nel pannello del 3D:
+   «50» nei fori (massimo 24), «40» nella profondità, «900» nella carica, poi «Genera volata»: il messaggio era
+   «✓ Volata generata», la scena restava a 12 fori / 10 m / 60 kg e nei campi restavano 50, 40 e 900 — chi
+   guardava credeva di aver generato quella volata. Il vento fuori limite o illeggibile diventava ZERO, in
+   silenzio; l'inclinazione «60» diventava 30 col campo che continuava a dire 60. Adesso i campi del pannello
+   passano dalle stesse due guardie del 2D: si dice che cosa non va, nel campo torna il valore che la scena usa
+   (`rimettiParametri3D`: le stesse righe stavano scritte in due posti), e il tocco che ha fatto scattare il
+   rifiuto non genera anche la volata — il bottone, premuto con un campo ancora aperto, fa partire prima il
+   rifiuto, e senza quell'attesa il «✓» coprirebbe subito il messaggio. */
+function rimettiParametri3D(){
+  if(!$('pFori')) return;
+  $('pFori').value=P.fori; selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir;
+  gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); gsv('pVento',P.vento,1);
+  if($('pIncl') && D2.incl!=null) $('pIncl').value=D2.incl;
+}
+function liveApply(ev){ if(playing) return;
+  const _el = ev && ev.target;
+  if(_el && _el.tagName === 'INPUT' && (!guardiaVuoto(_el, rimettiParametri3D) || !guardiaDecimale(_el, rimettiParametri3D))){ liveApply.rifiuto = Date.now(); return; }
   if(simSource==='progetto'){
     P.ritardo=+$('pRit').value||P.ritardo; P.dir=$('pDir').value;
     P.kg=Math.max(10,Math.min(120,gvv('pKg')||P.kg));
@@ -3109,7 +3126,10 @@ function liveApply(){ if(playing) return;
   } else { readParams(); rebuild(); }
 }
 ['pFori','pRit','pDir','pProf','pKg','pVento'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('change', liveApply); });
-$('btnApply').onclick = ()=>{ if(playing) return; simSource='nuova'; if($('pTitle')) $('pTitle').textContent='Nuova volata'; readParams(); rebuild(); toast('\u2713 Volata generata'); };
+$('btnApply').onclick = ()=>{ if(playing) return;
+  if(Date.now() - (liveApply.rifiuto||0) < 600) return;
+  for(const id of ['pFori','pProf','pKg','pVento']){ const el=$(id); if(el && (!guardiaVuoto(el, rimettiParametri3D) || !guardiaDecimale(el, rimettiParametri3D))) return; }
+  simSource='nuova'; if($('pTitle')) $('pTitle').textContent='Nuova volata'; readParams(); rebuild(); toast('\u2713 Volata generata'); };
 if($('inv-x50')) $('inv-x50').oninput = _invUpdate;   // calcolo inverso maglia da pezzatura-obiettivo
 if($('meas-in')) $('meas-in').oninput = _measUpdate;  // riconciliazione previsto-vs-reale da misure reali
 /* ⛔ G20 · DUE SORELLE, DUE CONTRATTI: `liveApply` (venti righe più su) su un
@@ -3376,7 +3396,8 @@ addEventListener('keydown', e=>{
   if(k==='z' && !e.shiftKey){ e.preventDefault(); mdlUndo(); }
   else if(k==='y' || (k==='z' && e.shiftKey)){ e.preventDefault(); mdlRedo(); }
 });
-if($('pIncl')) $('pIncl').onchange = e=>{ D2.incl = Math.max(0, Math.min(30, +e.target.value||0)); if($('dIncl')) $('dIncl').value = D2.incl; rebuild(); toast('✓ Inclinazione '+D2.incl+'°'); };
+if($('pIncl')) $('pIncl').onchange = e=>{ if(!guardiaVuoto(e.target, rimettiParametri3D) || !guardiaDecimale(e.target, rimettiParametri3D)) return;
+  D2.incl = Math.max(0, Math.min(30, +e.target.value||0)); if($('dIncl')) $('dIncl').value = D2.incl; rebuild(); toast('✓ Inclinazione '+D2.incl+'°'); };
 function rebuild(){
   setPlaying(false);
   SIM = buildSim();
@@ -3575,13 +3596,12 @@ $('fileIn').onchange = async e=>{
     P.profilo = Array.isArray(fr.profilo)
       ? fr.profilo.filter(p=>p&&p.x!=null).map(p=>({ x:(+p.x)*xs, z:Math.max(-8,Math.min(12,+(p.y||0))) })).sort((a,b)=>a.x-b.x)
       : [];
-    $('pFori').value=P.fori; selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir;
     /* ⛔ `Math.round(P.kg)` CON LA CARICA ASSENTE FA **0**, e `gsv` quello zero
        lo scriveva nel campo — uno zero inventato dentro un input, che si legge
        come un dato scritto da qualcuno. È lo stesso difetto già chiuso in
        `syncDesignInputs` per `dKg`: `gsv` sa già arrotondare (`dec` = 0) e sa
        già che un valore che non c'è si scrive con un campo VUOTO. */
-    gsv('pProf',P.prof,1); gsv('pKg',P.kg,0);
+    rimettiParametri3D();
     fillEsplSelects();                              // riflette D2.esplosivo/D2.innesco appena importati nei select
     clearFrontMesh();                               // una volata parametrica sostituisce l'eventuale fronte 3D
     rebuild();
@@ -8380,7 +8400,7 @@ function simulaVolata2D(){
   computeSeq2D();
   const _st=nonSimulaSenzaTempi(D2); if(_st){ toast(_st); return; }
   SPALLA=D2.B; INTERASSE=D2.S; P.diam=D2.diam; P.prof=D2.prof; P.kg=D2.kg; P.ritardo=D2.ritardo; P.dir=D2.dir; P.fori=D2.perRow;
-  if($('pFori')){ $('pFori').value=P.fori; gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir; }
+  rimettiParametri3D();
   clearFrontMesh();                                   // usa il fronte PARAMETRICO ricostruito dal progetto 2D (non un GLB importato)
   /* --- il fronte 3D si adatta al progetto 2D: cresta dal fronte modellato, skyline dal piede --- */
   const Lm3 = P.fori*INTERASSE;
@@ -8420,8 +8440,9 @@ const D2_DECIMALI = ['dB','dS','dH','dKg','dKgTot','dStem','dSub','dAcquaCol','d
 /* il nome del campo come lo legge chi guarda lo schermo: sta qui perché lo
    usano due guardie, e due copie di una frase prima o poi dicono due nomi */
 function nomeCampoD2(el){
-  const et = el.closest('label');
-  return et ? (et.querySelector('span')||{textContent:''}).textContent.trim().toLowerCase() : 'questo valore';
+  const prima = el.previousElementSibling;
+  const et = el.closest('label') || (prima && prima.tagName === 'LABEL' ? prima : null);
+  return et ? (et.querySelector('span')||et).textContent.trim().toLowerCase() : 'questo valore';
 }
 /* ⛔ 29/11 — E GLI INTERI ERANO RIMASTI FUORI DALLA GUARDIA. Misurato digitando: «500» nel diametro (massimo 160)
    non cambiava il progetto — giusto — ma restava scritto nel campo, senza una parola: lo schermo diceva Ø 500 e
@@ -8431,14 +8452,14 @@ function nomeCampoD2(el){
    ⚠️ Quali sono gli interi lo dice IL CAMPO (`type="number"`: è la regola della casa — gli interi restano
    numerici per le frecce, i decimali sono testo), non un secondo elenco scritto a mano accanto a `D2_DECIMALI`:
    un campo intero aggiunto domani entra da solo. */
-function guardiaDecimale(el){
+function guardiaDecimale(el, rimetti){
   if(String(el.value||'').trim() === '') return true;
   const r = gLeggi(el.id, el.type === 'number' ? { intero:true } : undefined);
   if(r.ok) return true;
   /* il messaggio viene dal posto in cui vive la regola: così «1.250» dice che
      può essere 1250 o 1,25 invece di «non è un numero», che sarebbe falso */
   toast(messaggioNumero(r, '«'+nomeCampoD2(el)+'»', { min: r.min, max: r.max }));
-  syncDesignInputs();          // rimette nel campo il valore vero del progetto
+  (rimetti||syncDesignInputs)();   // rimette nel campo il valore vero del progetto (o della scena, per il pannello del 3D)
   return false;
 }
 /* ⛔ UN CAMPO SVUOTATO NON È UN VALORE, E IL SILENZIO LO FA SEMBRARE TALE.
@@ -8457,10 +8478,10 @@ function guardiaDecimale(el){
    ⚠️ Vale solo per gli `input`: le tendine (esplosivo, roccia, norma…) un
    valore vuoto non ce l'hanno. E `dKgTot` ha una guardia sua, perché è
    l'unico campo che si ricompila da solo a ogni ridisegno. */
-function guardiaVuoto(el){
+function guardiaVuoto(el, rimetti){
   if(el.tagName !== 'INPUT' || String(el.value||'').trim() !== '') return true;
   toast('«'+nomeCampoD2(el)+'» non può restare vuoto: il progetto sta ancora usando il valore di prima, e l\'ho rimesso nel campo.');
-  syncDesignInputs();
+  (rimetti||syncDesignInputs)();
   return false;
 }
 ['dB','dS','dD','dN','dFile','dH','dKg','dIncl','dStem','dSub','dRit','dRitFila','dEspl','dInnSel','dRoccia','dUcs','dEmod','dFrat','dBagnato','dAcquaCol','dPresplit','dPsSpacing','dPsCharge','dSeq','dRecDist','dRecNorma','dRecFreq','dCPerf','dCExpl','dCInn','dValMat','dDecks','dDeckStem','dErrColl','dDev'].forEach(id=>{

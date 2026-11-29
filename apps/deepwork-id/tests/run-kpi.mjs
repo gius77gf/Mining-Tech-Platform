@@ -44537,8 +44537,18 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     const da = pag.indexOf("function selMostra(sel, v){"), corpo = pag.slice(da, pag.indexOf("\n}", da));
     ok(da > 0 && /sel\.add\(new Option\(s, s\)\)/.test(corpo) && /Number\.isFinite\(\+v\)/.test(corpo), "se il valore è un numero e non ha la sua voce, la voce si aggiunge");
-    eq([(pag.match(/\$\('dRit'\)\.value=D2\.ritardo/g) || []).length, (pag.match(/\$\('pRit'\)\.value=P\.ritardo/g) || []).length, (pag.match(/selMostra\(\$\('dRit'\), D2\.ritardo\)/g) || []).length, (pag.match(/selMostra\(\$\('pRit'\), P\.ritardo\)/g) || []).length], [0, 0, 1, 2],
-      "le tre scritture del ritardo nelle due tendine (2D e pannello del 3D) passano di lì");
+    eq([(pag.match(/\$\('dRit'\)\.value=D2\.ritardo/g) || []).length, (pag.match(/\$\('pRit'\)\.value=P\.ritardo/g) || []).length, (pag.match(/selMostra\(\$\('dRit'\), D2\.ritardo\)/g) || []).length, (pag.match(/selMostra\(\$\('pRit'\), P\.ritardo\)/g) || []).length], [0, 0, 1, 1],
+      "le scritture del ritardo nelle due tendine (2D e pannello del 3D) passano di lì");
+    /* ⏱️ 29/11: nel pannello del 3D le righe che scrivono i valori della scena nei campi stavano in DUE posti (la
+       volata che arriva dal 2D e quella importata da un file); sono diventate `rimettiParametri3D`, che è anche
+       ciò che le guardie del pannello chiamano per rimettere nel campo il valore vero. Una scrittura sola, tre
+       chiamate — e nessun campo del pannello scritto altrove a mano. */
+    const dr = pag.indexOf("function rimettiParametri3D(){"), cr = pag.slice(dr, pag.indexOf("\n}", dr));
+    ok(dr > 0 && /selMostra\(\$\('pRit'\), P\.ritardo\)/.test(cr) && /gsv\('pProf',P\.prof,1\)/.test(cr) && /gsv\('pKg',P\.kg,0\)/.test(cr) && /gsv\('pVento',P\.vento,1\)/.test(cr), "la funzione scrive fori, ritardo, verso, profondità, carica e vento");
+    eq([(pag.match(/rimettiParametri3D\(\);/g) || []).length, (pag.match(/gsv\('pKg',P\.kg,0\)/g) || []).length, (pag.match(/gsv\('pProf',P\.prof,1\)/g) || []).length], [2, 1, 1],
+      "chiamata nei due posti dove quelle righe stavano scritte, e la carica e la profondità del pannello non sono più scritte altrove");
+    ok(/function liveApply\(ev\)\{[\s\S]{0,200}guardiaVuoto\(_el, rimettiParametri3D\)[\s\S]{0,60}guardiaDecimale\(_el, rimettiParametri3D\)/.test(pag) && /\(rimetti\|\|syncDesignInputs\)\(\)/.test(pag),
+      "e le due guardie del 2D servono anche il pannello del 3D: chi chiama dice chi rimette i campi (di serie, il 2D)");
   });
 
   test("⛔ Genesi · un numero scritto in un campo viene riletto uguale: niente arrotondamenti che diventano dati (28/11)", () => {

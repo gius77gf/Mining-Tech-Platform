@@ -4297,6 +4297,28 @@
   interi × sopra e sotto, 3 decimali; controprova 2 iniezioni su 2). Sulla
   copia, prima di applicare: `interi-superfici --solo=genesi` 31 su 31 e i sei
   banchi che digitano nei campi, tutti verdi.
+- [x] **Genesi — nel pannello del 3D «✓ Volata generata» non si dice su un valore rifiutato** *(29/11)*
+  Stessa domanda dei campi del 2D, nel pannello dei parametri del 3D,
+  **digitando davvero** e premendo «Genera volata»:
+  · «50» nei fori (massimo 24), «40» nella profondità, «900» nella carica: il
+    messaggio era **«✓ Volata generata»**, la scena restava a 12 fori / 10 m /
+    60 kg, e nei campi restavano 50, 40 e 900 — chi guardava credeva di aver
+    generato quella volata;
+  · il **vento** fuori limite («9») o illeggibile («abc») diventava **zero**,
+    in silenzio;
+  · l'inclinazione «60» diventava 30, col campo che continuava a dire 60.
+  Adesso i campi del pannello passano dalle stesse due guardie del 2D
+  (`guardiaVuoto`, `guardiaDecimale`, a cui chi chiama dice chi rimette i
+  campi): si dice che cosa non va, nel campo torna il valore che la scena usa,
+  e il tocco che fa scattare il rifiuto non genera anche la volata. Le righe
+  che scrivono i valori della scena nei campi stavano in due posti: sono
+  diventate una funzione (`rimettiParametri3D`).
+  **Prove**: banco nuovo `genesi-pannello-3d-limiti` (9 asserzioni, compreso
+  «scrivo e premo Genera senza uscire dal campo»; controprova 3 iniezioni su
+  3). Sulla copia, prima di applicare: `interi-superfici --solo=genesi` 31 su
+  31 e undici banchi del 3D e dell'importazione, tutti verdi.
+  La pagina sale a 162 funzioni; la tabella del cantiere in `DEVELOPMENT.md`
+  è aggiornata (le estraibili scendono da 58 a 56, e il documento dice perché).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10805,8 +10827,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **512 esecuzioni** che
-  aprono le pagine in un browser vero, da **235** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **514 esecuzioni** che
+  aprono le pagine in un browser vero, da **236** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
