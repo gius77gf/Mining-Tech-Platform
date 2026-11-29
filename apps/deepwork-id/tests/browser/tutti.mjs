@@ -532,6 +532,8 @@ const BANCHI = [
   ['valori fuori limite nel pannello 3D di Genesi · controprova', 'genesi-pannello-3d-limiti.mjs', ['--controprova'], true],
   ["nella Legge di sito di Genesi un referto scritto a mano non cambia numero entrando", 'genesi-legge-sito-referto.mjs', []],
   ['referti a mano nella Legge di sito di Genesi · controprova', 'genesi-legge-sito-referto.mjs', ['--controprova'], true],
+  ["nella scheda del foro di Genesi ritardo, posizione e spalla scritti a mano non cambiano numero entrando", 'genesi-scheda-foro-numeri.mjs', []],
+  ['numeri a mano nella scheda del foro di Genesi · controprova', 'genesi-scheda-foro-numeri.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

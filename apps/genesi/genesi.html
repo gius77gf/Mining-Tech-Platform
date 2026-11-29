@@ -7104,7 +7104,7 @@ function renderInspector(){
   const aMano = h.tMano!=null;
   const ritTx='<div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
     +'<span style="color:var(--mut2);font-size:12px">ritardo</span>'
-    +'<input id="diRit" type="text" inputmode="decimal" step="1" min="0" max="20000" value="'+(h.tDet||0)+'" style="width:78px" title="Millisecondi dall\'innesco del primo foro">'
+    +'<input id="diRit" type="text" inputmode="decimal" step="1" min="0" max="20000" value="'+perCampo(h.tDet||0,1)+'" style="width:78px" title="Millisecondi dall\'innesco del primo foro">'
     +'<span style="color:var(--mut2);font-size:12px">ms</span>'
     +(aMano
       ? '<span style="color:#ffd54f;font-size:11.5px">a mano · calcolato '+fmtMs(h.tCalc||0)+' ms</span><button class="btn sm" id="diRitAuto" style="padding:2px 8px">↺ calcolato</button>'
@@ -7176,12 +7176,17 @@ function renderInspector(){
   const db=$('diDel'); if(db) db.onclick=()=>{ if(D2.sel<0||foriBloccati()) return; d2PushUndo(); D2.holes.splice(D2.sel,1); D2.sel=-1; D2.selPrev=-1; computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspector(); };
   /* Il ritardo si applica quando si conferma, non a ogni tasto premuto:
      digitando «120» si passerebbe da 1 a 12 a 120, e a ogni passaggio la
-     sequenza si riordinerebbe sotto le dita. */
+     sequenza si riordinerebbe sotto le dita.
+     ⏱️ 29/11 — e si legge col lettore di casa, coi limiti che il campo
+     dichiara di suo (`min`/`max`): prima un campo svuotato metteva il foro a
+     zero millisecondi, il punto delle migliaia veniva preso per decimale e
+     il massimo dichiarato non lo faceva rispettare nessuno. */
   const ri=$('diRit');
   if(ri) ri.onchange=()=>{
-    if(foriBloccati()){ ri.value=h.tDet||0; return; }
-    const v=+String(ri.value).replace(',','.');
-    if(!isFinite(v)||v<0){ toast('Il ritardo è un numero di millisecondi, da zero in su'); ri.value=h.tDet||0; return; }
+    if(foriBloccati()){ ri.value=perCampo(h.tDet||0,1); return; }
+    const _lr={ min:+ri.min, max:+ri.max, unita:'ms' }, _rr=gEsito(ri.value, _lr);
+    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr)); ri.value=perCampo(h.tDet||0,1); return; }
+    const v=_rr.valore;
     d2PushUndo(); h.tMano=+v.toFixed(1);
     computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
     toast('Foro a '+fmtMs(h.tMano)+' ms — messo a mano');
@@ -7220,8 +7225,9 @@ function renderInspector(){
       toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
       return;
     }
-    const v=+String(dx.value).replace(',','.');
-    if(!isFinite(v)){ toast('La posizione lungo la fila è un numero, in metri'); dx.value=gfix(h.mx,2); return; }
+    const _rx=gEsito(dx.value, { migliaia:false });
+    if(!_rx.ok){ toast(messaggioNumero(_rx, 'la posizione lungo la fila', { unita:'m' })); dx.value=gfix(h.mx,2); return; }
+    const v=_rx.valore;
     d2PushUndo(); h.mx=+v.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
     toast('Foro spostato a x '+gfix(h.mx,2)+' m');
   };
@@ -7236,8 +7242,9 @@ function renderInspector(){
       toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
       return;
     }
-    const v=+String(dy.value).replace(',','.');
-    if(!isFinite(v)||v<0.3){ toast('La spalla è la distanza dal fronte: un numero da 0,3 m in su'); dy.value=gfix(h.my,2); return; }
+    const _ly={ migliaia:false, min:0.3, unita:'m' }, _ry=gEsito(dy.value, _ly);
+    if(!_ry.ok){ toast(_ry.motivo==='sotto-minimo' ? 'La spalla è la distanza dal fronte: un numero da 0,3 m in su' : messaggioNumero(_ry, 'la spalla del foro', _ly)); dy.value=gfix(h.my,2); return; }
+    const v=_ry.valore;
     d2PushUndo(); h.my=+v.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
     toast('Foro spostato a spalla '+gfix(h.my,2)+' m');
   };

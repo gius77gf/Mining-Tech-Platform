@@ -4338,6 +4338,28 @@
   **Prove**: banco nuovo `genesi-legge-sito-referto` (8 asserzioni, digitando
   davvero; con il difetto rimesso la distanza entra di nuovo come 1,25 m —
   controprova 1 iniezione su 1, 2 righe mirate su 2).
+- [x] **Genesi — la scheda del foro: ritardo, posizione e spalla scritti a mano** *(29/11)*
+  Cliccato un foro sulla pianta, i tre campi della sua scheda leggevano il numero con una copia
+  più debole del lettore di casa. Misurato digitando: il **ritardo svuotato** e confermato metteva
+  il foro a **0 ms «messo a mano»** (in testa alla sequenza); «**1.250**» ms — col punto delle
+  migliaia, che è come l'app stessa scrive i numeri nei suoi messaggi — diventava **1,3 ms**;
+  «1e3» diventava 1000; «9999999» veniva accettato, col campo che dichiara un massimo di 20.000 che
+  nessuno faceva rispettare; e dopo «42,5» il campo mostrava «42.5». La **posizione svuotata**
+  spostava il foro a **x 0,00 m**; «1e3» lo mandava a mille metri (anche la spalla).
+  Adesso i tre campi passano da `gEsito` + `messaggioNumero`: il ritardo coi limiti che il campo
+  dichiara di suo (letti dal campo, non riscritti), le coordinate con `migliaia:false` — in metri
+  di volata «1.250» resta 1,25 m, com'è sempre stato. Il campo del ritardo si scrive con `perCampo`.
+  ⚠️ Non toccati: il calcolo della sequenza e la regola del MIC; cambia solo che cosa si accetta
+  da tastiera. Banco `genesi-scheda-foro-numeri` (12 prove; controprova 4 iniezioni su 4, 7 righe
+  mirate su 7).
+  ⚠️ **E il giro di conferma su `ac259ce5` ha trovato un'accusa falsa nel banco del pannello 3D**:
+  a macchina carica il regolatore ha detto «Qualità ridotta a Base per fluidità» un attimo dopo il
+  rifiuto, e il banco — che leggeva solo l'ultima frase rimasta a schermo — accusava il prodotto
+  (scena e campo erano giusti). Ora registra tutte le frasi; provato nei due versi con una frase
+  estranea fatta arrivare apposta (banco vecchio 6 KO su 9, nuovo 9 su 9).
+  ⏱️ Da misurare, NON fatto: `fpsTick` gira in **ogni** schermata, non solo nel 3D — quindi quel
+  messaggio (e il `rebuild()` della scena) può arrivare anche mentre si lavora sul progetto in 2D,
+  e coprire la frase di un rifiuto.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10846,8 +10868,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **516 esecuzioni** che
-  aprono le pagine in un browser vero, da **237** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **518 esecuzioni** che
+  aprono le pagine in un browser vero, da **238** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -36,12 +36,12 @@ const DIFETTI = [
       toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
       return;
     }
-    const v=+String(dx.value).replace(',','.');`,
+    const _rx=gEsito(dx.value, { migliaia:false });`,
    `d2PushUndo(); h.mx=+rel.mx.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
       toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
       return;
     }
-    const v=+String(dx.value).replace(',','.');`],
+    const _rx=gEsito(dx.value, { migliaia:false });`],
 ];
 
 const colpiti = new Set();

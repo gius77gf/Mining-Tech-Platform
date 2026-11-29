@@ -84,8 +84,13 @@ const su = await pg.waitForFunction(() => { const e = document.getElementById("p
 if (!su) nonMisurati.push("il pannello dei parametri del 3D non si è aperto");
 else {
   await pg.waitForTimeout(400);
-  const leggi = (id) => pg.evaluate((i) => { const g = window.__genesi; return { fori: g.P.fori, prof: g.P.prof, kg: g.P.kg, vento: g.P.vento, incl: g.D2.incl, campo: document.getElementById(i).value, toast: (document.getElementById("toast") || {}).textContent || "" }; }, id);
-  const scrivi = async (id, v) => { await pg.evaluate(() => { const t = document.getElementById("toast"); if (t) t.textContent = ""; });
+  /* ⏱️ 29/11 — le frasi si REGISTRANO TUTTE, non si legge l'ultima rimasta a schermo. Nel giro di conferma su
+     `ac259ce5`, a macchina carica, il 3D ha detto «Qualità ridotta a Base per fluidità» un attimo dopo il
+     rifiuto: la scena teneva 12 fori, il campo era tornato a «12», e il banco accusava il prodotto perché
+     della frase del rifiuto leggeva solo chi l'aveva coperta. Un'accusa che va e viene col carico. */
+  await pg.evaluate(() => { window.__toasts = []; const t = window.toast; window.toast = function (m) { window.__toasts.push(String(m)); return t.apply(this, arguments); }; });
+  const leggi = (id) => pg.evaluate((i) => { const g = window.__genesi; return { fori: g.P.fori, prof: g.P.prof, kg: g.P.kg, vento: g.P.vento, incl: g.D2.incl, campo: document.getElementById(i).value, toast: window.__toasts.join(" | ") }; }, id);
+  const scrivi = async (id, v) => { await pg.evaluate(() => { window.__toasts.length = 0; });
     await pg.locator("#" + id).scrollIntoViewIfNeeded(); await pg.locator("#" + id).click({ clickCount: 3 }); await pg.keyboard.press("Control+A"); await pg.keyboard.type(v, { delay: 35 }); };
   const parte = await leggi("pFori");
   /* [campo, chiave, come lo mostra il campo, valore digitato, che cosa deve dire la frase] */
