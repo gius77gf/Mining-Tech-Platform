@@ -31,8 +31,9 @@
    ⏱️ TERZO PASSO: «Simula questa volata» partiva lo stesso, con tutti e 24 i fori a 0 ms (`h.tDet||0`) — la
    simulazione di uno sparo simultaneo che nessuno ha progettato. Adesso si ferma e dice quale ritardo
    riscrivere (`nonSimulaSenzaTempi`); il banco preme il bottone per ultimo, perché cambia schermo.
-   ⏱️ QUARTO PASSO: con la sequenza «riga per riga» il ritardo tra fori non serve alla sequenza, quindi la
-   simulazione PARTE anche se quel campo è rovinato — e lì l'indice di uniformità divideva lo scatter per uno
+   ⏱️ QUARTO PASSO: con la sequenza «riga per riga» il ritardo tra fori non serviva alla sequenza, quindi la
+   simulazione PARTIVA anche se quel campo era rovinato (dal 29/11, decisione 41, la riga lo usa e non parte più;
+   il caso che resta è quello coi tempi tutti messi a mano) — e lì l'indice di uniformità divideva lo scatter per uno
    (`_sdT/Math.max(1,rit)`): n 1,17 invece di 1,74, x80 58 cm invece di 45. Adesso la curva è «non calcolabile»
    col nome del campo, e la mediana resta. */
 import { createServer } from "node:http";
@@ -244,19 +245,26 @@ if (rz) {
     "⛔ «Timing inter-fila» e «Forma cumulo» dicono lo STESSO ritardo per metro, 28,0 (prima: 14,0 «buono» e 28,0 «sovra-throw» sulla stessa volata)", JSON.stringify([rz.righe["Timing inter-fila"].slice(0, 60), rz.righe["Forma cumulo"].slice(0, 60)]), "coerenza");
 }
 
-/* 6 — «riga per riga»: il ritardo tra fori non serve alla sequenza, la simulazione parte, e l'uniformità non divide per uno */
-console.log("\n· sequenza «riga per riga»: la simulazione parte, ma l'indice di uniformità vuole il ritardo tra fori");
+/* 6 — «riga per riga». Dal 29/11 (decisione 41) la riga spara i fori della fila col ritardo tra fori, quindi senza
+   quel ritardo NON parte, come la diagonale. La difesa sull'uniformità resta, sul caso in cui la simulazione parte
+   davvero senza quel ritardo: ogni foro ha il suo tempo messo a mano. */
+console.log("\n· sequenza «riga per riga»: senza ritardo tra fori non parte; coi tempi a mano parte, e l'uniformità non divide per uno");
 const gs = await apri("riga per riga, sana", (d) => { d.sequenza = "riga"; });
 const gn = await apri("riga per riga, ritardo tra fori illeggibile", (d) => { d.sequenza = "riga"; d.ritardo = null; });
-if (gs && gn) {
+const aMano = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 12; c++) aMano.push({ id: `f${r + 1}-${c + 1}`, mx: +(c * 3.5 + (r % 2 ? 1.75 : 0)).toFixed(3), my: 3 + r * 3, tMano: r * 546 + c * 42 });
+const gm = await apri("riga per riga, ritardo tra fori illeggibile, tempi a mano", (d) => { d.sequenza = "riga"; d.ritardo = null; d.holes = aMano; });
+if (gs && gn && gm) {
   dice(/scr-sim/.test(gs.sim.schermo) && gs.sim.curva === true && typeof gs.sim.n === "number" && gs.sim.n > 1.4 && gs.sim.n < 2.2 && /Kuz-Ram \(n=/.test(gs.sim.chip),
     `«riga per riga» sana: la simulazione parte e l'indice di uniformità è un numero (n = ${gs.sim.n})`, JSON.stringify(gs.sim).slice(0, 300));
-  dice(/scr-sim/.test(gn.sim.schermo) && gn.sim.fori === 24, "col ritardo tra fori illeggibile la simulazione PARTE lo stesso: «riga per riga» non lo usa", JSON.stringify(gn.sim).slice(0, 200));
-  dice(gn.sim.n === null && gn.sim.curva === false && gn.sim.mediana === true && gn.sim.x50 === gs.sim.x50 && /x20 e x80 non calcolabili/.test(gn.sim.chip) && /ritardo tra fori non è un numero leggibile/.test(gn.sim.chip) && !/n=\d/.test(gn.sim.chip),
-    `⛔ e l'indice di uniformità NON è un numero inventato: la curva è «non calcolabile» col nome del campo, la mediana resta ${gs.sim.x50} cm (prima: n 1,17 invece di ${gs.sim.n}, dallo scatter diviso per uno)`, JSON.stringify(gn.sim).slice(0, 400), "uniformita");
+  dice(/scr-design/.test(gn.sim.schermo) && !/scr-sim/.test(gn.sim.schermo) && /La simulazione non parte/.test(gn.sim.toast) && /Reimposta il ritardo tra fori/.test(gn.sim.toast),
+    "⛔ col ritardo tra fori illeggibile «riga per riga» NON parte e nomina quel ritardo (decisione 41: la fila spara col ritardo tra fori)", JSON.stringify(gn.sim).slice(0, 300));
+  dice(/scr-sim/.test(gm.sim.schermo) && gm.sim.fori === 24, "coi 24 tempi messi a mano la simulazione PARTE anche senza ritardo tra fori", JSON.stringify(gm.sim).slice(0, 200));
+  dice(gm.sim.n === null && gm.sim.curva === false && gm.sim.mediana === true && gm.sim.x50 === gs.sim.x50 && /x20 e x80 non calcolabili/.test(gm.sim.chip) && /ritardo tra fori non è un numero leggibile/.test(gm.sim.chip) && !/n=\d/.test(gm.sim.chip),
+    `⛔ e l'indice di uniformità NON è un numero inventato: la curva è «non calcolabile» col nome del campo, la mediana resta ${gs.sim.x50} cm (prima: n 1,17 invece di ${gs.sim.n}, dallo scatter diviso per uno)`, JSON.stringify(gm.sim).slice(0, 400), "uniformita");
 }
 
-const ATTESE = 6 + 13 + 7 + 2 + 2 + 2 + 3;
+const ATTESE = 6 + 13 + 7 + 2 + 2 + 2 + 4;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");

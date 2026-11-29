@@ -4692,6 +4692,15 @@
   volevano «fori quasi simultanei» ora lo dicono con un ritardo di 1 ms), due prove nuove con controprova:
   **3.809** prove. Subito dopo, stessa decisione per V-cut e box (partivano da 10,5 e 52,5 ms): ogni
   sequenza parte da 0 ms, una prova in più (**3.810**). ⚠️ Nella riga per riga MIC e vibrazione prevista SCENDONO (i fori non partono più insieme).
+- [x] **Genesi — il giro completo dei banchi dopo le modalità di sparo: 174 a posto, 3 KO, tutti prove invecchiate** *(29/11)*
+  Giro su `5b31e468`, letto con `leggi-giro`: nessuna riga «non ho guardato», 3 KO veri, nessuno del prodotto.
+  (1) `genesi-foro-per-foro` leggeva la rotazione del foro come `−rotation.x`, cioè col segno vecchio che portava
+  il fondo del foro dentro il banco: ora legge `+θ` (20° quel foro, 10° gli altri, come prima). (2-3)
+  `genesi-ritardo-illeggibile` pretendeva che «riga per riga» partisse senza ritardo tra fori: con la decisione
+  41 quel ritardo serve, e la simulazione giustamente non parte e lo nomina. La difesa sull'indice di
+  uniformità non è stata tolta: è spostata sul caso che la esercita ancora (24 tempi messi a mano, ritardo
+  illeggibile: la simulazione parte e l'indice resta «non calcolabile»). Banchi 214/0 e 36/0, controprove
+  121 cadute e 15/15 righe mirate.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

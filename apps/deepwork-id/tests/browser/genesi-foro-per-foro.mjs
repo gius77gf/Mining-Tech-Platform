@@ -1098,9 +1098,10 @@ if (prima && prima.colonneTrovate) {
   const tel = await colonna(430);
   dice(!tel.visibile && !tel.diametro && tel.celle === 7 && tel.unaRiga && tel.scorre[0] <= tel.scorre[1] && tel.pagina[0] <= tel.pagina[1], `⛔ su un telefono (430 px) non c'è né l'una né l'altra, e la tabella ci sta ancora INTERA (${tel.scorre})`, tel);
 
-  /* la scena 3D e il file di scambio */
+  /* la scena 3D e il file di scambio. Dal 29/11 la rotazione è +θ (il foro va verso la faccia libera, cioè fuori dal
+     fronte): prima si leggeva −rotation.x perché la scena ruotava di −θ, che portava il fondo del foro DENTRO il banco. */
   await pg.evaluate(() => document.getElementById("d2-cta").click()); await pg.waitForTimeout(2500);
-  const scena = await pg.evaluate((id) => { const G = window.__genesi; const rot = (G.xrayCyls || []).map((g) => ({ id: g.userData.f && g.userData.f.id, gradi: Math.round(-g.rotation.x * 180 / Math.PI * 100) / 100 }));
+  const scena = await pg.evaluate((id) => { const G = window.__genesi; const rot = (G.xrayCyls || []).map((g) => ({ id: g.userData.f && g.userData.f.id, gradi: Math.round(g.rotation.x * 180 / Math.PI * 100) / 100 }));
     return { n: rot.length, suo: (rot.find((r) => r.id === id) || {}).gradi, altri: [...new Set(rot.filter((r) => r.id !== id).map((r) => r.gradi))] }; }, pos.id);
   dice(scena.n === 0 || (scena.suo === 20 && scena.altri.length === 1 && scena.altri[0] === 10), scena.n ? "⛔ nella scena 3D quel foro è ruotato di 20°, gli altri di 10°" : "(la scena non espone i fori in trasparenza: rotazione non misurata qui)", scena);
   await pg.evaluate(() => { window.__usciti.length = 0; document.getElementById("btnExport").click(); }); await pg.waitForTimeout(700);
