@@ -5523,7 +5523,9 @@ export function sequenzaSuMaglia(H, tHole, tRowRaw, S, dir, sequenza){
      sovrappongono.
      «DIAGONALE»: il primo foro che spara è a 0 ms. Con le file sfalsate la distanza si misurava dal foro più esterno
      di TUTTE le file, che stava nella seconda: in una delle due direzioni nessun foro partiva a 0 (il primo a 21 ms).
-     Tutti i tempi calcolati scalano insieme; l'ordine non cambia; i ritardi messi a mano restano quelli scritti. */
+     Tutti i tempi calcolati scalano insieme; l'ordine non cambia; i ritardi messi a mano restano quelli scritti.
+     E lo stesso, deciso subito dopo, per V-CUT e BOX: partono dal centro, e il centro cade fra due fori (o fra due
+     file) — il primo foro scoppiava a 10,5 e a 52,5 ms sulla volata d'esempio. Ora ogni sequenza parte da 0 ms. */
   const _rigaDi = (h)=>rys.indexOf(Math.round(h.my*10));
   const _inizioFila = []; if(seq==='riga'){ let t0=0;
     for(let r=0;r<nRow;r++){ const xs=H.filter(h=>_rigaDi(h)===r).map(h=>h.mx); _inizioFila[r]={ t0, min:Math.min(...xs), max:Math.max(...xs) };
@@ -5539,7 +5541,7 @@ export function sequenzaSuMaglia(H, tHole, tRowRaw, S, dir, sequenza){
     else t=rowI*tRow + cd*tHole;
     h.tCalc=+t.toFixed(1);
   });
-  const _scala = (seq==='diagonale') ? Math.min(...H.map(h=>h.tCalc)) : 0;
+  const _scala = Math.min(...H.map(h=>h.tCalc));
   H.forEach(h=>{
     h.tCalc=+(h.tCalc-_scala).toFixed(1);
     h.tDet = (h.tMano!=null && isFinite(h.tMano)) ? +(+h.tMano).toFixed(1) : h.tCalc;

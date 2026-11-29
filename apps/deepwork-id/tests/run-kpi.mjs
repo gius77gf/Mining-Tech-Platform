@@ -28645,10 +28645,10 @@ console.log("\n— Campo: i file che escono —");
     for (const gen of casi) for (const [tHole, tRow, S, dir, sequenza] of varianti) {
       const A = gen(), B = gen();
       /* ⏱️ 29/11 — decisioni del fondatore: la «riga» ha una prova sua (qui sotto); la «diagonale» è la vecchia forma
-         SCALATA perché il primo foro calcolato sia a 0 ms (i ritardi a mano restano quelli scritti) */
+         SCALATA perché il primo foro calcolato sia a 0 ms (i ritardi a mano restano quelli scritti) — e così V-cut e box */
       if (sequenza === "riga") continue;
       let lastA = vecchia(A, tHole, tRow, S, dir, sequenza);
-      if (sequenza === "diagonale" && A.length) {
+      if (A.length) {   // ⏱️ 29/11: ogni sequenza parte da 0 ms (diagonale, poi V-cut e box: decisione del fondatore)
         const sc = Math.min(...A.map((h) => h.tCalc));
         A.forEach((h) => { h.tCalc = +(h.tCalc - sc).toFixed(1); h.tDet = (h.tMano != null && isFinite(h.tMano)) ? +(+h.tMano).toFixed(1) : h.tCalc; });
         A.map((h, i) => i).sort((a, b) => A[a].tDet - A[b].tDet).forEach((i, k) => { A[i].seq = k; });
@@ -28670,6 +28670,14 @@ console.log("\n— Campo: i file che escono —");
     ok(JSON.stringify(C.map((h) => h.tDet)) !== JSON.stringify(A.map((h) => h.tDet)), "e non è la diagonale: lì la seconda fila parte mentre la prima è in corso");
     const D = M(); D[1].tMano = 5; genesi.sequenzaSuMaglia(D, 42, 84, 3.5, "sx", "riga");
     eq(D[1].tDet, 5, "un ritardo messo a mano resta quello scritto");
+  });
+  test("⛔ Genesi · ogni sequenza parte da 0 ms (29/11, decisione del fondatore): anche V-cut e box, il cui centro cade fra due fori o fra due file", () => {
+    const M = () => [0, 3.5, 7, 10.5].flatMap((x) => [{ mx: x, my: 0 }, { mx: x + 1.75, my: 3 }]);
+    for (const seq of ["riga", "diagonale", "vcut", "box"]) for (const dir of ["sx", "dx"]) {
+      const A = M(); genesi.sequenzaSuMaglia(A, 42, 84, 3.5, dir, seq);
+      eq(Math.min(...A.map((h) => h.tDet)), 0, `${seq}/${dir}: il primo foro a 0 (prima il V-cut partiva a 10,5 ms e il box a 52,5 sulla volata d'esempio)`); }
+    const B = M(); B[0].tMano = 300; genesi.sequenzaSuMaglia(B, 42, 84, 3.5, "sx", "vcut");
+    eq(B[0].tDet, 300, "un ritardo messo a mano resta quello scritto, anche dopo la scala");
   });
   test("⛔ Genesi · sequenza «diagonale» (29/11, decisione del fondatore): il primo foro che spara è a 0 ms, in tutte e due le direzioni", () => {
     const M = () => [{ mx: 0, my: 0 }, { mx: 3.5, my: 0 }, { mx: 7, my: 0 }, { mx: 1.75, my: 3 }, { mx: 5.25, my: 3 }, { mx: 8.75, my: 3 }];
