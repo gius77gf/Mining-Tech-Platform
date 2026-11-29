@@ -270,9 +270,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 .mbtn.danger:hover{filter:brightness(1.08); color:#2a0906}
 
 /* ---- toast ---- */
-#toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);z-index:40;background:var(--panel2);
+/* ⏱️ 29/11 — LA FRASE STA SOPRA A TUTTO, COME NEL CORE. Era a `z-index:40`, e undici piani fissi le stavano
+   sopra: le cinque finestre `.gmodal` (220), `.modal-ov` (300), l'accesso (150), il consenso (90), la barra in
+   basso (70). Misurato premendo «Aggiungi» a campi vuoti nella Legge di sito, «Salva» con un oversize «abc»
+   nella Riconciliazione, «Esporta» senza onda nella Signature-hole: la frase c'era, e sopra di lei si dipingeva
+   la finestra — nello scatto non si vede NIENTE, cioè l'app rifiuta e non dice perché. Tutti i banchi leggevano
+   il testo dal DOM, quindi lo trovavano. Il core tiene il suo toast in cima a ogni piano (`z-index:999`): qui lo stesso.
+   E LARGA COME NEL CORE: con `left:50%` e nessuna larghezza la frase si stringeva in metà schermo (195 px su un
+   telefono da 390: sette righe per un rifiuto). `width:max-content;max-width:90vw` sono le dichiarazioni del core. */
+#toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);z-index:999;background:var(--panel2);
   border:1px solid var(--cu);color:var(--tx);border-radius:10px;padding:9px 16px;font-size:13px;
-  opacity:0;pointer-events:none;transition:opacity .25s}
+  opacity:0;pointer-events:none;transition:opacity .25s;
+  width:max-content;max-width:90vw;text-align:center;line-height:1.35;overflow-wrap:break-word}
 #toast.show{opacity:1}
 /* ⛔ 18/09, dal deep-pass QA su shared/dw-app-ui.js: `toast(msg, tipo)`
    accetta "err"/"success"/"warn" e li scrive come classe, ma qui non c'era

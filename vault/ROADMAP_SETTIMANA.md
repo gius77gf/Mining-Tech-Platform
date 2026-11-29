@@ -4389,6 +4389,23 @@
   controprova 1 iniezione su 1, 4 righe mirate su 4).
   ⚠️ Giudicati e lasciati: «Obiettivo x50» e «Confronta burden» (in cm il punto delle migliaia non
   è plausibile; vuoto e testo sono già rifiutati con la loro frase).
+- [x] **Genesi — una frase detta con una finestra aperta si legge** *(29/11)* — ⛔ il più grosso del giorno
+  Trovato da uno **scatto**: nella Signature-hole la frase di un rifiuto era un rettangolo rosso
+  sfocato dietro la finestra. Il toast di Genesi stava a `z-index:40` e **undici piani fissi** gli
+  stavano sopra (le cinque finestre `.gmodal` a 220, `.modal-ov` a 300, l'accesso a 150, il consenso
+  a 90, la barra in basso a 70). Misurato con l'hit-test (la frase è `pointer-events:none`: la si
+  rende toccabile per la sola misura): «Aggiungi» a campi vuoti nella Legge di sito, «Salva» con un
+  oversize «abc» nella Riconciliazione, «Esporta» senza onda nella Signature-hole — in tutti e tre
+  **sopra la frase si dipingeva la finestra**. Cioè: premi il bottone e non succede niente.
+  ⚠️ **Tre unità mie di questi giorni** (Legge di sito, oversize, piede delle finestre) avevano
+  consegnato frasi che nessuno poteva leggere, e i loro banchi erano verdi: leggevano il **testo**
+  dal DOM. È la lezione del nastro della vetrina (10/09) pagata di nuovo: *il testo c'è* non è *si
+  vede*. Lo ha detto lo scatto, lo ha deciso la misura.
+  Cura: le dichiarazioni del **core** per il toast — `z-index:999` e
+  `width:max-content;max-width:90vw;text-align:center;line-height:1.35;overflow-wrap:break-word`
+  (prima la frase si stringeva in metà schermo: 195 px su 390, sette righe per un rifiuto; ora 351).
+  Banco `genesi-frase-sopra-le-finestre` (6 prove: tre finestre col gesto vero, i 22 piani fissi
+  contati, la larghezza; sul vero non curato 1 su 6; controprova 2 iniezioni su 2, 3 righe su 3).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10897,8 +10914,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **522 esecuzioni** che
-  aprono le pagine in un browser vero, da **240** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **524 esecuzioni** che
+  aprono le pagine in un browser vero, da **241** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
