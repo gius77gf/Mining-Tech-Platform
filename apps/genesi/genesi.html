@@ -2205,31 +2205,57 @@ function buildSim(){
   const cellArea = cell*cell;
   const order = chunks.map((c,i)=>({ i, t:c.td + c.tl*1000 })).sort((a,b)=>a.t-b.t);
   const cidx = (x,z)=>{ const ix=Math.min(NX-1,Math.max(0,Math.floor((x-gx0)/cell))), iz=Math.min(NZ-1,Math.max(0,Math.floor((z-gz0)/cell))); return iz*NX+ix; };
+  /* ⏱️ 29/11 — IL CUMULO RISPETTA IL SUO ANGOLO DI RIPOSO. Prima ogni sasso posava il suo volume su 3×3 celle e
+     poi tre passate fisse di travaso: misurato a fine sparo, il 19 % (qualità Piena), il 22 % (Media) e il 30 % (Base)
+     delle coppie di celle vicine restavano più ripide dei 37° di `CAL.muckpile.angoloRiposoDeg`, fino a 74–79° — in
+     Base, dove ogni sasso porta più volume, il cumulo era una catena di punte. Ripetere il travaso finché nessuna
+     coppia la viola funziona ma costa 13–18 milioni di passi (0,6–0,9 s a ogni ricostruzione della scena).
+     Qui il sasso VERSA il suo volume come un mucchio col vertice sopra il punto in cui atterra: la superficie nuova
+     è la più alta fra quella di prima e il mucchio, e il vertice si trova risolvendo «quanto volume sta fra il
+     mucchio e il cumulo» (riempimento a livelli). Il fianco del mucchio è `A − k·(√(d²+D0²) − D0)`: in cima è
+     tondo, e scendendo si avvicina ai 37° senza mai superarli. La più alta di due superfici che rispettano il
+     pendio lo rispetta a sua volta, quindi il cumulo resta entro l'angolo di riposo DOPO OGNI SASSO, senza
+     travasi — misurato: 0 coppie oltre i 37° su ~11.700 in Piena, volume 3528 m³ come prima, ricostruzione
+     della scena in Piena 112–135 ms, Media 51–87, Base 34–67 (più campioni), contro 86 / 43 / 51 di prima: un
+     poco più lenta in Piena, e la ripetizione del travaso costava 430–870. La cima tonda (D0 = 3 celle, 1,5 m) è scelta guardando gli scatti: con un
+     cono a punta i sassi lanciati lontano facevano un campo di formicai appuntiti; con 1,5 m sono cumuletti
+     di macerie e il cumulo principale una massa sola. Stesso volume per sasso, stesso punto d'atterraggio,
+     stesso angolo: cambia come il volume si dispone. */
+  const tanR = Math.tan(CAL.muckpile.angoloRiposoDeg*Math.PI/180);
+  const hCono = Math.cbrt(3*swellVol*tanR*tanR/Math.PI);       // altezza del cono di quel volume su terreno piano
+  const D0 = 3;                                               // cima arrotondata: raggio in celle
+  const emesso = new Float32Array(NX*NZ), ultimoT = new Float32Array(NX*NZ), cambiata = new Uint8Array(NX*NZ);
+  let soglie = new Float32Array(4096);
   for(const o of order){
     const c = chunks[o.i];
     const base = cidx(c.lx, c.lz);
     c.rest = hgt[base];                                       // si appoggia sulla pila corrente
-    // volume distribuito su 3x3 celle
-    const add = swellVol/(9*cellArea);
-    const bx = base%NX, bz = (base-(base%NX))/NX;
-    const touched = new Set();
-    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
-      const ix=bx+dx, iz=bz+dz; if(ix<0||ix>=NX||iz<0||iz>=NZ) continue;
-      const id=iz*NX+ix; hgt[id]+=add; touched.add(id);
+    const bx = base%NX, bz = (base-bx)/NX;
+    // il vertice non può superare Amax: se il conto lo porta oltre (un cono piccolo campionato su celle da mezzo
+    // metro tiene meno del cono continuo, o il bordo del foglio ne taglia un pezzo) si allarga Amax e si rifà
+    let Amax = hgt[base] + hCono + maxDiff, A = Amax, R = 0;
+    for(let giro=0; giro<6; giro++){
+      R = Math.min(Math.ceil(Amax/maxDiff + D0), NX+NZ);
+      let n = 0;                                              // soglie: la quota del vertice da cui la cella si alza
+      for(let dz=-R;dz<=R;dz++){ const iz=bz+dz; if(iz<0||iz>=NZ) continue;
+        for(let dx=-R;dx<=R;dx++){ const ix=bx+dx; if(ix<0||ix>=NX) continue;
+          const t = hgt[iz*NX+ix] + maxDiff*(Math.sqrt(dx*dx+dz*dz+D0*D0)-D0);
+          if(t < Amax){ if(n===soglie.length){ const g=new Float32Array(n*2); g.set(soglie); soglie=g; } soglie[n++]=t; } } }
+      const ss = soglie.subarray(0,n).sort();
+      const V = swellVol/cellArea; let somma = 0;
+      for(let j=0;j<n;j++){ somma += ss[j]; const a=(V+somma)/(j+1); if(j===n-1 || a <= ss[j+1]){ A = a; break; } }
+      if(A <= Amax) break;
+      Amax = A + maxDiff;
     }
-    // rilassamento sandpile locale (poche passate)
-    for(let pass=0;pass<3;pass++){
-      for(const id of [...touched]){
-        const ix=id%NX, iz=(id-ix)/NX;
-        for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-          const jx=ix+dx, jz=iz+dz; if(jx<0||jx>=NX||jz<0||jz>=NZ) continue;
-          const jd=jz*NX+jx;
-          if(hgt[id]-hgt[jd] > maxDiff){ const m=(hgt[id]-hgt[jd]-maxDiff)/2; hgt[id]-=m; hgt[jd]+=m; touched.add(jd); }
-        }
-      }
-    }
-    for(const id of touched) events.push({ t:o.t, idx:id, h:hgt[id] });
+    for(let dz=-R;dz<=R;dz++){ const iz=bz+dz; if(iz<0||iz>=NZ) continue;
+      for(let dx=-R;dx<=R;dx++){ const ix=bx+dx; if(ix<0||ix>=NX) continue;
+        const id=iz*NX+ix, cono = A - maxDiff*(Math.sqrt(dx*dx+dz*dz+D0*D0)-D0);
+        if(cono > hgt[id]){ hgt[id] = cono; ultimoT[id] = o.t; cambiata[id] = 1;
+          // un evento quando la cella è salita di almeno 3 cm dall'ultimo: i veli sottili si sommano, non si perdono
+          if(hgt[id] - emesso[id] >= 0.03){ events.push({ t:o.t, idx:id, h:hgt[id] }); emesso[id] = hgt[id]; } } } }
   }
+  for(let id=0; id<NX*NZ; id++) if(cambiata[id] && hgt[id] > emesso[id]) events.push({ t:ultimoT[id], idx:id, h:hgt[id] });
+  events.sort((a,b)=>a.t-b.t);                                // l'ultimo velo di ogni cella torna al suo istante
   /* catena h0 per-cella: ogni evento conosce l'altezza precedente → la pila CRESCE gradualmente invece di apparire */
   { const lastH={}; for(const e of events){ e.h0=lastH[e.idx]||0; lastH[e.idx]=e.h; } }
   /* ---- cortina di roccia: scivola lungo il fronte fino al piede (alimenta visivamente il cumulo) ---- */
@@ -9032,7 +9058,13 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
       const G=SIM&&SIM.grid; let bordo=0, fuori=0; if(G&&pa.length){ for(let ix=0;ix<G.NX;ix++) for(const iz of [0,G.NZ-1]) if(pa[(iz*G.NX+ix)*3+1]>0.02) bordo++;
         for(let iz=1;iz<G.NZ-1;iz++) for(const ix of [0,G.NX-1]) if(pa[(iz*G.NX+ix)*3+1]>0.02) bordo++;
         for(const c of SIM.chunks){ if(c.lx<G.gx0||c.lx>=G.gx0+G.NX*G.cell||c.lz<G.gz0||c.lz>=G.gz0+G.NZ*G.cell) fuori++; } }
-      return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0 },
+      /* la pendenza fra celle vicine del cumulo DISEGNATO (le celle vuote contano zero), contro l'angolo di riposo */
+      let pendMax=0, oltre=0, coppie=0; if(G&&pa.length){ const h=(ix,iz)=>Math.max(0,pa[(iz*G.NX+ix)*3+1]), lim=CAL.muckpile.angoloRiposoDeg+0.5;
+        for(let iz=0;iz<G.NZ;iz++) for(let ix=0;ix<G.NX;ix++){ const a=h(ix,iz);
+          for(const [dx,dz] of [[1,0],[0,1]]){ const jx=ix+dx, jz=iz+dz; if(jx>=G.NX||jz>=G.NZ) continue; const b=h(jx,jz); if(a<=0&&b<=0) continue;
+            coppie++; const g=Math.atan(Math.abs(a-b)/G.cell)*180/Math.PI; if(g>pendMax) pendMax=g; if(g>lim) oltre++; } } }
+      return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
+          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */
         punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];

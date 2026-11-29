@@ -3,7 +3,7 @@
 
    Uso:
      node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=<copia del repository>] [--porta=11111] [--tag=x]
-          [--viste=pc:1366x860,tel:390x844] [--tempi=0,350,900,1800,3500,9000] [--camere=0,1]
+          [--viste=pc:1366x860,tel:390x844] [--tempi=0,350,900,1800,3500,9000] [--camere=0,1] [--qualita=Piena|Media|Base]
    Scrive <tag>-<vista>-c<camera>-t<ms>.png. Camere: 0 da terra, 1 drone, 2 laterale, 3 libera.
 
    ⛔ PERCHÉ ESISTE (29/11, estetica delle volate chiesta dal fondatore). I primi scatti dello sparo erano in qualità
@@ -20,7 +20,7 @@ import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync, mkdirSyn
 import { join, extname } from "node:path";
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith("--" + k + "=")); return a ? a.slice(k.length + 3) : d; };
 const R = arg("radice", process.env.DW_RADICE || new URL("../../../../", import.meta.url).pathname.replace(/\/$/, "")), PORTA = +arg("porta", 11111), OUT = process.argv[2], TAG = arg("tag", "x");
-if (!OUT || OUT.startsWith("--")) { console.error("uso: node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=] [--porta=] [--tag=] [--viste=] [--tempi=] [--camere=]"); process.exit(2); }
+if (!OUT || OUT.startsWith("--")) { console.error("uso: node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=] [--porta=] [--tag=] [--viste=] [--tempi=] [--camere=] [--qualita=]"); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 const srv = createServer((q, s) => { let p = join(R, decodeURIComponent(q.url.split("?")[0])); if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
@@ -34,6 +34,7 @@ const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
 const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
 const VISTE = arg("viste", "pc:1366x860,tel:390x844").split(",").map((x) => { const [n, wh] = x.split(":"); const [w, h] = wh.split("x").map(Number); return [n, w, h]; });
+const QUALITA = arg("qualita", "Piena");
 const TEMPI = arg("tempi", "0,350,900,1800,3500,9000").split(",").map(Number);
 const CAMERE = arg("camere", "0,1").split(",").map(Number);
 for (const [nome, w, h] of VISTE) {
@@ -45,13 +46,13 @@ for (const [nome, w, h] of VISTE) {
   await pg.waitForFunction(() => document.body.className.includes("scr-design"), null, { timeout: 10000 }).catch(() => {}); await pg.waitForTimeout(2500);
   await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
   await pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 10000 }).catch(() => {}); await pg.waitForTimeout(1500);
-  await pg.evaluate(() => { window.__genesi.setQuality("Piena"); document.body.classList.remove("show-params"); const t = document.getElementById("toast"); if (t) t.style.display = "none"; }); await pg.waitForTimeout(1500);
+  await pg.evaluate((QQ) => { window.__genesi.setQuality(QQ); document.body.classList.remove("show-params"); const t = document.getElementById("toast"); if (t) t.style.display = "none"; }, QUALITA); await pg.waitForTimeout(1500);
   for (const cam of CAMERE) {
     await pg.evaluate((k) => { const b = document.querySelectorAll("[data-cam]")[k]; if (b) b.click(); }, cam); await pg.waitForTimeout(1600);
     for (const t of TEMPI) { await pg.evaluate((ms) => window.__genesi.seek(ms), t); await pg.waitForTimeout(700);
       await pg.screenshot({ path: `${OUT}/${TAG}-${nome}-c${cam}-t${String(t).padStart(5, "0")}.png` }); }
   }
-  console.log(nome, `${CAMERE.length * TEMPI.length} scatti ·`, "qualità", await pg.evaluate(() => document.getElementById("qlab").textContent), "errori", err.length, err[0] || "");
+  console.log(nome, `${CAMERE.length * TEMPI.length} scatti · chiesta ${QUALITA} ·`, "qualità", await pg.evaluate(() => document.getElementById("qlab").textContent), "errori", err.length, err[0] || "");
   await cx.close();
 }
 await b.close(); srv.close();

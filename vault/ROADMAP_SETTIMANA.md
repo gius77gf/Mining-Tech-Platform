@@ -4558,6 +4558,22 @@
   qualità da sola e i primi scatti dell'estetica erano in qualità ridotta senza che niente lo dicesse.
   Se la riga del regolatore cambia, si ferma (provato: uscita 2) invece di scattare in qualità ridotta;
   contrassegno col pid contro il server di un altro. Conto del giro 4600 → 4601 (una suite conta i file).
+- [x] **Genesi — estetica dello sparo nel 3D, quinta parte: il cumulo rispetta il suo angolo di riposo** *(29/11)*
+  Sul telefono, in qualità Base, il cumulo a fine sparo era una catena di punte di montagna. Misurato:
+  il deposito faceva TRE passate fisse di travaso, e il **19 % (Piena), 22 % (Media), 30 % (Base)**
+  delle coppie di celle vicine restava più ripido dei **37°** dichiarati da `CAL.muckpile.angoloRiposoDeg`,
+  fino a **74–79°**. Ripetere il travaso finché nessuna coppia lo viola funziona, ma costa 13–18
+  milioni di passi (**430–870 ms** a ogni ricostruzione della scena, che il regolatore della qualità
+  fa anche durante lo sparo): scartato con la misura.
+  Cura: ogni sasso VERSA il suo volume come un mucchio col vertice sopra il punto d'atterraggio, a cima
+  tonda (1,5 m) e fianchi che si avvicinano ai 37° senza superarli; la superficie nuova è la più alta
+  fra la vecchia e il mucchio, e il vertice si trova col riempimento a livelli. Una superficie che è la
+  più alta di due che rispettano il pendio lo rispetta anche lei: **0 coppie oltre i 37° in tutte e tre
+  le qualità**, volume **3528 m³** come prima, stessi punti d'atterraggio. Ricostruzione: Piena 112–135
+  ms, Media 51–87, Base 34–67 (prima 86 / 43 / 51). La cima tonda è scelta sugli scatti: a punta, i
+  sassi lanciati lontano facevano un campo di formicai.
+  Banco `genesi-sparo-cumulo-polvere`: **15** prove, controprova **12** iniezioni (il deposito di
+  prima rimesso parola per parola: da solo ridà 19 / 22,4 / 29,8 % e 73,9–79,4°), 11 righe mirate.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
