@@ -3878,7 +3878,12 @@ export function riepilogoPontiGenesi(dati) {
     for (const r of arr || []) { const v = String((r && campo(r)) || ""); if (v > u) u = v; }
     return u;
   };
-  const uno = (app, cosa, arr, campo, vuoto, plurali) => {
+  /* ⛔ 29/11 — LA CODA DELLA DATA HA UN GENERE E UN SENSO, E SONO DIVERSI PER PONTE. Misurato dal percorso vero
+     (due esportazioni per Sentinella, due piani): la Home scriveva «2 volate previste … · l'ultimo del
+     10/12/2026». Il genere era sbagliato (una volata, una lavorazione), e per Sentinella anche il senso: quella
+     data è il giorno PREVISTO della volata — l'unica data che il record porta — non il giorno in cui è stata
+     scritta (la volata del 3 dicembre era stata scritta DOPO quella del 10). `code` = [singolare, plurale]. */
+  const uno = (app, cosa, arr, campo, vuoto, plurali, code) => {
     if (!arr) return { app, cosa, n: null, ultimo: "", leggibile: false,
       testo: cosa + " " + (d.mode === "live" ? "non leggibili adesso: riprova più tardi" : "non leggibili") };
     const n = arr.length, ultimo = ultimoDi(arr, campo);
@@ -3887,20 +3892,20 @@ export function riepilogoPontiGenesi(dati) {
        suo formattatore — un ISO dentro una frase è un numero nel vestito
        sbagliato, e un formattatore riscritto qui è la copia debole */
     return { app, cosa, n, ultimo, leggibile: true,
-      testo: (n === 1 ? plurali[0] : n + " " + plurali[1]) + " " + dove, codaUltimo: n === 1 ? "del" : "l'ultimo del" };
+      testo: (n === 1 ? plurali[0] : n + " " + plurali[1]) + " " + dove, codaUltimo: code[n === 1 ? 0 : 1] };
   };
   return {
     dove,
     righe: [
       uno("Sentinella", "le volate previste", lista(d.previste), (r) => r.data,
         "Nessuna volata prevista scritta ancora: dalla scheda volata, «per Sentinella» la manda al registro (non solo al file).",
-        ["una volata prevista scritta", "volate previste scritte"]),
+        ["una volata prevista scritta", "volate previste scritte"], ["per il", "l'ultima per il"]),
       uno("Campo", "i piani di carico", lista(d.piani), (r) => String(r.quando || "").slice(0, 10),
         "Nessun piano di carico scritto ancora: «Esporta piano di carico» lo manda a Campo (non solo al file).",
-        ["un piano di carico scritto", "piani di carico scritti"]),
+        ["un piano di carico scritto", "piani di carico scritti"], ["del", "l'ultimo del"]),
       uno("Terra", "le lavorazioni della nuvola", lista(d.nuvole), (r) => String(r.data || "").slice(0, 10),
         "Nessuna lavorazione della nuvola: dal visore, ogni ritaglio con un volume arriva a Terra da solo.",
-        ["una lavorazione scritta", "lavorazioni scritte"]),
+        ["una lavorazione scritta", "lavorazioni scritte"], ["del", "l'ultima del"]),
     ],
   };
 }

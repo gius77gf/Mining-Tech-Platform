@@ -47598,7 +47598,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       previste: [{ data: "2026-09-10" }, { data: "2026-09-12" }], piani: [{ quando: "2026-09-05 22:49" }], nuvole: [] });
     eq(r.dove, "nell'organizzazione");
     eq(r.righe.map((x) => [x.app, x.n, x.ultimo, x.leggibile]), [["Sentinella", 2, "2026-09-12", true], ["Campo", 1, "2026-09-05", true], ["Terra", 0, "", true]]);
-    eq(r.righe[0].testo, "2 volate previste scritte nell'organizzazione"); eq(r.righe[0].codaUltimo, "l'ultimo del");
+    eq(r.righe[0].testo, "2 volate previste scritte nell'organizzazione"); eq(r.righe[0].codaUltimo, "l'ultima per il", "⏱️ 29/11: una volata è femminile, e la sua data è il giorno PREVISTO (prima: «l'ultimo del»)");
     eq(r.righe[1].testo, "un piano di carico scritto nell'organizzazione"); eq(r.righe[1].codaUltimo, "del");
     ok(/Nessuna lavorazione della nuvola/.test(r.righe[2].testo), "lo stato vuoto dice come si produce: " + r.righe[2].testo);
     const loc = genesi.riepilogoPontiGenesi({ mode: "locale", previste: [{ data: "2026-09-10" }], piani: null, nuvole: null });
@@ -47606,6 +47606,17 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([loc.righe[1].n, loc.righe[1].leggibile, loc.righe[1].testo], [null, false, "i piani di carico non leggibili"], "⛔ null non è zero");
     eq(genesi.riepilogoPontiGenesi({ mode: "live", previste: null }).righe[0].testo, "le volate previste non leggibili adesso: riprova più tardi");
     eq(genesi.riepilogoPontiGenesi(null).righe.length, 3, "senza dati, tre righe non leggibili");
+  });
+  test("⛔ Genesi · i ponti nella Home: la coda della data ha il genere di ciò che conta, e per Sentinella dice che la data è quella prevista (29/11)", () => {
+    /* Misurato dal percorso vero, premendo due volte «Esporta per Sentinella» e due volte «Esporta piano di
+       carico»: «2 volate previste scritte su questo computer · l'ultimo del 10/12/2026». */
+    const R = (previste, piani, nuvole) => genesi.riepilogoPontiGenesi({ mode: "locale", previste, piani, nuvole }).righe.map((x) => [x.codaUltimo, x.ultimo]);
+    eq(R([{ data: "2026-12-10" }], [{ quando: "2026-11-29 01:43" }], [{ data: "2026-08-01 14:32" }]),
+      [["per il", "2026-12-10"], ["del", "2026-11-29"], ["del", "2026-08-01"]], "uno per ponte: la volata è prevista «per il», il piano e la lavorazione sono «del»");
+    eq(R([{ data: "2026-12-10" }, { data: "2026-12-03" }], [{ quando: "2026-11-29 01:43" }, { quando: "2026-11-29 01:44" }], [{ data: "2026-08-01 14:32" }, { data: "2026-08-02 09:05" }]),
+      [["l'ultima per il", "2026-12-10"], ["l'ultimo del", "2026-11-29"], ["l'ultima del", "2026-08-02"]],
+      "⛔ più d'uno: l'ultimA volata e l'ultimA lavorazione, l'ultimO piano; e la volata citata è quella col giorno previsto più lontano, anche se scritta prima");
+    ok(genesi.riepilogoPontiGenesi({ mode: "locale", previste: [], piani: [], nuvole: [] }).righe.every((x) => x.codaUltimo === undefined && x.ultimo === ""), "senza record non c'è nessuna coda da scrivere");
   });
   test("Genesi · la Home disegna i ponti dal modulo, con la data formattata dalla pagina", () => {
     const pagina = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");

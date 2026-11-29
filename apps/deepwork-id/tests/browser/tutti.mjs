@@ -513,6 +513,8 @@ const BANCHI = [
   ['rilievi salvati nella Home di Genesi · controprova', 'genesi-home-rilievi.mjs', ['--controprova'], true],
   ["il visore dei rilievi di Genesi scrive misure che si leggono, con le unità giuste", 'genesi-visore-rilievo.mjs', []],
   ['visore dei rilievi di Genesi · controprova', 'genesi-visore-rilievo.mjs', ['--controprova'], true],
+  ["nella Home di Genesi le frasi dei ponti hanno il genere giusto e dicono di che data parlano", 'genesi-home-ponti-frasi.mjs', []],
+  ['frasi dei ponti nella Home di Genesi · controprova', 'genesi-home-ponti-frasi.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
