@@ -31,6 +31,9 @@
      · ⏱️ (settima parte) il 96 % dei sassi (Piena) e il 99 % (Base) finiva sepolto dentro il cumulo: ognuno si
        posava all'altezza del cumulo nell'istante in cui atterrava, e il cumulo gli cresceva sopra. Ora il sasso a
        terra sale col cumulo che gli cresce sotto: la superficie del cumulo è fatta dei suoi sassi.
+     · ⏱️ (ottava parte) i sassi erano nuvole di triangoli staccati (60 bordi aperti su 60) e il blocco del banco
+       aveva 400 bordi aperti, la riga chiara sullo spigolo nella vista laterale: `jitterGeo` spostava ogni vertice
+       per conto suo, e i solidi hanno un vertice per faccia sullo stesso spigolo. Ora si sposta per posizione.
    Posizioni, tempi e vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
@@ -55,6 +58,8 @@ const DIFETTI = [
   [PAGINA, `pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }`, `pa[(iz*NX+ix)*3+1] = _h; }`],
   [PAGINA, `return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };`, `return -0.45; };`],
   [PAGINA, `y = Math.max(c.rest, _hp) + c.scl*0.42;`, `y = c.rest + c.scl*0.42;`],
+  /* lo spostamento estratto per ogni vertice, come prima: è esattamente la sequenza vecchia */
+  [PAGINA, `let d = visti.get(k);`, `let d = null;`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
@@ -162,6 +167,9 @@ else {
   dice(prima.trama.orizzontale < 2 && prima.trama.verticale < 2, `⛔ la trama della roccia si ripete senza cuciture: il salto fra l'ultima riga/colonna e la prima vale ${prima.trama.orizzontale} e ${prima.trama.verticale} volte quello fra due vicine (prima: una griglia di righe dritte ogni 8 m su fronte, piazzale e cumulo)`, JSON.stringify(prima.trama), "trama");
   dice(prima.fronte.coppie > 50 && prima.fronte.salti === 0, `⛔ i ${prima.fronte.blocchi} blocchi del fronte, dove si toccano sulla stessa faccia (${prima.fronte.coppie} punti), leggono la stessa trama: nessun salto (prima: una riga verticale ogni interasse)`, JSON.stringify(prima.fronte), "fronte");
   dice(prima.fronte.banco > 500 && prima.fronte.bancoFuori === 0, `⛔ il banco dietro il fronte legge la trama del suo punto nel mondo su tutte le facce (${prima.fronte.banco} punti, ${prima.fronte.bancoFuori} fuori) — prima la testata, larga 9 m, riceveva la ripetizione della facciata da 42 m: strisce verticali`, JSON.stringify(prima.fronte), "banco");
+  { const so = prima.solidi || {}, ss = so.sassi || [], bn = so.banco || {};
+    dice(ss.length === 3 && ss.every((x) => x.spigoli > 0 && x.aperti === 0) && bn.spigoli > 0 && bn.aperti === 0,
+      `⛔ i sassi e il blocco del banco sono solidi chiusi: bordi aperti ${ss.map((x) => x.aperti + "/" + x.spigoli).join(", ")} nei tre sassi, ${bn.aperti}/${bn.spigoli} nel banco — prima lo spostamento casuale era estratto per ogni vertice, gli spigoli si aprivano, e i sassi erano nuvole di triangoli staccati (60 aperti su 60)`, JSON.stringify(so), "crepe"); }
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
   const s = await a(3500);
   if (!(s.cumulo.su > 50)) nonMisurati.push("a 3,5 s il cumulo non si è formato: " + JSON.stringify(s.cumulo));
@@ -192,16 +200,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 17;
+const ATTESE = 18;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 7 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 sul fronte intatto, sul banco e sui solidi, prima dello sparo, 7 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

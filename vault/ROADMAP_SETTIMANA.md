@@ -4601,6 +4601,18 @@
   sola iniezione dei sassi fa cadere la sola prova dei sassi (16/1). L'aggiunta di `c.cella` alla riga
   del deposito aveva fatto SCADERE l'iniezione del deposito vecchio (13/14): presa dalla controprova,
   ancora aggiornata.
+- [x] **Genesi — estetica dello sparo nel 3D, ottava parte: i sassi e il banco sono solidi chiusi** *(29/11)*
+  Da vicino i sassi in volo erano nuvole di schegge, e nella vista laterale lo spigolo del banco aveva
+  una riga chiara tratteggiata. Causa: `jitterGeo` estraeva lo spostamento casuale per ogni coordinata di
+  ogni vertice, ma `BoxGeometry` e `IcosahedronGeometry` hanno un vertice PER FACCIA sullo stesso
+  spigolo: spostati ognuno per conto suo, gli spigoli si aprivano. Misurato contando i bordi aperti
+  (che appartengono a un triangolo solo): **60 su 60** in ognuno dei tre sassi (ogni triangolo
+  staccato) e **400** nel blocco del banco. Ora lo spostamento si decide una volta per posizione
+  d'origine: **0 aperti** ovunque. Suolo e parete nuova (piani senza vertici doppi) restano identici
+  al millimetro (impronta delle posizioni uguale prima e dopo).
+  Misurato e NON toccato: sassi sospesi sul pendio dopo la settima parte, 1,5 % e al massimo 12–16 cm.
+  Banco `genesi-sparo-cumulo-polvere`: **18** prove, controprova **15** iniezioni / 14 righe; l'iniezione
+  rimette la sequenza vecchia esatta e ridà 60/60 e 400.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
