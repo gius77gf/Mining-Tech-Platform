@@ -2600,6 +2600,7 @@ function buildScene(){
   cloudSprites.forEach(s=>dynGroup.remove(s)); cloudSprites=[];
   for(const nv of SIM.nuvola){
     const m = new THREE.SpriteMaterial({ map:SOFT, color:0xcfc0a2, transparent:true, opacity:0, depthWrite:false });
+    m.onBeforeCompile = sbuffoComePalla;
     const s = new THREE.Sprite(m); s.position.set(nv.x, nv.y0, nv.z);
     dynGroup.add(s); cloudSprites.push(s);
   }
@@ -2609,7 +2610,11 @@ function buildScene(){
     const { NX, NZ, cell, gx0, gz0 } = SIM.grid;
     pileGeo = new THREE.PlaneGeometry((NX-1)*cell, (NZ-1)*cell, NX-1, NZ-1);
     pileGeo.rotateX(-Math.PI/2);
-    pileMesh = new THREE.Mesh(pileGeo, rockMat(shade(lithoTint(),0.82)));
+    /* ⏱️ 29/11 — IL CUMULO È ROCCIA SCIOLTA, NON CARTA STROPICCIATA. Era `rockMat(col)` col secondo argomento
+       mancante, cioè `flatShading`: su una griglia da 0,5 m ogni cella diventava una faccetta e da terra il cumulo
+       aveva creste a zigzag. Ombreggiatura morbida, e la trama in coordinate di mondo come il piazzale (prima una
+       sola trama da 8 m stirata su tutta la griglia). Le altezze NON cambiano: sono quelle del deposito. */
+    pileMesh = new THREE.Mesh(pileGeo, matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0));
     pileMesh.position.set(gx0+(NX-1)*cell/2, 0, gz0+(NZ-1)*cell/2);
     pileMesh.frustumCulled=false; pileMesh.receiveShadow = true;
     dynGroup.add(pileMesh);
@@ -2620,6 +2625,30 @@ function buildScene(){
   renderSim(0, true);
 }
 
+/* ⏱️ 29/11 — UNO SBUFFO DI POLVERE È UNA PALLA CHE GALLEGGIA, NON UN PANNELLO PIANTATO NEL SUOLO. Ogni sbuffo
+   della nuvola è un disco rivolto alla camera, largo da 20 a 60 m e centrato vicino a terra. Due difetti, che si
+   coprivano a vicenda:
+     · dove il cumulo o il fronte attraversavano il disco, il test di profondità lo tagliava di NETTO: a fine sparo
+       si vedevano tante copie sbiadite del profilo del cumulo, una per sbuffo, come montagne di carta;
+     · la metà inferiore del disco stava SOTTO TERRA, e la nascondeva il piazzale con lo stesso taglio netto.
+   Qui: (1) la profondità con cui lo sbuffo si confronta col resto scorre lungo il raggio della camera verso chi
+   guarda, di tre quinti del suo raggio — la faccia anteriore di una palla: lo nasconde solo ciò che gli sta davvero
+   davanti, e sullo schermo resta identico; (2) la polvere SVANISCE avvicinandosi al suolo, da 9 m in giù, invece
+   di esserne tagliata: il pennacchio di una volata sale, è denso in alto e rado vicino a terra — ed è vicino a
+   terra che sta il cumulo, cioè il risultato che chi usa Genesi è venuto a vedere. Provato e scartato prima: spegnere il test di profondità toglieva i tagli ma faceva coprire
+   tutto, e a fine sparo lo schermo era crema uniforme. Opacità, posizioni e tempi della nuvola non cambiano. */
+function sbuffoComePalla(sh){
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying float vQuotaSbuffo;')
+    .replace('\tgl_Position = projectionMatrix * mvPosition;',
+      '\tvQuotaSbuffo = ( modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).y + ( transpose( mat3( viewMatrix ) ) * vec3( rotatedPosition, 0.0 ) ).y;\n'
+      + '\tfloat _z0 = mvPosition.z, _z1 = min( _z0 + 0.6 * min( scale.x, scale.y ), -0.5 );\n'
+      + '\tif ( _z0 < 0.0 ) mvPosition.xyz *= _z1 / _z0;\n'
+      + '\tgl_Position = projectionMatrix * mvPosition;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vQuotaSbuffo;')
+    .replace('#include <opaque_fragment>', 'diffuseColor.a *= smoothstep( 0.0, 9.0, vQuotaSbuffo );\n\t#include <opaque_fragment>');
+}
 /* ============ rendering dello stato a simT (forma chiusa) ============ */
 const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Euler();
 let evPtr = 0, hgtNow = null, hgtDisp = null, lastEvPtr = -1;
@@ -2757,7 +2786,12 @@ function renderSim(t, force){
       lastEvPtr = evPtr;
       const pa = pileGeo.attributes.position.array;
       const { NX, NZ } = S.grid;
-      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ pa[(iz*NX+ix)*3+1] = hgtDisp[iz*NX+ix]; }
+      /* ⏱️ 29/11 — DOVE NON È CADUTO NIENTE IL CUMULO NON C'È. Una cella ad altezza zero stava a quota 0, cioè
+         nello stesso piano del piazzale (che è a −0,02 con ±5 cm di rilievo): dall'alto si vedeva una LASTRA
+         rettangolare grande quanto la griglia, a chiazze, e il bordo del cumulo era quello della griglia invece
+         che quello del materiale. Sotto il piazzale, quelle celle spariscono, e il bordo del cumulo diventa il
+         punto in cui la roccia incontra il suolo. È solo dove si DISEGNA lo zero: le altezze restano le sue. */
+      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=hgtDisp[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : -0.45; }
       pileGeo.attributes.position.needsUpdate = true;
       pileGeo.computeVertexNormals();
     }
@@ -8910,6 +8944,12 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
       const v=h.position.clone().project(cam), r=renderer.domElement.getBoundingClientRect();
       return { x: r.left+(v.x+1)/2*r.width, y: r.top+(1-v.y)/2*r.height }; },
     get camIdx(){return camIdx}, get camPos(){return cam.position.toArray()}, get camTarget(){return ctrl.target.toArray()},
+    /* ⏱️ 29/11 — come la scena DISEGNA il cumulo e la polvere, per i banchi dell'estetica: quante celle del cumulo
+       stanno nel piano del piazzale (dove si vedeva la lastra), se il cumulo è a faccette, se gli sbuffi sono palle */
+    get scena3d(){ const pa=pileGeo?pileGeo.attributes.position.array:[]; let su=0, piano=0, sotto=0;
+      for(let i=1;i<pa.length;i+=3){ const y=pa[i]; if(y>0.02) su++; else if(y>-0.2) piano++; else sotto++; }
+      return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto },
+        sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length } }; },
     loadFrontUrl: async (url)=>{ const t=await (await fetch(url)).text(); loadFrontMeshObject(new OBJLoader().parse(t)); return P.fori; },
     setParam:(k,v)=>{ P[k]=v; const el=$('p'+k.charAt(0).toUpperCase()+k.slice(1)); if(el)el.value=v; },
     setQuality:(q)=>{ if(QUALITA[q]){ qLevel=q; $('qlab').textContent=q; rebuild(); } return qLevel; }

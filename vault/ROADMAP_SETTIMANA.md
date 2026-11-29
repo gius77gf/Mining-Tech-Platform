@@ -4472,6 +4472,31 @@
   «2 banchi a posto, 0 da guardare».
   ⏱️ Da qui in poi la conferma dopo un commit è `node tutti.mjs --solo=genesi-` (copia del
   committato, sane E controprove, verdetto del runner), non più lo script di scratchpad.
+- [x] **Genesi — estetica dello sparo nel 3D, prima parte: il cumulo e la nuvola** *(29/11, richiesta del fondatore: «bisogna lavorare sull'estetica delle volate» → scelto «lo sparo nel 3D»)*
+  ⚠️ Prima cosa imparata: gli scatti presi in un browser senza scheda grafica sono in qualità
+  **ridotta** (la pagina la abbassa da sola) — sassi grigi piatti, niente trame. Per giudicare
+  l'estetica servono scatti in qualità **piena** a tempo fermo: strumento in scratchpad che spegne il
+  regolatore solo nella pagina servita a lui e usa `__genesi.seek`.
+  Difetti visti in qualità piena, e corretti (solo il DISEGNO: altezze del cumulo, posizioni, tempi e
+  opacità della polvere non cambiano, nessuna formula toccata):
+  · dal drone il cumulo era una **lastra rettangolare** grande quanto la griglia del deposito: le
+    celle dove non cade niente stavano a quota 0, nello stesso piano del piazzale → ora sotto il suolo,
+    e il bordo del cumulo è dove la roccia incontra il terreno;
+  · il cumulo era **a faccette** (ombreggiatura piatta, celle da 0,5 m) e con una sola trama da 8 m
+    stirata su tutta la griglia → ombreggiatura morbida e trama in coordinate di mondo come il piazzale;
+  · ogni **sbuffo della nuvola** era un pannello: il cumulo e il suolo lo tagliavano di netto, e a fine
+    sparo si vedevano tante copie sbiadite del profilo del cumulo («montagne di carta»). Provato e
+    scartato: spegnere il test di profondità (copriva TUTTO, schermo crema a fine sparo). Tenuto: lo
+    sbuffo si confronta col resto come una **palla** (profondità spostata lungo il raggio della camera,
+    stesso disegno a schermo) e **svanisce verso il suolo** da 9 m in giù — il pennacchio è denso in
+    alto e rado dove sta il cumulo, che così a fine sparo si legge.
+  Banco `genesi-sparo-cumulo-polvere` (6 prove; chiede alla scena come disegna via
+  `__genesi.scena3d`, non legge pixel; prende anche un errore di compilazione dello shader, provato
+  rompendolo; controprova 3 iniezioni su 3, 3 righe su 3).
+  ⏱️ Prossimi pezzi dell'estetica, visti negli scatti e non ancora fatti: i **getti di polvere** dai
+  colletti escono come colonne di puntini separati («timbri») che galleggiano sopra il fronte; il
+  **fronte** prima dello sparo è fatto a pannelli con giunture verticali visibili; la forma a **spina
+  di pesce** del cumulo viene dal deposito (non dal disegno) e non è stata toccata.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10980,8 +11005,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **528 esecuzioni** che
-  aprono le pagine in un browser vero, da **243** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **530 esecuzioni** che
+  aprono le pagine in un browser vero, da **244** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
