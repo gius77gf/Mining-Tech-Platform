@@ -1508,6 +1508,9 @@ const BANCHI = [
   ['scritture occupato di Genesi · controprova', 'genesi-scritture-occupato.mjs', ['--controprova'], true],
   ['la vista 3D raggi-X di Genesi non disegna la carica fino al colletto quando il borraggio è illeggibile', 'genesi-xray-stem-null.mjs', []],
   ['raggi-X e stem illeggibile · controprova', 'genesi-xray-stem-null.mjs', ['--controprova'], true],
+  /* 29/11 — segnalato dal fondatore: nel 3D il piede dei fori inclinati andava DENTRO il banco invece che verso la faccia */
+  ["l'inclinazione dei fori nel 3D di Genesi: il piede va verso la faccia libera", 'genesi-inclinazione-3d.mjs', []],
+  ['inclinazione dei fori nel 3D di Genesi · controprova', 'genesi-inclinazione-3d.mjs', ['--controprova'], true],
   ['il popup del foro e la timeline di Genesi mostrano il tempo di progetto, non lo scatter sorteggiato', 'genesi-timing-nominale.mjs', []],
   ['timing nominale di Genesi · controprova', 'genesi-timing-nominale.mjs', ['--controprova'], true],
   ["l'import .volata.json di Genesi rilegge esplosivo e innesco dichiarati nel file", 'genesi-import-esplosivo-innesco.mjs', []],

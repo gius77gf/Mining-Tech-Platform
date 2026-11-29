@@ -2609,7 +2609,11 @@ function buildScene(){
          (`f.suoi`, anche zero: un foro verticale in una volata inclinata),
          se no quella del progetto */
       const _incl=(f.suoi && 'incl' in f.suoi) ? f.suoi.incl : (D2.incl||0);
-      if(_incl) g.rotation.x=-_incl*Math.PI/180;
+      /* ⏱️ 29/11 — IL PIEDE VA VERSO LA FACCIA LIBERA, non dentro il banco (segnalato dal fondatore). La faccia sta
+         verso z negativo (lì cade il cumulo) e i fori dietro, a z positivo: con la rotazione a −θ il piede finiva
+         L·sin θ DENTRO il banco. La pianta 2D e il DXF lo mettevano già verso la faccia (`my` minore); era solo il 3D. */
+      if(_incl) g.rotation.x=_incl*Math.PI/180;
+      g.userData.lungo=f.h+(D2.sub||0);
       g.position.set(f.x, f.h, zc);
       g.userData.f=f;
       xrayGroup.add(g); xrayCyls.push(g);
@@ -9122,6 +9126,10 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(let t=0;t<n;t+=3){ const v=[0,1,2].map(j=>k(ix?ix[t+j]:t+j)); for(let j=0;j<3;j++){ const a=v[j], b=v[(j+1)%3], e=a<b?a+'|'+b:b+'|'+a; E.set(e,(E.get(e)||0)+1); } }
         let ap=0; for(const c of E.values()) if(c===1) ap++; return { spigoli:E.size, aperti:ap }; };
       const solidi={ sassi:chunkMeshes.map(im=>aperti(im.geometry)), banco:quotaBench?aperti(quotaBench.geometry):null };
+      /* i fori del 3D: dove sta il piede rispetto al colletto, nel mondo (la faccia libera è verso z negativo) */
+      const fori3d={ n:0, inclinati:0, versoFaccia:0, dentroBanco:0, avanti:[] }; { const v=new THREE.Vector3();
+        for(const g of xrayCyls){ g.updateMatrixWorld(); const c=g.position, L=g.userData.lungo||0; v.set(0,-L,0).applyMatrix4(g.matrixWorld); const dz=v.z-c.z;
+          fori3d.n++; if(Math.abs(dz)>1e-3){ fori3d.inclinati++; if(dz<0) fori3d.versoFaccia++; else fori3d.dentroBanco++; } fori3d.avanti.push(+(-dz).toFixed(3)); } }
       /* la parete nuova contro il blocco del banco dietro: il punto della parete più vicino al banco e il punto della faccia del banco più avanzato (z nel mondo); stacco < 0 = si attraversano */
       let stacco=null; if(backWall&&quotaBench){ backWall.updateMatrixWorld(); quotaBench.updateMatrixWorld(); const v=new THREE.Vector3();
         let pMax=-1e9, bMin=1e9; const wp=backWall.geometry.attributes.position.array, bp=quotaBench.geometry.attributes.position.array;
@@ -9129,7 +9137,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(let i=0;i<bp.length;i+=3){ v.set(bp[i],bp[i+1],bp[i+2]).applyMatrix4(quotaBench.matrixWorld); if(v.z<bMin) bMin=v.z; }
         stacco=+(bMin-pMax).toFixed(3); }
       solidi.staccoParete=stacco;
-      return { solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
+      return { fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
           pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */

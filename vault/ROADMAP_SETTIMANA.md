@@ -4638,6 +4638,16 @@
   lobi morbidi non si vede differenza.
   Banco `genesi-sparo-cumulo-polvere`: **20** prove, controprova **17** iniezioni / 16 righe; la sola
   iniezione dei getti fa cadere la sola prova dei getti (19/1).
+- [x] **Genesi — nel 3D il piede dei fori inclinati va verso la faccia, non dentro il banco** *(29/11, segnalato dal
+  fondatore: «l'inclinazione del foro va verso l'interno del fronte, quando dovrebbe andare all'esterno»)*
+  Confermato misurando: nella vista raggi-X ogni foro ruotava di −θ attorno all'asse x; con la faccia
+  libera verso z negativo il piede finiva **L·sin θ dentro il banco** (−2,266 m a 12°, 24 fori su 24).
+  La pianta 2D (`cy − off`, faccia in alto) e il DXF (`my − avanti`, faccia a `my = 0`) lo mettevano già
+  verso la faccia: sbagliava solo il 3D. Ora +θ: 24 su 24 verso la faccia, +2,266 m (scarto 0,2 mm).
+  ⚠️ Fuori perimetro, dichiarato nel banco: la LUNGHEZZA del foro inclinato (il 3D usa altezza +
+  sottoperforazione lungo l'asse, la pianta la profondità) e il fronte che resta verticale (decisione
+  del fondatore del 25/07: «l'inclinazione riguarda i FORI»). Banco nuovo `genesi-inclinazione-3d.mjs`
+  (4 prove, controprova che rimette il segno): banchi 530 → **532**, file 244 → **245**, giro 4602.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -11146,8 +11156,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **530 esecuzioni** che
-  aprono le pagine in un browser vero, da **244** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **532 esecuzioni** che
+  aprono le pagine in un browser vero, da **245** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
