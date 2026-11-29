@@ -71,7 +71,8 @@ const DIFETTI = [
   [PAGINA, `jS[i] = j.size*(0.8+3.2*eta);`, `jS[i] = j.size*(0.8+1.8*eta);`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
-  [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
+  /* ancorata alla sola trasparenza: la misura la decide anche l'iniezione dei «getti che si aprono», e due iniezioni sullo stesso pezzo si riscrivono a vicenda */
+  [PAGINA, `jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jA[i] = 1; jS[i] = 1;`],
   [PAGINA, `    m.onBeforeCompile = polvereAPunti;\n`, ``],
   [PAGINA, `const ix1=(ix+1)%cells, iy1=(iy+1)%cells;`, `const ix1=ix+1, iy1=iy+1;`],
   [PAGINA, `    uvDelMondo(pgeo, pos);\n`, ``],
