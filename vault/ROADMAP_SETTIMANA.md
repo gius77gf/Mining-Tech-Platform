@@ -4129,6 +4129,35 @@
   (la sua controprova cade ancora: 5 su 7).
   ⚠️ Dichiarato: i record si seminano nella forma letta dal sorgente del
   visore, non caricando una nuvola vera.
+- [x] **Genesi — il visore dei rilievi scrive misure che si leggono, con le unità giuste** *(29/11)*
+  Seguendo un rilievo dal visore alla Home, con una nuvola **vera** caricata
+  nel visore (un cono in .xyz) — scatti guardati a 430 e 320 px, poi misurati:
+  · la tendina «Lato cella» **usciva dal pannello di 24–32 px a ogni
+    larghezza**, anche sul computer (la riga è una griglia a tre colonne e la
+    tendina ne occupava una, larga quanto la sua voce più lunga);
+  · i decimali col punto («30.0 L × 6.0 H × 30.0 P») e il volume senza il
+    punto delle migliaia («1425 u³») accanto ai punti che lo avevano;
+  · su una nuvola senza coordinate reali: «griglia 0,50 **m**, base 2,06 **u**»
+    — la stessa lunghezza con due unità. Adesso griglia, base, volume e voci
+    della tendina dicono la stessa;
+  · il suggerimento in basso parlava di mouse, rotella e tasto destro anche
+    su un telefono: adesso, col tocco, «Un dito: ruota · due dita: zoom e
+    sposta».
+  **Prove**: banco nuovo `genesi-visore-rilievo` (19 asserzioni: 6 per
+  passata × 3, più **il percorso intero** — il volume calcolato dal visore
+  senza coordinate arriva nella Home con la stessa cifra e la sua unità;
+  controprova 5 iniezioni su 5, 5 righe mirate su 5). `quota-base-reale`
+  ancora verde nei due versi.
+  ⚠️ Visto e NON fatto, dichiarato: sul telefono il pannello del visore copre
+  gran parte della nuvola (a 430 px ne restano 116 a destra) e i cursori del
+  ritaglio sono alti 16 px. Il visore si dichiara «prova»: quel ridisegno è
+  un cantiere a sé, da aprire il giorno in cui smette di esserlo.
+  ⚠️ E per il giorno in cui si potrà toccare `shared/`: nella Home la riga
+  «Terra» dei ponti conta **ogni** nuvola aperta nel visore come «lavorazione
+  scritta», anche quelle senza volume o con un volume in unità della nuvola,
+  che Terra **non accetta** (`volumeDalVisore` in `terra-data.js`). La regola
+  di chi accetta sta in Terra: per dirlo giusto in Genesi senza ricopiarla
+  va portata in `shared/dw-ponti.js` — fuori dal mandato di adesso.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10637,8 +10666,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **495 esecuzioni** che
-  aprono le pagine in un browser vero, da **227** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **497 esecuzioni** che
+  aprono le pagine in un browser vero, da **228** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

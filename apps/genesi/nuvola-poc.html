@@ -32,7 +32,11 @@
   .cf input[type=range]{ width:100%; accent-color:var(--cu); }
   .note{ margin-top:10px; font-size:10px; color:var(--mut); line-height:1.4; border-top:1px solid rgba(255,255,255,.08); padding-top:8px; }
   #err{ color:#ffa726; font-size:11.5px; margin-top:8px; }
-  #hint{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); color:var(--mut); font-size:11px; z-index:10; background:rgba(16,13,7,.7); padding:5px 12px; border-radius:20px; border:1px solid var(--line); }
+  #hint{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 28px); text-align:center; color:var(--mut); font-size:11px; z-index:10; background:rgba(16,13,7,.7); padding:5px 12px; border-radius:20px; border:1px solid var(--line); }
+  /* 29/11 — su un telefono il suggerimento parlava di mouse, rotella e tasto destro. I gesti sono quelli di
+     serie dei comandi d'orbita: un dito ruota, due dita avvicinano e spostano. */
+  #hint .h-tocco{ display:none; }
+  @media(pointer:coarse){ #hint .h-mouse{ display:none; } #hint .h-tocco{ display:inline; } }
 </style>
 </head>
 <body>
@@ -57,7 +61,7 @@
          grosse tirano la superficie verso l'alto e il volume sale. -->
     <div class="cf" style="margin-top:6px">
       <span>Lato cella</span>
-      <select id="cella" style="flex:1 1 auto;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px">
+      <select id="cella" style="grid-column:2 / -1;min-width:0;width:100%;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px">
         <option value="">Automatica (dal ritaglio)</option>
         <option value="0.25">0,25 m — più fine, volume più basso</option>
         <option value="0.5">0,50 m</option>
@@ -71,7 +75,7 @@
   <div id="err"></div>
   <div class="note">Prova. Formati: nuvola LAS (il formato con cui ODM esporta la nuvola), PLY (ascii/binario) o XYZ/TXT; mesh OBJ o GLB (ODM esporta la mesh in OBJ). Il LAZ (compresso) va prima riesportato in LAS/PLY. Il ritaglio isola la faccia della cava per progettarci la volata. Scala da drone consumer: approssimativa — buona per progettare, non per misure certificate.</div>
 </div>
-<div id="hint">Mouse: ruota · rotella: zoom · tasto destro: sposta</div>
+<div id="hint"><span class="h-mouse">Mouse: ruota · rotella: zoom · tasto destro: sposta</span><span class="h-tocco">Un dito: ruota · due dita: zoom e sposta</span></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -79,6 +83,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
+import { gnum, gfix } from './genesi-formato.js';
 import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
@@ -207,9 +212,12 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo){
   $('info').innerHTML =
     '<div class="row"><span>File</span><b>'+escq(fname)+'</b></div>'
     +'<div class="row"><span>Tipo</span><b>'+escq(colInfo)+'</b></div>'
-    +'<div class="row"><span>Elementi</span><b>'+shown.toLocaleString('it-IT')+(step>1?' <span style="color:var(--mut)">di '+total.toLocaleString('it-IT')+'</span>':'')+'</b></div>'
-    +'<div class="row"><span>Dimensioni</span><b>'+(bb.max.x-bb.min.x).toFixed(1)+' × '+(bb.max.z-bb.min.z).toFixed(1)+' × '+(bb.max.y-bb.min.y).toFixed(1)+(georef?' m':'')+'</b></div>'
+    +'<div class="row"><span>Elementi</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
+    +'<div class="row"><span>Dimensioni</span><b>'+gfix(bb.max.x-bb.min.x,1)+' × '+gfix(bb.max.z-bb.min.z,1)+' × '+gfix(bb.max.y-bb.min.y,1)+(georef?' m':'')+'</b></div>'
     +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>';
+  /* C (29/11) — il lato cella è nell'unità della nuvola: su una nuvola senza coordinate reali le voci della
+     tendina dicevano «0,25 m» mentre tutto il resto della riga diceva «u». */
+  for(const o of $('cella').options) if(o.value) o.textContent=o.textContent.replace(/^(\S+) [mu]\b/, '$1 '+(georef?'m':'u'));
   $('crop').style.display='block';
   updateCrop();
 }
@@ -237,7 +245,7 @@ function updateCrop(){
   let cntTxt='';
   if(obj&&obj.isPoints){ const a=obj.geometry.attributes.position.array; let n=0;
     for(let i=0;i<a.length;i+=3){ if(insideCrop(a[i],a[i+1],a[i+2])) n++; }
-    cntTxt=' · <b style="color:var(--tx)">'+n.toLocaleString('it-IT')+' punti</b>'; }
+    cntTxt=' · <b style="color:var(--tx)">'+gnum(n,0)+' '+(n===1?'punto':'punti')+'</b>'; }
   const _georef = (Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000);
   const _um = _georef ? 'metri' : 'unità nuvola';
   // volume del ritaglio (solo nuvole, metodo griglia — stessa convenzione z=quota di ODM)
@@ -265,8 +273,8 @@ function updateCrop(){
          Perché il verso è quello: di ogni cella si prende la quota MASSIMA,
          quindi più la cella è grossa più la superficie viene tirata verso
          l'alto. Su una forma convessa il segno non cambia. */
-      volTxt=' · volume ≈ <b style="color:var(--tx)">'+Math.round(v.volume).toLocaleString('it-IT')+(_georef?' m³':' u³')+'</b>'
-        +' <span style="color:var(--mut)">(griglia '+_cella.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})+' m'
+      volTxt=' · volume ≈ <b style="color:var(--tx)">'+gnum(Math.round(v.volume),0)+(_georef?' m³':' u³')+'</b>'
+        +' <span style="color:var(--mut)">(griglia '+gfix(_cella,2)+(_georef?' m':' u')
         +(_auto?'':' scelta')
         +(Number.isFinite(v.zBase)?', base '+(v.zBase+offset.z).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true})+(_georef?' m':' u'):'')
         +' — stima)</span>'
@@ -339,7 +347,7 @@ function updateCrop(){
           localStorage.setItem(k, JSON.stringify(a)); } }catch(e){}
     }catch(e){} }
   }
-  $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+(x1-x0).toFixed(1)+' L × '+(z1-z0).toFixed(1)+' H × '+(y1-y0).toFixed(1)+' P</b> ('+_um+')'+cntTxt+volTxt;
+  $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')'+cntTxt+volTxt;
 }
 
 function insideCrop(x,y,z){ const c=window._crop; return x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1&&z>=c.z0&&z<=c.z1; }
