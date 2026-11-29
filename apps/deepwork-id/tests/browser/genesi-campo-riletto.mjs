@@ -9,6 +9,9 @@
    file la carica del progetto diventava 113 e il totale 2.712, senza che nessuno l'avesse toccata. Stessa strada
    per la profondità (campo a un decimale: «12,25» → 12,3), per la distanza del recettore, e per l'esplosivo totale
    scritto a mano (2.710 → carica 112,9 → mostrata «113» → riletta → 2.712).
+   ⏱️ Stessa notte, la stessa domanda sulle TENDINE: un ritardo tra fori di 30 ms (da un file) non è fra le quattro
+   voci di «Ritardo foro», e la tendina restava vuota mentre il progetto contava con 30. Adesso la voce si
+   aggiunge (`selMostra`), nel 2D e nel pannello del 3D.
    La cura è nella radice (`gsv` scrive il campo con le cifre che servono a rileggerlo uguale: `decimaliFedeli`,
    nel modulo). Questo banco fa il giro vero: volata salvata → «Apri» → si cambia UN ALTRO campo → si rilegge il
    progetto.
@@ -37,6 +40,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, `perCampo(+v, derivato ? _d : decimaliFedeli(+v, _d));`, `perCampo(+v, _d);`],
+  [PAGINA, `selMostra($('dRit'), D2.ritardo);`, `$('dRit').value=D2.ritardo;`],
+  [PAGINA, `selMostra($('pRit'), P.ritardo);`, `$('pRit').value=P.ritardo;`],
 ];
 const DIFETTI_DERIVATO = [
   [PAGINA, `scartoCaricheProprie(D2.holes, D2.kg)),0,true); }`, `scartoCaricheProprie(D2.holes, D2.kg)),0); }`],
@@ -101,7 +106,7 @@ async function apri(nome, ritocchi) {
   if (!aperta) { nonMisurati.push(`${nome} (la volata non si è aperta nel 2D coi suoi 24 fori)`); await pg.close(); return null; }
   await pg.waitForTimeout(500);
   const leggi = () => pg.evaluate(() => { const D2 = window.__genesi.D2, v = (id) => (document.getElementById(id) || {}).value;
-    return { kg: D2.kg, prof: D2.prof, recDist: D2.recDist, kgAuto: D2.kgAuto, cKg: v("dKg"), cTot: v("dKgTot"), cProf: v("dH"), cRec: v("dRecDist") }; });
+    return { kg: D2.kg, prof: D2.prof, recDist: D2.recDist, kgAuto: D2.kgAuto, ritardo: D2.ritardo, cKg: v("dKg"), cTot: v("dKgTot"), cProf: v("dH"), cRec: v("dRecDist"), cRit: v("dRit") }; });
   /* «si cambia UN ALTRO campo»: il ritardo tra file, e si esce dal campo */
   const altroCampo = async (v) => { const el = pg.locator("#dRitFila"); await el.scrollIntoViewIfNeeded(); await el.fill(String(v)); await el.blur(); await pg.waitForTimeout(450); };
   return { pg, errori, leggi, altroCampo };
@@ -157,7 +162,21 @@ if (u) {
   await u.pg.close();
 }
 
-const ATTESE = 10;
+/* 5 — un ritardo tra fori che non è fra le voci della tendina */
+console.log("\n· ritardo tra fori 30 ms (non è fra le voci della tendina)");
+const r = await apri("ritardo 30 ms", { ritardo: 30 });
+if (r) {
+  const p0 = await r.leggi(); await r.altroCampo(90); const p1 = await r.leggi();
+  dice(p0.ritardo === 30 && p0.cRit === "30" && p1.ritardo === 30 && p1.cRit === "30", "⛔ la tendina «Ritardo foro» MOSTRA 30, il valore del progetto, e resta 30 dopo aver toccato un altro campo (prima: tendina vuota)", JSON.stringify([p0.ritardo, p0.cRit, p1.ritardo, p1.cRit]), "tendina");
+  await r.pg.evaluate(() => document.getElementById("d2-cta").click());
+  await r.pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 8000 }).catch(() => {});
+  await r.pg.waitForTimeout(600);
+  const p3 = await r.pg.evaluate(() => ({ schermo: document.body.className, pRit: document.getElementById("pRit").value, Prit: window.__genesi.P.ritardo }));
+  dice(/scr-sim/.test(p3.schermo) && p3.pRit === "30" && p3.Prit === 30, "⛔ e nel pannello del 3D la tendina del ritardo mostra 30 (prima: vuota)", JSON.stringify(p3), "tendina3d");
+  await r.pg.close();
+}
+
+const ATTESE = 12;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -166,7 +185,7 @@ console.log(`\nRisultato campo riletto di Genesi: ${ok} passati, ${ko} falliti  
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = SOLO_DERIVATO ? ["totale-intero"] : ["carica", "pannello3d", "profondita", "distanza", "totale"];
+  const VOLUTI = SOLO_DERIVATO ? ["totale-intero"] : ["carica", "pannello3d", "profondita", "distanza", "totale", "tendina", "tendina3d"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${ATTIVI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === ATTIVI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

@@ -44531,6 +44531,16 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("Genesi · una tendina mostra il valore del progetto anche quando non è fra le sue voci (28/11)", () => {
+    /* Misurato nel browser (il banco è `genesi-campo-riletto`): ritardo tra fori 30 ms, arrivato da un file → la
+       tendina «Ritardo foro» (17/25/42/65) restava vuota mentre il progetto contava con 30. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const da = pag.indexOf("function selMostra(sel, v){"), corpo = pag.slice(da, pag.indexOf("\n}", da));
+    ok(da > 0 && /sel\.add\(new Option\(s, s\)\)/.test(corpo) && /Number\.isFinite\(\+v\)/.test(corpo), "se il valore è un numero e non ha la sua voce, la voce si aggiunge");
+    eq([(pag.match(/\$\('dRit'\)\.value=D2\.ritardo/g) || []).length, (pag.match(/\$\('pRit'\)\.value=P\.ritardo/g) || []).length, (pag.match(/selMostra\(\$\('dRit'\), D2\.ritardo\)/g) || []).length, (pag.match(/selMostra\(\$\('pRit'\), P\.ritardo\)/g) || []).length], [0, 0, 1, 2],
+      "le tre scritture del ritardo nelle due tendine (2D e pannello del 3D) passano di lì");
+  });
+
   test("⛔ Genesi · un numero scritto in un campo viene riletto uguale: niente arrotondamenti che diventano dati (28/11)", () => {
     /* Misurato sullo schermo: carica salvata 112,5 kg → campo «113» → al primo tocco su un altro parametro il
        progetto passa a 113 kg e l'esplosivo totale da 2.700 a 2.712. Il campo era scritto con zero decimali. */

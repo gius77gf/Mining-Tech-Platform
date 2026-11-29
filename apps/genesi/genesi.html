@@ -1604,6 +1604,16 @@ function gsv(id, v, dec, derivato){
   e.value = e.type === 'number' ? String(+v) : perCampo(+v, derivato ? _d : decimaliFedeli(+v, _d));
 }
 
+/* ⛔ 28/11 — UNA TENDINA DEVE POTER MOSTRARE IL VALORE DEL PROGETTO. «Ritardo foro» ha quattro voci (17, 25, 42,
+   65): un ritardo arrivato da un file — 30 ms — non è fra quelle, e la tendina restava VUOTA mentre il progetto
+   contava con 30 (misurato: campo «», MIC e tempi calcolati su 30). Se il valore è un numero e non ha la sua
+   voce, la voce si aggiunge; un valore che manca lascia la tendina vuota, com'era. */
+function selMostra(sel, v){
+  if(!sel) return;
+  const manca = (v === null || v === undefined || v === ''), s = manca ? '' : String(v);
+  if(!manca && Number.isFinite(+v) && ![...sel.options].some(o => o.value === s)) sel.add(new Option(s, s));
+  sel.value = s;
+}
 /* Le volate sono salvate con la data in forma tecnica («2026-07-30 01:38»),
    che è giusto per ordinarle e sbagliato da mostrare a un italiano. */
 
@@ -3531,7 +3541,7 @@ $('fileIn').onchange = async e=>{
     P.profilo = Array.isArray(fr.profilo)
       ? fr.profilo.filter(p=>p&&p.x!=null).map(p=>({ x:(+p.x)*xs, z:Math.max(-8,Math.min(12,+(p.y||0))) })).sort((a,b)=>a.x-b.x)
       : [];
-    $('pFori').value=P.fori; $('pRit').value=P.ritardo; $('pDir').value=P.dir;
+    $('pFori').value=P.fori; selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir;
     /* ⛔ `Math.round(P.kg)` CON LA CARICA ASSENTE FA **0**, e `gsv` quello zero
        lo scriveva nel campo — uno zero inventato dentro un input, che si legge
        come un dato scritto da qualcuno. È lo stesso difetto già chiuso in
@@ -8300,7 +8310,7 @@ function syncDesignInputs(){
      Che il campo vuoto non resti muto lo garantisce `volataSenzaValori`,
      chiamata quando la volata si apre. */
   if($('dFile')) $('dFile').value=D2.file; gsv('dH',D2.prof,1); gsv('dKg',D2.kg,0);
-  if($('dIncl')) $('dIncl').value=D2.incl; $('dRit').value=D2.ritardo;
+  if($('dIncl')) $('dIncl').value=D2.incl; selMostra($('dRit'), D2.ritardo);
   if($('dErrColl')) gsv('dErrColl',D2.errColl,2); if($('dDev')) gsv('dDev',D2.dev,2);
   if($('dlRelLo')) gsv('dlRelLo',D2.relLo,1); if($('dlRelHi')) gsv('dlRelHi',D2.relHi,1);
   if($('dStem')) gsv('dStem',D2.stem,2); if($('dSub')) gsv('dSub',D2.sub,2); if($('dRitFila')) $('dRitFila').value=D2.ritardoFila;
@@ -8321,7 +8331,7 @@ function simulaVolata2D(){
   computeSeq2D();
   const _st=nonSimulaSenzaTempi(D2); if(_st){ toast(_st); return; }
   SPALLA=D2.B; INTERASSE=D2.S; P.diam=D2.diam; P.prof=D2.prof; P.kg=D2.kg; P.ritardo=D2.ritardo; P.dir=D2.dir; P.fori=D2.perRow;
-  if($('pFori')){ $('pFori').value=P.fori; gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); $('pRit').value=P.ritardo; $('pDir').value=P.dir; }
+  if($('pFori')){ $('pFori').value=P.fori; gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir; }
   clearFrontMesh();                                   // usa il fronte PARAMETRICO ricostruito dal progetto 2D (non un GLB importato)
   /* --- il fronte 3D si adatta al progetto 2D: cresta dal fronte modellato, skyline dal piede --- */
   const Lm3 = P.fori*INTERASSE;
