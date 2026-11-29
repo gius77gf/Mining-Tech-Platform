@@ -285,14 +285,26 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 .gmodal{position:fixed;inset:0;z-index:220;background:rgba(8,6,3,.80);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);align-items:center;justify-content:center;padding:18px;animation:gmFade .26s var(--ease)}
 @keyframes gmFade{from{opacity:0}to{opacity:1}}
 .gmodal-card{position:relative;max-width:680px;width:100%;max-height:86vh;overflow:auto;
-  background:linear-gradient(180deg,#241d12,#1a150d);border:1px solid rgba(255,171,0,.28);border-radius:18px;padding:22px 22px 18px;
+  background:linear-gradient(180deg,#241d12,#1a150d);border:1px solid rgba(255,171,0,.28);border-radius:18px;padding:22px 22px 0;
   box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 46px rgba(255,171,0,.07),inset 0 1px 0 rgba(255,224,138,.10);
   animation:gmUp .32s var(--ease) both}
 @keyframes gmUp{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 .gmodal-card::before{content:'';position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,171,0,.6),transparent)}
 .gmodal-title{font-family:'Barlow Condensed';font-weight:800;font-size:19px;letter-spacing:.08em;text-transform:uppercase;
   background:linear-gradient(180deg,#ffe08a,#ffab00 55%,#ff6d00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin-bottom:12px}
-.gmodal-foot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid rgba(255,171,0,.12)}
+/* 29/11 — I BOTTONI DI UNA FINESTRA RESTANO IN VISTA. Misurato su un telefono (390×664 e 320×568): tre finestre
+   su quattro — Riconciliazione, Legge di sito, Manda a Sentinella — si aprivano con TUTTI i bottoni fuori dalla
+   vista, «Chiudi» compreso, in fondo a uno scorrimento che niente annunciava (nella Riconciliazione 430 px più
+   giù). Il core tiene il piede della finestra sempre visibile (`.modal-foot{position:sticky;bottom:0}`), e così
+   fa la finestra condivisa di questa stessa pagina: qui si fa uguale.
+   ⚠️ L'imbottitura in basso sta nel PIEDE e non nella scheda (che la ha a zero): con l'imbottitura sulla scheda
+   e un margine negativo sul piede, `bottom:0` lo fermava 18 px più su e il testo spuntava sotto i bottoni
+   (misurato). I margini laterali negativi portano il piede fino ai bordi, così niente spunta ai lati.
+   Sul telefono i bottoni si dividono la riga a due a due (col testo che va a capo): quattro bottoni stanno in
+   due righe invece di tre, e il piede non si mangia la finestra. */
+.gmodal-foot{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;z-index:2;margin:16px -22px 0;padding:14px 22px 18px;
+  border-top:1px solid rgba(255,171,0,.12);background:#1a150d;border-radius:0 0 17px 17px}
+@media(max-width:480px){ .gmodal-foot{gap:6px;padding:10px 22px 14px} .gmodal-foot .btn{flex:1 1 calc(50% - 3px);min-width:0;white-space:normal;line-height:1.2} }
 /* i campi dentro i modali devono essere gli stessi del pannello parametri:
    senza questa regola restavano input bianchi di sistema in mezzo al cotto */
 .gmodal-card input[type=number],.gmodal-card input[type=text]{background:var(--panel2);border:1px solid var(--line);
@@ -4985,8 +4997,11 @@ function sentRender(){
   const s=_sentStore(), d=_sentDati(), it=(n,dec)=>gnum(n,dec==null?1:dec);
   const data=s.data&&dataISOEsiste(s.data)?s.data:_sentOggi();
   const fronte=s.fronte||'';
-  const riga=(l,v,n)=>'<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.07);padding:4px 0">'
-    +'<span style="color:var(--mut)">'+l+'</span><span style="font-variant-numeric:tabular-nums'+(n?';color:#ffd54f;font-weight:600':'')+'">'+v+'</span></div>';
+  /* 29/11 — un numero non va a capo lasciando sotto la sua unità («58» e, nella riga dopo, «kg»: visto nello
+     scatto a 320 px, e a 390 su «39,4 m/kg^½»). Il valore resta su una riga e va a capo l'etichetta; le due
+     righe che sono FRASI (`prosa`: la norma, la base della previsione) vanno a capo come prima. */
+  const riga=(l,v,n,prosa)=>'<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.07);padding:4px 0">'
+    +'<span style="color:var(--mut)">'+l+'</span><span style="font-variant-numeric:tabular-nums'+(prosa?'':';white-space:nowrap')+(n?';color:#ffd54f;font-weight:600':'')+'">'+v+'</span></div>';
   body.innerHTML='<div style="color:var(--mut);font-size:12px;margin-bottom:10px;">Il registro volate di Sentinella chiede esattamente i numeri che Genesi ha già calcolato. Da qui esce il file che Sentinella importa: la volata entra come <b>PREVISTA</b>, e nessuno la ridigita.</div>'
     +'<div class="sito-form" style="grid-template-columns:1fr 1fr">'
     +'<label>Data prevista della volata<br><input id="sent-data" type="date" value="'+_rEsc(data)+'" style="width:100%"></label>'
@@ -5021,12 +5036,12 @@ function sentRender(){
     +riga('Distanza scalata (la ricalcola Sentinella)',it(d.sd)+' m/kg^½')
     +riga('PPV <b>prevista</b>',it(d.ppv)+' mm/s',1)
     +riga('Limite citato',it(d.lim)+' mm/s')
-    +riga('Norma citata',_rEsc(d.norma))
+    +riga('Norma citata',_rEsc(d.norma),0,1)
     +riga('Airblast previsto',it(d.db,0)+' dB(L)')
     +riga('Base della previsione',d.calibrata
       ? ('legge di sito calibrata sui tuoi '+_ricPlur(d.referti,'referto','referti')
          + (d.provvisoria?' — <b style="color:#ffca28">provvisoria</b>: sotto gli 8 referti la pendenza si muove ancora a ogni misura nuova':''))
-      : 'stima dalla litologia')
+      : 'stima dalla litologia',0,1)
     +'</div>'
     +'<div style="margin-top:10px;color:var(--mut);font-size:12px;">'+(GDB.mode==='live'
       ? 'La volata va anche <b>nell\'organizzazione</b>: in Sentinella compare da sola in <b>Registri → Registro volate → «Previste da Genesi»</b>, e chi la accoglie non deve importare niente. Il file resta per chi lavora altrove.'

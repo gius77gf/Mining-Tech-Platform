@@ -4175,6 +4175,26 @@
   **Prove**: `run-kpi` 3301 → 3302 (3 difetti rimessi uno alla volta, 3
   presi); banco nuovo `genesi-home-ponti-frasi` (6 asserzioni dal percorso
   vero; controprova 2 iniezioni su 2, 3 righe mirate su 3).
+- [x] **Genesi — nelle finestre i bottoni restano in vista, anche su un telefono** *(29/11)*
+  Aperte le quattro finestre di Genesi (Riconciliazione, Signature-hole,
+  Legge di sito, Manda a Sentinella) su un telefono, scatti guardati e poi
+  misurati. A 390×664 e a 320×568 **tre finestre su quattro si aprivano con
+  tutti i bottoni fuori dalla vista, «Chiudi» compreso**, in fondo a uno
+  scorrimento che niente annunciava (nella Riconciliazione 430 px più giù).
+  Il core tiene il piede della finestra sempre visibile, e così fa la
+  finestra condivisa di questa stessa pagina: adesso anche queste quattro.
+  · sul telefono i bottoni si dividono la riga a due a due: i quattro della
+    Riconciliazione stanno in due righe invece di tre;
+  · nella finestra per Sentinella un numero non va più a capo lasciando sotto
+    la sua unità («58» e, nella riga dopo, «kg»).
+  ⚠️ La prima stesura è stata **bocciata dallo scatto**: il piede si fermava
+  18 px sopra il bordo e il testo spuntava sotto i bottoni (imbottitura sulla
+  scheda + margine negativo sul piede). L'imbottitura adesso sta nel piede.
+  **Prove**: banco nuovo `genesi-finestre-piede` (30 asserzioni: 4 finestre ×
+  3 misure; due controprove — senza piede fisso 3 righe mirate su 3, con
+  l'imbottitura rimessa 1 su 1).
+  ⚠️ Dichiarato: dentro un'organizzazione la Riconciliazione ha un quinto
+  bottone, che sul telefono farebbe una terza riga: non misurato qui.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10683,8 +10703,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **499 esecuzioni** che
-  aprono le pagine in un browser vero, da **229** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **502 esecuzioni** che
+  aprono le pagine in un browser vero, da **230** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
