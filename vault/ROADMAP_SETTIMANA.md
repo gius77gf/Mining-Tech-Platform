@@ -4613,6 +4613,18 @@
   Misurato e NON toccato: sassi sospesi sul pendio dopo la settima parte, 1,5 % e al massimo 12–16 cm.
   Banco `genesi-sparo-cumulo-polvere`: **18** prove, controprova **15** iniezioni / 14 righe; l'iniezione
   rimette la sequenza vecchia esatta e ridà 60/60 e 400.
+- [x] **Genesi — estetica dello sparo nel 3D, nona parte: la parete nuova non attraversa il banco** *(29/11)*
+  Dal drone, in qualità Base, la parete scoperta dallo sparo era una mimetica a due toni con bordi
+  netti. Non erano ombre (spente le ombre del sole: immagine identica): nascondendo la parete si vedeva
+  dietro la faccia del blocco del banco. La parete stava 5 cm davanti al blocco, ma ha un rilievo di
+  ±25 cm e il blocco di ±17,5: le due superfici si attraversavano (misurato: **−0,37 m**), e dove
+  vinceva l'una o l'altra cambiava il tono. Ora la parete si stacca di metà del suo rilievo più quello
+  del blocco, più 2 cm (**+0,025 m** nel punto più vicino); i mezzi fori del presplit la seguono. In
+  cima resta una cornice sottile, che si legge come il ciglio del gradone.
+  Misurato e NON toccato: in Base il cumulo è più chiaro che in Piena perché le trame sono spente di
+  proposito; il contrasto col piazzale è lo stesso (31 contro 32 livelli di luminanza).
+  Banco `genesi-sparo-cumulo-polvere`: **19** prove, controprova **16** iniezioni / 15 righe; la sola
+  iniezione della parete fa cadere la sola prova della parete (18/1).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

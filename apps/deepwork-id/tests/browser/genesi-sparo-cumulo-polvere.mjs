@@ -34,6 +34,10 @@
      · ⏱️ (ottava parte) i sassi erano nuvole di triangoli staccati (60 bordi aperti su 60) e il blocco del banco
        aveva 400 bordi aperti, la riga chiara sullo spigolo nella vista laterale: `jitterGeo` spostava ogni vertice
        per conto suo, e i solidi hanno un vertice per faccia sullo stesso spigolo. Ora si sposta per posizione.
+     · ⏱️ (nona parte) la parete nuova era una mimetica a due toni con bordi netti (in Base, senza trama, a tutta
+       parete): stava 5 cm davanti al blocco del banco con un rilievo di ±25 cm, e le due superfici si
+       attraversavano. Ora si stacca di metà del suo rilievo più quello del blocco, più 2 cm. (Misurato sulla volata
+       senza presplit; col presplit il rilievo è ±6 cm e lo stacco segue la stessa formula.)
    Posizioni, tempi e vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
@@ -60,6 +64,7 @@ const DIFETTI = [
   [PAGINA, `y = Math.max(c.rest, _hp) + c.scl*0.42;`, `y = c.rest + c.scl*0.42;`],
   /* lo spostamento estratto per ogni vertice, come prima: è esattamente la sequenza vecchia */
   [PAGINA, `let d = visti.get(k);`, `let d = null;`],
+  [PAGINA, `DPT-_staccoParete+maxCz); backWall.rotation.y`, `DPT-0.05+maxCz); backWall.rotation.y`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
@@ -169,7 +174,9 @@ else {
   dice(prima.fronte.banco > 500 && prima.fronte.bancoFuori === 0, `⛔ il banco dietro il fronte legge la trama del suo punto nel mondo su tutte le facce (${prima.fronte.banco} punti, ${prima.fronte.bancoFuori} fuori) — prima la testata, larga 9 m, riceveva la ripetizione della facciata da 42 m: strisce verticali`, JSON.stringify(prima.fronte), "banco");
   { const so = prima.solidi || {}, ss = so.sassi || [], bn = so.banco || {};
     dice(ss.length === 3 && ss.every((x) => x.spigoli > 0 && x.aperti === 0) && bn.spigoli > 0 && bn.aperti === 0,
-      `⛔ i sassi e il blocco del banco sono solidi chiusi: bordi aperti ${ss.map((x) => x.aperti + "/" + x.spigoli).join(", ")} nei tre sassi, ${bn.aperti}/${bn.spigoli} nel banco — prima lo spostamento casuale era estratto per ogni vertice, gli spigoli si aprivano, e i sassi erano nuvole di triangoli staccati (60 aperti su 60)`, JSON.stringify(so), "crepe"); }
+      `⛔ i sassi e il blocco del banco sono solidi chiusi: bordi aperti ${ss.map((x) => x.aperti + "/" + x.spigoli).join(", ")} nei tre sassi, ${bn.aperti}/${bn.spigoli} nel banco — prima lo spostamento casuale era estratto per ogni vertice, gli spigoli si aprivano, e i sassi erano nuvole di triangoli staccati (60 aperti su 60)`, JSON.stringify(so), "crepe");
+    dice(typeof so.staccoParete === "number" && so.staccoParete > 0,
+      `⛔ la parete nuova sta tutta davanti al blocco del banco: stacco minimo ${so.staccoParete} m — prima era a 5 cm con un rilievo di ±25 cm, le due superfici si attraversavano e la parete era una mimetica a due toni`, JSON.stringify(so), "parete"); }
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
   const s = await a(3500);
   if (!(s.cumulo.su > 50)) nonMisurati.push("a 3,5 s il cumulo non si è formato: " + JSON.stringify(s.cumulo));
@@ -200,16 +207,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 18;
+const ATTESE = 19;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 sul fronte intatto, sul banco e sui solidi, prima dello sparo, 7 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 7 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
