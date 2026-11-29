@@ -2156,12 +2156,19 @@ function buildSim(){
   const chunks = [];
   const tDetach = CAL.distacco.inizioDopoDetonazioneS*1000;
   /* sequenza di sparo → forma del cumulo (echelon spinge di più e devia; V-cut converge al centro; box diverge) */
-  const _seq=D2.sequenza||'diagonale', _dirSign=(D2.dir==='sx'?1:-1);
+  const _seq=D2.sequenza||'diagonale';
   const _rs=ritardiDellaScheda(D2);   // i due ritardi veri della sequenza; senza, l'angolo è quello neutro (0), non uno ricavato da 25 e 50 ms che nessuno ha scritto
   const _thetaS=(_seq==='riga'||_rs.tForo===null||_rs.tFila===null)?0:Math.atan((SPALLA*_rs.tForo)/((D2.S||INTERASSE)*_rs.tFila));
   const _echelon=(_seq==='riga')?1:Math.min(1.5, 1/Math.cos(_thetaS));  // B/Be, clamp a 1.5 (boost realistico)
   const _fxs=fori.map(f=>f.x), _cxB=(Math.min(..._fxs)+Math.max(..._fxs))/2;
   const _fwdFac=(_seq==='diagonale')?_echelon:((_seq==='vcut')?0.9:1);   // spinta in avanti per schema
+  /* ⏱️ 29/11 — NELLA DIAGONALE LA ROCCIA DERIVA VERSO IL LATO DA CUI LO SPARO PARTE (dove i fori già sparati hanno
+     aperto spazio), come dice la riga qui sotto e come conferma il fondatore. Il verso veniva da `D2.dir` col segno
+     sbagliato: misurato, con il primo foro a x 40,3 e l'ultimo a 3,5 i sassi derivavano in media di −1,77 m/s, verso
+     il lato dove lo sparo FINISCE (e specchiato con l'altra direzione). Qui il verso si ricava dal foro che spara per
+     primo, non dal nome della direzione: stessa intensità (0,18 della spinta in avanti), solo il verso. */
+  const _primoForo=fori.reduce((a,f)=>(!a||f.tDet<a.tDet)?f:a, null);
+  const _versoPartenza=_primoForo?(Math.sign(_primoForo.x-_cxB)||0):0;
   for(const f of fori){
     const nC = Q.chunk;
     for(let c=0;c<nC;c++){
@@ -2174,7 +2181,7 @@ function buildSim(){
       const vy = fly ? (CAL.distacco.flyrockVyM_s[0]+rng()*(CAL.distacco.flyrockVyM_s[1]-CAL.distacco.flyrockVyM_s[0]))
                      : rng()*0.6;
       let vx = (rng()-0.5)*2*CAL.distacco.vxJitterM_s;
-      if(_seq==='diagonale') vx += _dirSign*(-vz)*0.18;          // echelon: deriva verso il lato di partenza
+      if(_seq==='diagonale') vx += _versoPartenza*(-vz)*0.18;    // echelon: deriva verso il lato di partenza
       else if(_seq==='vcut') vx += (_cxB-f.x)*0.14;              // V: converge al centro
       else if(_seq==='box') vx += (f.x-_cxB)*0.10;               // box: diverge dal centro
       const td = f.tDet + tDetach;
@@ -9165,7 +9172,10 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(const l of filePannelli.values()) for(let k=1;k<l.length;k++){ const A=panels[l[k-1]], B=panels[l[k]]; if(!A||!B||!A.visible||!B.visible) continue;
           gonfio.coppie++; const d=Math.abs(sp(A,1)-sp(B,-1)); if(d>gonfio.scalinoMax) gonfio.scalinoMax=d; }
         gonfio.scalinoMax=+gonfio.scalinoMax.toFixed(3); }
-      return { gonfio, fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
+      /* la deriva laterale dei sassi contro il lato da cui parte lo sparo (+1 se il primo foro sta a destra del centro della fila) */
+      let deriva=null; if(SIM&&SIM.chunks.length){ let vx=0; for(const c of SIM.chunks) vx+=c.vx; const xs=SIM.fori.map(f=>f.x), cx=(Math.min(...xs)+Math.max(...xs))/2;
+        const p=SIM.fori.reduce((a,f)=>(!a||f.tDet<a.tDet)?f:a, null); deriva={ sequenza:D2.sequenza||'diagonale', vxMedio:+(vx/SIM.chunks.length).toFixed(2), versoPartenza:p?(Math.sign(p.x-cx)||0):0 }; }
+      return { deriva, gonfio, fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
           pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */

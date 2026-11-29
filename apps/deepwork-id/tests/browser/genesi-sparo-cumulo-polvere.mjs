@@ -41,6 +41,9 @@
      · ⏱️ (modalità di sparo) il fronte si gonfiava a LASTRE: ogni pannello traslava in blocco del suo rigonfiamento, e
        fra due fori vicini sparati a 42 ms c'era uno scalino fino a 0,44–0,76 m. Ora lo spostamento è interpolato fra i
        fori vicini della stessa fila: scalino sotto i 6 cm. Inizio, durata e ampiezza del rigonfiamento invariati.
+     · ⏱️ (modalità di sparo) nella diagonale i sassi derivavano verso il lato dove lo sparo FINISCE (−1,77 m/s col
+       primo foro a destra): il verso veniva da `D2.dir` col segno sbagliato. Ora si ricava dal primo foro (deciso col
+       fondatore). Intensità invariata.
      · ⏱️ (decima parte) a 0,9 s i getti dai colletti erano ventiquattro colonne staccate, «pillole» color crema: ogni
        particella cresceva poco con l'età e il batuffolo mediano era largo 2,59 m con i fori a 3,5. Ora cresce fino a
        quattro volte la sua misura (3,71 m a 0,9 s) e i getti vicini si fondono in una fascia coi grumi dei fori.
@@ -74,6 +77,8 @@ const DIFETTI = [
   [PAGINA, `jS[i] = j.size*(0.8+3.2*eta);`, `jS[i] = j.size*(0.8+1.8*eta);`],
   /* il pannello che trasla in blocco del SUO rigonfiamento, come prima */
   [PAGINA, `pa[v+2]=o[v+2]-dLungo(fila, x0+o[v]);`, `pa[v+2]=o[v+2]-dForo[i];`],
+  /* la deriva della diagonale col verso di prima: verso il lato dove lo sparo FINISCE */
+  [PAGINA, `vx += _versoPartenza*(-vz)*0.18;`, `vx -= _versoPartenza*(-vz)*0.18;`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   /* ancorata alla sola trasparenza: la misura la decide anche l'iniezione dei «getti che si aprono», e due iniezioni sullo stesso pezzo si riscrivono a vicenda */
@@ -189,6 +194,10 @@ else {
     dice(typeof so.staccoParete === "number" && so.staccoParete > 0,
       `⛔ la parete nuova sta tutta davanti al blocco del banco: stacco minimo ${so.staccoParete} m — prima era a 5 cm con un rilievo di ±25 cm, le due superfici si attraversavano e la parete era una mimetica a due toni`, JSON.stringify(so), "parete"); }
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
+  { const dv = prima.deriva;
+    if (!dv || dv.sequenza !== "diagonale" || !dv.versoPartenza) nonMisurati.push("non c'è una diagonale con un lato di partenza da guardare: " + JSON.stringify(dv));
+    else dice(Math.sign(dv.vxMedio) === dv.versoPartenza && Math.abs(dv.vxMedio) > 0.5,
+      `⛔ nella diagonale i sassi derivano verso il lato da cui lo sparo parte: deriva media ${dv.vxMedio} m/s, lato di partenza ${dv.versoPartenza > 0 ? "+x" : "−x"} — prima derivavano di 1,77 m/s verso il lato dove lo sparo FINISCE`, JSON.stringify(dv), "deriva"); }
   /* a 0,55 s, nella diagonale, metà fronte si sta gonfiando: due pannelli vicini non devono sfalsarsi */
   { const g = (await a(550)).gonfio;
     if (!g || !(g.coppie > 5)) nonMisurati.push("a 0,55 s non ci sono pannelli vicini che si gonfiano insieme: " + JSON.stringify(g));
@@ -224,16 +233,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 21;
+const ATTESE = 22;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 1 sul fronte che si gonfia, 7 sul cumulo, gli sbuffi, 3 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 7 sul cumulo, gli sbuffi, 3 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

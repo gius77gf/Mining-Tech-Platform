@@ -4666,6 +4666,20 @@
   dichiarando su una riga sua; il difetto dello strumento resta da curare.
   Banco `genesi-sparo-cumulo-polvere`: **21** prove, controprova **18** iniezioni / 17 righe; la sola
   iniezione del pannello rigido fa cadere la sola prova del fronte (scalino 0,481 m).
+- [x] **Genesi — modalità di sparo: nella diagonale la roccia deriva verso il lato di partenza** *(29/11, deciso col
+  fondatore in conversazione: «Sì, correggi il verso»)*
+  Misurato su tutte e quattro le modalità (getter `scena3d.deriva`, più uno strumento che apre ogni
+  modalità): riga 0, V-cut e box simmetrici (0,01 m/s: convergono/divergono come dichiarato), ma la
+  diagonale derivava di **1,77 m/s verso il lato dove lo sparo FINISCE**, specchiato con l'altra
+  direzione — mentre la riga di codice diceva «deriva verso il lato di partenza», dove i fori già sparati
+  hanno aperto spazio. Il verso veniva da `D2.dir` col segno sbagliato; ora si ricava dal foro che spara
+  per primo. Stessa intensità (0,18 della spinta in avanti): +1,79 verso il primo foro a destra, −1,77
+  verso il primo a sinistra; il baricentro del cumulo si sposta di ~3,5 m verso il lato giusto.
+  ⚠️ Fonti (risultati di ricerca, non testo primario letto): l'echelon è mezzo chevron, la direzione si
+  controlla con i ritardi e il punto d'innesco all'angolo delle due facce libere
+  (globalminingreview.com, «Blast and loose»). Il verso l'ha confermato il fondatore.
+  Banco `genesi-sparo-cumulo-polvere`: **22** prove, controprova **19** iniezioni / 18 righe; sola
+  iniezione della deriva 21/1.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
