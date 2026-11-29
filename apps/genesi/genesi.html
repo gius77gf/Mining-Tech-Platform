@@ -1912,7 +1912,12 @@ function rockTextures(strat){
     for(let y=0;y<S;y++)for(let x=0;x<S;x++){
       const gx=x/S*cells, gy=y/S*cells, ix=Math.floor(gx), iy=Math.floor(gy);
       const fx=gx-ix, fy=gy-iy, sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
-      const a=grid[iy*gN+ix], b=grid[iy*gN+ix+1], c2=grid[(iy+1)*gN+ix], d=grid[(iy+1)*gN+ix+1];
+      /* ⏱️ 29/11 — LA TRAMA SI RIPETE SENZA CUCITURE: l'ultima colonna e l'ultima riga di ogni ottava prendono i valori
+         della prima (indice modulo `cells`). Prima la griglia di rumore aveva un valore suo anche oltre il bordo, e
+         dove la trama ricomincia — ogni 8 m (`TEXM`) sul fronte, sul piazzale e sul cumulo — si vedeva una riga dritta,
+         in verticale e in orizzontale: una griglia di piastrelle su una parete di roccia. */
+      const ix1=(ix+1)%cells, iy1=(iy+1)%cells;
+      const a=grid[iy*gN+ix], b=grid[iy*gN+ix1], c2=grid[iy1*gN+ix], d=grid[iy1*gN+ix1];
       h[y*S+x]+=amp*((a*(1-sx)+b*sx)*(1-sy)+(c2*(1-sx)+d*sx)*sy);
     }
   }
@@ -2396,8 +2401,13 @@ function buildScene(){
   const floor = new THREE.Mesh(jitterGeo(new THREE.PlaneGeometry(Lm+44, 66, 48, 34),0.10), floorMat);
   floor.rotation.x = -Math.PI/2; floor.position.set(Lm/2, -0.02, -14); floor.receiveShadow = true; staticGroup.add(floor); quotaFloor = floor;
   /* banco residuo dietro il nuovo fronte (blocco corto: il diorama finisce li) */
-  const bench = new THREE.Mesh(jitterGeo(new THREE.BoxGeometry(Lm, H, 9, 40, 5, 5),0.35), matWorldUV(rockMat(shade(_lt,0.92), true), Lm, H, 0, 0));
-  bench.position.set(Lm/2, H/2, DPT+4.5+maxCz); bench.castShadow = true; bench.receiveShadow = true; staticGroup.add(bench); quotaBench = bench;
+  /* ⏱️ 29/11 — la trama del banco dal suo punto nel MONDO (`uvDelMondo`, la stessa del fronte intatto): prima ogni
+     faccia del blocco riceveva la ripetizione calcolata per la FACCIATA (42 m × altezza), e sulla testata — larga 9 m —
+     la trama usciva schiacciata in strisce verticali, ben visibili nella vista laterale */
+  const _benchPos = new THREE.Vector3(Lm/2, H/2, DPT+4.5+maxCz), _benchGeo = jitterGeo(new THREE.BoxGeometry(Lm, H, 9, 40, 5, 5),0.35);
+  uvDelMondo(_benchGeo, _benchPos);
+  const bench = new THREE.Mesh(_benchGeo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0));
+  bench.position.copy(_benchPos); bench.castShadow = true; bench.receiveShadow = true; staticGroup.add(bench); quotaBench = bench;
   /* nuovo fronte rivelato (taglio fresco, piu scuro e saturo) */
   backWall = new THREE.Mesh(jitterGeo(new THREE.PlaneGeometry(Lm, H, Math.max(8,SIM.fori.length), 6), D2.presplit?0.12:0.5), matWorldUV(rockMat(shade(_lt,0.8), true), Lm, H, 0, 0));
   backWall.position.set(Lm/2, H/2, DPT-0.05+maxCz); backWall.rotation.y = Math.PI;
@@ -2454,7 +2464,8 @@ function buildScene(){
     /* fondatore 25/07: l'inclinazione riguarda i FORI, il fronte resta com'e' */
     const pos = new THREE.Vector3(f.x, f.h/2, SPALLA/2 + f.cz + (f.zoff||0));
     worldJitter(pgeo, pos, 0.62);
-    const pm = matWorldUV(rockMat(shade(_lt,0.92), true), INTERASSE, f.h, f.x-INTERASSE/2, 0); pm.transparent = true;   // per la vista raggi-X
+    uvDelMondo(pgeo, pos);
+    const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0); pm.transparent = true;   // per la vista raggi-X
     const m = new THREE.Mesh(pgeo, pm);
     m.position.copy(pos);
     m.castShadow = true; m.receiveShadow = true;
@@ -2574,8 +2585,12 @@ function buildScene(){
   {
     const pos = new Float32Array(SIM.jets.length*3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
-    const m = new THREE.PointsMaterial({ size:1.1, map:SOFT, transparent:true, opacity:0.7,
-      color:0xcdbb96, depthWrite:false, sizeAttenuation:true });
+    puntiDiPolvere(g, SIM.jets.map(j=>j.dark ? 0.58 : 1));
+    /* misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
+       invece di restare puntini separati (provato a misura 1,1 con le misure per particella: colonne di puntini) */
+    const m = new THREE.PointsMaterial({ size:2.6, map:SOFT, transparent:true, opacity:0.42,
+      color:0xcdbb96, depthWrite:false, sizeAttenuation:true, vertexColors:true });
+    m.onBeforeCompile = polvereAPunti;
     jetPts = new THREE.Points(g,m); jetPts.frustumCulled=false; dynGroup.add(jetPts);
   }
   /* cortina di roccia lungo il fronte: Points */
@@ -2583,8 +2598,14 @@ function buildScene(){
   {
     const pos = new Float32Array(SIM.curtain.length*3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
-    const m = new THREE.PointsMaterial({ size:2.0, map:SOFT, transparent:true, opacity:0.85,
-      color:shade(lithoTint(),0.78), depthWrite:false, sizeAttenuation:true });
+    /* la cortina era fatta di dischi tutti uguali, grandi e quasi pieni (2,0 · 0,85): sul fronte si leggevano
+       come BOLLE chiare. Ogni particella prende un tono e una misura suoi (fissi, dal suo indice: la cortina non
+       ha un'età da far crescere) e il tutto è più minuto e più tenue: detriti e polvere che scendono. */
+    const _vc = (i,k)=>{ const x=Math.sin((i+1)*(12.9898+k*7.233))*43758.5453; return x-Math.floor(x); };
+    puntiDiPolvere(g, SIM.curtain.map((p,i)=>0.62+0.38*_vc(i,1)), SIM.curtain.map((p,i)=>0.55+0.9*_vc(i,2)), 1);
+    const m = new THREE.PointsMaterial({ size:1.3, map:SOFT, transparent:true, opacity:0.6,
+      color:shade(lithoTint(),0.78), depthWrite:false, sizeAttenuation:true, vertexColors:true });
+    m.onBeforeCompile = polvereAPunti;
     curtainPts = new THREE.Points(g,m); curtainPts.frustumCulled=false; dynGroup.add(curtainPts);
   }
   /* gonna basale: Points */
@@ -2592,8 +2613,10 @@ function buildScene(){
   {
     const pos = new Float32Array(SIM.gonna.length*3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    puntiDiPolvere(g, SIM.gonna.map(()=>1));
     const m = new THREE.PointsMaterial({ size:3.4, map:SOFT, transparent:true, opacity:0.5,
-      color:0xc9b89a, depthWrite:false, sizeAttenuation:true });
+      color:0xc9b89a, depthWrite:false, sizeAttenuation:true, vertexColors:true });
+    m.onBeforeCompile = polvereAPunti;
     gonnaPts = new THREE.Points(g,m); gonnaPts.frustumCulled=false; dynGroup.add(gonnaPts);
   }
   /* nuvola: Sprites giganti */
@@ -2649,6 +2672,46 @@ function sbuffoComePalla(sh){
     .replace('#include <common>', '#include <common>\nvarying float vQuotaSbuffo;')
     .replace('#include <opaque_fragment>', 'diffuseColor.a *= smoothstep( 0.0, 9.0, vQuotaSbuffo );\n\t#include <opaque_fragment>');
 }
+/* ⏱️ 29/11 — UNA PARTICELLA DI POLVERE NASCE PICCOLA E DENSA, E SI ALLARGA SVANENDO. Il simulatore dà a ogni
+   particella dei getti dai colletti una MISURA sua (0,5–1,8) e ne segna una su otto come più SCURA, e alla gonna
+   basale una misura da 1,8 a 5: `PointsMaterial` le disegnava tutte uguali, alla stessa misura e allo stesso
+   colore, piene dal primo all'ultimo istante. Sopra il fronte uscivano colonne di puntini identici, come timbri.
+   Qui la misura di ognuna è quella che il simulatore le ha dato, cresce con l'età (la nuvola si apre) e la
+   particella svanisce verso la fine della sua vita invece di sparire di colpo. Posizioni, tempi e vite NON
+   cambiano: cambia come si disegna ciò che c'era già. La cortina di roccia lungo il fronte (dischi uguali, grandi,
+   quasi pieni: bolle chiare sul fronte) prende un tono e una misura fissi per particella. */
+function puntiDiPolvere(g, toni, misure, alfa){
+  const n = toni.length, col = new Float32Array(n*3);
+  for(let i=0;i<n;i++){ col[i*3]=col[i*3+1]=col[i*3+2]=toni[i]; }
+  g.setAttribute('color', new THREE.BufferAttribute(col,3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(misure ? Float32Array.from(misure) : new Float32Array(n).fill(1),1));
+  g.setAttribute('aAlpha', new THREE.BufferAttribute(new Float32Array(n).fill(alfa||0),1));
+}
+function polvereAPunti(sh){
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aSize;\nattribute float aAlpha;\nvarying float vAlphaPolvere;')
+    .replace('\tgl_PointSize = size;', '\tgl_PointSize = size * aSize;\n\tvAlphaPolvere = aAlpha;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vAlphaPolvere;')
+    .replace('#include <opaque_fragment>', 'diffuseColor.a *= vAlphaPolvere;\n\t#include <opaque_fragment>');
+}
+/* ⏱️ 29/11 — IL FRONTE INTATTO È UNA PARETE, NON UNA FILA DI BLOCCHI. Ogni foro ha il suo blocco, e la riga verticale
+   che si vedeva ogni interasse veniva dalla TRAMA: la faccia di un blocco rivolta verso
+   chi guarda ha le coordinate di trama che scorrono da destra a sinistra, mentre lo spostamento calcolato per farla
+   combaciare col vicino (`matWorldUV`, offset dalla x del blocco) le presupponeva da sinistra a destra. Qui ogni
+   vertice prende la trama del suo punto nel MONDO, sulla faccia su cui sta (x·y per le facce di fronte, z·y per i
+   fianchi, x·z sopra e sotto): due blocchi vicini, nello stesso punto, leggono la stessa trama per costruzione.
+   ⚠️ Provato e tolto con la misura: mediare anche l'orientamento delle superfici sul bordo comune cambiava il fronte
+   di 0,02 su 255 in media — la riga non veniva dalla luce. */
+function uvDelMondo(g, pos){
+  const pa = g.attributes.position.array, na = g.attributes.normal.array, uv = g.attributes.uv.array;
+  for(let i=0, j=0; i<pa.length; i+=3, j+=2){
+    const x = pa[i]+pos.x, y = pa[i+1]+pos.y, z = pa[i+2]+pos.z, ax = Math.abs(na[i]), ay = Math.abs(na[i+1]), az = Math.abs(na[i+2]);
+    const [u, v] = az>=ax && az>=ay ? [x, y] : (ax>=ay ? [z, y] : [x, z]);
+    uv[j] = u/TEXM; uv[j+1] = v/TEXM;
+  }
+  g.attributes.uv.needsUpdate = true;
+}
 /* ============ rendering dello stato a simT (forma chiusa) ============ */
 const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Euler();
 let evPtr = 0, hgtNow = null, hgtDisp = null, lastEvPtr = -1;
@@ -2658,7 +2721,11 @@ function renderSim(t, force){
   const { H } = S;
   const bs = CAL.bulge.inizioDopoDetonazioneS*1000, bd = CAL.bulge.durataS*1000, det = S.tDetach;
   /* flash di detonazione: segue il foro piu recente entro 110 ms, decadimento esponenziale */
-  { let bf=null; for(const f of S.fori){ const dt=t-f.tDet; if(dt>=0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f; }
+  /* ⏱️ 29/11 — A 0 ms NON È ANCORA DETONATO NIENTE. Con `dt>=0` il primo foro (che detona a 0) contava come appena
+     detonato anche a sparo «pronto», fermo all'inizio: il lampo era acceso al massimo (46) sul fronte intatto, e nella
+     vista laterale si vedeva un bagliore arancione fra i blocchi, come una crepa che brilla. Il lampo parte dal primo
+     istante DOPO la detonazione: durata e decadimento sono quelli di prima. */
+  { let bf=null; for(const f of S.fori){ const dt=t-f.tDet; if(dt>0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f; }
     if(bf){ const dt=t-bf.tDet; detFlash.position.set(bf.x, bf.h*0.75, SPALLA+bf.cz+1.5); detFlash.intensity=46*Math.exp(-dt/26); }
     else detFlash.intensity=0; }
   /* pannelli: intatto -> bulge -> via */
@@ -2718,35 +2785,39 @@ function renderSim(t, force){
   }
   /* getti colletto */
   {
-    const pos = jetPts.geometry.attributes.position.array;
+    const pos = jetPts.geometry.attributes.position.array, jS = jetPts.geometry.attributes.aSize.array, jA = jetPts.geometry.attributes.aAlpha.array;
     const on = layers.lGetti;
     for(let i=0;i<S.jets.length;i++){
       const j = S.jets[i];
       const tau = (t - j.birth)/1000;
       const o = i*3;
-      if(!on || tau<0 || tau>j.life/1000){ pos[o]=0; pos[o+1]=-60; pos[o+2]=0; continue; }
+      if(!on || tau<0 || tau>j.life/1000){ pos[o]=0; pos[o+1]=-60; pos[o+2]=0; jA[i]=0; continue; }
+      { const eta = tau/(j.life/1000); jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2); }
       pos[o]   = j.x + j.drift*tau;
       pos[o+1] = j.H + j.v0*tau - 4.2*tau*tau;     // gravità ridotta: la polvere frena subito
       pos[o+2] = j.z + j.dz*tau;
       if(pos[o+1] < j.H) pos[o+1] = j.H;
     }
     jetPts.geometry.attributes.position.needsUpdate = true;
+    jetPts.geometry.attributes.aSize.needsUpdate = true; jetPts.geometry.attributes.aAlpha.needsUpdate = true;
   }
   /* gonna basale */
   {
-    const pos = gonnaPts.geometry.attributes.position.array;
+    const pos = gonnaPts.geometry.attributes.position.array, gS = gonnaPts.geometry.attributes.aSize.array, gA = gonnaPts.geometry.attributes.aAlpha.array;
     const on = layers.lGonna;
     for(let i=0;i<S.gonna.length;i++){
       const g = S.gonna[i];
       const tau = (t - g.birth)/1000;
       const o = i*3;
-      if(!on || tau<0 || tau>g.life/1000){ pos[o]=0; pos[o+1]=-60; pos[o+2]=0; continue; }
+      if(!on || tau<0 || tau>g.life/1000){ pos[o]=0; pos[o+1]=-60; pos[o+2]=0; gA[i]=0; continue; }
+      { const eta = tau/(g.life/1000); gS[i] = g.size/3.4*(0.7+0.9*eta); gA[i] = Math.min(1, eta*5)*(1-eta); }
       const dist = g.v*CAL.gonnaBasale.decadimentoS*(1-Math.exp(-tau/CAL.gonnaBasale.decadimentoS));
       pos[o]   = g.x + Math.cos(g.ang)*dist*0.5;
       pos[o+1] = Math.min(g.y, 0.4 + tau*1.1);
       pos[o+2] = -1 + Math.sin(g.ang)*dist;        // verso il piazzale
     }
     gonnaPts.geometry.attributes.position.needsUpdate = true;
+    gonnaPts.geometry.attributes.aSize.needsUpdate = true; gonnaPts.geometry.attributes.aAlpha.needsUpdate = true;
   }
   /* nuvola avvolgente */
   {
@@ -8949,7 +9020,32 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get scena3d(){ const pa=pileGeo?pileGeo.attributes.position.array:[]; let su=0, piano=0, sotto=0;
       for(let i=1;i<pa.length;i+=3){ const y=pa[i]; if(y>0.02) su++; else if(y>-0.2) piano++; else sotto++; }
       return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto },
-        sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length } }; },
+        sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
+        /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */
+        punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];
+          const g=o.geometry.attributes, y=g.position.array, sz=g.aSize?g.aSize.array:null, al=g.aAlpha?g.aAlpha.array:null; let n=0, s0=1e9, s1=-1e9, a0=1e9, a1=-1e9;
+          for(let i=0;i<y.length/3;i++){ if(y[i*3+1]<-50) continue; n++; if(sz){ s0=Math.min(s0,sz[i]); s1=Math.max(s1,sz[i]); } if(al){ a0=Math.min(a0,al[i]); a1=Math.max(a1,al[i]); } }
+          return [k,{ n, perParticella:o.material.onBeforeCompile===polvereAPunti, misure:sz&&n?[+s0.toFixed(2),+s1.toFixed(2)]:null, alfa:al&&n?[+a0.toFixed(2),+a1.toFixed(2)]:null }]; })),
+        lampo:+detFlash.intensity.toFixed(2),
+        /* la trama si ripete senza cuciture? il salto fra l'ultima colonna e la prima, contro quello medio fra due colonne vicine */
+        trama:(()=>{ const t=rockTextures(true).map.image, x=t.getContext('2d').getImageData(0,0,t.width,t.height).data, W=t.width, H=t.height;
+          /* il confronto è con la MEDIA di tutte le coppie vicine, non con una sola: una coppia sola può cadere sul
+             bordo di una bancata e far sembrare normale un salto (misurato: 1,14 col difetto rimesso) */
+          const col=(c,r)=>x[(r*W+c)*4]; let bordo=0, dentro=0, bordoV=0, dentroV=0;
+          for(let r=0;r<H;r++){ bordo+=Math.abs(col(W-1,r)-col(0,r)); for(let c=1;c<W;c++) dentro+=Math.abs(col(c,r)-col(c-1,r)); }
+          for(let c=0;c<W;c++){ bordoV+=Math.abs(col(c,H-1)-col(c,0)); for(let r=1;r<H;r++) dentroV+=Math.abs(col(c,r)-col(c,r-1)); }
+          return { orizzontale:+(bordo/Math.max(1,dentro/(W-1))).toFixed(2), verticale:+(bordoV/Math.max(1,dentroV/(H-1))).toFixed(2) }; })(),
+        /* due blocchi del fronte che si toccano nello stesso punto e sulla stessa faccia leggono la stessa trama? */
+        fronte:(()=>{ const m=new Map(); let salti=0, coppie=0;
+          for(const p of panels){ const pa=p.geometry.attributes.position.array, na=p.geometry.attributes.normal.array, uv=p.geometry.attributes.uv.array;
+            for(let i=0,j=0;i<pa.length;i+=3,j+=2){ if(Math.abs(na[i+2])<0.7) continue;
+              const k=Math.round((pa[i]+p.position.x)*100)+','+Math.round((pa[i+1]+p.position.y)*100)+','+Math.round((pa[i+2]+p.position.z)*100)+','+Math.sign(na[i+2]);
+              const u=[uv[j],uv[j+1]], g=m.get(k); if(!g){ m.set(k,u); continue; } coppie++; if(Math.hypot(g[0]-u[0],g[1]-u[1])>1e-3) salti++; } }
+          /* e il banco dietro: ogni punto legge la trama del suo punto nel mondo (sulla sua faccia)? */
+          let banco=0, bancoFuori=0; if(quotaBench){ const g=quotaBench.geometry, pa=g.attributes.position.array, na=g.attributes.normal.array, uv=g.attributes.uv.array, o=quotaBench.position;
+            for(let i=0,j=0;i<pa.length;i+=3,j+=2){ banco++; const x=pa[i]+o.x, y=pa[i+1]+o.y, z=pa[i+2]+o.z, ax=Math.abs(na[i]), ay=Math.abs(na[i+1]), az=Math.abs(na[i+2]);
+              const w = az>=ax && az>=ay ? [x,y] : (ax>=ay ? [z,y] : [x,z]); if(Math.hypot(uv[j]*TEXM-w[0], uv[j+1]*TEXM-w[1])>0.05) bancoFuori++; } }
+          return { blocchi:panels.length, coppie, salti, banco, bancoFuori }; })() }; },
     loadFrontUrl: async (url)=>{ const t=await (await fetch(url)).text(); loadFrontMeshObject(new OBJLoader().parse(t)); return P.fori; },
     setParam:(k,v)=>{ P[k]=v; const el=$('p'+k.charAt(0).toUpperCase()+k.slice(1)); if(el)el.value=v; },
     setQuality:(q)=>{ if(QUALITA[q]){ qLevel=q; $('qlab').textContent=q; rebuild(); } return qLevel; }

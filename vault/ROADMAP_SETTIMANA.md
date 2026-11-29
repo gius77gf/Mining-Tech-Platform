@@ -4497,6 +4497,47 @@
   colletti escono come colonne di puntini separati («timbri») che galleggiano sopra il fronte; il
   **fronte** prima dello sparo è fatto a pannelli con giunture verticali visibili; la forma a **spina
   di pesce** del cumulo viene dal deposito (non dal disegno) e non è stata toccata.
+- [x] **Genesi — estetica dello sparo nel 3D, seconda parte: le particelle di polvere** *(29/11)*
+  Il simulatore dà a ogni particella dei **getti dai colletti** una misura sua (0,5–1,8) e ne segna
+  una su otto come più **scura**, e alla **gonna basale** una misura da 1,8 a 5: il disegno le
+  ignorava, tutte uguali e piene fino all'ultimo istante → sopra il fronte uscivano colonne di
+  puntini identici, «timbri». E la **cortina** di roccia lungo il fronte era fatta di dischi grandi e
+  quasi pieni: bolle chiare sul fronte.
+  Ora (solo disegno: posizioni, tempi e vite NON cambiano) ogni particella ha misura e tono suoi, la
+  misura cresce con l'età e la particella svanisce verso la fine della vita (`puntiDiPolvere`,
+  `polvereAPunti`, attributi `aSize`/`aAlpha` scritti in `renderSim`); i getti a misura base 2,6 e
+  opacità 0,42 (provato prima a 1,1: restavano puntini); la cortina più minuta e tenue, tono e misura
+  fissi per particella.
+  Banco `genesi-sparo-cumulo-polvere` esteso: 6 → **8** prove (misure diverse e dissolvenza dei getti
+  a 0,9 s; gonna e cortina per particella), controprova 3 → **5** iniezioni, 5 righe su 5. Censimento
+  della pagina: 165 funzioni.
+  ⏱️ Ancora da fare: le giunture verticali del fronte prima dello sparo; i getti partono già alti sopra
+  il fronte (è la velocità del getto, fisica: non toccata).
+- [x] **Genesi — estetica dello sparo nel 3D, terza parte: il fronte intatto** *(29/11)*
+  Prima dello sparo il fronte aveva **una riga verticale ogni interasse** e una **griglia di righe
+  dritte ogni 8 m** (anche sul piazzale e sul cumulo, viste dal drone). Misurato, due cause diverse:
+  · la faccia di ogni blocco rivolta verso chi guarda aveva le coordinate di trama che scorrono da
+    destra a sinistra, mentre lo spostamento che doveva farla combaciare col vicino le presupponeva da
+    sinistra a destra → `uvDelMondo`: ogni punto prende la trama del suo punto nel mondo;
+  · la trama della roccia generata al volo **non si ripeteva senza cuciture** (la griglia di rumore
+    aveva un valore suo oltre il bordo) → indice modulo `cells`. Vale per fronte, piazzale e cumulo.
+  E un difetto vero trovato inseguendo un «bagliore arancione» nella vista laterale: **a 0 ms, sparo
+  «pronto», il lampo di detonazione del primo foro era già acceso al massimo** (intensità 46), perché
+  il primo foro detona a 0 e la condizione era `dt>=0` → `dt>0`. Durata e decadimento del lampo non
+  cambiano; a 20 ms c'è (21).
+  ⚠️ Provati e TOLTI con la misura: (1) rendere periodiche le bancate della roccia stratificata — ai due
+  bordi cadevano già in una zona neutra, nessuna cucitura da curare; (2) mediare l'orientamento delle
+  superfici sul bordo fra due blocchi — 0,02 su 255 di differenza media sul fronte: la riga non veniva
+  dalla luce. Si cambia solo ciò che è misurato rotto.
+  ⚠️ E il controllo sulla trama ha sbagliato una volta prima di reggere: confrontava il salto al bordo
+  con UNA coppia di righe centrali, che può cadere su una bancata (1,14 col difetto rimesso). Ora con
+  la media di tutte le coppie vicine: 11,8 e 7,4 col difetto, 0,6 e 0,5 senza.
+  E il **banco dietro il fronte** riceveva su tutte le facce la ripetizione della trama calcolata per la
+  facciata da 42 m: sulla testata, larga 9 m, strisce verticali (vista laterale) → `uvDelMondo` anche lì.
+  Banco `genesi-sparo-cumulo-polvere`: 8 → **13** prove, controprova **10** iniezioni, 9 righe mirate.
+  ⚠️ Una mia iniezione cercava un pezzo che dopo la correzione del banco compariva DUE volte, e rompeva la
+  pagina («f is not defined») invece di rimettere il difetto: la controprova l'ha detto (0 righe cadute su
+  9, un NON MISURATO). Resa univoca.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

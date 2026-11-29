@@ -9,7 +9,14 @@
      · il cumulo era a faccette (ombreggiatura piatta su celle da 0,5 m): creste a zigzag, carta stropicciata;
      · ogni sbuffo della nuvola era un pannello: il cumulo e il suolo lo tagliavano di netto, e a fine sparo si
        vedevano tante copie sbiadite del profilo del cumulo.
-   Le altezze del cumulo, le posizioni, i tempi e le opacità della polvere NON sono toccati: cambia come si disegnano.
+     · ⏱️ (stessa giornata, seconda parte) i getti di polvere dai colletti erano colonne di puntini identici: il
+       simulatore dà a ogni particella una misura sua e ne segna una su otto più scura, e il disegno le ignorava
+       (tutte uguali, piene fino all'ultimo istante); la cortina di roccia lungo il fronte erano bolle chiare.
+     · ⏱️ (terza parte) il fronte intatto aveva una riga verticale ogni interasse (la trama di ogni blocco scorreva al
+       contrario dello spostamento che doveva farla combaciare) e una griglia ogni 8 m su fronte, piazzale e cumulo (la
+       trama della roccia non si ripeteva senza cuciture); e a 0 ms, sparo «pronto», il lampo del primo foro era già
+       acceso al massimo: un bagliore arancione fra i blocchi; e il banco dietro aveva la testata a strisce verticali.
+   Le altezze del cumulo, le posizioni, i tempi e le vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
    scheda grafica è lento e approssimato, e un conto sui pixel misurerebbe quello. Gli scatti si guardano a parte.
@@ -32,6 +39,13 @@ const DIFETTI = [
   [PAGINA, `pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : -0.45; }`, `pa[(iz*NX+ix)*3+1] = _h; }`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
+  [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
+  [PAGINA, `    m.onBeforeCompile = polvereAPunti;\n`, ``],
+  [PAGINA, `const ix1=(ix+1)%cells, iy1=(iy+1)%cells;`, `const ix1=ix+1, iy1=iy+1;`],
+  [PAGINA, `    uvDelMondo(pgeo, pos);\n`, ``],
+  [PAGINA, `const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0)`, `const pm = matWorldUV(rockMat(shade(_lt,0.92), true), INTERASSE, f.h, f.x-INTERASSE/2, 0)`],
+  [PAGINA, `if(dt>0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f;`, `if(dt>=0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f;`],
+  [PAGINA, `  uvDelMondo(_benchGeo, _benchPos);\n`, ``],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -92,6 +106,13 @@ else {
   await pg.evaluate(() => window.__genesi.setQuality("Piena")); await pg.waitForTimeout(800);
   const a = (ms) => pg.evaluate((t) => { window.__genesi.seek(t); return window.__genesi.scena3d; }, ms);
   const prima = await a(0);
+  /* il fronte intatto, prima dello sparo */
+  dice(prima.lampo === 0, `⛔ a 0 ms, sparo «pronto», il lampo di detonazione è SPENTO (letto ${prima.lampo}; prima: 46, il bagliore arancione del primo foro sul fronte intatto)`, prima.lampo, "lampo");
+  const lampo20 = (await a(20)).lampo;
+  dice(lampo20 > 0, `e 20 ms dopo, col primo foro detonato, il lampo c'è (${lampo20}): la correzione non lo ha spento`, lampo20);
+  dice(prima.trama.orizzontale < 2 && prima.trama.verticale < 2, `⛔ la trama della roccia si ripete senza cuciture: il salto fra l'ultima riga/colonna e la prima vale ${prima.trama.orizzontale} e ${prima.trama.verticale} volte quello fra due vicine (prima: una griglia di righe dritte ogni 8 m su fronte, piazzale e cumulo)`, JSON.stringify(prima.trama), "trama");
+  dice(prima.fronte.coppie > 50 && prima.fronte.salti === 0, `⛔ i ${prima.fronte.blocchi} blocchi del fronte, dove si toccano sulla stessa faccia (${prima.fronte.coppie} punti), leggono la stessa trama: nessun salto (prima: una riga verticale ogni interasse)`, JSON.stringify(prima.fronte), "fronte");
+  dice(prima.fronte.banco > 500 && prima.fronte.bancoFuori === 0, `⛔ il banco dietro il fronte legge la trama del suo punto nel mondo su tutte le facce (${prima.fronte.banco} punti, ${prima.fronte.bancoFuori} fuori) — prima la testata, larga 9 m, riceveva la ripetizione della facciata da 42 m: strisce verticali`, JSON.stringify(prima.fronte), "banco");
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
   const s = await a(3500);
   if (!(s.cumulo.su > 50)) nonMisurati.push("a 3,5 s il cumulo non si è formato: " + JSON.stringify(s.cumulo));
@@ -102,22 +123,28 @@ else {
     dice(f.cumulo.piano === 0 && f.cumulo.su >= s.cumulo.su, "e a fine sparo è lo stesso: nessun punto nel piano del piazzale, e il cumulo non si è ristretto", JSON.stringify(f.cumulo), "lastra");
   }
   dice(prima.sbuffi.n >= 10 && prima.sbuffi.palle === prima.sbuffi.n, `⛔ tutti gli sbuffi della nuvola (${prima.sbuffi.n}) si disegnano come palle che svaniscono verso il suolo, non come pannelli tagliati dal cumulo`, JSON.stringify(prima.sbuffi), "sbuffi");
-  /* la pagina compila davvero lo shader dello sbuffo: un errore di GLSL non solleva niente in JavaScript, dice solo un avviso in console */
+  /* le particelle a 0,9 s: i getti sono nel pieno, la cortina scende lungo il fronte */
+  const p = (await a(900)).punti;
+  if (!p.getti || !(p.getti.n > 20)) nonMisurati.push("a 0,9 s non ci sono getti da guardare: " + JSON.stringify(p.getti));
+  else dice(p.getti.perParticella && p.getti.misure[1] - p.getti.misure[0] > 0.5 && p.getti.alfa[0] < 0.5 && p.getti.alfa[1] > 0.5,
+    `⛔ i getti di polvere (${p.getti.n} a 0,9 s) hanno misure diverse (${p.getti.misure.join("–")}) e svaniscono con l'età (trasparenza ${p.getti.alfa.join("–")}) — prima tutti uguali e pieni: colonne di puntini`, JSON.stringify(p.getti), "getti");
+  dice(!!p.gonna && !!p.cortina && p.gonna.perParticella && p.cortina.perParticella, "la gonna basale e la cortina lungo il fronte leggono anche loro misura e tono di ogni particella (la cortina prima: bolle chiare)", JSON.stringify([p.gonna, p.cortina]), "particelle");
+  /* la pagina compila davvero gli shader dello sbuffo e delle particelle: un errore di GLSL non solleva niente in JavaScript, dice solo un avviso in console */
   await a(9000); await pg.waitForTimeout(1200);
 }
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 6;
+const ATTESE = 13;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (prima dello sparo, 3 sul cumulo, gli sbuffi, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 3 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
