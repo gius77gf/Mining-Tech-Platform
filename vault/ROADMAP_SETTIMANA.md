@@ -4319,6 +4319,25 @@
   31 e undici banchi del 3D e dell'importazione, tutti verdi.
   La pagina sale a 162 funzioni; la tabella del cantiere in `DEVELOPMENT.md`
   è aggiornata (le estraibili scendono da 58 a 56, e il documento dice perché).
+- [x] **⛔ Genesi — nella Legge di sito una distanza «1.250» m entrava come 1,25 m** *(29/11)*
+  Usando «Legge di sito → Aggiungi un referto» come chi ricopia il foglio del
+  sismografo. Il lettore di quei tre campi era una **copia più debole** di
+  quello di casa (faceva solo «virgola → punto»):
+  · **«1.250» m** — milleduecentocinquanta, col punto delle migliaia — entrava
+    come **1,25 m**, con «Referto aggiunto». Nella legge finiva un punto a un
+    metro e un quarto dalla volata con la PPV di uno a più di un chilometro:
+    una pendenza che non sta in piedi, o — con altri referti intorno — una
+    legge sbagliata e plausibile. **È la legge che poi prevede le vibrazioni**;
+  · per ogni altro valore che non andava la frase era una sola per tutti e
+    tre i campi, senza dire quale.
+  Adesso li legge il lettore di casa (`gLeggi`): su «1.250» **chiede** («può
+  voler dire 1250 m oppure 1,25 m, e non voglio indovinare»), e per il resto
+  dice quale campo e perché, col cursore che ci torna sopra.
+  ⚠️ Non toccato, perché già misurato e lasciato com'è a suo tempo: il lettore
+  dell'**importazione da file** dei referti.
+  **Prove**: banco nuovo `genesi-legge-sito-referto` (8 asserzioni, digitando
+  davvero; con il difetto rimesso la distanza entra di nuovo come 1,25 m —
+  controprova 1 iniezione su 1, 2 righe mirate su 2).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10827,8 +10846,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **514 esecuzioni** che
-  aprono le pagine in un browser vero, da **236** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **516 esecuzioni** che
+  aprono le pagine in un browser vero, da **237** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

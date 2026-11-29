@@ -4834,10 +4834,21 @@ function sitoRender(){
     const st=sitoStore(); st.punti.splice(+b.dataset.sitoDel,1); sitoSalva(st); if(typeof draw2D==="function") draw2D(); sitoRender(); });
 }
 
+/* ⛔ 29/11 — UN REFERTO SCRITTO A MANO SI LEGGE COL LETTORE DI CASA, NON CON UNA SUA COPIA PIÙ DEBOLE. Misurato
+   digitando: una distanza di «1.250» m — milleduecentocinquanta, scritta come si scrive in Italia — entrava
+   nella legge di sito come 1,25 m, con «Referto aggiunto» (la copia faceva solo «virgola → punto»). Un punto a
+   un metro e un quarto dalla volata, con la PPV di uno a più di un chilometro: da lì esce una pendenza che non
+   sta in piedi, oppure — con altri referti intorno — una legge sbagliata e plausibile, che è peggio, perché è
+   quella che poi prevede le vibrazioni. Il lettore di casa su «1.250» CHIEDE (può essere 1250 o 1,25), e su
+   ogni altro valore che non va dice QUALE campo e perché, invece di una frase sola per tutti e tre. */
 function sitoAggiungi(){
-  const num=id=>{ const v=$(id)?$(id).value:''; return v===''?NaN:+String(v).replace(',','.'); };
-  const d=num('sito-d'), w=num('sito-w'), p=num('sito-p');
-  if(!(d>0)||!(w>0)||!(p>0)){ toast('Servono distanza, carica per ritardo e PPV, tutte maggiori di zero'); return; }
+  const letti={};
+  for(const [id, nome, unita] of [['sito-d','la distanza del punto di misura','m'],['sito-w','la carica per ritardo','kg'],['sito-p','la PPV misurata','mm/s']]){
+    const r=gLeggi(id,{positivo:true});
+    if(!r.ok){ toast(messaggioNumero(r, nome, { min:r.min, max:r.max, unita }), 'err'); if($(id)) $(id).focus(); return; }
+    letti[id]=r.valore;
+  }
+  const d=letti['sito-d'], w=letti['sito-w'], p=letti['sito-p'];
   const st=sitoStore();
   st.punti.push({ d, w, ppv:p, nome:($('sito-n')&&$('sito-n').value.trim())||'', ts:oggiISO(), fonte:'mano' });
   sitoSalva(st); toast('Referto aggiunto'); sitoRender();

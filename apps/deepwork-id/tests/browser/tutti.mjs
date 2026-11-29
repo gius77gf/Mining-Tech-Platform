@@ -530,6 +530,8 @@ const BANCHI = [
   ['valori fuori limite nei campi di Genesi · controprova', 'genesi-campi-fuori-limite.mjs', ['--controprova'], true],
   ["nel pannello 3D di Genesi «Volata generata» non si dice su un valore rifiutato", 'genesi-pannello-3d-limiti.mjs', []],
   ['valori fuori limite nel pannello 3D di Genesi · controprova', 'genesi-pannello-3d-limiti.mjs', ['--controprova'], true],
+  ["nella Legge di sito di Genesi un referto scritto a mano non cambia numero entrando", 'genesi-legge-sito-referto.mjs', []],
+  ['referti a mano nella Legge di sito di Genesi · controprova', 'genesi-legge-sito-referto.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
