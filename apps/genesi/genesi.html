@@ -2229,7 +2229,7 @@ function buildSim(){
   for(const o of order){
     const c = chunks[o.i];
     const base = cidx(c.lx, c.lz);
-    c.rest = hgt[base];                                       // si appoggia sulla pila corrente
+    c.rest = hgt[base]; c.cella = base;                       // si appoggia sulla pila corrente
     const bx = base%NX, bz = (base-bx)/NX;
     // il vertice non può superare Amax: se il conto lo porta oltre (un cono piccolo campionato su celle da mezzo
     // metro tiene meno del cono continuo, o il bordo del foglio ne taglia un pezzo) si allarga Amax e si rifà
@@ -2793,8 +2793,49 @@ function renderSim(t, force){
     frontMesh.traverse(o=>{ if(o.material){ o.material.transparent=true; o.material.opacity=Math.max(0,frac); } });
     frontMesh.visible = frac > 0.002;
   }
+  /* muckpile: ricostruzione eventi <= t, con CRESCITA GRADUALE per cella (~0,7 s dal valore precedente: la pila si accumula, non appare) */
+  if(layers.lMuck){
+    /* prima del primo materiale a terra il piano del cumulo resta INVISIBILE:
+       da piatto "macchiava" il suolo disegnando in anticipo l'area di caduta
+       (fondatore 25/07) */
+    pileMesh.visible = (S.events.length>0 && t >= S.events[0].t);
+    const RISE = 700;
+    if(!hgtNow || force){ hgtNow = new Float32Array(S.grid.NX*S.grid.NZ); hgtDisp = new Float32Array(S.grid.NX*S.grid.NZ); evPtr = 0; lastEvPtr = -1; }
+    if(t < (S.events[evPtr-1]?.t ?? -1)){ hgtNow.fill(0); evPtr = 0; }   // scrub indietro: replay
+    while(evPtr < S.events.length && S.events[evPtr].t <= t-RISE){ const e=S.events[evPtr]; hgtNow[e.idx]=e.h; evPtr++; }   // eventi assestati
+    hgtDisp.set(hgtNow);
+    let k=evPtr, rising=false;
+    while(k < S.events.length && S.events[k].t <= t){                    // eventi in finestra di crescita: interpolazione smooth
+      const e=S.events[k], u=Math.min(1,(t-e.t)/RISE), s=u*u*(3-2*u);
+      hgtDisp[e.idx]=(e.h0||0)+(e.h-(e.h0||0))*s; rising=true; k++;
+    }
+    if(evPtr !== lastEvPtr || rising || force){
+      lastEvPtr = evPtr;
+      const pa = pileGeo.attributes.position.array;
+      const { NX, NZ } = S.grid;
+      /* ⏱️ 29/11 — DOVE NON È CADUTO NIENTE IL CUMULO NON C'È. Una cella ad altezza zero stava a quota 0, cioè
+         nello stesso piano del piazzale (che è a −0,02 con ±5 cm di rilievo): dall'alto si vedeva una LASTRA
+         rettangolare grande quanto la griglia, a chiazze, e il bordo del cumulo era quello della griglia invece
+         che quello del materiale. Sotto il piazzale, quelle celle spariscono, e il bordo del cumulo diventa il
+         punto in cui la roccia incontra il suolo. È solo dove si DISEGNA lo zero: le altezze restano le sue.
+         ⏱️ 29/11 (sesta parte) — IL PIEDE DEL CUMULO SEGUE IL MATERIALE, NON LA GRIGLIA. Una cella vuota accanto
+         al cumulo stava a −0,45: il fianco cadeva a picco sul confine della cella, e dall'alto il bordo era una
+         scala di gradini da mezzo metro — i mucchietti isolati sembravano quadratini. Qui la cella vuota accanto
+         a una piena prosegue il fianco di quella a 37° (la pendenza di riposo, `CAL.muckpile.angoloRiposoDeg`):
+         il fianco attraversa il suolo dove il materiale finirebbe, dentro la cella, e il bordo si arrotonda.
+         Mai sopra −0,03 (sotto il piazzale) e mai sotto −0,45; le celle lontane dal cumulo restano a −0,45. */
+      const _md = S.grid.cell*Math.tan(CAL.muckpile.angoloRiposoDeg*Math.PI/180);
+      const piede = (ix, iz)=>{ let m=0, v;
+        if(ix>0 && (v=hgtDisp[iz*NX+ix-1])>m) m=v; if(ix<NX-1 && (v=hgtDisp[iz*NX+ix+1])>m) m=v;
+        if(iz>0 && (v=hgtDisp[(iz-1)*NX+ix])>m) m=v; if(iz<NZ-1 && (v=hgtDisp[(iz+1)*NX+ix])>m) m=v;
+        return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };
+      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=hgtDisp[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }
+      pileGeo.attributes.position.needsUpdate = true;
+      pileGeo.computeVertexNormals();
+    }
+  } else pileMesh.visible = false;
   /* chunk */
-  const showC = layers.lChunk;
+  const showC = layers.lChunk, suPila = (layers.lMuck && hgtDisp) ? hgtDisp : null;
   for(const im of chunkMeshes){
     const off = im.userData.offset;
     for(let k=0;k<im.count;k++){
@@ -2809,7 +2850,14 @@ function renderSim(t, force){
         y = c.py + c.vy*tau - (G/2)*tau*tau; // = G/2, coerente col precalcolo
         rot = c.rotW*Math.min(tau,c.tl);
       } else {
-        x = c.lx; z = c.lz; y = c.rest + c.scl*0.42; rot = c.rotW*c.tl;
+        /* ⏱️ 29/11 (settima parte) — IL SASSO A TERRA RESTA SULLA SUPERFICIE. Si posava all'altezza del cumulo
+           nell'istante in cui atterrava, e lì restava mentre il cumulo gli cresceva sopra: misurato a fine sparo,
+           il 96 % dei sassi (Piena) e il 99 % (Base) finiva sepolto, e il cumulo sembrava una collina liscia con
+           qualche blocco qua e là. Qui il sasso sale col cumulo che gli cresce sotto (l'altezza disegnata in questo
+           fotogramma, nella sua cella): la superficie del cumulo è fatta dei suoi sassi. Traiettoria, punto e
+           istante d'atterraggio restano quelli di prima. */
+        const _hp = (suPila && c.cella != null) ? suPila[c.cella] : 0;
+        x = c.lx; z = c.lz; y = Math.max(c.rest, _hp) + c.scl*0.42; rot = c.rotW*c.tl;
       }
       E3.set(c.e0 + (c.rotAx?0:rot), c.e1 + (c.rotAx?rot:0), c.e2);
       Q4.setFromEuler(E3);
@@ -2872,47 +2920,6 @@ function renderSim(t, force){
       s.material.opacity = 0.42 * gr * fadeIn * fadeOut;
     }
   }
-  /* muckpile: ricostruzione eventi <= t, con CRESCITA GRADUALE per cella (~0,7 s dal valore precedente: la pila si accumula, non appare) */
-  if(layers.lMuck){
-    /* prima del primo materiale a terra il piano del cumulo resta INVISIBILE:
-       da piatto "macchiava" il suolo disegnando in anticipo l'area di caduta
-       (fondatore 25/07) */
-    pileMesh.visible = (S.events.length>0 && t >= S.events[0].t);
-    const RISE = 700;
-    if(!hgtNow || force){ hgtNow = new Float32Array(S.grid.NX*S.grid.NZ); hgtDisp = new Float32Array(S.grid.NX*S.grid.NZ); evPtr = 0; lastEvPtr = -1; }
-    if(t < (S.events[evPtr-1]?.t ?? -1)){ hgtNow.fill(0); evPtr = 0; }   // scrub indietro: replay
-    while(evPtr < S.events.length && S.events[evPtr].t <= t-RISE){ const e=S.events[evPtr]; hgtNow[e.idx]=e.h; evPtr++; }   // eventi assestati
-    hgtDisp.set(hgtNow);
-    let k=evPtr, rising=false;
-    while(k < S.events.length && S.events[k].t <= t){                    // eventi in finestra di crescita: interpolazione smooth
-      const e=S.events[k], u=Math.min(1,(t-e.t)/RISE), s=u*u*(3-2*u);
-      hgtDisp[e.idx]=(e.h0||0)+(e.h-(e.h0||0))*s; rising=true; k++;
-    }
-    if(evPtr !== lastEvPtr || rising || force){
-      lastEvPtr = evPtr;
-      const pa = pileGeo.attributes.position.array;
-      const { NX, NZ } = S.grid;
-      /* ⏱️ 29/11 — DOVE NON È CADUTO NIENTE IL CUMULO NON C'È. Una cella ad altezza zero stava a quota 0, cioè
-         nello stesso piano del piazzale (che è a −0,02 con ±5 cm di rilievo): dall'alto si vedeva una LASTRA
-         rettangolare grande quanto la griglia, a chiazze, e il bordo del cumulo era quello della griglia invece
-         che quello del materiale. Sotto il piazzale, quelle celle spariscono, e il bordo del cumulo diventa il
-         punto in cui la roccia incontra il suolo. È solo dove si DISEGNA lo zero: le altezze restano le sue.
-         ⏱️ 29/11 (sesta parte) — IL PIEDE DEL CUMULO SEGUE IL MATERIALE, NON LA GRIGLIA. Una cella vuota accanto
-         al cumulo stava a −0,45: il fianco cadeva a picco sul confine della cella, e dall'alto il bordo era una
-         scala di gradini da mezzo metro — i mucchietti isolati sembravano quadratini. Qui la cella vuota accanto
-         a una piena prosegue il fianco di quella a 37° (la pendenza di riposo, `CAL.muckpile.angoloRiposoDeg`):
-         il fianco attraversa il suolo dove il materiale finirebbe, dentro la cella, e il bordo si arrotonda.
-         Mai sopra −0,03 (sotto il piazzale) e mai sotto −0,45; le celle lontane dal cumulo restano a −0,45. */
-      const _md = S.grid.cell*Math.tan(CAL.muckpile.angoloRiposoDeg*Math.PI/180);
-      const piede = (ix, iz)=>{ let m=0, v;
-        if(ix>0 && (v=hgtDisp[iz*NX+ix-1])>m) m=v; if(ix<NX-1 && (v=hgtDisp[iz*NX+ix+1])>m) m=v;
-        if(iz>0 && (v=hgtDisp[(iz-1)*NX+ix])>m) m=v; if(iz<NZ-1 && (v=hgtDisp[(iz+1)*NX+ix])>m) m=v;
-        return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };
-      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=hgtDisp[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }
-      pileGeo.attributes.position.needsUpdate = true;
-      pileGeo.computeVertexNormals();
-    }
-  } else pileMesh.visible = false;
   /* cortina: roccia che scivola lungo il fronte e muore sulla pila */
   if(curtainPts && S.curtain){
     const pa=curtainPts.geometry.attributes.position.array, {gx0,gz0,NX,NZ,cell}=S.grid;
@@ -9080,8 +9087,14 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(let iz=0;iz<G.NZ;iz++) for(let ix=0;ix<G.NX;ix++){ const v=y(ix,iz); if(v>0.02) continue;
           if(!((ix>0&&y(ix-1,iz)>0.02)||(ix<G.NX-1&&y(ix+1,iz)>0.02)||(iz>0&&y(ix,iz-1)>0.02)||(iz<G.NZ-1&&y(ix,iz+1)>0.02))) continue;
           accanto++; if(v<=-0.449) aPicco++; else if(v<=-0.025) sulFianco++; } }
+      /* i sassi a terra (disegnati nel punto d'atterraggio) contro la superficie del cumulo disegnata nella loro cella:
+         «sepolto» = la superficie passa sopra la sua cima (centro + 0,4 della sua misura) */
+      let aTerra=0, sepolti=0; if(G&&pa.length&&SIM){ for(const im of chunkMeshes){ const M=im.instanceMatrix.array, off=im.userData.offset;
+        for(let k=0;k<im.count;k++){ const c=SIM.chunks[off+k]; if(!c) break; if(Math.abs(M[k*16+12]-c.lx)>1e-3||Math.abs(M[k*16+14]-c.lz)>1e-3) continue;
+          const ix=Math.min(G.NX-1,Math.max(0,Math.floor((c.lx-G.gx0)/G.cell))), iz=Math.min(G.NZ-1,Math.max(0,Math.floor((c.lz-G.gz0)/G.cell)));
+          aTerra++; if(pa[(iz*G.NX+ix)*3+1] > M[k*16+13]+c.scl*0.4) sepolti++; } } }
       return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
-          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco } },
+          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */
         punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];

@@ -4585,6 +4585,22 @@
   del piazzale (oltre −0,025), dove stava la lastra.
   Banco `genesi-sparo-cumulo-polvere`: **16** prove, controprova **13** iniezioni, 12 righe mirate; la
   sola iniezione del piede fa cadere la sola prova del piede (15/1).
+- [x] **Genesi — estetica dello sparo nel 3D, settima parte: i sassi stanno sulla superficie del cumulo** *(29/11)*
+  A fine sparo il cumulo era una collina liscia con qualche blocco qua e là. Misurato leggendo la
+  posizione DISEGNATA di ogni sasso contro la superficie disegnata nella sua cella: col deposito di
+  prima il **96 % (Piena) / 99 % (Base)** dei sassi a terra era sepolto, dopo la quinta parte **91 %**.
+  Causa: il sasso si posava all'altezza del cumulo nell'istante in cui atterrava, e il cumulo gli
+  cresceva sopra. Ora il sasso a terra sale col cumulo che gli cresce sotto (l'altezza disegnata in
+  quel fotogramma, nella sua cella; il blocco del cumulo è passato prima di quello dei sassi in
+  `renderSim`): **0 sepolti su 2400**, il cumulo è fatto dei suoi sassi. Traiettoria, punto e istante
+  d'atterraggio invariati.
+  ⚠️ Provato e SCARTATO con la misura nella stessa unità: i getti dai colletti sembrano «pillole» color
+  crema; abbassare l'opacità (0,42 → 0,25 → 0,15) non cambia la forma — viene da quanto le particelle
+  di un foro stanno vicine, cioè dalla fisica del getto, che non si tocca.
+  Banco `genesi-sparo-cumulo-polvere`: **17** prove, controprova **14** iniezioni, 13 righe mirate; la
+  sola iniezione dei sassi fa cadere la sola prova dei sassi (16/1). L'aggiunta di `c.cella` alla riga
+  del deposito aveva fatto SCADERE l'iniezione del deposito vecchio (13/14): presa dalla controprova,
+  ancora aggiornata.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

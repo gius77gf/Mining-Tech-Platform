@@ -28,6 +28,9 @@
        isolati dei sassi lanciati lontano erano quadratini: ogni cella vuota stava a −0,45, quindi il fianco
        cadeva a picco sul confine della cella. Ora la cella vuota accanto al cumulo prosegue il fianco a 37°
        sotto il suolo, e il bordo passa dove il materiale finisce.
+     · ⏱️ (settima parte) il 96 % dei sassi (Piena) e il 99 % (Base) finiva sepolto dentro il cumulo: ognuno si
+       posava all'altezza del cumulo nell'istante in cui atterrava, e il cumulo gli cresceva sopra. Ora il sasso a
+       terra sale col cumulo che gli cresce sotto: la superficie del cumulo è fatta dei suoi sassi.
    Posizioni, tempi e vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
@@ -51,6 +54,7 @@ const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, `pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }`, `pa[(iz*NX+ix)*3+1] = _h; }`],
   [PAGINA, `return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };`, `return -0.45; };`],
+  [PAGINA, `y = Math.max(c.rest, _hp) + c.scl*0.42;`, `y = c.rest + c.scl*0.42;`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
@@ -63,11 +67,11 @@ const DIFETTI = [
   [PAGINA, `const gx0 = Math.min(-8, Math.floor(_lxMin)-2), gx1 = Math.max(Lm+8, Math.ceil(_lxMax)+2), gz0 = Math.min(-18, Math.floor(_lzMin)-2), gz1 = Math.max(depth+1, Math.ceil(_lzMax)+2);`, `const gx0 = -8, gx1 = Lm+8, gz0 = -18, gz1 = depth+1;`],
   /* il deposito di prima, rimesso PAROLA PER PAROLA (3×3 celle e tre passate di travaso), e il versamento nuovo
      che gira su un elenco vuoto: così la controprova misura il cumulo vecchio, non una variante inventata */
-  [PAGINA, `  for(const o of order){\n    const c = chunks[o.i];\n    const base = cidx(c.lx, c.lz);\n    c.rest = hgt[base];                                       // si appoggia sulla pila corrente\n    const bx = base%NX, bz = (base-bx)/NX;\n`,
+  [PAGINA, `  for(const o of order){\n    const c = chunks[o.i];\n    const base = cidx(c.lx, c.lz);\n    c.rest = hgt[base]; c.cella = base;                       // si appoggia sulla pila corrente\n    const bx = base%NX, bz = (base-bx)/NX;\n`,
     `  for(const o of order){
     const c = chunks[o.i];
     const base = cidx(c.lx, c.lz);
-    c.rest = hgt[base];                                       // si appoggia sulla pila corrente
+    c.rest = hgt[base]; c.cella = base;                       // si appoggia sulla pila corrente
     // volume distribuito su 3x3 celle
     const add = swellVol/(9*cellArea);
     const bx = base%NX, bz = (base-(base%NX))/NX;
@@ -172,6 +176,8 @@ else {
     dice(f.cumulo.piano === 0 && f.cumulo.su >= s.cumulo.su, "e a fine sparo è lo stesso: nessun punto nel piano del piazzale, e il cumulo non si è ristretto", JSON.stringify(f.cumulo), "lastra");
     dice(f.cumulo.coppie > 1000 && f.cumulo.oltreRiposo <= f.cumulo.coppie * 0.005 && f.cumulo.pendenzaMax < 40,
       `⛔ a fine sparo il cumulo rispetta il suo angolo di riposo: ${f.cumulo.oltreRiposo} coppie di celle vicine su ${f.cumulo.coppie} più ripide di 37°, la più ripida a ${f.cumulo.pendenzaMax}° — prima tre passate fisse di travaso lasciavano il 19 % delle coppie oltre (fino a 74–79°): in qualità Base una catena di punte`, JSON.stringify(f.cumulo), "riposo");
+    dice(f.cumulo.sassiATerra > 500 && f.cumulo.sassiSepolti <= f.cumulo.sassiATerra * 0.02,
+      `⛔ a fine sparo i sassi stanno SULLA superficie del cumulo: ${f.cumulo.sassiSepolti} sepolti su ${f.cumulo.sassiATerra} a terra — prima ognuno restava all'altezza del cumulo nell'istante in cui atterrava, e il cumulo gli cresceva sopra: il 96 % finiva sepolto e il cumulo sembrava una collina liscia`, JSON.stringify(f.cumulo), "sassi");
   }
   dice(prima.sbuffi.n >= 10 && prima.sbuffi.palle === prima.sbuffi.n, `⛔ tutti gli sbuffi della nuvola (${prima.sbuffi.n}) si disegnano come palle che svaniscono verso il suolo, non come pannelli tagliati dal cumulo`, JSON.stringify(prima.sbuffi), "sbuffi");
   /* le particelle a 0,9 s: i getti sono nel pieno, la cortina scende lungo il fronte */
@@ -186,16 +192,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 16;
+const ATTESE = 17;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 6 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 7 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
