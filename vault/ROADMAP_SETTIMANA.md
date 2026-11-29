@@ -4710,6 +4710,19 @@
   La seconda domanda riconosce anche shader, tela e tendina ricevuti come argomento (tre funzioni). Aperte a mano
   le tre nuove pure davvero: `_dxfBilancioHtml`, `_borraggioTroppoLungo`, `badge` — candidate vere da portare fuori.
   Le righe stampate sulla colonna «com'è» erano scritte a mano: ora sono derivate.
+- [x] **Genesi 3D — i sassi lanciati lontano non versano più una montagnola dove cadono** *(29/11)*
+  Trovato rifotografando le quattro modalità di sparo a 0,55 / 0,85 / 1,8 / 16 s, dal drone e da terra: in tutte, a fine
+  sparo, ogni sasso volato lontano stava su una montagnola sua. Ogni sasso è un campione che porta la stessa quota del
+  volume abbattuto (1,47 m³ in Piena, 4,32 in Base), e il deposito del pomeriggio la versava dove atterrava: misurate
+  10 montagnole staccate dal cumulo in Piena, 9 in Media e 7 in Base, alte 46–91 cm. Ora un sasso che atterra con meno di
+  quattro altri sassi entro 2,5 m resta disegnato dove cade, a terra, e il suo volume va nel punto d'atterraggio non
+  isolato più vicino: 0 montagnole in tutte e tre le qualità, volume 3528 m³ come prima, angolo di riposo rispettato.
+  Getter `cumulo.staccate/volStaccate/sassiIsolati`; banco del cumulo 23/0, controprova 19/19 righe mirate, sola
+  iniezione: cade solo la riga nuova (10 montagnole, 14,7 m³). Giro mirato del 3D e dei tempi prima di questa unità
+  30/30.
+  ⏸️ **Da decidere col fondatore**: a fine sparo (15,5 s) la nuvola di polvere copre cumulo e fronte. Non è un errore
+  di disegno: la calibrazione «osservata» la fa durare 45 s e la linea del tempo si ferma 15 s dopo l'ultimo foro,
+  quindi l'ultimo fotogramma cade nel momento di polvere massima.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

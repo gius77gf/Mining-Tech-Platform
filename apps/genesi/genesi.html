@@ -2243,12 +2243,35 @@ function buildSim(){
   const tanR = Math.tan(CAL.muckpile.angoloRiposoDeg*Math.PI/180);
   const hCono = Math.cbrt(3*swellVol*tanR*tanR/Math.PI);       // altezza del cono di quel volume su terreno piano
   const D0 = 3;                                               // cima arrotondata: raggio in celle
+  /* ⏱️ 29/11, notte — UN SASSO CHE CADE DA SOLO NON VERSA UN MUCCHIO DOVE CADE. Ogni sasso è un campione che porta
+     la stessa quota del volume abbattuto (1,47 m³ in Piena, 4,32 in Base): dentro il cumulo è giusto, ma un sasso
+     lanciato a quaranta metri è un BLOCCO, non un metro cubo e mezzo di macerie. Misurato a fine sparo: 10 montagnole
+     staccate dal cumulo in Piena, 9 in Media, 7 in Base, alte 46–91 cm e larghe 2,5–5,5 m, ognuna con uno, due o tre
+     sassi sopra — dal drone e da terra, un campo di talpe. Qui un sasso che atterra con meno di `VICINI_MIN` altri
+     sassi entro `RAGGIO_ISOLATO` celle resta disegnato DOVE CADE, appoggiato al terreno, e il suo volume si versa nel
+     punto d'atterraggio non isolato più vicino: il volume del cumulo resta quello, e i sassi lontani restano sassi. */
+  const RAGGIO_ISOLATO = 5, VICINI_MIN = 4;
+  const versaIn = new Int32Array(chunks.length).fill(-1);
+  { const cnt = new Uint32Array((NX+1)*(NZ+1));                // somme cumulate dei punti d'atterraggio
+    const celle = chunks.map(c=>cidx(c.lx,c.lz));
+    for(const k of celle){ const x=k%NX, z=(k-x)/NX; cnt[(z+1)*(NX+1)+x+1]++; }
+    for(let z=1;z<=NZ;z++) for(let x=1;x<=NX;x++) cnt[z*(NX+1)+x] += cnt[(z-1)*(NX+1)+x] + cnt[z*(NX+1)+x-1] - cnt[(z-1)*(NX+1)+x-1];
+    const quanti = (k)=>{ const x=k%NX, z=(k-x)/NX, x0=Math.max(0,x-RAGGIO_ISOLATO), x1=Math.min(NX,x+RAGGIO_ISOLATO+1), z0=Math.max(0,z-RAGGIO_ISOLATO), z1=Math.min(NZ,z+RAGGIO_ISOLATO+1);
+      return cnt[z1*(NX+1)+x1] - cnt[z0*(NX+1)+x1] - cnt[z1*(NX+1)+x0] + cnt[z0*(NX+1)+x0] - 1; };
+    const isolati = [], accolti = [];
+    celle.forEach((k,i)=>{ (quanti(k) < VICINI_MIN ? isolati : accolti).push(i); });
+    if(accolti.length) for(const i of isolati){
+      const k=celle[i], x=k%NX, z=(k-x)/NX; let best=-1, d2=Infinity;
+      for(const j of accolti){ const q=celle[j], qx=q%NX, qz=(q-qx)/NX, d=(qx-x)*(qx-x)+(qz-z)*(qz-z); if(d<d2){ d2=d; best=q; } }
+      versaIn[i] = best;
+    }
+  }
   const emesso = new Float32Array(NX*NZ), ultimoT = new Float32Array(NX*NZ), cambiata = new Uint8Array(NX*NZ);
   let soglie = new Float32Array(4096);
   for(const o of order){
     const c = chunks[o.i];
-    const base = cidx(c.lx, c.lz);
-    c.rest = hgt[base]; c.cella = base;                       // si appoggia sulla pila corrente
+    const cadeIn = cidx(c.lx, c.lz), base = versaIn[o.i] >= 0 ? versaIn[o.i] : cadeIn;
+    c.rest = hgt[cadeIn]; c.cella = cadeIn; c.isolato = versaIn[o.i] >= 0;   // si appoggia dove cade; versa in `base`
     const bx = base%NX, bz = (base-bx)/NX;
     // il vertice non può superare Amax: se il conto lo porta oltre (un cono piccolo campionato su celle da mezzo
     // metro tiene meno del cono continuo, o il bordo del foglio ne taglia un pezzo) si allarga Amax e si rifà
@@ -9137,6 +9160,15 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(let iz=0;iz<G.NZ;iz++) for(let ix=0;ix<G.NX;ix++){ const a=h(ix,iz);
           for(const [dx,dz] of [[1,0],[0,1]]){ const jx=ix+dx, jz=iz+dz; if(jx>=G.NX||jz>=G.NZ) continue; const b=h(jx,jz); if(a<=0&&b<=0) continue;
             coppie++; const g=Math.atan(Math.abs(a-b)/G.cell)*180/Math.PI; if(g>pendMax) pendMax=g; if(g>lim) oltre++; } } }
+      /* le montagnole: pezzi del cumulo disegnato (celle sopra 3 cm, vicine per lato) staccati dal pezzo più grande, e i sassi
+         che cadono da soli e versano il loro volume nel cumulo invece che dove atterrano */
+      let staccate=0, volStaccate=0; if(G&&pa.length){ const N=G.NX*G.NZ, k=new Int32Array(N).fill(-1), vol=[];
+        for(let i=0;i<N;i++){ if(k[i]>=0||pa[i*3+1]<=0.03) continue; const n=vol.length, c=[i]; k[i]=n; let v=0;
+          while(c.length){ const j=c.pop(); v+=pa[j*3+1]*G.cell*G.cell; const x=j%G.NX, z=(j-x)/G.NX;
+            for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){ const xx=x+dx, zz=z+dz; if(xx<0||zz<0||xx>=G.NX||zz>=G.NZ) continue; const q=zz*G.NX+xx; if(k[q]<0&&pa[q*3+1]>0.03){ k[q]=n; c.push(q); } } }
+          vol.push(v); }
+        vol.sort((x,y)=>y-x); staccate=Math.max(0,vol.length-1); volStaccate=+vol.slice(1).reduce((s,x)=>s+x,0).toFixed(2); }
+      const isolati=SIM?SIM.chunks.filter(c=>c.isolato).length:0;
       /* le celle vuote ACCANTO al cumulo: quante stanno a picco (−0,45, il gradino della griglia) e quante sul fianco prolungato, sotto il suolo */
       let accanto=0, aPicco=0, sulFianco=0; if(G&&pa.length){ const y=(ix,iz)=>pa[(iz*G.NX+ix)*3+1];
         for(let iz=0;iz<G.NZ;iz++) for(let ix=0;ix<G.NX;ix++){ const v=y(ix,iz); if(v>0.02) continue;
@@ -9177,7 +9209,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
       let deriva=null; if(SIM&&SIM.chunks.length){ let vx=0; for(const c of SIM.chunks) vx+=c.vx; const xs=SIM.fori.map(f=>f.x), cx=(Math.min(...xs)+Math.max(...xs))/2;
         const p=SIM.fori.reduce((a,f)=>(!a||f.tDet<a.tDet)?f:a, null); deriva={ sequenza:D2.sequenza||'diagonale', vxMedio:+(vx/SIM.chunks.length).toFixed(2), versoPartenza:p?(Math.sign(p.x-cx)||0):0 }; }
       return { deriva, gonfio, fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
-          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti },
+          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti, staccate, volStaccate, sassiIsolati:isolati },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */
         punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];

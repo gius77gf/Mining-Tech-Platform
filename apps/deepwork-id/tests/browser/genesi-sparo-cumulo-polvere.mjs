@@ -92,7 +92,9 @@ const DIFETTI = [
   [PAGINA, `const gx0 = Math.min(-8, Math.floor(_lxMin)-2), gx1 = Math.max(Lm+8, Math.ceil(_lxMax)+2), gz0 = Math.min(-18, Math.floor(_lzMin)-2), gz1 = Math.max(depth+1, Math.ceil(_lzMax)+2);`, `const gx0 = -8, gx1 = Lm+8, gz0 = -18, gz1 = depth+1;`],
   /* il deposito di prima, rimesso PAROLA PER PAROLA (3×3 celle e tre passate di travaso), e il versamento nuovo
      che gira su un elenco vuoto: così la controprova misura il cumulo vecchio, non una variante inventata */
-  [PAGINA, `  for(const o of order){\n    const c = chunks[o.i];\n    const base = cidx(c.lx, c.lz);\n    c.rest = hgt[base]; c.cella = base;                       // si appoggia sulla pila corrente\n    const bx = base%NX, bz = (base-bx)/NX;\n`,
+  /* i sassi che cadono da soli: nessuno è isolato, e ognuno versa la sua quota dove atterra (le montagnole) */
+  [PAGINA, `const RAGGIO_ISOLATO = 5, VICINI_MIN = 4;`, `const RAGGIO_ISOLATO = 5, VICINI_MIN = 0;`],
+  [PAGINA, `  for(const o of order){\n    const c = chunks[o.i];\n    const cadeIn = cidx(c.lx, c.lz), base = versaIn[o.i] >= 0 ? versaIn[o.i] : cadeIn;\n    c.rest = hgt[cadeIn]; c.cella = cadeIn; c.isolato = versaIn[o.i] >= 0;   // si appoggia dove cade; versa in \`base\`\n    const bx = base%NX, bz = (base-bx)/NX;\n`,
     `  for(const o of order){
     const c = chunks[o.i];
     const base = cidx(c.lx, c.lz);
@@ -215,6 +217,8 @@ else {
     dice(f.cumulo.piano === 0 && f.cumulo.su >= s.cumulo.su, "e a fine sparo è lo stesso: nessun punto nel piano del piazzale, e il cumulo non si è ristretto", JSON.stringify(f.cumulo), "lastra");
     dice(f.cumulo.coppie > 1000 && f.cumulo.oltreRiposo <= f.cumulo.coppie * 0.005 && f.cumulo.pendenzaMax < 40,
       `⛔ a fine sparo il cumulo rispetta il suo angolo di riposo: ${f.cumulo.oltreRiposo} coppie di celle vicine su ${f.cumulo.coppie} più ripide di 37°, la più ripida a ${f.cumulo.pendenzaMax}° — prima tre passate fisse di travaso lasciavano il 19 % delle coppie oltre (fino a 74–79°): in qualità Base una catena di punte`, JSON.stringify(f.cumulo), "riposo");
+    dice(f.cumulo.staccate === 0 && f.cumulo.sassiIsolati > 0,
+      `⛔ a fine sparo il cumulo è UN pezzo solo: ${f.cumulo.staccate} montagnole staccate (${f.cumulo.volStaccate} m³), e i ${f.cumulo.sassiIsolati} sassi caduti da soli stanno a terra dove cadono, col loro volume versato nel cumulo — prima ognuno versava la sua quota (1,47 m³ in Piena) dove atterrava: 10 montagnole alte 46 cm, un campo di talpe`, JSON.stringify(f.cumulo), "talpe");
     dice(f.cumulo.sassiATerra > 500 && f.cumulo.sassiSepolti <= f.cumulo.sassiATerra * 0.02,
       `⛔ a fine sparo i sassi stanno SULLA superficie del cumulo: ${f.cumulo.sassiSepolti} sepolti su ${f.cumulo.sassiATerra} a terra — prima ognuno restava all'altezza del cumulo nell'istante in cui atterrava, e il cumulo gli cresceva sopra: il 96 % finiva sepolto e il cumulo sembrava una collina liscia`, JSON.stringify(f.cumulo), "sassi");
   }
@@ -233,16 +237,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 22;
+const ATTESE = 23;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 7 sul cumulo, gli sbuffi, 3 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 8 sul cumulo, gli sbuffi, 3 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
