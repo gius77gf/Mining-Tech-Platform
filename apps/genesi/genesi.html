@@ -2638,7 +2638,13 @@ function buildScene(){
     const pos = new Float32Array(SIM.jets.length*3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
     puntiDiPolvere(g, SIM.jets.map(j=>j.dark ? 0.58 : 1));
-    /* misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
+    /* ⏱️ 29/11 (decima parte) — IL GETTO SI APRE SALENDO. Ogni particella cresceva poco con l'età (0,8 → 2,6 volte la
+       sua misura): a 0,9 s i 24 getti erano 24 colonne staccate, una fila di «pillole» color crema sopra il fronte.
+       Qui cresce fino a 4 volte (0,8 + 3,2·età): a metà vita un batuffolo è più largo della distanza fra due fori, i
+       getti vicini si fondono in una fascia di polvere coi grumi dei singoli fori. Provato 5: una coperta uniforme,
+       si perde il foro. Provato anche un batuffolo a lobi invece del disco: o fa stelline (cortina sul fronte) o non
+       si vede — scartato. Posizioni, tempi, vite e misure di partenza delle particelle NON cambiano.
+       misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
        invece di restare puntini separati (provato a misura 1,1 con le misure per particella: colonne di puntini) */
     const m = new THREE.PointsMaterial({ size:2.6, map:SOFT, transparent:true, opacity:0.42,
       color:0xcdbb96, depthWrite:false, sizeAttenuation:true, vertexColors:true });
@@ -2892,7 +2898,7 @@ function renderSim(t, force){
       const tau = (t - j.birth)/1000;
       const o = i*3;
       if(!on || tau<0 || tau>j.life/1000){ pos[o]=0; pos[o+1]=-60; pos[o+2]=0; jA[i]=0; continue; }
-      { const eta = tau/(j.life/1000); jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2); }
+      { const eta = tau/(j.life/1000); jS[i] = j.size*(0.8+3.2*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2); }
       pos[o]   = j.x + j.drift*tau;
       pos[o+1] = j.H + j.v0*tau - 4.2*tau*tau;     // gravità ridotta: la polvere frena subito
       pos[o+2] = j.z + j.dz*tau;
@@ -9130,7 +9136,9 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];
           const g=o.geometry.attributes, y=g.position.array, sz=g.aSize?g.aSize.array:null, al=g.aAlpha?g.aAlpha.array:null; let n=0, s0=1e9, s1=-1e9, a0=1e9, a1=-1e9;
           for(let i=0;i<y.length/3;i++){ if(y[i*3+1]<-50) continue; n++; if(sz){ s0=Math.min(s0,sz[i]); s1=Math.max(s1,sz[i]); } if(al){ a0=Math.min(a0,al[i]); a1=Math.max(a1,al[i]); } }
-          return [k,{ n, perParticella:o.material.onBeforeCompile===polvereAPunti, misure:sz&&n?[+s0.toFixed(2),+s1.toFixed(2)]:null, alfa:al&&n?[+a0.toFixed(2),+a1.toFixed(2)]:null }]; })),
+          /* larghezza nel mondo del batuffolo mediano: con l'attenuazione di three il punto vale size·aSize·tan(fov/2) metri */
+          let largo=null; if(sz&&n){ const v=[]; for(let i=0;i<y.length/3;i++){ if(y[i*3+1]>=-50) v.push(sz[i]); } v.sort((a,b)=>a-b); largo=+(v[v.length>>1]*o.material.size*Math.tan(cam.fov*Math.PI/360)).toFixed(2); }
+          return [k,{ n, perParticella:o.material.onBeforeCompile===polvereAPunti, misure:sz&&n?[+s0.toFixed(2),+s1.toFixed(2)]:null, alfa:al&&n?[+a0.toFixed(2),+a1.toFixed(2)]:null, largoM:largo, interasseM:INTERASSE }]; })),
         lampo:+detFlash.intensity.toFixed(2),
         /* la trama si ripete senza cuciture? il salto fra l'ultima colonna e la prima, contro quello medio fra due colonne vicine */
         trama:(()=>{ const t=rockTextures(true).map.image, x=t.getContext('2d').getImageData(0,0,t.width,t.height).data, W=t.width, H=t.height;

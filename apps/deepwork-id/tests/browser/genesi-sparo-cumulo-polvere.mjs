@@ -38,6 +38,9 @@
        parete): stava 5 cm davanti al blocco del banco con un rilievo di ±25 cm, e le due superfici si
        attraversavano. Ora si stacca di metà del suo rilievo più quello del blocco, più 2 cm. (Misurato sulla volata
        senza presplit; col presplit il rilievo è ±6 cm e lo stacco segue la stessa formula.)
+     · ⏱️ (decima parte) a 0,9 s i getti dai colletti erano ventiquattro colonne staccate, «pillole» color crema: ogni
+       particella cresceva poco con l'età e il batuffolo mediano era largo 2,59 m con i fori a 3,5. Ora cresce fino a
+       quattro volte la sua misura (3,71 m a 0,9 s) e i getti vicini si fondono in una fascia coi grumi dei fori.
    Posizioni, tempi e vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
@@ -65,6 +68,7 @@ const DIFETTI = [
   /* lo spostamento estratto per ogni vertice, come prima: è esattamente la sequenza vecchia */
   [PAGINA, `let d = visti.get(k);`, `let d = null;`],
   [PAGINA, `DPT-_staccoParete+maxCz); backWall.rotation.y`, `DPT-0.05+maxCz); backWall.rotation.y`],
+  [PAGINA, `jS[i] = j.size*(0.8+3.2*eta);`, `jS[i] = j.size*(0.8+1.8*eta);`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
@@ -201,6 +205,8 @@ else {
   if (!p.getti || !(p.getti.n > 20)) nonMisurati.push("a 0,9 s non ci sono getti da guardare: " + JSON.stringify(p.getti));
   else dice(p.getti.perParticella && p.getti.misure[1] - p.getti.misure[0] > 0.5 && p.getti.alfa[0] < 0.5 && p.getti.alfa[1] > 0.5,
     `⛔ i getti di polvere (${p.getti.n} a 0,9 s) hanno misure diverse (${p.getti.misure.join("–")}) e svaniscono con l'età (trasparenza ${p.getti.alfa.join("–")}) — prima tutti uguali e pieni: colonne di puntini`, JSON.stringify(p.getti), "getti");
+  if (p.getti && p.getti.n > 20) dice(p.getti.largoM >= p.getti.interasseM,
+    `⛔ a 0,9 s il batuffolo mediano dei getti è largo ${p.getti.largoM} m, almeno la distanza fra due fori (${p.getti.interasseM} m): i getti vicini si fondono — prima 2,59 m su 3,5, ventiquattro colonne staccate, una fila di «pillole» sopra il fronte`, JSON.stringify(p.getti), "pillole");
   dice(!!p.gonna && !!p.cortina && p.gonna.perParticella && p.cortina.perParticella, "la gonna basale e la cortina lungo il fronte leggono anche loro misura e tono di ogni particella (la cortina prima: bolle chiare)", JSON.stringify([p.gonna, p.cortina]), "particelle");
   /* la pagina compila davvero gli shader dello sbuffo e delle particelle: un errore di GLSL non solleva niente in JavaScript, dice solo un avviso in console */
   await a(9000); await pg.waitForTimeout(1200);
@@ -208,16 +214,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 19;
+const ATTESE = 20;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 7 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 7 sul cumulo, gli sbuffi, 3 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

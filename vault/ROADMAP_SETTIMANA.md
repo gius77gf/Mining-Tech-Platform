@@ -4625,6 +4625,19 @@
   proposito; il contrasto col piazzale è lo stesso (31 contro 32 livelli di luminanza).
   Banco `genesi-sparo-cumulo-polvere`: **19** prove, controprova **16** iniezioni / 15 righe; la sola
   iniezione della parete fa cadere la sola prova della parete (18/1).
+- [x] **Genesi — estetica dello sparo nel 3D, decima parte: i getti si aprono salendo** *(29/11, il fondatore ha
+  chiesto di continuare sullo sparo 3D)*
+  A 0,9 s i getti dai colletti erano ventiquattro colonne staccate, una fila di «pillole» color crema
+  sopra il fronte. Misurato nel getter (`punti.getti.largoM`, la larghezza nel mondo del batuffolo
+  mediano = size·aSize·tan(fov/2)): **2,59 m** con i fori a **3,5 m**. Ogni particella cresceva poco con
+  l'età (0,8 → 2,6 volte la sua misura). Ora cresce fino a 4 volte (0,8 + 3,2·età): **3,71 m** a 0,9 s,
+  i getti vicini si fondono in una fascia coi grumi dei singoli fori. Posizioni, tempi, vite e misure
+  di partenza invariate: cambia solo quanto si disegna grande una particella che invecchia.
+  ⚠️ Provati e SCARTATI con gli scatti: crescita 5 (una coperta uniforme, si perde il foro); un
+  batuffolo a lobi invece del disco — con lobi marcati la cortina sul fronte diventa di stelline, con
+  lobi morbidi non si vede differenza.
+  Banco `genesi-sparo-cumulo-polvere`: **20** prove, controprova **17** iniezioni / 16 righe; la sola
+  iniezione dei getti fa cadere la sola prova dei getti (19/1).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
