@@ -4471,6 +4471,22 @@ export function stimaGittata(progetto, catalogo){
    riga per riga, commenti compresi; cambia solo da dove arrivano le tre cose che la pagina sceglie dai suoi cataloghi:
    `catalogo.esplosivo`, `catalogo.roccia` e `catalogo.sito` (le costanti K/β della legge di sito, o della litologia).
    ⛔ Le FORMULE non sono state toccate: provato contro il corpo di prima, campo per campo, su migliaia di progetti a caso. */
+/* ⛔ 29/11 — LA RIGA «IMPOSTAZIONE» DI UNA VOLATA: spalla × interasse, diametro, profondità. Era composta
+   incollando i numeri così come sono (`B+'×'+S+' m · Ø'+…`), e misurato dal percorso vero — confronto A/B e il
+   suo file — usciva «3×3.5 m · Ønull · 10 m», «… · abc m», «… · undefined m»; e con una maglia a decimali
+   «2.75×3.25 m», col punto. La leggono in tre: il confronto A/B, il suo CSV e il CSV della scheda.
+   Qui ogni pezzo o è un numero scritto all'italiana, o DICE che non si legge — con la parola, non col valore
+   rovinato. ⚠️ Gli scatti A/B salvati prima portano la riga com'era: non si riscrive il passato. */
+export function impostazioneVolata(D2){
+  const d = D2 || {};
+  const n = (v) => (v === null || v === undefined || v === '' || typeof v === 'boolean' || !Number.isFinite(+v) || !(+v > 0)) ? null : +v;
+  const B = n(d.B), S = n(d.S), D = n(d.diam), H = n(d.prof);
+  return [
+    (B !== null && S !== null) ? gnum(B, 2) + '×' + gnum(S, 2) + ' m' : (B === null && S === null ? 'maglia non leggibile' : (B === null ? 'spalla non leggibile' : 'interasse non leggibile')),
+    D !== null ? 'Ø' + gnum(D, 1) : 'diametro non leggibile',
+    H !== null ? gnum(H, 2) + ' m' : 'profondità non leggibile',
+  ].join(' · ');
+}
 export function kpiVolata(progetto, catalogo){
   const D2 = progetto, _e = (catalogo && catalogo.esplosivo) || {}, _roc = (catalogo && catalogo.roccia) || null;
   /* ⚠️ Le costanti K/β: la pagina passa sempre quelle di `ppvSite()` (la legge di sito se c'è, se no la stima dalla
@@ -4612,7 +4628,7 @@ export function kpiVolata(progetto, catalogo){
     flyTipo:foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_GITTATA).fori,
     fragTipo:foriFuoriDalForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA).fori,
     setup:_e.nome_breve||_e.nome||D2.esplosivo,
-    maglia:B+'×'+S+' m · Ø'+D2.diam+' · '+D2.prof+' m' };
+    maglia:impostazioneVolata(D2) };
 }
 
 /* IL FOGLIO STAMPABILE DELLA VOLATA (28/11, fetta di B3: Genesi continua a uscire dalla pagina).

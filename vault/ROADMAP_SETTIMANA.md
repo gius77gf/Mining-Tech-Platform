@@ -4212,6 +4212,26 @@
   **Prove**: banco nuovo `genesi-primo-avvio` (16 asserzioni a cinque misure,
   col tocco vero; con i difetti rimessi cade proprio alle tre misure dove il
   difetto era stato misurato — 3 iniezioni su 3, 3 righe mirate su 3).
+- [x] **Genesi — il confronto A/B: la riga «Impostazione» si legge, e la finestra è come le altre** *(29/11)*
+  Dal percorso vero (volata salvata → «Salva come A» → «Salva come B» →
+  «Confronta A/B» → «Esporta confronto»). La riga era composta incollando i
+  numeri così come sono:
+  · con una maglia a decimali: «2.75×3.25 m · Ø102 · 12.5 m», col punto;
+  · col diametro illeggibile: «3×3.5 m · **Ønull** · 10 m»; con la profondità
+    rovinata «… · **abc m**» — sullo schermo **e nel file**;
+  · in testa alle colonne la data dello scatto in forma tecnica.
+  Adesso la compone `impostazioneVolata` nel modulo (la leggono in tre: il
+  confronto, il suo CSV, il CSV della scheda): ogni pezzo è un numero
+  all'italiana o **dice** che non si legge («diametro non leggibile»).
+  E la finestra del confronto, che era una quinta finestra scritta a mano con
+  gli stili in linea (a 320×568 i suoi due bottoni erano fuori vista), è
+  diventata una `.gmodal` come le altre quattro: eredita il piede fisso.
+  **Prove**: `run-kpi` (stesso conto: sette asserzioni nuove dentro la prova
+  dei numeri della volata; `genesi-data.js` 252/252); banco nuovo
+  `genesi-confronto-impostazione` (8 asserzioni dal percorso vero; controprova
+  2 iniezioni su 2, 3 righe mirate su 3); `genesi-finestre-piede` 30 → 36
+  asserzioni con la quinta finestra (le due controprove cadono ancora).
+  ⚠️ Dichiarato: gli scatti A/B salvati prima portano la riga com'era.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10720,8 +10740,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **504 esecuzioni** che
-  aprono le pagine in un browser vero, da **231** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **506 esecuzioni** che
+  aprono le pagine in un browser vero, da **232** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

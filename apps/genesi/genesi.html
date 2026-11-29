@@ -1100,11 +1100,14 @@ body.scr-sim #tl{bottom:80px}
   </div>
 </div>
 
-<div id="cmpModal" style="display:none;position:fixed;inset:0;z-index:220;background:rgba(10,8,4,.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px;">
-  <div style="max-width:680px;width:100%;max-height:86vh;overflow:auto;background:var(--card,#221c0e);border:1px solid rgba(255,171,0,.3);border-radius:14px;padding:18px;">
-    <div style="font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:#ffd54f;margin-bottom:10px;">Confronto progetti A / B</div>
+<!-- 29/11: era una quinta finestra scritta a mano, con gli stili in linea — e a 320×568 i suoi due bottoni
+     finivano fuori dalla vista, come nelle altre prima del piede fisso. Adesso è una `.gmodal` come le altre
+     quattro: stessa scheda, stesso titolo, stesso piede che resta in vista. -->
+<div id="cmpModal" class="gmodal" style="display:none;">
+  <div class="gmodal-card">
+    <div class="gmodal-title">Confronto progetti A / B</div>
     <div id="cmpBody" style="font-size:13.5px;"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;">
+    <div class="gmodal-foot">
       <button class="btn sm" id="cmpExport">Esporta confronto (CSV)</button>
       <button class="btn sm" id="cmpClose">Chiudi</button>
     </div>
@@ -3771,8 +3774,8 @@ async function cmpRender(){
      conto sui caratteri. */
   body.innerHTML='<div style="display:grid;grid-template-columns:1.2fr minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;font-variant-numeric:tabular-nums;overflow-wrap:break-word;">'
     +'<div style="color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase">KPI</div>'
-    +'<div style="color:#ffd54f;font-weight:700">A <span style="color:var(--mut);font-weight:400;font-size:11px">'+A.ts+'</span></div>'
-    +'<div style="color:#ffd54f;font-weight:700">B <span style="color:var(--mut);font-weight:400;font-size:11px">'+B.ts+'</span></div>'
+    +'<div style="color:#ffd54f;font-weight:700">A <span style="color:var(--mut);font-weight:400;font-size:11px">'+_rEsc(gdata(A.ts))+'</span></div>'
+    +'<div style="color:#ffd54f;font-weight:700">B <span style="color:var(--mut);font-weight:400;font-size:11px">'+_rEsc(gdata(B.ts))+'</span></div>'
     +rows.map(r=>'<div style="color:var(--mut)">'+r[0]+'</div>'
       +'<div style="'+(r[3]==='A'?'color:#66bb6a;font-weight:600':'')+'">'+r[1]+'</div>'
       +'<div style="'+(r[3]==='B'?'color:#66bb6a;font-weight:600':'')+'">'+r[2]+'</div>').join('')

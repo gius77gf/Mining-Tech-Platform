@@ -520,6 +520,8 @@ const BANCHI = [
   ['piede delle finestre di Genesi · controprova (bordo)', 'genesi-finestre-piede.mjs', ['--controprova=bordo'], true],
   ["al primo avvio di Genesi l'avvertenza si legge dall'inizio e «Ho capito» si può premere", 'genesi-primo-avvio.mjs', []],
   ['primo avvio di Genesi · controprova', 'genesi-primo-avvio.mjs', ['--controprova'], true],
+  ["nel confronto A/B di Genesi la riga «Impostazione» si legge, sullo schermo e nel file", 'genesi-confronto-impostazione.mjs', []],
+  ['riga «Impostazione» del confronto di Genesi · controprova', 'genesi-confronto-impostazione.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

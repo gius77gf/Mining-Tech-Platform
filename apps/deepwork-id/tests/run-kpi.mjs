@@ -45028,7 +45028,20 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(JSON.stringify(d0), prima, "il progetto NON viene modificato");
     eq(v(k), [16, 928, 0.55, 2979, 13, 28, 50, 116, 129, 11, 15, 101, 202, 404], "fori, carica totale, consumo specifico, costo, x20/x50/x80, MIC, airblast, PPV, limite, gittata e i due sgomberi");
     eq([k.costCalcolabile, k.fragCalcolabile, k.micCalcolabile, k.flyCalcolabile, k.costChe, k.fragChe, k.micChe, k.flyChe], [true, true, true, true, "", "", "", ""], "tutto si conta, e nessuna ragione scritta");
-    eq([k.setup, k.maglia, k.norma, k.recFreq, k.recDist, k.presplit], ["ANFO standard (sfuso)", "3×3.5 m · Ø102 · 10 m", "DIN residenziale", 25, 300, false], "le etichette: l'esplosivo col suo nome di catalogo, la maglia, la norma");
+    eq([k.setup, k.maglia, k.norma, k.recFreq, k.recDist, k.presplit], ["ANFO standard (sfuso)", "3×3,5 m · Ø102 · 10 m", "DIN residenziale", 25, 300, false], "le etichette: l'esplosivo col suo nome di catalogo, la maglia (⏱️ 29/11: con la virgola, la compone `impostazioneVolata`), la norma");
+    {
+      /* ⛔ 29/11 — misurato dal percorso vero (confronto A/B e il suo file): «3×3.5 m · Ønull · 10 m», «… · abc m». */
+      const I = genesi.impostazioneVolata;
+      eq(I({ B: 3, S: 3.5, diam: 102, prof: 10 }), "3×3,5 m · Ø102 · 10 m", "la riga piena, coi decimali all'italiana");
+      eq(I({ B: 2.75, S: 3.25, diam: 101.6, prof: 12.5 }), "2,75×3,25 m · Ø101,6 · 12,5 m", "⛔ nessun punto decimale (prima: «2.75×3.25 m · Ø101.6 · 12.5 m»)");
+      eq([I({ B: 3, S: 3.5, diam: null, prof: 10 }), I({ B: 3, S: 3.5, diam: 102, prof: "abc" }), I({ B: 3, S: 3.5, diam: 102 })],
+        ["3×3,5 m · diametro non leggibile · 10 m", "3×3,5 m · Ø102 · profondità non leggibile", "3×3,5 m · Ø102 · profondità non leggibile"], "⛔ un pezzo che non si legge lo DICE (prima: «Ønull», «abc m», «undefined m»)");
+      eq([I({ B: null, S: 3.5, diam: 102, prof: 10 }), I({ B: 3, S: "", diam: 102, prof: 10 }), I({ B: 0, S: -1, diam: 102, prof: 10 })],
+        ["spalla non leggibile · Ø102 · 10 m", "interasse non leggibile · Ø102 · 10 m", "maglia non leggibile · Ø102 · 10 m"], "la maglia dice QUALE dei due manca (uno zero o un negativo non sono una misura)");
+      ok(![I(null), I({}), I({ B: NaN, S: Infinity, diam: true, prof: [] }), I({ B: "3", S: "3.5", diam: "102", prof: "10" })].some((t) => /null|undefined|NaN|Infinity|true|abc|\d\.\d/.test(t)), "mai una parola del codice né un punto decimale, qualunque cosa arrivi");
+      eq(I({ B: "3", S: "3.5", diam: "102", prof: "10" }), "3×3,5 m · Ø102 · 10 m", "i numeri scritti come testo (un progetto riletto da un file) valgono come numeri");
+      eq(genesi.kpiVolata(fa({ diam: null }), C).maglia.includes("diametro non leggibile"), true, "e `kpiVolata` passa di lì: lo scatto A/B, il suo CSV e il CSV della scheda leggono questa");
+    }
     eq(k.micChi, "La MIC la formano i fori 4 e 5, che partono fra 121 e 126 ms. Altri 4 gruppi arrivano alla stessa carica.", "e la frase sulla MIC è quella di `micDaMostrareDi`");
     eq([k.ppvBase.fonte, k.ppvBase.breve, k.ppvBase.K, k.ppvBase.beta], ["litologia", "da litologia (Calcare)", 1906, 1.55], "la PPV si porta dietro la sua base, col NOME della roccia scelta");
     eq([k.foriPropri, k.flyTipo, k.fragTipo], [0, 0, 0], "nessun foro con valori suoi");

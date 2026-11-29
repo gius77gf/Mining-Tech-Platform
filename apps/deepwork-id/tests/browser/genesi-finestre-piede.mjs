@@ -77,7 +77,9 @@ const dice = (c, t, x, segno) => {
 const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
   roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84,
   recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
-const FINESTRE = [["riconOpen", "riconModal", "Riconciliazione"], ["sigOpen", "sigModal", "Signature-hole"], ["sitoOpen", "sitoModal", "Legge di sito"], ["sentOpen", "sentModal", "Manda a Sentinella"]];
+/* ⏱️ 29/11, stessa giornata: la quinta è il confronto A/B, che era una finestra scritta a mano con gli stili in
+   linea (a 320×568 i suoi due bottoni erano fuori vista) ed è diventata una `.gmodal` come le altre. */
+const FINESTRE = [["riconOpen", "riconModal", "Riconciliazione"], ["sigOpen", "sigModal", "Signature-hole"], ["sitoOpen", "sitoModal", "Legge di sito"], ["sentOpen", "sentModal", "Manda a Sentinella"], ["cmpShow", "cmpModal", "Confronto A/B"]];
 
 console.log(`\n════════ Genesi: i bottoni delle finestre restano in vista${CONTROPROVA ? " · controprova" + (BORDO ? " (bordo)" : "") : ""} ════════`);
 
@@ -96,6 +98,8 @@ for (const [w, h] of [[390, 664], [320, 568], [1100, 800]]) {
   const aperta = await pg.waitForFunction(() => document.body.className.includes("scr-design"), null, { timeout: 10000 }).then(() => true).catch(() => false);
   if (!aperta) { nonMisurati.push(`a ${w}×${h} la volata salvata non si è aperta`); await cx.close(); continue; }
   await pg.waitForTimeout(3000);
+  /* due scatti, perché il confronto abbia la sua tabella intera (vuoto è una riga sola, e non scorre) */
+  await pg.evaluate(() => { for (const id of ["cmpSaveA", "cmpSaveB"]) { const e = document.getElementById(id); if (e) e.click(); } }); await pg.waitForTimeout(700);
 
   for (const [apri, modale, nome] of FINESTRE) {
     await pg.evaluate((a) => { const e = document.getElementById(a); if (e) e.click(); }, apri);
@@ -131,14 +135,14 @@ for (const [w, h] of [[390, 664], [320, 568], [1100, 800]]) {
   }
   await cx.close();
 }
-dice(tuttiErrori.length === 0, "nessun errore di pagina aprendo e chiudendo le quattro finestre alle tre misure", tuttiErrori[0]);
+dice(tuttiErrori.length === 0, "nessun errore di pagina aprendo e chiudendo le cinque finestre alle tre misure", tuttiErrori[0]);
 
-const ATTESE = 30;
+const ATTESE = 36;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato piede delle finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 per finestra × 4 × 3 misure, 2 sulle righe, 3 sulle unità, 1 sugli errori)`);
+console.log(`\nRisultato piede delle finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 per finestra × 5 × 3 misure, 2 sulle righe, 3 sulle unità, 1 sugli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
