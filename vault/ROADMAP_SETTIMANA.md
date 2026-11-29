@@ -4357,9 +4357,22 @@
   rifiuto, e il banco — che leggeva solo l'ultima frase rimasta a schermo — accusava il prodotto
   (scena e campo erano giusti). Ora registra tutte le frasi; provato nei due versi con una frase
   estranea fatta arrivare apposta (banco vecchio 6 KO su 9, nuovo 9 su 9).
-  ⏱️ Da misurare, NON fatto: `fpsTick` gira in **ogni** schermata, non solo nel 3D — quindi quel
-  messaggio (e il `rebuild()` della scena) può arrivare anche mentre si lavora sul progetto in 2D,
-  e coprire la frase di un rifiuto.
+  ✅ Misurato e chiuso nell'unità dopo (stesso giorno, «il regolatore della qualità misura solo il
+  3D»): `fpsTick` girava in **ogni** schermata, e quel messaggio arrivava anche sulla Home e sul
+  progetto 2D.
+- [x] **Genesi — il regolatore della qualità misura solo il 3D** *(29/11)*
+  `fpsTick` contava i fotogrammi di **ogni** schermata. Misurato con un disegno lento (un
+  fotogramma ogni 125 ms) sulla **Home** e sul **progetto 2D**, dove il 3D non si disegna: a ~5
+  secondi «Qualità ridotta a Media per fluidità», a ~9 «…a Base». Due danni: una frase sulla
+  qualità dove non c'è niente la cui qualità possa scendere (e che **copre** quella di un rifiuto
+  appena detto), e il 3D che poi si apre **già al minimo** per una lentezza che non è sua — senza
+  risalire da solo. Trovato inseguendo l'accusa falsa del banco del pannello 3D.
+  Cura: i fotogrammi si contano solo col 3D a schermo (`fpsTick(dt, inScena)`), e uscendo il conto
+  riparte da zero. Banco `genesi-qualita-solo-nel-3d` (5 prove, nei **due versi**: fuori tace,
+  dentro il 3D lento la qualità scende ancora e lo dice, contando da quando si entra — 4,9 s;
+  sul vero non curato 2 su 5; controprova 1 iniezione su 1, 2 righe mirate su 2).
+  ⚠️ Dichiarato, NON fatto: la qualità non **risale** mai da sola (nemmeno prima); se debba
+  risalire è una scelta di prodotto, non una correzione.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10868,8 +10881,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **518 esecuzioni** che
-  aprono le pagine in un browser vero, da **238** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **520 esecuzioni** che
+  aprono le pagine in un browser vero, da **239** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

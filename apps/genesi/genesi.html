@@ -8784,8 +8784,16 @@ addEventListener('keydown', e=>{
 });
 
 /* ============ qualità adattiva ============ */
+/* ⏱️ 29/11 — IL REGOLATORE MISURA SOLO QUELLO CHE REGOLA. `fpsTick` girava a ogni fotogramma di OGNI schermata:
+   misurato con un disegno lento (8 fotogrammi al secondo) sulla Home e sul progetto 2D, dove il 3D non si
+   disegna nemmeno — a 5 secondi «Qualità ridotta a Media per fluidità», a 9 «…a Base». Cioè una frase sulla
+   qualità dove non c'è niente la cui qualità possa scendere (e che copre quella di un rifiuto appena detto),
+   e il 3D che si apre già al minimo per una lentezza che non è sua — senza mai risalire. Adesso i fotogrammi
+   si contano solo col 3D a schermo, e uscendo il conto riparte da zero: tre secondi lenti devono essere tre
+   secondi lenti DEL 3D, di fila. */
 let fpsAcc=0, fpsN=0, fpsLow=0;
-function fpsTick(dt){
+function fpsTick(dt, inScena){
+  if(!inScena){ fpsAcc=0; fpsN=0; fpsLow=0; return; }
   fpsAcc += dt; fpsN++;
   if(fpsAcc >= 1000){
     const fps = Math.round(fpsN*1000/fpsAcc);
@@ -8830,7 +8838,7 @@ function loop(now){
     } else shakeT0 = -1;
   }
   if(document.body.classList.contains('scr-sim')){ ctrl.update(); hudUpdate(now); if(composer) composer.render(); else renderer.render(scene, cam); }
-  fpsTick(dt);
+  fpsTick(dt, document.body.classList.contains('scr-sim'));
 }
 
 addEventListener('resize', ()=>{
