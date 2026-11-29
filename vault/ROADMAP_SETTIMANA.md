@@ -4551,6 +4551,13 @@
   ⚠️ Provato e SCARTATO con la misura nella stessa parte: dare a ogni sasso in volo un tono suo —
   la dispersione dei toni della massa di roccia passava da 22,8 a 22,9: la varietà la dà già la luce.
   Banco `genesi-sparo-cumulo-polvere`: **14** prove, controprova **11** iniezioni, 10 righe mirate.
+- [x] **Genesi — lo strumento degli scatti dello sparo in qualità piena vive nei test** *(29/11)*
+  `apps/deepwork-id/tests/browser/genesi-scatti-sparo.mjs` (dichiarato «NON VA IN npm test»: scatta,
+  non prova): spegne il regolatore della qualità SOLO nella pagina servita a lui, chiede «Piena», e
+  ferma il tempo con `__genesi.seek` — perché in un browser senza scheda grafica la pagina abbassa la
+  qualità da sola e i primi scatti dell'estetica erano in qualità ridotta senza che niente lo dicesse.
+  Se la riga del regolatore cambia, si ferma (provato: uscita 2) invece di scattare in qualità ridotta;
+  contrassegno col pid contro il server di un altro. Conto del giro 4600 → 4601 (una suite conta i file).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
