@@ -3591,6 +3591,20 @@ const GENESI_CHIAVI = Object.freeze({
      forma di `pianoDaGenesi` in shared/; Campo lo legge dall'organizzazione */
   piani: { chiave: "genesiPiani", tetto: 20 },
 });
+/* ⏱️ 29/11 — CHI ESCE DALL'ELENCO SE NE AGGIUNGO UNO. Il tetto (50 volate) vive
+   in `scriviElenco`, che toglie dalla TESTA senza dirlo a nessuno: misurato con
+   50 volate salvate, la 51ª faceva sparire la più vecchia e la pagina diceva
+   «✓ Volata salvata». La finestra scriveva «Restano le ultime 50: adesso ce ne
+   sono 50», che è vero e non dice QUALE lavoro si sta per perdere.
+   Questa funzione non toglie niente: risponde a chi sta per scrivere, con la
+   stessa regola di `scriviElenco` (dalla testa, finché si rientra nel tetto) —
+   così la pagina può dirlo PRIMA. Nell'organizzazione il tetto non c'è
+   (`modo === "live"`): `tetto: null`, e nessuno esce. */
+export function chiEsceDalTetto(nome, elenco, modo) {
+  const c = GENESI_CHIAVI[nome], t = c ? c.tetto : 0, a = Array.isArray(elenco) ? elenco : [];
+  if (modo === "live" || !(t > 0)) return { tetto: null, escono: [] };
+  return { tetto: t, escono: a.length >= t ? a.slice(0, a.length - t + 1) : [] };
+}
 const GENESI_SLOT = Object.freeze(["A", "B"]);
 const GENESI_SITO_VUOTO = () => ({ punti: [], usa: false });
 export const GENESI_COLLEZIONI = Object.freeze(["volate", "confronti", "riconciliazioni", "sito", "nuvole", "previste", "piani"]);

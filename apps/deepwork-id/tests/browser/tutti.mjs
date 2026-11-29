@@ -542,6 +542,8 @@ const BANCHI = [
   ['frase sopra le finestre di Genesi · controprova', 'genesi-frase-sopra-le-finestre.mjs', ['--controprova'], true],
   ["nella Signature-hole di Genesi un'onda col tempo in secondi non entra come se fosse in millisecondi", 'genesi-signature-hole-file.mjs', []],
   ['file della Signature-hole di Genesi · controprova', 'genesi-signature-hole-file.mjs', ['--controprova'], true],
+  ["al tetto delle 50 volate Genesi dice quale esce dall'elenco, prima di farla uscire", 'genesi-tetto-volate.mjs', []],
+  ['tetto delle volate di Genesi · controprova', 'genesi-tetto-volate.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

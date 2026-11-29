@@ -1494,7 +1494,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, misureScritte, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
          fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
@@ -5346,9 +5346,16 @@ async function salvaVolata(codaMsg){
      se ne accorge finché non salva */
   const campo = '<label class="fl" for="modal-campo">Nome</label>'
     + '<input id="modal-campo" type="text" autocomplete="off" spellcheck="false" value="'+_rEsc(proposta)+'">';
+  /* ⏱️ 29/11 — al tetto, la finestra dice QUALE volata esce (prima: «Restano le ultime 50: adesso ce ne sono
+     50», e la più vecchia spariva con un «✓ Volata salvata»). Nell'organizzazione il tetto non c'è, e non lo si nomina. */
+  const _tet=chiEsceDalTetto('volate', arr, GDB.mode), _esce=_tet.escono[0], _rvE=_esce ? rigaVolataSalvata(_esce, '') : null;
+  const _quante=arr.length ? 'adesso ce ne sono <b>'+gnum(arr.length,0)+'</b>.' : 'questa è la prima.';
   const v=await chiediValore('Salva la volata',
-    'Il nome serve a ritrovarla in Home. Restano le ultime 50: '
-    + (arr.length ? 'adesso ce ne sono <b>'+gnum(arr.length,0)+'</b>.' : 'questa è la prima.'),
+    'Il nome serve a ritrovarla in Home. '
+    + (_tet.tetto===null ? _quante.charAt(0).toUpperCase()+_quante.slice(1)
+      : _esce ? 'Ce ne sono già <b>'+gnum(arr.length,0)+'</b>, il massimo che Genesi tiene su questo dispositivo: <b>salvando questa esce dall’elenco la più vecchia</b> — «'+_rEsc(_rvE.nome)+'»'
+          +(dataISOEsiste(_esce.data)?', salvata il '+_rEsc(gdata(_esce.data)):'')+'. Se ti serve ancora, annulla ed elimina un’altra volata dalla Home.'
+      : 'Restano le ultime '+gnum(_tet.tetto,0)+': '+_quante),
     campo, 'Salva');
   if(v===null) return;                       // ha annullato: non è un errore
   const nome=v.trim();
@@ -5357,7 +5364,7 @@ async function salvaVolata(codaMsg){
   if(!nome){ toast('Serve un nome per ritrovarla in Home.'); return; }
   /* il tetto delle 50 sta nella porta, non qui: è la stessa regola per chi
      salva, chi duplica e chi domani scriverà da un'altra pagina */
-  await GDB.aggiungi('volate', volSnapshot(nome)); renderHome(); toast('✓ Volata salvata'+(codaMsg||''));
+  await GDB.aggiungi('volate', volSnapshot(nome)); renderHome(); toast('✓ Volata salvata'+(codaMsg||'')+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : ''));
 }
 if($('hgSalva')) $('hgSalva').onclick=()=>salvaVolata();
 /* «Porta nell'organizzazione» (unità 5): si vede solo in modalità live. Copia
@@ -5413,9 +5420,18 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
        lista): si disabilita l'elemento stesso invece di passare da
        occupato(id, ...), che vuole un id nel DOM. */
     if(btn.disabled) return;
+    /* ⏱️ 29/11 — al tetto una copia fa uscire la volata più vecchia: prima lo faceva con un tocco solo e un
+       «✓ Duplicata». Adesso lo chiede, dicendo quale, col bottone rosso di chi distrugge. */
+    const _esce=chiEsceDalTetto('volate', arr, GDB.mode).escono[0], _rvE=_esce ? rigaVolataSalvata(_esce, '') : null;
+    if(_esce){
+      const si=await chiedi('Duplicare la volata?',
+        'Ce ne sono già <b>'+gnum(arr.length,0)+'</b>, il massimo che Genesi tiene su questo dispositivo: <b>duplicando esce dall’elenco la più vecchia</b> — «'+_rEsc(_rvE.nome)+'»'
+        +(dataISOEsiste(_esce.data)?', salvata il '+_rEsc(gdata(_esce.data)):'')+'. Non si può annullare.', 'Duplica lo stesso', true);
+      if(!si) return;
+    }
     btn.disabled=true;
     const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now(); c.nome=arr[i].nome+' (copia)'; c.data=timbroLocale();
-    await GDB.aggiungi('volate', c); renderHome(); toast('✓ Duplicata'); return;
+    await GDB.aggiungi('volate', c); renderHome(); toast('✓ Duplicata'+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : '')); return;
   }
   if(act==='apri'){
     Object.assign(D2, JSON.parse(JSON.stringify(arr[i].design)));

@@ -38,18 +38,12 @@ const DIFETTI = [
    + "  toast('Riconciliazione salvata'); riconRender();\n"
    + "}"],
   ["apps/genesi/genesi.html",
-   "  if(act==='dup'){\n"
-   + "    /* ⛔ 18/09, dal terzo giro di deep-pass QA: nessuna guardia — confermato\n"
-   + "       dal vivo, un doppio tocco duplica due volte invece di una. Il bottone\n"
-   + "       nasce senza un id fisso (una riga per volata, dal rendering della\n"
-   + "       lista): si disabilita l'elemento stesso invece di passare da\n"
-   + "       occupato(id, ...), che vuole un id nel DOM. */\n"
-   + "    if(btn.disabled) return;\n"
-   + "    btn.disabled=true;\n"
-   + "    const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now(); c.nome=arr[i].nome+' (copia)'; c.data=timbroLocale();\n"
-   + "    await GDB.aggiungi('volate', c); renderHome(); toast('✓ Duplicata'); return;\n"
-   + "  }",
-   "  if(act==='dup'){ const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now(); c.nome=arr[i].nome+' (copia)'; c.data=timbroLocale(); await GDB.aggiungi('volate', c); renderHome(); toast('✓ Duplicata'); return; }"],
+   /* ⏱️ 29/11 — riancorata: l'iniezione citava l'intero blocco di «Duplica», e il blocco è cresciuto (al tetto delle 50
+      volate adesso chiede prima). Il difetto da rimettere è sempre lo stesso — nessuna guardia sul doppio tocco — e
+      sta in una riga sola: senza `btn.disabled=true` il `if(btn.disabled) return` qui sopra non scatta mai. */
+   "    btn.disabled=true;\n"
+   + "    const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now();",
+   "    const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now();"],
 ];
 const difettiRimessi = new Set();
 

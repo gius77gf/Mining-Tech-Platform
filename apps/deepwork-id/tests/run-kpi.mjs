@@ -27946,6 +27946,27 @@ console.log("\n— Campo: i file che escono —");
     eq(v.fattoreRoccia({ rho: 1, ucs: 1, eMod: 1, rmd: 1, jps: 1, jpa: 1 }, {}).A, 1, "e il pavimento è 1");
     ok(Number.isNaN(v.fattoreRoccia({ rmd: 20 }, {}).A), "una litologia senza UCS né E risponde NaN, com'era: non si inventa un valore (le sei schede li hanno tutti)");
   });
+  test("⛔ Genesi · chiEsceDalTetto: chi sta per scrivere sa PRIMA quale volata esce dall'elenco — e la regola è quella della porta", () => {
+    const fila = (n) => Array.from({ length: n }, (_, i) => ({ id: "v" + (i + 1), nome: "Volata " + (i + 1) }));
+    eq(v.chiEsceDalTetto("volate", fila(49)), { tetto: 50, escono: [] }, "a 49 la cinquantesima entra e non esce nessuno");
+    eq(v.chiEsceDalTetto("volate", fila(50)).escono.map((x) => x.id), ["v1"], "⛔ a 50 esce la più vecchia, la prima dell'elenco (⏱️ 29/11: spariva con un «✓ Volata salvata»)");
+    eq(v.chiEsceDalTetto("volate", fila(52)).escono.map((x) => x.id), ["v1", "v2", "v3"], "un elenco già oltre il tetto (scritto da una versione più vecchia): escono tutte quelle che servono a rientrare");
+    eq(v.chiEsceDalTetto("volate", fila(50), "live"), { tetto: null, escono: [] }, "nell'organizzazione il tetto non c'è: nessuno esce, e `tetto` è null — non 50");
+    eq(v.chiEsceDalTetto("riconciliazioni", fila(500)), { tetto: null, escono: [] }, "un elenco senza tetto non fa uscire nessuno");
+    eq(v.chiEsceDalTetto("nuvole", fila(30)).escono.length, 1, "le lavorazioni della nuvola hanno il loro tetto (30)");
+    for (const x of [null, undefined, "boh", {}]) eq(v.chiEsceDalTetto("volate", x), { tetto: 50, escono: [] }, "un elenco che non è un elenco: nessuno esce, nessun errore");
+    eq(v.chiEsceDalTetto("inesistente", fila(99)), { tetto: null, escono: [] }, "un nome che la porta non conosce non ha tetto");
+  });
+  test("⛔ Genesi · chiEsceDalTetto dice la verità della porta: scrivendo davvero, esce proprio chi aveva detto", async () => {
+    const mem = new Map(), st = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, x) => mem.set(k, String(x)), removeItem: (k) => mem.delete(k) };
+    st.setItem("genesiVolate", JSON.stringify(Array.from({ length: 50 }, (_, i) => ({ id: "v" + (i + 1), nome: "Volata " + (i + 1) }))));
+    const db = await v.genesiData({ live: false, storage: st });
+    const detto = v.chiEsceDalTetto("volate", await db.volate(), db.mode).escono.map((x) => x.id);
+    await db.aggiungi("volate", { id: "nuova", nome: "La nuova" });
+    const dopo = (await db.volate()).map((x) => x.id);
+    eq(detto, ["v1"], "prima di scrivere: «esce v1»");
+    ok(dopo.length === 50 && !dopo.includes("v1") && dopo.includes("v2") && dopo[49] === "nuova", "dopo aver scritto: sono 50, v1 non c'è più, v2 sì, la nuova è in coda — la funzione e la porta dicono la stessa cosa");
+  });
   test("⛔ Genesi · misureScritte: le stesse sei misure danno gli stessi sei numeri comunque le si separi, e l'unità scritta vale", () => {
     const sei = [12, 18, 25, 30, 45, 60], m = (t) => v.misureScritte(t).misure;
     for (const t of ["12 18 25 30 45 60", "12,18,25,30,45,60", "12, 18, 25, 30, 45, 60", "12;18;25;30;45;60", "12-18-25-30-45-60", "12 18 25\n30 45 60", "12 cm, 18 cm, 25 cm, 30 cm, 45 cm, 60 cm"])
