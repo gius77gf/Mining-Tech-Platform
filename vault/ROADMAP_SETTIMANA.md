@@ -4247,6 +4247,19 @@
   ⚠️ Visto e NON toccato, perché è una scelta del fondatore (**decisione 40**):
   «Accedi» fa entrare con qualunque utente e password, anche vuoti, e
   «Password dimenticata?» non fa niente.
+- [x] **Genesi — nessun comando resta sotto la barra in basso (misurato a tappeto, pulito)** *(29/11)*
+  Il giorno in cui «Ho capito» è stato trovato sotto la barra in basso, la
+  domanda si è rifatta su **ogni** comando di Home, 2D, 3D e 3D coi parametri
+  aperti, a 320×568, 360×600 e in orizzontale: ogni comando portato al centro
+  del suo scorrimento, e chiesto al browser chi c'è in quel punto.
+  **Esito: pulito** — Home 10 comandi, 2D 71, 3D 9, parametri 31, nessuno
+  coperto e nessuno fuori schermo. Niente da correggere.
+  ⚠️ Prima di credere allo zero **si è provato il righello**: tolto apposta lo
+  spazio sotto la Home ne dichiara tre coperti, e sotto il 2D due («Legge di
+  sito», «Manda a Sentinella»).
+  Resta il banco `genesi-niente-sotto-la-barra` (13 asserzioni, ognuna col suo
+  denominatore; controprova 2 iniezioni su 2) perché resti così il giorno in
+  cui si aggiunge un bottone in fondo a una schermata.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10755,8 +10768,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **506 esecuzioni** che
-  aprono le pagine in un browser vero, da **232** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **508 esecuzioni** che
+  aprono le pagine in un browser vero, da **233** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -522,6 +522,8 @@ const BANCHI = [
   ['primo avvio di Genesi · controprova', 'genesi-primo-avvio.mjs', ['--controprova'], true],
   ["nel confronto A/B di Genesi la riga «Impostazione» si legge, sullo schermo e nel file", 'genesi-confronto-impostazione.mjs', []],
   ['riga «Impostazione» del confronto di Genesi · controprova', 'genesi-confronto-impostazione.mjs', ['--controprova'], true],
+  ["in Genesi nessun comando resta sotto la barra in basso", 'genesi-niente-sotto-la-barra.mjs', []],
+  ['comandi sotto la barra di Genesi · controprova', 'genesi-niente-sotto-la-barra.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
