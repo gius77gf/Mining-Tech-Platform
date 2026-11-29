@@ -753,6 +753,12 @@ body.scr-sim #tl{bottom:80px}
 #d2-cta{display:block;margin:14px auto 0;background:linear-gradient(135deg,#ffc12e,#ff8c1d);border:none;color:#3a1e00;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:12px 22px;border-radius:11px;box-shadow:0 10px 28px rgba(255,150,30,.4);text-shadow:0 1px 0 rgba(255,228,180,.4);cursor:pointer}
 #d2-cta:hover{filter:brightness(1.06)}
 .ric-in{width:70px}
+/* 29/11 — l'unità accanto al campo «Reale». Era testo nudo dopo il campo: sul telefono la colonna è più
+   stretta di campo + unità, e «cm» o «mm/s» cadevano SOTTO il campo in due righe su tre («m», corta, restava
+   accanto) — visto nello scatto, sembrava un pezzo di testo rimasto orfano. Adesso è una didascalia: accanto
+   dove c'è posto, sotto il campo — sempre, in tutte e tre le righe — dove non c'è. */
+.ric-u{color:var(--mut);font-size:11px;margin-left:5px}
+@media (max-width:480px){ .ric-u{display:block;margin:2px 0 0 2px} }
 @media (max-width:760px){
   #brand h1{font-size:17px} #brand .tag{display:none} #brand .mark svg{width:32px}
   /* SOTTO I 630 px IL NOME SPARISCE E RESTA IL SEGNO. Misurato a 390: il
@@ -4295,9 +4301,9 @@ async function riconRender(){
     +'<div style="color:var(--mut);font-size:12px;margin-bottom:10px;">Dopo lo sparo inserisci i valori <b>misurati</b> per confrontarli con la previsione della volata corrente (dalla Scheda validatori). Verde = scostamento &lt;15%, giallo &lt;35%, rosso oltre.</div>'
     +'<div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr);gap:6px 8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto;">'
     +'<div style="color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Metrica</div><div style="color:#ffd54f;font-weight:700" title="Previsto">Prev.</div><div style="color:#ffd54f;font-weight:700">Reale</div><div style="color:#ffd54f;font-weight:700">Scarto</div>'
-    +'<div style="color:var(--mut)">X50 pezzatura</div><div>'+gnum(prev.x50,1)+' cm</div><div><input id="ric-x50" class="ric-in" type="text" inputmode="decimal" min="0"> cm</div><div id="ric-d-x50">—</div>'
-    +'<div style="color:var(--mut)">PPV vibrazione</div><div>'+gnum(prev.ppv,1)+' mm/s</div><div><input id="ric-ppv" class="ric-in" type="text" inputmode="decimal" min="0" step="0.1"> mm/s</div><div id="ric-d-ppv">—</div>'
-    +'<div style="color:var(--mut)">Gittata flyrock</div><div>'+gnum(prev.fly,0)+' m</div><div><input id="ric-fly" class="ric-in" type="text" inputmode="decimal" min="0"> m</div><div id="ric-d-fly">—</div>'
+    +'<div style="color:var(--mut)">X50 pezzatura</div><div>'+gnum(prev.x50,1)+' cm</div><div><input id="ric-x50" class="ric-in" type="text" inputmode="decimal" min="0"><span class="ric-u">cm</span></div><div id="ric-d-x50">—</div>'
+    +'<div style="color:var(--mut)">PPV vibrazione</div><div>'+gnum(prev.ppv,1)+' mm/s</div><div><input id="ric-ppv" class="ric-in" type="text" inputmode="decimal" min="0" step="0.1"><span class="ric-u">mm/s</span></div><div id="ric-d-ppv">—</div>'
+    +'<div style="color:var(--mut)">Gittata flyrock</div><div>'+gnum(prev.fly,0)+' m</div><div><input id="ric-fly" class="ric-in" type="text" inputmode="decimal" min="0"><span class="ric-u">m</span></div><div id="ric-d-fly">—</div>'
     +'</div>'
     /* la base della PPV prevista sta SOTTO la griglia e non dentro la cella
        «Previsto»: a 430 px quella colonna sta in 80 px, e una frase lì dentro
@@ -4329,8 +4335,8 @@ async function riconRender(){
       +' Il valore misurato si può registrare lo stesso, ma lo scostamento non si calcola e nel CSV la cella del previsto resta vuota.</div>':'')
     +'<div id="ric-ppv-base" style="margin-top:8px;color:var(--mut);font-size:12px;line-height:1.4">Base della PPV prevista: '+_ppvBaseHtml(prev.ppvBase)+'</div>'
     +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:var(--mut)">'
-    +'<label>Oversize reale <input id="ric-ovs" type="number" min="0" max="100" style="width:58px"> %</label>'
-    +'<label>Nome/data <input id="ric-nome" type="text" style="width:160px" placeholder="Volata 12/07 fronte Est" value="'+_rEsc(_ricNome||nomeSug)+'"></label>'
+    +'<label>Oversize reale <input id="ric-ovs" type="text" inputmode="decimal" style="width:58px"> %</label>'
+    +'<label style="flex:1 1 200px;display:flex;align-items:center;gap:6px;white-space:nowrap">Nome/data <input id="ric-nome" type="text" style="flex:1 1 auto;min-width:0;width:100%" placeholder="Volata 12/07 fronte Est" value="'+_rEsc(_ricNome||nomeSug)+'"></label>'
     +'</div>'
     +'<label style="display:block;margin-top:8px;color:var(--mut);font-size:13px;">Note <input id="ric-note" type="text" style="width:100%" placeholder="oversize sul lato destro; PPV oltre soglia al recettore B..."></label>'
     +(st.length?('<div style="margin-top:14px;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Storico ('+st.length+')</div>'
@@ -4371,7 +4377,16 @@ async function riconRender(){
   // il nome scritto a mano non deve sparire al ridisegno (import, salvataggio)
   if($('ric-nome')) $('ric-nome').addEventListener('input',()=>{ _ricNome=$('ric-nome').value; });
 }
+/* ⛔ 29/11 — L'OVERSIZE REALE È UNA PERCENTUALE, E UNA PERCENTUALE IMPOSSIBILE NON SI SALVA. Misurato digitando
+   nel campo come fa chi lavora in cava: era un `type="number"`, e «12,5» diventava «125» (la virgola scartata,
+   le cifre tenute) — salvato **125 %**, con «Riconciliazione salvata». E si salvavano anche «150» e «−3»:
+   `min` e `max` sul campo non fermano niente. Adesso è un campo di testo come gli altri tre della finestra, lo
+   legge lo stesso lettore (la virgola vale), e fuori da 0–100 il salvataggio si ferma dicendo perché. */
+const LIMITE_OVERSIZE={ min:0, max:100, unita:'%', nome:"l'oversize reale" };
 async function riconSave(){
+  const _ovsEl=$('ric-ovs'), _ovsTx=_ovsEl?String(_ovsEl.value).trim():'';
+  if(_ovsTx!==''){ const _ro=gEsito(_ovsTx, LIMITE_OVERSIZE);
+    if(!_ro.ok){ toast(messaggioNumero(_ro, LIMITE_OVERSIZE.nome, LIMITE_OVERSIZE), 'err'); _ovsEl.focus(); return; } }
   const k=computeKPI();
   /* ⛔ QUI STAVA LA COPIA PIÙ DEBOLE DELLA REGOLA CHE STA DODICI RIGHE PIÙ SU.
      `riconDelta` legge il valore scritto a mano con `gIn` — e il suo commento

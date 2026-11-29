@@ -4260,6 +4260,25 @@
   Resta il banco `genesi-niente-sotto-la-barra` (13 asserzioni, ognuna col suo
   denominatore; controprova 2 iniezioni su 2) perché resti così il giorno in
   cui si aggiunge un bottone in fondo a una schermata.
+- [x] **⛔ Genesi — la Riconciliazione salvava un oversize del 125 %** *(29/11)*
+  Usata sul telefono come la userebbe chi torna dalla cava (valori digitati
+  coi tasti, «Salva» premuto, storico e file aperti). Scarti, salvataggio e
+  file erano a posto. Non lo era il campo **«Oversize reale %»**:
+  · era un `type="number"`: digitando **«12,5»** diventava **«125»** (la
+    virgola scartata, le cifre tenute) e si salvava **125 %**, con
+    «Riconciliazione salvata» — nello storico e nel file che esce;
+  · si salvavano anche **«150»** e **«−3»**: `min` e `max` sul campo non
+    fermano niente.
+  Adesso è un campo di testo come gli altri tre della finestra, lo legge lo
+  stesso lettore (la virgola vale: 12,5 → 12,5), e fuori da 0–100 il
+  salvataggio **si ferma** dicendo perché, col cursore che torna sul campo.
+  Nella stessa passata, guardando gli scatti: le unità accanto ai tre campi
+  «Reale» erano testo nudo, e sul telefono «cm» e «mm/s» cadevano sotto il
+  campo mentre «m» no — adesso sono una didascalia, sotto tutte e tre; e
+  «Nome/data» usa la riga che ha (prima 160 px fissi, col nome tagliato).
+  **Prove**: banco nuovo `genesi-riconciliazione-oversize` (10 asserzioni,
+  digitando davvero; con i difetti rimessi riproduce il «125» salvato —
+  controprova 4 iniezioni su 4, 4 righe mirate su 4).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10768,8 +10787,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **508 esecuzioni** che
-  aprono le pagine in un browser vero, da **233** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **510 esecuzioni** che
+  aprono le pagine in un browser vero, da **234** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
