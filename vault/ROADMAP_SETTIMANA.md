@@ -4701,6 +4701,15 @@
   uniformità non è stata tolta: è spostata sul caso che la esercita ancora (24 tempi messi a mano, ritardo
   illeggibile: la simulazione parte e l'indice resta «non calcolabile»). Banchi 214/0 e 36/0, controprove
   121 cadute e 15/15 righe mirate.
+- [x] **Genesi — il censimento delle funzioni estraibili leggeva le variabili del modulo col rientro: 761 invece di 136** *(29/11)*
+  `genesi-estraibili.mjs` decideva «variabile del modulo» da un rientro di al più quattro spazi: perdeva i nomi
+  dopo il primo in `let a=[], b=…` (41 nomi, fra cui `chunkMeshes`, `jetPts`, `xrayCyls`) e contava per globali 667
+  locali delle funzioni. Adesso `variabiliDelModulo` legge la profondità vera delle parentesi col tokenizzatore di
+  casa (`mascheraCodice`) e si interroga su sette punti di decisione prima di misurare (controprova: rimesse le due
+  forme vecchie, si ferma). Estraibili senza rifare lo stato: **59 → 94** su 166, senza che il codice sia cambiato.
+  La seconda domanda riconosce anche shader, tela e tendina ricevuti come argomento (tre funzioni). Aperte a mano
+  le tre nuove pure davvero: `_dxfBilancioHtml`, `_borraggioTroppoLungo`, `badge` — candidate vere da portare fuori.
+  Le righe stampate sulla colonna «com'è» erano scritte a mano: ora sono derivate.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

@@ -55,6 +55,7 @@
      node apps/deepwork-id/tests/genesi-estraibili.mjs
      node apps/deepwork-id/tests/genesi-estraibili.mjs --elenco   (nomi e globali) */
 import { readFileSync } from "node:fs";
+import { mascheraCodice } from "./tokenizza.mjs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -93,8 +94,64 @@ const nomiFunzioni = new Set(funzioni.map((f) => f.nome));
    poco verrebbe contato per globale. Sbaglia nel verso prudente (conta più
    dipendenze di quante ce ne siano), che è il verso giusto per una misura che
    serve a decidere quanto lavoro c'è. */
+/* ⛔ 29/11 — E IL LETTORE CHE SA DOVE STA OGNI DICHIARAZIONE. L'euristica qui
+   sopra («rientro di al più quattro spazi») sbagliava in due versi, misurati sullo
+   stesso file: prendeva SOLO IL PRIMO NOME di `let a=[], b=null, c=…` (41 variabili
+   del modulo mai viste, fra cui `chunkMeshes`, `jetPts`, `pileMesh`, `xrayCyls`),
+   e prendeva per globali **667 variabili LOCALI** delle funzioni, dichiarate con
+   due spazi di rientro (`fori`, `lastDet`, `B`, `_prec` di `buildSim`): 761 nomi
+   «del modulo» dove sono 136. Adesso si legge la profondità vera delle parentesi
+   sul codice del tokenizzatore di casa (`mascheraCodice`, che sa stringhe,
+   commenti, regex e template), e si prendono TUTTI i dichiaratori di un `let`,
+   `const` o `var` che sta a profondità zero di un blocco `<script>`.
+   La destrutturazione (`const {a}=…`) a profondità zero non dà nomi: dichiarato,
+   e il caso non c'è nella pagina oggi. */
+export function variabiliDelModulo(codice) {
+  const vivo = mascheraCodice(codice), nomi = [];
+  let d = 0;
+  for (let i = 0; i < codice.length; i++) {
+    if (!vivo[i]) continue;
+    const c = codice[i];
+    if ("([{".includes(c)) { d++; continue; }
+    if (")]}".includes(c)) { d--; continue; }
+    if (d !== 0 || /[\w$.]/.test(codice[i - 1] || "")) continue;
+    const m = /^(?:let|const|var)\s+/.exec(codice.slice(i, i + 8));
+    if (!m) continue;
+    let j = i + m[0].length, dd = 0, inizio = true;
+    for (; j < codice.length; j++) {
+      if (inizio && vivo[j]) { const n = /^\s*([A-Za-z_$][\w$]*)/.exec(codice.slice(j, j + 80)); if (n) nomi.push(n[1]); inizio = false; }
+      if (!vivo[j]) continue;
+      const e = codice[j];
+      if ("([{".includes(e)) dd++;
+      else if (")]}".includes(e)) { dd--; if (dd < 0) break; }
+      else if (dd === 0 && e === ";") break;
+      else if (dd === 0 && e === ",") inizio = true;
+      else if (dd === 0 && e === "\n") { let k = j - 1; while (k > i && /\s/.test(codice[k])) k--; if (!/[,=+\-*/?:&|]/.test(codice[k])) break; }
+    }
+    i = j - 1;
+  }
+  return nomi;
+}
+/* il righello si interroga sui suoi punti di decisione prima di misurare:
+   se ne sbaglia uno si ferma, invece di stampare un quadro con la faccia giusta */
+{
+  const DOMANDE = [
+    ["let a=[], b=null, c=f(1,2);", "a b c", "tutti i dichiaratori, non solo il primo"],
+    ["function f(){\n  const x=1, y=2;\n}\nlet z=3;", "z", "una locale con due spazi di rientro non è del modulo"],
+    ["const s='let q=1', r=`${'const w'}`;", "s r", "una dichiarazione dentro una stringa non dichiara"],
+    ["/* let k=1 */ var v=g(a,\n  b), u=2;", "v u", "un commento non dichiara, e una chiamata su due righe non chiude"],
+    ["let m=new Map(), n=1\nfoo(x, y)", "m n", "senza punto e virgola l'a capo chiude la dichiarazione"],
+    ["for(let i=0;i<3;i++){}\nconst t=x.let", "t", "il `let` del ciclo non è del modulo, e `.let` non è una parola chiave"],
+    ["const {a1, b1}=o, c1=2;", "c1", "la destrutturazione non dà nomi (dichiarato)"],
+  ];
+  const sbagliate = DOMANDE.filter(([c, atteso]) => variabiliDelModulo(c).join(" ") !== atteso);
+  if (sbagliate.length) {
+    for (const [c, atteso, perche] of sbagliate) console.log(`⛔ il lettore delle dichiarazioni sbaglia — ${perche}: «${c}» → «${variabiliDelModulo(c).join(" ")}», atteso «${atteso}»`);
+    process.exit(2);
+  }
+}
 const globali = new Set();
-for (const g of src.matchAll(/\n\s{0,4}(?:let|const|var)\s+([A-Za-z_$][\w$]*)/g)) globali.add(g[1]);
+for (const blk of src.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) for (const n of variabiliDelModulo(blk[1])) globali.add(n);
 
 /* ⛔ `$` È L'ACCESSO AL DOM, e il rilevatore non lo vedeva: cerca variabili
    del modulo e nomi di funzione, e `$` è una funzione — quindi `gsv`, che
@@ -130,7 +187,12 @@ const AMBIENTE_BROWSER = new RegExp("(?:^|[^\\w$.])(?:localStorage|sessionStorag
   + "location|fetch|AudioContext|FileReader|URL|requestAnimationFrame|THREE|createElement|"
   + "getContext|addEventListener|alert|Blob)\\b");
 /* il DOM che arriva come ARGOMENTO: metodi che solo un elemento ha */
-const DOM_ARGOMENTO = /\.(?:closest|querySelector|querySelectorAll|appendChild|classList|getBoundingClientRect|innerHTML|innerText|textContent|dataset)\b/;
+/* ⏱️ 29/11 — e quello che il lettore nuovo delle dichiarazioni ha fatto vedere: tre
+   funzioni tenute fuori da una globale falsa ricevono come argomento uno SHADER del
+   3D (`sbuffoComePalla`, `polvereAPunti`: `sh.vertexShader`), la TELA
+   (`_legendaDisegna`: `ctx.textBaseline`) e una TENDINA (`selMostra`:
+   `sel.options`, `new Option`). Sono ambiente del browser come le altre. */
+const DOM_ARGOMENTO = /\.(?:closest|querySelector|querySelectorAll|appendChild|classList|getBoundingClientRect|innerHTML|innerText|textContent|dataset|options|vertexShader|fragmentShader|textBaseline|textAlign|fillText|strokeText|fillStyle|strokeStyle)\b|\bnew Option\b/;
 
 const BUILTIN = new Set(("Math Number String Array Object JSON Boolean Date Map Set WeakMap "
   + "isNaN isFinite parseFloat parseInt console Infinity NaN undefined null true false "
@@ -238,20 +300,37 @@ console.log(`  ${conAmbiente.length} idem, ma toccano l'AMBIENTE del browser (DO
    funzione di libreria) non si distinguono da una regex senza sapere i TIPI, e
    un righello «un po' meno sbagliato» è peggio di uno che dichiara il suo
    dubbio — è la regola già pagata su `contrasto.mjs`.
-   ⏱️ 29/11 — E UN QUARTO PUNTO CIECO, misurato: delle dichiarazioni multiple del
-   modulo (`let panels=[], chunkMeshes=[], jetPts=null, …`) l'euristica prende
-   SOLO IL PRIMO NOME. Si è visto mettendo una dichiarazione davanti a `panels`
-   sulla stessa riga: `panels` è sparito dalle globali e `quotaApplica` è scesa
-   da «6-10» a «3-5» senza che il codice fosse cambiato. Provata una lettura
-   completa delle dichiarazioni a colonna zero (virgole a profondità zero): le
-   colonne diventano 0: 25→21, 1-2: 50→49, 3-5: 24→27, 6-10: 21→22, 11+: 46→47
-   — ma produce nomi falsi (`sbuffoComePalla` «legge: n, t»), quindi NON è
-   adottata. Finché non c'è un lettore che conosce le dichiarazioni, i numeri
-   qui sotto sono BASSI di qualche funzione nelle colonne leggere: chi scrive
-   una dichiarazione nuova al modulo la mette su una riga sua. */
-console.log(`     ⚠️ delle ${subito.length} qui sopra, aperte a mano il 09/08: solo \`_sentOggi\` è davvero pura`);
-console.log(`        (e non serve: è un alias di una riga di shared/). La colonna è ESAURITA — il cantiere`);
-console.log(`        che resta sono le ${facili.length} che leggono una o due variabili: cambio di firma, non trasloco.`);
+   ⏱️ 29/11 — E UN QUARTO PUNTO CIECO, misurato e CURATO lo stesso giorno: delle
+   dichiarazioni multiple del modulo (`let panels=[], chunkMeshes=[], …`)
+   l'euristica prendeva SOLO IL PRIMO NOME. Si era visto mettendo una
+   dichiarazione davanti a `panels` sulla stessa riga: `panels` spariva dalle
+   globali e `quotaApplica` scendeva da «6-10» a «3-5» senza che il codice fosse
+   cambiato. La prima cura provata (leggere tutte le dichiarazioni a rientro
+   basso) produceva nomi falsi, e NON è stata adottata: il difetto vero era il
+   criterio del rientro, che contava per globali le locali delle funzioni. Il
+   lettore che sa la profondità (`variabiliDelModulo`, in cima) cura tutt'e due,
+   e si interroga sui suoi sette punti di decisione prima di misurare. */
+/* ⛔ 29/11 — QUESTE TRE RIGHE ERANO SCRITTE A MANO, e il lettore nuovo delle
+   dichiarazioni le ha smentite il giorno stesso: la colonna «come sono» è passata
+   da 9 a 14. Le nove aperte a mano il 09/08 stanno in `APERTE_A_MANO` (di quelle,
+   `cancelAudio` e `mdlSet` adesso escono da sole: leggono `schedNodes` e
+   `mdlHandles`, che il lettore vecchio non vedeva); le altre si stampano per nome
+   come DA APRIRE, perché le teneva fuori una globale falsa (`sbuffoComePalla`
+   «leggeva n, t», che sono sue) e nessuno le ha ancora guardate una per una. */
+const APERTE_A_MANO = new Set(["worldJitter", "jitterGeo", "_legendaRighe", "ppvSite", "sitoLegge", "lithoTint", "cancelAudio", "mdlSet", "_sentOggi"]);
+/* aperte a mano il 29/11, dopo il lettore nuovo: pure davvero — compongono testo
+   con le funzioni di casa (`plurale`, `gnum`, `_rEsc`) o, `badge`, usano solo i
+   loro argomenti e `verdettoValidatore` del modulo (`badge` sta DENTRO
+   `renderScheda2D` ma non chiude su niente della funzione che la contiene). */
+const PURE_29_11 = new Set(["_dxfBilancioHtml", "_borraggioTroppoLungo", "badge"]);
+const daAprire = subito.filter((c) => !APERTE_A_MANO.has(c.nome) && !PURE_29_11.has(c.nome));
+const pureVere = subito.filter((c) => PURE_29_11.has(c.nome));
+console.log(`     ⚠️ di queste, ${subito.filter((c) => APERTE_A_MANO.has(c.nome)).length} aperte a mano il 09/08: solo \`_sentOggi\` era davvero pura (ed è un alias di shared/);`);
+console.log(`        ${pureVere.length} aperte a mano il 29/11 e pure davvero, candidate vere: ${pureVere.map((c) => c.nome).join(", ") || "nessuna"}.`);
+console.log(daAprire.length
+  ? `        ${daAprire.length} non sono mai state aperte una per una: ${daAprire.map((c) => c.nome).join(", ")}.`
+  : `        Nessuna resta da aprire.`);
+console.log(`        Il grosso del cantiere resta nelle ${facili.length} che leggono una o due variabili: cambio di firma, non trasloco.`);
 console.log(`  ${facili.length} ne leggono una o due: si portano fuori passandogliela`);
 console.log(`  ${duri.length} ne leggono più di dieci: lì è un rifacimento, non un trasloco`);
 /* ⛔ IL TOTALE ERA SCRITTO A MANO — «non è 192» — E IL 09/08 ERA DIVENTATO 169.
