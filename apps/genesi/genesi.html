@@ -1606,13 +1606,16 @@ let SITO = await GDB.sito();
    È quello che fa funzionare la risoluzione dell'ambiguo senza chiedere niente:
    «1.250» nella spalla (min 1,5 max 8) non è né 1250 né 1,25 — nessuna delle due
    ci sta — mentre «1.600» in un campo 0,3–5 è 1,6 e non c'è nulla da chiedere. */
+/* 29/11 — i limiti tornano INSIEME all'esito (i due campi in coda all'oggetto). Chi compone il messaggio li
+   cercava già lì e non c'erano: la frase diceva «il massimo è : «12» è troppo», senza il numero.
+   (Il commento sta QUI SOPRA e non nel corpo: il censimento del cantiere conta le parole dentro le funzioni.) */
 function gLeggi(id, opts){
   const e = $(id); if(!e) return { vuoto: true, ok: false, valore: null, grezzo: '', motivo: 'vuoto' };
   const lim = {};
   const mn = e.getAttribute('min'), mx = e.getAttribute('max');
   if(mn !== null && mn !== '' && isFinite(+mn)) lim.min = +mn;
   if(mx !== null && mx !== '' && isFinite(+mx)) lim.max = +mx;
-  return gEsito(e.value, { ...lim, ...(opts||{}) });
+  return { ...gEsito(e.value, { ...lim, ...(opts||{}) }), min: lim.min, max: lim.max };
 }
 /* legge il campo `id` come numero; NaN se vuoto o incomprensibile */
 function gvv(id){ const r = gLeggi(id); return r.ok ? r.valore : NaN; }
@@ -8420,9 +8423,17 @@ function nomeCampoD2(el){
   const et = el.closest('label');
   return et ? (et.querySelector('span')||{textContent:''}).textContent.trim().toLowerCase() : 'questo valore';
 }
+/* ⛔ 29/11 — E GLI INTERI ERANO RIMASTI FUORI DALLA GUARDIA. Misurato digitando: «500» nel diametro (massimo 160)
+   non cambiava il progetto — giusto — ma restava scritto nel campo, senza una parola: lo schermo diceva Ø 500 e
+   la scheda contava con 102. L'inclinazione faceva peggio: «60» diventava 30 nel progetto, in silenzio, col
+   campo che continuava a dire 60. Adesso passano dalla stessa guardia dei decimali: si dice che cosa non va e
+   nel campo torna il valore che il progetto usa davvero.
+   ⚠️ Quali sono gli interi lo dice IL CAMPO (`type="number"`: è la regola della casa — gli interi restano
+   numerici per le frecce, i decimali sono testo), non un secondo elenco scritto a mano accanto a `D2_DECIMALI`:
+   un campo intero aggiunto domani entra da solo. */
 function guardiaDecimale(el){
   if(String(el.value||'').trim() === '') return true;
-  const r = gLeggi(el.id);
+  const r = gLeggi(el.id, el.type === 'number' ? { intero:true } : undefined);
   if(r.ok) return true;
   /* il messaggio viene dal posto in cui vive la regola: così «1.250» dice che
      può essere 1250 o 1,25 invece di «non è un numero», che sarebbe falso */
@@ -8456,7 +8467,7 @@ function guardiaVuoto(el){
   const el=$(id); if(!el) return;
   el.addEventListener('change', ()=>{
     if(!guardiaVuoto(el)) return;
-    if(D2_DECIMALI.indexOf(id)>=0 && !guardiaDecimale(el)) return;
+    if((D2_DECIMALI.indexOf(id)>=0 || el.type === 'number') && !guardiaDecimale(el)) return;
     applyDesign();
   });
 });

@@ -4279,6 +4279,24 @@
   **Prove**: banco nuovo `genesi-riconciliazione-oversize` (10 asserzioni,
   digitando davvero; con i difetti rimessi riproduce il «125» salvato —
   controprova 4 iniezioni su 4, 4 righe mirate su 4).
+- [x] **Genesi — un valore fuori limite si rifiuta dicendolo, e nel campo torna quello vero** *(29/11)*
+  Stessa famiglia dell'oversize, a tappeto sui campi del progetto 2D,
+  **digitando davvero** valori che non possono stare lì:
+  · nei campi **decimali** (spalla, profondità, borraggio…) la guardia c'era
+    — toast e valore rimesso — ma il messaggio usciva **monco**: «Per «spalla
+    (m)» il massimo è **:** «12» è troppo». Il numero del limite mancava: chi
+    componeva la frase lo cercava dove non era mai stato messo (`gLeggi` non
+    restituiva i limiti). Adesso: «il massimo è 8»;
+  · nei campi **interi** (diametro, fori per fila, file, inclinazione, ritardo
+    fila, e i tre della roccia e del recettore) **non c'era nessuna guardia**:
+    «500» nel diametro non cambiava il progetto — giusto — ma restava scritto
+    nel campo senza una parola: lo schermo diceva Ø 500 e la scheda contava
+    con 102. E l'inclinazione «60» diventava **30 nel progetto, in silenzio**,
+    col campo che continuava a dire 60. Adesso passano dalla stessa guardia.
+  **Prove**: banco nuovo `genesi-campi-fuori-limite` (9 asserzioni: 5 campi
+  interi × sopra e sotto, 3 decimali; controprova 2 iniezioni su 2). Sulla
+  copia, prima di applicare: `interi-superfici --solo=genesi` 31 su 31 e i sei
+  banchi che digitano nei campi, tutti verdi.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10787,8 +10805,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **510 esecuzioni** che
-  aprono le pagine in un browser vero, da **234** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **512 esecuzioni** che
+  aprono le pagine in un browser vero, da **235** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -526,6 +526,8 @@ const BANCHI = [
   ['comandi sotto la barra di Genesi · controprova', 'genesi-niente-sotto-la-barra.mjs', ['--controprova'], true],
   ["nella Riconciliazione di Genesi l'oversize è una percentuale vera e le unità stanno al loro posto", 'genesi-riconciliazione-oversize.mjs', []],
   ['oversize e unità della Riconciliazione di Genesi · controprova', 'genesi-riconciliazione-oversize.mjs', ['--controprova'], true],
+  ["in Genesi un valore fuori limite si rifiuta dicendolo, e nel campo torna quello vero", 'genesi-campi-fuori-limite.mjs', []],
+  ['valori fuori limite nei campi di Genesi · controprova', 'genesi-campi-fuori-limite.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
