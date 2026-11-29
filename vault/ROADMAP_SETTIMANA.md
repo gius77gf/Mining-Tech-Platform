@@ -4648,6 +4648,24 @@
   sottoperforazione lungo l'asse, la pianta la profondità) e il fronte che resta verticale (decisione
   del fondatore del 25/07: «l'inclinazione riguarda i FORI»). Banco nuovo `genesi-inclinazione-3d.mjs`
   (4 prove, controprova che rimette il segno): banchi 530 → **532**, file 244 → **245**, giro 4602.
+- [x] **Genesi — modalità di sparo: il fronte si gonfia come una superficie, non a lastre** *(29/11, direttiva del
+  fondatore: «concentrati sulle varie modalità di sparo e su come si comporta il fronte»)*
+  Fotografate le quattro modalità (riga per riga, diagonale, V-cut, box cut) a 0,35 / 0,9 / 1,8 / 3,5 s e la
+  diagonale e il V-cut ogni 150 ms (strumento `genesi-scatti-sparo.mjs`, opzioni nuove `--sequenza=` e
+  `--incl=`). La progressione delle modalità c'è (diagonale da destra, V-cut dal centro). Il difetto:
+  ogni pannello (il tratto di fronte di un foro) traslava IN BLOCCO del suo rigonfiamento, e due fori
+  vicini sparati a 42 ms erano lastre sfalsate — una scala di scatole che scivolano, con le facce di
+  sopra chiare in vista. Misurato (getter `scena3d.gonfio`): scalino sul bordo comune fino a
+  **0,44–0,76 m**. Ora ogni vertice si sposta del rigonfiamento interpolato fra i fori vicini della
+  stessa fila: **≤ 6 cm**. Inizio, durata e ampiezza del rigonfiamento (`CAL.bulge`) invariati.
+  ⚠️ Misurato e NON toccato: il fronte resta fermo ~0,45 s dopo che il suo foro è scoppiato. Viene da
+  `calibrazione.json` (`bulge` 0,2 s, `distacco` 0,45 s), marcato «osservato» sulle riprese di
+  riferimento: è un dato, non estetica.
+  ⚠️ Trovato scrivendola: lo strumento del censimento di Genesi non riconosce i nomi dichiarati dopo un
+  `new Map()` sulla stessa riga (`let a=new Map(), panels=[]` gli nascondeva `panels`). Aggirato
+  dichiarando su una riga sua; il difetto dello strumento resta da curare.
+  Banco `genesi-sparo-cumulo-polvere`: **21** prove, controprova **18** iniezioni / 17 righe; la sola
+  iniezione del pannello rigido fa cadere la sola prova del fronte (scalino 0,481 m).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

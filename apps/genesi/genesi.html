@@ -2305,6 +2305,7 @@ function buildSim(){
 }
 
 /* ============ costruzione scena 3D ============ */
+let filePannelli = new Map();   // le file del fronte coi fori in ordine lungo il fronte (rigonfiamento continuo)
 let panels=[], chunkMeshes=[], jetPts=null, gonnaPts=null, curtainPts=null, cloudSprites=[], pileMesh=null, pileGeo=null, xrayGroup=null, xrayCyls=[], ghostWall=null;
 let quotaFloor=null, quotaBench=null;   // piazzale e banco: servono alla mappa delle quote
 /* ===== MAPPA DELLE QUOTE (altimetria) =====
@@ -2521,8 +2522,12 @@ function buildScene(){
     const m = new THREE.Mesh(pgeo, pm);
     m.position.copy(pos);
     m.castShadow = true; m.receiveShadow = true;
+    m.userData.orig = Float32Array.from(pgeo.attributes.position.array); m.userData.baseZ = pos.z; m.userData.fila = f.zoff||0;
     dynGroup.add(m); panels.push(m);
   }
+  /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
+  filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
+  for(const l of filePannelli.values()) l.sort((a,b)=>SIM.fori[a].x-SIM.fori[b].x);
   /* parete-fantasma UNICA per la vista raggi-X: le geometrie dei pannelli fuse in un solo corpo trasparente (niente box separati con spigoli in vista) */
   {
     const parts = panels.map(p=>{ const g=p.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().makeTranslation(p.position.x,p.position.y,p.position.z)); return g; });
@@ -2791,6 +2796,19 @@ function renderSim(t, force){
     if(bf){ const dt=t-bf.tDet; detFlash.position.set(bf.x, bf.h*0.75, SPALLA+bf.cz+1.5); detFlash.intensity=46*Math.exp(-dt/26); }
     else detFlash.intensity=0; }
   /* pannelli: intatto -> bulge -> via */
+  /* ⏱️ 29/11 (le modalità di sparo) — IL FRONTE SI GONFIA COME UNA SUPERFICIE, NON A LASTRE. Ogni pannello (il tratto di
+     fronte di un foro) traslava in blocco del suo rigonfiamento: due fori vicini sparati a 42 ms l'uno dall'altro erano
+     due lastre sfalsate, e il fronte diventava una scala di scatole che scivolano, con le facce di sopra piatte e chiare
+     in vista (dal drone, in ogni modalità tranne «riga per riga»). Qui ogni vertice si sposta del rigonfiamento
+     INTERPOLATO fra i fori vicini della stessa fila, secondo dove sta lungo il fronte: sul bordo che due pannelli
+     condividono lo spostamento è lo stesso. Inizio, durata e ampiezza del rigonfiamento (`CAL.bulge`, calibrati) e il
+     distacco restano quelli di prima; un foro già staccato vale per i vicini il rigonfiamento che aveva al distacco. */
+  const _dRig = (tau)=>{ if(tau<=bs) return 0; const u=Math.min(1,(Math.min(tau,det)-bs)/bd); return S.bulgeAmp*u*u*(3-2*u); };
+  const dForo = S.fori.map(f=>_dRig(t-f.tDet));
+  const dLungo = (fila, x)=>{ const l=filePannelli.get(fila); if(!l||!l.length) return 0; const F=S.fori;
+    if(x<=F[l[0]].x) return dForo[l[0]]; if(x>=F[l[l.length-1]].x) return dForo[l[l.length-1]];
+    for(let k=1;k<l.length;k++){ const a=F[l[k-1]], b=F[l[k]]; if(x<=b.x){ const w=(x-a.x)/Math.max(1e-6,b.x-a.x); return dForo[l[k-1]]*(1-w)+dForo[l[k]]*w; } }
+    return 0; };
   let fired = 0;
   for(let i=0;i<S.fori.length;i++){
     const f = S.fori[i], m = panels[i];
@@ -2798,10 +2816,12 @@ function renderSim(t, force){
     if(tau >= 0) fired++;
     if(tau >= 0 && tau < det){
       m.visible = true;
-      let d = 0;
-      if(tau > bs){ const u = Math.min(1,(tau-bs)/bd); d = S.bulgeAmp * u*u*(3-2*u); }
-      m.position.z = SPALLA/2 + f.cz + (f.zoff||0) - d;
+      m.position.z = m.userData.baseZ;
+      const o = m.userData.orig, pa = m.geometry.attributes.position.array, fila = m.userData.fila, x0 = m.position.x;
+      for(let v=0; v<o.length; v+=3){ pa[v]=o[v]; pa[v+1]=o[v+1]; pa[v+2]=o[v+2]-dLungo(fila, x0+o[v]); }
+      m.geometry.attributes.position.needsUpdate = true; m.userData.deformato = true;
     } else if(tau < 0 && !frontMesh){
+      if(m.userData.deformato){ m.geometry.attributes.position.array.set(m.userData.orig); m.geometry.attributes.position.needsUpdate = true; m.userData.deformato = false; }
       m.visible = !layers.lXray;                                        // raggi-X: i pannelli intatti lasciano il posto alla parete-fantasma unica
       m.position.z = SPALLA/2 + f.cz + (f.zoff||0);
     } else m.visible = false;
@@ -9137,7 +9157,15 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(let i=0;i<bp.length;i+=3){ v.set(bp[i],bp[i+1],bp[i+2]).applyMatrix4(quotaBench.matrixWorld); if(v.z<bMin) bMin=v.z; }
         stacco=+(bMin-pMax).toFixed(3); }
       solidi.staccoParete=stacco;
-      return { fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
+      /* il fronte che si gonfia: fra due pannelli vicini della stessa fila, ENTRAMBI visibili, quanto è diverso lo spostamento
+         sul bordo che condividono (il decimo dei vertici più a destra dell'uno contro il decimo più a sinistra dell'altro) */
+      const gonfio={ coppie:0, scalinoMax:0 }; { const sp=(m,lato)=>{ const o=m.userData.orig, pa=m.geometry.attributes.position.array, r=[];
+          for(let v=0;v<o.length;v+=3) r.push([o[v], (m.userData.baseZ+o[v+2])-(m.position.z+pa[v+2])]);
+          r.sort((a,b)=>lato*(b[0]-a[0])); const n=Math.max(1,Math.round(r.length/10)); let t=0; for(let k=0;k<n;k++) t+=r[k][1]; return t/n; };
+        for(const l of filePannelli.values()) for(let k=1;k<l.length;k++){ const A=panels[l[k-1]], B=panels[l[k]]; if(!A||!B||!A.visible||!B.visible) continue;
+          gonfio.coppie++; const d=Math.abs(sp(A,1)-sp(B,-1)); if(d>gonfio.scalinoMax) gonfio.scalinoMax=d; }
+        gonfio.scalinoMax=+gonfio.scalinoMax.toFixed(3); }
+      return { gonfio, fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
           pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */

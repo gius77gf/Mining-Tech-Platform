@@ -4,6 +4,7 @@
    Uso:
      node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=<copia del repository>] [--porta=11111] [--tag=x]
           [--viste=pc:1366x860,tel:390x844] [--tempi=0,350,900,1800,3500,9000] [--camere=0,1] [--qualita=Piena|Media|Base]
+          [--sequenza=riga|diagonale|vcut|box] [--incl=gradi]
    Scrive <tag>-<vista>-c<camera>-t<ms>.png. Camere: 0 da terra, 1 drone, 2 laterale, 3 libera.
 
    ⛔ PERCHÉ ESISTE (29/11, estetica delle volate chiesta dal fondatore). I primi scatti dello sparo erano in qualità
@@ -20,7 +21,7 @@ import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync, mkdirSyn
 import { join, extname } from "node:path";
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith("--" + k + "=")); return a ? a.slice(k.length + 3) : d; };
 const R = arg("radice", process.env.DW_RADICE || new URL("../../../../", import.meta.url).pathname.replace(/\/$/, "")), PORTA = +arg("porta", 11111), OUT = process.argv[2], TAG = arg("tag", "x");
-if (!OUT || OUT.startsWith("--")) { console.error("uso: node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=] [--porta=] [--tag=] [--viste=] [--tempi=] [--camere=] [--qualita=]"); process.exit(2); }
+if (!OUT || OUT.startsWith("--")) { console.error("uso: node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=] [--porta=] [--tag=] [--viste=] [--tempi=] [--camere=] [--qualita=] [--sequenza=] [--incl=]"); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 const srv = createServer((q, s) => { let p = join(R, decodeURIComponent(q.url.split("?")[0])); if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
@@ -35,6 +36,8 @@ const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", a
 const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
 const VISTE = arg("viste", "pc:1366x860,tel:390x844").split(",").map((x) => { const [n, wh] = x.split(":"); const [w, h] = wh.split("x").map(Number); return [n, w, h]; });
 const QUALITA = arg("qualita", "Piena");
+/* la modalità di sparo e l'inclinazione del progetto, per confrontare lo stesso istante fra modalità diverse */
+D.sequenza = arg("sequenza", D.sequenza); if (arg("incl", null) !== null) D.incl = +arg("incl", 0);
 const TEMPI = arg("tempi", "0,350,900,1800,3500,9000").split(",").map(Number);
 const CAMERE = arg("camere", "0,1").split(",").map(Number);
 for (const [nome, w, h] of VISTE) {
