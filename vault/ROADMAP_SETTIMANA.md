@@ -4447,7 +4447,7 @@
   l'intero blocco di «Duplica», ora la riga sola che fa la guardia): 8/0, controprova 2 cadute.
   ⏱️ Dichiarato, NON fatto: le due esportazioni «per Sentinella» (tetto 50) e «per Campo» (20)
   tolgono anch'esse dalla testa senza dirlo; sono copie di ciò che sta nel progetto, non originali.
-- [x] **Genesi — le controprove dei banchi girano il verdetto (23 banchi)** *(29/11)* — lavoro sui banchi, non sul prodotto
+- [x] **Genesi — le controprove dei banchi girano il verdetto (24 banchi)** *(29/11)* — lavoro sui banchi, non sul prodotto
   Lanciate per la prima volta **tutte le controprove** dei banchi di Genesi, da sole, su una copia
   del committato (finora il giro di conferma lanciava solo le passate sane). Esito:
   **22 banchi uscivano 1 proprio quando la controprova riusciva** (`process.exitCode = ko > 0 ? 1 :
@@ -4465,6 +4465,11 @@
   la misura**: 13 candidati su 237, due sani, e un colpevole vero non visto.
   ⏱️ Dichiarato, NON fatto (fuori dal mandato «solo Genesi»): `campo-consegna-turno-chiuso.mjs` e
   `campo-quadro-non-idoneo.mjs` hanno la stessa identica riga.
+  ✅ **Il conto finale, a giro delle controprove finito: 80 controprove, 56 uscivano 0 e 24 uscivano 1** —
+  le 22 della famiglia, `genesi-campi-assenti` e (terza scrittura dello stesso errore, trovata per
+  ultima) `genesi-recettore-assente`. **Nessuna era cieca davvero** (nessuna uscita 3), nessuna non
+  misurata: il difetto era tutto nel verdetto, non nelle prove. Chiesto al runner sul committato:
+  «2 banchi a posto, 0 da guardare».
   ⏱️ Da qui in poi la conferma dopo un commit è `node tutti.mjs --solo=genesi-` (copia del
   committato, sane E controprove, verdetto del runner), non più lo script di scratchpad.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**

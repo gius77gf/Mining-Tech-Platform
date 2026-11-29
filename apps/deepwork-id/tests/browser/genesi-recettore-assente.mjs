@@ -197,4 +197,14 @@ if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length
 if (CONTROPROVA) console.log(`\n(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo, ${caratteri} caratteri di differenza)`);
 console.log(`\nRisultato recettore assente: ${ok} passati, ${ko} falliti  ·  19 asserzioni attese`);
 await b.close(); srv.close();
+/* ⏱️ 29/11 — IN CONTROPROVA IL BANCO GIRA IL VERDETTO: usciva 1 proprio quando la controprova riusciva, e il giro
+   (che giudica `codice === 0`) la contava «da guardare» a ogni passata. È la terza scrittura dello stesso errore
+   trovata lanciando tutte le controprove di Genesi (le altre: 22 banchi con `exitCode = ko > 0 ? 1 : 0`, e
+   `genesi-campi-assenti`). Riuscita = tutte le iniezioni sul bersaglio, almeno una prova caduta, niente non misurato. */
+if (CONTROPROVA) {
+  const riuscita = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
+  console.log(riuscita ? `✔ CONTROPROVA OK: coi difetti rimessi il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (ko ? "qualcosa non è stato misurato" : "coi difetti rimessi non cade nessuna prova — il banco non distingue")}`);
+  process.exit(riuscita ? 0 : 3);
+}
 process.exit(ko > 0 || nonMisurati.length ? 1 : 0);
