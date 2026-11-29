@@ -237,7 +237,18 @@ console.log(`  ${conAmbiente.length} idem, ma toccano l'AMBIENTE del browser (DO
    che l'euristica salta, un oggetto THREE ricevuto come argomento, una
    funzione di libreria) non si distinguono da una regex senza sapere i TIPI, e
    un righello «un po' meno sbagliato» è peggio di uno che dichiara il suo
-   dubbio — è la regola già pagata su `contrasto.mjs`. */
+   dubbio — è la regola già pagata su `contrasto.mjs`.
+   ⏱️ 29/11 — E UN QUARTO PUNTO CIECO, misurato: delle dichiarazioni multiple del
+   modulo (`let panels=[], chunkMeshes=[], jetPts=null, …`) l'euristica prende
+   SOLO IL PRIMO NOME. Si è visto mettendo una dichiarazione davanti a `panels`
+   sulla stessa riga: `panels` è sparito dalle globali e `quotaApplica` è scesa
+   da «6-10» a «3-5» senza che il codice fosse cambiato. Provata una lettura
+   completa delle dichiarazioni a colonna zero (virgole a profondità zero): le
+   colonne diventano 0: 25→21, 1-2: 50→49, 3-5: 24→27, 6-10: 21→22, 11+: 46→47
+   — ma produce nomi falsi (`sbuffoComePalla` «legge: n, t»), quindi NON è
+   adottata. Finché non c'è un lettore che conosce le dichiarazioni, i numeri
+   qui sotto sono BASSI di qualche funzione nelle colonne leggere: chi scrive
+   una dichiarazione nuova al modulo la mette su una riga sua. */
 console.log(`     ⚠️ delle ${subito.length} qui sopra, aperte a mano il 09/08: solo \`_sentOggi\` è davvero pura`);
 console.log(`        (e non serve: è un alias di una riga di shared/). La colonna è ESAURITA — il cantiere`);
 console.log(`        che resta sono le ${facili.length} che leggono una o due variabili: cambio di firma, non trasloco.`);
