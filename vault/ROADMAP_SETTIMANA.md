@@ -4195,6 +4195,23 @@
   l'imbottitura rimessa 1 su 1).
   ⚠️ Dichiarato: dentro un'organizzazione la Riconciliazione ha un quinto
   bottone, che sul telefono farebbe una terza riga: non misurato qui.
+- [x] **⛔ Genesi — al primo avvio «Ho capito» non si poteva premere sui telefoni bassi** *(29/11)*
+  Trovato passando le finestre di Genesi sul telefono e **misurato col tocco
+  vero** (un click da codice arriva al bottone anche quando sopra c'è
+  qualcos'altro). Al primo avvio compare l'avvertenza col bottone «Ho capito»:
+  · a **320×568**, a **360×600** e col telefono **in orizzontale** il bottone
+    stava **sotto la barra in basso** (avvertenza a z-index 50, barra a 70): il
+    tocco finiva sulla barra — a 360×600 cambiava schermata dietro il velo — e
+    l'avvertenza restava aperta. **Chi apriva Genesi per la prima volta su quei
+    telefoni non entrava.** A 390×664 e sul computer funzionava, ed è per
+    questo che non si era mai visto;
+  · a 320×568 la scheda era tagliata in alto, dove non si scorre (titolo a −26 px);
+  · «Ho capito» era alto 32 px.
+  Cura: l'avvertenza sta sopra la barra, il velo scorre e la scheda si centra
+  col margine (quando non c'è posto parte dall'alto), il bottone è 44 px.
+  **Prove**: banco nuovo `genesi-primo-avvio` (16 asserzioni a cinque misure,
+  col tocco vero; con i difetti rimessi cade proprio alle tre misure dove il
+  difetto era stato misurato — 3 iniezioni su 3, 3 righe mirate su 3).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10703,8 +10720,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **502 esecuzioni** che
-  aprono le pagine in un browser vero, da **230** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **504 esecuzioni** che
+  aprono le pagine in un browser vero, da **231** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

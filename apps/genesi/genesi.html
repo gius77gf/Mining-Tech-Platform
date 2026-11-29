@@ -169,9 +169,16 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 .tick{position:absolute;top:8px;width:2px;height:10px;background:rgba(255,138,80,.75);margin-left:-1px;border-radius:1px}
 .tick.big{top:5px;height:16px;background:var(--warn)}
 /* ---- modal ---- */
-#consenso{position:fixed;inset:0;z-index:50;background:rgba(8,6,3,.78);display:flex;
-  align-items:center;justify-content:center;padding:20px}
-#consenso .card{max-width:520px;background:#1d1710;border:1px solid var(--line);border-radius:16px;padding:26px}
+/* ⛔ 29/11 — AL PRIMO AVVIO «HO CAPITO» SI DEVE POTER PREMERE. Misurato col tocco vero: a 320×568, a 360×600 e
+   col telefono in orizzontale (667×375) il bottone che chiude l'avvertenza stava SOTTO la barra in basso (questa
+   scheda era a z-index 50, la barra a 70): il tocco finiva sulla barra — a 360×600 cambiava schermata dietro il
+   velo — e l'avvertenza restava aperta. Chi apriva Genesi per la prima volta su quei telefoni non entrava.
+   E quando la scheda è più alta dello schermo, il centraggio di un flex la taglia IN ALTO, dove non si può
+   scorrere (a 320×568 il titolo cominciava a −26 px): adesso è il velo che scorre, e la scheda si centra col
+   margine (`margin:auto`), che quando non c'è posto la lascia partire dall'alto. */
+#consenso{position:fixed;inset:0;z-index:90;background:rgba(8,6,3,.78);display:flex;padding:20px;overflow-y:auto}
+#consenso .card{max-width:520px;margin:auto;background:#1d1710;border:1px solid var(--line);border-radius:16px;padding:26px}
+#consenso .foot .btn{min-height:44px;min-width:44px}
 #consenso h2{font-family:'Barlow Condensed';font-weight:700;font-size:24px;color:var(--cu);margin-bottom:4px}
 #consenso h3{font-size:13px;color:var(--mut);font-weight:400;margin-bottom:16px}
 #consenso p{font-size:13.5px;line-height:1.6;color:var(--tx);margin-bottom:10px}
