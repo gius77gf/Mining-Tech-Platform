@@ -4574,6 +4574,17 @@
   sassi lanciati lontano facevano un campo di formicai.
   Banco `genesi-sparo-cumulo-polvere`: **15** prove, controprova **12** iniezioni (il deposito di
   prima rimesso parola per parola: da solo ridà 19 / 22,4 / 29,8 % e 73,9–79,4°), 11 righe mirate.
+- [x] **Genesi — estetica dello sparo nel 3D, sesta parte: il piede del cumulo segue il materiale** *(29/11)*
+  Dal drone il bordo del cumulo era una scala di gradini da mezzo metro e i mucchietti dei sassi
+  lanciati lontano erano quadratini. Causa: ogni cella vuota si disegnava a −0,45 (per non fare la
+  «lastra» della prima parte), quindi il fianco cadeva a picco sul confine della cella. Ora la cella
+  vuota ACCANTO al cumulo prosegue il fianco a 37° sotto il suolo (fra −0,03 e −0,45): il bordo passa
+  dove il materiale finisce, e i mucchietti sono tondi. Altezze, volume e pendio non cambiano: è solo
+  dove si disegna lo zero. Misurato a 3,5 s: 423 celle vuote accanto al cumulo, 423 sul fianco, 0 a
+  picco (prima 423 a picco). Il getter `scena3d` conta adesso come «piano» solo ciò che sta nel piano
+  del piazzale (oltre −0,025), dove stava la lastra.
+  Banco `genesi-sparo-cumulo-polvere`: **16** prove, controprova **13** iniezioni, 12 righe mirate; la
+  sola iniezione del piede fa cadere la sola prova del piede (15/1).
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

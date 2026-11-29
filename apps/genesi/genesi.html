@@ -2896,8 +2896,19 @@ function renderSim(t, force){
          nello stesso piano del piazzale (che è a −0,02 con ±5 cm di rilievo): dall'alto si vedeva una LASTRA
          rettangolare grande quanto la griglia, a chiazze, e il bordo del cumulo era quello della griglia invece
          che quello del materiale. Sotto il piazzale, quelle celle spariscono, e il bordo del cumulo diventa il
-         punto in cui la roccia incontra il suolo. È solo dove si DISEGNA lo zero: le altezze restano le sue. */
-      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=hgtDisp[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : -0.45; }
+         punto in cui la roccia incontra il suolo. È solo dove si DISEGNA lo zero: le altezze restano le sue.
+         ⏱️ 29/11 (sesta parte) — IL PIEDE DEL CUMULO SEGUE IL MATERIALE, NON LA GRIGLIA. Una cella vuota accanto
+         al cumulo stava a −0,45: il fianco cadeva a picco sul confine della cella, e dall'alto il bordo era una
+         scala di gradini da mezzo metro — i mucchietti isolati sembravano quadratini. Qui la cella vuota accanto
+         a una piena prosegue il fianco di quella a 37° (la pendenza di riposo, `CAL.muckpile.angoloRiposoDeg`):
+         il fianco attraversa il suolo dove il materiale finirebbe, dentro la cella, e il bordo si arrotonda.
+         Mai sopra −0,03 (sotto il piazzale) e mai sotto −0,45; le celle lontane dal cumulo restano a −0,45. */
+      const _md = S.grid.cell*Math.tan(CAL.muckpile.angoloRiposoDeg*Math.PI/180);
+      const piede = (ix, iz)=>{ let m=0, v;
+        if(ix>0 && (v=hgtDisp[iz*NX+ix-1])>m) m=v; if(ix<NX-1 && (v=hgtDisp[iz*NX+ix+1])>m) m=v;
+        if(iz>0 && (v=hgtDisp[(iz-1)*NX+ix])>m) m=v; if(iz<NZ-1 && (v=hgtDisp[(iz+1)*NX+ix])>m) m=v;
+        return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };
+      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=hgtDisp[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }
       pileGeo.attributes.position.needsUpdate = true;
       pileGeo.computeVertexNormals();
     }
@@ -9053,7 +9064,8 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     /* ⏱️ 29/11 — come la scena DISEGNA il cumulo e la polvere, per i banchi dell'estetica: quante celle del cumulo
        stanno nel piano del piazzale (dove si vedeva la lastra), se il cumulo è a faccette, se gli sbuffi sono palle */
     get scena3d(){ const pa=pileGeo?pileGeo.attributes.position.array:[]; let su=0, piano=0, sotto=0;
-      for(let i=1;i<pa.length;i+=3){ const y=pa[i]; if(y>0.02) su++; else if(y>-0.2) piano++; else sotto++; }
+      /* «piano» = nello stesso piano del piazzale (−0,02): la lastra. Il fianco prolungato sotto il suolo (sesta parte) sta più giù */
+      for(let i=1;i<pa.length;i+=3){ const y=pa[i]; if(y>0.02) su++; else if(y>-0.025) piano++; else sotto++; }
       /* quanto cumulo sta sul BORDO del foglio del deposito (dove prima si ammucchiava ciò che atterrava oltre), e quanti sassi atterrano fuori dal foglio */
       const G=SIM&&SIM.grid; let bordo=0, fuori=0; if(G&&pa.length){ for(let ix=0;ix<G.NX;ix++) for(const iz of [0,G.NZ-1]) if(pa[(iz*G.NX+ix)*3+1]>0.02) bordo++;
         for(let iz=1;iz<G.NZ-1;iz++) for(const ix of [0,G.NX-1]) if(pa[(iz*G.NX+ix)*3+1]>0.02) bordo++;
@@ -9063,8 +9075,13 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         for(let iz=0;iz<G.NZ;iz++) for(let ix=0;ix<G.NX;ix++){ const a=h(ix,iz);
           for(const [dx,dz] of [[1,0],[0,1]]){ const jx=ix+dx, jz=iz+dz; if(jx>=G.NX||jz>=G.NZ) continue; const b=h(jx,jz); if(a<=0&&b<=0) continue;
             coppie++; const g=Math.atan(Math.abs(a-b)/G.cell)*180/Math.PI; if(g>pendMax) pendMax=g; if(g>lim) oltre++; } } }
+      /* le celle vuote ACCANTO al cumulo: quante stanno a picco (−0,45, il gradino della griglia) e quante sul fianco prolungato, sotto il suolo */
+      let accanto=0, aPicco=0, sulFianco=0; if(G&&pa.length){ const y=(ix,iz)=>pa[(iz*G.NX+ix)*3+1];
+        for(let iz=0;iz<G.NZ;iz++) for(let ix=0;ix<G.NX;ix++){ const v=y(ix,iz); if(v>0.02) continue;
+          if(!((ix>0&&y(ix-1,iz)>0.02)||(ix<G.NX-1&&y(ix+1,iz)>0.02)||(iz>0&&y(ix,iz-1)>0.02)||(iz<G.NZ-1&&y(ix,iz+1)>0.02))) continue;
+          accanto++; if(v<=-0.449) aPicco++; else if(v<=-0.025) sulFianco++; } }
       return { cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
-          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie },
+          pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco } },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */
         punti:Object.fromEntries([['getti',jetPts],['gonna',gonnaPts],['cortina',curtainPts]].map(([k,o])=>{ if(!o) return [k,null];

@@ -24,6 +24,10 @@
        in qualità Base, sui telefoni, una catena di punte di montagna. Ogni sasso ora versa il suo volume come un
        mucchio a cima tonda che non supera i 37°: stesso volume (3528 m³), stessi punti d'atterraggio, scena
        ricostruita in 112–135 ms in Piena, 34–87 nelle altre (prima 86, 43, 51).
+     · ⏱️ (sesta parte) dall'alto il bordo del cumulo era una scala di gradini da mezzo metro, e i mucchietti
+       isolati dei sassi lanciati lontano erano quadratini: ogni cella vuota stava a −0,45, quindi il fianco
+       cadeva a picco sul confine della cella. Ora la cella vuota accanto al cumulo prosegue il fianco a 37°
+       sotto il suolo, e il bordo passa dove il materiale finisce.
    Posizioni, tempi e vite della polvere NON sono toccati: cambia come si disegnano.
 
    ⚠️ Il banco chiede alla SCENA come disegna (`__genesi.scena3d`), non legge i pixel: il 3D in un browser senza
@@ -45,7 +49,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] */
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
-  [PAGINA, `pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : -0.45; }`, `pa[(iz*NX+ix)*3+1] = _h; }`],
+  [PAGINA, `pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }`, `pa[(iz*NX+ix)*3+1] = _h; }`],
+  [PAGINA, `return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };`, `return -0.45; };`],
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   [PAGINA, `jS[i] = j.size*(0.8+1.8*eta); jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jS[i] = 1; jA[i] = 1;`],
@@ -159,6 +164,9 @@ else {
   else {
     dice(s.cumulo.piano === 0 && s.cumulo.sotto > 0, `⛔ a 3,5 s nessun punto del cumulo sta nel piano del piazzale (${s.cumulo.su} punti di roccia, ${s.cumulo.sotto} sotto il suolo, ${s.cumulo.piano} nel piano) — prima le celle vuote stavano a quota 0 e dall'alto si vedeva una lastra rettangolare`, JSON.stringify(s.cumulo), "lastra");
     dice(s.cumulo.faccette === false, "⛔ il cumulo è ombreggiato morbido, non a faccette (prima: creste a zigzag su celle da 0,5 m)", JSON.stringify(s.cumulo), "faccette");
+    const pd = s.cumulo.piede || {};
+    dice(pd.accanto > 100 && pd.aPicco === 0 && pd.sulFianco >= pd.accanto * 0.95,
+      `⛔ il piede del cumulo segue il materiale, non la griglia: delle ${pd.accanto} celle vuote accanto al cumulo ${pd.sulFianco} proseguono il fianco sotto il suolo e ${pd.aPicco} cadono a picco a −0,45 — prima cadevano tutte a picco sul confine della cella, e dall'alto il bordo era una scala di gradini da mezzo metro (i mucchietti isolati, quadratini)`, JSON.stringify(pd), "piede");
     dice(s.cumulo.sassiFuori === 0 && s.cumulo.bordo === 0, `⛔ ogni sasso (${s.cumulo.sassi}) atterra dentro il foglio del deposito, e il cumulo non tocca il bordo (${s.cumulo.bordo} celle) — prima il 2,7 % atterrava oltre i 18 m e il suo volume si ammucchiava sul confine: un muro alto fino a 3 m su 88 celle su 120`, JSON.stringify(s.cumulo), "bordo");
     const f = await a(16000);
     dice(f.cumulo.piano === 0 && f.cumulo.su >= s.cumulo.su, "e a fine sparo è lo stesso: nessun punto nel piano del piazzale, e il cumulo non si è ristretto", JSON.stringify(f.cumulo), "lastra");
@@ -178,16 +186,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 15;
+const ATTESE = 16;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 5 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 sul fronte intatto e sul banco, prima dello sparo, 6 sul cumulo, gli sbuffi, 2 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
