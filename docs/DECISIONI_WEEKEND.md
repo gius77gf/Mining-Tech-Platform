@@ -1120,6 +1120,7 @@ momento.
 | **37** | Genesi sul telefono: per spostare un foro basta trascinarlo (com'è oggi), o prima va scelto con un tocco? Una passata del dito che parte entro 12-16 px da un foro lo trascina via di metri (27/11, misurato) | scegliere fra tre comportamenti; finché non decidi resta com'è. Vedi la sezione 37. |
 | **38** | Genesi: una sottoperforazione che non si legge (valore rovinato in una volata salvata) vale zero o ferma i conti? Oggi la carica automatica la conta zero (52 kg per foro invece di 58, presentati come calcolati), mentre l'avviso all'apertura promette «non calcolabile» (28/11, misurato) | scegliere fra tre strade; consiglio «si ferma dappertutto». Finché non decidi resta com'è. Vedi la sezione 38. |
 | **39** | Genesi: il diametro del foro si scrive solo in millimetri interi, o anche coi decimali dei pollici (4 pollici = 101,6 mm)? Oggi un diametro 101,6 arrivato da un file diventa 102 al primo tocco su un altro campo, senza dirlo. Scelta tua: non ho cambiato niente. | Genesi |
+| **40** | Genesi: la schermata d'accesso oggi fa entrare chiunque (qualunque utente e password, anche vuoti) e «Password dimenticata?» non fa niente. Che cosa ne facciamo finché non c'è l'accesso vero? Scelta tua: non ho cambiato niente. | Genesi |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3049,6 +3050,42 @@ scheda del foro: è una modifica da fare con calma, non di passaggio.
 
 **Che cosa NON ho fatto:** niente. Il comportamento di oggi è quello
 descritto sopra.
+
+## 40. Genesi: la schermata d'accesso è una facciata — che cosa ne facciamo?
+
+*(29/11, nata misurando il primo avvio di Genesi come lo vede un cliente. Su
+questo NON ho toccato niente: l'accesso e le password sono scelte tue.)*
+
+**Il fatto, in parole semplici.** Quando un cliente apre Genesi vede una
+schermata con «Utente», «Password» e il bottone «Accedi». Misurato col tocco:
+- **«Accedi» fa entrare sempre**, con qualunque utente e password, anche
+  lasciando i due campi vuoti;
+- **«Password dimenticata?»** è scritta come un collegamento (sottolineata,
+  con la manina) ma toccandola **non succede niente**.
+
+Non è una falla che espone dati di altri: i dati di Genesi stanno nel
+browser di chi lo usa, e quelli dell'organizzazione passano dall'accesso
+vero (Deepwork ID), che è un'altra cosa. Ma chi vede quella schermata crede
+che Genesi sia protetto da una password, **e non lo è**.
+
+**Perché non si era visto.** Sul computer di sviluppo Genesi salta quella
+schermata, quindi nessuna delle prove automatiche l'aveva mai aperta. Da oggi
+una prova la apre come la apre il cliente.
+
+**Le strade.**
+- **A — toglierla** finché non c'è l'accesso vero: si entra direttamente,
+  senza una porta finta. È la più onesta.
+- **B — tenerla ma dirlo**: una riga sotto il bottone («accesso di prova:
+  non protegge i dati») e via il collegamento che non fa niente.
+- **C — collegarla all'accesso vero** (Deepwork ID): è la strada giusta
+  prima di vendere, ma è un lavoro a sé, e tocca la sicurezza.
+- **D — lasciare com'è.**
+
+**Che cosa farei io:** la B subito (costa poco e smette di promettere una
+cosa che non c'è), la C prima della vendita.
+
+**Che cosa NON ho fatto:** niente di tutto questo. Ho corretto solo una cosa
+di disegno: col telefono in orizzontale la scheda era tagliata in alto.
 
 ## Cosa procede intanto SENZA di te
 I cicli automatici continuano su ciò che è sicuro e non gated: seconde

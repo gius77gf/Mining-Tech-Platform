@@ -4232,6 +4232,21 @@
   2 iniezioni su 2, 3 righe mirate su 3); `genesi-finestre-piede` 30 → 36
   asserzioni con la quinta finestra (le due controprove cadono ancora).
   ⚠️ Dichiarato: gli scatti A/B salvati prima portano la riga com'era.
+- [x] **Genesi — la schermata d'accesso, misurata come la vede il cliente** *(29/11)*
+  ⛔ **Il righello prima del soggetto**: su `127.0.0.1` e `localhost` Genesi
+  **salta** la schermata d'accesso (modo sviluppo), quindi **nessun banco
+  l'aveva mai aperta** — mentre il cliente la vede a ogni avvio. Aperta da
+  `127.0.0.2` (lo stesso computer, ma un indirizzo che per Genesi non è di
+  sviluppo) e toccata davvero:
+  · «Accedi» si preme a tutte le misure (47 px), e dopo compare l'avvertenza;
+  · col telefono **in orizzontale** la scheda era tagliata in alto, dove non
+    si scorre (a 568×320: scheda a −61 px, marchio a −22). Curato come
+    l'avvertenza: la schermata scorre, la scheda si centra col margine.
+  `genesi-primo-avvio` adesso **passa dall'accesso**, come il cliente: 16 → 25
+  asserzioni a sei misure (controprova 5 iniezioni su 5, 4 righe mirate su 4).
+  ⚠️ Visto e NON toccato, perché è una scelta del fondatore (**decisione 40**):
+  «Accedi» fa entrare con qualunque utente e password, anche vuoti, e
+  «Password dimenticata?» non fa niente.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

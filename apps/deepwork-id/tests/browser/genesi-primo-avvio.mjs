@@ -16,8 +16,15 @@
    tocca al centro. Poi si guarda che cosa è successo DAVVERO: l'avvertenza chiusa, il consenso salvato, la
    schermata rimasta la Home.
 
-   ⚠️ LA PRECONDIZIONE: se a una misura l'avvertenza non compare, quella misura va fra i NON MISURATI e il banco
-   non esce zero.
+   ⏱️ 29/11, stessa giornata — IL BANCO PASSA DALL'ACCESSO, COME IL CLIENTE. Su `127.0.0.1` e `localhost` Genesi
+   SALTA la schermata d'accesso (modo sviluppo): quindi nessun banco l'aveva mai misurata, mentre chi usa il
+   prodotto la vede a ogni avvio. Qui la pagina si apre da `127.0.0.2` — lo stesso computer, ma un indirizzo che
+   per Genesi non è «di sviluppo» — e «Accedi» si tocca davvero. Misurato così: l'accesso funzionava a tutte le
+   misure, ma col telefono in orizzontale la scheda era tagliata in alto, dove non si scorre.
+
+   ⚠️ LA PRECONDIZIONE: se a una misura l'accesso o l'avvertenza non compaiono, quella misura va fra i NON
+   MISURATI e il banco non esce zero. E se `127.0.0.2` non risponde (un sistema che non instrada tutta la rete
+   127/8 su sé stesso) il banco si ferma dicendolo: da `127.0.0.1` misurerebbe un altro percorso.
    ⚠️ FUORI PERIMETRO, DICHIARATO: qui il browser non ha barre proprie; su un telefono vero lo spazio visibile è
    più basso di quello dichiarato dal modello — è la ragione per cui si provano anche 360×600 e l'orizzontale. */
 import { createServer } from "node:http";
@@ -31,8 +38,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] */
-const PAGINA = "apps/genesi/genesi.html";
+const PAGINA = "apps/genesi/genesi.html", CASA = "127.0.0.2";
 const DIFETTI = [
+  [PAGINA, `#screen-login{position:fixed;inset:0;z-index:150;display:none;padding:20px;overflow-y:auto;`, `#screen-login{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:20px;`],
+  [PAGINA, `#screen-login .lg-wrap{position:relative;width:100%;max-width:344px;margin:auto}`, `#screen-login .lg-wrap{position:relative;width:100%;max-width:344px}`],
   [PAGINA, `#consenso{position:fixed;inset:0;z-index:90;`, `#consenso{position:fixed;inset:0;z-index:50;`],
   [PAGINA, `display:flex;padding:20px;overflow-y:auto}\n#consenso .card{max-width:520px;margin:auto;`, `display:flex;align-items:center;justify-content:center;padding:20px}\n#consenso .card{max-width:520px;`],
   [PAGINA, `#consenso .foot .btn{min-height:44px;min-width:44px}`, ``],
@@ -61,6 +70,8 @@ writeFileSync(SEGNO, String(process.pid));
 try {
   const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-avvio-${process.pid}`)).text();
   if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server: misurerei la sua copia.`); process.exit(2); }
+  const eco2 = await fetch(`http://${CASA}:${PORTA}/__genesi-avvio-${process.pid}`).then((r) => r.text()).catch(() => "");
+  if (eco2.trim() !== String(process.pid)) { console.error(`✗ ${CASA} non risponde col mio server: da 127.0.0.1 Genesi salta l'accesso, e misurerei un altro percorso. NON MISURATO.`); process.exit(2); }
 } finally { try { unlinkSync(SEGNO); } catch (e) {} }
 
 const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
@@ -75,18 +86,29 @@ const dice = (c, t, x, segno) => {
 console.log(`\n════════ Genesi: il primo avvio${CONTROPROVA ? " · controprova" : ""} ════════`);
 
 const tuttiErrori = [];
-for (const [w, h, nome] of [[320, 568, "telefono piccolo"], [360, 600, "telefono con le barre del browser"], [667, 375, "telefono in orizzontale"], [390, 664, "telefono"], [1100, 800, "computer"]]) {
+for (const [w, h, nome] of [[320, 568, "telefono piccolo"], [360, 600, "telefono con le barre del browser"], [667, 375, "telefono in orizzontale"], [568, 320, "telefono piccolo in orizzontale"], [390, 664, "telefono"], [1100, 800, "computer"]]) {
   const cx = await b.newContext({ viewport: { width: w, height: h }, locale: "it-IT", hasTouch: true });
   const pg = await cx.newPage(); pg.on("pageerror", (e) => tuttiErrori.push(e.message));
   await pg.route("https://www.gstatic.com/**", (r) => r.abort());
-  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
-  await pg.waitForFunction(() => document.getElementById("loginBtn") || getComputedStyle(document.getElementById("consenso")).display !== "none", null, { timeout: 15000 }).catch(() => {});
-  await pg.waitForTimeout(900);
-  await pg.evaluate(() => { const l = document.getElementById("loginBtn"); if (l) l.click(); });
-  const su = await pg.waitForFunction(() => getComputedStyle(document.getElementById("consenso")).display !== "none", null, { timeout: 8000 }).then(() => true).catch(() => false);
+  await pg.goto(`http://${CASA}:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
   const dove = `${w}×${h} (${nome})`;
-  if (!su) { nonMisurati.push(`a ${dove} l'avvertenza del primo avvio non è comparsa`); await cx.close(); continue; }
-  await pg.waitForTimeout(700);
+  /* L'ACCESSO, come lo vede il cliente: compare dopo la schermata d'avvio */
+  const accessoSu = await pg.waitForFunction(() => { const l = document.getElementById("screen-login"), c = l && getComputedStyle(l); return c && c.display !== "none" && c.opacity === "1" && !document.getElementById("splash"); }, null, { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!accessoSu) { nonMisurati.push(`a ${dove} la schermata d'accesso non è comparsa`); await cx.close(); continue; }
+  await pg.waitForTimeout(700);   // l'animazione d'ingresso sposta la scheda: si misura da ferma
+  const acc = await pg.evaluate(() => { const lg = document.getElementById("screen-login"); lg.scrollTop = 0;
+    return { scheda: Math.round(lg.querySelector(".lg-box").getBoundingClientRect().top), marchio: Math.round(lg.querySelector(".lg-word").getBoundingClientRect().top) }; });
+  const toccabile = async (id, ms) => { const fine = Date.now() + ms; for (;;) { const libero = await pg.evaluate((i) => { const el = document.getElementById(i), r = el.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === el || el.contains(e)); }, id); if (libero || Date.now() > fine) return libero; await pg.waitForTimeout(150); } };
+  await pg.locator("#loginBtn").scrollIntoViewIfNeeded().catch(() => {});
+  await toccabile("loginBtn", 4000);
+  const ca = await pg.evaluate(() => { const r = document.getElementById("loginBtn").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, Math.round(r.height)]; });
+  if (ca[1] >= 0 && ca[1] <= h) await pg.touchscreen.tap(ca[0], ca[1]);
+  const su = await pg.waitForFunction(() => getComputedStyle(document.getElementById("consenso")).display !== "none", null, { timeout: 8000 }).then(() => true).catch(() => false);
+  dice(acc.scheda >= 0 && acc.marchio >= 0 && ca[2] >= 44 && su,
+    `⛔ ${dove}: la scheda dell'accesso comincia DENTRO lo schermo, e toccato «Accedi» si entra (prima, in orizzontale: scheda tagliata in alto, dove non si scorre)`, JSON.stringify({ ...acc, accediAlto: ca[2], entrato: su }), "accesso");
+  if (!su) { nonMisurati.push(`a ${dove} l'avvertenza del primo avvio non è comparsa dopo l'accesso`); await cx.close(); continue; }
+  await pg.waitForFunction(() => getComputedStyle(document.getElementById("screen-login")).display === "none", null, { timeout: 4000 }).catch(() => {});
+  await pg.waitForTimeout(300);
   const prima = await pg.evaluate(() => { const co = document.getElementById("consenso"), card = co.querySelector(".card"), okb = document.getElementById("consensoOk").getBoundingClientRect();
     co.scrollTop = 0; return { cima: Math.round(card.getBoundingClientRect().top), titolo: Math.round(card.querySelector("h2").getBoundingClientRect().top), okAlto: Math.round(okb.height), okLargo: Math.round(okb.width), corpo: document.documentElement.scrollWidth + "/" + innerWidth }; });
   dice(prima.cima >= 0 && prima.titolo >= 0 && prima.corpo === w + "/" + w,
@@ -117,18 +139,18 @@ for (const [w, h, nome] of [[320, 568, "telefono piccolo"], [360, 600, "telefono
     JSON.stringify({ ...dopo, bottoneNelloSchermo: inSchermo, yDelBottone: Math.round(c2[1]), sopraLaCasella: copreCasella || "lei", sopraIlBottone: copreBottone || "lui" }), "tocco");
   await cx.close();
 }
-dice(tuttiErrori.length === 0, "nessun errore di pagina al primo avvio, alle cinque misure", tuttiErrori[0]);
+dice(tuttiErrori.length === 0, "nessun errore di pagina al primo avvio, alle sei misure", tuttiErrori[0]);
 
-const ATTESE = 16;
+const ATTESE = 25;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato primo avvio di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per misura × 5, più gli errori di pagina)`);
+console.log(`\nRisultato primo avvio di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 per misura × 6, più gli errori di pagina)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["cima", "misura", "tocco"];
+  const VOLUTI = ["accesso", "cima", "misura", "tocco"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
