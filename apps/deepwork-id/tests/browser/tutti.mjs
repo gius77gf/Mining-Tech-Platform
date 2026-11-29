@@ -536,6 +536,8 @@ const BANCHI = [
   ['numeri a mano nella scheda del foro di Genesi · controprova', 'genesi-scheda-foro-numeri.mjs', ['--controprova'], true],
   ["il regolatore della qualità di Genesi misura solo il 3D: fuori tace, dentro lavora", 'genesi-qualita-solo-nel-3d.mjs', []],
   ['regolatore della qualità solo nel 3D (Genesi) · controprova', 'genesi-qualita-solo-nel-3d.mjs', ['--controprova'], true],
+  ["le misure del cumulo di Genesi danno lo stesso x50 comunque le si separi", 'genesi-misure-cumulo.mjs', []],
+  ['misure del cumulo di Genesi · controprova', 'genesi-misure-cumulo.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

@@ -1485,7 +1485,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
          fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
@@ -2992,8 +2992,8 @@ let _measDist=null;
    diametro o sottoperforazione illeggibili) lo scarto c'è; quello che non si può disegnare è la curva prevista. */
 function _measUpdate(){
   const inp=$('meas-in'), out=$('meas-res'); if(!inp||!out) return;
-  const nums=(inp.value.match(/[\d]+(?:[.,][\d]+)?/g)||[]).map(s=>parseFloat(s.replace(',','.'))).filter(x=>x>0);
-  if(nums.length<2){ _measDist=null; out.innerHTML = nums.length ? '<span style="color:var(--mut2)">servono almeno 2 misure</span>' : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }
+  const letto=misureScritte(inp.value), nums=letto.misure, nota=letto.nota ? ' · '+_rEsc(letto.nota) : '';
+  if(nums.length<2){ _measDist=null; out.innerHTML = nums.length ? '<span style="color:var(--mut2)">servono almeno 2 misure'+(letto.unaSola ? ': «'+_rEsc(letto.unaSola)+'» lo leggo come una misura sola ('+gnum(nums[0],2)+' cm). Per scriverne due, separale con uno spazio' : '')+nota+'</span>' : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }
   const m=x50DaMisure(nums); _measDist=m;
   const fr=_fragLast;
   if(!fr){ out.innerHTML='<span style="color:var(--mut2)">imposta prima una volata</span>'; return; }
@@ -3004,11 +3004,11 @@ function _measUpdate(){
      che ha misurato bene. La misura resta e si mostra: quello che manca è il
      confronto. */
   if(!fr.medianaCalcolabile){
-    out.innerHTML=`<div>x50 misurato <b style="color:#4fc3f7">${gfix(m.x50,1)} cm</b> <span style="color:var(--mut2)">(${gnum(m.n,0)} campioni)</span> · scarto <i style="color:#ffca28">non calcolabile</i></div>`
+    out.innerHTML=`<div>x50 misurato <b style="color:#4fc3f7">${gfix(m.x50,1)} cm</b> <span style="color:var(--mut2)">(${gnum(m.n,0)} campioni${nota})</span> · scarto <i style="color:#ffca28">non calcolabile</i></div>`
       +`<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">non c'è una pezzatura prevista con cui confrontarla: ${fr.cheMediana}. ${fr.comeMediana}</div>`;
     return; }
   const dev=(m.x50-fr.x50)/fr.x50*100;
-  out.innerHTML=`<div>x50 misurato <b style="color:#4fc3f7">${gfix(m.x50,1)} cm</b> vs previsto <b style="color:#ffd54f">${gfix(fr.x50,1)} cm</b> · scarto <b style="color:${Math.abs(dev)>25?'#ffa726':'var(--cu)'}">${gseg(dev,0)}%</b> <span style="color:var(--mut2)">(${gnum(m.n,0)} campioni)</span></div>`
+  out.innerHTML=`<div>x50 misurato <b style="color:#4fc3f7">${gfix(m.x50,1)} cm</b> vs previsto <b style="color:#ffd54f">${gfix(fr.x50,1)} cm</b> · scarto <b style="color:${Math.abs(dev)>25?'#ffa726':'var(--cu)'}">${gseg(dev,0)}%</b> <span style="color:var(--mut2)">(${gnum(m.n,0)} campioni${nota})</span></div>`
     + (fr.calcolabile ? _fragCurveSVG(fr, null, m) : `<div id="meas-senza-curva" style="font-size:9.5px;color:#ffca28;line-height:1.35;margin-top:3px">La curva prevista non si disegna: ${fr.che}.</div>`)
     + `<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">Confronto qualitativo: campione pesato per volume (d³). Serve un campione rappresentativo e ben misurato; non sostituisce un'analisi granulometrica strumentale.</div>`;
 }

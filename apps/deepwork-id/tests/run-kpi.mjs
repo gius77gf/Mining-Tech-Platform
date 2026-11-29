@@ -27946,6 +27946,24 @@ console.log("\n— Campo: i file che escono —");
     eq(v.fattoreRoccia({ rho: 1, ucs: 1, eMod: 1, rmd: 1, jps: 1, jpa: 1 }, {}).A, 1, "e il pavimento è 1");
     ok(Number.isNaN(v.fattoreRoccia({ rmd: 20 }, {}).A), "una litologia senza UCS né E risponde NaN, com'era: non si inventa un valore (le sei schede li hanno tutti)");
   });
+  test("⛔ Genesi · misureScritte: le stesse sei misure danno gli stessi sei numeri comunque le si separi, e l'unità scritta vale", () => {
+    const sei = [12, 18, 25, 30, 45, 60], m = (t) => v.misureScritte(t).misure;
+    for (const t of ["12 18 25 30 45 60", "12,18,25,30,45,60", "12, 18, 25, 30, 45, 60", "12;18;25;30;45;60", "12-18-25-30-45-60", "12 18 25\n30 45 60", "12 cm, 18 cm, 25 cm, 30 cm, 45 cm, 60 cm"])
+      eq(m(t), sei, "«" + t + "»: sei misure (⏱️ 29/11: con le virgole senza spazio erano TRE — 12,18 · 25,30 · 45,60 — e l'x50 scendeva da 47,6 a 33,5 cm)");
+    eq(m("12,5 18,5 25"), [12.5, 18.5, 25], "una virgola sola dentro un pezzo è un decimale");
+    eq(m("12.5,18.5,25"), [12.5, 18.5, 25], "virgola E punto nello stesso pezzo: il punto è il decimale, le virgole separano");
+    eq(m("12,5;18,5;25"), [12.5, 18.5, 25], "col punto e virgola a separare, la virgola resta decimale");
+    eq(v.misureScritte("12,18"), { misure: [12.18], unaSola: "12,18", unita: "cm", nonLette: [], nota: "" }, "«12,18» da solo: UNA misura, e `unaSola` lo dichiara — forse erano due, e non si indovina");
+    eq(v.misureScritte("12,18 25,30").unaSola, null, "con un secondo pezzo accanto non c'è niente da dichiarare: sono due decimali");
+    eq(v.misureScritte("120 mm 180 mm"), { misure: [12, 18], unaSola: null, unita: "mm", nonLette: [], nota: "scritte in mm, portate in cm" }, "⛔ «120 mm 180 mm»: 12 e 18 cm (prima: 120 e 180 cm, x50 141 cm)");
+    eq(m("120 180 250 mm"), [12, 18, 25], "l'unità scritta una volta sola vale per tutte");
+    eq(m("0,5 m 0,3 m"), [50, 30], "i metri si portano in cm");
+    eq(v.misureScritte("120 mm 18 cm 25"), { misure: [12, 18, 25], unaSola: null, unita: "miste", nonLette: [], nota: "unità diverse, portate tutte in cm" }, "unità diverse: ognuna per il suo numero, chi non ne ha è in cm — e la nota lo dice");
+    eq(v.misureScritte("1.2.3 10 20"), { misure: [10, 20], unaSola: null, unita: "cm", nonLette: ["1.2.3"], nota: "non ho letto «1.2.3»" }, "un pezzo che non è un numero non sparisce in silenzio: sta in `nonLette` e nella nota");
+    eq(m("0 12 18"), [12, 18], "lo zero resta fuori, com'era");
+    for (const t of ["", "   ", "boh", null, undefined]) eq(v.misureScritte(t).misure, [], "niente da leggere in " + JSON.stringify(t) + ": nessuna misura, nessun errore");
+    eq(v.x50DaMisure(m("12,18,25,30,45,60")).n, 6, "e l'x50 si calcola su sei campioni");
+  });
   test("⛔ Genesi · x50DaMisure: ogni pezzo pesa per il suo volume, e l'x50 si interpola sul 50% del passante", () => {
     eq(v.x50DaMisure([10, 20]), { pts: [[10, 1000 / 9000], [20, 1]], x50: 14.375, n: 2 }, "due pezzi: 1000 e 8000 di peso, il 50% cade a 14,375");
     eq(v.x50DaMisure([0, -3, 10, 20]), { pts: [[10, 1000 / 9000], [20, 1]], x50: 14.375, n: 2 }, "zeri e negativi non sono pezzi");

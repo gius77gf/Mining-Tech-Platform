@@ -53,6 +53,11 @@ const DIFETTI = [
   [PAGINA, ` : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }`, ` : ''; return; }`],
   [PAGINA, '<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/>', '<line x1="${padL}" y1="${legY-2}" x2="${padL+12}" y2="${legY-2}" stroke="url(#fragG)" stroke-width="2"/>'],
   [PAGINA, `id="pVento" min="-4" max="4" step="0.2" value="0,8">`, `id="pVento" min="-4" max="4" step="0.2" value="0.8">`],
+  /* ⏱️ 29/11 — IL VENTO HA DUE SCRITTORI, e la controprova ne rimetteva uno solo. Dal giorno in cui il pannello rimette
+     i suoi campi con `rimettiParametri3D` (che scrive anche il vento, con la virgola), arrivando al 3D da «Simula questa
+     volata» l'attributo dell'HTML non decide più niente: con la sola iniezione qui sopra il campo restava «0,8» e la riga
+     mirata non cadeva (6 su 7) — «difeso in profondità», la seconda delle cinque cause. Si toglie tutto lo strato. */
+  [PAGINA, `gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); gsv('pVento',P.vento,1);`, `gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); $('pVento').value=P.vento;`],
 ];
 /* il difetto che si vede solo CON la regola nuova: senza il limite sull'altezza, sugli schermi bassi il pannello sale sui bottoni */
 const DIFETTI_CIMA = [

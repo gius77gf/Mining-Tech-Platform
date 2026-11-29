@@ -3987,6 +3987,58 @@ export function fattoreRocciaSenzaConto(roccia, scelte){
   return { che:(nomi.length === 1 ? 'un valore non si legge: ' : 'due valori non si leggono: ') + nomi.join(', ') + ', e il fattore roccia parte da lì',
     come:(nomi.length === 1 ? 'Riscrivilo' : 'Riscrivili') + ' nei parametri della roccia (vuoto vale «quello della litologia»).' };
 }
+/* ⏱️ 29/11 — LE MISURE DEL CUMULO SCRITTE A MANO, lette in un posto solo.
+   La pagina le estraeva con una regex che prendeva OGNI virgola fra due cifre
+   per una virgola decimale. Misurato digitando le stesse sei misure in due
+   modi: «12 18 25 30 45 60» → x50 47,6 cm su 6 campioni, scarto +76%;
+   «12,18,25,30,45,60» → x50 33,5 cm su **3** campioni (12,18 · 25,30 · 45,60),
+   scarto +24% — cioè la riconciliazione diceva che lo sparo era andato bene
+   quando era andato male, a seconda di come si separano i numeri. E «120 mm
+   180 mm» era letto 120 e 180 **cm**.
+   Le regole, in ordine:
+     · un pezzo con UNA virgola e nessun punto è un decimale («12,5»);
+     · con più virgole, o virgola E punto, le virgole SEPARANO («12,18,25»,
+       «12.5,18.5»): un numero ha un solo segno decimale;
+     · spazio, punto e virgola, trattino e a capo separano sempre;
+     · l'unità scritta vale: «mm» e «m» si portano in cm. Scritta una volta
+       sola vale per tutte («120 180 250 mm»); se sono diverse, ognuna per il
+       suo numero, e chi non ne ha è in cm.
+   Quello che NON si può sapere si dichiara invece di indovinare:
+     · `unaSola` — il testo è un solo «12,18»: letto come UNA misura (12,18),
+       e la pagina lo dice, perché forse erano due;
+     · `nonLette` — i pezzi che non sono numeri («1.2.3»);
+     · `nota` — che cosa è stato fatto alle unità, da mostrare accanto al
+       risultato. Tutto in cm, zeri e negativi fuori (com'era). */
+const _MISURE_FATTORE = { cm: 1, mm: 0.1, m: 100 };
+export function misureScritte(testo){
+  const t = String(testo == null ? '' : testo);
+  const pezzi = [];
+  for(const m of t.matchAll(/(\d[\d.,]*)\s*([a-zA-Z]+)?/g)){
+    const grezzo = m[1].replace(/[.,]+$/, ''), u = (m[2] || '').toLowerCase();
+    pezzi.push({ grezzo, unita: Object.prototype.hasOwnProperty.call(_MISURE_FATTORE, u) ? u : null,
+      virgole: (grezzo.match(/,/g) || []).length, punti: (grezzo.match(/\./g) || []).length });
+  }
+  const scritte = [...new Set(pezzi.map(p => p.unita).filter(Boolean))];
+  const unita = scritte.length === 0 ? 'cm' : (scritte.length === 1 ? scritte[0] : 'miste');
+  const esito = { misure: [], unaSola: null, unita, nonLette: [], nota: '' };
+  for(const p of pezzi){
+    const k = _MISURE_FATTORE[unita === 'miste' ? (p.unita || 'cm') : unita];
+    const parti = (p.virgole === 1 && p.punti === 0) ? [p.grezzo.replace(',', '.')] : p.grezzo.split(',');
+    for(const x of parti){
+      if(x === '') continue;
+      if(!/^\d+(\.\d+)?$/.test(x)){ esito.nonLette.push(x); continue; }
+      const v = +x * k;
+      if(v > 0) esito.misure.push(+v.toFixed(6));
+    }
+  }
+  if(pezzi.length === 1 && pezzi[0].virgole === 1 && pezzi[0].punti === 0 && esito.misure.length === 1) esito.unaSola = pezzi[0].grezzo;
+  const note = [];
+  if(unita === 'mm' || unita === 'm') note.push('scritte in ' + unita + ', portate in cm');
+  if(unita === 'miste') note.push('unità diverse, portate tutte in cm');
+  if(esito.nonLette.length) note.push('non ho letto ' + esito.nonLette.map(x => '«' + x + '»').join(', '));
+  esito.nota = note.join(' · ');
+  return esito;
+}
 export function x50DaMisure(misure){
   const v=(misure||[]).filter(x=>x>0).sort((a,b)=>a-b);
   if(v.length<2) return null;
