@@ -44531,6 +44531,28 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/!fr\.calcolabile\b/g) || []).length, 1, "`!fr.calcolabile` resta in UN punto solo: il bivio del riquadro, che poi chiede la mediana");
   });
 
+  test("⛔ Genesi · un numero scritto in un campo viene riletto uguale: niente arrotondamenti che diventano dati (28/11)", () => {
+    /* Misurato sullo schermo: carica salvata 112,5 kg → campo «113» → al primo tocco su un altro parametro il
+       progetto passa a 113 kg e l'esplosivo totale da 2.700 a 2.712. Il campo era scritto con zero decimali. */
+    const F = genesi.decimaliFedeli;
+    eq([F(112.5, 0), F(113, 0), F(58, 0), F(12.25, 1), F(12.3, 1), F(10, 1), F(1250.55, 1), F(2.2, 2), F(0.85, 2)], [1, 0, 0, 2, 1, 1, 2, 2, 2], "almeno le cifre chieste, e in più solo quelle che servono a non perdere il numero");
+    eq([F(58.3124382, 0), F(1 / 3, 2), F(112.91666, 0)], [3, 3, 3], "il tetto è tre decimali (grammi, millimetri): oltre è il rumore di un conto");
+    eq([F(0.1 + 0.2, 1), F(4.35 * 100 / 100, 2), F(2.675, 2)], [1, 2, 3], "il rumore dei numeri in virgola mobile non aggiunge cifre (0,1+0,2 è 0,3)");
+    eq([F(NaN, 1), F(null, 2), F(undefined, 0), F("abc", 1), F(Infinity, 2)], [1, 2, 0, 1, 2], "un valore che non è un numero non decide niente: restano le cifre chieste");
+    eq([F(112.5, 0, 0), F(112.5, 2, 1), F(-12.25, 1)], [0, 2, 2], "il tetto esplicito vale; il minimo non scende mai; il segno non conta");
+    // la proprietà che conta, a tappeto: scritto con quelle cifre e riletto, è lo stesso numero (entro il tetto)
+    let persi = 0, provati = 0, seme = 99; const rnd = () => (seme = (seme * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let i = 0; i < 5000; i++) { const dec = i % 3, cifre = i % 4, x = +(rnd() * 2000).toFixed(cifre); provati++;
+      if (cifre <= 3 && Math.abs(+x.toFixed(F(x, dec)) - x) > 1e-9) persi++; }
+    eq([provati, persi], [5000, 0], "5.000 numeri fino a tre decimali: nessuno cambia fra scritto e riletto");
+
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/perCampo\(\+v, derivato \? _d : decimaliFedeli\(\+v, _d\)\)/.test(pag) && !/perCampo\(\+v, dec == null \? 2 : dec\)/.test(pag), "nella pagina `gsv` scrive il campo con le cifre fedeli, salvo i numeri dichiarati derivati");
+    eq((pag.match(/scartoCaricheProprie\(D2\.holes, D2\.kg\)\),0,true\); \}/g) || []).length, 1, "il derivato dichiarato è UNO: l'esplosivo totale, che la pagina calcola e non rilegge");
+    eq((pag.match(/gsv\([^;]*,true\)/g) || []).length, 1, "e nessun altro campo si è preso l'eccezione (la carica automatica non ne ha bisogno: il modulo la dà già intera)");
+    eq(genesi.caricaForoDaGeometria({ diam: 102, prof: 10, sub: 0.9, stem: 2.2, densita: 0.82 }) % 1, 0, "la carica automatica è un numero intero di chili: non c'è niente da arrotondare nel campo");
+  });
+
   test("Genesi · nella tabella dei fori, sul telefono, una cella tiene cinque caratteri senza tagliarli (28/11)", () => {
     /* Misurato nel browser (il banco è `genesi-tabella-celle`): cella larga 49 px, 35 utili, «10,25» ne chiede 38. */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");

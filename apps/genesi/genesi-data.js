@@ -3247,6 +3247,19 @@ export function cmpForiPropri(kpi){
    elimina — e la riga sotto finiva con un separatore appeso al niente. Qui si compone una volta: il nome (o
    «Volata senza nome», dichiarato), e sotto solo i pezzi che ci sono, uniti senza separatori orfani.
    `dataScritta` la dà chi chiama, già formattata (o vuota se la data non esiste). */
+/* ⛔ 28/11 — UN NUMERO SCRITTO IN UN CAMPO VIENE RILETTO: NON SI PUÒ ARROTONDARLO. Misurato sullo schermo: una
+   volata salvata con la carica a 112,5 kg si apriva col campo che mostrava «113» (zero decimali); il progetto
+   teneva ancora 112,5 (MIC 112,5, totale 2.700), ma appena si cambiava UN ALTRO parametro la pagina rileggeva
+   tutti i campi — e la carica diventava 113, il totale 2.712. Stessa strada per una profondità «12,25» (campo a
+   un decimale: 12,3) e per l'esplosivo totale scritto a mano (2.710 → carica 112,9 → mostrata 113 → 2.712).
+   Qui si dice quanti decimali servono perché il numero, riletto, sia lo stesso: almeno `dec`, al più `max`
+   (3: grammi e millimetri — oltre è rumore di un conto, non un dato). */
+export function decimaliFedeli(v, dec, max){
+  const x = +v, lo = Math.max(0, Math.floor(+dec) || 0), hi = Math.max(lo, max === undefined ? 3 : (Math.floor(+max) || 0));
+  if (!Number.isFinite(x)) return lo;
+  for (let d = lo; d < hi; d++) if (Math.abs(+x.toFixed(d) - x) < 1e-9) return d;
+  return hi;
+}
 export function rigaVolataSalvata(v, dataScritta){
   const o = v || {}, pulito = (x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '');
   const nome = pulito(o.nome), email = pulito(o.autore && o.autore.email), sintesi = pulito(o.sintesi);

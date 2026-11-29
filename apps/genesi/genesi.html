@@ -1364,7 +1364,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    parola per parola in `genesi-data.js` — vedi la sua intestazione. Restano
    qui `riconStorico`, `riconSave`, `riconRender` e `_riconCampoHtml`, che
    leggono `localStorage`, il DOM o lo stato del progetto aperto. */
-         _rEsc, rigaVolataSalvata, _riconParseCampo, _riconRiassuntoCampo, riconDelta, csvRiconciliazione,
+         _rEsc, rigaVolataSalvata, decimaliFedeli, _riconParseCampo, _riconRiassuntoCampo, riconDelta, csvRiconciliazione,
          idForoNuovo, confrontoPerForo, foriDaDesign,
 /* `campoMisurato` risponde alla stessa domanda per i DUE posti che rileggono un
    consuntivo già salvato — la riga di storico qui sotto e il CSV che esce
@@ -1591,10 +1591,17 @@ function gvv(id){ const r = gLeggi(id); return r.ok ? r.valore : NaN; }
    Nei campi si usa `perCampo`, che NON mette il punto delle migliaia: se lo
    mettesse, l'esplosivo totale «4.680» rientrerebbe come ambiguo e l'app
    rifiuterebbe un valore che ha scritto lei. */
-function gsv(id, v, dec){
+/* ⛔ 28/11 — `dec` è il MINIMO, non un arrotondamento: un campo viene riletto (ogni modifica rilegge tutti i
+   parametri), quindi il numero ci si scrive con le cifre che servono a ritrovarlo uguale — `decimaliFedeli`, nel
+   modulo. Prima «112,5 kg» diventava «113» nel campo, e 113 nel progetto al primo tocco altrove.
+   `derivato` (quarto argomento) è per l'UNICO numero che la pagina calcola, mostra in un campo e non rilegge
+   come dato: l'esplosivo totale (fori × carica, più gli scarti). Lì l'arrotondamento è una scelta di lettura, e
+   resta. La carica automatica non ne ha bisogno: il modulo la dà già arrotondata al chilo. */
+function gsv(id, v, dec, derivato){
   const e = $(id); if(!e) return;
   if(v == null || !isFinite(+v)){ e.value = ''; return; }
-  e.value = e.type === 'number' ? String(+v) : perCampo(+v, dec == null ? 2 : dec);
+  const _d = dec == null ? 2 : dec;
+  e.value = e.type === 'number' ? String(+v) : perCampo(+v, derivato ? _d : decimaliFedeli(+v, _d));
 }
 
 /* Le volate sono salvate con la data in forma tecnica («2026-07-30 01:38»),
@@ -8473,7 +8480,7 @@ if($('dKg')) $('dKg').addEventListener('input', ()=>{ D2.kgAuto=false; });
    `caricaTotale`, che è la funzione del blocco G12 e risponde `null` quando
    non c'è niente da moltiplicare — `gsv` un `null` lo scrive come campo vuoto.
    Era la terza scrittura della stessa riga, ed è il difetto della copia debole. */
-function syncKgTot(){ if($('dKgTot')) gsv('dKgTot',caricaTotale(measureGeom2D(D2).n||0, D2.kg, scartoCaricheProprie(D2.holes, D2.kg)),0); }
+function syncKgTot(){ if($('dKgTot')) gsv('dKgTot',caricaTotale(measureGeom2D(D2).n||0, D2.kg, scartoCaricheProprie(D2.holes, D2.kg)),0,true); }
 if($('dKgTot')) $('dKgTot').addEventListener('change', ()=>{
   /* ⛔ E SVUOTARLO NON VUOL DIRE «ZERO CHILI»: qui `tot` diventava 0, il ramo
      non partiva, e il campo restava VUOTO mentre la volata continuava ad avere
