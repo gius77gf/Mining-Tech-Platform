@@ -38,15 +38,17 @@ const srv = createServer((q, s) => {
   let corpo = readFileSync(p);
   /* CONTROPROVA: si rimette la riga di prima, quella che scriveva un conto
      solo senza dire di che cosa fosse. Si tocca la risposta, mai il file. */
-  if (CONTO_UNICO && p.endsWith("genesi/genesi.html")) {
+  if (CONTO_UNICO && p.endsWith("genesi/genesi-data.js")) {
     const prima = corpo.toString("utf8");
     /* ⚠️ Si punta la CHIAMATA, non la dichiarazione: la prima stesura
        sostituiva la prima occorrenza di `_puntiNuvola(e)`, che è
        `function _puntiNuvola(e){` — e la pagina moriva con «Function
        statements require a function name». La controprova «passava» perché
        tutto era rotto, non perché la scritta fosse cambiata. */
-    const dopo = prima.replace("+_puntiNuvola(e)+",
-      "+(e.puntiMostrati?(' · '+gnum(e.puntiMostrati,0)+' punti'):'')+");
+    /* ⏱️ 29/11: la riga la compone `rigaRilievoSalvato` nel MODULO, quindi la
+       chiamata da guastare sta lì e non più nella pagina. */
+    const dopo = prima.replace("_puntiNuvola(o).replace(/^ · /, '')",
+      "(o.puntiMostrati?(gnum(o.puntiMostrati,0)+' punti'):'')");
     if (dopo === prima) { console.error("  ✗ CONTROPROVA INERTE: la chiamata da guastare non c'è più"); process.exitCode = 2; }
     corpo = Buffer.from(dopo, "utf8");
   }

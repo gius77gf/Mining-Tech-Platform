@@ -44589,6 +44589,37 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/title="'\+_rEsc\(_rv\.nome\)\+'">/.test(pag), "il nome intero sta anche nel `title`");
     ok(/\.hg-item \.t b\{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;[^}]*overflow-wrap:anywhere\}/.test(pag) && !/\.hg-item \.t b\{[^}]*white-space:nowrap/.test(pag), "e nel foglio il nome va su due righe (non più tagliato su una), con le parole lunghe che si spezzano");
   });
+  test("⛔ Genesi · il volume di un rilievo salvato ha quattro stati, e l'unità è quella che il visore ha scritto (29/11)", () => {
+    /* Misurato sullo schermo coi record nella forma che il visore scrive: su una nuvola senza coordinate reali il
+       volume è salvato come testo, «1234 u³», e la Home scriveva «volume ≈ — m³». */
+    const V = genesi.volumeRilievo;
+    eq(V(1234), { scritto: true, leggibile: true, valore: 1234, unita: "m³" }, "un numero: metri cubi, come prima");
+    eq(V("1234 u³"), { scritto: true, leggibile: true, valore: 1234, unita: "u³" }, "⛔ il testo del visore senza coordinate: il valore c'è, e l'unità è quella della nuvola");
+    eq([V(0), V("0 u³")].map((x) => [x.scritto, x.leggibile, x.valore, x.unita]), [[true, true, 0, "m³"], [true, true, 0, "u³"]], "⛔ uno zero misurato è scritto e leggibile: non è «nessun volume»");
+    eq([V(undefined), V(null), V("")].map((x) => [x.scritto, x.leggibile, x.valore]), [[false, false, null], [false, false, null], [false, false, null]], "non scritto: niente da dire");
+    eq([V("abc"), V("12 kg"), V(-5), V(NaN), V({}), V("u³")].map((x) => [x.scritto, x.leggibile, x.valore, x.unita]),
+      Array.from({ length: 6 }, () => [true, false, null, null]), "scritto ma non leggibile (una parola, un'altra unità, un negativo): dichiarato, senza valore e senza unità");
+    eq([V("1234"), V(" 12,5 m³ ")].map((x) => [x.valore, x.unita]), [[1234, "m³"], [12.5, "m³"]], "un testo senza unità resta in metri cubi (i record di prima), e la virgola si legge");
+  });
+  test("⛔ Genesi · la riga di un rilievo salvato: il volume con la SUA unità, lo zero misurato, nessun trattino con «m³» accanto (29/11)", () => {
+    const R = genesi.rigaRilievoSalvato;
+    eq(R({ nome: "fronte-nord.las", puntiMostrati: 250000, puntiTotali: 3000000, puntiRitaglio: 41230, volume: 1234 }, "01/08/2026 alle 14:32"),
+      { nome: "fronte-nord.las", senzaNome: false, sotto: "01/08/2026 alle 14:32 · 41.230 punti nel ritaglio · volume ≈ 1.234 m³" }, "la riga piena, coi metri cubi");
+    eq(R({ nome: "cumulo.ply", puntiRitaglio: 12040, volume: "1234 u³" }, "02/08/2026 alle 09:05").sotto,
+      "02/08/2026 alle 09:05 · 12.040 punti nel ritaglio · volume ≈ 1.234 u³ (unità della nuvola, non m³)", "⛔ senza coordinate reali: il valore misurato e la sua unità (prima: «volume ≈ — m³»)");
+    eq([R({ nome: "x", puntiRitaglio: 310, volume: 0 }, "").sotto, R({ nome: "x", puntiRitaglio: 1, volume: "0 u³" }, "").sotto],
+      ["310 punti nel ritaglio · volume ≈ 0 m³", "1 punto nel ritaglio · volume ≈ 0 u³ (unità della nuvola, non m³)"], "⛔ lo zero misurato si scrive (prima: spariva)");
+    eq(R({ nome: "x", puntiMostrati: 88000, puntiTotali: 88000, volume: "abc" }, "").sotto, "88.000 punti caricati · volume non leggibile", "un volume scritto e non leggibile si dichiara");
+    eq(R({ nome: "vecchio", punti: 120000 }, "30/07/2026").sotto, "30/07/2026 · 120.000 punti caricati", "un record di prima, senza volume: com'era");
+    eq([R({}, ""), R(null, ""), R({ nome: "  " }, ""), R({ nome: 42 }, "")].map((x) => [x.nome, x.senzaNome, x.sotto]),
+      Array.from({ length: 4 }, () => ["Rilievo senza nome", true, ""]), "senza nome (o con un nome che non è testo): dichiarato, mai «undefined»");
+    ok(!/undefined|null|NaN|—| · $|^ · | ·  · /.test(JSON.stringify([R({}, "d"), R({ volume: "abc" }, ""), R({ volume: 5 }, ""), R({ puntiRitaglio: 3 }, "")].map((x) => x.sotto))),
+      "nessuna parola del codice, nessun trattino e nessun separatore orfano, qualunque pezzo manchi");
+
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq([(pag.match(/gnum\(e\.volume,1\)\+' m³'/g) || []).length, (pag.match(/_rr=rigaRilievoSalvato\(e, /g) || []).length, (pag.match(/_puntiNuvola/g) || []).length > 0 && /import[^;]*_puntiNuvola/.test(pag)],
+      [0, 1, false], "la Home compone la riga col modulo: non formatta più il volume da sé, e non importa più il pezzo che usava");
+  });
 
   test("⛔ Genesi · gli strumenti del pannello 3D leggono la virgola, non restano muti, e la legenda disegna il suo campione (28/11)", () => {
     /* Seconda passata, misurata nel browser (il banco è `genesi-pannello-3d`): pezzatura obiettivo «35,5» letta 35

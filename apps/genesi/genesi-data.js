@@ -3266,6 +3266,32 @@ export function rigaVolataSalvata(v, dataScritta){
   return { nome: nome || 'Volata senza nome', senzaNome: !nome,
     sotto: [pulito(dataScritta) || 'senza data', email, sintesi].filter(Boolean).join(' · ') };
 }
+/* ⛔ 29/11 — LA RIGA DI UN RILIEVO SALVATO, NELLA HOME. Misurato sullo schermo coi record NELLA FORMA CHE IL VISORE
+   SCRIVE DAVVERO (le fixture dei banchi avevano `volume: 1234` e la data già all'italiana: guardavano il posto
+   giusto con dati che il visore non produce):
+   · su una nuvola senza coordinate reali il visore salva il volume come TESTO, con la sua unità — «1234 u³»,
+     unità della nuvola. La Home lo passava al formato dei numeri e scriveva «volume ≈ — m³»: il valore misurato
+     sparito, e accanto un'unità che il visore aveva detto di non poter dichiarare;
+   · un volume misurato a zero non compariva affatto, come se nessuno l'avesse calcolato;
+   · la data usciva in forma tecnica («2026-08-01 14:32») a due dita dalle volate, che la scrivono all'italiana.
+   Il volume ha quattro stati e si dicono tutti: non scritto (niente), in metri cubi, in unità della nuvola
+   (dichiarate), scritto ma non leggibile (dichiarato: non un trattino con un'unità accanto).
+   `dataScritta` la dà chi chiama, già formattata (o vuota se la data non esiste). */
+export function volumeRilievo(v){
+  if (v === undefined || v === null || v === '') return { scritto: false, leggibile: false, valore: null, unita: null };
+  const m = typeof v === 'string' ? /^\s*(\d+(?:[.,]\d+)?)\s*(u³|m³)?\s*$/.exec(v) : null;
+  const n = typeof v === 'number' ? v : (m ? +m[1].replace(',', '.') : NaN);
+  if (!(Number.isFinite(n) && n >= 0)) return { scritto: true, leggibile: false, valore: null, unita: null };
+  return { scritto: true, leggibile: true, valore: n, unita: (m && m[2] === 'u³') ? 'u³' : 'm³' };
+}
+export function rigaRilievoSalvato(e, dataScritta){
+  const o = e || {}, pulito = (x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '');
+  const nome = pulito(o.nome), vol = volumeRilievo(o.volume);
+  const volume = !vol.scritto ? '' : !vol.leggibile ? 'volume non leggibile'
+    : 'volume ≈ ' + gnum(vol.valore, 1) + (vol.unita === 'u³' ? ' u³ (unità della nuvola, non m³)' : ' m³');
+  return { nome: nome || 'Rilievo senza nome', senzaNome: !nome,
+    sotto: [pulito(dataScritta), _puntiNuvola(o).replace(/^ · /, ''), volume].filter(Boolean).join(' · ') };
+}
 export function sintesiVolata(k){
   if (!k || typeof k !== 'object') return '';
   const propri = _cmpNum(k.foriPropri), tipo = _cmpNum(k.fragTipo);
