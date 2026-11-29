@@ -4092,6 +4092,8 @@ export function x50DaMisure(misure){
    (massimo del valore assoluto della somma) e `singolo` (il massimo
    dell'onda da sola), così la pagina può dire di quanto la volata amplifica
    il foro singolo. Entrata identica, provata su 20.000 casi. */
+/* il passo di tempo più fitto che la somma ritardata sa trattare: 0,05 ms, cioè 20.000 Hz */
+const ONDA_PASSO_MIN_MS = 0.05;
 export function ondaDaCsv(testo){
   const rows=leggiCsv(testo).righe
     .filter(p=>p.length>=2)
@@ -4113,7 +4115,25 @@ export function ondaDaCsv(testo){
      scenda mai e che dall'inizio alla fine sia andato avanti. */
   for(let i=1;i<t.length;i++) if(t[i]<t[i-1]) return null;
   if(!(t[t.length-1]>t[0])) return null;
-  const dt=Math.max(0.05,(t[t.length-1]-t[0])/(t.length-1));
+  /* ⛔ 29/11: UN PASSO PIÙ FITTO DI 0,05 ms NON SI ALLARGA, SI RIFIUTA. Qui
+     sotto c'era solo `Math.max(0.05, passo)`: se il file avanzava di meno, il
+     passo veniva portato a 0,05 e l'onda si leggeva STIRATA nel tempo, senza
+     dirlo. Il caso vero è il più comune che ci sia: molti sismografi
+     esportano il tempo in SECONDI (0 · 0,001 · 0,002 a 1 kHz). Misurato con
+     la stessa onda di 200 campioni scritta nei due modi: in ms composito
+     4,22 mm/s (amplificazione ×1,07); in secondi «dt 0,05 ms», composito
+     3,94 mm/s e ×1,00 — cioè un'onda schiacciata in 10 ms, dove i fori non si
+     sovrappongono mai, e un PPV previsto più basso e tranquillo. Né in ms né
+     in secondi quel conto è l'onda del file: non è un numero da mostrare.
+     Non si indovina l'unità: si rifiuta, e `ondaPercheNo` dice che cosa è
+     stato letto e che cosa fare. */
+  /* ⚠️ con la tolleranza: 199 passi da 0,05 fanno 9,95, e 9,95/199 in virgola
+     mobile è 0,04999999999999999 — senza, un file a 20.000 Hz ESATTI veniva
+     rifiutato dicendo «sarebbe a 20.000 Hz, e Genesi legge fino a 20.000 Hz».
+     Trovato dal banco, non dalla prova a tre campioni (0,1/2 fa 0,05 giusto). */
+  const passo=(t[t.length-1]-t[0])/(t.length-1);
+  if(passo<ONDA_PASSO_MIN_MS*(1-1e-6)) return null;
+  const dt=Math.max(ONDA_PASSO_MIN_MS,passo);
   return {t,a,dt};
 }
 /* Perché `ondaDaCsv` ha detto di no, con le parole per chi ha il file in
@@ -4126,8 +4146,16 @@ export function ondaPercheNo(testo){
   if(/\bTran\b[^A-Za-z\n]+Vert\b[^A-Za-z\n]+Long\b/i.test(s))
     return 'Questo è l’export di un sismografo a canali (Tran / Vert / Long) senza la colonna del tempo: Genesi per ora legge due colonne, tempo in ms e ampiezza. Esporta un solo canale col suo tempo, oppure aggiungi la colonna del tempo in un foglio di calcolo.';
   const rows=leggiCsv(s).righe.filter(p=>p.length>=2).map(p=>[numIt(p[0]), numIt(p[1])]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
-  if(rows.length>=3)
+  if(rows.length>=3){
+    const tt=rows.map(r=>r[0]); let cresce=tt[tt.length-1]>tt[0];
+    for(let i=1;i<tt.length;i++) if(tt[i]<tt[i-1]) cresce=false;
+    if(cresce){
+      const passo=(tt[tt.length-1]-tt[0])/(tt.length-1), hz=Math.round(1000/passo);
+      const n=(v,d)=>v.toLocaleString('it-IT',{maximumFractionDigits:d,useGrouping:true});
+      return 'Il tempo avanza di '+n(passo,6)+' per campione: letto in millisecondi sarebbe un campionamento a '+n(hz,0)+' Hz, e Genesi legge fino a '+n(1000/ONDA_PASSO_MIN_MS,0)+' Hz (un passo di '+n(ONDA_PASSO_MIN_MS,2)+' ms). Se la colonna del tempo è in secondi, moltiplicala per 1000 e reimporta: Genesi vuole il tempo in ms.';
+    }
     return 'La prima colonna non è un tempo: non cresce dall’inizio alla fine. Servono due colonne, tempo in ms e ampiezza (tempo_ms;ampiezza).';
+  }
   return 'CSV non valido: servono almeno tre righe con due colonne, tempo in ms e ampiezza (tempo_ms;ampiezza).';
 }
 export function tempiDetonazione(design){

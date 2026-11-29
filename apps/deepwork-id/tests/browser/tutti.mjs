@@ -540,6 +540,8 @@ const BANCHI = [
   ['misure del cumulo di Genesi · controprova', 'genesi-misure-cumulo.mjs', ['--controprova'], true],
   ["in Genesi una frase detta con una finestra aperta si legge: niente le si dipinge sopra", 'genesi-frase-sopra-le-finestre.mjs', []],
   ['frase sopra le finestre di Genesi · controprova', 'genesi-frase-sopra-le-finestre.mjs', ['--controprova'], true],
+  ["nella Signature-hole di Genesi un'onda col tempo in secondi non entra come se fosse in millisecondi", 'genesi-signature-hole-file.mjs', []],
+  ['file della Signature-hole di Genesi · controprova', 'genesi-signature-hole-file.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],

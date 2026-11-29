@@ -4621,7 +4621,7 @@ if($('sigClose')) $('sigClose').onclick=()=>{ $('sigModal').style.display='none'
 if($('sigImport')) $('sigImport').onclick=()=>$('sigFile').click();
 if($('sigFile')) $('sigFile').onchange=async(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const _sigTesto=await f.text(), sig=ondaDaCsv(_sigTesto); e.target.value=''; if(!sig){ toast(ondaPercheNo(_sigTesto), 'err'); return; } _sigData=sig; _sigNome=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,40); sigRender(); };
 if($('sigExport')) $('sigExport').onclick=()=>{
-  if(!_sigComp){ toast('Importa prima un&rsquo;onda'); return; }
+  if(!_sigComp){ toast('Importa prima un’onda'); return; }
   const c=_sigComp; let csv='tempo_ms;ampiezza\n';
   for(let i=0;i<c.steps;i++) csv+=(i*c.dt).toFixed(2)+';'+c.comp[i].toFixed(4)+'\n';
   const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);

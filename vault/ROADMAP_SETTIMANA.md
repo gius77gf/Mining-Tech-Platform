@@ -4406,6 +4406,30 @@
   (prima la frase si stringeva in metà schermo: 195 px su 390, sette righe per un rifiuto; ora 351).
   Banco `genesi-frase-sopra-le-finestre` (6 prove: tre finestre col gesto vero, i 22 piani fissi
   contati, la larghezza; sul vero non curato 1 su 6; controprova 2 iniezioni su 2, 3 righe su 3).
+- [x] **Genesi — Signature-hole: un'onda col tempo in secondi non entra come se fosse in millisecondi** *(29/11)*
+  Usata la finestra come chi ha in mano il file del sismografo. La **stessa onda** di 200 campioni:
+  col tempo in **millisecondi** → «dt 0,50 ms», PPV composito **4,22 mm/s** (amplificazione ×1,07);
+  col tempo in **secondi** — come lo esportano molti sismografi — entrava **senza una parola** come
+  «dt 0,05 ms», composito **3,94 mm/s**, ×1,00. Causa: `ondaDaCsv` portava a 0,05 ms ogni passo più
+  fitto (`Math.max(0.05, passo)`), quindi l'onda si leggeva schiacciata, i fori non si
+  sovrapponevano mai e la previsione usciva **più bassa e tranquilla**. Né in ms né in secondi quel
+  conto era l'onda del file. C'era perfino una prova che lo blindava («il passo non scende sotto
+  0,05 ms»).
+  Cura (solo il **lettore**; la somma ritardata non è toccata): un passo sotto 0,05 ms si
+  **rifiuta**, e `ondaPercheNo` dice che cosa ha letto e che cosa fare **senza indovinare
+  l'unità**: «Il tempo avanza di 0,001 per campione: letto in millisecondi sarebbe un campionamento
+  a 1.000.000 Hz, e Genesi legge fino a 20.000 Hz… Se la colonna del tempo è in secondi,
+  moltiplicala per 1000 e reimporta».
+  ⚠️ Il banco ha bocciato la prima stesura della cura: 200 campioni a 0,05 ms **esatti** venivano
+  rifiutati (9,95/199 in virgola mobile fa 0,04999…) con una frase che si contraddiceva. La prova a
+  tre campioni non lo vedeva. Ora c'è la tolleranza, e la prova a 200 campioni in `run-kpi`.
+  In più: «Esporta composito» senza onda diceva «Importa prima un**&rsquo;**onda», col codice HTML
+  a vista. Banco `genesi-signature-hole-file` (7 prove, senza numeri del composito scritti dentro;
+  sul vero non curato 5 su 7; controprova 2 iniezioni su 2, 2 righe mirate su 2).
+  ⏱️ Dichiarato, NON fatto: un file a più di 20.000 Hz in millisecondi oggi è rifiutato con la sua
+  frase (prima veniva deformato in silenzio); leggerlo davvero vuol dire ricampionare — è un lavoro
+  sul motore, non una correzione. E nella finestra c'è scritto «il metodo dei big (Orica AVM)»: se
+  nominare un prodotto concorrente sia opportuno è una scelta del fondatore.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
@@ -10914,8 +10938,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **524 esecuzioni** che
-  aprono le pagine in un browser vero, da **241** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **526 esecuzioni** che
+  aprono le pagine in un browser vero, da **242** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

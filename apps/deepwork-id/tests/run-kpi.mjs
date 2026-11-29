@@ -28028,7 +28028,16 @@ console.log("\n— Campo: i file che escono —");
     ok(/almeno tre righe/.test(v.ondaPercheNo("boh")), "un file che non c'entra: dice che cosa serve");
     ok(/almeno tre righe/.test(v.ondaPercheNo(null)), "null non rompe");
     eq(v.ondaDaCsv(""), null); eq(v.ondaDaCsv(null), null, "vuoto o assente: null, non un'onda da zero campioni");
-    eq(v.ondaDaCsv("0;1\n0.01;2\n0.02;3\n").dt, 0.05, "il passo non scende sotto 0,05 ms");
+    eq(v.ondaDaCsv("0;1\n0.01;2\n0.02;3\n"), null, "⛔ un passo più fitto di 0,05 ms NON si allarga a 0,05 (com'era: l'onda si leggeva stirata nel tempo, in silenzio): si rifiuta");
+    eq(v.ondaDaCsv("0;1\n0.05;2\n0.1;3\n").dt, 0.05, "0,05 ms esatti (20.000 Hz) si leggono");
+    { let fitta = ""; for (let i = 0; i < 200; i++) fitta += (i * 0.05).toFixed(2) + ";" + (i % 7) + "\n";
+      const o = v.ondaDaCsv(fitta); ok(o && o.t.length === 200 && o.dt === 0.05, "⛔ e 200 campioni a 0,05 ms si leggono anche loro: 9,95/199 in virgola mobile fa 0,04999…, e senza tolleranza il limite compreso diventava escluso"); }
+    const inSecondi = "t_s;v\n0;0\n0.001;2\n0.002;-1\n0.003;0.5\n", inMs = "t_ms;v\n0;0\n1;2\n2;-1\n3;0.5\n";
+    eq(v.ondaDaCsv(inSecondi), null, "⛔ la stessa onda col tempo in SECONDI (1 kHz) non entra come se fosse in ms");
+    eq(v.ondaDaCsv(inMs).dt, 1, "scritta in ms entra, passo 1 ms");
+    const perche = v.ondaPercheNo(inSecondi);
+    ok(/avanza di 0,001 per campione/.test(perche) && /1\.000\.000 Hz/.test(perche) && /fino a 20\.000 Hz/.test(perche) && /in secondi, moltiplicala per 1000/.test(perche), "e la ragione dice che cosa è stato letto e che cosa fare, senza indovinare l'unità: " + perche);
+    ok(/non è un tempo/.test(v.ondaPercheNo("3;1\n2;2\n1;3\n0;4\n")) && !/Hz/.test(v.ondaPercheNo("3;1\n2;2\n1;3\n0;4\n")), "un tempo che scende resta «non è un tempo», non diventa una questione di passo");
     eq(v.ondaDaCsv("0;1;99\n1;2;99\n2;3;99\n"), { t: [0, 1, 2], a: [1, 2, 3], dt: 1 }, "le colonne oltre la seconda si ignorano");
   });
   test("⛔ Genesi · _sitoParseCsv: i referti del sismografo, e l'ambiguità della virgola italiana", () => {
