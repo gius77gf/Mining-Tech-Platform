@@ -5477,7 +5477,8 @@ export function computeEnergia2D(D2){ energiaSuMaglia(D2.holes, D2.prof, D2.S, D
    Da lì: «MIC 696 kg — partono insieme a 0 ms» (la vera è 58), «PPV 44,0 mm/s — SUPERA» (la vera è 6,4), e il piano
    d'innesco XML — quello che legge chi programma i detonatori — con ogni foro a `0.0` e nessun avviso.
    `ritardiDellaSequenza` risponde UNA volta alla domanda «con quali due ritardi si sequenzia?»:
-     · il ritardo fra FORI serve a tutte le sequenze tranne «riga» (che lungo la fila usa un passo fisso di 1,5 ms);
+     · il ritardo fra FORI serve a tutte le sequenze (fino al 29/11 la «riga» usava un passo fisso di 1,5 ms lungo la
+       fila e lo ignorava: deciso col fondatore che anche lei lo usa — vedi `sequenzaSuMaglia`);
      · il ritardo fra FILE: ASSENTE (`undefined`, una volata salvata prima che il campo esistesse) o ZERO vale due
        volte quello fra fori, com'era; SCRITTO e illeggibile (`null`, `''`, una parola) è un dato mancante — ma solo
        se le file sono più d'una, se no non serve a nessuno.
@@ -5488,7 +5489,7 @@ export function computeEnergia2D(D2){ energiaSuMaglia(D2.holes, D2.prof, D2.S, D
 export function ritardiDellaSequenza(tHole, tRowRaw, nFile, sequenza){
   const num = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
   const tH = num(tHole), foroNoto = Number.isFinite(tH) && tH >= 0;
-  const usaForo = (sequenza || 'diagonale') !== 'riga', piuFile = +nFile > 1;
+  const usaForo = true, piuFile = +nFile > 1;
   const filaAssente = tRowRaw === undefined || tRowRaw === 0, tR = num(tRowRaw);
   const filaScritta = !filaAssente && Number.isFinite(tR) && tR > 0;
   /* la fila: scritta e leggibile → lei; assente o zero → 2× i fori (se i fori si leggono); scritta e illeggibile → non nota */
@@ -5514,6 +5515,19 @@ export function sequenzaSuMaglia(H, tHole, tRowRaw, S, dir, sequenza){
   }
   /* i due ritardi di sempre: con valori leggibili `tRow` è esattamente `tRowRaw||tHole*2` */
   const tRow=(_rit.tFila===null) ? 0 : _rit.tFila;
+  /* ⏱️ 29/11 — DUE DECISIONI DEL FONDATORE (in conversazione).
+     «RIGA PER RIGA»: dentro la fila i fori partono col ritardo FORO, da un lato all'altro a partire dal primo foro di
+     QUELLA fila; la fila dopo parte quando la precedente è finita, più il ritardo FILA. Prima lungo la fila c'era un
+     passo fisso di 1,5 ms (il ritardo foro era ignorato) e la fila dopo partiva al ritardo fila dall'inizio. Con la
+     sola formula della diagonale le due modalità sarebbero state identiche: la differenza è che le file non si
+     sovrappongono.
+     «DIAGONALE»: il primo foro che spara è a 0 ms. Con le file sfalsate la distanza si misurava dal foro più esterno
+     di TUTTE le file, che stava nella seconda: in una delle due direzioni nessun foro partiva a 0 (il primo a 21 ms).
+     Tutti i tempi calcolati scalano insieme; l'ordine non cambia; i ritardi messi a mano restano quelli scritti. */
+  const _rigaDi = (h)=>rys.indexOf(Math.round(h.my*10));
+  const _inizioFila = []; if(seq==='riga'){ let t0=0;
+    for(let r=0;r<nRow;r++){ const xs=H.filter(h=>_rigaDi(h)===r).map(h=>h.mx); _inizioFila[r]={ t0, min:Math.min(...xs), max:Math.max(...xs) };
+      t0 += (Math.max(...xs)-Math.min(...xs))/Snom*tHole + tRow; } }
   H.forEach(h=>{
     const rowI=rys.indexOf(Math.round(h.my*10));
     const cd=(dir==='sx'?(h.mx-minMx):(maxMx-h.mx))/Snom;
@@ -5521,9 +5535,13 @@ export function sequenzaSuMaglia(H, tHole, tRowRaw, S, dir, sequenza){
     let t;
     if(seq==='vcut') t=rowI*tRow + cc*tHole;
     else if(seq==='box') t=Math.abs(rowI-centerRow)*tRow + cc*tHole;
-    else if(seq==='riga') t=rowI*tRow + cd*1.5;
+    else if(seq==='riga'){ const F=_inizioFila[rowI]; t=F.t0 + (dir==='sx'?(h.mx-F.min):(F.max-h.mx))/Snom*tHole; }
     else t=rowI*tRow + cd*tHole;
     h.tCalc=+t.toFixed(1);
+  });
+  const _scala = (seq==='diagonale') ? Math.min(...H.map(h=>h.tCalc)) : 0;
+  H.forEach(h=>{
+    h.tCalc=+(h.tCalc-_scala).toFixed(1);
     h.tDet = (h.tMano!=null && isFinite(h.tMano)) ? +(+h.tMano).toFixed(1) : h.tCalc;
   });
   H.map((h,i)=>i).sort((a,b)=>H[a].tDet-H[b].tDet).forEach((i,k)=>{ H[i].seq=k; });

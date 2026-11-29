@@ -2053,8 +2053,9 @@ function buildSim(){
     for(let i=0;i<n;i++){                                          // fallback demo manuale: una fila, sequenza ricostruita
       let td;
       if(_sq==='vcut'||_sq==='box') td = Math.abs(i-(n-1)/2)*rit;  // dal centro verso i lati (coppie simultanee)
-      else if(_sq==='riga') td = ((P.dir==='sx') ? i : (n-1-i))*1.5; // fila quasi simultanea
-      else td = ((P.dir==='sx') ? i : (n-1-i))*rit;                // diagonale: dal lato di partenza
+      /* ⏱️ 29/11 — anche la «riga» col ritardo tra fori, da un lato all'altro (decisione del fondatore, la stessa di
+         `sequenzaSuMaglia`): con una fila sola è la stessa cosa della diagonale. Prima: passo fisso di 1,5 ms */
+      else td = ((P.dir==='sx') ? i : (n-1-i))*rit;                // riga e diagonale: dal lato di partenza
       const x = i*INTERASSE + INTERASSE/2;
       const h = (P.foriH && P.foriH[i]!=null) ? P.foriH[i] : prof;
       fori.push({ i, x, tDet: td, prof:h, h, cz: quotaCresta(P.profilo, x), zoff:0, kg:P.kg });

@@ -28644,11 +28644,41 @@ console.log("\n— Campo: i file che escono —");
     for (const sequenza of ["diagonale", "vcut", "box", "riga"]) for (const dir of ["sx", "dx"]) varianti.push([42, dir === "dx" ? undefined : 84, 3.5, dir, sequenza]);   // ⏱️ 28/11: `undefined` (fila ASSENTE → 2× i fori), non più `null`: una fila scritta e illeggibile è un dato mancante — vedi la prova sotto
     for (const gen of casi) for (const [tHole, tRow, S, dir, sequenza] of varianti) {
       const A = gen(), B = gen();
-      const lastA = vecchia(A, tHole, tRow, S, dir, sequenza);
+      /* ⏱️ 29/11 — decisioni del fondatore: la «riga» ha una prova sua (qui sotto); la «diagonale» è la vecchia forma
+         SCALATA perché il primo foro calcolato sia a 0 ms (i ritardi a mano restano quelli scritti) */
+      if (sequenza === "riga") continue;
+      let lastA = vecchia(A, tHole, tRow, S, dir, sequenza);
+      if (sequenza === "diagonale" && A.length) {
+        const sc = Math.min(...A.map((h) => h.tCalc));
+        A.forEach((h) => { h.tCalc = +(h.tCalc - sc).toFixed(1); h.tDet = (h.tMano != null && isFinite(h.tMano)) ? +(+h.tMano).toFixed(1) : h.tCalc; });
+        A.map((h, i) => i).sort((a, b) => A[a].tDet - A[b].tDet).forEach((i, k) => { A[i].seq = k; });
+        lastA = Math.max(...A.map((h) => h.tDet));
+      }
       const lastB = genesi.sequenzaSuMaglia(B, tHole, tRow, S, dir, sequenza);
       eq(lastB, lastA, `${A.length} fori, ${sequenza}/${dir}: lastDet deve coincidere`);
       eq(B, A, `${A.length} fori, ${sequenza}/${dir}: la nuova forma deve coincidere byte per byte con la vecchia`);
     }
+  });
+  test("⛔ Genesi · sequenza «riga per riga» (29/11, decisione del fondatore): ritardo FORO lungo la fila, la fila dopo parte a fine fila + ritardo fila", () => {
+    const M = () => [{ mx: 0, my: 0 }, { mx: 3.5, my: 0 }, { mx: 7, my: 0 }, { mx: 1.75, my: 3 }, { mx: 5.25, my: 3 }, { mx: 8.75, my: 3 }];
+    const A = M(); const last = genesi.sequenzaSuMaglia(A, 42, 84, 3.5, "sx", "riga");
+    eq(A.map((h) => h.tDet), [0, 42, 84, 168, 210, 252], "da sinistra: 0/42/84, poi la seconda fila dal SUO primo foro, a 84 + 84 = 168 — anche se è sfalsata");
+    eq(last, 252, "e l'ultimo foro è quello che chiude la seconda fila");
+    const B = M(); genesi.sequenzaSuMaglia(B, 42, 84, 3.5, "dx", "riga");
+    eq(B.map((h) => h.tDet), [84, 42, 0, 252, 210, 168], "da destra è lo specchio: nessuna fila si sovrappone alla precedente");
+    const C = M(); genesi.sequenzaSuMaglia(C, 42, 84, 3.5, "sx", "diagonale");
+    ok(JSON.stringify(C.map((h) => h.tDet)) !== JSON.stringify(A.map((h) => h.tDet)), "e non è la diagonale: lì la seconda fila parte mentre la prima è in corso");
+    const D = M(); D[1].tMano = 5; genesi.sequenzaSuMaglia(D, 42, 84, 3.5, "sx", "riga");
+    eq(D[1].tDet, 5, "un ritardo messo a mano resta quello scritto");
+  });
+  test("⛔ Genesi · sequenza «diagonale» (29/11, decisione del fondatore): il primo foro che spara è a 0 ms, in tutte e due le direzioni", () => {
+    const M = () => [{ mx: 0, my: 0 }, { mx: 3.5, my: 0 }, { mx: 7, my: 0 }, { mx: 1.75, my: 3 }, { mx: 5.25, my: 3 }, { mx: 8.75, my: 3 }];
+    for (const dir of ["sx", "dx"]) { const A = M(); const last = genesi.sequenzaSuMaglia(A, 42, 84, 3.5, dir, "diagonale");
+      eq(Math.min(...A.map((h) => h.tDet)), 0, `${dir}: il primo foro a 0 (con le file sfalsate e «dx» prima partiva a 21)`);
+      ok(last > 0, `${dir}: la sequenza ha una durata`); }
+    /* le due direzioni NON durano uguale, e non devono: con le file sfalsate la seconda fila sta spostata verso un lato */
+    const A = M(), B = M(); genesi.sequenzaSuMaglia(A, 42, 84, 3.5, "sx", "diagonale"); genesi.sequenzaSuMaglia(B, 42, 84, 3.5, "dx", "diagonale");
+    eq([Math.max(...A.map((h) => h.tDet)), Math.max(...B.map((h) => h.tDet))], [189, 147], "da sinistra 189 ms, da destra 147 (prima 168 ms con il primo foro a 21): lo sfalsamento vale mezzo interasse");
   });
   test("⛔ Genesi · sequenzaSuMaglia: senza fori non tocca niente, ritorna 0, non solleva errori", () => {
     eq(genesi.sequenzaSuMaglia(null, 42, 84, 3.5, "sx", "diagonale"), 0);
@@ -44798,7 +44828,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(N(con(42, null, 1)), "", "una fila sola: il ritardo tra file non serve a nessuno, parte");
     const una = N(con(null, "abc", 1));
     ok(/perché il ritardo tra fori non è un numero leggibile/.test(una) && !/ritardo tra file|due ritardi/.test(una), "e con una fila sola la ragione nomina SOLO il ritardo che serve, non quello tra file che è rovinato ma non conta", una);
-    eq(N(con(null, 84, 2, "riga")), "", "«riga per riga» non usa il ritardo tra fori: parte");
+    ok(/ritardo tra fori/.test(N(con(null, 84, 2, "riga"))), "⏱️ 29/11 (decisione del fondatore): «riga per riga» USA il ritardo tra fori lungo la fila — senza, non parte e lo dice", N(con(null, 84, 2, "riga")));
     const aMano = con(null, 84); aMano.holes.forEach((h, i) => { h.tMano = i * 10; }); genesi.sequenzaSuMaglia(aMano.holes, null, 84, 3.5, "sx", "diagonale");
     eq(N(aMano), "", "ogni foro col suo ritardo scritto a mano: parte anche col ritardo del progetto illeggibile");
     const quasi = con(null, 84); quasi.holes.forEach((h, i) => { if (i) h.tMano = i * 10; }); genesi.sequenzaSuMaglia(quasi.holes, null, 84, 3.5, "sx", "diagonale");
@@ -44828,7 +44858,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(due({ ritardo: 42, ritardoFila: null }), [42, null, false], "⛔ fila SCRITTA e illeggibile: non c'è un doppio che tenga");
     eq(due({ ritardo: 42, ritardoFila: "abc" }), [42, null, false], "una parola al posto del numero: lo stesso");
     eq(due({ ritardo: null, ritardoFila: 84 }), [null, 84, false], "senza il ritardo tra fori: la fila si sa, l'insieme no");
-    eq(due({ ritardo: null, ritardoFila: 84, sequenza: "riga" }), [null, 84, true], "«riga per riga» il ritardo tra fori non lo usa");
+    eq(due({ ritardo: null, ritardoFila: 84, sequenza: "riga" }), [null, 84, false], "⏱️ 29/11: anche «riga per riga» usa il ritardo tra fori (decisione del fondatore): senza, l'insieme non si sa");
     eq(due({ ritardo: null }), [null, null, false], "niente dei due");
     ok(/ritardo tra file non è un numero leggibile/.test(RS({ ritardo: 42, ritardoFila: null }).cheFila), "la ragione nomina il campo da riscrivere");
     ok(/ritardo tra fori non è un numero leggibile.*non è scritto/.test(RS({ ritardo: null }).cheFila), "e quando la fila mancava perché si ricavava dai fori, lo dice");
@@ -44874,7 +44904,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([R(42, null, 2).calcolabile, R(42, null, 2).manca, R(42, "", 3).manca, R(42, "abc", 2).manca], [false, ["ritardoFila"], ["ritardoFila"], ["ritardoFila"]], "fila SCRITTA e illeggibile, con più file: manca, e si chiama per nome");
     eq([R(42, null, 1).calcolabile, R(42, "abc", 1).manca], [true, []], "ma con una fila sola il ritardo fra file non serve a nessuno");
     for (const x of [null, "", "abc", undefined, -3]) eq([R(x, 84, 2).calcolabile, R(x, 84, 2).manca, R(x, 84, 2).tForo], [false, ["ritardo"], null], "ritardo tra fori " + JSON.stringify(x) + ": manca");
-    eq([R(null, 84, 2, "riga").calcolabile, R(null, undefined, 2, "riga").manca], [true, ["ritardo"]], "la sequenza «riga» non usa il ritardo tra fori (passo fisso) — a meno che serva per ricavare quello fra file");
+    eq([R(null, 84, 2, "riga").calcolabile, R(null, undefined, 2, "riga").manca], [false, ["ritardo"]], "⏱️ 29/11: la sequenza «riga» usa il ritardo tra fori come le altre (prima: passo fisso di 1,5 ms) — decisione del fondatore");
     eq([R(0, 84, 2).calcolabile, R(0, 84, 2).tForo], [true, 0], "zero è un ritardo vero (tutti i fori della fila insieme: una scelta), non un dato mancante");
 
     /* la sequenza: sana, poi col ritardo tra fori illeggibile */
@@ -48249,9 +48279,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(r[0].esitoV.stato, "sotto"); eq(r[0].esitoV.confrontabile, true);
   });
   test("Genesi · vibrazionePerBurden: sequenza riga, fori quasi simultanei, MIC raggruppa tutta la maglia", () => {
-    const seqOpz = { tHole: 42, tRowRaw: 1, dir: "sx", sequenza: "riga" };
+    /* ⏱️ 29/11: la «riga» usa il ritardo tra fori (decisione del fondatore); «quasi simultanei» si ottiene scrivendolo a 1 ms */
+    const seqOpz = { tHole: 1, tRowRaw: 1, dir: "sx", sequenza: "riga" };
     const r = genesi.vibrazionePerBurden(RIGA_B2(), GEOM, seqOpz, SITO);
-    eq(r[0].mic, 86.6, "riga quasi isocrona con tRow minimo: i 4 fori cadono nella stessa finestra di 8 ms, MIC = 4× la carica di un foro");
+    eq(r[0].mic, 86.6, "riga quasi isocrona (fori a 1 ms, file a 1 ms dalla fine della precedente): i 4 fori cadono nella stessa finestra di 8 ms, MIC = 4× la carica di un foro");
     ok(r[0].ppv > 2, "una MIC più alta prevede una PPV più alta, a parità di distanza");
     eq(r[0].esitoV.stato, "sotto");
   });
@@ -48268,7 +48299,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(r[0].ppv, null); eq(r[0].esitoV, null);
   });
   test("Genesi · vibrazionePerBurden: senza distanza del recettore la MIC resta leggibile, solo la PPV no", () => {
-    const r = genesi.vibrazionePerBurden(RIGA_B2(), GEOM, { tHole: 42, tRowRaw: 1, dir: "sx", sequenza: "riga" }, { recDist: null, K: 700, beta: 1.6, limite: 15 });
+    const r = genesi.vibrazionePerBurden(RIGA_B2(), GEOM, { tHole: 1, tRowRaw: 1, dir: "sx", sequenza: "riga" }, { recDist: null, K: 700, beta: 1.6, limite: 15 });
     eq(r[0].mic, 86.6, "la carica per foro è leggibile: la MIC si conta comunque");
     eq(r[0].ppv, null, "ma senza distanza non c'è una PPV da prevedere");
     eq(r[0].esitoV, null, "e quindi nemmeno un verdetto — i due «non lo so» non si sommano, sono dichiarati separatamente");
