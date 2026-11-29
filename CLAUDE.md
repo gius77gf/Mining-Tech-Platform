@@ -2499,6 +2499,55 @@ Perché serva davvero e non produca elenchi generici, cinque vincoli:
   rettangolo **0×0 che «sta nello schermo»** — il conto dei nomi visibili
   diceva 18 su 18 coi nove nascosti. Si contano i rettangoli **con larghezza**,
   non le coordinate.
+- ⛔ **«IL TESTO C'È» NON È «SI VEDE» — e il 29/11 è costato tre unità consegnate
+  a vuoto.** Stessa famiglia della riga qui sopra, nella veste che conta di più: non
+  un nastro decorativo, ma **la frase con cui l'app dice perché rifiuta**. Il toast
+  di Genesi stava a `z-index:40`, e undici piani fissi gli stavano sopra (le cinque
+  finestre a 220, la richiesta a 300, l'accesso, il consenso, la barra in basso).
+  Quindi ogni frase detta **con una finestra aperta** — «senza la distanza non posso
+  salvare», «l'oversize non è un numero» — veniva disegnata SOTTO la finestra:
+  premi il bottone e non succede niente. Tre unità di quei giorni avevano scritto
+  frasi migliori proprio lì dentro, con i loro banchi **verdi**: leggevano il testo
+  dal DOM, e il testo c'era.
+  ⚠️ L'ha detto **uno scatto** (un rettangolo rosso sfocato dietro la finestra) e
+  l'ha deciso la misura: la frase resa toccabile per il solo hit-test, tre punti,
+  `elementFromPoint`. La domanda da fare a OGNI frase che un banco pretende è
+  doppia — *che cosa dice?* e ***chi le si dipinge sopra?*** — e la seconda non
+  si risponde leggendo `textContent`.
+  ⚠️ E la cura non si inventava: il core tiene il suo toast a `z-index:999` con
+  `width:max-content;max-width:90vw`. Era la direttiva sulla STRUTTURA (identica
+  al core, pelo per pelo) violata in una riga di CSS che nessuno aveva mai
+  confrontato, perché «il toast funziona».
+- ⛔ **UNA CONTROPROVA HA UN'USCITA, E IL GIRO DI CONFERMA NON LA GUARDAVA.**
+  Misurato il 29/11 lanciando per la prima volta **tutte** le controprove dei
+  banchi di Genesi, da sole. Due cose, e la seconda è peggio:
+  1. una controprova **spenta da tre unità** (`genesi-pannello-3d`: 6 righe mirate
+     su 7) — il campo del vento aveva guadagnato un secondo scrittore e
+     l'iniezione ne rimetteva uno solo. La passata sana era verde, e il giro di
+     conferma che lancio dopo ogni commit lancia **solo le passate sane**;
+  2. **ventidue banchi uscivano 1 proprio quando la controprova riusciva** (un KO
+     c'era, quindi `process.exitCode = ko > 0 ? 1 : 0`) — e sarebbero usciti **0**
+     il giorno in cui fossero diventati ciechi. Il runner giudica `codice === 0`:
+     chiesto a lui (`tutti.mjs --solo=…`), rispondeva «1 a posto, 1 da guardare».
+     Cioè rosso per costruzione a ogni giro, e verde nel solo caso da temere.
+  ⚠️ Nessuno l'aveva visto perché il giro completo non arriva mai in fondo, e un
+  verdetto che si legge solo lì non lo legge nessuno. La regola pratica: **chi
+  scrive o tocca un banco lancia anche la sua controprova e ne guarda l'USCITA,
+  non la riga «✔»** — e dopo un commit che tocca la pagina, le controprove dei
+  banchi vicini fanno parte dei vicini.
+  ⚠️ **E lo strumento giusto c'era già, e ne usavo una copia più debole**: per
+  la conferma dopo ogni commit lanciavo uno script mio che apriva i soli banchi
+  `genesi-*.mjs` nella passata sana. `node tutti.mjs --solo=genesi-` fa la stessa
+  cosa **sulla copia del committato, con le controprove, e col verdetto del
+  runner** — il filtro combacia anche col nome del FILE. Uno strumento di misura
+  riscritto in scratchpad è la riga di questo file sugli strumenti, pagata di
+  nuovo: quello di casa sapeva una cosa in più, ed era proprio quella che serviva.
+  ⚠️ E una regola statica è stata provata e SCARTATA con la misura, perché
+  nessuno la rifaccia: «l'ultima uscita del banco nomina la modalità?» dà **13**
+  candidati su 237 fra tutte le app, di cui almeno due sani (girano il verdetto
+  con un'altra variabile) — e **non vede** uno dei colpevoli veri, che stampa una
+  riga sulla controprova sei righe sopra l'uscita. Il verdetto di una controprova
+  si conosce in un modo solo: **lanciandola**.
 - ⛔ **IL ROSSO CRONICO DI UN BANCO NASCONDE IL ROSSO NUOVO — e vale per i banchi
   quanto per la CI.** Misurato il 10/09: `fuori-schermo.mjs` intero usciva 1 da
   settimane per i 27 nomi del nastro della vetrina (un ticker, non comandi);

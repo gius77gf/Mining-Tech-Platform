@@ -505,4 +505,13 @@ if (CONTROPROVA) console.log(`\n(iniezioni: ${colpiti.size}/${DIFETTI.length + D
    meno roba», non come «si è rotto». */
 console.log(`\nRisultato campi assenti di Genesi: ${ok} passati, ${ko} falliti  ·  ${SORVEGLIATI.length * 3 + 7 + 9} asserzioni attese (3 per campo × ${SORVEGLIATI.length}, più 7 sulla CARICA e 9 sulla SPALLA)`);
 await b.close(); srv.close();
+/* ⏱️ 29/11 — IN CONTROPROVA IL BANCO GIRA IL VERDETTO: usciva 1 proprio quando la controprova riusciva (i KO ci
+   sono, è il loro mestiere), e il giro — che giudica `codice === 0` — la contava «da guardare» a ogni passata.
+   Riuscita = tutte le iniezioni hanno trovato il loro pezzo, almeno una prova è caduta, niente è rimasto non misurato. */
+if (CONTROPROVA) {
+  const tutte = DIFETTI.length + DIFETTI_MODULO.length, riuscita = colpiti.size === tutte && ko > 0 && !nonMisurati.length;
+  console.log(riuscita ? `✔ CONTROPROVA OK: coi difetti rimessi il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== tutte ? "un'iniezione non ha trovato il suo pezzo" : (ko ? "qualcosa non è stato misurato" : "coi difetti rimessi non cade nessuna prova — il banco non distingue")}`);
+  process.exit(riuscita ? 0 : 3);
+}
 process.exit(ko > 0 || nonMisurati.length ? 1 : 0);

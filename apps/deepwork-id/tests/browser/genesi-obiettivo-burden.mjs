@@ -208,4 +208,14 @@ if (CONTROPROVA) {
 console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
 await b.close();
 srv.close();
-process.exitCode = ko > 0 ? 1 : 0;
+/* ⏱️ 29/11 — IN CONTROPROVA IL BANCO GIRA IL VERDETTO. Usciva 1 ogni volta che una prova cadeva, cioè proprio
+   quando la controprova RIUSCIVA — e 0 se col difetto rimesso non fosse caduto niente. Il giro (`tutti.mjs`)
+   giudica `codice === 0` («una controprova riuscita esce con 0: il banco stesso gira il verdetto»), quindi
+   questa passata risultava «da guardare» a ogni giro, e sarebbe risultata «a posto» il giorno in cui fosse
+   diventata cieca. Riuscita = tutte le iniezioni hanno trovato il loro pezzo E almeno una prova è caduta. */
+if (CONTROPROVA) {
+  const riuscita = colpiti.size === DIFETTI.length && ko > 0;
+  console.log(riuscita ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : "col difetto rimesso non cade nessuna prova — il banco non distingue"}`);
+  process.exitCode = riuscita ? 0 : 3;
+} else process.exitCode = ko > 0 ? 1 : 0;

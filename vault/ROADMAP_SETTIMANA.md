@@ -4447,6 +4447,26 @@
   l'intero blocco di «Duplica», ora la riga sola che fa la guardia): 8/0, controprova 2 cadute.
   ⏱️ Dichiarato, NON fatto: le due esportazioni «per Sentinella» (tetto 50) e «per Campo» (20)
   tolgono anch'esse dalla testa senza dirlo; sono copie di ciò che sta nel progetto, non originali.
+- [x] **Genesi — le controprove dei banchi girano il verdetto (23 banchi)** *(29/11)* — lavoro sui banchi, non sul prodotto
+  Lanciate per la prima volta **tutte le controprove** dei banchi di Genesi, da sole, su una copia
+  del committato (finora il giro di conferma lanciava solo le passate sane). Esito:
+  **22 banchi uscivano 1 proprio quando la controprova riusciva** (`process.exitCode = ko > 0 ? 1 :
+  0`, senza guardare la modalità), più `genesi-campi-assenti` con un'altra scrittura dello stesso
+  errore. Il runner giudica `codice === 0`: chiesto a lui (`tutti.mjs "--solo=input
+  relativo/polare"`) rispondeva «1 banchi a posto, 1 da guardare», uscita 1. Cioè **rosso per
+  costruzione a ogni giro**, e — al contrario — **0, «a posto», il giorno in cui una di quelle
+  controprove fosse diventata cieca**.
+  Cura: in controprova il banco esce 0 se e solo se tutte le iniezioni hanno trovato il loro pezzo
+  **e** almeno una prova è caduta, se no 3, e lo scrive («✔ CONTROPROVA OK» / «✗ CONTROPROVA
+  FALLITA» con la ragione). Rilanciati tutti e 23 nei due modi: **controprova 0, passata sana 0**.
+  Provato l'altro verso su due varianti: iniezione che trova il pezzo ma non cambia niente → 3
+  («non distingue»); iniezione che non trova il pezzo → 3.
+  ⚠️ Una regola statica («l'ultima uscita nomina la modalità?») è stata provata e **scartata con
+  la misura**: 13 candidati su 237, due sani, e un colpevole vero non visto.
+  ⏱️ Dichiarato, NON fatto (fuori dal mandato «solo Genesi»): `campo-consegna-turno-chiuso.mjs` e
+  `campo-quadro-non-idoneo.mjs` hanno la stessa identica riga.
+  ⏱️ Da qui in poi la conferma dopo un commit è `node tutti.mjs --solo=genesi-` (copia del
+  committato, sane E controprove, verdetto del runner), non più lo script di scratchpad.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
