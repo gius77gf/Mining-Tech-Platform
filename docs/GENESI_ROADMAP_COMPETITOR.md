@@ -114,12 +114,22 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
    - **sparo nel 3D**: i getti dai colletti si fondono in una fascia invece di restare una fila di «pillole»
      (`__genesi.getti`, banco `genesi-sparo-cumulo-polvere`); la polvere prende il colore della roccia
      (`tintaPolvere`); il drone si allontana finché vede tutto il fronte, anche su volate da 105 m
-     (`genesi-camere-3d`). Restano del fondatore le **decisioni 42 e 43** (polvere a fine sparo, forma del box);
+     (`genesi-camere-3d`). Restano del fondatore le **decisioni 42 e 43** (polvere a fine sparo, forma del box). Riguardato nelle quattro
+     modalità coi fori a 12° (drone e lato, 0,6/1,8/9 s): nessun difetto nuovo;
    - **pianta**: snap al **punto medio** dei segmenti (`puntoSnapDisegno`); la selezione di tanti fori insieme
      chiede di cambiare un gesto → **decisione 44**; ruotare/scalare i fori resta escluso di proposito (G57);
    - **comandi senza banco**: dei 89 bottoni con un id, 16 non comparivano in nessun banco di Genesi; i due che
      cambiano il progetto («↺ calcolato», «allinea») hanno adesso `genesi-ispettore-foro.mjs`. Lo strumento «piede»
      è coperto per meccanismo (`activeProf`, provato in run-kpi); «Leggi da Campo» esiste solo col database vero.
+   - **finestra «Approfondimento»** (esplosivo, innesco): stava sotto la barra in basso, e «3D» cambiava schermata
+     dietro di lei → sopra la barra, banco `genesi-approfondimento.mjs` sui quattro bottoni che la aprono;
+   - **testi**: accenti nel catalogo esplosivi e nei consigli del pannello KPI (prova in run-kpi); la riga in cima
+     alla scheda del foro non stacca più l'unità dal numero a 320 px;
+   - **scheda volata**: con una fila sola «Timing inter-fila» non giudica più (era un rosso su file che non esistono,
+     contato fra i gravi) → `unaFilaSola`;
+   - **fori inclinati**: la «profondità» fa due mestieri (altezza del gradone e lunghezza del foro), e a 30° il foro
+     del 3D finisce sopra il piano → **decisione 45**; toccato un foro, la sua scheda resta fuori dallo schermo
+     (0 campi su 8 a 320 px, 3 su 8 anche al computer) → **decisione 46**.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
