@@ -3611,6 +3611,12 @@ tre cose diverse. Con 10 m di profondità e 0,9 m di sottoperforazione:
 Il 3D, cioè, a 30° fa vedere un foro che lascerebbe un **piede** (roccia non abbattuta sul fondo), mentre i conti
 del volume suppongono che il gradone venga tagliato tutto fino a quota.
 
+E c'è un quarto posto, quello che va in mano a chi perfora: il **foglio per la cava** (la tabella dei fori
+stampabile). Composto il 30/11 con fori inclinati a 20°, scrive per ogni foro «Profondità 10 · Inclinazione 20» e
+basta: **non dice quanti metri perforare** (con la strada A sarebbero 11,60) e non dice **da che parte** inclinare
+(verso la faccia, come fa il resto di Genesi). La pianta del foglio non disegna il piede. Con la strada A il foglio
+guadagnerebbe la colonna «da perforare (m)»; con la B la «profondità» sarebbe già quella, ma andrebbe detto.
+
 **Che cosa si fa fuori** *(da risultati di ricerca, quindi di seconda mano).* Nei manuali di abbattimento si parte
 dall'altezza del gradone e la lunghezza da perforare si **ricava**: (altezza + sottoperforazione) ÷ coseno
 dell'angolo dalla verticale — [Dyno Nobel, manuale di abbattimento (2010)](https://www.leg.mn.gov/docs/2015/other/150681/PFEISref_1/Dyno%20Nobel%202010.pdf),
