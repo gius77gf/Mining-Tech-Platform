@@ -4367,6 +4367,14 @@ export function fileDeiFori(H){
   file.forEach(f=>{ f.my=f.holes.reduce((s,i)=>s+H[i].my,0)/f.holes.length; });
   return file;                                               // già ordinate dalla faccia verso l'interno
 }
+/* ⏱️ 30/11 — LA VOLATA HA UNA FILA SOLA? La domanda la fa la scheda prima di giudicare il ritardo fra le file: con
+   una fila non c'è niente da giudicare. Si risponde sui FORI della pianta (`fileDeiFori`), non sul parametro, così una
+   fila disegnata a mano dietro la prima conta. Senza fori leggibili la risposta è `null` («non lo so»), non `false`. */
+export function unaFilaSola(H){
+  const leggibile=(v)=>v!==null && v!==undefined && v!=='' && Number.isFinite(+v);   // `+null` fa 0: non è una posizione
+  if(!Array.isArray(H) || !H.length || H.some(h=>!h || !leggibile(h.my))) return null;
+  return fileDeiFori(H).length === 1;
+}
 export const INN_TAGLI=[9,17,25,42,65,100,109,176,200];           // raccordi di superficie di uso comune
 export function taglioRealizzabile(dt, innesco, tagli){
   if(dt==null) return true;

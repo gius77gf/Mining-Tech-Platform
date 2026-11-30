@@ -48,12 +48,14 @@ const DIFETTO_TF = [
   } else rows.push(badge(msmHole,'Timing inter-foro',`,
   `  rows.push(badge(msmHole,'Timing inter-foro',`,
 ];
+/* ⏱️ 30/11 — riancorata: prima del ramo «non calcolabile» adesso c'è quello della fila sola (`unaFilaSola`), quindi
+   il pezzo comincia con «} else if(». Il difetto resta lo stesso: senza il ramo, il ritardo illeggibile va al badge. */
 const DIFETTO_TR = [
-  `  if(!(_ritS.tFila!==null&&_geoOk(B))){
+  `  } else if(!(_ritS.tFila!==null&&_geoOk(B))){
     rows.push(nonCalcolabile('Timing inter-fila', _ritS.tFila===null ? (_ritS.cheFila+'. '+_ritS.comeFila)
       : 'la spalla non dà un rapporto leggibile: senza di lei il timing fra le file non si calcola.'));
   } else rows.push(badge(msmRow,'Timing inter-fila',`,
-  `  rows.push(badge(msmRow,'Timing inter-fila',`,
+  `  } else rows.push(badge(msmRow,'Timing inter-fila',`,
 ];
 const DIFETTO_MARK = [
   `  const _hbCalcolabile=_geoOk(H)&&_geoOk(B);

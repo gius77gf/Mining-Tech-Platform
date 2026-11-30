@@ -1500,7 +1500,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          fattoreRoccia, x50DaMisure, misureScritte, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
-         fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
+         fileDeiFori, unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
@@ -7905,7 +7905,16 @@ function renderScheda2D(){
     'ritardo/interasse nella finestra in-fila 3–7 ms/m: relief corretto tra fori.',
     'ritardo basso per metro: rischio sovrapposizione cariche (regola 8 ms) e PPV elevata.',
     'ritardo alto: relief eccessivo tra fori, frammentazione più grossa.'));
-  if(!(_ritS.tFila!==null&&_geoOk(B))){
+  /* ⏱️ 30/11 — CON UNA FILA SOLA NON C'È UN TIMING FRA LE FILE DA GIUDICARE. La volata d'esempio ha una fila, e la
+     riga diceva in ROSSO «ritardo alto tra file: relief eccessivo → blocchi e cumulo troppo disteso» — un'accusa su
+     file che non esistono, contata fra gli «indicatori fuori fascia» del riquadro in cima. Le file si contano sui fori
+     della pianta (`unaFilaSola` → `fileDeiFori`, nel modulo), non sul parametro: una fila disegnata a mano
+     dietro la prima la fa tornare. La riga resta, in azzurro (`sv-info`, fuori dal conto), e dice perché. Il ritardo
+     tra file resta quello che la sequenza userebbe (`ritardiDellaScheda`), e le righe che lo leggono non cambiano. */
+  if(unaFilaSola(D2.holes)===true){
+    rows.push({lab:'Timing inter-fila',cls:'sv-info',valStr:'non si applica <span>una fila sola</span>',
+      why:'la volata ha una fila sola: non c\'è una fila dietro che spari dopo, quindi il ritardo fra le file non ha niente da giudicare.'});
+  } else if(!(_ritS.tFila!==null&&_geoOk(B))){
     rows.push(nonCalcolabile('Timing inter-fila', _ritS.tFila===null ? (_ritS.cheFila+'. '+_ritS.comeFila)
       : 'la spalla non dà un rapporto leggibile: senza di lei il timing fra le file non si calcola.'));
   } else rows.push(badge(msmRow,'Timing inter-fila',gfix(msmRow,1)+' <span>ms/m</span>',8,15,6,18,

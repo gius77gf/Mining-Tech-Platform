@@ -47943,6 +47943,18 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(!/tDet\s*\|\|\s*0/.test(riga), "il tempo non calcolato non diventa 0 prima di gnum");
     eq(genesi.gnum ? genesi.gnum(null, 1) : "—", "—", "e gnum di un tempo che manca scrive «—»");
   });
+  test("⛔ Genesi · con una fila sola «Timing inter-fila» non giudica: riga informativa, fuori dal conto (30/11)", () => {
+    /* La volata d'esempio ha una fila e la scheda diceva in rosso «ritardo alto tra file». unaFilaSola risponde sui fori. */
+    const una = genesi.generaMaglia(3, 3.5, 1, 6, 3, false), due = genesi.generaMaglia(3, 3.5, 2, 6, 3, true);
+    eq([genesi.unaFilaSola(una), genesi.unaFilaSola(due)], [true, false], "una fila → true, due file → false");
+    const aMano = [...una, { mx: 4, my: una[0].my + 3 }];
+    eq(genesi.unaFilaSola(aMano), false, "un foro disegnato a mano dietro la fila fa due file");
+    eq([genesi.unaFilaSola([]), genesi.unaFilaSola(null), genesi.unaFilaSola([{ mx: 1, my: null }])], [null, null, null], "senza fori leggibili: «non lo so», non false");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const i = pag.indexOf("if(unaFilaSola(D2.holes)===true){"), pezzo = i < 0 ? "" : pag.slice(i, i + 600);
+    ok(/^if\(unaFilaSola\(D2\.holes\)===true\)\{\s*rows\.push\(\{lab:'Timing inter-fila',cls:'sv-info'/.test(pezzo), "con una fila la riga è informativa (sv-info, fuori dal conto)");
+    ok(pezzo.indexOf("badge(msmRow") > 0, "e il giudizio sul ritardo fra le file viene solo dopo");
+  });
   test("Genesi · tintaPolvere: sul calcare il colore resta identico, sulle altre rocce si sposta con la roccia", () => {
     const rif = genesi.TINTA_POLVERE_RIF, roccia = (id) => genesi.ROCCE.find((r) => r.id === id).tint;
     eq(rif, roccia("calcare"), "il riferimento è la roccia di partenza, letta dall'elenco, non copiata");
