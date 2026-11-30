@@ -4782,6 +4782,8 @@
 - [x] **Genesi — seconda passata sulle schermate del telefono (Home e 2D intero, sei fette)** *(30/11)*
   Nessun errore di pagina, nessun difetto nuovo. Le tendine tagliano le voci lunghe («Diagonale (echelo…», «ANFO
   standard (sfu…»): è la tendina del browser, il core fa lo stesso, e la struttura resta quella del core — non toccate.
+  E le quattro finestre che si aprono dal 2D (confronto A/B, riconciliazione, signature-hole, legge di sito) sul
+  telefono: tutte dentro lo schermo (0–390 px), nessuno scorrimento di lato, nessun errore di pagina, testi leggibili.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
