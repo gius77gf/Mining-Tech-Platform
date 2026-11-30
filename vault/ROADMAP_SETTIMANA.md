@@ -4787,6 +4787,13 @@
   E il 3D sul telefono col pannello Parametri aperto (sei fette, scorrendo `#params`): dentro lo schermo (8–382 px),
   nessuno scorrimento di lato, nessun errore. Lo scatto rimpicciolito sembrava mostrare il vento come «0.8» col
   punto: misurato, il campo contiene «0,8» all'avvio, dopo «Apri» e dopo «Simula» — falso allarme dell'immagine.
+- [x] **Genesi — un `.volata.json` rovinato fa dire che cosa è successo, in italiano** *(30/11)*
+  Seconda passata sui file sbagliati, sul telefono: otto file rovinati negli Importa del 3D e del 2D (volata, XML,
+  DXF, legge di sito, signature-hole). Le frasi si vedono tutte, dentro lo schermo, e nessuno ci dipinge sopra
+  (`elementFromPoint` col toast reso toccabile). Ma due parlavano la lingua del browser: un JSON rovinato diceva
+  «Import fallito: Expected property name or '}' in JSON at position 2», e un file con solo `null` «Cannot read
+  properties of null». Ora: «il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi» e «il file
+  non contiene una volata». Prova in `genesi-import-esplosivo-innesco` (8 prove), controprova coi due difetti.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

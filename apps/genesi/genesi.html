@@ -3734,7 +3734,10 @@ $('btnImport').onclick = ()=> $('fileIn').click();
 $('fileIn').onchange = async e=>{
   const f = e.target.files[0]; if(!f) return;
   try{
-    const j = JSON.parse(await f.text());
+    /* ⏱️ 30/11 — un file rovinato faceva dire alla pagina il messaggio del browser, in inglese e da programmatore
+       («Expected property name or '}' in JSON at position 2»). Qui si dice che cosa è successo, in italiano. */
+    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw new Error('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
+    if(!j || typeof j !== 'object') throw new Error('il file non contiene una volata');
     const v = j.volata || j;                          // busta o legacy nudo
     const fori = v.fori||[];
     if(!fori.length) throw new Error('nessun foro nel file');

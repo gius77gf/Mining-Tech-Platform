@@ -38,6 +38,14 @@ const DIFETTO = [
     const ritardi`,
   `    const ritardi`,
 ];
+/* ⏱️ 30/11 — il secondo difetto: un file rovinato faceva dire il messaggio del browser, in inglese */
+const DIFETTO_FRASE = [
+  `    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw new Error('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
+    if(!j || typeof j !== 'object') throw new Error('il file non contiene una volata');
+`,
+  `    const j = JSON.parse(await f.text());
+`,
+];
 let iniezioniDifetto = 0;
 
 const srv = createServer((q, s) => {
@@ -51,6 +59,7 @@ const srv = createServer((q, s) => {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
       if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO_FRASE[0])) { t = t.replace(DIFETTO_FRASE[0], DIFETTO_FRASE[1]); iniezioniDifetto++; }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -113,7 +122,17 @@ try {
   dice(selInn === "elettronico", "e quello dell'innesco pure", selInn);
 } finally { try { unlinkSync(percorso); } catch (e) {} }
 
+/* ⏱️ 30/11 — un file rovinato, uno che contiene solo «null»: la frase è in italiano, e dice che cosa è successo */
+for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.volata.json", "null"]]) {
+  await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+  await pg.setInputFiles("#fileIn", { name: nome, mimeType: "application/json", buffer: Buffer.from(testo) });
+  await pg.waitForTimeout(500);
+  const frase = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));
+  dice(/^Import fallito: il file non (si legge|contiene una volata)/.test(frase) && !/JSON at position|Expected|Cannot read|Unexpected/.test(frase),
+    `⛔ ${nome}: la frase dice in italiano che cosa non va (letto «${frase.slice(0, 110)}») — prima il messaggio del browser, in inglese`, frase);
+}
+
 console.log(`\n${ok} ok, ${ko} KO`);
-if (CONTROPROVA) console.log(ko > 0 ? "CONTROPROVA: il difetto rimesso fa cadere il banco ✔" : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
+if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniDifetto}/2) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));
