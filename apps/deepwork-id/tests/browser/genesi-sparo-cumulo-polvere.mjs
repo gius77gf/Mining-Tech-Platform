@@ -75,6 +75,8 @@ const DIFETTI = [
   [PAGINA, `let d = visti.get(k);`, `let d = null;`],
   [PAGINA, `DPT-_staccoParete+maxCz); backWall.rotation.y`, `DPT-0.05+maxCz); backWall.rotation.y`],
   [PAGINA, `jS[i] = j.size*(0.8+3.2*eta);`, `jS[i] = j.size*(0.8+1.8*eta);`],
+  /* la colonna stretta di prima: la deriva laterale a ±0,8 m/s */
+  [PAGINA, `drift:(rng()-0.5)*6.0,`, `drift:(rng()-0.5)*1.6,`],
   /* il pannello che trasla in blocco del SUO rigonfiamento, come prima */
   [PAGINA, `pa[v+2]=o[v+2]-dLungo(fila, x0+o[v]);`, `pa[v+2]=o[v+2]-dForo[i];`],
   /* la deriva della diagonale col verso di prima: verso il lato dove lo sparo FINISCE */
@@ -228,8 +230,14 @@ else {
   if (!p.getti || !(p.getti.n > 20)) nonMisurati.push("a 0,9 s non ci sono getti da guardare: " + JSON.stringify(p.getti));
   else dice(p.getti.perParticella && p.getti.misure[1] - p.getti.misure[0] > 0.5 && p.getti.alfa[0] < 0.5 && p.getti.alfa[1] > 0.5,
     `⛔ i getti di polvere (${p.getti.n} a 0,9 s) hanno misure diverse (${p.getti.misure.join("–")}) e svaniscono con l'età (trasparenza ${p.getti.alfa.join("–")}) — prima tutti uguali e pieni: colonne di puntini`, JSON.stringify(p.getti), "getti");
-  if (p.getti && p.getti.n > 20) dice(p.getti.largoM >= p.getti.interasseM,
-    `⛔ a 0,9 s il batuffolo mediano dei getti è largo ${p.getti.largoM} m, almeno la distanza fra due fori (${p.getti.interasseM} m): i getti vicini si fondono — prima 2,59 m su 3,5, ventiquattro colonne staccate, una fila di «pillole» sopra il fronte`, JSON.stringify(p.getti), "pillole");
+  /* ⏱️ 30/11 — la domanda di prima («il batuffolo mediano è largo almeno quanto due fori?») misurava il QUADRATINO
+     della particella: il disco sfumato se ne vede meno della metà, e la riga passava con le pillole sullo schermo.
+     Adesso la pagina dipinge i getti maturi come li somma lo schermo e conta, riga per riga di quota, le valli
+     profonde fra due getti (sotto il 60% del picco più basso dei due). */
+  const gt = await pg.evaluate(() => { window.__genesi.seek(900); return window.__genesi.getti; });
+  if (!gt || !gt.file.length) nonMisurati.push("a 0,9 s non ci sono getti maturi da guardare: " + JSON.stringify(gt));
+  else dice(gt.valliMax === 0,
+    `⛔ a 0,9 s i getti maturi di ogni fila si fondono in una fascia: valli profonde fra due getti, riga per riga di quota, ${gt.file.map((f) => f.valliMediana).join(" e ")} (mediana per fila) — prima 2 e 1: da terra una fila di «pillole» color crema tutte uguali, col cielo in mezzo`, JSON.stringify(gt), "pillole");
   dice(!!p.gonna && !!p.cortina && p.gonna.perParticella && p.cortina.perParticella, "la gonna basale e la cortina lungo il fronte leggono anche loro misura e tono di ogni particella (la cortina prima: bolle chiare)", JSON.stringify([p.gonna, p.cortina]), "particelle");
   /* la pagina compila davvero gli shader dello sbuffo e delle particelle: un errore di GLSL non solleva niente in JavaScript, dice solo un avviso in console */
   await a(9000); await pg.waitForTimeout(1200);

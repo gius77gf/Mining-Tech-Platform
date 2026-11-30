@@ -2306,13 +2306,20 @@ function buildSim(){
     curtain.push({ x:f.x+(rng()-0.5)*INTERASSE*0.9, z:f.cz+(f.zoff||0)+0.4+rng()*1.1, y0:f.h*(0.3+rng()*0.65), birth:f.tDet+tDetach+rng()*1100 });
   } }
   /* ---- getti colletto: particelle precalcolate ---- */
+  /* ⏱️ 30/11 — IL GETTO SI APRE ANCHE DI LATO. La deriva laterale delle particelle era ±0,8 m/s: a metà vita una
+     colonna era larga circa 2 m, i fori stanno a 3,5, e da terra sopra il fronte restava una fila di «pillole» color
+     crema tutte uguali, col cielo in mezzo — anche dopo che le particelle avevano imparato a crescere con l'età
+     (29/11), perché il disco sfumato si vede per meno della metà della sua misura. Qui ±3 m/s: in basso, appena
+     nato, il getto resta stretto e si riconosce il suo foro; salendo si apre e si fonde coi vicini in una fascia.
+     Misurato con `__genesi.getti` (valli profonde fra due getti, riga per riga di quota, a 0,9 s): da 2 a 0.
+     Numero di sorteggi, velocità di salita, vite e misure NON cambiano: cambia solo quanto la colonna si allarga. */
   const jets = [];
   for(const f of fori){
     for(let s=0;s<Q.jet;s++){
       const v0 = CAL.gettoColletto.v0_ms*(0.7+rng()*0.6);
       jets.push({ x:f.x+(rng()-0.5)*0.8, z:f.cz+(f.zoff||0)+SPALLA+(rng()-0.5)*0.8, birth:f.tDet,
         v0, life:CAL.gettoColletto.vitaS*(0.75+rng()*0.5)*1000,
-        drift:(rng()-0.5)*1.6, dz:(rng()-0.5)*1.6, size:0.5+rng()*1.3, dark:rng()<0.12, H:f.h });
+        drift:(rng()-0.5)*6.0, dz:(rng()-0.5)*1.6, size:0.5+rng()*1.3, dark:rng()<0.12, H:f.h, zoff:f.zoff||0 });
     }
   }
   /* ---- gonna basale ---- */
@@ -9151,6 +9158,33 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get camIdx(){return camIdx}, get camPos(){return cam.position.toArray()}, get camTarget(){return ctrl.target.toArray()},
     /* quanto del fronte sta nell'inquadratura: i quattro spigoli del fronte (piede e cresta, ai due capi) proiettati
        nella camera, e la quota della larghezza che cade fra i bordi sinistro e destro dello schermo (30/11) */
+    /* ⏱️ 30/11 — I GETTI COME LI SOMMA LO SCHERMO. Per ogni fila, le particelle dei getti maturi (metà vita o più)
+       vengono «dipinte» su una griglia nel piano del fronte (asse del fronte × quota, a passi di 20 cm): ognuna pesa la
+       sua trasparenza (aAlpha × opacità del materiale) col profilo del disco sfumato (0,85 al centro, 0,32 a 0,55 del
+       raggio, 0 al bordo) e le opacità si compongono come sullo schermo. Poi, riga per riga di quota, si guarda la
+       campata fra il primo e l'ultimo punto denso e quanta parte è BUCO (sotto un quarto del 90° percentile): il cielo
+       fra due getti. Una riga di quota attraversa i getti della stessa età: se restano colonne staccate, è lì che si vede. */
+    get getti(){ if(!SIM||!jetPts) return null;
+      const Q=jetPts.material.size*Math.tan(cam.fov*Math.PI/360), op=jetPts.material.opacity, ga=jetPts.geometry.attributes,
+        pa=ga.position.array, sz=ga.aSize.array, al=ga.aAlpha.array, file=new Map(), P=0.2;
+      const disco=(u)=>u<0.03?0.85:u<0.27?0.85-(u-0.03)/0.24*0.53:u<0.47?0.32-(u-0.27)/0.2*0.32:0;
+      for(let i=0;i<SIM.jets.length;i++){ const j=SIM.jets[i], vita=j.life/1000, tau=(simT-j.birth)/1000;
+        if(tau<0||tau>vita||tau/vita<0.5||pa[i*3+1]<-50) continue;
+        if(!file.has(j.zoff)) file.set(j.zoff,[]); file.get(j.zoff).push([pa[i*3], pa[i*3+1], 0.47*Q*sz[i], al[i]*op]); }
+      const righe=[]; for(const [zoff,ps] of file){
+        const x0=Math.min(...ps.map(p=>p[0]-p[2])), x1=Math.max(...ps.map(p=>p[0]+p[2])), y0=Math.min(...ps.map(p=>p[1]-p[2])), y1=Math.max(...ps.map(p=>p[1]+p[2]));
+        if(x1-x0 < 1.5*INTERASSE) continue; const nx=Math.ceil((x1-x0)/P)+1, ny=Math.ceil((y1-y0)/P)+1, g=new Float32Array(nx*ny);
+        for(const [x,y,r,aa] of ps){ const i0=Math.max(0,Math.floor((x-r-x0)/P)), i1=Math.min(nx-1,Math.ceil((x+r-x0)/P)), k0=Math.max(0,Math.floor((y-r-y0)/P)), k1=Math.min(ny-1,Math.ceil((y+r-y0)/P));
+          for(let k=k0;k<=k1;k++) for(let i=i0;i<=i1;i++){ const dx=x0+i*P-x, dy=y0+k*P-y, d=disco(Math.sqrt(dx*dx+dy*dy)/(r/0.47))*aa; if(d>0){ const c=k*nx+i; g[c]=1-(1-g[c])*(1-d); } } }
+        /* riga per riga di quota: i picchi sopra il 30% del 90° percentile, e fra due picchi vicini una VALLE PROFONDA
+           quando l'opacità scende sotto il 60% del più basso dei due: il cielo che si vede fra due getti staccati */
+        const ord=[...g].filter(v=>v>0).sort((u,v)=>u-v), p90=ord[Math.floor(ord.length*0.9)]||0, valli=[];
+        for(let k=0;k<ny;k++){ const r=g.subarray(k*nx,(k+1)*nx), pic=[]; for(let i=1;i<nx-1;i++) if(r[i]>=r[i-1]&&r[i]>r[i+1]&&r[i]>p90*0.3) pic.push(i);
+          if(!pic.length) continue; let n=0, u=pic[0]; for(const i of pic.slice(1)){ let m=Infinity; for(let q=u;q<=i;q++) m=Math.min(m,r[q]);
+            if(m<0.6*Math.min(r[u],r[i])){ n++; u=i; } else if(r[i]>r[u]) u=i; } valli.push(n); }
+        valli.sort((u,v)=>u-v); if(!valli.length) continue;
+        righe.push({ zoff:+zoff.toFixed(2), maturi:ps.length, quote:valli.length, valliMediana:valli[valli.length>>1], valliMax:valli[valli.length-1] }); }
+      return { file:righe, valliMax:righe.length?Math.max(...righe.map(r=>r.valliMediana)):null }; },
     get fronteInQuadro(){ if(!SIM) return null; cam.updateMatrixWorld(); const xs=[];
       for(const x of [0,SIM.Lm]) for(const y of [0,SIM.H]){ const v=new THREE.Vector3(x,y,0).project(cam); xs.push(v.x); }
       const sx=Math.min(...xs), dx=Math.max(...xs); return { fov:+cam.fov.toFixed(2), aspetto:+cam.aspect.toFixed(3), quota:+(Math.max(0, Math.min(1,dx)-Math.max(-1,sx))/(dx-sx)).toFixed(3) }; },

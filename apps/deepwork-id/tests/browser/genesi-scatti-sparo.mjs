@@ -5,6 +5,7 @@
      node genesi-scatti-sparo.mjs <cartella-uscita> [--radice=<copia del repository>] [--porta=11111] [--tag=x]
           [--viste=pc:1366x860,tel:390x844] [--tempi=0,350,900,1800,3500,9000] [--camere=0,1] [--qualita=Piena|Media|Base]
           [--sequenza=riga|diagonale|vcut|box] [--incl=gradi]
+         [--d=campo:valore,...]
    Scrive <tag>-<vista>-c<camera>-t<ms>.png. Camere: 0 da terra, 1 drone, 2 laterale, 3 libera.
 
    ⛔ PERCHÉ ESISTE (29/11, estetica delle volate chiesta dal fondatore). I primi scatti dello sparo erano in qualità
@@ -38,11 +39,16 @@ const VISTE = arg("viste", "pc:1366x860,tel:390x844").split(",").map((x) => { co
 const QUALITA = arg("qualita", "Piena");
 /* la modalità di sparo e l'inclinazione del progetto, per confrontare lo stesso istante fra modalità diverse */
 D.sequenza = arg("sequenza", D.sequenza); if (arg("incl", null) !== null) D.incl = +arg("incl", 0);
+/* qualunque altro campo del progetto: --d=file:3,perRow:20,presplit:true (numeri e vero/falso letti come tali;
+   un campo che il progetto non ha FERMA lo strumento, se no un refuso fotograferebbe la volata di sempre) */
+for (const kv of String(arg("d", "")).split(",").filter(Boolean)) { const [k, v] = kv.split(":");
+  if (!(k in D)) { console.error(`⛔ --d: il progetto non ha il campo «${k}»`); process.exit(2); }
+  D[k] = v === "true" ? true : v === "false" ? false : Number.isFinite(+v) && v !== "" ? +v : v; }
 const TEMPI = arg("tempi", "0,350,900,1800,3500,9000").split(",").map(Number);
 const CAMERE = arg("camere", "0,1").split(",").map(Number);
 for (const [nome, w, h] of VISTE) {
   const cx = await b.newContext({ viewport: { width: w, height: h }, locale: "it-IT", deviceScaleFactor: 1 }); const pg = await cx.newPage(); const err = []; pg.on("pageerror", (e) => err.push(e.message));
-  await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1"); localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Fronte Nord", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, D);
+  await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1"); localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Fronte Nord", data: "2026-07-12", sintesi: `${dd.file * dd.perRow} fori`, design: dd }])); }, D);
   await pg.route("https://www.gstatic.com/**", (r) => r.abort());
   await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" }); await pg.waitForTimeout(2500);
   await pg.evaluate(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]').click());
