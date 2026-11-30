@@ -4779,6 +4779,9 @@
   box 231), e ci sono 24 `Delay` su 24 fori. V-cut e box hanno fori a coppie nello stesso istante (8 e 12 tempi
   ripetuti): è il disegno della sequenza, non un difetto. Il «muro di sassi» del fronte a 0,85 s da terra: sono i
   primi istanti del distacco, tempi e velocità dalla calibrazione osservata — niente da correggere nel disegno.
+- [x] **Genesi — seconda passata sulle schermate del telefono (Home e 2D intero, sei fette)** *(30/11)*
+  Nessun errore di pagina, nessun difetto nuovo. Le tendine tagliano le voci lunghe («Diagonale (echelo…», «ANFO
+  standard (sfu…»): è la tendina del browser, il core fa lo stesso, e la struttura resta quella del core — non toccate.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
