@@ -4767,6 +4767,12 @@
   `touch-action:none`, `pointercancel` sulla tela, bersaglio di 44 px col dito, limiti dello zoom, annulla). Resta
   aperta solo «una mano sola», dichiarata e non messa in roadmap. Qualità Base sul telefono rifotografata: nessun
   difetto nuovo.
+- [x] **Genesi — seconda passata: il documento CAD aveva undici «non trovato» del 19/09, rifatti dal codice** *(30/11)*
+  In `docs/RICERCA_GENESI_CAD.md` una tabella nuova: input relativo e mirror dei fori **fatti** (G51, G50); snap
+  (solo agli estremi), guide (solo in Y), selezione multipla (solo Maiusc+clic), rotate/scale (solo i tratti) **in
+  parte**; limite dell'annulla misurato (40); restano assenti ortho, griglia nascondibile, colore per layer, array di
+  un oggetto, quotature come strumento, blocchi, DWG. Nessuna voce entra in roadmap: il piano del 26/11 viene prima.
+  Visto anche: coi fori inclinati il fronte del 3D resta verticale — è la decisione 35, non un difetto nuovo.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

@@ -939,3 +939,28 @@ Genesi parzialmente copre relativo con G47a (allineamento a un foro), ma non ha 
 ---
 
 **Documento aggiornato:** 2026-09-19T18:30Z (ricerca implementazione).
+
+---
+
+## Il delta, rifatto dal codice il 30/11 (commit di riferimento `6ee26f9e`)
+
+*Le righe «NON TROVATO / confermato assente» qui sopra sono del 19/09, prima delle unità G48–G59. Riverificate
+per MECCANISMO, cercando la funzione che fa la cosa e non la parola della ricerca. Ogni riga dice il nome del
+codice che la risponde, così chi la riapre la verifica con un `grep`.*
+
+| voce aperta nel documento | stato al 30/11 | dove |
+|---|---|---|
+| input relativo `@dx,dy` e polare `@d<a` | **fatto** (G51) | `coordinataRelativa` nel modulo; la pagina lo usa nella scheda del foro |
+| snap a oggetti | **in parte** (G48): agganci agli ESTREMI di fronte, piede e tratti; niente punto medio, centro, intersezione, perpendicolare | `estremiDisegno`, `puntoSnapEstremo` |
+| guide di allineamento | **in parte** (G56): guida in Y mentre si trascina un foro, sulla fila più vicina | commento «G56 — guida di allineamento» nella pagina |
+| selezione multipla | **in parte** (G49): Maiusc+clic, con elimina e rifletti; niente rettangolo a finestra / a incrocio | `D2.selMulti`, `foriSenzaId`, `dtEliminaSel` |
+| mirror | **fatto per i fori** (G50) | `foriRiflessi`, bottone `dtRifletti` |
+| rotate e scale | **fatto per i tratti** (G57, G58), non per i fori | `trattiRuotati`, `trattiScalati` |
+| limite dell'annulla «non misurato» | **misurato e scritto** (G54): 40 passi nella pianta, 40 nel modellatore del fronte | `D2_UNDO_MAX`, `MDL_UNDO_MAX` |
+| griglia: aggancio | **c'è**, spento di default (`D2.snap`, passo 0,25 m), con un interruttore | `dlSnap` |
+| ortho come interruttore, griglia nascondibile, colore per layer, array di un oggetto, quotature come strumento, blocchi riusabili, DWG | **ancora assenti** — nessuna funzione che lo faccia | — |
+
+Cioè delle undici voci aperte, **due sono fatte**, **cinque in parte**, e restano assenti le sette dell'ultima
+riga. Nessuna entra in roadmap da qui: il piano del fondatore del 26/11 mette prima il progetto foro per foro,
+il LAZ e il DXF, e lo snap a punto medio e intersezione o la selezione a rettangolo sono il prossimo passo
+naturale quando si torna su questo asse.
