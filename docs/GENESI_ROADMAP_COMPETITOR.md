@@ -110,6 +110,16 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
 3. **Aggancio al cantiere e scambio dei fori** (decisione 32, rimandata).
 4. **Pezzatura da foto** (P2.1 qui sotto) e **modello ML** (P2.2): restano
    dove stavano.
+5. **Seconde passate del 30/11** *(punto 4 del piano del fondatore: scatti guardati, comandi premuti)*:
+   - **sparo nel 3D**: i getti dai colletti si fondono in una fascia invece di restare una fila di «pillole»
+     (`__genesi.getti`, banco `genesi-sparo-cumulo-polvere`); la polvere prende il colore della roccia
+     (`tintaPolvere`); il drone si allontana finché vede tutto il fronte, anche su volate da 105 m
+     (`genesi-camere-3d`). Restano del fondatore le **decisioni 42 e 43** (polvere a fine sparo, forma del box);
+   - **pianta**: snap al **punto medio** dei segmenti (`puntoSnapDisegno`); la selezione di tanti fori insieme
+     chiede di cambiare un gesto → **decisione 44**; ruotare/scalare i fori resta escluso di proposito (G57);
+   - **comandi senza banco**: dei 89 bottoni con un id, 16 non comparivano in nessun banco di Genesi; i due che
+     cambiano il progetto («↺ calcolato», «allinea») hanno adesso `genesi-ispettore-foro.mjs`. Lo strumento «piede»
+     è coperto per meccanismo (`activeProf`, provato in run-kpi); «Leggi da Campo» esiste solo col database vero.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
