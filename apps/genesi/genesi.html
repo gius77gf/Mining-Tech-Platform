@@ -439,7 +439,10 @@ body.scr-design #scr-design{display:flex}
 .dc-mat:hover{border-color:var(--cu);color:#ffe08a}
 .dc-info{background:none;border:1px solid rgba(255,213,79,.35);color:#ffd54f;border-radius:50%;width:16px;height:16px;line-height:13px;font-size:10px;padding:0;cursor:pointer;vertical-align:1px;margin-left:3px}
 .dc-info:hover{background:rgba(255,171,0,.14)}
-#esplInfo{position:fixed;inset:0;z-index:60;background:rgba(8,6,3,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+/* ⛔ 30/11 — L'APPROFONDIMENTO STA SOPRA LA BARRA IN BASSO, COME OGNI ALTRA FINESTRA. Era a `z-index:60` e la barra
+   a 70: con la finestra aperta la barra restava accesa e toccabile, e sul telefono «3D» cambiava schermata DIETRO la
+   finestra, che restava aperta sopra lo sparo. Le finestre di Genesi (`.gmodal`) stanno a 220; il toast a 999. */
+#esplInfo{position:fixed;inset:0;z-index:220;background:rgba(8,6,3,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
 .ei-card{width:100%;max-width:430px;max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#241a0d,#17110a);border:1px solid rgba(255,213,79,.28);border-radius:18px;padding:16px 17px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 .ei-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .ei-h b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(180deg,#ffe08a,#ffab00 55%,#ff6d00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}

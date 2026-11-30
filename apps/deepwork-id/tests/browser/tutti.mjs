@@ -559,6 +559,8 @@ const BANCHI = [
   /* 30/11 — i due bottoni dell'ispettore del foro che cambiano il progetto e che nessun banco premeva */
   ["i bottoni dell'ispettore del foro di Genesi («↺ calcolato», «allinea»)", 'genesi-ispettore-foro.mjs', []],
   ["ispettore del foro di Genesi · controprova", 'genesi-ispettore-foro.mjs', ['--controprova'], true],
+  ["la finestra «Approfondimento» di Genesi sta sopra la barra (esplosivo, innesco)", 'genesi-approfondimento.mjs', []],
+  ["finestra «Approfondimento» di Genesi · controprova", 'genesi-approfondimento.mjs', ['--controprova'], true],
   ["rifletti la selezione dei fori di Genesi (G50)", 'genesi-rifletti-selezione.mjs', []],
   ['rifletti selezione di Genesi · controprova', 'genesi-rifletti-selezione.mjs', ['--controprova'], true],
   ["input relativo/polare delle coordinate di Genesi (G51)", 'genesi-input-relativo.mjs', []],
