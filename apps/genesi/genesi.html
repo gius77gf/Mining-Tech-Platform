@@ -7375,7 +7375,7 @@ function renderInspector(){
   const relTx = (h.relief==null)
     ? (h.relFuoriFascia
         ? '<span style="color:'+RELCOL.noneGap+'">relief non calcolabile: il vicino più vicino già sparato è oltre la distanza di adiacenza — verificare un foro mancante o uno scarto insolito nella maglia</span>'
-        : '<span style="color:'+RELCOL.none+'">relief — primo della sua zona: spara sulla faccia gia libera</span>')
+        : '<span style="color:'+RELCOL.none+'">relief — primo della sua zona: spara sulla faccia già libera</span>')
     : '<b style="color:'+RELCOL[rcl]+';margin-right:6px">'+fmtMs(h.relief)+' ms/m</b><span>relief'+(from?' dal foro '+from:'')+' · '+fmtMs(h.relDt)+' ms su '+fmtMs(h.relD)+' m'
       +(rcl==='ok'?' · in finestra':(rcl==='hi'?' · sopra finestra':' · sotto finestra'))+'</span>';
   /* G5 — il consumo specifico del singolo foro: quanta roccia gli tocca davvero */
@@ -8111,7 +8111,7 @@ function renderScheda2D(){
   rows.push(_x50===null
     ? nonCalcolabile('X50 prevista', _fg.che+'. '+_fg.come)
     : {lab:'X50 prevista',valStr:Math.round(_x50)+' <span>cm</span>'+(_penE>0?' <span>↑bagnato</span>':'')+(_nPropri?' <span id="x50-foro-tipo">foro tipo</span>':''),cls:'sv-info',
-    why:'frammentazione mediana (Kuz-Ram, '+_rk.nome+' A='+gfix(_A,1)+' calcolato, RWS '+gnum(_RWS,0)+(_penE>0?' effettiva, ridotta da fori bagnati':'')+'): roccia piu dura (A alto) o meno carica/RWS la rende piu grossolana.'
+    why:'frammentazione mediana (Kuz-Ram, '+_rk.nome+' A='+gfix(_A,1)+' calcolato, RWS '+gnum(_RWS,0)+(_penE>0?' effettiva, ridotta da fori bagnati':'')+'): roccia più dura (A alto) o meno carica/RWS la rende più grossolana.'
       +(_x50Tipo?' ⚠ '+_rEsc(_x50Tipo):'')});
   /* === secondo modello: curva KCO/Swebrec (Ouchterlony 2005) — code più realistiche
      del Rosin-Rammler perché il massello è limitato dal blocco in situ e dalla maglia === */
@@ -8166,13 +8166,13 @@ function renderScheda2D(){
   const _trans=1-Math.pow((_Zr-_Ze)/(_Zr+_Ze),2), _trPct=Math.round(_trans*100);
   const _impCls=_trans>=0.75?'sv-ok':(_trans>=0.60?'sv-warn':'sv-bad');
   const _impWhy=_trans>=0.75?'buon accoppiamento d&rsquo;impedenza (Z<sub>e</sub>&asymp;Z<sub>r</sub>): l&rsquo;onda d&rsquo;urto entra efficacemente nella roccia.'
-    :(_trans>=0.60?'accoppiamento moderato: parte dell&rsquo;urto si riflette, ma su roccia '+_rk.cls+' l&rsquo;energia di gas (heave) compensa. Per una X50 piu fine su roccia dura valuta piu VOD/densita.'
-            :(_Ze<_Zr?'forte disadattamento: esplosivo &laquo;troppo debole&raquo; (Z bassa) per roccia '+_rk.cls+', gran parte dell&rsquo;urto si riflette. Passa a un esplosivo ad alta VOD/densita (emulsione).'
-                     :'esplosivo molto piu &laquo;duro&raquo; della roccia: molto urto si riflette. Su roccia '+_rk.cls+' un esplosivo con piu heave (ANFO) rende meglio ed e piu economico.'));
+    :(_trans>=0.60?'accoppiamento moderato: parte dell&rsquo;urto si riflette, ma su roccia '+_rk.cls+' l&rsquo;energia di gas (heave) compensa. Per una X50 più fine su roccia dura valuta più VOD/densità.'
+            :(_Ze<_Zr?'forte disadattamento: esplosivo &laquo;troppo debole&raquo; (Z bassa) per roccia '+_rk.cls+', gran parte dell&rsquo;urto si riflette. Passa a un esplosivo ad alta VOD/densità (emulsione).'
+                     :'esplosivo molto più &laquo;duro&raquo; della roccia: molto urto si riflette. Su roccia '+_rk.cls+' un esplosivo con più heave (ANFO) rende meglio ed è più economico.'));
   rows.push({lab:'Impedenza roccia/espl.',valStr:_trPct+' <span>% urto</span>',cls:_impCls,why:_impWhy});
   rows.push(_sd===null ? nonCalcolabile('Scatter innesco', _sc.che+'. '+_sc.come)
    : {lab:'Scatter innesco',valStr:gfix(_sd,1)+' <span>ms</span>',cls:(_Rs===null?'sv-info':(_Rs<0.1?'sv-ok':(_Rs<0.35?'sv-warn':'sv-bad'))),
-    why:(D2.innesco==='elettronico')?'scatter minimo (~0,1 ms): uniformita maggiore (X50 piu fine), PPV ridotto fino a −50%.':(_Rs===null)?('quanto pesi sul ritardo inter-foro non si può dire: '+_sc.cheQuota+'. '+_sc.comeQuota):'sull ultimo foro ~'+gnum(_Rs*100,0)+'% del ritardo inter-foro: meno uniforme; oltre ~35% rischio inversione d ordine. Per X50 piu fine valuta i detonatori elettronici.'});
+    why:(D2.innesco==='elettronico')?'scatter minimo (~0,1 ms): uniformità maggiore (X50 più fine), PPV ridotto fino a −50%.':(_Rs===null)?('quanto pesi sul ritardo inter-foro non si può dire: '+_sc.cheQuota+'. '+_sc.comeQuota):'sull&rsquo;ultimo foro ~'+gnum(_Rs*100,0)+'% del ritardo inter-foro: meno uniforme; oltre ~35% rischio inversione d&rsquo;ordine. Per X50 più fine valuta i detonatori elettronici.'});
   /* === Vibrazioni & Airblast: PPV al recettore (Devine/USBM), MIC, sovrappressione === */
   /* ⛔ QUESTA È LA SCHERMATA IN CUI SI DECIDE SE SPARARE, ed è quella su cui
      una MIC assente faceva più danno: `_mic` finiva concatenato («null kg») e
@@ -8403,7 +8403,7 @@ function renderScheda2D(){
   const _shock=Math.max(0.04,Math.min(0.96,(_vod*_vod-3000*3000)/(6000*6000-3000*3000)));
   const _heave=1-_shock, _shPct=Math.round(_shock*100), _hvPct=100-_shPct, _thumb=_heave*100;
   const _char=_shock>0.6?'Shock-dominante':(_shock<0.4?'Heave-dominante':'Bilanciato');
-  const _bipWhy=_shock>0.6?'Energia d&rsquo;urto prevalente: frantuma la roccia (fini uniformi, X50 piu bassa). Ideale per roccia <b>dura/abrasiva</b>; muckpile compatto, poco spostamento.':(_shock<0.4?'Energia di gas prevalente: spinge e solleva il banco (heave). Ideale per roccia <b>tenera/stratificata</b> o quando serve lanciare il muckpile; rischio fini scarsi su roccia dura.':'Equilibrio urto/gas: buon compromesso frammentazione&ndash;spostamento, versatile sulla maggior parte delle rocce.');
+  const _bipWhy=_shock>0.6?'Energia d&rsquo;urto prevalente: frantuma la roccia (fini uniformi, X50 più bassa). Ideale per roccia <b>dura/abrasiva</b>; muckpile compatto, poco spostamento.':(_shock<0.4?'Energia di gas prevalente: spinge e solleva il banco (heave). Ideale per roccia <b>tenera/stratificata</b> o quando serve lanciare il muckpile; rischio fini scarsi su roccia dura.':'Equilibrio urto/gas: buon compromesso frammentazione&ndash;spostamento, versatile sulla maggior parte delle rocce.');
   const bipHtml='<div class="sv-bip"><div class="sv-bip-top"><span class="l">Carattere energetico (shock &harr; heave)</span><span class="r">'+_char+'</span></div>'
     +'<div class="sv-bip-track"><span class="sv-bip-thumb" style="left:'+_thumb.toFixed(1)+'%"></span></div>'
     +'<div class="sv-bip-ends"><span>&#9889; <b>'+_shPct+'%</b> shock&middot;frantuma</span><span>spinge&middot;heave <b>'+_hvPct+'%</b> &#128168;</span></div>'

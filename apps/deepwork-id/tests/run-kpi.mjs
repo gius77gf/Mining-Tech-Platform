@@ -47920,6 +47920,20 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno([], [{x:0,y:0},{x:0,y:8}], [{pts:[{x:3,y:3},{x:5,y:3}]}], 4.1, 3.2, 0.5), {x:4,y:3,tipo:"medio"}, "anche sui tratti liberi");
   });
   /* ⏱️ 30/11 — la polvere del 3D prende il colore della roccia */
+  test("⛔ Genesi · i testi del catalogo esplosivi e il consiglio sull'impedenza hanno gli accenti (30/11)", () => {
+    /* La finestra «Approfondimento» mostra le voci di esplosivi.json così come sono: il 30/11 diceva «il piu economico»,
+       «densita», «sensibilita». Si guardano i VALORI di testo, non le chiavi (`densita_gcc` resta com'è). */
+    const ESPL = JSON.parse(readFileSync(join(HERE, "../../genesi/esplosivi.json"), "utf8"));
+    const SENZA = /(?<![\w_])(piu|densita|sensibilita|velocita|perche|gia|puo|cosi)(?![\w_])/;
+    const colpevoli = [];
+    for (const e of ESPL) for (const [k, v] of Object.entries(e)) if (typeof v === "string" && SENZA.test(v)) colpevoli.push(e.id + "." + k + ": " + v.match(SENZA)[0]);
+    ok(ESPL.length >= 10, `il catalogo si legge (${ESPL.length} voci)`);
+    eq(colpevoli, [], "nessuna parola senza accento nei testi del catalogo");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    for (const f of ["X50 più fine su roccia dura valuta più VOD/densità", "ad alta VOD/densità (emulsione)", "ed è più economico", "faccia già libera",
+      "uniformità maggiore (X50 più fine)", "sull&rsquo;ultimo foro", "inversione d&rsquo;ordine", "la rende più grossolana", "X50 più bassa"])
+      ok(pag.includes(f), `la pagina scrive «${f}»`);
+  });
   test("Genesi · tintaPolvere: sul calcare il colore resta identico, sulle altre rocce si sposta con la roccia", () => {
     const rif = genesi.TINTA_POLVERE_RIF, roccia = (id) => genesi.ROCCE.find((r) => r.id === id).tint;
     eq(rif, roccia("calcare"), "il riferimento è la roccia di partenza, letta dall'elenco, non copiata");
