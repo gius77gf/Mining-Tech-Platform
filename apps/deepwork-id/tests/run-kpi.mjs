@@ -47934,6 +47934,15 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "uniformità maggiore (X50 più fine)", "sull&rsquo;ultimo foro", "inversione d&rsquo;ordine", "la rende più grossolana", "X50 più bassa"])
       ok(pag.includes(f), `la pagina scrive «${f}»`);
   });
+  test("⛔ Genesi · la riga in cima alla scheda del foro non stacca l'unità dal numero, e un tempo che manca è «—» (30/11)", () => {
+    /* A 320 px «t 126» e «ms» finivano su due righe. La riga la compone la pagina: si guarda il sorgente. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const i = pag.indexOf("el.innerHTML='<div class=\"di-info\"><b>Foro "), riga = i < 0 ? "" : pag.slice(i, pag.indexOf("\n", i));
+    ok(riga.length > 0, "la riga dell'intestazione si trova");
+    for (const pezzo of ["x&nbsp;", "&nbsp;m · spalla&nbsp;", "vicino&nbsp;", " · t&nbsp;", "&nbsp;ms"]) ok(riga.includes(pezzo), `l'intestazione tiene insieme «${pezzo}»`);
+    ok(!/tDet\s*\|\|\s*0/.test(riga), "il tempo non calcolato non diventa 0 prima di gnum");
+    eq(genesi.gnum ? genesi.gnum(null, 1) : "—", "—", "e gnum di un tempo che manca scrive «—»");
+  });
   test("Genesi · tintaPolvere: sul calcare il colore resta identico, sulle altre rocce si sposta con la roccia", () => {
     const rif = genesi.TINTA_POLVERE_RIF, roccia = (id) => genesi.ROCCE.find((r) => r.id === id).tint;
     eq(rif, roccia("calcare"), "il riferimento è la roccia di partenza, letta dall'elenco, non copiata");
