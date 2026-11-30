@@ -1127,6 +1127,7 @@ momento.
 | **44** | Genesi: per scegliere tanti fori insieme oggi serve Maiusc+clic, un foro alla volta (sul telefono non si può). Un rettangolo da trascinare chiede di cambiare un gesto, perché il clic sul vuoto crea un foro (30/11) | da decidere: Maiusc+trascinamento = rettangolo, più un bottone «tutta la fila» per il telefono (consigliato), o il trascinamento sempre, o lasciare com'è (vedi la sezione 44) |
 | **45** | Genesi: la «profondità» dei fori fa due mestieri — altezza del gradone (volume, consumo specifico, banco del 3D) e lunghezza del foro (dove sta il piede nella pianta e nel DXF). Con un foro inclinato i due numeri non coincidono: a 30° il foro del 3D finisce mezzo metro SOPRA il piano della cava (30/11) | da decidere: profondità = altezza del gradone e la lunghezza da perforare la calcola Genesi (consigliato), o profondità = lunghezza perforata, o lasciare com'è (vedi la sezione 45) |
 | **46** | Genesi: toccando un foro nella pianta la sua scheda compare sotto la pianta, e senza scorrere se ne vedono 0 campi su 8 a 320×640, 3 a 390×844, 5 a 430×932 — e 3 anche sul computer a 1366×860 (30/11) | da decidere: far scorrere la pagina fino alla scheda quando il dito (o il mouse) si alza senza aver trascinato (consigliato), una scheda che sale dal basso sopra la pianta, o lasciare com'è (vedi la sezione 46) |
+| **47** | Genesi: far muovere la roccia dello sparo come nelle volate vere misurate — oggi parte 450 ms dopo il foro (nella realtà ~10–50 ms), a 8–10 m/s (nella realtà 15–20) e con la stessa velocità a tutte le altezze (nella realtà la metà bassa avanza circa il doppio). Tre di questi numeri sono valori di taratura marcati «osservato» (30/11) | da decidere: rifare il movimento sui numeri della ricerca, nell'ordine di `docs/PIANO_FISICA_SPARO.md` (consigliato), solo il profilo lungo l'altezza lasciando la taratura com'è, o lasciare com'è (vedi la sezione 47) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3665,3 +3666,35 @@ trascinamento (spostare un foro). Quale comportamento è giusto è una scelta tu
 
 **Che cosa ti consiglio: A.** È il cambiamento più piccolo, vale uguale sul telefono e sul computer, e non cambia
 nessun gesto.
+
+## 47. Genesi: la roccia dello sparo deve muoversi come dicono le misure delle volate vere?
+
+**Perché te lo chiedo.** Mi hai detto che la simulazione «funziona troppo sulla teoria e troppo poco sulla
+fisica reale». Ho fatto le due ricerche (`reports/Fisica reale delle volate in cava.md` e `reports/Modelli
+di simulazione open source.md`) e ho misurato sulla scena come parte la roccia oggi. Il confronto completo,
+punto per punto, è in **`docs/PIANO_FISICA_SPARO.md`**. In breve:
+
+| | Volata vera (ricerca) | Genesi oggi (misurato) |
+|---|---|---|
+| quando parte la roccia dopo il suo foro | 3–18 ms per metro di spalla (~17 ms con 3 m) | 450 ms, per qualunque spalla |
+| velocità della parete | 15–20 m/s (6–25) | 8–10 m/s |
+| velocità lungo l'altezza | la metà bassa avanza circa il doppio di quella alta; piano davanti al borraggio | uguale a tutte le altezze: il fronte parte come un muro |
+| sassi lanciati lontano | 21–104 m/s | ~15 m/s |
+| polvere | soprattutto dalla roccia che atterra; si allarga e va col vento | nuvola che nasce a 2 s e copre tutto (decisione 42) |
+| quanto lontano va il cumulo | ~0,8–1,4 volte l'altezza del gradone | 0,75–0,91 volte: **già giusto** |
+
+**Il nodo.** Tre di quei numeri (quando parte, quanto è veloce, i sassi lanciati) sono **valori di taratura**
+che il file di calibrazione marca «osservato», e per regola non li cambio senza di te. Il quarto (la velocità
+uguale a tutte le altezze) non è un valore di taratura: è il modo in cui la velocità viene distribuita.
+
+**Le strade possibili.**
+- **A — rifare il movimento sui numeri della ricerca**, nell'ordine scritto nel piano: prima il profilo lungo
+  l'altezza, poi partenza e velocità della parete (marcati «teorico» con la fonte al posto di «osservato»),
+  poi la polvere dall'impatto, poi i sassi lanciati. Ogni passo misurato prima e dopo, con gli scatti affiancati.
+- **B — solo il profilo lungo l'altezza**, lasciando la taratura com'è. È il cambiamento che si vede di più, ma
+  la roccia continuerebbe a partire tardi e lenta.
+- **C — lasciare com'è.**
+
+**Che cosa ti consiglio: A.** È quello che chiedi — la fisica vera al posto della stima — e il cumulo finale,
+che oggi torna già con le misure, resta il punto di controllo: se dopo il cambiamento uscisse dalla forchetta
+0,8–1,4 volte l'altezza, vorrebbe dire che ho sbagliato qualcosa.

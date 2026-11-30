@@ -1,0 +1,56 @@
+# Genesi — come far muovere la roccia come in una volata vera
+
+*Scritto il 30/11 sera, dopo le due ricerche chieste dal fondatore lo stesso giorno
+(`reports/Fisica reale delle volate in cava.md` e `reports/Modelli di simulazione open source.md`).
+Qui c'è il **delta**: che cosa dice la realtà, che cosa fa Genesi oggi (misurato sulla scena, non
+dedotto), che cosa cambierei e in che ordine. Niente è ancora cambiato: le scelte sono del fondatore
+(decisione 47 in `docs/DECISIONI_WEEKEND.md`).*
+
+## Come è stato misurato «Genesi oggi»
+
+Volata d'esempio (gradone 10 m, spalla 3 m, interasse 3,5 m, ANFO, 12 fori × 2 file), le quattro
+sequenze, letta dalla scena con `__genesi.SIM` (velocità di ogni blocco alla partenza, istante di
+partenza, punto d'arrivo). Strumento: `apps/deepwork-id/tests/browser/genesi-misura-lancio.mjs` (riga · diagonale · V · box):
+
+| | riga | diagonale | V | box |
+|---|---|---|---|---|
+| velocità in avanti, fascia bassa / media / alta del fronte | 9,2 / 9,1 / 9,0 m/s | 10,0 / 9,9 / 9,8 | 8,3 / 8,2 / 8,1 | 9,2 / 9,1 / 9,0 |
+| la roccia parte dopo lo scoppio del suo foro | 450 ms | 450 ms | 450 ms | 450 ms |
+| lancio mediano dei blocchi (dal posto al punto d'arrivo) | 8,4 m = 0,84·H | 9,1 m = 0,91·H | 7,5 m = 0,75·H | 8,4 m = 0,84·H |
+| velocità dei sassi lanciati lontano | 14,5 m/s | 15,1 | 14,0 | 14,5 |
+
+## Il confronto, punto per punto
+
+| | Volata vera (dalla ricerca) | Genesi oggi | Che cosa cambierei |
+|---|---|---|---|
+| **1. Quando parte la roccia** | la parete si muove 3–18 ms per metro di spalla dopo lo scoppio, di solito ~5,5 ms/m (letto: dispense Quarry Academy 2005; modello Onederra–Esen del tempo di risposta). Con 3 m di spalla: ~17 ms (9–54) | **450 ms** dopo il foro, uguale per qualunque spalla; il rigonfiamento comincia a 200 ms | il ritardo di partenza **dipende dalla spalla** (più spalla, più tardi), nell'ordine delle decine di ms |
+| **2. Quanto è veloce la parete** | 15–20 m/s tipici, forchetta 6–25 (letto) | 8–10 m/s | portare la velocità nella forchetta misurata, legata alla carica specifica (la velocità cresce con la radice della carica, oltre una soglia: Roth 1979, letto) |
+| **3. Come si muove lungo l'altezza** | la metà **bassa** del gradone avanza circa il **doppio** di quella alta (9,3 m contro 4,7 m, sensori sepolti BMM, seconda mano); la parete va più veloce davanti alla colonna di carica e piano davanti al borraggio (letto); minimo in cresta e al piede, massimo a metà (El Aljibe, seconda mano) | **uguale a tutte le altezze** (9,2 / 9,1 / 9,0 m/s): il fronte parte come un muro rigido | un **profilo di velocità lungo l'altezza**: forte davanti alla carica, debole nel tratto del borraggio — così il fronte si «gonfia» e cade in avanti dal basso, come nelle riprese ad alta velocità |
+| **4. Direzione** | perpendicolare alle linee di uguale tempo d'innesco (letto + seconda mano, R² > 0,9) | già così per la diagonale (29/11); V converge, box diverge | resta; da allargare alla regola generale «perpendicolare alle isocrone» invece di una regola per sequenza |
+| **5. Quanto lontano va il cumulo** | lancio del baricentro 4,9–12,6 m su gradoni 6–11 m, cioè ~0,8–1,4·H (Sharma 2019, letto, quarzite) | 0,75–0,91·H | **già nella forchetta**: non si tocca |
+| **6. Sassi lanciati lontano** | 21–104 m/s misurati (Roth 1979, letto) | ~15 m/s | più veloci e più rari, partendo dal colletto e dalla faccia |
+| **7. Polvere** | viene soprattutto dal materiale lanciato e dall'impatto, non dai fori; non sale a fungo: si allarga, si assottiglia e va col vento; 1–4 minuti a ~290 m (letto, WVU); fumo arancio solo con reazioni cattive (NOx, AEISG) | getti dai colletti, gonna alla base, nuvola da 2 s che dura 45 s | la nuvola nasce **dove la roccia atterra**, sale poco e deriva; i getti dai colletti restano ma più brevi (è la decisione 42 vista dalla fisica) |
+| **8. Fine** | roccia ferma 2–4 s dopo il primo foro (dedotto) | volo finito a 2,5 s dopo il foro, scena 15–16 s | coerente; resta |
+| **9. Tecnica** | i simulatori seri danno a ogni foro una velocità iniziale e un istante, poi seguono il volo (letto: PFC, SABREX, Lamont 2025); nel browser ~1.000–3.000 corpi rigidi in tempo reale (dedotto), 28.800 sassi si disegnano a 60 fps (letto, blast-viewer) | stesso approccio (balistico per foro, precalcolato), senza urti fra blocchi | **stesso approccio**, con i numeri giusti dei punti 1–3; gli urti veri (motore a corpi rigidi come Rapier) solo dopo, se serve |
+
+## Che cosa NON si tocca, e perché
+
+- **I valori di taratura attuali** (`apps/genesi/calibrazione.json`, blocchi `bulge`, `distacco`,
+  `gettoColletto`, `polvereNuvola`) sono marcati **«osservato»**: per regola non si cambiano senza il fondatore.
+  I punti 1, 2, 6 e 7 li cambiano: per questo è una decisione, non un lavoro di iniziativa.
+- Le **formule** del motore fisico della scheda (frammentazione, vibrazioni, flyrock della scheda) non
+  c'entrano: qui si parla solo di come la scena 3D fa muovere la roccia.
+
+## L'ordine che propongo (se il fondatore dice sì)
+
+1. **Profilo lungo l'altezza** (punto 3) — è la differenza che si vede di più e non contraddice nessun
+   numero di taratura: cambia *come* la velocità si distribuisce, non quanto vale in media. Prova: la
+   fascia bassa del fronte deve avanzare almeno 1,5 volte quella alta, misurato sulla scena.
+2. **Partenza legata alla spalla** (punto 1) e **velocità della parete** (punto 2) — sostituiscono due
+   valori «osservato» con valori dalla letteratura, marcati «teorico» con la fonte.
+3. **Polvere dall'impatto** (punto 7) — chiude anche la decisione 42.
+4. **Sassi lanciati** (punto 6).
+5. Solo dopo, e solo se gli scatti lo chiedono: **urti fra blocchi** con un motore a corpi rigidi.
+
+Ogni passo: misura sulla scena prima e dopo, scatti affiancati al computer e al telefono, banco nel
+browser con la sua controprova.
