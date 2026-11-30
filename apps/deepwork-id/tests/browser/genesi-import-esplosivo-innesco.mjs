@@ -43,12 +43,26 @@ const DIFETTO_MESH = [
   `}catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)'); } };`,
   `}catch(err){ toast('Lettura mesh fallita: '+err.message); } };`,
 ];
+/* lo strato intero dei controlli sul file (30/11): tolto il solo «catch», i controlli fermano lo stesso i file
+   rovinati — difesa in profondità — quindi la controprova toglie anche loro, e allora si vede il danno vero */
+const DIFETTO_CONTROLLI = [
+  `    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw _no('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
+    if(!j || typeof j !== 'object') throw _no('il file non contiene una volata');
+    const v = j.volata || j;                          // busta o legacy nudo
+    if(v.fori!=null && !Array.isArray(v.fori)) throw _no('nel file i fori non sono un elenco: il file è rovinato');
+    const fori = v.fori||[];
+    if(!fori.length) throw _no('nessun foro nel file');
+    const _nonFori = fori.filter(x=>!x || typeof x!=='object').length;
+    if(_nonFori) throw _no(_ricPlur(_nonFori,'voce','voci')+' dell\\'elenco dei fori '+(_nonFori>1?'non sono fori':'non è un foro')+': il file è rovinato');
+`, `    const j = JSON.parse(await f.text());
+    const v = j.volata || j;                          // busta o legacy nudo
+    const fori = v.fori||[];
+    if(!fori.length) throw _no('nessun foro nel file');
+`,
+];
 const DIFETTO_FRASE = [
-  `    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw new Error('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
-    if(!j || typeof j !== 'object') throw new Error('il file non contiene una volata');
-`,
-  `    const j = JSON.parse(await f.text());
-`,
+  `  }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }`,
+  `  }catch(err){ toast('Import fallito: '+err.message); }`,
 ];
 let iniezioniDifetto = 0;
 
@@ -63,6 +77,7 @@ const srv = createServer((q, s) => {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
       if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO_CONTROLLI[0])) { t = t.replace(DIFETTO_CONTROLLI[0], DIFETTO_CONTROLLI[1]); iniezioniDifetto++; }
       if (t.includes(DIFETTO_FRASE[0])) { t = t.replace(DIFETTO_FRASE[0], DIFETTO_FRASE[1]); iniezioniDifetto++; }
       if (t.includes(DIFETTO_MESH[0])) { t = t.replace(DIFETTO_MESH[0], DIFETTO_MESH[1]); iniezioniDifetto++; }
     }
@@ -136,16 +151,16 @@ for (const [nome, testo] of [["rotto.glb", "non sono un glb"], ["rotto.gltf", "{
   dice(/^Lettura mesh fallita: il file non è un modello 3D leggibile/.test(frase) && !/Unexpected|Invalid|typed array|not valid JSON/.test(frase),
     `⛔ ${nome} nel «Fronte 3D»: la frase dice in italiano che il file non si legge e quali si leggono (letto «${frase.slice(0, 110)}») — prima il messaggio del caricatore, in inglese`, frase);
 }
-for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.volata.json", "null"]]) {
+for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.volata.json", "null"], ["fori-stringa.volata.json", '{"volata":{"fori":"abc"}}'], ["fori-null.volata.json", '{"volata":{"fori":[null,1,"x"]}}']]) {
   await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
   await pg.setInputFiles("#fileIn", { name: nome, mimeType: "application/json", buffer: Buffer.from(testo) });
   await pg.waitForTimeout(500);
   const frase = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));
-  dice(/^Import fallito: il file non (si legge|contiene una volata)/.test(frase) && !/JSON at position|Expected|Cannot read|Unexpected/.test(frase),
+  dice(/^Import fallito: (il file non (si legge|contiene una volata)|nel file i fori non sono un elenco|3 voci dell'elenco dei fori non sono fori)/.test(frase) && !/JSON at position|Expected|Cannot read|Unexpected|is not a function/.test(frase),
     `⛔ ${nome}: la frase dice in italiano che cosa non va (letto «${frase.slice(0, 110)}») — prima il messaggio del browser, in inglese`, frase);
 }
 
 console.log(`\n${ok} ok, ${ko} KO`);
-if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniDifetto}/3) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
+if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniDifetto}/4) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

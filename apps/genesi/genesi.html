@@ -3736,11 +3736,17 @@ $('fileIn').onchange = async e=>{
   try{
     /* ⏱️ 30/11 — un file rovinato faceva dire alla pagina il messaggio del browser, in inglese e da programmatore
        («Expected property name or '}' in JSON at position 2»). Qui si dice che cosa è successo, in italiano. */
-    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw new Error('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
-    if(!j || typeof j !== 'object') throw new Error('il file non contiene una volata');
+    /* le frasi NOSTRE si mostrano; un errore interno (una forma del file che il codice non si aspetta) no: va in
+       console, e a chi importa si dice che il file non ha la forma di una volata (30/11) */
+    const _no=(m)=>Object.assign(new Error(m),{ nostro:true });
+    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw _no('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
+    if(!j || typeof j !== 'object') throw _no('il file non contiene una volata');
     const v = j.volata || j;                          // busta o legacy nudo
+    if(v.fori!=null && !Array.isArray(v.fori)) throw _no('nel file i fori non sono un elenco: il file è rovinato');
     const fori = v.fori||[];
-    if(!fori.length) throw new Error('nessun foro nel file');
+    if(!fori.length) throw _no('nessun foro nel file');
+    const _nonFori = fori.filter(x=>!x || typeof x!=='object').length;
+    if(_nonFori) throw _no(_ricPlur(_nonFori,'voce','voci')+' dell\'elenco dei fori '+(_nonFori>1?'non sono fori':'non è un foro')+': il file è rovinato');
     /* migrate(): legacy core -> schema genesi */
     const geom = v.geometria || {};
     /* ⛔ G21 · LA GEOMETRIA DEL FILE VENIVA LETTA E MAI SCRITTA. `geom` era
@@ -3870,7 +3876,7 @@ $('fileIn').onchange = async e=>{
           ? _ricPlur(_dKg.diversi,'foro ha','fori hanno')+' nel file una carica diversa da quella del progetto: la simulazione riparte dal progetto ('+_kgTx+' per foro)'
           : 'il file non dichiara la carica del progetto e i fori non sono tutti uguali: uso la media ('+_kgTx+'), che non è la carica di nessun foro');
     toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:''));
-  }catch(err){ toast('Import fallito: '+err.message); }
+  }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }
   e.target.value='';
 };
 

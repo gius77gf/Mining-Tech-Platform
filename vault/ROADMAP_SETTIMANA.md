@@ -4798,6 +4798,11 @@
   caricatore («Unexpected token 'o'…», «Invalid typed array length: 4»); ora «il file non è un modello 3D leggibile
   (OBJ, GLB o glTF)», e il messaggio vero va nella console. Banco a 10 prove, controprova 3/3. Gli altri `catch` che
   mostrano `err.message` all'utente (l'XML d'innesco) ricevono già frasi italiane dal modulo: verificato con due file.
+  E l'ultima rete dell'import della volata: due forme strane del file facevano ancora uscire un errore interno in
+  inglese («fori.map is not a function», «Cannot read properties of null»). Ora l'elenco dei fori si controlla prima
+  di leggerlo (non un elenco; voci che non sono fori), e un errore interno va in console mentre all'utente si dice «il
+  file non ha la forma di una volata di Genesi». Banco a 12 prove; la controprova toglie tutto lo strato (i controlli
+  E la rete), perché togliendo la sola rete i controlli fermavano lo stesso i file — difesa in profondità.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
