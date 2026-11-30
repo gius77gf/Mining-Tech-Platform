@@ -119,6 +119,9 @@ const DIFETTI = [
   ["        +'<br><span style=\"color:var(--mut2)\">base PPV: '\n" +
    "          +_rEsc(r.prev&&r.prev.ppvBase&&r.prev.ppvBase.breve ? r.prev.ppvBase.breve : 'non registrata')+'</span>'",
    "        +''"],
+  /* ⏱️ 30/11 — la conferma dei referti leggeva le celle con una copia debole del lettore di casa */
+  ["  const val=(r,i)=>numIt(r[i]==null?'':r[i]);",
+   "  const val=(r,i)=>parseFloat(String(r[i]==null?'':r[i]).replace(',','.'));"],
 ];
 
 const colpiti = new Set();
@@ -370,6 +373,16 @@ console.log("\n· i file importati con un foro / una riga sola");
   await dai(pg, "sitoFile", "referti.csv", "distanza_m;carica_kg;ppv_mms\n120;50;9,2\n");
   frase(await pg.evaluate(() => (document.getElementById("sitoBody") || {}).innerText),
         "Il file ha 1 riga.", "1 righe", "⛔ referti del sismografo, una riga: «Il file ha 1 riga.»");
+  /* ⏱️ 30/11 — e confermando, le celle si leggono all'italiana: «1.200,5» sono milleduecento metri, non 1,2;
+     «3,2abc» non è un numero e la riga si conta fra le non valide */
+  await pg.evaluate(() => { const c = document.getElementById("sito-imp-no"); if (c) c.click(); });
+  await dai(pg, "sitoFile", "referti2.csv", "distanza_m;carica_kg;ppv_mms\n1.200,5;50;9,2\n120;50;3,2abc\n");
+  await toasts(pg);   // svuota la cronologia dei messaggi: si legge solo quello della conferma
+  await pg.evaluate(() => document.getElementById("sito-imp-ok").click());
+  await pg.waitForTimeout(500);
+  const fSito = await toasts(pg), corpoSito = await pg.evaluate(() => (document.getElementById("sitoBody") || {}).innerText || "");
+  dice(/1 referto importato/.test(fSito) && /1 riga non valida/.test(fSito) && /1\.201 m · 50 kg\/ritardo/.test(corpoSito) && !/\b1,2 m\b/.test(corpoSito),
+    `⛔ referti del sismografo: «1.200,5» entra come milleduecento metri («1.201 m» nell'elenco, che dai 100 m non scrive decimali) e «3,2abc» è una riga non valida (letto «${String(fSito).slice(0, 90)}») — prima 1,2 m, e la riga sporca passava`, String(corpoSito).slice(-700));
   dice(pg.__errori.length === 0, "la pagina non solleva errori", pg.__errori[0]);
   await pg.close();
 }

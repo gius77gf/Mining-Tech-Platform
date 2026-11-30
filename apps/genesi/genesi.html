@@ -5126,7 +5126,11 @@ function sitoImportaConferma(){
   const cd=ci('sito-c-d'), cw=ci('sito-c-w'), cp=ci('sito-c-p'), cr=ci('sito-c-rif');
   const map=_sitoCsv.map||{ data:-1, org:-1 };
   const fonteFile=$('sito-c-org')?$('sito-c-org').value:'csv';
-  const val=(r,i)=>parseFloat(String(r[i]==null?'':r[i]).replace(',','.'));
+  /* ⏱️ 30/11 — LA CELLA SI LEGGE COL LETTORE DI CASA (`numIt`), non con una copia. Qui c'era `parseFloat` dopo aver
+     cambiato la PRIMA virgola in punto: «1.200,5» (milleduecento metri scritti all'italiana) diventava 1,2 m, mille
+     volte meno e senza un avviso, e «3,2abc» passava per 3,2. `numIt` legge la convenzione italiana e rifiuta una cella
+     che non è un numero: la riga si conta fra quelle non valide, e il messaggio lo dice. */
+  const val=(r,i)=>numIt(r[i]==null?'':r[i]);
   const txt=(r,i)=>i>=0?String(r[i]==null?'':r[i]).trim().slice(0,90):'';
   const oggi=oggiISO();
   const st=sitoStore(); let ok=0, scartate=0, doppie=0;

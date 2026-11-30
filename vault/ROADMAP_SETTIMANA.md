@@ -4813,6 +4813,13 @@
   `genesi-frasi-limite` (36/0, controprova 10/10). Gli altri lettori provati con file strani (legge di sito,
   signature-hole, DXF) danno frasi giuste; il CSV della legge di sito con tutte le righe rovinate non dice niente — da
   misurare nell'unità dopo.
+- [x] **Genesi — i referti del sismografo si leggono all'italiana: «1.200,5» sono 1200 m, non 1,2** *(30/11)*
+  Il «non dice niente» del CSV della legge di sito era voluto: il file apre un'anteprima con le colonne da confermare,
+  e alla conferma la frase c'è («0 referti importati · 3 righe non valide»). Ma la conferma leggeva le celle con una
+  copia del lettore di casa (`parseFloat` dopo aver cambiato la PRIMA virgola): «1.200,5» diventava **1,2 m**, mille
+  volte meno, in silenzio, e «3,2abc» passava per 3,2. Ora `numIt`: 1200,5 m, e la cella sporca è una riga non valida.
+  Prova in `genesi-frasi-limite` (37/0), controprova 11/11. Le altre copie dello stesso tipo stanno in campi scritti a
+  mano o nell'XML scritto da un programma: lasciate, dichiarato.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
