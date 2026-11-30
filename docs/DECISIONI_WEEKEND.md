@@ -1122,6 +1122,8 @@ momento.
 | **39** | Genesi: il diametro del foro si scrive solo in millimetri interi, o anche coi decimali dei pollici (4 pollici = 101,6 mm)? Oggi un diametro 101,6 arrivato da un file diventa 102 al primo tocco su un altro campo, senza dirlo. Scelta tua: non ho cambiato niente. | Genesi |
 | **40** | Genesi: la schermata d'accesso oggi fa entrare chiunque (qualunque utente e password, anche vuoti) e «Password dimenticata?» non fa niente. Che cosa ne facciamo finché non c'è l'accesso vero? Scelta tua: non ho cambiato niente. | Genesi |
 | ~~**41**~~ | ✅ **DECISA DAL FONDATORE il 29/11** — Genesi: la sequenza «riga per riga» usa il ritardo tra fori e le file non si sovrappongono; in ogni sequenza (diagonale, V-cut, box) il primo foro è a 0 ms | fatto: tempi, prove e 3D aggiornati (vedi la sezione 41) |
+| **42** | Genesi, scena 3D: alla fine dello sparo la nuvola di polvere copre il cumulo e il fronte — la nuvola dura 45 s (come misurato), la linea del tempo si ferma 15 s dopo l'ultimo foro (30/11) | da decidere: allungare la linea del tempo, lasciare com'è, o polvere più rapida alla fine (vedi la sezione 42) |
+| **43** | Genesi: nel 3D il «box» allarga il cumulo ai lati (55 m, 42% del volume ai lati), mentre la scheda del 2D dice «cumulo compatto centrale» — quale delle due ha ragione? (30/11) | da decidere: allineare il 3D alla scheda (consigliato), o la scheda al 3D (vedi la sezione 43) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3428,3 +3430,82 @@ persona nominata non era più in azienda; e una **misura del sismografo spariva*
 dal report che va all'ente, scambiata per un doppione. Da lì è nato anche un
 controllo nuovo: le suite si rilanciano con l'**orologio italiano**, perché il
 contenitore è a Greenwich e in UTC quei difetti erano invisibili.
+
+## 42. Genesi: a fine sparo la polvere copre il cumulo — che cosa deve vedere chi guarda?
+
+*(30/11, nata fotografando le quattro modalità di sparo nel 3D. Su questo NON
+ho toccato niente: è una scelta di come si presenta il risultato.)*
+
+**Il fatto, in parole semplici.** A 6 secondi dallo sparo il cumulo si vede
+bene. Alla fine della simulazione (15,5 secondi, dove la barra del tempo si
+ferma) una nuvola di polvere chiara copre il cumulo e il fronte: l'ultima
+immagine, quella che resta sullo schermo, è quasi tutta polvere.
+
+**Perché non è un errore di disegno.** La nuvola è tarata su quello che si
+vede davvero dopo uno sparo: cresce per alcuni secondi e dura circa 45
+secondi. La linea del tempo invece finisce 15 secondi dopo l'ultimo foro.
+Quindi la simulazione si ferma proprio quando la polvere è al massimo.
+
+**Le strade.**
+- **A — allungare la linea del tempo** fino a circa un minuto dopo l'ultimo
+  foro: il vento porta via la nuvola e l'ultima immagine mostra il cumulo
+  pulito. È fedele alla realtà; con la velocità «×1» lo sparo dura un minuto
+  (la barra si può sempre trascinare).
+- **B — lasciare com'è**: subito dopo lo sparo la polvere copre tutto, come
+  in cava. Per vedere il cumulo si spegne il livello «Polvere» o si torna
+  indietro sulla barra.
+- **C — polvere più rapida alla fine**: negli ultimi secondi la nuvola si
+  dirada più in fretta di quanto misurato. Più comodo, meno fedele.
+
+**Che cosa farei io:** la A. Il cumulo è il risultato che un cliente vuole
+vedere, e così lo vede senza che la polvere smetta di essere vera.
+
+**Che cosa NON ho fatto:** niente. Ho corretto solo un difetto di disegno
+trovato nello stesso giro di fotografie: ogni sasso lanciato lontano stava su
+una montagnola sua; adesso i sassi lontani stanno a terra e il loro volume è
+nel cumulo.
+
+## 43. Genesi: il «box» allarga il cumulo o lo tiene raccolto?
+
+*(30/11, nata misurando il cumulo finale nelle quattro modalità di sparo. Su
+questo NON ho toccato niente: è come si comporta lo sparo nel 3D, come la
+deriva della diagonale che hai deciso il 29/11.)*
+
+**Il fatto, in parole semplici.** Due parti di Genesi dicono cose opposte.
+- La **scheda** del progetto 2D, per la sequenza «box», scrive: «radiale dal
+  centro → cumulo compatto centrale».
+- Il **3D** invece spinge i sassi del box **lontano dal centro**. Misurato
+  sulla volata d'esempio (24 fori su 40 m), cumulo a fine sparo:
+
+| modalità | larghezza del cumulo | volume ai lati | volume al centro |
+|---|---|---|---|
+| riga per riga | 51 m | 36% | 32% |
+| diagonale | 51 m | 36% | 32% |
+| V-cut | 46 m | 27% | 37% |
+| **box** | **55 m** | **42%** | **29%** |
+
+Il V-cut fa quello che la scheda promette («cumulo alto e raccolto al
+centro»); il box fa il contrario di quello che la scheda promette.
+
+**Che cosa dice il mondo** *(da risultati di ricerca, quindi di seconda mano:
+non ho potuto leggere i testi interi).* Il box si usa quando la volata non ha
+una faccia libera davanti, e allora la roccia si muove **soprattutto verso
+l'alto**; la direzione del movimento la decidono i ritardi e il punto
+d'innesco. Nessuna fonte trovata dice che il box allarghi il cumulo ai lati.
+Fonti: [Penn State, corso MNG 230, «Patterns for Bench Blasting»](https://courses.ems.psu.edu/mng230/node/872);
+[Global Mining Review, «Blast and loose»](https://www.globalminingreview.com/mining/10052023/featured-article-blast-and-loose/);
+[K-Mine, «Why blast timing can make or break fragmentation»](https://k-mine.com/streams/why-blast-timing-can-make-or-break-fragmentation).
+
+**Le strade.**
+- **A — il 3D come la scheda**: nel box i sassi non si allargano ai lati
+  (spinta laterale tolta, o rivolta al centro come nel V-cut ma più debole),
+  e il cumulo resta raccolto.
+- **B — la scheda come il 3D**: la scheda scrive che il box allarga il
+  cumulo.
+- **C — lasciare com'è.**
+
+**Che cosa farei io:** la A, senza spinta laterale. Le fonti non sostengono
+l'allargamento, e la scheda è la parte che il cliente legge. È una riga del
+disegno del 3D, non una formula.
+
+**Che cosa NON ho fatto:** niente.

@@ -4723,6 +4723,13 @@
   ⏸️ **Da decidere col fondatore**: a fine sparo (15,5 s) la nuvola di polvere copre cumulo e fronte. Non è un errore
   di disegno: la calibrazione «osservata» la fa durare 45 s e la linea del tempo si ferma 15 s dopo l'ultimo foro,
   quindi l'ultimo fotogramma cade nel momento di polvere massima.
+  → scritta come **decisione 42** (30/11), con la raccomandazione: allungare la linea del tempo.
+- [x] **Genesi 3D — il cumulo finale nelle quattro modalità, misurato** *(30/11)*
+  Larghezza del cumulo e volume ai lati, sulla volata d'esempio: riga 51 m / 36%, diagonale 51 / 36% (baricentro spostato
+  di ±1,6 m verso il lato di partenza), V-cut 46 / 27%, **box 55 / 42%**. Il box nel 3D allarga il cumulo, la scheda del
+  2D dice «cumulo compatto centrale»: si contraddicono → **decisione 43**, nessun codice toccato. Il bordo del cumulo
+  «a lobi» visto dal drone è stato misurato e **scartato**: 5 lobi in Piena e 3 in Base, sporgenti 1,5–3,5 m su 50 m di
+  bordo, che è l'irregolarità di un piede di cumulo vero, non un disegno sbagliato.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
