@@ -47919,6 +47919,26 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [], 2.5, 3, 1), null, "lontano da tutto: nessun aggancio");
     eq(genesi.puntoSnapDisegno([], [{x:0,y:0},{x:0,y:8}], [{pts:[{x:3,y:3},{x:5,y:3}]}], 4.1, 3.2, 0.5), {x:4,y:3,tipo:"medio"}, "anche sui tratti liberi");
   });
+  /* ⏱️ 30/11 — la polvere del 3D prende il colore della roccia */
+  test("Genesi · tintaPolvere: sul calcare il colore resta identico, sulle altre rocce si sposta con la roccia", () => {
+    const rif = genesi.TINTA_POLVERE_RIF, roccia = (id) => genesi.ROCCE.find((r) => r.id === id).tint;
+    eq(rif, roccia("calcare"), "il riferimento è la roccia di partenza, letta dall'elenco, non copiata");
+    for (const c of [0xcdbb96, 0xc9b89a, 0xcfc0a2]) eq(genesi.tintaPolvere(c, roccia("calcare")), c, "calcare: alla cifra come prima");
+    eq(genesi.tintaPolvere(0xcfc0a2, roccia("granito")), 0xb6a593, "granito: una polvere grigio-rosata");
+    eq(genesi.tintaPolvere(0xcfc0a2, roccia("basalto")), 0x787165, "basalto: una polvere scura");
+    ok(((genesi.tintaPolvere(0xcfc0a2, roccia("arenaria")) >> 16) & 255) > 0xcf, "arenaria: più calda (rosso sopra la base)");
+  });
+  test("Genesi · tintaPolvere: base illeggibile → null, tinta mancante → la base, canali dentro 0–255", () => {
+    eq(genesi.tintaPolvere(NaN, 0x808080), null);
+    eq(genesi.tintaPolvere(0xcfc0a2, undefined), 0xcfc0a2, "una tinta mancante non fa una polvere nera");
+    eq(genesi.tintaPolvere(0xcfc0a2, 0x808080, 0), 0xcfc0a2 & 0xffffff, "riferimento a zero: il canale resta quello di base, niente divisione per zero");
+    eq(genesi.tintaPolvere(0xffffff, 0xffffff, 0x808080), 0xffffff, "un canale che supererebbe 255 si ferma a 255");
+  });
+  test("⛔ Genesi · getti, gonna e nuvola del 3D chiedono il colore a tintaPolvere (nessun crema fisso)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq((pag.match(/tintaPolvere\(0x[0-9a-f]{6}, selRoccia\(\)\.tint\)/g) || []).length, 3, "i tre materiali della polvere");
+    eq((pag.match(/color:0x(cdbb96|c9b89a|cfc0a2)\b/g) || []).length, 0, "nessuno dei tre crema scritto fisso");
+  });
   test("⛔ Genesi · lo snap a estremo e a punto medio è collegato nella pagina (G48, 30/11)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     /* dal 30/11 la pagina chiede l'aggancio a `puntoSnapDisegno` (estremo, poi medio): le due funzioni di prima non

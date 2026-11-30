@@ -1501,7 +1501,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -2694,7 +2694,7 @@ function buildScene(){
        misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
        invece di restare puntini separati (provato a misura 1,1 con le misure per particella: colonne di puntini) */
     const m = new THREE.PointsMaterial({ size:2.6, map:SOFT, transparent:true, opacity:0.42,
-      color:0xcdbb96, depthWrite:false, sizeAttenuation:true, vertexColors:true });
+      color:tintaPolvere(0xcdbb96, selRoccia().tint), depthWrite:false, sizeAttenuation:true, vertexColors:true });
     m.onBeforeCompile = polvereAPunti;
     jetPts = new THREE.Points(g,m); jetPts.frustumCulled=false; dynGroup.add(jetPts);
   }
@@ -2720,14 +2720,15 @@ function buildScene(){
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
     puntiDiPolvere(g, SIM.gonna.map(()=>1));
     const m = new THREE.PointsMaterial({ size:3.4, map:SOFT, transparent:true, opacity:0.5,
-      color:0xc9b89a, depthWrite:false, sizeAttenuation:true, vertexColors:true });
+      color:tintaPolvere(0xc9b89a, selRoccia().tint), depthWrite:false, sizeAttenuation:true, vertexColors:true });
     m.onBeforeCompile = polvereAPunti;
     gonnaPts = new THREE.Points(g,m); gonnaPts.frustumCulled=false; dynGroup.add(gonnaPts);
   }
   /* nuvola: Sprites giganti */
   cloudSprites.forEach(s=>dynGroup.remove(s)); cloudSprites=[];
   for(const nv of SIM.nuvola){
-    const m = new THREE.SpriteMaterial({ map:SOFT, color:0xcfc0a2, transparent:true, opacity:0, depthWrite:false });
+    /* ⏱️ 30/11 — getti, gonna e nuvola prendono il colore della roccia (`tintaPolvere`): sul calcare identico a prima */
+    const m = new THREE.SpriteMaterial({ map:SOFT, color:tintaPolvere(0xcfc0a2, selRoccia().tint), transparent:true, opacity:0, depthWrite:false });
     m.onBeforeCompile = sbuffoComePalla;
     const s = new THREE.Sprite(m); s.position.set(nv.x, nv.y0, nv.z);
     dynGroup.add(s); cloudSprites.push(s);

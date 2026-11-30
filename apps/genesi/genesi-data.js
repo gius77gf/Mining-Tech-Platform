@@ -5716,6 +5716,22 @@ export const ROCCE=[
   {id:'granito',nome:'Granito',cls:'dura',A:10,rho:2.65,vp:5500,car:'shock',ucs:180,eMod:60,rmd:20,jps:50,jpa:40,jcf:1,tint:0xa89c93,strat:false},
   {id:'basalto',nome:'Basalto / diabase',cls:'molto dura',A:12,rho:2.95,vp:6000,car:'shock',ucs:250,eMod:80,rmd:20,jps:80,jpa:40,jcf:1,tint:0x6f6b65,strat:false},
 ];
+/* ⏱️ 30/11 — LA POLVERE HA IL COLORE DELLA SUA ROCCIA. Nel 3D il cumulo, il piazzale e la cortina prendono la tinta
+   del litotipo, mentre getti, gonna basale e nuvola avevano tre crema fissi, tarati sul calcare: sul granito una
+   nuvola beige sopra un cumulo grigio-rosato, sul basalto una nuvola chiarissima sopra una roccia quasi nera.
+   Qui ogni canale del colore di base si scala di quanto la tinta della roccia si scosta da quella di RIFERIMENTO (la
+   roccia di partenza): sul calcare il colore resta IDENTICO alla cifra, sulle altre si sposta come si sposta la
+   roccia. Un colore di base illeggibile → null; una tinta mancante → il colore di base, mai un nero. */
+export const TINTA_POLVERE_RIF = (ROCCE.find((r) => r.default) || ROCCE[0]).tint;
+export function tintaPolvere(base, tintaRoccia, tintaRif = TINTA_POLVERE_RIF){
+  const ok = (c) => Number.isInteger(c) && c >= 0 && c <= 0xffffff;
+  if(!ok(base)) return null;
+  if(!ok(tintaRoccia) || !ok(tintaRif)) return base;
+  let out = 0;
+  for(const sh of [16, 8, 0]){ const b=(base>>sh)&255, r=(tintaRoccia>>sh)&255, f=(tintaRif>>sh)&255;
+    out |= Math.max(0, Math.min(255, f ? Math.round(b*r/f) : b)) << sh; }
+  return out;
+}
 export function scegliDaCatalogo(catalogo, id, indiceRipiego){
   const c=catalogo||[];
   return c.find(e=>e.id===id) || c.find(e=>e.default) || c[indiceRipiego||0];
