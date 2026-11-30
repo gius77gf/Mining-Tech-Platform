@@ -955,7 +955,7 @@ codice che la risponde, così chi la riapre la verifica con un `grep`.*
 | guide di allineamento | **in parte** (G56): guida in Y mentre si trascina un foro, sulla fila più vicina | commento «G56 — guida di allineamento» nella pagina |
 | selezione multipla | **in parte** (G49): Maiusc+clic, con elimina e rifletti; niente rettangolo a finestra / a incrocio. ⏸️ 30/11: il rettangolo chiede di cambiare un gesto (il clic sul vuoto crea un foro) → **decisione 44** in `docs/DECISIONI_WEEKEND.md`, col bottone «tutta la fila» per il telefono | `D2.selMulti`, `foriSenzaId`, `dtEliminaSel` |
 | mirror | **fatto per i fori** (G50) | `foriRiflessi`, bottone `dtRifletti` |
-| rotate e scale | **fatto per i tratti** (G57, G58), non per i fori | `trattiRuotati`, `trattiScalati` |
+| rotate e scale | **fatto per i tratti** (G57, G58); per i fori **escluso di proposito** — `mx`/`my` di un foro sono spaziatura e spalla rispetto alla faccia, e ruotarli o scalarli le mescolerebbe (commento G57 sopra `trattiRuotati`, riletto il 30/11): non è una mancanza da colmare | `trattiRuotati`, `trattiScalati` |
 | limite dell'annulla «non misurato» | **misurato e scritto** (G54): 40 passi nella pianta, 40 nel modellatore del fronte | `D2_UNDO_MAX`, `MDL_UNDO_MAX` |
 | griglia: aggancio | **c'è**, spento di default (`D2.snap`, passo 0,25 m), con un interruttore | `dlSnap` |
 | ortho come interruttore, griglia nascondibile, colore per layer, array di un oggetto, quotature come strumento, blocchi riusabili, DWG | **ancora assenti** — nessuna funzione che lo faccia | — |
