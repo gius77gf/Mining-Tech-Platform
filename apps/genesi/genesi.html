@@ -3315,6 +3315,11 @@ track.addEventListener('pointercancel', fineScrub);
 track.addEventListener('lostpointercapture', fineScrub);
 
 /* ============ camere ============ */
+/* la quota della LARGHEZZA del fronte (da 0 a Lm, piede e cresta) che cade dentro lo schermo, dalla proiezione vera
+   della camera: la usano il drone per inquadrarsi e il getter `fronteInQuadro` dei banchi */
+function quotaFronte(){ if(!SIM) return 1; cam.updateMatrixWorld(); const xs=[];
+  for(const x of [0,SIM.Lm]) for(const y of [0,SIM.H]){ const v=new THREE.Vector3(x,y,0).project(cam); xs.push(v.x); }
+  const sx=Math.min(...xs), dx=Math.max(...xs); return Math.max(0, Math.min(1,dx)-Math.max(-1,sx))/(dx-sx); }
 let camIdx = 0;
 const CAMS = [
   { name:'terra',  pos:(S)=>[S.Lm/2, 1.7, -50],          tgt:(S)=>[S.Lm/2, S.H*0.45, 0] },
@@ -3330,6 +3335,14 @@ function applyCamera(i, force){
     cam.position.set(...c.pos(SIM));
     ctrl.target.set(...c.tgt(SIM));
     ctrl.update();
+    /* ⏱️ 30/11 — IL DRONE SI ALZA QUANTO SERVE PER VEDERE TUTTO IL FRONTE. Stava a 55 m qualunque fosse la volata: su
+       un fronte da 70 m (3 file da 20) il telefono ne vedeva il 90%, su uno da 105 m il PC il 92% e il telefono il
+       62%. Qui si allontana lungo la STESSA direzione (stesso angolo di vista) a passi dell'8%, finché la proiezione
+       della camera — chiesta al browser, non ricalcolata — tiene dentro tutta la larghezza. Dove ci stava già (la
+       volata d'esempio, su PC e telefono) non si muove di un millimetro. «Da terra 50 m» NO: la distanza è scritta
+       sul bottone ed è quella del suono. */
+    if(c.name==='drone'){ const t=ctrl.target.clone(), d=cam.position.clone().sub(t);
+      for(let k=0, s=1; k<24 && quotaFronte()<1; k++){ s*=1.08; cam.position.copy(t).addScaledVector(d, s); ctrl.update(); } }
   }
   if(playing){ cancelAudio(); scheduleBooms(); }
 }
@@ -9191,9 +9204,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
         valli.sort((u,v)=>u-v); if(!valli.length) continue;
         righe.push({ zoff:+zoff.toFixed(2), maturi:ps.length, quote:valli.length, valliMediana:valli[valli.length>>1], valliMax:valli[valli.length-1] }); }
       return { file:righe, valliMax:righe.length?Math.max(...righe.map(r=>r.valliMediana)):null }; },
-    get fronteInQuadro(){ if(!SIM) return null; cam.updateMatrixWorld(); const xs=[];
-      for(const x of [0,SIM.Lm]) for(const y of [0,SIM.H]){ const v=new THREE.Vector3(x,y,0).project(cam); xs.push(v.x); }
-      const sx=Math.min(...xs), dx=Math.max(...xs); return { fov:+cam.fov.toFixed(2), aspetto:+cam.aspect.toFixed(3), quota:+(Math.max(0, Math.min(1,dx)-Math.max(-1,sx))/(dx-sx)).toFixed(3) }; },
+    get fronteInQuadro(){ if(!SIM) return null; return { fov:+cam.fov.toFixed(2), aspetto:+cam.aspect.toFixed(3), quota:+quotaFronte().toFixed(3) }; },
     /* ⏱️ 29/11 — come la scena DISEGNA il cumulo e la polvere, per i banchi dell'estetica: quante celle del cumulo
        stanno nel piano del piazzale (dove si vedeva la lastra), se il cumulo è a faccette, se gli sbuffi sono palle */
     get scena3d(){ const pa=pileGeo?pileGeo.attributes.position.array:[]; let su=0, piano=0, sotto=0;

@@ -41,10 +41,13 @@ const srv = createServer((q, s) => {
   /* la controprova rimette la camera di prima: apertura verticale fissa, qualunque sia lo schermo */
   if (CONTROPROVA && p.endsWith("apps/genesi/genesi-data.js")) { const t = corpo.toString("utf8"), da = "  if(!Number.isFinite(a) || a <= 0 || a >= 1) return b;";
     if (t.includes(da)) { colpita = true; corpo = Buffer.from(t.replace(da, "  return b;"), "utf8"); } }
+  /* ⏱️ 30/11 — e il drone di prima: a 55 m qualunque sia il fronte */
+  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) { const t = corpo.toString("utf8"), da = "    if(c.name==='drone'){ const t=ctrl.target.clone()";
+    if (t.includes(da)) { colpitaDrone = true; corpo = Buffer.from(t.replace(da, "    if(c.name==='mai'){ const t=ctrl.target.clone()"), "utf8"); } }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
   s.end(corpo);
 });
-let colpita = false;
+let colpita = false, colpitaDrone = false;
 await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
 
 /* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che trova la porta occupata e
@@ -158,12 +161,32 @@ dice(tel.every((q) => q && q.quota === 1) && tel[0].fov > 80,
   `⛔ sul telefono in verticale il fronte entra INTERO, da terra e dal drone (letto ${tel.map((q) => q && Math.round(q.quota * 100) + "%").join(" e ")}, apertura verticale ${tel[0] && tel[0].fov}°) — prima 49% e 69%`, JSON.stringify(tel), "telefono");
 dice(pc.every((q) => q && q.quota === 1 && q.fov === 50), `e sul PC niente cambia: apertura 50°, fronte intero (letto ${JSON.stringify(pc)})`, JSON.stringify(pc));
 
+// --- ⏱️ 30/11: su un fronte LUNGO il drone si alza quanto serve. Stava a 55 m qualunque fosse la volata: con una fila
+// da 30 fori (105 m) il PC ne vedeva il 92% e il telefono il 62%. «Da terra 50 m» resta dov'è: la distanza è scritta
+// sul bottone ed è quella del suono. ---
+const lungo = async (W, H) => { const p2 = await b.newPage({ viewport: { width: W, height: H } }); await p2.route("https://www.gstatic.com/**", (r) => r.abort());
+  await p2.addInitScript(() => { localStorage.setItem("genesiDisclaimerV1", "1"); localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "F", data: "2026-07-12", sintesi: "30 fori",
+    design: { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 30, file: 1 } }])); });
+  await p2.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  const sc = Date.now() + 25000; while (await p2.evaluate(() => !!document.getElementById("splash")) && Date.now() < sc) await p2.waitForTimeout(500);
+  await p2.waitForTimeout(300); await p2.evaluate(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]').click()); await p2.waitForTimeout(1500);
+  await p2.evaluate(() => document.getElementById("d2-cta").click()); await p2.waitForTimeout(1500);
+  const r = []; for (const k of [0, 1]) { await p2.evaluate((kk) => document.querySelectorAll("[data-cam]")[kk].click(), k); await p2.waitForTimeout(150);
+    r.push(await p2.evaluate(() => ({ ...window.__genesi.fronteInQuadro, y: window.__genesi.camPos[1], Lm: window.__genesi.SIM.Lm }))); }
+  await p2.close(); return r; };
+const [lt, lp] = [await lungo(390, 844), await lungo(1200, 800)];
+dice(lt[0] && lt[0].Lm > 100, `il fronte lungo è davvero lungo: ${lt[0] && lt[0].Lm} m (se no la domanda qui sotto non direbbe niente)`, JSON.stringify(lt));
+dice([lt[1], lp[1]].every((q) => q && q.quota === 1 && q.y > 55),
+  `⛔ sul fronte lungo il drone vede TUTTA la volata, sul telefono e sul PC, e per farlo si alza oltre i 55 m (letto ${[lt[1], lp[1]].map((q) => q && Math.round(q.quota * 100) + "% a " + q.y.toFixed(1) + " m").join(" e ")}) — prima 62% e 92%`, JSON.stringify([lt[1], lp[1]]), "drone");
+dice([lt[0], lp[0]].every((q) => q && Math.abs(q.y - 5.5015) < 0.01),
+  `«Da terra 50 m» non si muove sul fronte lungo: la distanza è quella scritta sul bottone (letto quota ${[lt[0], lp[0]].map((q) => q && Math.round(q.quota * 100) + "%").join(" e ")})`, JSON.stringify([lt[0], lp[0]]));
+
 console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
 await b.close();
 srv.close();
 if (CONTROPROVA) {
-  const buona = colpita && caduti.has("telefono") && ko === 1;
-  console.log(`(iniezione: ${colpita ? "trovata" : "NON trovata"} · riga mirata «telefono»: ${caduti.has("telefono") ? "caduta" : "NON caduta"} · altri KO: ${ko - (caduti.has("telefono") ? 1 : 0)})`);
-  console.log(buona ? "✔ CONTROPROVA OK: con la camera di prima il banco cade sul telefono, e solo lì" : "✗ CONTROPROVA FALLITA: il banco non distingue");
+  const buona = colpita && colpitaDrone && caduti.has("telefono") && caduti.has("drone") && ko === 2;
+  console.log(`(iniezioni: camera ${colpita ? "trovata" : "NON trovata"}, drone ${colpitaDrone ? "trovata" : "NON trovata"} · righe mirate «telefono» ${caduti.has("telefono") ? "caduta" : "NON caduta"}, «drone» ${caduti.has("drone") ? "caduta" : "NON caduta"} · altri KO: ${ko - caduti.size})`);
+  console.log(buona ? "✔ CONTROPROVA OK: con la camera e il drone di prima il banco cade sul telefono e sul fronte lungo, e solo lì" : "✗ CONTROPROVA FALLITA: il banco non distingue");
   process.exitCode = buona ? 0 : 3;
 } else process.exitCode = ko > 0 ? 1 : 0;
