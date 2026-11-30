@@ -3466,6 +3466,15 @@ trovato nello stesso giro di fotografie: ogni sasso lanciato lontano stava su
 una montagnola sua; adesso i sassi lontani stanno a terra e il loro volume è
 nel cumulo.
 
+
+**Che cosa aggiunge la ricerca del 30/11** *(docs/RICERCA_CONTINUA_GENESI.md, sezione del 30/11).* L'unico
+simulatore di sparo di cui si è potuta leggere la pagina intera, Itasca PFC3D, fa girare la scena **finché la roccia
+si è fermata** (lo stato finale è a 4,5 s) e **non disegna la polvere**. Dei programmi commerciali (O-Pitblast,
+SHOTPlus, BlastLogic, JKSimBlast) non si è trovato niente sulla polvere nel 3D. Cioè nessuno, fra quelli che si
+possono leggere, fa coprire il cumulo dalla polvere a fine animazione: è un argomento a favore di «polvere più
+rapida alla fine» o di «la linea del tempo si ferma quando la roccia è ferma», non una prova.
+[Itasca, Rock Blasting Throw](https://docs.itascacg.com/itasca950/pfc/pfcmodule/test3d/example_applications/BlastingThrow/BlastingThrow.html) *(indirizzo dalla ricerca; letto dall'agente)*
+
 ## 43. Genesi: il «box» allarga il cumulo o lo tiene raccolto?
 
 *(30/11, nata misurando il cumulo finale nelle quattro modalità di sparo. Su

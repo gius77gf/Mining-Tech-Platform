@@ -6259,3 +6259,31 @@ Cosa resta da leggere alla fonte: Cunningham 1983/1987 e 2005, più Sanchidrián
 Dedotto (non trovato): la differenza fra n = 0,7–2 e 0,6–2,2 dipende da quale edizione si cita, quindi va fissata prima di scrivere un intervallo.
 
 ⚠️ *Nota del ciclo (28/11): ricerca lanciata con un agente veloce mentre giravano i banchi. È TUTTA di seconda mano — nessun testo primario letto — quindi è una lista di candidati, non una fonte: niente di quanto sopra entra in roadmap o in una schermata. Serve da traccia per chi leggerà Cunningham 1987/2005 alla fonte. La metà del delta (che cosa fa la nostra formula) non è qui: la fa chi ha il codice in mano, partendo dal meccanismo.*
+
+## Ricerca del 2026-11-30 — come i concorrenti mostrano lo sparo nel 3D (solo il mondo)
+
+Metodo: WebSearch (standard) su 12 query; WebFetch riuscito su due pagine [letto]. Il PDF OSMRE supera il limite di 10 MB e resta solo snippet. Nessun file del repository letto.
+
+**Punto 1 — durata del playback dopo l'ultimo foro, polvere, toggle**
+- Kirra, "3D Playback" dello scheduler: animazione giorno per giorno, colori per fase ("Blast fires today", "Completed" in grigio). Non dice nulla su durata dopo l'ultimo sparo, polvere o toggle di effetti. I toggle della barra laterale sono: superfici, confini, fori, etichette, attrezzature, wireframe, griglia. [letto] https://brentbuffham.github.io/kirra-docs/scheduler/3d-playback.html
+- Itasca PFC3D, esempio "Rock Blasting Throw": la simulazione gira "until all the rock has moved", poi un passo di assestamento; stato finale a 4,5 s. Polvere e gas non sono modellati. [letto] https://docs.itascacg.com/itasca950/pfc/pfcmodule/test3d/example_applications/BlastingThrow/BlastingThrow.html
+- Paradigm (Austin Powder): "pre-blast initiation animation" e confronto del profilo del cumulo con il lancio atteso. [seconda mano] https://austinpowder.com/wp-content/plugins/austin-powder-resource-library/assets/files/sales-sheets/v2/Paradigm_Flyer_v3_H.pdf
+- SHOTPlus (Orica): anima la sequenza di accensione, nessuna menzione di polvere. [seconda mano] fonte non isolata (risultato di "blast animation software 3D blast visualisation after firing rock movement muckpile heightmap")
+- Polvere nel playback di O-Pitblast, JKSimBlast, Maptek BlastLogic, Dyno Nobel, MaxamBlast: non trovato. Query: "O-Pitblast 3D animation blast simulation dust muckpile display"; "blast animation dust cloud toggle 3D blast playback software after last hole fired" (risultati: solo VFX generici e Autodesk Alias "Play Blast", non pertinenti).
+
+**Punto 2 — box cut / V-cut / chevron e forma del cumulo**
+- Frase su forma e posizione del cumulo: "A confined pile gives a high bank that helps shovel productivity, while a low pile suits front-end loaders on high faces." [seconda mano] https://www.osmre.gov/sites/default/files/inline-files/Module3_0.pdf (PDF non letto in pagina).
+- Box cut come scavo di accesso al deposito: [seconda mano] https://www.e-education.psu.edu/mng230/node/872 . La fonte rimanda l'iniziazione a una lezione successiva, quindi non copre la sequenza.
+- "V" (chevron) elencato fra le opzioni di ritardo in millisecondi, senza nessuna relazione con la forma del cumulo. [seconda mano] https://www.slideshare.net/slideshow/blast-design2pdf/259292449
+- Dyno Nobel, "Cast Blast Modelling" (documento del fornitore): innesco doppio di primer inferiore e superiore "would likely improve cast and gain". Riguarda il lancio, non la compattezza. [seconda mano] https://www.dynonobel.com:443/apac/~/media/Files/Dyno/ResourceHub/Case%20Studies%20and%20Abstracts/Cast%20Blast%20Modelling.pdf
+- Frase su box cut con cumulo compatto/alto da fornitori o manuali: non trovato. Query: "box cut blast initiation muckpile shape compact high V-cut chevron"; "box cut muckpile shape box cut initiation sequence surface mining textbook throw". Trovato solo: Esen & Nagarajan (AusIMM), muckpile shaping per draglines, solo abstract. https://onemine.org/documents/muck-pile-shaping-for-draglines-and-dozers-at-surface-coalmines
+
+**Punto 3 — come si mostra il cumulo finale**
+- Itasca PFC3D: cumulo di particelle sferiche; vista finale del cumulo; sezione y=0 con particelle colorate per distanza percorsa; altezza massima salvata come `muck_top` nei dati ma non visualizzata nella pagina; nessun heightmap. [letto] https://docs.itascacg.com/itasca950/pfc/pfcmodule/test3d/example_applications/BlastingThrow/BlastingThrow.html
+- Kirra: nessun cumulo finale descritto. [letto] https://brentbuffham.github.io/kirra-docs/scheduler/3d-playback.html
+- Orica OREPro 3D: modello del movimento dello sparo che usa come input "post-blast muckpile surveys". [seconda mano] https://www.orica.com/Products-Services/Digital-Solutions/orepro-3d
+- 3GSM BMX Fragmenter: modello 3D post-sparo da immagini drone con larghezza, gittata e altezza del cumulo; heightmap non confermato. [seconda mano] https://constructionequipmentguide.com/bmx-fragmenter-delivers-3d-muckpile-fragmentation-analysis-from-drone-imagery-for-greater-accuracy/57238
+- Maptek BlastLogic: vista 3D di progetti e conformità; nessun dettaglio sul cumulo. [seconda mano] https://www.maptek.com/blastlogic
+- Colorazione per spostamento o heightmap nei software di sparo commerciali: non trovato. Query: "blast animation software 3D blast visualisation after firing rock movement muckpile heightmap".
+
+**Limiti**: solo due pagine lette per intero, entrambe di strumenti open source o di ricerca (Kirra, Itasca PFC), nessuna di un prodotto commerciale. Tutto il resto è snippet di ricerca. Le caratteristiche di O-Pitblast, JKSimBlast, Maptek BlastLogic e Orica SHOTPlus sul playback non sono verificate. Nessuna frase testuale su box cut e forma del cumulo è stata trovata in fonte primaria.
