@@ -4794,6 +4794,10 @@
   «Import fallito: Expected property name or '}' in JSON at position 2», e un file con solo `null` «Cannot read
   properties of null». Ora: «il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi» e «il file
   non contiene una volata». Prova in `genesi-import-esplosivo-innesco` (8 prove), controprova coi due difetti.
+  E lo stesso per il modello 3D del fronte («Fronte 3D»): un `.glb` o `.gltf` rovinato mostrava il messaggio del
+  caricatore («Unexpected token 'o'…», «Invalid typed array length: 4»); ora «il file non è un modello 3D leggibile
+  (OBJ, GLB o glTF)», e il messaggio vero va nella console. Banco a 10 prove, controprova 3/3. Gli altri `catch` che
+  mostrano `err.message` all'utente (l'XML d'innesco) ricevono già frasi italiane dal modulo: verificato con due file.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

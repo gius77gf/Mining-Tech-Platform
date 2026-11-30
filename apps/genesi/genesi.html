@@ -3918,7 +3918,7 @@ function loadFrontMeshObject(obj){
     $('pFori').value = n;
     rebuild();                                  // costruisce la sim sulla geometria reale; frontMeshGroup resta come faccia visibile
     toast('✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera');
-  }catch(err){ toast('Import fronte fallito: '+err.message); }
+  }catch(err){ console.warn('fronte 3D:', err); toast('Import fronte fallito: il modello si è letto, ma non se ne ricava un fronte'); }
 }
 function loadFrontMeshFile(file){
   const ext = (file.name.split('.').pop()||'').toLowerCase();
@@ -3926,7 +3926,9 @@ function loadFrontMeshFile(file){
   reader.onload = ()=>{ try{
     if(ext==='obj'){ loadFrontMeshObject(new OBJLoader().parse(reader.result)); }
     else { new GLTFLoader().parse(reader.result, '', g=>loadFrontMeshObject(g.scene), err=>toast('GLB non valido')); }
-  }catch(err){ toast('Lettura mesh fallita: '+err.message); } };
+  /* ⏱️ 30/11 — un file rovinato mostrava il messaggio del caricatore, in inglese («Invalid typed array length»):
+     a chi importa serve sapere che il file non si legge e quali file si leggono. Il messaggio vero va nella console. */
+  }catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)'); } };
   if(ext==='obj') reader.readAsText(file); else reader.readAsArrayBuffer(file);
 }
 $('btnFronte3D').onclick = ()=> $('meshIn').click();

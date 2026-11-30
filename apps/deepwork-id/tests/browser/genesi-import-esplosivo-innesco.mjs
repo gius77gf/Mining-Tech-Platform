@@ -39,6 +39,10 @@ const DIFETTO = [
   `    const ritardi`,
 ];
 /* ⏱️ 30/11 — il secondo difetto: un file rovinato faceva dire il messaggio del browser, in inglese */
+const DIFETTO_MESH = [
+  `}catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)'); } };`,
+  `}catch(err){ toast('Lettura mesh fallita: '+err.message); } };`,
+];
 const DIFETTO_FRASE = [
   `    let j; try{ j = JSON.parse(await f.text()); }catch(_){ throw new Error('il file non si legge: il testo è rovinato, o non è un .volata.json di Genesi'); }
     if(!j || typeof j !== 'object') throw new Error('il file non contiene una volata');
@@ -60,6 +64,7 @@ const srv = createServer((q, s) => {
     if (CONTROPROVA) {
       if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniDifetto++; }
       if (t.includes(DIFETTO_FRASE[0])) { t = t.replace(DIFETTO_FRASE[0], DIFETTO_FRASE[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO_MESH[0])) { t = t.replace(DIFETTO_MESH[0], DIFETTO_MESH[1]); iniezioniDifetto++; }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -123,6 +128,14 @@ try {
 } finally { try { unlinkSync(percorso); } catch (e) {} }
 
 /* ⏱️ 30/11 — un file rovinato, uno che contiene solo «null»: la frase è in italiano, e dice che cosa è successo */
+for (const [nome, testo] of [["rotto.glb", "non sono un glb"], ["rotto.gltf", "{ x"]]) {
+  await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+  await pg.setInputFiles("#meshIn", { name: nome, mimeType: "application/octet-stream", buffer: Buffer.from(testo) });
+  await pg.waitForTimeout(700);
+  const frase = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));
+  dice(/^Lettura mesh fallita: il file non è un modello 3D leggibile/.test(frase) && !/Unexpected|Invalid|typed array|not valid JSON/.test(frase),
+    `⛔ ${nome} nel «Fronte 3D»: la frase dice in italiano che il file non si legge e quali si leggono (letto «${frase.slice(0, 110)}») — prima il messaggio del caricatore, in inglese`, frase);
+}
 for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.volata.json", "null"]]) {
   await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
   await pg.setInputFiles("#fileIn", { name: nome, mimeType: "application/json", buffer: Buffer.from(testo) });
@@ -133,6 +146,6 @@ for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.vola
 }
 
 console.log(`\n${ok} ok, ${ko} KO`);
-if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniDifetto}/2) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
+if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniDifetto}/3) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));
