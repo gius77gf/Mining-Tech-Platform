@@ -1,8 +1,9 @@
 # Ultimo ciclo
 
-- **Quando**: 2026-11-30T18:46:21Z (letta da `date -u`, non predetta)
-- **Commit di partenza**: e5c03b15 (checkpoint: giro completo di Genesi su 38e708d0, 181 a posto e 0 KO)
-- **Cosa sto per fare**: ciclo automatico del 30/11 delle 18:45, solo Genesi.
-  Ripresa dal checkpoint `*_genesi-giro-completo-sera-30-11.md`: seconda passata sulla
-  Home a 320 px con una volata salvata inclinata (la sintesi dello storico). Le decisioni
-  42–46 aspettano il fondatore.
+- **Quando**: 2026-11-30T21:45:52Z (letta da `date -u`, non predetta)
+- **Commit di partenza**: da11a2e8 (ricerca: rapporto «Modelli di simulazione open source»)
+- **Cosa sto per fare**: ciclo automatico del 30/11 delle 21:45, solo Genesi.
+  Dopo le due ricerche chieste dal fondatore (fisica reale delle volate; modelli open
+  source): il delta fra i due rapporti e il codice dello sparo 3D, scritto come piano
+  per il fondatore PRIMA di cambiare la simulazione (direttiva 30/11: ogni dubbio su
+  fisica, estetica e codice passa da /deep-research). Decisioni 42–46 aperte.
