@@ -29241,6 +29241,16 @@ console.log("\n— Campo: i file che escono —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/new THREE\.PerspectiveCamera\(aperturaCamera\(innerWidth\/innerHeight, APERTURA_CAMERA_DEG\)/.test(pag) && /cam\.fov = aperturaCamera\(cam\.aspect, APERTURA_CAMERA_DEG\)/.test(pag), "la pagina la chiede alla nascita della camera E quando lo schermo cambia (il telefono che ruota)");
   });
+  test("⛔ Genesi · versoDellaSequenza: V-cut e box partono dal centro, e la freccia della pianta lo dice", () => {
+    eq([genesi.versoDellaSequenza("riga", "sx").versoDestra, genesi.versoDellaSequenza("diagonale", "dx").versoDestra, genesi.versoDellaSequenza(undefined, undefined).versoDestra], [true, false, true], "riga e diagonale: da un lato all'altro, verso destra se si parte da sinistra (e la diagonale è la sequenza che si usa se non è scritta)");
+    eq([genesi.versoDellaSequenza("vcut", "dx").dalCentro, genesi.versoDellaSequenza("box", "sx").dalCentro, genesi.versoDellaSequenza("riga", "sx").dalCentro], [true, true, false], "⛔ V-cut e box dal centro, a qualunque verso scritto");
+    const H = [0, 1, 2, 3, 4, 5].map((i) => ({ mx: i * 3.5, my: 3, seq: Math.abs(i - 2.5) * 2 | 0 }));
+    const vc = genesi.piantaPerFoglio({ holes: H, sequenza: "vcut", dir: "dx", S: 3.5, B: 3 }), rg = genesi.piantaPerFoglio({ holes: H, sequenza: "riga", dir: "dx", S: 3.5, B: 3 });
+    eq([(vc.match(/class="p-verso"/g) || []).length, /dal centro ai lati<\/text>/.test(vc), (rg.match(/class="p-verso"/g) || []).length, /dal centro/.test(rg)], [2, true, 1, false],
+      "⛔ il foglio stampabile: col V-cut due punte e «dal centro ai lati» (prima: una freccia sola verso un lato, contro i numeri dei fori); con la riga una punta sola");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/const _vs=versoDellaSequenza\(D2\.sequenza, D2\.dir\);/.test(pag) && !/const sign=D2\.dir==='sx'\?1:-1/.test(pag), "e la tela del 2D chiede il verso allo stesso posto");
+  });
   test("⛔ Genesi · activeProf/d2HitTest/d2HitTestPt (B3, trasloco con cambio di firma)", () => {
     eq(v.activeProf({ tool: "piede", piede: [{ x: 1 }], profilo: [{ x: 2 }] }), [{ x: 1 }], "col tool piede risponde il piede");
     eq(v.activeProf({ tool: "fronte", piede: [{ x: 1 }], profilo: [{ x: 2 }] }), [{ x: 2 }], "con qualunque altro tool risponde il profilo");

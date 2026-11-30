@@ -326,7 +326,11 @@ const PURE_29_11 = new Set(["_dxfBilancioHtml", "_borraggioTroppoLungo", "badge"
 const daAprire = subito.filter((c) => !APERTE_A_MANO.has(c.nome) && !PURE_29_11.has(c.nome));
 const pureVere = subito.filter((c) => PURE_29_11.has(c.nome));
 console.log(`     ⚠️ di queste, ${subito.filter((c) => APERTE_A_MANO.has(c.nome)).length} aperte a mano il 09/08: solo \`_sentOggi\` era davvero pura (ed è un alias di shared/);`);
-console.log(`        ${pureVere.length} aperte a mano il 29/11 e pure davvero, candidate vere: ${pureVere.map((c) => c.nome).join(", ") || "nessuna"}.`);
+/* ⏱️ 30/11: le tre sono salite nel modulo (`badgeValidatore`, `_dxfBilancioHtml`, `_borraggioTroppoLungo`): finché
+   non ne compaiono altre, la riga dice dove sono andate invece di stampare «0 … nessuna» */
+console.log(pureVere.length
+  ? `        ${pureVere.length} aperte a mano il 29/11 e pure davvero, candidate vere: ${pureVere.map((c) => c.nome).join(", ")}.`
+  : `        le ${PURE_29_11.size} aperte a mano il 29/11 e pure davvero sono salite nel modulo il 30/11.`);
 console.log(daAprire.length
   ? `        ${daAprire.length} non sono mai state aperte una per una: ${daAprire.map((c) => c.nome).join(", ")}.`
   : `        Nessuna resta da aprire.`);

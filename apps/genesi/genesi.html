@@ -1501,7 +1501,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, estremiDisegno, puntoSnapEstremo, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG } from './genesi-data.js';
+         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, estremiDisegno, puntoSnapEstremo, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -6816,11 +6816,24 @@ function drawDesign2D(){
      poi le isocrone (56) e il punto scelto (72). */
   sritaglia();   // freccia, riepilogo, isocrone e legenda: cornice
   const yRiep=stretta?18:30, yFr=stretta?38:34, yIso=stretta?56:48, yPunto=stretta?72:66, lFr=stretta?46:110;
-  const sign=D2.dir==='sx'?1:-1, ax0=sign>0?padX:W-padX, ax1=sign>0?padX+lFr:W-padX-lFr;
-  ctx.strokeStyle='#66bb6a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ax0,yFr); ctx.lineTo(ax1,yFr); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(ax1,yFr); ctx.lineTo(ax1-sign*8,yFr-4); ctx.lineTo(ax1-sign*8,yFr+4); ctx.fillStyle='#66bb6a'; ctx.fill();
+  /* il verso lo decide il modulo (`versoDellaSequenza`, 30/11): V-cut e box partono dal centro */
+  const _vs=versoDellaSequenza(D2.sequenza, D2.dir);
+  ctx.strokeStyle='#66bb6a'; ctx.lineWidth=2; ctx.fillStyle='#66bb6a';
+  if(_vs.dalCentro){
+    const a0=padX, a1=padX+lFr, c0=(a0+a1)/2;
+    ctx.beginPath(); ctx.moveTo(a0,yFr); ctx.lineTo(a1,yFr); ctx.stroke();
+    ctx.beginPath(); ctx.arc(c0,yFr,3,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(a0,yFr); ctx.lineTo(a0+8,yFr-4); ctx.lineTo(a0+8,yFr+4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(a1,yFr); ctx.lineTo(a1-8,yFr-4); ctx.lineTo(a1-8,yFr+4); ctx.fill();
+    ctx.fillStyle='#8fcf92'; ctx.textAlign='left'; ctx.font="11px 'Barlow',sans-serif";
+    if(stretta) ctx.fillText(_vs.scritta, a1+8, yFr+4); else ctx.fillText(_vs.scritta, padX, 52);
+  } else {
+  const sign=_vs.versoDestra?1:-1, ax0=sign>0?padX:W-padX, ax1=sign>0?padX+lFr:W-padX-lFr;
+  ctx.beginPath(); ctx.moveTo(ax0,yFr); ctx.lineTo(ax1,yFr); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax1,yFr); ctx.lineTo(ax1-sign*8,yFr-4); ctx.lineTo(ax1-sign*8,yFr+4); ctx.fill();
   ctx.fillStyle='#8fcf92'; ctx.textAlign=sign>0?'left':'right'; ctx.font="11px 'Barlow',sans-serif";
-  if(stretta) ctx.fillText('sequenza di sparo', ax1+sign*8, yFr+4); else ctx.fillText('sequenza di sparo', sign>0?padX:W-padX, 52);
+  if(stretta) ctx.fillText(_vs.scritta, ax1+sign*8, yFr+4); else ctx.fillText(_vs.scritta, sign>0?padX:W-padX, 52);
+  }
   ctx.fillStyle='#f0e8d8'; ctx.textAlign='right'; ctx.font="600 12px 'Barlow Condensed',sans-serif";
   ctx.fillText(_ricPlur(H.length,'foro','fori')+' · '+D2.file+(D2.file>1?' file':' fila')+' · '+(selInnesco()?selInnesco().short:'Nonel')+' '+D2.ritardo+' ms', W-padX, yRiep);
   if(isoInfo){ ctx.fillStyle=isoColore(.35); ctx.textAlign='right'; ctx.font="600 11px 'Barlow Condensed',sans-serif";

@@ -3389,6 +3389,15 @@ export function foriPropriPerFoglio(holes, progetto){
       legge come una cella dimenticata. La tabella sta in un riquadro suo
       (`.tfs`): su uno schermo più stretto delle sue nove colonne scorre lei,
       non la pagina. */
+/* ⏱️ 30/11 — IL VERSO DELLA SEQUENZA, IN UN POSTO SOLO. La tela del 2D e il foglio stampabile disegnavano la freccia
+   «sequenza di sparo» sempre da un lato all'altro, anche col V-cut e il box, che partono dal CENTRO e vanno verso i due
+   lati (il foro 1 sta in mezzo): la freccia diceva una cosa e i numeri dei fori un'altra. Qui: riga e diagonale vanno
+   da un lato (verso destra se si parte da sinistra, cioè `dir` diverso da 'dx'), V-cut e box dal centro ai lati. */
+export function versoDellaSequenza(sequenza, dir){
+  const s = sequenza || 'diagonale';
+  if(s === 'vcut' || s === 'box') return { dalCentro:true, versoDestra:null, scritta:'sequenza di sparo: dal centro ai lati' };
+  return { dalCentro:false, versoDestra: dir !== 'dx', scritta:'sequenza di sparo' };
+}
 export function piantaPerFoglio(d, opz){
   const o = opz || {}, fin = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
   const punti = (a) => Array.isArray(a) ? a.filter((p) => p && fin(p.x) && fin(p.y)).map((p) => ({ x: +p.x, y: +p.y })) : [];
@@ -3446,9 +3455,18 @@ export function piantaPerFoglio(d, opz){
   out.push('<path class="p-scala" d="M' + padX + ' ' + (by - 4) + 'V' + (by + 4) + 'M' + padX + ' ' + by + 'H' + bx + 'M' + bx + ' ' + (by - 4) + 'V' + (by + 4) + '" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>');
   out.push('<text x="' + f1(padX + m * scala / 2) + '" y="' + (by - 7) + '" font-size="10" text-anchor="middle" fill="#1a1a1a">' + m + ' m</text>');
   /* il verso della sequenza: la stessa freccia della tela, dalla stessa parte */
-  const dx = (d && d.dir) === 'dx', ax0 = dx ? L - padX : padX, ax1 = dx ? L - padX - 90 : padX + 90, s = dx ? 1 : -1;
-  out.push('<path d="M' + ax0 + ' 18H' + ax1 + '" stroke="#2e7d32" stroke-width="1.8"/><path class="p-verso" d="M' + ax1 + ' 18l' + (s * 8) + ' -4v8z" fill="#2e7d32"/>');
-  out.push('<text x="' + (dx ? ax1 - 6 : ax1 + 6) + '" y="22" font-size="10.5" text-anchor="' + (dx ? 'end' : 'start') + '" fill="#2e7d32">sequenza di sparo</text>');
+  const vs = versoDellaSequenza(d && d.sequenza, d && d.dir);
+  if (vs.dalCentro) {
+    /* dal centro ai lati: una freccia doppia col punto di partenza in mezzo */
+    const c0 = padX + 45;
+    out.push('<path d="M' + padX + ' 18H' + (padX + 90) + '" stroke="#2e7d32" stroke-width="1.8"/><circle cx="' + c0 + '" cy="18" r="3" fill="#2e7d32"/>'
+      + '<path class="p-verso" d="M' + padX + ' 18l8 -4v8z" fill="#2e7d32"/><path class="p-verso" d="M' + (padX + 90) + ' 18l-8 -4v8z" fill="#2e7d32"/>');
+    out.push('<text x="' + (padX + 96) + '" y="22" font-size="10.5" text-anchor="start" fill="#2e7d32">' + vs.scritta + '</text>');
+  } else {
+    const dx = !vs.versoDestra, ax0 = dx ? L - padX : padX, ax1 = dx ? L - padX - 90 : padX + 90, s = dx ? 1 : -1;
+    out.push('<path d="M' + ax0 + ' 18H' + ax1 + '" stroke="#2e7d32" stroke-width="1.8"/><path class="p-verso" d="M' + ax1 + ' 18l' + (s * 8) + ' -4v8z" fill="#2e7d32"/>');
+    out.push('<text x="' + (dx ? ax1 - 6 : ax1 + 6) + '" y="22" font-size="10.5" text-anchor="' + (dx ? 'end' : 'start') + '" fill="#2e7d32">' + vs.scritta + '</text>');
+  }
   legRighe.forEach((riga, k) => out.push('<text class="p-leg" x="' + padX + '" y="' + (alta - 12 - (legRighe.length - 1 - k) * 13) + '" font-size="9.5" fill="#555">' + riga.map((i) => leg[i]).join(' · ') + '</text>'));
   out.push('</svg>');
   return out.join('');
