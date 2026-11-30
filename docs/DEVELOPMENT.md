@@ -147,7 +147,7 @@ esiste.
 
 ⛔ **E il 100% vale per il perimetro misurato, non per tutto il prodotto.**
 Le sei app hanno la loro logica in `apps/<nome>/<nome>-data.js`, che `node`
-importa. **Genesi no**: le sue **163 funzioni** stanno dentro
+importa. **Genesi no**: le sue **164 funzioni** stanno dentro
 `apps/genesi/genesi.html`, e da lì non si importano — di Genesi entrano nel
 conto solo i moduli già tirati fuori (`pointcloud.js`, `genesi-formato.js`,
 `genesi-data.js`, elencati con i loro conti nella tabella dei condivisi qui
@@ -164,13 +164,13 @@ funzioni si possono portare fuori **senza cambiargli la firma**:
 | variabili del modulo che legge | funzioni |
 |---|---|
 | nessuna — si porta fuori com'è | **33** |
-| una o due | **84** |
+| una o due | **85** |
 | da tre a cinque | 31 |
 | da sei a dieci | 11 |
 | più di dieci — lì è un rifacimento | 4 |
 
-Cioè **91 su 163 si estraggono senza rifare il modo in cui Genesi tiene il suo
-stato**, e le restanti 72 sono una decisione di architettura. ⏱️ *30/11: le tre funzioni pure aperte a mano (`_dxfBilancioHtml`, `_borraggioTroppoLungo`, `badge` → `badgeValidatore`) sono salite nel modulo con le loro prove: la pagina scende a 163 funzioni, la colonna «com'è» a 33.* ⏱️ *29/11, a notte
+Cioè **92 su 164 si estraggono senza rifare il modo in cui Genesi tiene il suo
+stato**, e le restanti 72 sono una decisione di architettura. ⏱️ *30/11: le tre funzioni pure aperte a mano (`_dxfBilancioHtml`, `_borraggioTroppoLungo`, `badge` → `badgeValidatore`) sono salite nel modulo con le loro prove: la pagina scende a 163 funzioni, la colonna «com'è» a 33.* ⏱️ *30/11, più tardi: `quotaFronte` (la proiezione che usano il drone per inquadrarsi e il getter dei banchi) la riporta a 164; legge `cam` e `SIM`, quindi sta fra le «una o due».* ⏱️ *29/11, a notte
 fonda: **il righello era sbagliato, non il codice.** Per decidere che cosa è una
 «variabile del modulo» guardava il rientro (al più quattro spazi), e così
 contava per globali **667 variabili locali** delle funzioni (`fori`, `lastDet`,
