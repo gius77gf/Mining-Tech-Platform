@@ -6208,10 +6208,25 @@ sono nel codice di quel giorno, non sulla parola di un agente)*
 | 8 bersaglio ≥ 44 px | `raggioPresaTela`: col dito raggio 22 (bersaglio 44), mai più di metà passo, mai meno di 8 | sì, col limite dichiarato fra fori molto vicini |
 | 9 `touch-action` | `#d2-canvas{touch-action:none}` | il browser non si prende il gesto della tela |
 | 10 annullare uno spostamento | `d2PushUndo` e l'annulla della pagina | ogni spostamento e ogni creazione si annullano |
-| 11 una mano sola | non misurato | ⏸️ resta aperta: nessun banco guarda dove cadono i bottoni rispetto al pollice |
+| 11 una mano sola | **misurato il 30/11** (sotto) | con la pianta al centro dello schermo, zoom ed «Adatta» stanno nella metà bassa; gli strumenti (Fori, Fronte…) e l'annulla ↩ stanno in cima o FUORI dallo schermo |
 
 Unica domanda senza risposta: la 11. Non entra in roadmap da sola: è una
 misura da fare il giorno in cui si guarda la pianta sul telefono in mano.
+
+**La 11, misurata il 30/11** (pianta portata al centro dello schermo con `scrollIntoView({block:"center"})`, il
+modo in cui la tiene chi ci lavora; quota del centro di ogni comando; il criterio è mio e dichiarato: lo schermo
+diviso in tre fasce, quella bassa è la più comoda per il pollice):
+
+| telefono | strumenti (Fori, Fronte…) e annulla ↩ | «Reset fronte» | − / + / Adatta | tela |
+|---|---|---|---|---|
+| 360 × 740 | **fuori dallo schermo, sopra** (−40 px) | fascia alta (18) | fascia bassa (509) | 260–481 |
+| 390 × 844 | fascia alta, sul bordo (12) | fascia alta (70) | centro (561) | 312–533 |
+| 430 × 932 | fascia alta (56) | fascia alta (114) | centro (605) | 356–577 |
+
+Cioè: ingrandire e adattare si fa col pollice; **cambiare strumento e annullare no** — a 360 px non si vedono
+nemmeno senza scorrere. Non è un difetto da correggere di iniziativa (spostare la barra degli strumenti sotto la
+tela cambia la pagina sul computer): se un giorno serve, è una scelta per il fondatore. Lo strumento della misura
+sta in scratchpad (`pollice.mjs`), non in un banco: non c'è una soglia da sorvegliare finché non c'è una decisione.
 
 ### Note di metodo
 
