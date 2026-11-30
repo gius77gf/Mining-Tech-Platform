@@ -3626,7 +3626,8 @@ dell'angolo dalla verticale — [Dyno Nobel, manuale di abbattimento (2010)](htt
 - **C — lasciare com'è**, scrivendo accanto al campo che con i fori inclinati i tre posti non coincidono.
 
 **Che cosa ti consiglio: A.** È il modo in cui si progetta (l'altezza del gradone la dà la cava, la lunghezza da
-perforare ne discende), non tocca nessuna formula di volume o di frammentazione, e toglie dal 3D un foro che non
+perforare ne discende), è già quello che dice il campo dei Parametri volata — si chiama «Profondità **H** (m)», e H
+è la lettera dell'altezza del gradone — non tocca nessuna formula di volume o di frammentazione, e toglie dal 3D un foro che non
 arriva in fondo. Si lega alla **decisione 35** (la spalla al piede dei fori inclinati): con A il piede sta dove il
 foro arriva davvero, e la 35 si calcolerebbe su quello.
 
