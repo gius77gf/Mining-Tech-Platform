@@ -263,6 +263,19 @@ chiude un cantiere descritto qui dentro chiude anche la riga che lo proponeva.
 
 ## La ricerca che gira di fianco *(direttiva fondatore 01/08)*
 
+⛔ **GENESI: OGNI DUBBIO SU FISICA, ESTETICA O CODICE PASSA DA `/deep-research`**
+*(direttiva fondatore 30/11, «da adesso in poi», per ottenere il massimo del
+risultato)*. Prima di scegliere come deve muoversi la roccia, come deve apparire
+lo sparo o come scrivere un pezzo di codice di Genesi su cui non c'è certezza, si
+lancia la skill `deep-research` sulla domanda precisa, e la scelta parte dal suo
+rapporto (in `reports/`, note in `research_notes/`). Valgono le regole qui sotto:
+la ricerca porta la metà sul mondo con le fonti; il delta sul nostro codice lo fa
+chi ha il codice in mano; niente entra sulla parola di un agente. Motivo, detto dal
+fondatore lo stesso giorno: la simulazione «funziona troppo sulla teoria e troppo
+poco sulla fisica reale», e le modifiche estetiche fatte senza ricerca non lo hanno
+soddisfatto. Le due ricerche di partenza sono `reports/Fisica reale delle volate in
+cava.md` e `reports/Modelli di simulazione open source.md`.
+
 I crediti di una sessione restano in parte inutilizzati mentre si lavora in
 serie. Si impiegano in una **ricerca continua**, con agenti `haiku` lanciati
 **in background all'inizio di ogni blocco**. Non è una fonte di verità: è una
