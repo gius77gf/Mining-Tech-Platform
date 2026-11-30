@@ -88,8 +88,9 @@ const DIFETTI = [
      mancava il raggruppamento, ed è tornata `_ricPlur` appena `conta` di
      `shared/` ha imparato a raggruppare. Il difetto rimesso non cambia — il
      plurale scritto a mano, che su un foro solo direbbe «1 fori». */
-  ["toast('✓ Piano XML importato: '+_ricPlur(holes.length,'foro','fori')+' · B '",
-   "toast('✓ Piano XML importato: '+gnum(holes.length,0)+' fori · B '"],
+  /* ⏱️ 30/11: il conto è dei fori con una posizione leggibile (`pos.length`), non di quelli scritti nel file */
+  ["toast('✓ Piano XML importato: '+_ricPlur(pos.length,'foro','fori')+' · B '",
+   "toast('✓ Piano XML importato: '+gnum(pos.length,0)+' fori · B '"],
   // 5 · i due contatori della home, e la riga del rilievo
   ["$('hgVolN').textContent=arr.length? _ricPlur(arr.length,'salvata','salvate'):'';",
    "$('hgVolN').textContent=arr.length? (arr.length+' salvate'):'';"],

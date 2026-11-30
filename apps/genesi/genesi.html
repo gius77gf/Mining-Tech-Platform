@@ -6000,11 +6000,17 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
     const _inclPiano=numOf(plan,'HoleInclination')!=null ? numOf(plan,'HoleInclination') : numOf(plan,'DesignInclination');
     if(_inclPiano!=null) D2.incl=Math.max(0,Math.min(30,_inclPiano));
     // file/perRow dalle posizioni; direzione da chi detona per primo (Delay minore)
+    /* ⏱️ 30/11 — UN FORO SENZA POSIZIONE NON STA IN (0, 0). Prima `x` e `y` mancanti valevano zero: un piano con due
+       fori senza `<Position>` diventava una fila di fori tutti nello stesso punto, e il messaggio diceva «importato».
+       Adesso un foro senza una posizione leggibile si conta e si dice; se nessuno ce l'ha, l'import si ferma. */
+    const _num1=(s)=>{ const v=parseFloat(s); return Number.isFinite(v) ? v : null; };
     const pos=holes.map(h=>{ const p=first(h,'Position'); const dEl=first(h,'Delay');
-      return { x:p?parseFloat(p.getAttribute('x')||'0'):0, y:p?parseFloat(p.getAttribute('y')||'0'):0, t:dEl?parseFloat(dEl.textContent||'0'):0 }; });
+      return { x:p?_num1(p.getAttribute('x')):null, y:p?_num1(p.getAttribute('y')):null, t:dEl?parseFloat(dEl.textContent||'0'):0 }; }).filter(o=>o.x!==null && o.y!==null);
+    const _senzaPos=holes.length-pos.length;
+    if(!pos.length) throw new Error(holes.length===1 ? 'il foro del file non ha una posizione leggibile' : 'nessuno dei '+holes.length+' fori del file ha una posizione leggibile');
     const rows=[...new Set(pos.map(o=>Math.round(o.y*10)))];
     D2.file=Math.max(1,Math.min(6,rows.length));
-    D2.perRow=Math.max(3,Math.min(30,Math.round(holes.length/D2.file)));
+    D2.perRow=Math.max(3,Math.min(30,Math.round(pos.length/D2.file)));
     const xs=pos.map(o=>o.x), minx=Math.min(...xs), maxx=Math.max(...xs);
     const tMin=Math.min(...pos.filter(o=>o.x<=minx+0.01).map(o=>o.t));
     const tMax=Math.min(...pos.filter(o=>o.x>=maxx-0.01).map(o=>o.t));
@@ -6028,10 +6034,12 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
     /* `_ricPlur` (cioè `conta` di `shared/`) e non più `gnum + plurale`: dal
        09/08 il raggruppamento lo fa la funzione condivisa, quindi la copia a
        mano che stava qui non serve più. */
-    if(typeof toast==='function') toast('✓ Piano XML importato: '+_ricPlur(holes.length,'foro','fori')+' · B '+gfix(D2.B,2)+'×S '+gfix(D2.S,2)+' · '+D2.sequenza+' · '+((selInnesco()||{}).short||D2.innesco)
+    if(typeof toast==='function') toast('✓ Piano XML importato: '+_ricPlur(pos.length,'foro','fori')+' · B '+gfix(D2.B,2)+'×S '+gfix(D2.S,2)+' · '+D2.sequenza+' · '+((selInnesco()||{}).short||D2.innesco)
       +((_pf && _pf.riportati) ? ' · '+_pf.riportati+' '+plurale(_pf.riportati,'foro con valori suoi','fori con valori loro') : '')
-      +(_pfPersi ? ' — ⚠ '+_pfPersi+' '+plurale(_pfPersi,'valore per foro NON riportato','valori per foro NON riportati')+': la maglia rigenerata non ha un foro in quella posizione, o il valore non è ammesso' : ''),
-      _pfPersi ? 'err' : undefined);
+      +(_pfPersi ? ' — ⚠ '+_pfPersi+' '+plurale(_pfPersi,'valore per foro NON riportato','valori per foro NON riportati')+': la maglia rigenerata non ha un foro in quella posizione, o il valore non è ammesso' : '')
+      +(_senzaPos ? ' — ⚠ '+_ricPlur(_senzaPos,'foro','fori')+' senza una posizione leggibile, '+(_senzaPos>1?'lasciati':'lasciato')+' fuori' : '')
+      +(D2.holes.length!==pos.length ? ' — la pianta ha '+_ricPlur(D2.holes.length,'foro','fori')+': la maglia si rigenera con '+_ricPlur(D2.file,'fila','file')+' da '+D2.perRow+' (almeno 3 per fila)' : ''),
+      (_pfPersi||_senzaPos) ? 'err' : undefined);
   }catch(err){ if(typeof toast==='function') toast('Import XML fallito: '+err.message); }
   e.target.value='';
 };

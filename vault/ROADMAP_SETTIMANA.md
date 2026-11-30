@@ -4803,6 +4803,16 @@
   di leggerlo (non un elenco; voci che non sono fori), e un errore interno va in console mentre all'utente si dice «il
   file non ha la forma di una volata di Genesi». Banco a 12 prove; la controprova toglie tutto lo strato (i controlli
   E la rete), perché togliendo la sola rete i controlli fermavano lo stesso i file — difesa in profondità.
+- [x] **Genesi — un piano d'innesco XML coi fori senza posizione non li mette più tutti in (0, 0)** *(30/11)*
+  Provando file strani nei lettori: un `<Hole>` senza `<Position>` (o con `x="abc"`) valeva x=0, y=0, e il messaggio
+  diceva «✓ importato». Adesso un foro senza posizione leggibile si conta e si dice («1 foro senza una posizione
+  leggibile, lasciato fuori»); se nessuno ce l'ha, l'import si ferma. E il messaggio dice i fori letti davvero, e
+  quanti ne ha la pianta quando la maglia rigenerata ne ha altri (almeno 3 per fila: un piano da 2 fori ne disegna 3).
+  Un piano sano dice esattamente quello di prima. Banco `genesi-innesco-xml-roundtrip` a 8 prove, controprova 3/3
+  (e corretto il suo conto delle iniezioni: la pagina si serve due volte, contava «2/1»); riancorata un'iniezione di
+  `genesi-frasi-limite` (36/0, controprova 10/10). Gli altri lettori provati con file strani (legge di sito,
+  signature-hole, DXF) danno frasi giuste; il CSV della legge di sito con tutte le righe rovinate non dice niente — da
+  misurare nell'unità dopo.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
