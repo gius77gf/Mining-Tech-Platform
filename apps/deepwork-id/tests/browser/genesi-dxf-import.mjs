@@ -45,15 +45,19 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    solo che annullarlo richiede un Ctrl+Z per tratto invece di uno solo —
    fastidioso per chi importa un file con decine di entità e sbaglia
    l'orientamento. */
+/* ⏱️ 30/11 — `[file, cerca, sostituisci]`: il bilancio dell'import (`_dxfBilancioHtml`) è salito nel modulo, e le tre
+   iniezioni sulle sue righe vanno applicate LÌ. Applicate alla sola pagina non trovavano più il loro pezzo e la
+   controprova cadeva per la ragione sbagliata («un'iniezione non ha trovato il suo pezzo»). */
+const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
 const DIFETTI = [
-  [`d2PushUndo();\n  tratti.forEach(t=> D2.tratti.push({ pts:t.pts, aperto:false, origine:'dxf' }));`,
+  [PAGINA, `d2PushUndo();\n  tratti.forEach(t=> D2.tratti.push({ pts:t.pts, aperto:false, origine:'dxf' }));`,
    `tratti.forEach(t=>{ d2PushUndo(); D2.tratti.push({ pts:t.pts, aperto:false, origine:'dxf' }); });`],
   /* gli archi (26/11): la pagina smette di dire che sono entrati come spezzate */
-  [`if(letto.archiSpezzati) righe.push(`, `if(false) righe.push(`],
+  [MODULO, `if(letto.archiSpezzati) righe.push(`, `if(false) righe.push(`],
   /* i blocchi (26/11): la pagina smette di dire che sono stati esplosi */
-  [`if(letto.blocchiEspansi) righe.push(`, `if(false) righe.push(`],
+  [MODULO, `if(letto.blocchiEspansi) righe.push(`, `if(false) righe.push(`],
   /* la spline senza la sua curva (26/11): la pagina smette di dire come farla entrare */
-  [`if(letto.nonLette && letto.nonLette['SPLINE (punti di adattamento)']) righe.push(`, `if(false) righe.push(`],
+  [MODULO, `if(letto.nonLette && letto.nonLette['SPLINE (punti di adattamento)']) righe.push(`, `if(false) righe.push(`],
 ];
 
 const colpiti = new Set();
@@ -62,9 +66,10 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  const perQui = CONTROPROVA ? DIFETTI.filter(([file]) => p.endsWith(file)) : [];
+  if (perQui.length) {
     let t = corpo.toString("utf8");
-    for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
+    for (const [, a, b] of perQui) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
     corpo = Buffer.from(t, "utf8");
   }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
@@ -281,7 +286,7 @@ try {
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,
-    `l'iniezione ha trovato e sostituito il suo testo nella pagina servita (${colpiti.size}/${DIFETTI.length})`,
+    `l'iniezione ha trovato e sostituito il suo testo nei file serviti (${colpiti.size}/${DIFETTI.length})`,
     [...colpiti]);
 }
 

@@ -29232,6 +29232,15 @@ console.log("\n— Campo: i file che escono —");
     ok(h.includes("Non importati: <b>TESTO</b>") && h.includes("1 curva (arco, cerchio, ellisse o spline) è entrata come spezzata") && h.includes("non più di 2 cm") === false && h.includes("più di 2 cm") && h.includes("2 blocchi inseriti sono stati esplosi") && h.includes("3 entità del foglio di stampa"), "e le righe di ciò che è entrato o rimasto fuori, al singolare e al plurale giusto", h);
     eq(genesi._dxfBilancioHtml({ unita: { nome: "metri", inMetri: 1 } }, ""), "", "un file in metri non ha niente da far scalare");
   });
+  test("⛔ Genesi · aperturaCamera: su uno schermo più alto che largo l'angolo ORIZZONTALE resta quello di uno schermo quadrato", () => {
+    const orizz = (a) => 2 * Math.atan(Math.tan(genesi.aperturaCamera(a, 50) * Math.PI / 360) * a) * 180 / Math.PI;
+    eq([genesi.aperturaCamera(1.588, 50), genesi.aperturaCamera(1, 50), genesi.aperturaCamera(2.2, 50)], [50, 50, 50], "uno schermo largo o quadrato non cambia niente");
+    eq(+genesi.aperturaCamera(390 / 844, 50).toFixed(1), 90.5, "il telefono in verticale (390×844) apre la verticale a 90,5°");
+    eq([+orizz(390 / 844).toFixed(6), +orizz(0.75).toFixed(6), +orizz(0.3).toFixed(6)], [50, 50, 50], "⛔ e l'orizzontale resta 50° a qualunque aspetto più alto che largo (prima: 24° sul telefono, il fronte usciva dai lati)");
+    eq([genesi.aperturaCamera(NaN, 50), genesi.aperturaCamera(0, 50), genesi.aperturaCamera(-1, 50), genesi.aperturaCamera(0.5, null)], [50, 50, 50, genesi.aperturaCamera(0.5, 50)], "un aspetto che non è un numero positivo dà la base; una base illeggibile dà quella di Genesi");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/new THREE\.PerspectiveCamera\(aperturaCamera\(innerWidth\/innerHeight, APERTURA_CAMERA_DEG\)/.test(pag) && /cam\.fov = aperturaCamera\(cam\.aspect, APERTURA_CAMERA_DEG\)/.test(pag), "la pagina la chiede alla nascita della camera E quando lo schermo cambia (il telefono che ruota)");
+  });
   test("⛔ Genesi · activeProf/d2HitTest/d2HitTestPt (B3, trasloco con cambio di firma)", () => {
     eq(v.activeProf({ tool: "piede", piede: [{ x: 1 }], profilo: [{ x: 2 }] }), [{ x: 1 }], "col tool piede risponde il piede");
     eq(v.activeProf({ tool: "fronte", piede: [{ x: 1 }], profilo: [{ x: 2 }] }), [{ x: 2 }], "con qualunque altro tool risponde il profilo");

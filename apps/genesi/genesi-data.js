@@ -5788,6 +5788,20 @@ export function badgeValidatore(x,lab,valStr,lo,hi,wlo,whi,whyOk,whyLo,whyHi){
   const why=v.quale==='basso'?whyLo:v.quale==='alto'?whyHi:v.quale==='non-calcolabile'?'Non calcolabile con questi dati: manca un valore o è zero.':whyOk;
   return {lab,valStr,cls:v.cls,why};
 }
+/* ⏱️ 30/11 — L'APERTURA DELLA CAMERA DEL 3D TIENE FERMO L'ANGOLO ORIZZONTALE SU UNO SCHERMO PIÙ ALTO CHE LARGO.
+   La camera di three.js ha un angolo VERTICALE fisso (50°): sul telefono in verticale (390×844) quello orizzontale scende a
+   24°, e da 50 m si vedono 21 m di larghezza. Misurato sulla volata d'esempio, fronte di 40 m: «Da terra» ne mostrava il
+   49%, il «Drone» il 69% — la sequenza che avanza lungo il fronte, cioè quello che distingue una modalità di sparo
+   dall'altra, usciva dai lati. Qui, con lo schermo più alto che largo, l'apertura verticale cresce quanto serve perché
+   quella ORIZZONTALE resti quella di uno schermo quadrato: le camere restano dove sono (a 50 m, «Da terra 50 m» resta
+   vero), cambia l'obiettivo. Su uno schermo largo non cambia niente. Un aspetto che non è un numero positivo: la base. */
+export const APERTURA_CAMERA_DEG = 50;
+export function aperturaCamera(aspetto, base){
+  const b = Number.isFinite(+base) && +base > 0 && +base < 180 ? +base : APERTURA_CAMERA_DEG;
+  const a = +aspetto;
+  if(!Number.isFinite(a) || a <= 0 || a >= 1) return b;
+  return 2*Math.atan(Math.tan(b*Math.PI/360)/a)*180/Math.PI;
+}
 export function puntoTela(m, x, y){
   if(!m) return null;
   return { cx:m.startX + (+x)*m.scale, cy:m.faceY + (+y)*m.scale };

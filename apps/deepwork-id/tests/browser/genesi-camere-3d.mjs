@@ -26,6 +26,7 @@ import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "n
 import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8767;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
   ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
@@ -36,9 +37,14 @@ const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  /* la controprova rimette la camera di prima: apertura verticale fissa, qualunque sia lo schermo */
+  if (CONTROPROVA && p.endsWith("apps/genesi/genesi-data.js")) { const t = corpo.toString("utf8"), da = "  if(!Number.isFinite(a) || a <= 0 || a >= 1) return b;";
+    if (t.includes(da)) { colpita = true; corpo = Buffer.from(t.replace(da, "  return b;"), "utf8"); } }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
-  s.end(readFileSync(p));
+  s.end(corpo);
 });
+let colpita = false;
 await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
 
 /* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che trova la porta occupata e
@@ -57,8 +63,10 @@ const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium" });
 
 let ok = 0, ko = 0, prove = 0;
-const dice = (c, t, x) => {
+const caduti = new Set();
+const dice = (c, t, x, voluto) => {
   prove++;
+  if (!c && voluto) caduti.add(voluto);
   if (c) { ok++; console.log(`  ok  ${t}`); }
   else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 320))}` : ""}`); }
 };
@@ -81,7 +89,7 @@ const stato = (pg) => pg.evaluate(() => ({
   camIdx: window.__genesi.camIdx, pos: window.__genesi.camPos, tgt: window.__genesi.camTarget,
 }));
 
-console.log(`\n════════ Genesi: i quattro bottoni camera della scena 3D ════════`);
+console.log(`\n════════ Genesi: i quattro bottoni camera della scena 3D${CONTROPROVA ? " · controprova" : ""} ════════`);
 
 const pg = await apriSim();
 dice(pg.__err.length === 0, "la pagina non solleva errori", pg.__err.slice(0, 2));
@@ -136,7 +144,26 @@ const sTasto2 = await stato(pg);
 dice(sTasto2.camIdx === 1 && vettVicino(sTasto2.pos, [31, 55, -52]),
   `il tasto "2" fa la stessa cosa del bottone "Drone" (letto camIdx=${sTasto2.camIdx}, pos=${JSON.stringify(sTasto2.pos)})`, sTasto2);
 
+// --- ⏱️ 30/11: sul TELEFONO in verticale il fronte entra intero. La camera di three.js tiene fisso l'angolo verticale, e
+// su 390×844 quello orizzontale scendeva a 24°: «Da terra» mostrava il 49% del fronte d'esempio, il «Drone» il 69%.
+// Adesso l'angolo orizzontale resta quello di uno schermo quadrato (`aperturaCamera`), e sul PC non cambia niente. ---
+const quadro = async (W, H) => { const p2 = await b.newPage({ viewport: { width: W, height: H } }); await p2.route("https://www.gstatic.com/**", (r) => r.abort());
+  await p2.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  const sc = Date.now() + 25000; while (await p2.evaluate(() => !!document.getElementById("splash")) && Date.now() < sc) await p2.waitForTimeout(500);
+  await p2.waitForTimeout(300); await p2.evaluate(() => document.querySelector('#bottomnav button[data-scr="sim"]').click()); await p2.waitForTimeout(400);
+  const r = []; for (const k of [0, 1]) { await p2.evaluate((kk) => document.querySelectorAll("[data-cam]")[kk].click(), k); await p2.waitForTimeout(150); r.push(await p2.evaluate(() => window.__genesi.fronteInQuadro)); }
+  await p2.close(); return r; };
+const tel = await quadro(390, 844), pc = await quadro(1200, 800);
+dice(tel.every((q) => q && q.quota === 1) && tel[0].fov > 80,
+  `⛔ sul telefono in verticale il fronte entra INTERO, da terra e dal drone (letto ${tel.map((q) => q && Math.round(q.quota * 100) + "%").join(" e ")}, apertura verticale ${tel[0] && tel[0].fov}°) — prima 49% e 69%`, JSON.stringify(tel), "telefono");
+dice(pc.every((q) => q && q.quota === 1 && q.fov === 50), `e sul PC niente cambia: apertura 50°, fronte intero (letto ${JSON.stringify(pc)})`, JSON.stringify(pc));
+
 console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
 await b.close();
 srv.close();
-process.exitCode = ko > 0 ? 1 : 0;
+if (CONTROPROVA) {
+  const buona = colpita && caduti.has("telefono") && ko === 1;
+  console.log(`(iniezione: ${colpita ? "trovata" : "NON trovata"} · riga mirata «telefono»: ${caduti.has("telefono") ? "caduta" : "NON caduta"} · altri KO: ${ko - (caduti.has("telefono") ? 1 : 0)})`);
+  console.log(buona ? "✔ CONTROPROVA OK: con la camera di prima il banco cade sul telefono, e solo lì" : "✗ CONTROPROVA FALLITA: il banco non distingue");
+  process.exitCode = buona ? 0 : 3;
+} else process.exitCode = ko > 0 ? 1 : 0;

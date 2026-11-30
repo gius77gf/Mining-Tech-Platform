@@ -548,6 +548,7 @@ const BANCHI = [
   ['cumulo e polvere dello sparo di Genesi · controprova', 'genesi-sparo-cumulo-polvere.mjs', ['--controprova'], true],
   ["la modellazione 3D del fronte di Genesi: trascinamento cresta/piede", 'genesi-modella-fronte-3d.mjs', []],
   ["i quattro bottoni camera della scena 3D di Genesi", 'genesi-camere-3d.mjs', []],
+  ['bottoni camera della scena 3D di Genesi · controprova', 'genesi-camere-3d.mjs', ['--controprova'], true],
   ["selezione di un foro nella vista Raggi-X di Genesi", 'genesi-selezione-foro-3d.mjs', []],
   ['selezione foro Raggi-X di Genesi · controprova', 'genesi-selezione-foro-3d.mjs', ['--controprova'], true],
   ["il cursore di trasparenza del fronte in vista Raggi-X di Genesi", 'genesi-trasparenza-xray.mjs', []],
