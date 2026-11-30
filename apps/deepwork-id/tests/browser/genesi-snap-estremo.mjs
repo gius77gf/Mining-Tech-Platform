@@ -25,6 +25,8 @@ import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CONTROPROVA = process.argv.includes("--controprova");
+/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo e sul medio (gli scatti vanno GUARDATI) */
+const SCATTO = (process.argv.find((x) => x.startsWith("--scatto=")) || "").slice(9);
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8762;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
   ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
@@ -36,16 +38,15 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    punto esatto, resta sul punto grezzo (o sul nodo di griglia, se
    accesa). Tocca solo il ramo "tratto" di d2Down: gli altri usi di
    `_snapXY` restano intatti. */
+/* [file, cerca, sostituisci]: il ramo del click torna alla sola griglia (G48), e la regola del medio vive nel MODULO
+   (30/11), quindi la sua iniezione va applicata a quel file — il banco applica ogni riga al file che nomina */
+const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
 const DIFETTI = [
-  [`let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale;
-    /* G48 — l'aggancio a un estremo già disegnato vince su quello alla
-       griglia: chi sta chiudendo una polilinea sul fronte importato vuole
-       il punto ESATTO del rilievo, non il nodo più vicino della griglia.
-       10 px di tolleranza, nelle unità della mappa alla scala corrente. */
-    const estremo=puntoSnapEstremo(estremiDisegno(D2.profilo, D2.piede, D2.tratti), mx, my, 10*D2._m.u/D2._m.scale);
+  [PAGINA, `    const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale);
     if(estremo){ mx=estremo.x; my=estremo.y; } else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }`,
-   `let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale;
-    mx=_snapXY(D2, mx); my=_snapXY(D2, my);`],
+   `    mx=_snapXY(D2, mx); my=_snapXY(D2, my);`],
+  [MODULO, `  const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);`,
+   `  const m = null;`],
 ];
 
 const colpiti = new Set();
@@ -54,9 +55,10 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  const perQui = CONTROPROVA ? DIFETTI.filter(([f]) => p.endsWith(f)) : [];
+  if (perQui.length) {
     let t = corpo.toString("utf8");
-    for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
+    for (const [, a, b] of perQui) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
     corpo = Buffer.from(t, "utf8");
   }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
@@ -171,6 +173,7 @@ const bersaglio = t0[0].pts[0];
    sparire. */
 await muoviA(pg, await vicinoA(pg, bersaglio.x, bersaglio.y, 1, 1));
 const hoverVicino = await pg.evaluate(() => window.__genesi.d2HoverSnap);
+if (SCATTO) await pg.locator("#d2-canvas").screenshot({ path: `${SCATTO}/snap-estremo.png` });
 dice(hoverVicino && hoverVicino.x === bersaglio.x && hoverVicino.y === bersaglio.y,
   `l'anteprima aggancia al bersaglio (${bersaglio.x},${bersaglio.y}) quando il cursore è a 3 px (letto: ${JSON.stringify(hoverVicino)})`, hoverVicino);
 
@@ -201,6 +204,20 @@ const t2 = await pg.evaluate(() => window.__genesi.D2.tratti);
 const p2 = t2[1]?.pts?.[1];
 dice(p2 && Math.abs(p2.x - bersaglio.x) > 1 && Math.abs(p2.y - bersaglio.y) > 1,
   `un click lontano da ogni estremo esistente non aggancia al bersaglio (letto: ${JSON.stringify(p2)}, bersaglio ${JSON.stringify(bersaglio)})`, p2);
+
+/* ⏱️ 30/11 — IL PUNTO MEDIO. Lontano dagli estremi del tratto bersaglio, al centro del suo segmento: l'anteprima
+   dice «medio», e il click aggancia esattamente il medio (calcolato dai due punti LETTI indietro, non chiesti). */
+const b2 = t0[0].pts[1], medio = { x: (bersaglio.x + b2.x) / 2, y: (bersaglio.y + b2.y) / 2 };
+await muoviA(pg, await vicinoA(pg, medio.x, medio.y, 1, 1));
+const hoverMedio = await pg.evaluate(() => window.__genesi.d2HoverSnap);
+if (SCATTO) await pg.locator("#d2-canvas").screenshot({ path: `${SCATTO}/snap-medio.png` });
+dice(hoverMedio && hoverMedio.tipo === "medio" && hoverMedio.x === medio.x && hoverMedio.y === medio.y,
+  `l'anteprima aggancia al PUNTO MEDIO del segmento (${medio.x},${medio.y}) e lo dichiara (letto: ${JSON.stringify(hoverMedio)})`, hoverMedio);
+await cliccaA(pg, await vicinoA(pg, medio.x, medio.y, 1, 1));
+const t3 = await pg.evaluate(() => window.__genesi.D2.tratti);
+const p3 = t3[t3.length - 1]?.pts?.slice(-1)[0];
+dice(p3 && p3.x === medio.x && p3.y === medio.y,
+  `⛔ un click a 1 px dal punto medio aggancia ESATTAMENTE il medio (letto: ${JSON.stringify(p3)}, medio ${JSON.stringify(medio)})`, t3);
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,

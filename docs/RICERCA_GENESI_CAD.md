@@ -951,7 +951,7 @@ codice che la risponde, così chi la riapre la verifica con un `grep`.*
 | voce aperta nel documento | stato al 30/11 | dove |
 |---|---|---|
 | input relativo `@dx,dy` e polare `@d<a` | **fatto** (G51) | `coordinataRelativa` nel modulo; la pagina lo usa nella scheda del foro |
-| snap a oggetti | **in parte** (G48): agganci agli ESTREMI di fronte, piede e tratti; niente punto medio, centro, intersezione, perpendicolare | `estremiDisegno`, `puntoSnapEstremo` |
+| snap a oggetti | **in parte** (G48): agganci agli ESTREMI di fronte, piede e tratti; ✅ 30/11 anche al **PUNTO MEDIO** di ogni segmento (l'estremo ha la precedenza; nell'anteprima un triangolo invece del cerchio); restano centro, intersezione, perpendicolare | `estremiDisegno`, `puntiMediDisegno`, `puntoSnapDisegno` |
 | guide di allineamento | **in parte** (G56): guida in Y mentre si trascina un foro, sulla fila più vicina | commento «G56 — guida di allineamento» nella pagina |
 | selezione multipla | **in parte** (G49): Maiusc+clic, con elimina e rifletti; niente rettangolo a finestra / a incrocio. ⏸️ 30/11: il rettangolo chiede di cambiare un gesto (il clic sul vuoto crea un foro) → **decisione 44** in `docs/DECISIONI_WEEKEND.md`, col bottone «tutta la fila» per il telefono | `D2.selMulti`, `foriSenzaId`, `dtEliminaSel` |
 | mirror | **fatto per i fori** (G50) | `foriRiflessi`, bottone `dtRifletti` |

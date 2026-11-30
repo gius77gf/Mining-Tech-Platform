@@ -47903,10 +47903,29 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapEstremo([{x:0,y:0}], 0, 0, 0), null, "tolleranza zero: nessuna finestra in cui cadere");
     eq(genesi.puntoSnapEstremo([{x:0,y:0}], 0, 0, -1), null, "tolleranza negativa: stesso ripiego di snapAGriglia col passo negativo");
   });
-  test("⛔ Genesi · lo snap a estremo è collegato nella pagina (G48)", () => {
+  /* ⏱️ 30/11 — i punti medi e l'aggancio in un posto solo */
+  test("Genesi · estremiDisegno: una coordinata null o vuota non è un vertice sull'origine", () => {
+    eq(genesi.estremiDisegno([{x:null,y:3},{x:"",y:0},{x:4,y:2}], [], []), [{x:4,y:2}], "+null e +'' fanno 0: senza la regola si agganciava all'origine");
+  });
+  test("Genesi · puntiMediDisegno: un medio per segmento fra vertici consecutivi leggibili", () => {
+    eq(genesi.puntiMediDisegno([{x:0,y:0},{x:10,y:0},{x:10,y:4}], null, null), [{x:5,y:0},{x:10,y:2}]);
+    eq(genesi.puntiMediDisegno(null, null, [{pts:[{x:0,y:0},{x:null,y:3},{x:4,y:4}]}]), [], "un vertice illeggibile in mezzo NON unisce i vicini in un segmento finto");
+    eq(genesi.puntiMediDisegno([{x:2,y:2},{x:2,y:2}], [{x:1,y:1}], [null, {}]), [], "segmento lungo zero, punto solo, tratti nulli: nessun medio");
+    eq(genesi.puntiMediDisegno([], [], [{pts:[{x:"0",y:"0"},{x:"2",y:"6"}]}]), [{x:1,y:3}], "coordinate scritte come stringhe numeriche");
+  });
+  test("Genesi · puntoSnapDisegno: l'estremo vince sul medio, il medio quando non c'è estremo, tipo dichiarato", () => {
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [], 5.2, 0.3, 1), {x:5,y:0,tipo:"medio"});
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:1,y:0}], [], [], 0.45, 0, 1), {x:0,y:0,tipo:"estremo"}, "il medio (0,5) è più vicino, ma l'estremo è dentro la tolleranza e vince");
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [], 2.5, 3, 1), null, "lontano da tutto: nessun aggancio");
+    eq(genesi.puntoSnapDisegno([], [{x:0,y:0},{x:0,y:8}], [{pts:[{x:3,y:3},{x:5,y:3}]}], 4.1, 3.2, 0.5), {x:4,y:3,tipo:"medio"}, "anche sui tratti liberi");
+  });
+  test("⛔ Genesi · lo snap a estremo e a punto medio è collegato nella pagina (G48, 30/11)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    eq((pag.match(/puntoSnapEstremo\(/g) || []).length, 2, "d2Down (il click) e d2Move (l'anteprima)");
-    eq((pag.match(/estremiDisegno\(/g) || []).length, 2, "una chiamata per ciascuno dei due punti sopra, non una funzione unica riscritta due volte");
+    /* dal 30/11 la pagina chiede l'aggancio a `puntoSnapDisegno` (estremo, poi medio): le due funzioni di prima non
+       devono ricomparire chiamate a mano, se no il click e l'anteprima potrebbero dire due agganci diversi */
+    eq((pag.match(/puntoSnapDisegno\(/g) || []).length, 2, "d2Down (il click) e d2Move (l'anteprima)");
+    eq((pag.match(/puntoSnapEstremo\(|estremiDisegno\(|puntiMediDisegno\(/g) || []).length, 0, "nessuna chiamata diretta ai pezzi: una regola sola per il click e per l'anteprima");
+    ok(/d2HoverSnap\.tipo==='medio'/.test(pag), "l'anteprima disegna un segno diverso sul punto medio");
     eq((pag.match(/_snapXY\(D2,/g) || []).length, 10, "il fallback alla griglia quando lo snap a estremo non trova nulla resta agli stessi dieci punti di prima");
   });
 }

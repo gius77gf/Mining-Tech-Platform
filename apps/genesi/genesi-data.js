@@ -6735,11 +6735,26 @@ export function _snapXY(D2, v){ return D2.snap ? snapAGriglia(v, D2.snapPasso) :
    scala corrente): a uno zoom stretto un aggancio in metri sarebbe enorme
    sullo schermo, a uno zoom largo invisibile — la stessa ragione per cui
    G34 lavora in unità di griglia e non in pixel. */
+/* ⏱️ 30/11 — un vertice si legge solo se le sue due coordinate sono numeri: `+null` e `+""` fanno 0, e con
+   `Number.isFinite(+p.x)` un punto senza coordinata diventava un aggancio sull'origine della pianta. */
+function _verticeLeggibile(p){ return !!p && p.x!==null && p.y!==null && p.x!=='' && p.y!=='' && Number.isFinite(+p.x) && Number.isFinite(+p.y); }
 export function estremiDisegno(profilo, piede, tratti){
   const pts = [];
-  for(const p of (profilo||[])) if(p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) pts.push({x:+p.x, y:+p.y});
-  for(const p of (piede||[])) if(p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) pts.push({x:+p.x, y:+p.y});
-  for(const t of (tratti||[])) for(const p of (t&&t.pts)||[]) if(p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) pts.push({x:+p.x, y:+p.y});
+  for(const p of (profilo||[])) if(_verticeLeggibile(p)) pts.push({x:+p.x, y:+p.y});
+  for(const p of (piede||[])) if(_verticeLeggibile(p)) pts.push({x:+p.x, y:+p.y});
+  for(const t of (tratti||[])) for(const p of (t&&t.pts)||[]) if(_verticeLeggibile(p)) pts.push({x:+p.x, y:+p.y});
+  return pts;
+}
+/* ⏱️ 30/11 — I PUNTI MEDI, il secondo aggancio di un CAD («midpoint snap», voce «in parte» di G48 nel documento
+   docs/RICERCA_GENESI_CAD.md). Il punto medio di ogni segmento fra due vertici CONSECUTIVI e leggibili: un vertice
+   illeggibile in mezzo non unisce i suoi vicini in un segmento che non esiste, e un segmento lungo zero non ha
+   medio. Una polilinea chiusa ripete il primo punto in fondo, quindi il suo ultimo lato c'è già. */
+export function puntiMediDisegno(profilo, piede, tratti){
+  const pts = [];
+  const linea = (arr) => { for(let i=1;i<(arr||[]).length;i++){ const a=arr[i-1], b=arr[i];
+    if(!_verticeLeggibile(a) || !_verticeLeggibile(b) || (+a.x===+b.x && +a.y===+b.y)) continue;
+    pts.push({x:(+a.x + +b.x)/2, y:(+a.y + +b.y)/2}); } };
+  linea(profilo); linea(piede); for(const t of (tratti||[])) linea(t && t.pts);
   return pts;
 }
 export function puntoSnapEstremo(candidati, mx, my, tolleranza){
@@ -6752,6 +6767,16 @@ export function puntoSnapEstremo(candidati, mx, my, tolleranza){
     if(d<distMin){ distMin=d; migliore=p; }
   }
   return (migliore && distMin<=tol) ? {x:+migliore.x, y:+migliore.y} : null;
+}
+/* ⏱️ 30/11 — L'AGGANCIO DELLA PIANTA, in un posto solo: prima un ESTREMO (un vertice che esiste), poi un punto
+   MEDIO, entrambi entro la stessa tolleranza in metri. L'estremo vince anche se il medio è più vicino: è il punto
+   che si cerca quasi sempre (chiudere una linea, ripartire dalla fine di un'altra), e un medio a due centimetri da
+   un estremo su un segmento corto lo ruberebbe. `tipo` dice alla pagina quale segno disegnare nell'anteprima. */
+export function puntoSnapDisegno(profilo, piede, tratti, mx, my, tolleranza){
+  const e = puntoSnapEstremo(estremiDisegno(profilo, piede, tratti), mx, my, tolleranza);
+  if(e) return { ...e, tipo:'estremo' };
+  const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);
+  return m ? { ...m, tipo:'medio' } : null;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
