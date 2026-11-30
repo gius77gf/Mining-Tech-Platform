@@ -4784,6 +4784,9 @@
   standard (sfu…»): è la tendina del browser, il core fa lo stesso, e la struttura resta quella del core — non toccate.
   E le quattro finestre che si aprono dal 2D (confronto A/B, riconciliazione, signature-hole, legge di sito) sul
   telefono: tutte dentro lo schermo (0–390 px), nessuno scorrimento di lato, nessun errore di pagina, testi leggibili.
+  E il 3D sul telefono col pannello Parametri aperto (sei fette, scorrendo `#params`): dentro lo schermo (8–382 px),
+  nessuno scorrimento di lato, nessun errore. Lo scatto rimpicciolito sembrava mostrare il vento come «0.8» col
+  punto: misurato, il campo contiene «0,8» all'avvio, dopo «Apri» e dopo «Simula» — falso allarme dell'immagine.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
