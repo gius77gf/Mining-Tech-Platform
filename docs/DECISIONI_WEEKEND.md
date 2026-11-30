@@ -1125,6 +1125,7 @@ momento.
 | **42** | Genesi, scena 3D: alla fine dello sparo la nuvola di polvere copre il cumulo e il fronte — la nuvola dura 45 s (come misurato), la linea del tempo si ferma 15 s dopo l'ultimo foro (30/11) | da decidere: allungare la linea del tempo, lasciare com'è, o polvere più rapida alla fine (vedi la sezione 42) |
 | **43** | Genesi: nel 3D il «box» allarga il cumulo ai lati (55 m, 42% del volume ai lati), mentre la scheda del 2D dice «cumulo compatto centrale» — quale delle due ha ragione? (30/11) | da decidere: allineare il 3D alla scheda (consigliato), o la scheda al 3D (vedi la sezione 43) |
 | **44** | Genesi: per scegliere tanti fori insieme oggi serve Maiusc+clic, un foro alla volta (sul telefono non si può). Un rettangolo da trascinare chiede di cambiare un gesto, perché il clic sul vuoto crea un foro (30/11) | da decidere: Maiusc+trascinamento = rettangolo, più un bottone «tutta la fila» per il telefono (consigliato), o il trascinamento sempre, o lasciare com'è (vedi la sezione 44) |
+| **45** | Genesi: la «profondità» dei fori fa due mestieri — altezza del gradone (volume, consumo specifico, banco del 3D) e lunghezza del foro (dove sta il piede nella pianta e nel DXF). Con un foro inclinato i due numeri non coincidono: a 30° il foro del 3D finisce mezzo metro SOPRA il piano della cava (30/11) | da decidere: profondità = altezza del gradone e la lunghezza da perforare la calcola Genesi (consigliato), o profondità = lunghezza perforata, o lasciare com'è (vedi la sezione 45) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3586,3 +3587,44 @@ premuto, ed era una scelta voluta (G49).
 **Che cosa ti consiglio:** **A e B insieme.** A non toglie niente a chi lavora col mouse; B è l'unico modo di
 avere la selezione multipla sul telefono, e «tutta la fila» è il caso più comune (per esempio dare a tutta la fila
 davanti una carica diversa dalle altre).
+
+## 45. Genesi: la «profondità» di un foro inclinato — altezza del gradone o lunghezza perforata?
+
+**Il problema, misurato sul codice il 30/11.** In Genesi c'è un numero solo, la «profondità» (10 m nella volata
+d'esempio), e fa due mestieri:
+- è l'**altezza del gradone**: con lei si calcola il volume abbattuto (spalla × interasse × profondità), quindi il
+  consumo specifico e la frammentazione; e il 3D alza il banco a quell'altezza, col foro che scende fino alla
+  profondità **più** la sottoperforazione;
+- è la **lunghezza del foro**: la pianta e il DXF mettono il piede di un foro inclinato avanti di
+  «profondità × seno dell'angolo», senza la sottoperforazione.
+
+Finché i fori sono verticali le due letture danno lo stesso disegno. Con un foro inclinato no, e i tre posti dicono
+tre cose diverse. Con 10 m di profondità e 0,9 m di sottoperforazione:
+
+| inclinazione | piede avanti, pianta e DXF (oggi) | piede avanti, se il foro deve arrivare a quota | dove finisce il foro nel 3D (oggi) |
+|---|---|---|---|
+| 12° | 2,08 m | 2,32 m | 0,66 m sotto il piano (doveva essere 0,9) |
+| 20° | 3,42 m | 3,97 m | 0,24 m sotto il piano |
+| 30° | 5,00 m | 6,29 m | **0,56 m SOPRA il piano**: il foro non arriva in fondo |
+
+Il 3D, cioè, a 30° fa vedere un foro che lascerebbe un **piede** (roccia non abbattuta sul fondo), mentre i conti
+del volume suppongono che il gradone venga tagliato tutto fino a quota.
+
+**Che cosa si fa fuori** *(da risultati di ricerca, quindi di seconda mano).* Nei manuali di abbattimento si parte
+dall'altezza del gradone e la lunghezza da perforare si **ricava**: (altezza + sottoperforazione) ÷ coseno
+dell'angolo dalla verticale — [Dyno Nobel, manuale di abbattimento (2010)](https://www.leg.mn.gov/docs/2015/other/150681/PFEISref_1/Dyno%20Nobel%202010.pdf),
+[corso «Advanced drilling & blasting»](https://es.slideshare.net/KhaledAbdelazizHusse/advanced-drilling-blasting).
+
+**Le strade possibili.**
+- **A — la profondità è l'altezza del gradone, e Genesi calcola la lunghezza da perforare.** Il volume e il
+  consumo specifico non cambiano. Cambiano il piede nella pianta e nel DXF (più avanti, come nella seconda colonna)
+  e il foro del 3D (arriva sempre a quota). La scheda del foro mostrerebbe anche quanto perforare: a 12°, «da perforare
+  11,14 m» (cioè 10 + 0,9 in verticale, diviso il coseno di 12°).
+- **B — la profondità è la lunghezza perforata.** Il piede della pianta resta com'è; ma allora il gradone vero è più
+  basso, e volume, consumo specifico e frammentazione dei fori inclinati **cambiano** — tocca le formule.
+- **C — lasciare com'è**, scrivendo accanto al campo che con i fori inclinati i tre posti non coincidono.
+
+**Che cosa ti consiglio: A.** È il modo in cui si progetta (l'altezza del gradone la dà la cava, la lunghezza da
+perforare ne discende), non tocca nessuna formula di volume o di frammentazione, e toglie dal 3D un foro che non
+arriva in fondo. Si lega alla **decisione 35** (la spalla al piede dei fori inclinati): con A il piede sta dove il
+foro arriva davvero, e la 35 si calcolerebbe su quello.
