@@ -49,7 +49,7 @@ import { gnum, gseg, gfix, gIn } from './genesi-formato.js';
    Due volte la risposta era già in casa. */
 /* ⛔ E DAL 06/08 ANCHE `conta`: `_ricPlur` era la sua copia più debole — vedi
    la sua riga, più in giù. */
-import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo } from '../../shared/deepwork-id-client/dw-shell.js';
+import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -3117,6 +3117,11 @@ export function capienzaFori(holes, progetto){
 /* ⏱️ 28/11 (B3) — LA FRASE DELLA CAPIENZA, salita dalla pagina com'era (tre righe, pura: prende la riga che
    `capienzaFori` ha calcolato e la dice). La usano la scheda del foro, la tabella dei fori, la scheda volata e il
    messaggio di chi ha appena scritto un valore: un conto solo e una frase sola, in quattro posti. */
+/* la frase quando un borraggio nuovo sarebbe più lungo del foro: niente è cambiato, e lo si dice al singolare o al
+   plurale giusto. Sale dalla pagina il 30/11. */
+export function _borraggioTroppoLungo(indici, corti){
+  return 'Così '+(indici.length>1?(corti+' '+plurale(corti,'foro avrebbe','fori avrebbero')):'il foro avrebbe')+' il borraggio più lungo del foro stesso: non ho cambiato niente';
+}
 export function capienzaFrase(q, soggetto){
   return gnum(q.kg,0)+' kg in '+(soggetto||'un foro')+' che ne tiene circa '+gnum(q.capienza,0)
     +' ('+gfix(q.prof,1)+' m di foro, '+gfix(q.stem,1)+' m di borraggio, Ø'+gnum(q.diam,0)+' mm)';
@@ -5773,6 +5778,16 @@ export function verdettoValidatore(x, lo, hi, wlo, whi){
   if(x>hi) return { cls:(x>whi?'sv-bad':'sv-warn'), quale:'alto' };
   return { cls:'sv-ok', quale:'ok' };
 }
+/* la riga di un validatore della scheda: etichetta, valore, classe e spiegazione. Il verdetto lo decide
+   `verdettoValidatore` (G29); un rapporto che non è un numero (0/0) non è «a posto»: lo dice. Viveva dentro
+   `renderScheda2D` (sale il 30/11: il censimento delle estraibili la dava pura, aperta a mano e confermata). */
+export function badgeValidatore(x,lab,valStr,lo,hi,wlo,whi,whyOk,whyLo,whyHi){
+  // il verdetto lo decide il modulo (G29); un rapporto che non è un numero
+  // (0/0) non è più «a posto»: lo dice
+  const v=verdettoValidatore(x,lo,hi,wlo,whi);
+  const why=v.quale==='basso'?whyLo:v.quale==='alto'?whyHi:v.quale==='non-calcolabile'?'Non calcolabile con questi dati: manca un valore o è zero.':whyOk;
+  return {lab,valStr,cls:v.cls,why};
+}
 export function puntoTela(m, x, y){
   if(!m) return null;
   return { cx:m.startX + (+x)*m.scale, cy:m.faceY + (+y)*m.scale };
@@ -6578,6 +6593,30 @@ const _DXF_NOMI = {
   'SPLINE (punti di adattamento)':['spline definita solo dai punti di adattamento','spline definite solo dai punti di adattamento'],
   ATTRIB:['testo','testi'], ATTDEF:['testo','testi'], 'INSERT (riferimento esterno)':['riferimento a un altro file','riferimenti ad altri file']
 };
+/* 26/11 — il bilancio dell'import DXF: quanto è grande ciò che è entrato, in che unità il file DICE di essere,
+   e che cosa è rimasto fuori. Le unità non si convertono da sole (la ragione è sopra `dxfLeggi`): si prepara il
+   fattore nel campo di «⤢ Scala tratti» e il bottone lo preme chi guarda la pianta. Sale dalla pagina il 30/11. */
+export function _dxfBilancioHtml(letto, fuori){
+  const righe=[];
+  if(letto.ingombro) righe.push('Ingombro letto: <b>'+gnum(letto.ingombro.larghezza,2)+' × '+gnum(letto.ingombro.altezza,2)+'</b> nelle unità del file, che Genesi prende per metri.');
+  if(letto.unita && letto.unita.inMetri!==1) righe.push('Il file dichiara <b>'+_rEsc(letto.unita.nome)+'</b>: se la pianta risulta fuori misura, premi «⤢ Scala tratti» (il fattore '+gnum(letto.unita.inMetri,6)+' è già nel campo). La conversione non è automatica: molti disegni dichiarano un\'unità e sono in un\'altra.');
+  if(fuori) righe.push('Non importati: <b>'+_rEsc(fuori)+'</b> — entrano linee, polilinee e curve (archi, cerchi, ellissi, spline), anche dentro i blocchi.');
+  /* la spline scritta coi soli punti di adattamento non ha la sua curva nel
+     file: dirlo non basta, serve la strada per farla entrare */
+  if(letto.nonLette && letto.nonLette['SPLINE (punti di adattamento)']) righe.push('Una spline definita solo dai punti di adattamento non porta nel file la sua curva (ogni programma la ridisegna a modo suo): per farla entrare, nel CAD convertila in polilinea prima di esportare.');
+  if(letto.spazioCarta) righe.push(_ricPlur(letto.spazioCarta,'entità del foglio di stampa (cartiglio) lasciata fuori','entità del foglio di stampa (cartiglio) lasciate fuori')+'.');
+  /* dal 26/11 archi, cerchi, ellissi e spline ENTRANO (prima un tratto ad arco
+     entrava come corda dritta): come spezzate, e lo si dice con lo scarto
+     massimo — una spezzata non è la curva, e chi misura sulla pianta deve
+     saperlo */
+  if(letto.archiSpezzati) righe.push(_ricPlur(letto.archiSpezzati,'curva (arco, cerchio, ellisse o spline) è entrata come spezzata: dalla curva vera non si scosta','curve (archi, cerchi, ellissi, spline) sono entrate come spezzate: dalla curva vera non si scostano')+' più di '+gnum(DXF_FRECCIA_ARCO_M*100,0)+' cm.');
+  /* dal 26/11 i blocchi inseriti si ESPLODONO (prima si contavano e basta):
+     il loro contenuto entra nel punto in cui il disegno li mette — spostato,
+     ruotato, scalato come l'inserimento dice — e chi importa lo sa */
+  if(letto.blocchiEspansi) righe.push(_ricPlur(letto.blocchiEspansi,'blocco inserito è stato esploso: il suo contenuto è entrato dove il disegno lo mette','blocchi inseriti sono stati esplosi: il loro contenuto è entrato dove il disegno li mette')+'.');
+  if(!righe.length) return '';
+  return '<div id="d2-dxf-bilancio" style="margin-top:6px;padding:8px 10px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:8px;color:var(--mut);font-size:12px;line-height:1.5;">'+righe.join('<br>')+'</div>';
+}
 export function dxfFraseNonLette(nonLette){
   const somma = {};
   for(const [tipo, n] of Object.entries(nonLette||{})){

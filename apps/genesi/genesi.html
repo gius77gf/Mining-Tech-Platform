@@ -1500,8 +1500,8 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          fileDeiFori, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
-         quotaColore, verdettoValidatore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, DXF_FRECCIA_ARCO_M, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, estremiDisegno, puntoSnapEstremo, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden } from './genesi-data.js';
+         quotaColore, activeProf, d2HitTest, d2HitTestPt,
+         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, estremiDisegno, puntoSnapEstremo, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -5849,32 +5849,7 @@ if($('btn-piano-dxf')) $('btn-piano-dxf').onclick=()=>{
     +(haFronte?' + profilo del fronte':' — nessun profilo del fronte disegnato: esce solo il livello FORI')
     +fraseGraviExport());
 };
-/* 26/11 — il bilancio dell'import: quanto è grande ciò che è entrato, in che
-   unità il file DICE di essere, e che cosa è rimasto fuori. Sta sotto l'avviso
-   sull'orientamento, non al suo posto. Le unità non si convertono da sole (la
-   ragione è scritta sopra `dxfLeggi`): si prepara il fattore nel campo di
-   «⤢ Scala tratti» e il bottone lo preme chi guarda la pianta. */
-function _dxfBilancioHtml(letto, fuori){
-  const righe=[];
-  if(letto.ingombro) righe.push('Ingombro letto: <b>'+gnum(letto.ingombro.larghezza,2)+' × '+gnum(letto.ingombro.altezza,2)+'</b> nelle unità del file, che Genesi prende per metri.');
-  if(letto.unita && letto.unita.inMetri!==1) righe.push('Il file dichiara <b>'+_rEsc(letto.unita.nome)+'</b>: se la pianta risulta fuori misura, premi «⤢ Scala tratti» (il fattore '+gnum(letto.unita.inMetri,6)+' è già nel campo). La conversione non è automatica: molti disegni dichiarano un\'unità e sono in un\'altra.');
-  if(fuori) righe.push('Non importati: <b>'+_rEsc(fuori)+'</b> — entrano linee, polilinee e curve (archi, cerchi, ellissi, spline), anche dentro i blocchi.');
-  /* la spline scritta coi soli punti di adattamento non ha la sua curva nel
-     file: dirlo non basta, serve la strada per farla entrare */
-  if(letto.nonLette && letto.nonLette['SPLINE (punti di adattamento)']) righe.push('Una spline definita solo dai punti di adattamento non porta nel file la sua curva (ogni programma la ridisegna a modo suo): per farla entrare, nel CAD convertila in polilinea prima di esportare.');
-  if(letto.spazioCarta) righe.push(_ricPlur(letto.spazioCarta,'entità del foglio di stampa (cartiglio) lasciata fuori','entità del foglio di stampa (cartiglio) lasciate fuori')+'.');
-  /* dal 26/11 archi, cerchi, ellissi e spline ENTRANO (prima un tratto ad arco
-     entrava come corda dritta): come spezzate, e lo si dice con lo scarto
-     massimo — una spezzata non è la curva, e chi misura sulla pianta deve
-     saperlo */
-  if(letto.archiSpezzati) righe.push(_ricPlur(letto.archiSpezzati,'curva (arco, cerchio, ellisse o spline) è entrata come spezzata: dalla curva vera non si scosta','curve (archi, cerchi, ellissi, spline) sono entrate come spezzate: dalla curva vera non si scostano')+' più di '+gnum(DXF_FRECCIA_ARCO_M*100,0)+' cm.');
-  /* dal 26/11 i blocchi inseriti si ESPLODONO (prima si contavano e basta):
-     il loro contenuto entra nel punto in cui il disegno li mette — spostato,
-     ruotato, scalato come l'inserimento dice — e chi importa lo sa */
-  if(letto.blocchiEspansi) righe.push(_ricPlur(letto.blocchiEspansi,'blocco inserito è stato esploso: il suo contenuto è entrato dove il disegno lo mette','blocchi inseriti sono stati esplosi: il loro contenuto è entrato dove il disegno li mette')+'.');
-  if(!righe.length) return '';
-  return '<div id="d2-dxf-bilancio" style="margin-top:6px;padding:8px 10px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:8px;color:var(--mut);font-size:12px;line-height:1.5;">'+righe.join('<br>')+'</div>';
-}
+/* il bilancio dell'import DXF (`_dxfBilancioHtml`) sta nel modulo dal 30/11: sta sotto l'avviso sull'orientamento */
 /* G47d (14/09) — Import DXF in SOLA LETTURA, come TRATTI (mai come fori/
    fronte/piede): la scelta di sicurezza spiegata sopra `dxfLeggi` in
    genesi-data.js. Un errore di convenzione assi qui produce un'annotazione
@@ -7200,9 +7175,6 @@ function _chiFori(indici){
   return indici.length>1 ? (indici.length+' fori') : ('Foro '+(((D2.holes[indici[0]]||{}).seq!=null?D2.holes[indici[0]].seq:indici[0])+1));
 }
 function _foriBloccatiDetto(){ if(D2.strati.fori.bloccato){ toast('I fori sono bloccati — sblocca dal pannello sopra la tela'); return true; } return false; }
-function _borraggioTroppoLungo(indici, corti){
-  return 'Così '+(indici.length>1?(corti+' '+plurale(corti,'foro avrebbe','fori avrebbero')):'il foro avrebbe')+' il borraggio più lungo del foro stesso: non ho cambiato niente';
-}
 /* F4 — SCRIVERE UN VALORE SU UNO O PIÙ FORI: UNA regola, DUE posti da cui si
    scrive (la scheda del foro e la tabella dei fori). Legge il testo, chiede al
    modulo, dice che cosa è successo e ridisegna. Nata dentro
@@ -7571,13 +7543,8 @@ function renderScheda2D(){
   const _fg=fragKuzRam({ kg:Q, vol:volumeForo(B,S,H), A:rockFactorA().A,
     RWS:rwsEffettiva((selEsplosivo()||{}).rws_pct||100, D2.bagnato, (selEsplosivo()||{}).acqua) });
   const pf=_fg.pf, sb=S/B, hb=H/B, bd=B/Dm, stem=D2.stem, stemB=stem/B, msmHole=rit/S, _ritS=ritardiDellaScheda(D2), msmRow=(_ritS.tFila===null?null:_ritS.tFila/B), sub=D2.sub, subB=sub/B, subRec=0.3*B;
-  function badge(x,lab,valStr,lo,hi,wlo,whi,whyOk,whyLo,whyHi){
-    // il verdetto lo decide il modulo (G29); un rapporto che non è un numero
-    // (0/0) non è più «a posto»: lo dice
-    const v=verdettoValidatore(x,lo,hi,wlo,whi);
-    const why=v.quale==='basso'?whyLo:v.quale==='alto'?whyHi:v.quale==='non-calcolabile'?'Non calcolabile con questi dati: manca un valore o è zero.':whyOk;
-    return {lab,valStr,cls:v.cls,why};
-  }
+  /* il verdetto di una riga lo decide il modulo (`badgeValidatore`, salito il 30/11 dal censimento delle estraibili) */
+  const badge=badgeValidatore;
   /* ⛔ «NON CALCOLABILE» SI SCRIVE IN UN POSTO SOLO. La forma stava già in
      questa funzione, dentro `if(pf===null)`; le due righe che ne hanno avuto
      bisogno dopo (il rapporto S/B e la carica consigliata) l'avrebbero
