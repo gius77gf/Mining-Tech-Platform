@@ -4820,6 +4820,8 @@
   volte meno, in silenzio, e «3,2abc» passava per 3,2. Ora `numIt`: 1200,5 m, e la cella sporca è una riga non valida.
   Prova in `genesi-frasi-limite` (37/0), controprova 11/11. Le altre copie dello stesso tipo stanno in campi scritti a
   mano o nell'XML scritto da un programma: lasciate, dichiarato.
+  Controllati anche gli altri due CSV che entrano in Genesi: la signature-hole (`ondaDaCsv`) e il consuntivo da Campo
+  (`_riconParseCampo`) leggono già i numeri con `numIt`. Nessuna copia debole lì.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
