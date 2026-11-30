@@ -1126,6 +1126,7 @@ momento.
 | **43** | Genesi: nel 3D il «box» allarga il cumulo ai lati (55 m, 42% del volume ai lati), mentre la scheda del 2D dice «cumulo compatto centrale» — quale delle due ha ragione? (30/11) | da decidere: allineare il 3D alla scheda (consigliato), o la scheda al 3D (vedi la sezione 43) |
 | **44** | Genesi: per scegliere tanti fori insieme oggi serve Maiusc+clic, un foro alla volta (sul telefono non si può). Un rettangolo da trascinare chiede di cambiare un gesto, perché il clic sul vuoto crea un foro (30/11) | da decidere: Maiusc+trascinamento = rettangolo, più un bottone «tutta la fila» per il telefono (consigliato), o il trascinamento sempre, o lasciare com'è (vedi la sezione 44) |
 | **45** | Genesi: la «profondità» dei fori fa due mestieri — altezza del gradone (volume, consumo specifico, banco del 3D) e lunghezza del foro (dove sta il piede nella pianta e nel DXF). Con un foro inclinato i due numeri non coincidono: a 30° il foro del 3D finisce mezzo metro SOPRA il piano della cava (30/11) | da decidere: profondità = altezza del gradone e la lunghezza da perforare la calcola Genesi (consigliato), o profondità = lunghezza perforata, o lasciare com'è (vedi la sezione 45) |
+| **46** | Genesi: toccando un foro nella pianta la sua scheda compare sotto la pianta, e senza scorrere se ne vedono 0 campi su 8 a 320×640, 3 a 390×844, 5 a 430×932 — e 3 anche sul computer a 1366×860 (30/11) | da decidere: far scorrere la pagina fino alla scheda quando il dito (o il mouse) si alza senza aver trascinato (consigliato), una scheda che sale dal basso sopra la pianta, o lasciare com'è (vedi la sezione 46) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3628,3 +3629,32 @@ dell'angolo dalla verticale — [Dyno Nobel, manuale di abbattimento (2010)](htt
 perforare ne discende), non tocca nessuna formula di volume o di frammentazione, e toglie dal 3D un foro che non
 arriva in fondo. Si lega alla **decisione 35** (la spalla al piede dei fori inclinati): con A il piede sta dove il
 foro arriva davvero, e la 35 si calcolerebbe su quello.
+
+## 46. Genesi: quando tocco un foro, la sua scheda deve venirmi davanti?
+
+**Il problema, misurato il 30/11.** La pianta occupa quasi tutto lo schermo, e la scheda del foro
+(posizione, ritardo, carica, profondità, borraggio, diametro, inclinazione) sta **sotto** la pianta e i bottoni
+dello zoom. Toccato un foro, il foro si accende e sopra la pianta compare una riga («foro 4: B 3,00 m · S 3,50 m»),
+ma i campi da modificare restano fuori dallo schermo o sotto la barra in basso:
+
+| telefono | campi della scheda visibili subito dopo il tocco |
+|---|---|
+| 320 × 640 | **0 su 8** (si vede solo il titolo, 61 px) |
+| 390 × 844 | 3 su 8 |
+| 430 × 932 | 5 su 8 |
+| computer, 1366 × 860 | 3 su 8 |
+
+Chi non sa che la scheda esiste tocca il foro e crede che non sia successo niente.
+
+**Perché non l'ho cambiato da solo.** La pagina che scorre da sola mentre il dito è sulla pianta può rovinare un
+trascinamento (spostare un foro). Quale comportamento è giusto è una scelta tua.
+
+**Le strade possibili.**
+- **A — scorrere fino alla scheda quando il dito (o il mouse) si alza SENZA aver trascinato** (cioè dopo un tocco
+  secco, non dopo aver spostato un foro). Chi trascina non si accorge di niente.
+- **B — sul telefono la scheda sale dal basso sopra la pianta** (come un foglio che si apre), e si chiude toccando
+  fuori. Si vedono foro e scheda insieme, ma copre metà della pianta.
+- **C — lasciare com'è**, magari con una scritta sotto la pianta: «la scheda del foro è qui sotto».
+
+**Che cosa ti consiglio: A.** È il cambiamento più piccolo, vale uguale sul telefono e sul computer, e non cambia
+nessun gesto.
