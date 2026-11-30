@@ -4773,6 +4773,12 @@
   parte**; limite dell'annulla misurato (40); restano assenti ortho, griglia nascondibile, colore per layer, array di
   un oggetto, quotature come strumento, blocchi, DWG. Nessuna voce entra in roadmap: il piano del 26/11 viene prima.
   Visto anche: coi fori inclinati il fronte del 3D resta verticale — è la decisione 35, non un difetto nuovo.
+- [x] **Genesi — il piano d'innesco XML con le quattro sequenze, aperto dopo la decisione 41** *(30/11)*
+  Otto casi (riga, diagonale, V-cut, box × da sinistra e da destra) sulla maglia d'esempio: in tutti il primo `Delay`
+  è 0, l'ultimo coincide con `LastDetonation` e con la durata dello sparo (riga 1008 ms, diagonale 567/525, V-cut 315,
+  box 231), e ci sono 24 `Delay` su 24 fori. V-cut e box hanno fori a coppie nello stesso istante (8 e 12 tempi
+  ripetuti): è il disegno della sequenza, non un difetto. Il «muro di sassi» del fronte a 0,85 s da terra: sono i
+  primi istanti del distacco, tempi e velocità dalla calibrazione osservata — niente da correggere nel disegno.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con
