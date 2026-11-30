@@ -4761,6 +4761,12 @@
   laterale)» — contraddittorio, e il 3D lo misura il più stretto — e della riga «poco disteso», mentre il 3D la misura
   larga quanto la diagonale. Una ricerca (fonti citate, letto / seconda mano) sostiene la scheda sul box (senza faccia
   libera il movimento è verticale e il cumulo resta nel blocco) e non dice niente sulle altre due frasi.
+- [x] **Genesi — seconda passata: le domande del 27/11 sui gesti della pianta hanno il loro delta** *(30/11)*
+  In `docs/RICERCA_CONTINUA_GENESI.md` la ricerca sullo zoom col dito chiudeva con undici domande «per chi ha il codice».
+  Risposte cercate per meccanismo: dieci su undici hanno già il loro posto nel codice (bottoni −/+/Adatta,
+  `touch-action:none`, `pointercancel` sulla tela, bersaglio di 44 px col dito, limiti dello zoom, annulla). Resta
+  aperta solo «una mano sola», dichiarata e non messa in roadmap. Qualità Base sul telefono rifotografata: nessun
+  difetto nuovo.
 - [ ] **Genesi → Campo — il piano di carico CSV non protegge l'id del foro**
   ⏸️ *fuori dal mandato «solo Genesi»: la riga la compone `pianoCsvGenesi`
   in `shared/dw-ponti.js`, e Campo la ricompone e la rilegge con

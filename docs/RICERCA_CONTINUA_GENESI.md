@@ -6193,6 +6193,26 @@ Solo domande, nessuna risposta né proposta.
 
 ---
 
+### 6. Il delta — fatto dal codice, partendo dal meccanismo (30/11)
+
+*(aggiunto dal ciclo del 30/11, commit di riferimento `073d0c4e`; le risposte
+sono nel codice di quel giorno, non sulla parola di un agente)*
+
+| domanda | dove sta la risposta | che cosa fa |
+|---|---|---|
+| 1-3 stati e gesti | `eUnTocco`, `gestoDueDita` (modulo) e la disciplina dei tocchi nella pagina (27/11) | un dito conduce, il secondo annulla, col dito si crea alzandolo; «tocco o passata?» si decide in un posto |
+| 4 `pointercancel` a metà | la pagina ascolta `pointercancel` anche sulla tela (27/11) | il gesto si chiude, niente trascinamento appeso |
+| 5 centro e limiti dello zoom | `vistaZoomAttorno`, `vistaLimitata`, `VISTA_ZOOM_MAX` (modulo) | il pizzico è centrato fra le dita; il limite è scritto e provato |
+| 6 un comando senza il gesto | `#d2-vista`: bottoni «−», «+» e «Adatta», con `aria-label` | chi non può pizzicare ingrandisce coi bottoni |
+| 7 numeri dei fori che spariscono | `raggioForoTela` (pallino da 9 a 4 px col passo) e `piantaPerFoglio` per il foglio | sul foglio troppo fitto i numeri tacciono e la legenda dice dove trovarli |
+| 8 bersaglio ≥ 44 px | `raggioPresaTela`: col dito raggio 22 (bersaglio 44), mai più di metà passo, mai meno di 8 | sì, col limite dichiarato fra fori molto vicini |
+| 9 `touch-action` | `#d2-canvas{touch-action:none}` | il browser non si prende il gesto della tela |
+| 10 annullare uno spostamento | `d2PushUndo` e l'annulla della pagina | ogni spostamento e ogni creazione si annullano |
+| 11 una mano sola | non misurato | ⏸️ resta aperta: nessun banco guarda dove cadono i bottoni rispetto al pollice |
+
+Unica domanda senza risposta: la 11. Non entra in roadmap da sola: è una
+misura da fare il giorno in cui si guarda la pianta sul telefono in mano.
+
 ### Note di metodo
 
 - Le fonti di DataMine sono per BlastPad (app per tablet Windows di raccolta dati), non per la progettazione delle volate: il loro gesto di pianta è un indizio, non uno standard.
