@@ -1124,6 +1124,7 @@ momento.
 | ~~**41**~~ | ✅ **DECISA DAL FONDATORE il 29/11** — Genesi: la sequenza «riga per riga» usa il ritardo tra fori e le file non si sovrappongono; in ogni sequenza (diagonale, V-cut, box) il primo foro è a 0 ms | fatto: tempi, prove e 3D aggiornati (vedi la sezione 41) |
 | **42** | Genesi, scena 3D: alla fine dello sparo la nuvola di polvere copre il cumulo e il fronte — la nuvola dura 45 s (come misurato), la linea del tempo si ferma 15 s dopo l'ultimo foro (30/11) | da decidere: allungare la linea del tempo, lasciare com'è, o polvere più rapida alla fine (vedi la sezione 42) |
 | **43** | Genesi: nel 3D il «box» allarga il cumulo ai lati (55 m, 42% del volume ai lati), mentre la scheda del 2D dice «cumulo compatto centrale» — quale delle due ha ragione? (30/11) | da decidere: allineare il 3D alla scheda (consigliato), o la scheda al 3D (vedi la sezione 43) |
+| **44** | Genesi: per scegliere tanti fori insieme oggi serve Maiusc+clic, un foro alla volta (sul telefono non si può). Un rettangolo da trascinare chiede di cambiare un gesto, perché il clic sul vuoto crea un foro (30/11) | da decidere: Maiusc+trascinamento = rettangolo, più un bottone «tutta la fila» per il telefono (consigliato), o il trascinamento sempre, o lasciare com'è (vedi la sezione 44) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3536,3 +3537,43 @@ sostenga, invece di correggere il 3D per farlo tornare con una frase senza
 fondamento.
 
 **Che cosa NON ho fatto:** niente.
+
+## 44. Genesi: scegliere tanti fori insieme — con quale gesto?
+
+*(30/11, nata dalla voce aperta «selezione a rettangolo» di `docs/RICERCA_GENESI_CAD.md`. Non ho toccato
+niente: cambierebbe quello che fa un gesto che usi già.)*
+
+**Il fatto, in parole semplici.** Oggi nella pianta 2D, per scegliere più fori insieme (e poi cambiarne
+profondità, carica, borraggio tutti in una volta, o eliminarli, o rifletterli) si tiene premuto **Maiusc** e
+si clicca **un foro alla volta**. Per una fila di 12 fori sono 12 clic; per una volata di 3 file da 20, 60.
+Sul telefono, dove il Maiusc non c'è, la selezione multipla **non si può fare per niente**.
+
+Il rettangolo («trascino e prendo tutto quello che c'è dentro») non si può aggiungere senza decidere un
+gesto, perché oggi **cliccare o trascinare su uno spazio vuoto crea un foro nuovo** — anche col Maiusc
+premuto, ed era una scelta voluta (G49).
+
+**Che cosa fanno gli altri** *(da risultati di ricerca, quindi di seconda mano).*
+- **Kirra** (programma di progettazione volate): si trascina un rettangolo sulla pianta e si prendono tutti i
+  fori dentro; Maiusc/Ctrl+clic aggiungono o tolgono un foro; Ctrl+A li prende tutti.
+  [documentazione Kirra](https://brentbuffham.github.io/kirra-docs/blast-design/editing-holes.html)
+- **BlastLogic** (Maptek): oltre al trascinamento, ha comandi per prendere i fori **per fila**, per
+  «echelon», dentro un poligono, lungo una linea.
+  [Maptek, Making a Selection](https://help.maptek.com/blastlogic/2025.2/topics/key-concepts/making-a-selection.htm),
+  [Maptek, Select](https://help.maptek.com/blastlogic/2025.2/topics/menus-and-tools/query/select.htm)
+- **AutoCAD**: un rettangolo parte quando si clicca su uno spazio vuoto; da sinistra a destra prende solo ciò che
+  è tutto dentro, da destra a sinistra anche ciò che il bordo tocca.
+  [Autodesk, SELECT](https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-LT/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm)
+
+**Le strade possibili.**
+- **A — Maiusc + trascinamento sul vuoto = rettangolo.** Il clic semplice sul vuoto continua a creare un foro,
+  come oggi; anche Maiusc+clic senza trascinare. Cambia solo il Maiusc **trascinato**, che oggi crea un foro e
+  lo sposta (un uso che non ha senso tenere). Sul telefono non aiuta.
+- **B — un bottone «Prendi tutta la fila»**, che compare quando un foro è scelto (come BlastLogic). Nessun gesto
+  cambia, e funziona anche sul telefono.
+- **C — trascinamento sul vuoto = rettangolo, sempre** (come Kirra). È il più comodo, ma cambia il gesto di
+  sempre: oggi trascinare dal vuoto crea un foro e lo porta dove lasci il dito.
+- **D — lasciare com'è.**
+
+**Che cosa ti consiglio:** **A e B insieme.** A non toglie niente a chi lavora col mouse; B è l'unico modo di
+avere la selezione multipla sul telefono, e «tutta la fila» è il caso più comune (per esempio dare a tutta la fila
+davanti una carica diversa dalle altre).

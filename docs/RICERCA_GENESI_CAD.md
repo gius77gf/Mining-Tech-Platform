@@ -953,7 +953,7 @@ codice che la risponde, così chi la riapre la verifica con un `grep`.*
 | input relativo `@dx,dy` e polare `@d<a` | **fatto** (G51) | `coordinataRelativa` nel modulo; la pagina lo usa nella scheda del foro |
 | snap a oggetti | **in parte** (G48): agganci agli ESTREMI di fronte, piede e tratti; niente punto medio, centro, intersezione, perpendicolare | `estremiDisegno`, `puntoSnapEstremo` |
 | guide di allineamento | **in parte** (G56): guida in Y mentre si trascina un foro, sulla fila più vicina | commento «G56 — guida di allineamento» nella pagina |
-| selezione multipla | **in parte** (G49): Maiusc+clic, con elimina e rifletti; niente rettangolo a finestra / a incrocio | `D2.selMulti`, `foriSenzaId`, `dtEliminaSel` |
+| selezione multipla | **in parte** (G49): Maiusc+clic, con elimina e rifletti; niente rettangolo a finestra / a incrocio. ⏸️ 30/11: il rettangolo chiede di cambiare un gesto (il clic sul vuoto crea un foro) → **decisione 44** in `docs/DECISIONI_WEEKEND.md`, col bottone «tutta la fila» per il telefono | `D2.selMulti`, `foriSenzaId`, `dtEliminaSel` |
 | mirror | **fatto per i fori** (G50) | `foriRiflessi`, bottone `dtRifletti` |
 | rotate e scale | **fatto per i tratti** (G57, G58), non per i fori | `trattiRuotati`, `trattiScalati` |
 | limite dell'annulla «non misurato» | **misurato e scritto** (G54): 40 passi nella pianta, 40 nel modellatore del fronte | `D2_UNDO_MAX`, `MDL_UNDO_MAX` |
