@@ -3933,6 +3933,21 @@ rende la previsione inservibile, e che da **5** in su resta utile. Ti consiglier
 gente) e lo fa **salire**. Una volata che oggi Genesi dà «sotto il limite» potrebbe passare «sopra»: va saputo
 da chi firma prima che succeda.
 
+⏱️ **Aggiornamento del 01/12, dalla ricerca «Modelli predittivi delle volate»**
+(`research_notes/Modelli predittivi delle volate/statistica_legge_sito.md`):
+- **Due conti indipendenti dicono la stessa cosa.** La ricerca ha calcolato quanto spesso una volata nuova supera la
+  riga «1,645 volte lo scarto», per i casi in cui la volata cade al centro dei dati misurati. Con 3 referti la supera
+  circa **19 volte su 100**, con 5 circa 11, con 30 circa 6. Le mie 4.000 prove dicevano 22, 12 e 6.
+- **Il foglio ufficiale americano (OSMRE BIVDEP 2.0) è più prudente di Genesi anche con molti referti.** Rifatta la
+  sua regressione sulle 184 volate d'esempio, la sua riga superiore risulta la media alzata di **2 volte lo
+  scarto**, non 1,645 (misura della ricerca, che ritrova alla cifra i numeri del documento). L'OSMRE chiede almeno
+  **30 volate**.
+- **I due errori di calcolo più comuni Genesi non li fa** (controllato nel codice, `sitoFit`): lo scarto è
+  diviso per n−2 e si calcola nei logaritmi naturali, gli stessi che poi usa l'esponenziale.
+- Le condizioni dei permessi inglesi («6 mm/s nel 95% delle volate») parlano di **tutte** le volate di un periodo:
+  lo strumento statistico che risponde a quella domanda è ancora più largo. Il moltiplicatore dello scarto diventa circa
+  **5** con 5 referti e **2,2** con 30, invece di 1,645 (conto della ricerca).
+
 ## 54. Genesi: il volume della volata sul report, e l'avviso oltre i 5.000 m³ (art. 128)?
 
 **Che cosa c'è oggi.** La scheda e il report della volata dicono maglia, fori, cariche, consumo specifico,
