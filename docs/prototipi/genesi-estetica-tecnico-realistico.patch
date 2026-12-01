@@ -1,5 +1,5 @@
 diff --git a/apps/genesi/genesi.html b/apps/genesi/genesi.html
-index 8ba5e4c8..45a7a352 100644
+index 8ba5e4c8..807c5de2 100644
 --- a/apps/genesi/genesi.html
 +++ b/apps/genesi/genesi.html
 @@ -1532,6 +1532,12 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -15,7 +15,7 @@ index 8ba5e4c8..45a7a352 100644
  /* Come si legge un numero scritto a mano: la convenzione è UNA e vive in
     shared/. Genesi era l'ultima delle sei a farsi la sua — è il monolite 3D e
     non caricava niente da shared/ — e leggeva «1.250» come 1,25 in silenzio.
-@@ -1930,8 +1936,69 @@ function lithoTint(){ const r=(typeof selRoccia==='function')&&selRoccia(); retu
+@@ -1930,8 +1936,79 @@ function lithoTint(){ const r=(typeof selRoccia==='function')&&selRoccia(); retu
  /* texture PBR procedurali (value-noise multi-ottava, generate una volta): albedo neutra ×tinta litotipo, roughness, normal.
     Set 'strat' con bancate orizzontali (sedimentarie) e 'mass' uniforme (granito/basalto). */
  const _rockTex={};
@@ -58,15 +58,25 @@ index 8ba5e4c8..45a7a352 100644
 +function coloreViridis(u){ const x=0.18+0.82*Math.max(0,Math.min(1,u)), f=x*(VIRIDIS.length-1), i=Math.min(VIRIDIS.length-2,Math.floor(f));
 +  return _cvir.setHex(VIRIDIS[i]).lerp(_cvir2.setHex(VIRIDIS[i+1]), f-i); }
 +const GRIGIO_FERMI=0x8f8b85;
++/* PROVA pro: che cosa dice il colore dei sassi. Una grandezza per volta, come negli strumenti DEM (l'esempio «Rock
++   Blasting Throw» di Itasca colora la stessa volata per istante di partenza, per velocità, per distanza): velocità
++   adesso (m/s), istante in cui il foro del sasso detona (ms), distanza orizzontale fra partenza e arrivo (m) */
++let MODO_COLORE='vel'; const SCALA_COLORI={ tmax:1, dmax:1, tpasso:1, dpasso:1 };
++/* passo tondo (1-2-2,5-5 × 10^k) per avere da 4 a 6 tacche; il massimo della scala è un multiplo del passo */
++const _passo=v=>{ const r=Math.max(v,1e-6)/5, p=Math.pow(10,Math.floor(Math.log10(r))), m=r/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; };
 +/* le etichette di misura non si accavallano: a ogni disegno si proiettano sullo schermo e, in ordine di priorità
 +   (le estremità prima), una che toccherebbe un'altra già messa si nasconde — come fanno i CAD quando si guarda di taglio */
 +const etichetteMisura=[], _vP=new THREE.Vector3();
 +function diradaEtichette(){
 +  if(!etichetteMisura.length) return; const messe=[], W=innerWidth, Hh=innerHeight;
++  /* 15 px veri sullo schermo: con sizeAttenuation spento l'altezza dipende dall'apertura della camera, che sul telefono
++     in verticale è più larga — con un valore fisso le quote ci uscivano da 8 px */
++  const hs=15*2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,Hh);
++  for(const e of etichetteMisura) e.scale.set(hs*(e.userData.ar||1), hs, 1);
 +  const ord=etichetteMisura.filter(e=>e.parent).sort((a,b)=>(b.userData.priorita||0)-(a.userData.priorita||0));
 +  for(const e of ord){ e.getWorldPosition(_vP).project(cam);
 +    if(_vP.z>1){ e.visible=false; continue; }
-+    const cx=(_vP.x+1)/2*W, cy=(1-_vP.y)/2*Hh, hw=e.scale.x*Hh/2+3, hh=e.scale.y*Hh/2+2;
++    const k=Hh/(2*Math.tan(cam.fov*Math.PI/360)), cx=(_vP.x+1)/2*W, cy=(1-_vP.y)/2*Hh, hw=e.scale.x*k/2+3, hh=e.scale.y*k/2+2;
 +    const tocca=messe.some(m=>Math.abs(m[0]-cx)<hw+m[2] && Math.abs(m[1]-cy)<hh+m[3]);
 +    e.visible=!tocca; if(!tocca) messe.push([cx,cy,hw,hh]); } }
 +/* etichetta di misura: testo sul suo fondo scuro, sempre dritta verso chi guarda, alta `h` metri nel mondo */
@@ -79,7 +89,7 @@ index 8ba5e4c8..45a7a352 100644
 +  /* grandezza FISSA sullo schermo, come le annotazioni dei CAD: in metri, da lontano (telefono, drone) diventavano illeggibili.
 +     0,034 dell'altezza dello schermo ≈ 15 px su un telefono, 15 su un portatile */
 +  const sp=new THREE.Sprite(new THREE.SpriteMaterial({ map:tx, depthTest:true, depthWrite:false, transparent:true, fog:false, sizeAttenuation:false }));
-+  const hs=17/Math.max(320,innerHeight); sp.scale.set(hs*w/84, hs, 1); sp.userData.priorita=(h>=0.95?1:0); etichetteMisura.push(sp); sp.position.set(x,y,z); sp.renderOrder=5; return sp;
++  sp.userData.ar=w/84; sp.scale.set(0.02*w/84, 0.02, 1); sp.userData.priorita=(h>=0.95?1:0); etichetteMisura.push(sp); sp.position.set(x,y,z); sp.renderOrder=5; return sp;
 +}
 +function rockTextures(strat, faccia){
 +  const COL=(STILE==='realistico' && !!faccia), key=(strat?'s':'m')+(COL?'f':''); if(_rockTex[key]) return _rockTex[key];
@@ -87,7 +97,7 @@ index 8ba5e4c8..45a7a352 100644
    const S=256, rnd=mulberry32(strat?71:131), h=new Float32Array(S*S);
    for(const oc of [[8,0.5],[24,0.28],[64,0.16],[128,0.06]]){
      const cells=oc[0], amp=oc[1], gN=cells+1, grid=new Float32Array(gN*gN);
-@@ -1948,11 +2015,13 @@ function rockTextures(strat){
+@@ -1948,11 +2025,13 @@ function rockTextures(strat){
        h[y*S+x]+=amp*((a*(1-sx)+b*sx)*(1-sy)+(c2*(1-sx)+d*sx)*sy);
      }
    }
@@ -102,7 +112,7 @@ index 8ba5e4c8..45a7a352 100644
    const rough=mk(d=>{ for(let i=0;i<S*S;i++){ const v=Math.round(205+42*(1-h[i])); d[i*4]=v; d[i*4+1]=v; d[i*4+2]=v; d[i*4+3]=255; } });
    const normal=mk(d=>{ for(let y=0;y<S;y++)for(let x=0;x<S;x++){ const i=y*S+x;
      const dx=h[y*S+((x+1)%S)]-h[y*S+((x-1+S)%S)], dy=h[((y+1)%S)*S+x]-h[((y-1+S)%S)*S+x];
-@@ -1960,10 +2029,14 @@ function rockTextures(strat){
+@@ -1960,10 +2039,14 @@ function rockTextures(strat){
      d[i*4]=Math.round((nx/l*0.5+0.5)*255); d[i*4+1]=Math.round((ny/l*0.5+0.5)*255); d[i*4+2]=Math.round((1/l*0.5+0.5)*255); d[i*4+3]=255; } });
    return _rockTex[key]={ map:albedo, roughnessMap:rough, normalMap:normal };
  }
@@ -120,7 +130,7 @@ index 8ba5e4c8..45a7a352 100644
      m.map=tx.map; m.roughnessMap=tx.roughnessMap; m.normalMap=tx.normalMap; m.normalScale=new THREE.Vector2(0.85,0.85); m.roughness=1;
    }
    return m;
-@@ -2360,6 +2433,7 @@ function buildSim(){
+@@ -2360,6 +2443,7 @@ function buildSim(){
  
  /* ============ costruzione scena 3D ============ */
  let filePannelli = new Map();   // le file del fronte coi fori in ordine lungo il fronte (rigonfiamento continuo)
@@ -128,7 +138,7 @@ index 8ba5e4c8..45a7a352 100644
  let panels=[], chunkMeshes=[], jetPts=null, gonnaPts=null, curtainPts=null, cloudSprites=[], pileMesh=null, pileGeo=null, xrayGroup=null, xrayCyls=[], ghostWall=null;
  let quotaFloor=null, quotaBench=null;   // piazzale e banco: servono alla mappa delle quote
  /* ===== MAPPA DELLE QUOTE (altimetria) =====
-@@ -2468,6 +2542,12 @@ function applyLook(name){
+@@ -2468,6 +2552,12 @@ function applyLook(name){
    hemiL.color.setHex(L.hemi[0]); hemiL.groundColor.setHex(L.hemi[1]); hemiL.intensity=L.hemi[2];
    sun.color.setHex(L.sun[0]); sun.intensity=L.sun[1]; sun.position.set(L.sun[2][0],L.sun[2][1],L.sun[2][2]);
    renderer.toneMappingExposure=L.exp;
@@ -141,7 +151,7 @@ index 8ba5e4c8..45a7a352 100644
  }
  applyLook('tech');   // Studio Tecnico = look di default (direzione approvata); ?look= lo sovrascrive in dev
  /* flash di detonazione (innesto Ora d'oro): PointLight impulsiva al colletto, segue la sequenza reale, niente ombre */
-@@ -2475,16 +2555,27 @@ const detFlash = new THREE.PointLight(0xffa040, 0, 34, 2); scene.add(detFlash);
+@@ -2475,16 +2565,27 @@ const detFlash = new THREE.PointLight(0xffa040, 0, 34, 2); scene.add(detFlash);
  /* bloom SELETTIVO vendorizzato (innesto Ora d'oro): threshold alto → fioriscono solo flash e alte luci, solo su qualità Piena */
  let composer = null;
  function refreshComposer(){
@@ -171,7 +181,7 @@ index 8ba5e4c8..45a7a352 100644
    staticGroup = new THREE.Group(); dynGroup = new THREE.Group();
    scene.add(staticGroup); scene.add(dynGroup);
    const { Lm, H } = SIM;
-@@ -2496,16 +2587,16 @@ function buildScene(){
+@@ -2496,16 +2597,16 @@ function buildScene(){
    /* DIORAMA "solo volata" (linea Deepwork): niente piazzale infinito ne spalle — solo il blocco, un grembiule di terreno per il cumulo e un accenno di banco dietro */
    /* a terra la variante NON stratificata: le bande da parete sul piazzale
       sembravano strisce che "disegnano" l'area di lancio (fondatore 25/07) */
@@ -191,7 +201,7 @@ index 8ba5e4c8..45a7a352 100644
    uvDelMondo(_benchGeo, _benchPos);
    const bench = new THREE.Mesh(_benchGeo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0));
    bench.position.copy(_benchPos); bench.castShadow = true; bench.receiveShadow = true; staticGroup.add(bench); quotaBench = bench;
-@@ -2516,8 +2607,9 @@ function buildScene(){
+@@ -2516,8 +2617,9 @@ function buildScene(){
       netti (in qualità Base, senza trama, a tutta parete). Qui la parete si stacca dal blocco di metà del suo rilievo
       più quello del blocco, più 2 cm: non si toccano in nessun punto. */
    const _ampParete = D2.presplit?0.12:0.5, _staccoParete = _ampParete/2 + 0.35/2 + 0.02;
@@ -202,7 +212,7 @@ index 8ba5e4c8..45a7a352 100644
    backWall.receiveShadow = true; staticGroup.add(backWall);
    /* presplit: mezzifondelli (halfcast) sul nuovo fronte — mezze canne verticali
       equispaziate, firma del taglio ben riuscito; parete resa più liscia sopra */
-@@ -2566,19 +2658,70 @@ function buildScene(){
+@@ -2566,19 +2668,71 @@ function buildScene(){
    /* pannelli per-foro (il fronte da sparare; le file dietro stanno più in profondità).
       Rumore continuo nel mondo (bordi combacianti) + texture sfalsata per pannello + shear di inclinazione → parete unica e naturale, non "riquadri". */
    panels = [];
@@ -218,6 +228,7 @@ index 8ba5e4c8..45a7a352 100644
 -    worldJitter(pgeo, pos, 0.62);
 +    const pos = new THREE.Vector3(f.x+(_xR-_xL)/2, f.h/2, SPALLA/2 + f.cz + (f.zoff||0));
 +    worldJitter(pgeo, pos, PRO?0.2:0.62);   /* nel pro il rilievo è nello shader; ±62 cm facevano rientrare il fianco dei pezzi alle estremità (la tacca vista di lato) */
++    if(PRO){ const a=pgeo.attributes.position.array; for(let q=1;q<a.length;q+=3) if(a[q]>f.h/2-0.35) a[q]=f.h/2; pgeo.computeVertexNormals(); }   /* cima piatta: dove due pezzi si toccavano, i bordi mossi facevano una riga tratteggiata sul piano del gradone */
      uvDelMondo(pgeo, pos);
 -    const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0); pm.transparent = true;   // per la vista raggi-X
 +    const pm = matWorldUV(rockMat(shade(_lt,0.92), true, true), TEXM, TEXM, 0, 0); pm.transparent = true;   // per la vista raggi-X
@@ -277,7 +288,7 @@ index 8ba5e4c8..45a7a352 100644
    /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
    filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
    for(const l of filePannelli.values()) l.sort((a,b)=>SIM.fori[a].x-SIM.fori[b].x);
-@@ -2685,13 +2828,15 @@ function buildScene(){
+@@ -2685,13 +2839,15 @@ function buildScene(){
    /* tre sassi diversi = tre semi diversi; il corpo è quello di `jitterGeo`,
       che adesso il seme lo prende come argomento invece di tenerlo inchiodato */
    const geos = [0,1,2].map(k=>jitterGeo(new THREE.IcosahedronGeometry(0.6,0), 0.26, 11+k));
@@ -294,7 +305,7 @@ index 8ba5e4c8..45a7a352 100644
      im.userData.offset = k*per; im.frustumCulled = false;
      dynGroup.add(im); chunkMeshes.push(im);
    }
-@@ -2710,7 +2855,7 @@ function buildScene(){
+@@ -2710,7 +2866,7 @@ function buildScene(){
         misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
         invece di restare puntini separati (provato a misura 1,1 con le misure per particella: colonne di puntini) */
      const m = new THREE.PointsMaterial({ size:2.6, map:SOFT, transparent:true, opacity:0.42,
@@ -303,7 +314,16 @@ index 8ba5e4c8..45a7a352 100644
      m.onBeforeCompile = polvereAPunti;
      jetPts = new THREE.Points(g,m); jetPts.frustumCulled=false; dynGroup.add(jetPts);
    }
-@@ -2838,7 +2983,12 @@ function uvDelMondo(g, pos){
+@@ -2767,6 +2923,8 @@ function buildScene(){
+   buildTicks();
+   updateInfochip();
+   applyCamera(camIdx, true);
++  if(PRO){ let tm=0, dm=0; for(const c of SIM.chunks){ if(c.td>tm) tm=c.td; const d=Math.hypot(c.lx-c.px, c.lz-c.pz); if(Number.isFinite(d) && d>dm) dm=d; }
++    const pt=_passo(tm||1), pd=_passo(dm||1); SCALA_COLORI.tpasso=pt; SCALA_COLORI.tmax=pt*Math.max(1,Math.ceil((tm||1)/pt)); SCALA_COLORI.dpasso=pd; SCALA_COLORI.dmax=pd*Math.max(1,Math.ceil((dm||1)/pd)); window.__scalaColori={...SCALA_COLORI}; if(window.__aggiornaLegenda) window.__aggiornaLegenda(); }
+   renderSim(0, true);
+ }
+ 
+@@ -2838,7 +2996,12 @@ function uvDelMondo(g, pos){
  const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Euler();
  let evPtr = 0, hgtNow = null, hgtDisp = null, lastEvPtr = -1;
  
@@ -316,7 +336,7 @@ index 8ba5e4c8..45a7a352 100644
    const S = SIM; if(!S) return;
    const { H } = S;
    const bs = CAL.bulge.inizioDopoDetonazioneS*1000, bd = CAL.bulge.durataS*1000, det = S.tDetach;
-@@ -2849,7 +2999,7 @@ function renderSim(t, force){
+@@ -2849,7 +3012,7 @@ function renderSim(t, force){
       istante DOPO la detonazione: durata e decadimento sono quelli di prima. */
    { let bf=null; for(const f of S.fori){ const dt=t-f.tDet; if(dt>0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f; }
      if(bf){ const dt=t-bf.tDet; detFlash.position.set(bf.x, bf.h*0.75, SPALLA+bf.cz+1.5); detFlash.intensity=46*Math.exp(-dt/26); }
@@ -325,21 +345,23 @@ index 8ba5e4c8..45a7a352 100644
    /* pannelli: intatto -> bulge -> via */
    /* ⏱️ 29/11 (le modalità di sparo) — IL FRONTE SI GONFIA COME UNA SUPERFICIE, NON A LASTRE. Ogni pannello (il tratto di
       fronte di un foro) traslava in blocco del suo rigonfiamento: due fori vicini sparati a 42 ms l'uno dall'altro erano
-@@ -2965,8 +3115,12 @@ function renderSim(t, force){
+@@ -2965,8 +3128,14 @@ function renderSim(t, force){
        Q4.setFromEuler(E3);
        M4.compose(V3.set(x,y,z), Q4, new THREE.Vector3(sc,sc*0.82,sc));
        im.setMatrixAt(k, M4);
 +      if(STILE==='tecnico'){ let v=0; if(tau>=0 && tau<c.tl){ const e=Math.exp(-DRAG_K*tau); v=Math.hypot(c.vx*e, c.vy-G*tau, c.vz*e); }
 +        const u=Math.max(0,Math.min(1,v/20)), CC=_coloreVel(u); im.setColorAt(k, CC); }
-+      if(PRO){ let v=0; if(tau>=0 && tau<c.tl){ const e=Math.exp(-DRAG_K*tau); v=Math.hypot(c.vx*e, c.vy-G*tau, c.vz*e); }
-+        im.setColorAt(k, v<0.5 ? _cvir.setHex(GRIGIO_FERMI) : coloreViridis(v/20)); }
++      if(PRO){ if(MODO_COLORE==='part') im.setColorAt(k, coloreViridis(c.td/SCALA_COLORI.tmax));
++        else if(MODO_COLORE==='dist') im.setColorAt(k, coloreViridis(Math.hypot(c.lx-c.px, c.lz-c.pz)/SCALA_COLORI.dmax));
++        else { let v=0; if(tau>=0 && tau<c.tl){ const e=Math.exp(-DRAG_K*tau); v=Math.hypot(c.vx*e, c.vy-G*tau, c.vz*e); }
++          im.setColorAt(k, v<0.5 ? _cvir.setHex(GRIGIO_FERMI) : coloreViridis(v/20)); } }
      }
 -    im.instanceMatrix.needsUpdate = true;
 +    im.instanceMatrix.needsUpdate = true; if(im.instanceColor) im.instanceColor.needsUpdate = true;
    }
    /* getti colletto */
    {
-@@ -9201,7 +9355,7 @@ function loop(now){
+@@ -9201,7 +9370,7 @@ function loop(now){
        cam.position.y += (Math.random()-0.5)*a*0.7;
      } else shakeT0 = -1;
    }
@@ -348,17 +370,28 @@ index 8ba5e4c8..45a7a352 100644
    fpsTick(dt, document.body.classList.contains('scr-sim'));
  }
  
-@@ -9378,5 +9532,23 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+@@ -9226,6 +9395,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
+ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+   window.__genesi = {
+     seek:(ms)=>{ setPlaying(false); setSimT(ms, true); return simT; },
++    modoColore:(m)=>{ MODO_COLORE=m; renderSim(simT, true); return MODO_COLORE; },
+     look:(name)=>applyLook(name),
+     play:()=>setPlaying(true), pause:()=>setPlaying(false),
+     rebuild, renderScheda2D, get SIM(){return SIM}, get P(){return P}, get D2(){return D2}, get simT(){return simT}, get GDB(){return GDB},
+@@ -9378,5 +9548,34 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
    };
  }
  </script>
 +<div id="legVel" style="display:none;position:fixed;right:70px;bottom:150px;z-index:5;background:rgba(20,22,26,.82);color:#eee;font:12px sans-serif;padding:8px 10px;border-radius:8px">Velocità dei frammenti (m/s)<div style="height:10px;width:180px;margin:6px 0 3px;background:linear-gradient(90deg,#1f4fd6,#1fb5e0,#34c759,#f2c230,#e5432f)"></div><div style="display:flex;justify-content:space-between"><span>0</span><span>10</span><span>20+</span></div><div style="margin-top:6px"><span style="color:#ff3b30">━</span> ciglio &nbsp; <span style="color:#2f6bff">━</span> piede</div></div>
-+<style>@media(max-width:600px){ #legPro{ top:116px!important; bottom:auto!important; right:12px!important; width:172px!important; padding:7px 9px 8px!important } #legPro .lp-ext{ display:none } }</style>
++<style>#legPro .lp-modi{display:flex;gap:2px;background:rgba(255,255,255,.05);border-radius:5px;padding:2px}#legPro .lp-modi button{flex:1;min-height:26px;border:0;border-radius:4px;background:transparent;color:#b9b4ab;font:500 11px 'Barlow',sans-serif;cursor:pointer;padding:0 4px}#legPro .lp-modi button.on{background:rgba(255,255,255,.13);color:#f2eee6}#legPro .lp-modi button:hover:not(.on){color:#e6e2da}@media(max-width:899px),(pointer:coarse){#legPro .lp-modi button{min-height:44px}}
++@media(max-width:600px){ #legPro{ top:116px!important; bottom:auto!important; right:12px!important; width:172px!important; padding:7px 9px 8px!important } #legPro .lp-ext{ display:none } }</style>
 +<div id="legPro" style="display:none;position:fixed;right:16px;bottom:96px;z-index:5;width:196px;background:rgba(24,23,22,.88);border:1px solid rgba(255,255,255,.10);border-radius:6px;padding:9px 11px 10px;color:#d9d5cd;font:400 11px/1.35 'Barlow',sans-serif;font-variant-numeric:tabular-nums">
-+ <div style="font-weight:600;letter-spacing:.03em;color:#ece8e0;margin-bottom:6px">Velocità dei frammenti <span style="color:#a39e95;font-weight:400">m/s</span></div>
++ <div class="lp-modi" role="group" aria-label="Che cosa dice il colore"><button type="button" data-m="vel" class="on">Velocità</button><button type="button" data-m="part">Partenza</button><button type="button" data-m="dist">Distanza</button></div>
++ <div id="legProTit" style="font-weight:600;letter-spacing:.03em;color:#ece8e0;margin:7px 0 6px">Velocità dei frammenti <span style="color:#a39e95;font-weight:400">m/s</span></div>
 + <div id="legProBar" style="height:9px;border-radius:2px"></div>
-+ <div style="position:relative;height:13px;margin-top:2px;color:#b9b4ab"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:25%;transform:translateX(-50%)">5</span><span style="position:absolute;left:50%;transform:translateX(-50%)">10</span><span style="position:absolute;left:75%;transform:translateX(-50%)">15</span><span style="position:absolute;right:0">≥ 20</span></div>
-+ <div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="width:14px;height:9px;border-radius:2px;background:#8f8b85"></span>fermi (sotto 0,5 m/s)</div>
++ <div id="legProTac" style="position:relative;height:13px;margin-top:2px;color:#b9b4ab"></div>
++ <div id="legProFermi" style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="width:14px;height:9px;border-radius:2px;background:#8f8b85"></span>fermi (sotto 0,5 m/s)</div>
++ <div id="legProNota" style="display:none;color:#a39e95;margin-top:6px"></div>
 + <div class="lp-ext"><div style="height:1px;background:rgba(255,255,255,.08);margin:7px 0 6px"></div>
 + <div style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:2px;background:#e0574c"></span>ciglio di progetto</div>
 + <div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:16px;height:2px;background:#5b8fd9"></span>piede di progetto</div>
@@ -368,6 +401,14 @@ index 8ba5e4c8..45a7a352 100644
 +  /* la barra è la STESSA mappa dei sassi (viridis da 0,18 a 1): 17 campioni interpolati come in `coloreViridis` */
 +  const h2r=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)), cv=u=>{ const x=0.18+0.82*u, f=x*8, i=Math.min(7,Math.floor(f)), a=h2r(V[i]), b=h2r(V[i+1]), w=f-i; return 'rgb('+a.map((q,k)=>Math.round(q+(b[k]-q)*w)).join(',')+')'; };
 +  document.getElementById('legProBar').style.background='linear-gradient(90deg,'+Array.from({length:17},(_,k)=>cv(k/16)+' '+(k/16*100).toFixed(2)+'%').join(',')+')';
++  const nn=v=>String(+(+v).toFixed(2)).replace('.',','), tac=(max,passo,ult)=>{ const n=Math.round(max/passo); return Array.from({length:n+1},(_,i)=>{ const u=i/n; return '<span style="position:absolute;'+(i===0?'left:0':i===n?'right:0':'left:'+u*100+'%;transform:translateX(-50%)')+'">'+(i===n&&ult?ult:nn(passo*i))+'</span>'; }).join(''); };
++  let modo='vel';
++  window.__aggiornaLegenda=()=>{ const sc=window.__scalaColori||{tmax:1,dmax:1}, T=document.getElementById('legProTit'), K=document.getElementById('legProTac'), F=document.getElementById('legProFermi'), N=document.getElementById('legProNota');
++    if(modo==='vel'){ T.innerHTML='Velocità dei frammenti <span style="color:#a39e95;font-weight:400">m/s</span>'; K.innerHTML=tac(20,5,'≥ 20'); F.style.display='flex'; N.style.display='none'; }
++    else if(modo==='part'){ T.innerHTML='Istante di partenza <span style="color:#a39e95;font-weight:400">s</span>'; K.innerHTML=tac(sc.tmax/1000,sc.tpasso/1000); F.style.display='none'; N.style.display='block'; N.textContent='quando il frammento si stacca'; }
++    else { T.innerHTML='Distanza percorsa <span style="color:#a39e95;font-weight:400">m</span>'; K.innerHTML=tac(sc.dmax,sc.dpasso); F.style.display='none'; N.style.display='block'; N.textContent='in pianta, dalla partenza all\u2019arrivo'; } };
++  document.querySelectorAll('#legPro .lp-modi button').forEach(b=>b.addEventListener('click',()=>{ modo=b.dataset.m; document.querySelectorAll('#legPro .lp-modi button').forEach(x=>x.classList.toggle('on',x===b)); window.__aggiornaLegenda(); if(window.__genesi&&window.__genesi.modoColore) window.__genesi.modoColore(modo); }));
++  window.__aggiornaLegenda();
 +  const f=()=>{ const l=document.getElementById('legPro'); l.style.display=document.body.className.includes('scr-sim')?'block':'none'; }; setInterval(f,300); }</script>
 +<script>if(new URLSearchParams(location.search).get('stile')==='tecnico'){ const f=()=>{ const l=document.getElementById('legVel'); l.style.display=document.body.className.includes('scr-sim')?'block':'none'; }; setInterval(f,300); }</script>
  </body>
