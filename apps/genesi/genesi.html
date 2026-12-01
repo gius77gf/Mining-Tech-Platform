@@ -896,6 +896,16 @@ body.scr-sim #tl{bottom:80px}
   #params .row label{display:flex;align-items:center;gap:6px;min-height:44px}   /* la ⓘ sta DENTRO l'etichetta: toccare «Esplosivo» la preme, il bersaglio è l'etichetta intera */
   #params label.lay{display:flex;align-items:center;gap:8px;min-height:44px}
   #params label.lay input[type=range]{min-height:44px}
+  /* ⏱️ 01/12 — E LE TENDINE DEL PROGETTO 2D. Il censimento di tutte le schermate (`genesi-bersagli-misura.mjs`) le ha
+     trovate a 40 px — dieci, contro i campi accanto a 44 — e la riga col nome «Esplosivo» / «Innesco» a 16: è quella
+     che si tocca per aprire la ⓘ, perché la ⓘ è il primo controllo della sua etichetta, come nei «Parametri». */
+  .dc-f input,.dc-f select{min-height:44px}   /* anche i campi: misurati a 40, si attivano toccando l'etichetta (per questo il censimento non li accusa), ma accanto a una tendina da 44 la riga non è più dritta */
+  .dc-f > span:has(> .dc-info){display:flex;align-items:center;min-height:44px}
+  /* e le due tendine dentro le opzioni dei livelli (passo della griglia, passo delle isocrone): la pillola era 44 ma la
+     tendina dentro 30, e toccare la pillola non apre la tendina. Sul telefono la tendina prende tutta l'altezza e si
+     appoggia al lato destro della pillola. */
+  .dl-f:has(> select){padding:0 0 0 9px}
+  .dl-f > select{min-height:44px;align-self:stretch;border-top:0;border-bottom:0;border-right:0;border-radius:0 10px 10px 0}
 }
 </style>
 </head>

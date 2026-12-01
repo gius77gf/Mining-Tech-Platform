@@ -105,6 +105,10 @@ const DIFETTI = [
   [`  #params label.lay{display:flex;align-items:center;gap:8px;min-height:44px}`, ``],
   /* …e i suoi campi decimali tornano bianchi: la regola torna a vestire solo `type=number` */
   [`.row input[type=number],.row input[type=text],.row select,#meas-in{width:86px;`, `.row input[type=number],.row select{width:86px;`],
+  /* le tendine del Progetto 2D tornano a 40 px e la riga del nome con la ⓘ a 16 (01/12) */
+  [`  .dc-f input,.dc-f select{min-height:44px}`, ``],
+  [`  .dc-f > span:has(> .dc-info){display:flex;align-items:center;min-height:44px}`, ``],
+  [`  .dl-f > select{min-height:44px;align-self:stretch;border-top:0;border-bottom:0;border-right:0;border-radius:0 10px 10px 0}`, ``],
   /* la scheda del foro torna a 40 px */
   [`#d2-insp .btn.sm{min-height:44px}`, `#d2-insp .btn.sm{min-height:40px}`],
   [`outline:none;min-height:44px;font-variant-numeric:tabular-nums;transition:border-color .1`, `outline:none;min-height:40px;font-variant-numeric:tabular-nums;transition:border-color .1`],
@@ -210,7 +214,14 @@ const bersagli = () => pg.evaluate((TOCCO) => {
     const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
     const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
     n++;
-    const lab = e.closest("label"), rl = lab ? lab.getBoundingClientRect() : r;
+    /* ⏱️ 01/12 — QUALE ETICHETTA VALE COME BERSAGLIO. Prima valeva sempre quella che avvolge il controllo, e così dieci
+       tendine del Progetto 2D alte 40 px passavano per le loro etichette da 56: ma toccare l'etichetta di una TENDINA
+       non la apre. Valgono: per un campo di testo l'etichetta intera (toccarla porta il cursore lì); per un bottone
+       che è il primo controllo della sua etichetta (la ⓘ di «Esplosivo») il pezzo d'etichetta che lo contiene senza
+       altri controlli; per una tendina, solo lei. */
+    const lab = e.closest("label"); let rl = r;
+    if (lab && /^(INPUT|TEXTAREA)$/.test(e.tagName)) rl = lab.getBoundingClientRect();
+    else if (lab && e.tagName === "BUTTON" && lab.control === e) { let q = e; while (q.parentElement && q.parentElement !== lab.parentElement && !q.parentElement.querySelector("select, input, textarea")) q = q.parentElement; rl = q.getBoundingClientRect(); }
     const w = Math.max(r.width, rl.width), h = Math.max(r.height, rl.height);
     if (w < TOCCO - 0.5 || h < TOCCO - 0.5) piccoli.push(`${(e.id || e.className || e.tagName).toString().slice(0, 24)} ${Math.round(w)}×${Math.round(h)}`);
   }
@@ -268,7 +279,14 @@ const dentro = (sel) => pg.evaluate(({ sel, MARGINE, TOCCO }) => {
     const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
     const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
     n++;
-    const lab = e.closest("label"), rl = lab ? lab.getBoundingClientRect() : r;
+    /* ⏱️ 01/12 — QUALE ETICHETTA VALE COME BERSAGLIO. Prima valeva sempre quella che avvolge il controllo, e così dieci
+       tendine del Progetto 2D alte 40 px passavano per le loro etichette da 56: ma toccare l'etichetta di una TENDINA
+       non la apre. Valgono: per un campo di testo l'etichetta intera (toccarla porta il cursore lì); per un bottone
+       che è il primo controllo della sua etichetta (la ⓘ di «Esplosivo») il pezzo d'etichetta che lo contiene senza
+       altri controlli; per una tendina, solo lei. */
+    const lab = e.closest("label"); let rl = r;
+    if (lab && /^(INPUT|TEXTAREA)$/.test(e.tagName)) rl = lab.getBoundingClientRect();
+    else if (lab && e.tagName === "BUTTON" && lab.control === e) { let q = e; while (q.parentElement && q.parentElement !== lab.parentElement && !q.parentElement.querySelector("select, input, textarea")) q = q.parentElement; rl = q.getBoundingClientRect(); }
     const w = Math.max(r.width, rl.width), h = Math.max(r.height, rl.height);
     const nome = (e.id || (e.textContent || "").trim().slice(0, 16) || e.className || e.tagName).toString().slice(0, 24);
     if (w < TOCCO - 0.5 || h < TOCCO - 0.5) piccoli.push(`${nome} ${Math.round(w)}×${Math.round(h)}`);

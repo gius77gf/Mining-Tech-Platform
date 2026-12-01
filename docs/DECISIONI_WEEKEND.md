@@ -1135,6 +1135,7 @@ momento.
 | **52** | Genesi: che faccia deve avere lo sparo nel 3D. Gli altri programmi lo mostrano «tecnico» (fondo grigio, ciglio rosso e piede blu, griglia, sassi colorati per velocità con la legenda, niente polvere); un fronte vero di calcare ha colature ruggine, terreno bruno in cima e detriti al piede. Le due versioni sono costruite in prova, fuori dall'app, e le immagini a confronto sono in conversazione; movimento, tempi e taratura non cambiano (01/12) | da decidere: tutt'e due con un interruttore (consigliato), solo «tecnico», solo «realistico», o lasciare com'è (vedi la sezione 52) |
 | **53** | Genesi: la «legge di progetto al 95%» delle vibrazioni si calcola con 1,645 volte lo scarto qualunque sia il numero di referti. Misurato su dati inventati: con 3 referti la superano 22 volate su 100, con 8 ne superano 9, invece di 5. La statistica la corregge (t di Student e allargamento per la distanza); la vibrazione prevista con pochi referti salirebbe (01/12) | da decidere: correzione piena (consigliato), solo il moltiplicatore, cambiare solo il nome sotto i 15-30 referti, o lasciare com'è — e se alzare da 3 a 5 i referti minimi (vedi la sezione 53) |
 | **54** | Genesi: il report della volata non dice il volume di roccia in posto che abbatte, e quindi nessuno avvisa quando supera i 5.000 m³, la soglia oltre cui l'art. 128 del D.P.R. 128/1959 chiede autorizzazione e avviso pubblico (competenza regionale) (01/12) | da decidere: volume sul report e avviso oltre 5.000 m³ (consigliato), solo il volume, o lasciare com'è (vedi la sezione 54) |
+| **55** | Genesi: ogni comando è almeno 44 × 44 px (510 su 510 contati l'01/12), cioè 7–9,5 mm sul vetro; per chi porta i guanti la ricerca indica circa 20 mm (76 px), e nessun comando ci arriva. Una pagina web non può accendere la «modalità guanti» del telefono (01/12) | da decidere: un interruttore «Guanti» in Genesi (consigliato, da provare prima sul vetro coi guanti veri), comandi più grandi per tutti, o lasciare 44 px (vedi la sezione 55) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3934,3 +3935,25 @@ soglia, quindi il riquadro non comparirebbe.
 **Una cosa che ho guardato e che NON va cambiata**: la carica massima per ritardo (MIC) Genesi la conta su una
 finestra di **8 ms**, come fanno BlastLogic e DataBlast. Per gli inneschi elettronici qualcuno usa 1–2 ms, che
 darebbe una MIC più bassa: tenere 8 ms sempre è la scelta più prudente, e la lascerei così.
+
+## 55. Genesi: comandi più grandi per chi lo usa coi guanti?
+
+**Che cosa c'è oggi.** In Genesi ogni comando che si tocca è almeno **44 × 44 px**, la regola di tutta la casa
+(l'01/12 ho contato tutte le schermate insieme, a 390 e 320 px: **510 comandi, nessuno sotto i 44** dopo aver
+sistemato le ultime 12 tendine del Progetto 2D). Ma **nessuno** arriva a circa **20 mm**.
+
+**Che cosa dice la ricerca** (`reports/Genesi come migliorare ogni aspetto.md`, sezione 7). Un bersaglio di 44 px
+esce sul vetro fra **7 e 9,5 mm** a seconda del telefono. Le prove di laboratorio dicono che la precisione smette
+di migliorare verso i **20 mm**, e lo standard militare chiede **20 mm coi guanti** contro 15 a mani nude (questo
+numero è di seconda mano). La «modalità guanti» è un'impostazione **del telefono**: una pagina web non la può
+accendere. Nessuno studio grande sui guanti da lavoro: è il punto più debole della ricerca.
+
+**Le strade.**
+- **A — un interruttore «Guanti»** nelle impostazioni di Genesi (consigliato): quando è acceso, i comandi
+  principali (bottoni, tendine, righe delle liste, la linea del tempo) salgono a circa **76 px**, che sono 20 mm
+  sullo schermo di riferimento. La pagina diventa più lunga da scorrere, quindi resta spento per chi non lo vuole.
+- **B — alzare tutto per tutti**, senza interruttore: più semplice, ma sul computer e a mani nude è spreco di spazio.
+- **C — lasciare 44 px.**
+
+Prima di costruire la A la proverei sul vetro vero, col righello e coi guanti di chi lavora in cava, come dice la
+ricerca: i 76 px sono un conto sullo schermo di riferimento, non una misura sul telefono di un fochino.
