@@ -6781,6 +6781,40 @@ export function puntiMediDisegno(profilo, piede, tratti){
   linea(profilo); linea(piede); for(const t of (tratti||[])) linea(t && t.pts);
   return pts;
 }
+/* ⏱️ 01/12 — GLI INCROCI, il terzo aggancio di un CAD («intersection snap», voce «in parte» di G48 nella tabella
+   del 30/11 in docs/RICERCA_GENESI_CAD.md). Il punto in cui due segmenti si attraversano: fra due linee diverse
+   (un tratto importato che taglia il fronte) o fra due lati NON consecutivi della stessa polilinea. Tre scelte:
+     · un incrocio che cade ESATTAMENTE su un vertice non si conta: quel punto è già un estremo, e lì vince lui;
+     · due segmenti paralleli (anche sovrapposti) non hanno UN punto d'incrocio, quindi nessuno;
+     · `vicino` ({x, y, raggio}, facoltativo) tiene solo i segmenti il cui riquadro, allargato del raggio, contiene
+       il punto. Serve perché la pagina chiede l'aggancio a OGNI movimento del mouse, e le coppie di segmenti
+       crescono col quadrato: un rilievo importato da DXF con migliaia di segmenti costerebbe milioni di prove per
+       movimento. Col filtro il conto è lineare nei segmenti e quadratico solo in quelli sotto il cursore. */
+function _segmentiDisegno(profilo, piede, tratti){
+  const s = []; let k = 0;
+  const linea = (arr) => { const id = k++; for(let i=1;i<(arr||[]).length;i++){ const a=arr[i-1], b=arr[i];
+    if(!_verticeLeggibile(a) || !_verticeLeggibile(b) || (+a.x===+b.x && +a.y===+b.y)) continue;
+    s.push({ ax:+a.x, ay:+a.y, bx:+b.x, by:+b.y }); } };
+  linea(profilo); linea(piede); for(const t of (tratti||[])) linea(t && t.pts);
+  return s;
+}
+export function intersezioniDisegno(profilo, piede, tratti, vicino){
+  let S = _segmentiDisegno(profilo, piede, tratti);
+  if(vicino){ const x=+vicino.x, y=+vicino.y, r=+vicino.raggio;
+    if(!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r<0) return [];
+    S = S.filter(p => x >= Math.min(p.ax,p.bx)-r && x <= Math.max(p.ax,p.bx)+r && y >= Math.min(p.ay,p.by)-r && y <= Math.max(p.ay,p.by)+r); }
+  const out = [];
+  for(let i=0;i<S.length;i++) for(let j=i+1;j<S.length;j++){ const p=S[i], q=S[j];
+    const rx=p.bx-p.ax, ry=p.by-p.ay, sx=q.bx-q.ax, sy=q.by-q.ay, den=rx*sy-ry*sx;
+    if(den===0) continue;
+    const qx=q.ax-p.ax, qy=q.ay-p.ay, t=(qx*sy-qy*sx)/den, u=(qx*ry-qy*rx)/den;
+    if(t<0 || t>1 || u<0 || u>1) continue;
+    const x=p.ax+t*rx, y=p.ay+t*ry;
+    if([[p.ax,p.ay],[p.bx,p.by],[q.ax,q.ay],[q.bx,q.by]].some(([vx,vy]) => vx===x && vy===y)) continue;
+    out.push({x, y});
+  }
+  return out;
+}
 export function puntoSnapEstremo(candidati, mx, my, tolleranza){
   const x=+mx, y=+my, tol=+tolleranza;
   if(!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(tol) || tol<=0) return null;
@@ -6792,13 +6826,17 @@ export function puntoSnapEstremo(candidati, mx, my, tolleranza){
   }
   return (migliore && distMin<=tol) ? {x:+migliore.x, y:+migliore.y} : null;
 }
-/* ⏱️ 30/11 — L'AGGANCIO DELLA PIANTA, in un posto solo: prima un ESTREMO (un vertice che esiste), poi un punto
-   MEDIO, entrambi entro la stessa tolleranza in metri. L'estremo vince anche se il medio è più vicino: è il punto
+/* ⏱️ 30/11 — L'AGGANCIO DELLA PIANTA, in un posto solo: prima un ESTREMO (un vertice che esiste), poi (01/12) un
+   INCROCIO, poi un punto MEDIO, entrambi entro la stessa tolleranza in metri. L'estremo vince anche se il medio è più vicino: è il punto
    che si cerca quasi sempre (chiudere una linea, ripartire dalla fine di un'altra), e un medio a due centimetri da
    un estremo su un segmento corto lo ruberebbe. `tipo` dice alla pagina quale segno disegnare nell'anteprima. */
 export function puntoSnapDisegno(profilo, piede, tratti, mx, my, tolleranza){
   const e = puntoSnapEstremo(estremiDisegno(profilo, piede, tratti), mx, my, tolleranza);
   if(e) return { ...e, tipo:'estremo' };
+  /* ⏱️ 01/12 — poi l'INCROCIO, prima del medio: è un punto che esiste sulla pianta (dove il fronte e un tratto si
+     tagliano), il medio è un punto calcolato su un segmento solo. */
+  const x = puntoSnapEstremo(intersezioniDisegno(profilo, piede, tratti, { x:mx, y:my, raggio:tolleranza }), mx, my, tolleranza);
+  if(x) return { ...x, tipo:'incrocio' };
   const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);
   return m ? { ...m, tipo:'medio' } : null;
 }

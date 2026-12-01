@@ -25,7 +25,7 @@ import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CONTROPROVA = process.argv.includes("--controprova");
-/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo e sul medio (gli scatti vanno GUARDATI) */
+/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo, sul medio e (01/12) sull'incrocio (gli scatti vanno GUARDATI) */
 const SCATTO = (process.argv.find((x) => x.startsWith("--scatto=")) || "").slice(9);
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8762;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -47,6 +47,8 @@ const DIFETTI = [
    `    mx=_snapXY(D2, mx); my=_snapXY(D2, my);`],
   [MODULO, `  const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);`,
    `  const m = null;`],
+  /* 01/12 — senza l'incrocio, il cursore sull'incrocio non aggancia (o aggancia al medio) */
+  [MODULO, `  if(x) return { ...x, tipo:'incrocio' };`, `  /* incrocio tolto */`],
 ];
 
 const colpiti = new Set();
@@ -218,6 +220,30 @@ const t3 = await pg.evaluate(() => window.__genesi.D2.tratti);
 const p3 = t3[t3.length - 1]?.pts?.slice(-1)[0];
 dice(p3 && p3.x === medio.x && p3.y === medio.y,
   `⛔ un click a 1 px dal punto medio aggancia ESATTAMENTE il medio (letto: ${JSON.stringify(p3)}, medio ${JSON.stringify(medio)})`, t3);
+
+/* ⏱️ 01/12 — L'INCROCIO. Si chiude il tratto aperto e se ne disegna uno verticale che taglia il segmento bersaglio
+   lontano dai suoi estremi e dal suo medio. L'incrocio atteso si CALCOLA dai punti letti indietro (non da quelli
+   chiesti), e il click lo scrive arrotondato al centimetro come ogni altro punto del tratto. */
+await pg.click("#dtTrattoFine"); await pg.waitForTimeout(150);
+const xT = bersaglio.x + (b2.x - bersaglio.x) * 0.3;
+await clicCanvas(pg, xT, 1); await clicCanvas(pg, xT, 12);
+await pg.click("#dtTrattoFine"); await pg.waitForTimeout(150);
+const t4 = await pg.evaluate(() => window.__genesi.D2.tratti), v = t4[t4.length - 1]?.pts || [];
+let inc = null;
+if (v.length === 2) { const [a, c] = v, rx = b2.x - bersaglio.x, ry = b2.y - bersaglio.y, sx = c.x - a.x, sy = c.y - a.y, den = rx * sy - ry * sx;
+  if (den !== 0) { const t = ((a.x - bersaglio.x) * sy - (a.y - bersaglio.y) * sx) / den; inc = { x: bersaglio.x + t * rx, y: bersaglio.y + t * ry }; } }
+dice(inc && Math.abs(inc.x - medio.x) > 1, `il tratto che taglia il bersaglio è disegnato, e l'incrocio sta lontano dal medio (incrocio ${JSON.stringify(inc)})`, t4);
+await clicCanvas(pg, 27, 12); // apre un tratto nuovo lontano: serve un tratto aperto per avere l'anteprima
+await muoviA(pg, await vicinoA(pg, inc.x, inc.y, 1, 1));
+const hoverInc = await pg.evaluate(() => window.__genesi.d2HoverSnap);
+if (SCATTO) await pg.locator("#d2-canvas").screenshot({ path: `${SCATTO}/snap-incrocio.png` });
+dice(hoverInc && hoverInc.tipo === "incrocio" && Math.abs(hoverInc.x - inc.x) < 1e-9 && Math.abs(hoverInc.y - inc.y) < 1e-9,
+  `l'anteprima aggancia all'INCROCIO delle due linee e lo dichiara (letto: ${JSON.stringify(hoverInc)})`, hoverInc);
+await cliccaA(pg, await vicinoA(pg, inc.x, inc.y, 1, 1));
+const t5 = await pg.evaluate(() => window.__genesi.D2.tratti);
+const p5 = t5[t5.length - 1]?.pts?.slice(-1)[0];
+dice(p5 && p5.x === +inc.x.toFixed(2) && p5.y === +inc.y.toFixed(2),
+  `⛔ un click a 1 px dall'incrocio aggancia l'incrocio, al centimetro (letto: ${JSON.stringify(p5)}, incrocio ${JSON.stringify(inc)})`, t5);
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,

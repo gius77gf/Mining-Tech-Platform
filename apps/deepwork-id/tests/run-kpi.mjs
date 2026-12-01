@@ -47919,6 +47919,35 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [], 2.5, 3, 1), null, "lontano da tutto: nessun aggancio");
     eq(genesi.puntoSnapDisegno([], [{x:0,y:0},{x:0,y:8}], [{pts:[{x:3,y:3},{x:5,y:3}]}], 4.1, 3.2, 0.5), {x:4,y:3,tipo:"medio"}, "anche sui tratti liberi");
   });
+  test("Genesi · intersezioniDisegno: dove due segmenti si attraversano, e solo lì (01/12)", () => {
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:4,y:-2},{x:4,y:6}]}]), [{x:4,y:0}], "il fronte tagliato da un tratto");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:10},{x:10,y:0},{x:0,y:10}], null, null), [{x:5,y:5}], "due lati NON consecutivi della stessa polilinea");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:0},{x:10,y:10}], null, null), [], "due lati consecutivi si toccano sul vertice: quello è un estremo, non un incrocio");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:5,y:0},{x:5,y:5}]}]), [], "una T che cade sul vertice di un tratto: è già un estremo");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:0}], [{x:0,y:1},{x:10,y:1}], []), [], "paralleli: nessun punto d'incrocio");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:0}], [{x:2,y:0},{x:8,y:0}], []), [], "sovrapposti sulla stessa retta: non c'è UN punto, quindi nessuno");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:4,y:0.5},{x:4,y:6}]}]), [], "un tratto che finisce prima della linea non la incrocia");
+    eq(genesi.intersezioniDisegno([{x:0,y:0},{x:null,y:0},{x:10,y:0}], [], [{pts:[{x:5,y:-5},{x:5,y:5}]}]), [], "un vertice illeggibile non unisce i vicini in un segmento che non c'è");
+    eq(genesi.intersezioniDisegno([{x:"0",y:"0"},{x:"10",y:"0"}], [], [{pts:[{x:"4",y:"-2"},{x:"4",y:"6"}]}]), [{x:4,y:0}], "coordinate scritte come stringhe numeriche");
+  });
+  test("Genesi · intersezioniDisegno con `vicino`: guarda solo i segmenti sotto il cursore, e regge mille segmenti (01/12)", () => {
+    const fronte = [{x:0,y:0},{x:10,y:0}], taglio = [{pts:[{x:4,y:-2},{x:4,y:6}]}];
+    eq(genesi.intersezioniDisegno(fronte, [], taglio, {x:4.1, y:0.1, raggio:0.5}), [{x:4,y:0}], "il cursore vicino all'incrocio lo trova");
+    eq(genesi.intersezioniDisegno(fronte, [], taglio, {x:9, y:5, raggio:0.5}), [], "il cursore lontano: i due segmenti non passano dal filtro insieme");
+    eq(genesi.intersezioniDisegno(fronte, [], taglio, {x:null, y:0, raggio:0.5}), [], "un cursore illeggibile non trova niente (non l'origine)");
+    /* un rilievo da mille segmenti a pettine che tagliano il fronte: senza filtro le coppie sono ~500.000 */
+    const pettine = Array.from({length:1000}, (_, i) => ({pts:[{x:i*0.01+0.005, y:-1},{x:i*0.01+0.005, y:1}]}));
+    const lungo = [{x:0,y:0},{x:10,y:0}];
+    const t0 = Date.now(); const r = genesi.intersezioniDisegno(lungo, [], pettine, {x:5.0, y:0.02, raggio:0.03}); const ms = Date.now() - t0;
+    ok(r.length >= 1 && r.length <= 7 && r.every(p => Math.abs(p.x - 5) <= 0.035 && p.y === 0), `col filtro restano solo gli incroci vicini (${r.length})`);
+    ok(ms < 50, `e il conto resta veloce a ogni movimento del mouse (${ms} ms per mille segmenti)`);
+  });
+  test("Genesi · puntoSnapDisegno: estremo, poi INCROCIO, poi medio (01/12)", () => {
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:4,y:-2},{x:4,y:6}]}], 4.2, 0.2, 0.5), {x:4,y:0,tipo:"incrocio"});
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:5.2,y:-2},{x:5.2,y:6}]}], 5.1, 0.1, 0.5), {x:5.2,y:0,tipo:"incrocio"}, "il medio (5,0) è altrettanto vicino, ma l'incrocio è un punto che esiste e vince");
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:0.3,y:-2},{x:0.3,y:6}]}], 0.2, 0.1, 0.5), {x:0,y:0,tipo:"estremo"}, "l'estremo vince anche sull'incrocio");
+    eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:4,y:-2},{x:4,y:6}]}], 7, 3, 0.5), null, "lontano da tutto: nessun aggancio");
+  });
   /* ⏱️ 30/11 — la polvere del 3D prende il colore della roccia */
   test("⛔ Genesi · i testi del catalogo esplosivi e il consiglio sull'impedenza hanno gli accenti (30/11)", () => {
     /* La finestra «Approfondimento» mostra le voci di esplosivi.json così come sono: il 30/11 diceva «il piu economico»,

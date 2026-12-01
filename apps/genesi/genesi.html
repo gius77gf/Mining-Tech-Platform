@@ -6896,7 +6896,10 @@ function drawDesign2D(){
     /* ⏱️ 30/11 — sul punto MEDIO il segno è un triangolo vuoto, come nei CAD: chi guarda sa se si aggancerà alla
        fine di una linea o alla sua metà prima di cliccare. */
     if(d2HoverSnap){ const X=mx2(d2HoverSnap.x), Y=my2(d2HoverSnap.y); ctx.beginPath();
-      if(d2HoverSnap.tipo==='medio'){ ctx.moveTo(X,Y-10); ctx.lineTo(X+9,Y+6); ctx.lineTo(X-9,Y+6); ctx.closePath(); } else ctx.arc(X,Y,9,0,7);
+      /* ⏱️ 01/12 — sull'INCROCIO di due linee il segno è una X, come nei CAD. */
+      if(d2HoverSnap.tipo==='medio'){ ctx.moveTo(X,Y-10); ctx.lineTo(X+9,Y+6); ctx.lineTo(X-9,Y+6); ctx.closePath(); }
+      else if(d2HoverSnap.tipo==='incrocio'){ ctx.moveTo(X-8,Y-8); ctx.lineTo(X+8,Y+8); ctx.moveTo(X+8,Y-8); ctx.lineTo(X-8,Y+8); }
+      else ctx.arc(X,Y,9,0,7);
       ctx.lineWidth=2; ctx.strokeStyle='#5fd97a'; ctx.stroke(); }
   }
   /* G56 — guida di allineamento in Y mentre si trascina un foro: PURA
@@ -7032,7 +7035,8 @@ function d2Down(e){ const p=d2EvtToCanvas(e);
        griglia: chi sta chiudendo una polilinea sul fronte importato vuole
        il punto ESATTO del rilievo, non il nodo più vicino della griglia.
        10 px di tolleranza, nelle unità della mappa alla scala corrente. */
-    /* ⏱️ 30/11 — e se non c'è un estremo vicino, il PUNTO MEDIO di un segmento (`puntoSnapDisegno`). */
+    /* ⏱️ 30/11 — e se non c'è un estremo vicino, il PUNTO MEDIO di un segmento (`puntoSnapDisegno`); dal 01/12, prima
+       del medio, l'INCROCIO di due linee. */
     const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale);
     if(estremo){ mx=estremo.x; my=estremo.y; } else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }
     d2PushUndo();
