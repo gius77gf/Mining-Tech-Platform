@@ -6326,3 +6326,24 @@ di volata c'è già. Chi misura fra due punti qualsiasi? Nessuno — `grep -ciE 
 misura|misura libera' apps/genesi/genesi.html` → **0** (⚠️ la prima versione del comando cercava anche
 `measuregeom` e rispondeva 10: era il nome della nostra funzione `measureGeom2D`, non un righello). Se
 farlo, e in quale forma, è la **decisione 48**.
+
+## Ricerca del 2026-12-01 — come si presentano i comandi che producono o leggono un file (solo il mondo; il delta è la decisione 50)
+
+*Agente in sottofondo, riassunta da chi ha il codice. Marcature come sopra. BlastIQ (Orica) risponde 403;
+m3.material.io non si legge senza JavaScript, quindi le citazioni Material 3 vengono dalla documentazione Android.*
+
+| tema | come fanno fuori | fonte |
+|---|---|---|
+| programmi di volata | BlastLogic: gruppo «Data» con **due** comandi, Import ed Export; il formato (CSV, DXF, «per SHOTplus») si sceglie DENTRO il pannello; DataBlast: un comando «Export Data» (CSV dei fori scelti); SHOTPlus UG: File › Import › .DXF | [letto] help.maptek.com/blastlogic/2026/…/home/data.htm; [letto] docs.dataminesoftware.com …/SCREEN-ExportHolePatternData.htm; [seconda mano] support.blastiq.com |
+| app tecniche sul telefono | Onshape mobile: ••• › Export → **una finestra** con nome, tendina di 12–13 formati, un solo bottone; Notion: ••• › More › Export → formato → condividi; Google Docs Android: ⋮ › «Share & export» | [letto] cad.onshape.com/help/…/exporting_files.htm; [letto] notion.com/help/export-your-content; [seconda mano] zdnet; [letto] support.google.com/docs/answer/49114 |
+| filo comune | **nessuna app documentata ha un bottone per formato**: un comando Esporta apre l'elenco; Importa separato o accanto; il destinatario sta dentro la voce («DXF per il CAD»), non come gruppo | [dedotto] dalle righe sopra |
+| linee guida | Apple: «one or two» bottoni in evidenza per schermata; tendina per comandi legati, almeno tre voci, ma «avoid putting all of a view's actions in one pull-down»; bersaglio 44×44 pt; bottoni a tutta larghezza raccomandati solo su watchOS. Material (Android): il pieno per una sola azione principale; il foglio dal basso per «a long list of action items». NN/g: i menù contestuali non per azioni frequenti; i fogli dal basso per poche opzioni, con un Chiudi visibile | [letto] developer.apple.com/design/human-interface-guidelines/buttons, …/pull-down-buttons, …/menus; [letto] developer.android.com …/button, …/ModalBottomSheet; [letto] nngroup.com/articles/contextual-menus-guidelines, …/bottom-sheet |
+| non trovato | come appaiono sul telefono SHOTPlus, BlastIQ, O-Pitblast, BlastLogic; una regola su larghezza uguale o variabile dei bottoni impilati (Apple la dà solo per watchOS); un raggruppamento «per destinatario» in un prodotto vero | — |
+
+**Il delta, dal meccanismo (01/12).** Nel Progetto 2D, fra la scheda della volata e «▶ Simula questa volata»,
+ci sono **12 comandi impilati**, centrati e di larghezza diversa: 3 calcoli (carica per un obiettivo, confronta
+spalla, spalla per foro), 3 importazioni (rilievo deviazione CSV, DXF, piano d'innesco XML), 4 esportazioni
+(piano di carico CSV, piano fori DXF, scheda CSV, piano d'innesco XML), «Salva nello storico» e «Report».
+Sotto «Simula» altri sette, a tutta larghezza (`#d2-altri`). Contati con `sed -n '/id="d2-scheda"/,/id="d2-cta"/p'
+apps/genesi/genesi.html | grep -c '<button class="btn'` → **13** (12 + «Simula»). Come ordinarli è la
+**decisione 50**.

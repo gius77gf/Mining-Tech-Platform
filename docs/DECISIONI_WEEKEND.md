@@ -1130,6 +1130,7 @@ momento.
 | **47** | Genesi: far muovere la roccia dello sparo come nelle volate vere misurate — oggi parte 450 ms dopo il foro (nella realtà ~10–50 ms), a 8–10 m/s (nella realtà 15–20) e con la stessa velocità a tutte le altezze (nella realtà la metà bassa avanza circa il doppio). Tre di questi numeri sono valori di taratura marcati «osservato» (30/11) | da decidere: rifare il movimento sui numeri della ricerca, nell'ordine di `docs/PIANO_FISICA_SPARO.md` (consigliato), solo il profilo lungo l'altezza lasciando la taratura com'è, o lasciare com'è (vedi la sezione 47) |
 | **48** | Genesi: misurare una distanza sulla pianta. Oggi Genesi calcola da sé spalla, spaziatura e distanza dal vicino di ogni foro, ma non ha uno strumento per misurare fra due punti qualsiasi. I CAD hanno due cose distinte: il **righello** che non lascia traccia e la **quota** che resta nel disegno ed esce nei documenti (01/12) | da decidere: solo il righello (consigliato), anche le quote che restano ed escono nel PDF e nel DXF, o niente (vedi la sezione 48) |
 | **49** | Genesi: i nomi nelle tendine dell'esplosivo sono lunghi (tipo + marchi commerciali fra parentesi, fino a 438 px): dopo aver dato alle tendine tutta la riga, la voce scelta si legge ancora tagliata in 4 voci su 14 a 390 px e 9 su 14 sul pannello del computer (01/12) | da decidere: nome breve nella tendina e nome completo nella scheda «Approfondimento» (consigliato), o lasciare (vedi la sezione 49) |
+| **50** | Genesi: nel Progetto 2D ci sono 12 comandi impilati uno sotto l'altro, centrati e di larghezze diverse (3 calcoli, 3 importazioni, 4 esportazioni, salva, report); nei programmi della ricerca c'è un solo «Esporta» che apre l'elenco dei formati (01/12) | da decidere: «Esporta» e «Importa» che aprono un elenco (consigliato), solo riordinare in gruppi a tutta larghezza, o lasciare (vedi la sezione 50) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3759,4 +3760,31 @@ quattro larghezze), e quello che resta tagliato è quasi tutto **lunghezza del n
 cosa da sapere comunque: i nomi fra parentesi sono **marchi di produttori**, e Genesi la vendi ad aziende che
 possono comprare da produttori diversi — se preferisci che i marchi non compaiano affatto, è il momento di
 dirlo.
+
+## 50. Genesi: i comandi dei file nel Progetto 2D — un «Esporta» che apre l'elenco?
+
+**Che cosa c'è oggi.** In fondo al Progetto 2D, prima di «▶ Simula questa volata», ci sono **12 comandi uno
+sotto l'altro**, ognuno largo quanto la sua scritta: tre calcoli (carica per un obiettivo di pezzatura,
+confronta spalla, spalla per foro), tre importazioni (rilievo della deviazione dei fori, DXF, piano d'innesco
+XML), quattro esportazioni (piano di carico per il fochino, piano fori DXF, scheda volata CSV, piano d'innesco
+XML), «Salva nello storico» e «Report volata». Sul telefono è una colonna lunga di bottoni disallineati, e
+quello che conta di più («Simula») arriva dopo tutti gli altri.
+
+**Come fanno gli altri** (ricerca del 01/12, fonti in `docs/RICERCA_CONTINUA_GENESI.md`): nessun programma
+documentato ha un bottone per formato. BlastLogic (Maptek) ha **due** comandi, Importa ed Esporta, e il formato
+si sceglie dentro; Onshape sul telefono apre **una finestra** con l'elenco dei formati; le guide di Apple e di
+Android dicono uno o due bottoni in evidenza per schermata e, per un elenco lungo di azioni sul telefono, un
+foglio che sale dal basso.
+
+**Le strade.**
+- **A — «Esporta…» e «Importa…»** (consigliato): due comandi che aprono un foglio dal basso con l'elenco, e in
+  ogni voce il destinatario scritto («Piano di carico — CSV per il fochino», «Piano fori — DXF per il CAD»…).
+  I tre calcoli restano comandi a sé, «Salva» e «Simula» restano in vista. I file che escono non cambiano.
+- **B — solo riordinare**: gli stessi 12 bottoni, ma a tutta larghezza come quelli sotto «Simula», in tre
+  gruppi con un titolo (Calcoli, Importa, Esporta).
+- **C — lasciare com'è.**
+
+**Che cosa ti consiglio: A.** È la forma di tutti i programmi che ho potuto leggere, e accorcia la colonna sul
+telefono. ⚠️ Prima di farla, il foglio va costruito con la STRUTTURA del core (stesse finestre e stessi
+movimenti), come pretende la tua regola sullo stile.
 
