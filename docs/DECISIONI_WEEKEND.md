@@ -1139,6 +1139,8 @@ momento.
 | **56** | Genesi: cambiando diametro o esplosivo la maglia resta com'era; la scheda la giudica e consiglia la spalla, ma non propone la catena intera (spalla, interasse, borraggio, sottoperforazione) come fanno gli altri (01/12) | da decidere: un bottone «Proponi la maglia» che mostra i valori e le loro regole e applica solo se confermi (consigliato), ricalcolo automatico, o lasciare gli avvisi (vedi la sezione 56) |
 | **57** | Genesi: la dispersione del detonatore elettronico è 0,1 ms; la misura di campo letta nella ricerca dell'01/12 dà una forbice di 1,8 ms, cioè circa 0,5 ms di scarto tipico (mio conto) — il Nonel invece torna (01/12) | da decidere: portarlo a 0,5 ms (consigliato) o lasciarlo a 0,1 (vedi la sezione 57) |
 | **58** | Genesi: quale velocità del sismografo entra nella legge di sito — la componente più grande di ogni volata, o il vettore somma? Le norme sul danno (USBM, 30 CFR, BS 7385, DIN 4150-3 e quindi UNI 9916) ragionano sulla componente; oggi Genesi lascia scegliere una COLONNA a chi importa (01/12) | da decidere: aggiungere la scelta «la più grande delle tre, volata per volata» (consigliato) o lasciare la sola colonna (vedi la sezione 58) |
+| **59** | Genesi: il fattore di roccia somma RMD e JF, mentre Cunningham 2005 (pagine lette) usa JF AL POSTO di RMD; e l'esponente dell'esplosivo è 19/30 dove il 2005 scrive 19/20. Con l'ANFO la pezzatura prevista esce più grossa del 5–55 % secondo la roccia (calcare +12 %) (01/12) | da decidere: allineare a Cunningham 2005 (consigliato, con una taratura sulle volate vere) o lasciare (vedi la sezione 59) |
+| **60** | Genesi: la formula della sovrapressione aerea (172 − 24·log₁₀ della distanza scalata) non ha una fonte scritta, e non dice di quanto può sbagliare (USBM: circa 8 dB per una volata) (01/12) | da decidere: scrivere la fonte e la banda, o sostituirla con una legge pubblicata o di sito (vedi la sezione 60) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4061,3 +4063,68 @@ quattro e fa scegliere a chi importa. Ma può scegliere **una colonna sola**, la
 - **B — lasciare la sola colonna**: chi importa sceglie una colonna e la usa per tutto.
 
 ⚠️ Non l'ho fatto da solo perché cambia il numero che entra nella legge di sito, cioè le distanze di sicurezza.
+
+## 59. Genesi: il fattore di roccia della pezzatura va allineato all'articolo dell'autore?
+
+**Che cosa c'è oggi.** La pezzatura prevista (x50, la «misura media» dei pezzi) parte dal **fattore di roccia A**.
+Genesi lo calcola come `A = 0,06 · (RMD + JF + RDI + HF)`, con RMD = 20 per tutte le rocce, e somma il termine dei
+giunti JF **in più**. Nella formula della pezzatura l'esplosivo pesa con l'esponente **19/30**.
+
+**Che cosa dice l'autore.** Cunningham, «The Kuz-Ram fragmentation model – 20 years on» (EFEE 2005), **pagine lette
+direttamente** (eq. 1, 4, 5):
+- `A = 0,06 · (RMD + RDI + HF)`, con RMD che vale **10** per la roccia polverosa, **50** per la roccia massiccia e,
+  per la roccia a giunti verticali, **il valore di JF**. Cioè JF prende il posto di RMD, non si aggiunge;
+- `JF = (JCF · JPS) + JPA`: la qualità dei giunti moltiplica solo la spaziatura, non l'angolo (Genesi la moltiplica
+  per tutte e due; conta solo per la marna, l'unica con JCF diverso da 1);
+- nella formula della pezzatura l'esplosivo pesa con **19/20**;
+- e c'è un fattore di correzione `C(A)`, fra 0,5 e 2, per tarare A sulle volate vere del sito.
+
+**Quanto cambia**, misurato sulle sei rocce di Genesi con fratturazione «media». È il rapporto fra la pezzatura di
+oggi e quella dell'articolo, a parità di tutto il resto:
+
+| roccia | A oggi | A secondo l'articolo | con ANFO | esplosivo più debole (80) | più forte (120) |
+|---|---|---|---|---|---|
+| marna | 3,8 | 2,3 | +55 % | +45 % | +65 % |
+| arenaria | 5,1 | 3,9 | +24 % | +15 % | +31 % |
+| calcare | 8,1 | 6,9 | +12 % | +5 % | +19 % |
+| dolomia | 9,0 | 7,8 | +10 % | +3 % | +17 % |
+| granito | 9,7 | 8,5 | +9 % | +1 % | +15 % |
+| basalto | 12,8 | 11,6 | +5 % | −2 % | +12 % |
+
+Cioè oggi Genesi prevede pezzi **più grossi** di quanto direbbe l'articolo, e quindi consiglia di **caricare di più**
+per centrare una pezzatura obiettivo.
+
+**Le strade.**
+- **A — allineare all'articolo** (consigliata): RMD al posto di JF, JCF solo sulla spaziatura, esponente 19/20, e il
+  fattore `C(A)` esposto come «taratura sul sito», da ricavare dal confronto con la pezzatura misurata al cumulo (che
+  Genesi ha già: `x50DaMisure`).
+- **B — lasciare com'è** e scrivere accanto alla pezzatura che il fattore di roccia è più alto di quello dell'autore.
+
+⚠️ Perché non l'ho cambiato da solo: tocca la taratura delle rocce, e quindi il consumo di esplosivo consigliato.
+Va deciso da chi conosce le volate vere. La ricerca dice anche che Kuz-Ram sbaglia di suo (fino a −75 %/+50 % sui dati
+vagliati, di seconda mano): l'allineamento corregge un difetto di trascrizione, non rende il modello preciso.
+
+## 60. Genesi: la sovrapressione aerea ha una formula senza fonte
+
+**Che cosa c'è oggi.** Genesi calcola la sovrapressione aerea (il «colpo d'aria») con
+`dB(L) = 172 − 24 · log₁₀(distanza / carica per ritardo^⅓)` e la confronta col limite USBM di 133 dB(L). Accanto alla
+formula non è scritta nessuna fonte.
+
+**Che cosa dice la ricerca** (`research_notes/Modelli predittivi delle volate/airblast.md`):
+- La coppia **172 / 24** non è stata trovata in nessuna fonte. Lo studio USBM sulle cave (RI 8485, **letto**) dà
+  invece in media `152,9 − 14,2 · log₁₀(SD)`. Una volata vera si scosta da quella media di circa **8 dB**, e il
+  fronte, la direzione e il vento cambiano il risultato di 5–20 dB.
+- Confronto dei numeri (SD in m/kg^⅓): a SD 10 Genesi dà **148** contro 139 della media USBM; a SD 100 i due
+  coincidono (**124**); a SD 400, cioè lontano, dove di solito stanno le case, Genesi dà **110** contro 116.
+  Lontano Genesi è quindi più ottimista della media USBM, che a sua volta non tiene conto della dispersione.
+- La norma australiana usa un'altra forma (pendenza 29 dB per decade), con costanti che cambiano molto fra le cariche
+  confinate e quelle all'aperto.
+
+**Le strade.**
+- **A — dichiarare la fonte e la banda** (consigliata come primo passo): scrivere accanto al numero da dove viene, e
+  che una volata vera può stare 8 dB sopra.
+- **B — sostituirla con la legge USBM delle cave**, più la sua banda.
+- **C — farla tarare sul sito** dai referti del microfono, come già si fa per le vibrazioni (USBM e OSMRE consigliano
+  la radice cubica).
+
+⚠️ Non l’ho cambiata da solo perché è un numero di sicurezza per chi abita vicino.

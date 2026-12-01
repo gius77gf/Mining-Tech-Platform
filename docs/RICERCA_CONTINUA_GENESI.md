@@ -6403,3 +6403,20 @@ la **decisione 51**.
 | 8·3 la legge porta con sé N, R², due rette e il periodo | che cosa stampa la scheda della legge di sito? | `sitoFit`: N, K (50°), K95, β, R², intervallo SD; il PERIODO no — e peggio: `sitoImportaConferma` dava ai referti senza data leggibile **la data dell'importazione** («altrimenti oggi») | **difetto → corretto il 01/12**: il referto senza data resta senza data e si conta nel messaggio; `periodoReferti` + la riga «Periodo dei referti: dal … al … · N senza data» (misurata nel browser) |
 | 8·4 la frammentazione si tara sulla misura | che cosa fa Genesi con un x50 misurato? | `x50DaMisure` (pezzi misurati a mano, pesati per volume) e il confronto «coerente / non coerente» con Kuz-Ram; non ricava un fattore di roccia dalla misura | confronto **c'è**; la taratura no, ed è giusto così finché la misura è un campione a mano (la ricerca: le foto sbagliano fino al 30 % sui grossi) |
 | 8·5 l'apprendimento automatico fuori dal suo sito | — | Genesi non ha modelli appresi | non pertinente |
+
+---
+
+## 01/12 — Il delta dal meccanismo sulla ricerca «Modelli predittivi delle volate»
+
+*Le formule di Genesi messe accanto a quelle trovate. Le pagine di Cunningham 2005 (eq. 1, 4, 5, HF e JPA) le ho
+lette io sul PDF; il resto viene dalle note di ricerca, con la loro marcatura.*
+
+| modello | domanda di meccanismo | che cosa fa Genesi | verdetto |
+|---|---|---|---|
+| fattore di roccia | quali termini somma A? | `fattoreRoccia`: `0,06·(rmd + JF + RDI + HF)`, `rmd: 20` per tutte le rocce, `JF = jcf·(jps·mul + jpa)` | **diverso dall'autore**: nel 2005 JF È il valore di RMD per la roccia a giunti, e JCF moltiplica solo JPS → decisione 59 (pezzatura da +5 % a +55 % con ANFO) |
+| x50 di Kuz-Ram | con che esponente pesa l'esplosivo? | `fragKuzRam`: `(115/RWS)^(19/30)` | il 2005 scrive **19/20** → nella decisione 59 |
+| indice di uniformità n | quali termini? | `indiceUniformita`: `(2,2−14B/d)·√((1+S/B)/2)·(1−W/B)·(L/H)`, B in m, d in mm, W = 0,3 m fisso | come l'eq. 3 del 2005, senza il termine `(|BCL−CCL|/L+0,1)^0,1`, che con una carica sola vale circa 1,01: **c'è** |
+| Rosin-Rammler | x50 è la mediana? | `rosinRammler`: `xc = x50/0,693^(1/n)` | come l'eq. 2: **c'è** |
+| flyrock | Richards & Moore, McKenzie, Lundborg | `stimaGittata`: face burst e cratering `(k²/g)(√m/B)^2,6`, rifling × sin 2θ, k fra 13,5 e 27 dall'UCS; McKenzie `10·SDoB^−2,167·Ø^0,667` con SDoB `(borraggio + 5Ø)/∛(carica dei primi 10Ø)`; tetto di Lundborg `30,1·Ø_mm^(2/3)` | **come le fonti**, compreso il tetto nella forma «a cratere» (260·d_pollici^⅔ = 30,1·d_mm^⅔). Il rifling non governa mai il massimo (è il cratering × un fattore ≤ 1): innocuo |
+| airblast | da dove viene 172 − 24·log₁₀? | `airblastDb` | **fonte non trovata**; più ottimista della media USBM delle cave da lontano → decisione 60 |
+| legge di sito | la riga al 95 % | `sitoFit`: K95 = exp(lnK + 1,645·s), s su n−2 e in ln | già decisione 53; OSMRE usa +2·s → aggiornata la 53 |
