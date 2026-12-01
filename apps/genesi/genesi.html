@@ -994,8 +994,8 @@ body.scr-sim #tl{bottom:80px}
         </div>
         <div class="dc-sec"><button type="button" class="dc-sec-h">Carica & sequenza<span class="dc-sec-x">▾</span></button>
           <div class="dc-grid">
-            <label class="dc-f"><span>Esplosivo <button type="button" class="dc-info" id="dEsplInfo" title="Approfondimento esplosivo">ⓘ</button></span><select id="dEspl"></select></label>
-            <label class="dc-f"><span>Innesco <button type="button" class="dc-info" id="dInnInfo" title="Approfondimento innesco">ⓘ</button></span><select id="dInnSel"></select></label>
+            <label class="dc-f dc-wide"><span>Esplosivo <button type="button" class="dc-info" id="dEsplInfo" title="Approfondimento esplosivo">ⓘ</button></span><select id="dEspl"></select></label>
+            <label class="dc-f dc-wide"><span>Innesco <button type="button" class="dc-info" id="dInnInfo" title="Approfondimento innesco">ⓘ</button></span><select id="dInnSel"></select></label>
             <label class="dc-f"><span>Esplosivo totale <u class="uni">(kg)</u></span><input type="text" inputmode="decimal" id="dKgTot" step="10" min="0" placeholder="tutta la volata"></label>
             <label class="dc-f"><span>Carica <u class="uni">(kg/foro)</u></span><input type="text" inputmode="decimal" id="dKg" step="5" min="10" max="120" value="60" placeholder="vuoto = non calcolabile"></label>
             <label class="dc-f"><span>Ritardo foro <u class="uni">(ms)</u></span><select id="dRit"><option>17</option><option>25</option><option selected>42</option><option>65</option></select></label>
@@ -1007,7 +1007,7 @@ body.scr-sim #tl{bottom:80px}
         </div>
         <div class="dc-sec closed"><button type="button" class="dc-sec-h">Roccia & geologia<span class="dc-sec-x">▾</span></button>
           <div class="dc-grid">
-            <label class="dc-f"><span>Roccia</span><select id="dRoccia">
+            <label class="dc-f dc-wide"><span>Roccia</span><select id="dRoccia">
               <option value="marna">Marna / scisto (tenera)</option>
               <option value="arenaria">Arenaria (media-tenera)</option>
               <option value="calcare" selected>Calcare (medio)</option>
@@ -1036,7 +1036,7 @@ body.scr-sim #tl{bottom:80px}
         <div class="dc-sec closed"><button type="button" class="dc-sec-h">Vibrazioni & recettore<span class="dc-sec-x">▾</span></button>
           <div class="dc-grid">
             <label class="dc-f"><span>Distanza recettore <u class="uni">(m)</u></span><input type="text" inputmode="decimal" id="dRecDist" step="10" min="20" max="3000" value="300"></label>
-            <label class="dc-f"><span>Normativa / edificio</span><select id="dRecNorma"><option value="din-res" selected>DIN residenziale</option><option value="din-ind">DIN industriale</option><option value="din-sens">DIN sensibile/storico</option><option value="usbm-old">USBM intonaco vecchio</option><option value="usbm-modern">USBM cartongesso</option></select></label>
+            <label class="dc-f dc-wide"><span>Normativa / edificio</span><select id="dRecNorma"><option value="din-res" selected>DIN residenziale</option><option value="din-ind">DIN industriale</option><option value="din-sens">DIN sensibile/storico</option><option value="usbm-old">USBM intonaco vecchio</option><option value="usbm-modern">USBM cartongesso</option></select></label>
             <label class="dc-f"><span>Freq. dominante <u class="uni">(Hz)</u></span><input type="number" id="dRecFreq" step="1" min="2" max="120" value="25"></label>
           </div>
         </div>

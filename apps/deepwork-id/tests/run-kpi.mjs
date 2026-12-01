@@ -47969,6 +47969,16 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes('<div class="row riga-tendina"><label>Esplosivo <button type="button" class="dc-info" id="pEsplInfo"') && pag.includes('<select id="pEspl"></select>'), "la riga dell'esplosivo è una riga-tendina, senza la larghezza scritta in linea");
     ok(pag.includes("#params .row.riga-tendina{flex-wrap:wrap}") && pag.includes("#params .row.riga-tendina select{flex:1 1 100%;width:100%;max-width:none;"), "e il foglio manda la tendina sotto l'etichetta, a tutta larghezza");
   });
+  test("Genesi · nel Progetto 2D le tendine col testo lungo prendono tutta la riga (01/12)", () => {
+    /* Misurato con `browser/genesi-tendine-misura.mjs` (il righello di `tendine-nelle-finestre`): la colonna del
+       modulo è larga 126–181 px e l'esplosivo si leggeva tagliato in 14 voci su 14 anche sul computer; con
+       esplosivo, innesco, roccia e normativa a tutta riga le voci tagliate nel 2D scendono da 105 a 26 su quattro
+       larghezze, e le rimaste sono nomi lunghi del catalogo (contenuto). */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const larghe = ["dEspl", "dInnSel", "dRoccia", "dRecNorma"].filter(id => new RegExp('<label class="dc-f dc-wide"><span>[^\\n]*?<select id="' + id + '"').test(pag));
+    eq(larghe, ["dEspl", "dInnSel", "dRoccia", "dRecNorma"], "le quattro tendine stanno in un campo a tutta riga");
+    ok(pag.includes(".dc-wide{grid-column:1/-1}"), "e la classe che le allarga c'è nel foglio");
+  });
   test("Genesi · annulla e ripeti del Progetto 2D vanno a capo insieme (01/12)", () => {
     /* Misurato nel browser: fra 341 e ~410 px «ripeti» andava a capo da solo, lontano da «annulla». Un gruppo
        non dipende dalla larghezza dei caratteri come una soglia: i due bottoni stanno nello stesso contenitore. */
