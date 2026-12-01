@@ -28,7 +28,9 @@ for (const seq of ["riga", "diagonale", "vcut", "box"]) {
     const fasce = [0, 1, 2].map((k) => ch.filter((c) => c.py >= k * H / 3 && c.py < (k + 1) * H / 3));
     const m = (a, f) => a.length ? (a.reduce((s, c) => s + f(c), 0) / a.length).toFixed(1) : "—";
     const fly = S.chunks.filter((c) => c.vy >= 2);
+    const spMed = (lo, hi) => { const v = ch.filter((c) => c.py >= lo && c.py < hi).map((c) => -(c.lz - c.pz)).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : NaN; };
+    const spB = spMed(0, H / 2), spA = spMed(H / 2, H);
     const lancio = ch.map((c) => -(c.lz - (c.pz))).sort((a, b) => a - b), med = lancio[Math.floor(lancio.length / 2)], p90 = lancio[Math.floor(lancio.length * 0.9)];
-    return `H ${H.toFixed(1)} m · vz basso/medio/alto ${fasce.map((a) => m(a, (c) => -c.vz)).join("/")} m/s · partenza dopo il foro ${(S.chunks[0].td - S.fori[S.chunks[0].f].tDet).toFixed(0)} ms · lancio mediano ${med.toFixed(1)} m (p90 ${p90.toFixed(1)}) = ${(med / H).toFixed(2)}·H · flyrock v ${m(fly, (c) => Math.hypot(c.vx, c.vy, c.vz))} m/s · fine ${S.tEnd ? (S.tEnd / 1000).toFixed(1) : "?"} s`; });
+    return `H ${H.toFixed(1)} m · vz basso/medio/alto ${fasce.map((a) => m(a, (c) => -c.vz)).join("/")} m/s · partenza dopo il foro ${(S.chunks[0].td - S.fori[S.chunks[0].f].tDet).toFixed(0)} ms · lancio mediano ${med.toFixed(1)} m (p90 ${p90.toFixed(1)}) = ${(med / H).toFixed(2)}·H · flyrock v ${m(fly, (c) => Math.hypot(c.vx, c.vy, c.vz))} m/s · spostamento metà bassa/alta ${spB.toFixed(1)}/${spA.toFixed(1)} m (${(spB / spA).toFixed(2)}) · fine ${S.tEnd ? (S.tEnd / 1000).toFixed(1) : "?"} s`; });
   console.log(seq.padEnd(10), r); await cx.close(); }
 await b.close(); srv.close();

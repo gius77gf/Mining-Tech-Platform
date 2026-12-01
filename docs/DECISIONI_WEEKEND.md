@@ -3682,6 +3682,7 @@ punto per punto, è in **`docs/PIANO_FISICA_SPARO.md`**. In breve:
 | sassi lanciati lontano | 21–104 m/s | ~15 m/s |
 | polvere | soprattutto dalla roccia che atterra; si allarga e va col vento | nuvola che nasce a 2 s e copre tutto (decisione 42) |
 | quanto lontano va il cumulo | ~0,8–1,4 volte l'altezza del gradone | 0,75–0,91 volte: **già giusto** |
+| (01/12) chi si sposta di più, il piede o la cima | il piede: la metà bassa circa il doppio dell'alta (sensori sepolti, **seconda mano**, ricerca di verifica in corso) | **la cima**: la metà bassa si sposta 0,58 volte l'alta — oggi è al contrario |
 
 **Il nodo.** Tre di quei numeri (quando parte, quanto è veloce, i sassi lanciati) sono **valori di taratura**
 che il file di calibrazione marca «osservato», e per regola non li cambio senza di te. Il quarto (la velocità

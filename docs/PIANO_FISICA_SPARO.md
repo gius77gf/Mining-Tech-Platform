@@ -18,6 +18,18 @@ partenza, punto d'arrivo). Strumento: `apps/deepwork-id/tests/browser/genesi-mis
 | la roccia parte dopo lo scoppio del suo foro | 450 ms | 450 ms | 450 ms | 450 ms |
 | lancio mediano dei blocchi (dal posto al punto d'arrivo) | 8,4 m = 0,84·H | 9,1 m = 0,91·H | 7,5 m = 0,75·H | 8,4 m = 0,84·H |
 | velocità dei sassi lanciati lontano | 14,5 m/s | 15,1 | 14,0 | 14,5 |
+| **spostamento orizzontale mediano, metà bassa / metà alta del fronte** (aggiunto il 01/12) | **6,0 / 10,3 m = 0,58** | 6,6 / 11,2 = 0,58 | 5,4 / 9,3 = 0,58 | 6,0 / 10,3 = 0,58 |
+
+## ⚠️ La misura del 01/12 che cambia il punto 3
+
+Oggi la **metà bassa** del fronte si sposta **0,58 volte** la metà alta (6,0 contro 10,3 m), in tutte e
+quattro le sequenze. Il dato che la ricerca riporta dai sensori sepolti dice il contrario — la metà bassa
+circa **il doppio** dell'alta — ma è **di seconda mano** (un brevetto e una sintesi, testo primario non letto).
+La ragione nel modello è strutturale, non un numero di taratura: un blocco parte dalla sua quota e vola in
+parabola, quindi chi parte dal piede **atterra subito** e niente lo spinge lungo il piano. Un profilo di
+velocità lungo l'altezza (punto 3) da solo **non basta** a ribaltarlo: serve anche che il piede scivoli in
+avanti sul piano. Prima di scegliere come, è in corso una ricerca mirata («Movimento della roccia lungo il
+gradone») che verifica il dato sui testi primari, come pretende la direttiva del 30/11.
 
 ## Il confronto, punto per punto
 
