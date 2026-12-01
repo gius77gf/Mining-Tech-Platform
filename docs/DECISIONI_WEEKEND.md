@@ -3859,6 +3859,16 @@ conversazione; la prova è salvata in `docs/prototipi/genesi-estetica-tecnico-re
 In nessuna delle quattro cambiano **movimento, tempi o taratura**: è solo come si disegna. Il movimento della
 roccia resta legato alla decisione 47.
 
+**Aggiornamento 01/12, sera — il «tecnico 2».** Il fondatore ha giudicato il primo «tecnico» «troppo semplice, sembra
+un videogame». Dopo la ricerca `reports/Estetica professionale scena 3D.md` ne ho fatto una seconda versione
+(`?stile=pro` nella stessa prova): i sassi fermi in grigio e quelli in volo con una scala di colori sobria e leggibile
+anche dai daltonici (viridis) con la legenda in m/s; roccia opaca quasi senza tinta, senza il filtro «cinematografico»
+che cambia i colori; curve di livello ogni metro sul fronte e sul cumulo; ciglio e piede come linee sottili, che dopo
+lo sparo diventano tratteggiate perché sono il progetto; quote lungo il ciglio ogni 10 m e un righello d'altezza;
+griglia ogni 5 m che sfuma con la distanza; niente bagliori né lampi; legenda che sul telefono sale in alto.
+Il confronto oggi · tecnico · tecnico 2 è in conversazione. Le strade restano quelle sopra, con «tecnico 2» al posto
+del primo «tecnico».
+
 **Che cosa ti consiglio: C.** Le immagini dicono che la differenza più grande la fa il «tecnico» (si legge
 subito chi va più veloce e dove finisce), mentre il «realistico» è quello che si riconosce come una cava.
 Dimmi anche se qualcosa delle due prove non ti piace — colore, quantità di colature, la linea del ciglio dopo
