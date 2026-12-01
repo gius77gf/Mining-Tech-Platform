@@ -1142,6 +1142,7 @@ momento.
 | **59** | Genesi: il fattore di roccia somma RMD e JF, mentre Cunningham 2005 (pagine lette) usa JF AL POSTO di RMD; e l'esponente dell'esplosivo è 19/30 dove il 2005 scrive 19/20. Con l'ANFO la pezzatura prevista esce più grossa del 5–55 % secondo la roccia (calcare +12 %) (01/12) | da decidere: allineare a Cunningham 2005 (consigliato, con una taratura sulle volate vere) o lasciare (vedi la sezione 59) |
 | **60** | Genesi: la formula della sovrapressione aerea (172 − 24·log₁₀ della distanza scalata) non ha una fonte scritta, e non dice di quanto può sbagliare (USBM: circa 8 dB per una volata) (01/12) | da decidere: scrivere la fonte e la banda, o sostituirla con una legge pubblicata o di sito (vedi la sezione 60) |
 | **61** | Genesi: la riconciliazione confronta la carica reale solo col PROGETTO, con colori a soglie fisse (15 % e 35 %); i migliori (BlastLogic) la confrontano anche col progetto AGGIORNATO sul perforato, e le soglie le sceglie il sito (01/12) | da decidere: aggiungere il secondo riferimento e le soglie del sito, o lasciare (vedi la sezione 61) |
+| **62** | Genesi: le regole della scheda non possono essere tutte verdi insieme — con l'ANFO una maglia che rispetta spalla/Ø, interasse, borraggio e sottoperforazione «buoni» dà un consumo specifico di 0,45–1,13 kg/m³, mentre la fascia buona del consumo è 0,30–0,55 (01/12, misurato) | da decidere: rivedere la fascia del consumo, o legarla alla roccia (vedi la sezione 62) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4164,3 +4165,37 @@ profondità per foro (fetta F1) e la regola con cui la carica segue la profondit
 - **C — lasciare com'è.**
 
 Non è un numero di sicurezza, ma cambia il giudizio sul lavoro delle persone. Per questo te lo chiedo.
+
+## 62. Genesi: le regole della scheda si contraddicono fra loro sul consumo di esplosivo
+
+**Che cosa c'è oggi.** La scheda di Genesi giudica la maglia con sette regole, ognuna con la sua fascia «buona»: spalla
+fra **23 e 28** volte il diametro con l'ANFO, interasse fra **1,0 e 1,4** volte la spalla, borraggio fra **0,7 e 1,0**
+volte la spalla, sottoperforazione fra **0,2 e 0,4** volte la spalla, gradone alto almeno **3** volte la spalla, e il
+consumo specifico fra **0,30 e 0,55 kg/m³**.
+
+**Che cosa ho misurato** (con le funzioni di Genesi, foro da 102 mm, ANFO, gradone di 10 m, colonna piena): su tutte
+le combinazioni delle prime quattro regole dentro le loro fasce buone, il consumo specifico va da **0,45 a 1,13 kg/m³**.
+Entra nella fascia buona solo l'angolo con la spalla più lunga ammessa (28 diametri) e il borraggio più lungo. Anche
+la volata d'esempio di Genesi lo mostra: per avere il consumo a 0,55 ha la spalla a **29,4** diametri, fuori dalla sua
+fascia buona. Quindi chi segue tutte le regole si trova comunque un pallino giallo o rosso.
+
+**Che cosa dicono le fonti** (`research_notes/Regole di progetto della maglia/regole.md`):
+- la spalla da Konya: con l'ANFO e una roccia di densità 2,6 vale circa **26** diametri. Le fonti non la danno come
+  una fascia larga ma come un valore che dipende dalla densità della roccia;
+- il consumo specifico tipico dei manuali (Dyno Nobel, letto): 0,25–0,35 per roccia tenera, **0,4–0,5 media**,
+  **0,7–0,8 dura**. Cioè la fascia di Genesi copre bene le rocce tenere e medie, ma non le dure, e la sola geometria
+  di Konya porta a valori «da roccia dura»;
+- interasse/spalla: con la sequenza a ritardo Konya lo lega all'altezza del gradone (da 1,0–1,25 sui gradoni bassi a
+  1,4 su quelli alti). Il limite basso di 0,85 di Genesi non ha una fonte.
+
+⚠️ Sui **ritardi** la ricerca non è riuscita ad aprire il manuale primario (Konya & Walter, FHWA, troppo grande per lo
+strumento di lettura), e le fonti di seconda mano non concordano nemmeno sull'unità (per metro di spalla o di
+interasse). Lì non propongo niente finché non lo leggo.
+
+**Le strade.**
+- **A — legare la fascia del consumo alla roccia** (consigliata): tenera, media e dura come già fa la «classe di
+  brillabilità» (0,25–0,40, 0,40–0,55, 0,55–0,80), invece di una fascia sola per tutte le rocce.
+- **B — allargare la fascia** del consumo fino a 0,8.
+- **C — lasciare com'è**, e scrivere accanto che le regole sono indipendenti e possono non essere tutte verdi insieme.
+
+Non tocca un numero di sicurezza, ma cambia i colori con cui la scheda giudica un progetto. Per questo te lo chiedo.
