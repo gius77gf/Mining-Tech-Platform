@@ -131,6 +131,9 @@ const DIFETTI = [
      nel giro, prima del push. È la quarta volta che questa famiglia morde nel
      commit che MIGLIORA il codice, e la cura è sempre la stessa: si ancora al
      pezzo più corto che sia unico, non a un blocco contiguo. */
+  /* ⏱️ 01/12 · il periodo dei referti sparisce dalla scheda (pagina) e dal testo dei documenti (modulo) */
+  [`+_rEsc(frasePeriodoReferti(_pv.periodo))`, ``],
+  [`      +frasePeriodoReferti(f.periodo) };`, `      };`],
   [`    ['MIC carica per ritardo (kg)', _mic],`, ``],
   [`    ['Distanza recettore (m)', D2.recDist],`, ``],
   [`    ['Avvisi sulla previsione PPV', (k.ppvBase&&k.ppvBase.avvisi||[]).join(' ')],
@@ -374,6 +377,9 @@ console.log("\n· la scheda volata, con e senza la legge di sito provvisoria");
     `premessa: lo schermo dà due PPV diverse con e senza la legge (${rCon.val} contro ${rSen.val})`,
     rCon.val + " / " + rSen.val);
   dice(/provvisoria/i.test(rCon.why), "premessa: e lo schermo la dichiara provvisoria", rCon.why.slice(0, 200));
+  /* ⏱️ 01/12 — QUANDO sono stati misurati i tre referti (2 giugno – 30 giugno 2026): la scheda lo dice */
+  dice(/dal 02\/06\/2026 al 30\/06\/2026/.test(rCon.why), "⛔ la scheda dice il periodo dei referti della legge (dal 02/06/2026 al 30/06/2026)",
+    (rCon.why.match(/R².{0,90}/) || [rCon.why.slice(0, 200)])[0]);
 
   numeriConfrontati += 2;
   const pCon = cella(csvCon, "PPV recettore (mm/s)"), pSen = cella(csvSen, "PPV recettore (mm/s)");
