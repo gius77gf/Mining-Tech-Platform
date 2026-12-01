@@ -4188,9 +4188,9 @@ fascia buona. Quindi chi segue tutte le regole si trova comunque un pallino gial
 - interasse/spalla: con la sequenza a ritardo Konya lo lega all'altezza del gradone (da 1,0–1,25 sui gradoni bassi a
   1,4 su quelli alti). Il limite basso di 0,85 di Genesi non ha una fonte.
 
-⚠️ Sui **ritardi** la ricerca non è riuscita ad aprire il manuale primario (Konya & Walter, FHWA, troppo grande per lo
-strumento di lettura), e le fonti di seconda mano non concordano nemmeno sull'unità (per metro di spalla o di
-interasse). Lì non propongo niente finché non lo leggo.
+✅ Sui **ritardi** la seconda ricerca ha chiuso il dubbio: le fasce di Genesi (3–7 ms per metro di interasse fra i
+fori, 8–15 ms per metro di spalla fra le file) tornano con le tabelle di Konya, la prima letta e la seconda di seconda
+mano (`research_notes/Regole di progetto della maglia/ritardi_konya.md`). Lì non c'è niente da decidere.
 
 **Le strade.**
 - **A — legare la fascia del consumo alla roccia** (consigliata): tenera, media e dura come già fa la «classe di
