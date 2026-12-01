@@ -18,7 +18,8 @@
   #panel{ position:fixed; top:14px; left:14px; width:300px; max-width:calc(100vw - 28px); max-height:calc(100vh - 28px); overflow:auto; background:var(--panel); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 10px 34px rgba(0,0,0,.5); z-index:10; font-size:13px; line-height:1.5; }
   #panel h1{ font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:17px; letter-spacing:.05em; text-transform:uppercase; color:var(--cu2); margin:0 0 2px; }
   .sub{ color:var(--mut); font-size:11.5px; margin-bottom:10px; }
-  .btn{ display:block; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#ffc12e,#ff8c1d); color:#3a1e00; border:none; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:10px; border-radius:10px; font-size:12.5px; }
+  /* ⏱️ 01/12 — alto quanto un dito: «Carica 3D» era 39 px, sotto i 44 che il resto della casa pretende */
+  .btn{ display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#ffc12e,#ff8c1d); color:#3a1e00; border:none; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:10px; border-radius:10px; font-size:12.5px; }
   .btn:hover{ filter:brightness(1.06); }
   .btn.sec{ background:none; border:1px solid var(--line); color:var(--cu2); font-weight:700; }
   #drop{ margin-top:10px; border:1px dashed var(--line); border-radius:10px; padding:12px; text-align:center; color:var(--mut2); font-size:11.5px; }

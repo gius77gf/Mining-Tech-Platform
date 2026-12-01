@@ -47984,6 +47984,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(larghe, ["dEspl", "dInnSel", "dRoccia", "dRecNorma"], "le quattro tendine stanno in un campo a tutta riga");
     ok(pag.includes(".dc-wide{grid-column:1/-1}"), "e la classe che le allarga c'è nel foglio");
   });
+  test("Genesi · il visore della nuvola: «Carica 3D» alto quanto un dito (01/12)", () => {
+    /* Misurato a 390 e 320 px nel visore (`nuvola-poc.html`): l'unico comando sotto i 44 px era «Carica 3D», 39. */
+    const v = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+    ok(/\n  \.btn\{ display:flex; align-items:center; justify-content:center; min-height:44px;/.test(v), "i bottoni del visore sono alti almeno 44 px");
+  });
   test("Genesi · annulla e ripeti del Progetto 2D vanno a capo insieme (01/12)", () => {
     /* Misurato nel browser: fra 341 e ~410 px «ripeti» andava a capo da solo, lontano da «annulla». Un gruppo
        non dipende dalla larghezza dei caratteri come una soglia: i due bottoni stanno nello stesso contenitore. */
