@@ -1128,6 +1128,7 @@ momento.
 | **45** | Genesi: la «profondità» dei fori fa due mestieri — altezza del gradone (volume, consumo specifico, banco del 3D) e lunghezza del foro (dove sta il piede nella pianta e nel DXF). Con un foro inclinato i due numeri non coincidono: a 30° il foro del 3D finisce mezzo metro SOPRA il piano della cava (30/11) | da decidere: profondità = altezza del gradone e la lunghezza da perforare la calcola Genesi (consigliato), o profondità = lunghezza perforata, o lasciare com'è (vedi la sezione 45) |
 | **46** | Genesi: toccando un foro nella pianta la sua scheda compare sotto la pianta, e senza scorrere se ne vedono 0 campi su 8 a 320×640, 3 a 390×844, 5 a 430×932 — e 3 anche sul computer a 1366×860 (30/11) | da decidere: far scorrere la pagina fino alla scheda quando il dito (o il mouse) si alza senza aver trascinato (consigliato), una scheda che sale dal basso sopra la pianta, o lasciare com'è (vedi la sezione 46) |
 | **47** | Genesi: far muovere la roccia dello sparo come nelle volate vere misurate — oggi parte 450 ms dopo il foro (nella realtà ~10–50 ms), a 8–10 m/s (nella realtà 15–20) e con la stessa velocità a tutte le altezze (nella realtà la metà bassa avanza circa il doppio). Tre di questi numeri sono valori di taratura marcati «osservato» (30/11) | da decidere: rifare il movimento sui numeri della ricerca, nell'ordine di `docs/PIANO_FISICA_SPARO.md` (consigliato), solo il profilo lungo l'altezza lasciando la taratura com'è, o lasciare com'è (vedi la sezione 47) |
+| **48** | Genesi: misurare una distanza sulla pianta. Oggi Genesi calcola da sé spalla, spaziatura e distanza dal vicino di ogni foro, ma non ha uno strumento per misurare fra due punti qualsiasi. I CAD hanno due cose distinte: il **righello** che non lascia traccia e la **quota** che resta nel disegno ed esce nei documenti (01/12) | da decidere: solo il righello (consigliato), anche le quote che restano ed escono nel PDF e nel DXF, o niente (vedi la sezione 48) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3699,3 +3700,37 @@ uguale a tutte le altezze) non è un valore di taratura: è il modo in cui la ve
 **Che cosa ti consiglio: A.** È quello che chiedi — la fisica vera al posto della stima — e il cumulo finale,
 che oggi torna già con le misure, resta il punto di controllo: se dopo il cambiamento uscisse dalla forchetta
 0,8–1,4 volte l'altezza, vorrebbe dire che ho sbagliato qualcosa.
+
+## 48. Genesi: misurare una distanza sulla pianta — un righello, o anche le quote?
+
+**Che cosa c'è oggi (misurato il 01/12 sul codice).** Genesi le distanze del mestiere le calcola da sé: la
+spalla e la spaziatura della maglia (`misuraGeom2D`), la spalla VERA di ogni foro fino alla faccia
+(`distanzaDaSpezzata`), e nella scheda del foro «spalla» e «vicino» (la distanza dal foro più vicino). Non
+c'è invece nessuno strumento per misurare fra **due punti qualsiasi** della pianta — per esempio dal ciglio
+a un fabbricato importato da DXF, o fra due fori di file diverse. (Prova: `grep -ciE
+'righello|dtMisura|strumento di misura|misura libera' apps/genesi/genesi.html` → 0.)
+
+**Come fanno gli altri** (ricerca del 01/12, fonti in `docs/RICERCA_CONTINUA_GENESI.md`, voce del 01/12):
+- i programmi di volata trattano spalla e spaziatura come **calcoli colorati**, non come quote disegnate a mano
+  (DataBlast «Burden check», SHOTPlus «Row View»): è la strada che Genesi ha già;
+- per misurare a mano tutti offrono uno strumento **temporaneo**: AutoCAD «MEASUREGEOM», Vulcan «Distance»,
+  Datamine (una linea che mostra la distanza a ogni clic e sparisce alla fine), SHOTPlus «Hole measurement
+  tool» (distanza fra due fori; seconda mano: il sito Orica non si lascia aprire);
+- le **quote che restano** nel disegno le hanno i CAD generici: tre clic (primo punto, secondo punto, dove
+  scrivere il numero), legate ai punti così che si aggiornano se il foro si sposta, ed esportate nel DXF come
+  entità `DIMENSION` — che ha una trappola nota: AutoCAD rifiuta un DXF con quote scritte senza il loro
+  disegno. Nessuna fonte aperta mostra un programma di volata che stampi quote sul piano di tiro.
+
+**Le strade.**
+- **A — solo il righello** (consigliato): un bottone «Misura»; due tocchi sulla pianta, con gli stessi
+  agganci dei tratti (estremo, incrocio, perpendicolare, medio, e il centro di un foro); compaiono la
+  distanza in metri e la direzione; al tocco successivo sparisce. Non si salva e non esce nei documenti.
+  Costo piccolo, nessun rischio sui file.
+- **B — A più le quote che restano**: la misura si può «fissare» sulla pianta, segue i fori se si spostano,
+  esce nel PDF della pianta e nel DXF. Costo grande, soprattutto il DXF (va scritto il disegno della quota,
+  e va provato con file aperti da un CAD vero come per il resto del DXF).
+- **C — niente**: le distanze che servono a un fuochino Genesi le calcola già.
+
+**Che cosa ti consiglio: A.** È quello che hanno tutti, anche i programmi di volata, e non tocca niente di
+quello che esce. Le quote che restano si possono aggiungere dopo, se qualcuno le chiede.
+

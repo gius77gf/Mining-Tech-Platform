@@ -6302,3 +6302,27 @@ Metodo: WebSearch (standard) su 12 query; WebFetch riuscito su due pagine [letto
 - Colorazione per spostamento o heightmap nei software di sparo commerciali: non trovato. Query: "blast animation software 3D blast visualisation after firing rock movement muckpile heightmap".
 
 **Limiti**: solo due pagine lette per intero, entrambe di strumenti open source o di ricerca (Kirra, Itasca PFC), nessuna di un prodotto commerciale. Tutto il resto è snippet di ricerca. Le caratteristiche di O-Pitblast, JKSimBlast, Maptek BlastLogic e Orica SHOTPlus sul playback non sono verificate. Nessuna frase testuale su box cut e forma del cumulo è stata trovata in fonte primaria.
+
+## Ricerca del 2026-12-01 — quote e misura sulla pianta (solo il mondo; il delta è la decisione 48)
+
+*Agente in sottofondo, letta e riassunta da chi ha il codice. [letto] = pagina aperta e passaggio letto;
+[seconda mano] = da un riassunto di ricerca; [dedotto] = deduzione. Il centro assistenza Orica
+(support.blastiq.com) risponde 403 a tutte le pagine provate: tutto ciò che riguarda SHOTPlus è di seconda mano.*
+
+| tema | come fanno fuori | fonte |
+|---|---|---|
+| tipi di quota nei CAD | AutoCAD `DIM` propone il tipo passando sull'oggetto (lineare, allineata, ordinata, angolare, raggio, diametro, arco; Baseline e Continue); LibreCAD allineata, lineare, orizzontale, verticale, radiale, diametrale, angolare, leader; nessuno ha una «quota d'area» che resta | [letto] help.autodesk.com GUID-45C1A271…; [letto] docs.librecad.org/en/latest/guides/annotate.html |
+| spalla e spaziatura nei programmi di volata | **calcoli colorati, non quote**: DataBlast «Burden check» = distanza minima dalla colonna di esplosivo al fronte triangolato in qualunque direzione, minimo in rosso e massimo in blu; SHOTPlus «Row View» colora le spaziature fuori soglia; Vulcan OB Pattern prende spalla e spaziatura come parametri | [letto] docs.dataminesoftware.com …/Burden-Checking.htm; [seconda mano] support.blastiq.com/hc/en-us/articles/35474900024473; [letto] help.maptek.com/vulcan/2024.0.0/…/OpenPit_06OBPAT.htm |
+| il gesto di una quota | AutoCAD allineata: tre clic (due punti e dove scrivere); agganci che legano la quota alla geometria (BricsCAD): estremo, medio, centro, perpendicolare, quadrante, inserimento, punto, intersezione; decimali nello stile (`DIMDEC`, 2 in metrico) | [seconda mano] help.autodesk.com GUID-D7C05A85…; [letto] help.bricsys.com …/associative-dimensions |
+| la quota segue il foro? | AutoCAD `DIMASSOC=2` (predefinito): sì, posizione e valore si aggiornano; BricsCAD uguale, con un avviso sulle quote staccate; LibreCAD no | [letto] help.autodesk.com GUID-8B7E8C96…; [letto] help.bricsys.com; [letto] forum.librecad.org |
+| quote nel DXF | entità `DIMENSION` (codice 70 tipo, 2 blocco del disegno, 42 misura facoltativa); **AutoCAD rifiuta un DXF con quote senza blocco del disegno**, BricsCAD lo ridisegna | [letto] help.autodesk.com AutoCAD-DXF GUID-EDD54EAC…; [letto] ezdxf.readthedocs.io/en/stable/dxfentities/dimension.html |
+| misura che NON resta | AutoCAD `MEASUREGEOM` (distanze e angoli mentre si muove il cursore, nulla resta nel disegno); Vulcan «Distance» (clic successivi, lunghezza totale, in pianta, azimut, pendenza); Datamine Studio (linea con la distanza cumulata, tolta alla fine); SHOTPlus «Hole measurement tool» (distanza minima fra due fori) | [letto] help.autodesk.com GUID-5D5B0EE1…; [letto] help.maptek.com/vulcan/2026/…/Analyse_Distance.htm; [letto] docs.dataminesoftware.com/StudioRM/…/Measuring Plots.htm; [seconda mano] SHOTPlus |
+| quote stampate sul piano di tiro | **non trovato**: nessuna fonte aperta mostra un programma di volata che stampi quote sul PDF; che spalla e spaziatura siano calcoli colorati e non quote è [dedotto] da DataBlast, SHOTPlus e Vulcan | — |
+
+**Il delta, fatto dal meccanismo da chi ha il codice (01/12).** Chi calcola le distanze del mestiere in
+Genesi? `misuraGeom2D` (spalla e spaziatura della maglia), `distanzaDaSpezzata` (spalla vera fino alla
+faccia), la scheda del foro («spalla», «vicino») e lo strato «Relief» colorato: cioè la forma dei programmi
+di volata c'è già. Chi misura fra due punti qualsiasi? Nessuno — `grep -ciE 'righello|dtMisura|strumento di
+misura|misura libera' apps/genesi/genesi.html` → **0** (⚠️ la prima versione del comando cercava anche
+`measuregeom` e rispondeva 10: era il nome della nostra funzione `measureGeom2D`, non un righello). Se
+farlo, e in quale forma, è la **decisione 48**.
