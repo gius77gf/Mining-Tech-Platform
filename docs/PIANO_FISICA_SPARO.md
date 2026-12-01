@@ -18,6 +18,7 @@ partenza, punto d'arrivo). Strumento: `apps/deepwork-id/tests/browser/genesi-mis
 | la roccia parte dopo lo scoppio del suo foro | 450 ms | 450 ms | 450 ms | 450 ms |
 | lancio mediano dei blocchi (dal posto al punto d'arrivo) | 8,4 m = 0,84·H | 9,1 m = 0,91·H | 7,5 m = 0,75·H | 8,4 m = 0,84·H |
 | velocità dei sassi lanciati lontano | 14,5 m/s | 15,1 | 14,0 | 14,5 |
+| **la scheda del 2D, riga «Forma cumulo»: «baricentro avanzato ~…»** (aggiunto il 01/12) | **19 m = 1,90·H** | 22 m = 2,20·H | 22 m = 2,20·H | 22 m = 2,20·H |
 | **spostamento orizzontale mediano, metà bassa / metà alta del fronte** (aggiunto il 01/12) | **6,0 / 10,3 m = 0,58** | 6,6 / 11,2 = 0,58 | 5,4 / 9,3 = 0,58 | 6,0 / 10,3 = 0,58 |
 
 ## ⚠️ La misura del 01/12 che cambia il punto 3
@@ -48,6 +49,16 @@ piede in avanti sul piano. Prova da pretendere: con `genesi-misura-lancio` la me
 | **7. Polvere** | viene soprattutto dal materiale lanciato e dall'impatto, non dai fori; non sale a fungo: si allarga, si assottiglia e va col vento; 1–4 minuti a ~290 m (letto, WVU); fumo arancio solo con reazioni cattive (NOx, AEISG) | getti dai colletti, gonna alla base, nuvola da 2 s che dura 45 s | la nuvola nasce **dove la roccia atterra**, sale poco e deriva; i getti dai colletti restano ma più brevi (è la decisione 42 vista dalla fisica) |
 | **8. Fine** | roccia ferma 2–4 s dopo il primo foro (dedotto) | volo finito a 2,5 s dopo il foro, scena 15–16 s | coerente; resta |
 | **9. Tecnica** | i simulatori seri danno a ogni foro una velocità iniziale e un istante, poi seguono il volo (letto: PFC, SABREX, Lamont 2025); nel browser ~1.000–3.000 corpi rigidi in tempo reale (dedotto), 28.800 sassi si disegnano a 60 fps (letto, blast-viewer) | stesso approccio (balistico per foro, precalcolato), senza urti fra blocchi | **stesso approccio**, con i numeri giusti dei punti 1–3; gli urti veri (motore a corpi rigidi come Rapier) solo dopo, se serve |
+
+## ⚠️ E la scheda del 2D dice un'altra cosa ancora (01/12)
+
+La riga «Forma cumulo» della scheda volata scrive «baricentro avanzato ~19–22 m», cioè **1,9–2,2 volte
+l'altezza del gradone**: più del doppio di quanto la scena 3D fa andare la roccia (0,75–0,91·H) e **sopra** la
+forchetta misurata (~0,8–1,4·H, Sharma 2019, letto). Il numero viene da una formula di lancio nella pagina
+(`muckShape`): **un solo proiettile** a 42° che parte da metà parete a 12–13 m/s. Ma il baricentro di un cumulo
+non vola come un sasso: la massa si gonfia e cade in avanti, e la parte bassa — quella che si sposta di più —
+non vola quasi per niente. Le formule fisiche non si cambiano di iniziativa: entra nella decisione 47, e la
+prova da pretendere è che **scheda e scena dicano lo stesso numero**, dentro la forchetta misurata.
 
 ## Che cosa NON si tocca, e perché
 

@@ -3681,7 +3681,7 @@ punto per punto, è in **`docs/PIANO_FISICA_SPARO.md`**. In breve:
 | velocità lungo l'altezza | la metà bassa avanza circa il doppio di quella alta; piano davanti al borraggio | uguale a tutte le altezze: il fronte parte come un muro |
 | sassi lanciati lontano | 21–104 m/s | ~15 m/s |
 | polvere | soprattutto dalla roccia che atterra; si allarga e va col vento | nuvola che nasce a 2 s e copre tutto (decisione 42) |
-| quanto lontano va il cumulo | ~0,8–1,4 volte l'altezza del gradone | 0,75–0,91 volte: **già giusto** |
+| quanto lontano va il cumulo | ~0,8–1,4 volte l'altezza del gradone | scena 3D 0,75–0,91 volte (**giusto**); ma la **scheda del 2D** scrive «baricentro avanzato ~19–22 m», cioè **1,9–2,2 volte** (01/12): le due schermate si contraddicono, e la scheda è fuori misura |
 | (01/12) chi si sposta di più, la parte bassa o la cima | la parte bassa: in tutte e sette le misure lette coi sensori sepolti la metà alta finisce a 0,51–0,71 volte la bassa (es. 9,3 contro 4,7 m su 10 m; **letto**, `reports/Movimento della roccia lungo il gradone.md`); la zona del borraggio si muove meno di tutte | **la cima**: la metà bassa si sposta 0,58 volte l'alta — oggi è al contrario |
 
 **Il nodo.** Tre di quei numeri (quando parte, quanto è veloce, i sassi lanciati) sono **valori di taratura**
