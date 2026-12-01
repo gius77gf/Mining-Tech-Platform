@@ -1133,6 +1133,7 @@ momento.
 | **50** | Genesi: nel Progetto 2D ci sono 12 comandi impilati uno sotto l'altro, centrati e di larghezze diverse (3 calcoli, 3 importazioni, 4 esportazioni, salva, report); nei programmi della ricerca c'è un solo «Esporta» che apre l'elenco dei formati (01/12) | da decidere: «Esporta» e «Importa» che aprono un elenco (consigliato), solo riordinare in gruppi a tutta larghezza, o lasciare (vedi la sezione 50) |
 | **51** | Genesi: un promemoria fisso sul report della volata, accanto alla firma, con quello che la legge chiede dopo lo sparo (10 minuti per tutti; 60 minuti e il sorvegliante se un colpo non elettrico è mancato o in dubbio; nuovo foro ad almeno 20 cm), letto alla fonte (D.P.R. 128/1959, artt. 350–355) (01/12) | da decidere: sì, con gli articoli citati (consigliato), sì ma senza numeri, o no (vedi la sezione 51) |
 | **52** | Genesi: che faccia deve avere lo sparo nel 3D. Gli altri programmi lo mostrano «tecnico» (fondo grigio, ciglio rosso e piede blu, griglia, sassi colorati per velocità con la legenda, niente polvere); un fronte vero di calcare ha colature ruggine, terreno bruno in cima e detriti al piede. Le due versioni sono costruite in prova, fuori dall'app, e le immagini a confronto sono in conversazione; movimento, tempi e taratura non cambiano (01/12) | da decidere: tutt'e due con un interruttore (consigliato), solo «tecnico», solo «realistico», o lasciare com'è (vedi la sezione 52) |
+| **53** | Genesi: la «legge di progetto al 95%» delle vibrazioni si calcola con 1,645 volte lo scarto qualunque sia il numero di referti. Misurato su dati inventati: con 3 referti la superano 22 volate su 100, con 8 ne superano 9, invece di 5. La statistica la corregge (t di Student e allargamento per la distanza); la vibrazione prevista con pochi referti salirebbe (01/12) | da decidere: correzione piena (consigliato), solo il moltiplicatore, cambiare solo il nome sotto i 15-30 referti, o lasciare com'è — e se alzare da 3 a 5 i referti minimi (vedi la sezione 53) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3859,3 +3860,48 @@ roccia resta legato alla decisione 47.
 subito chi va più veloce e dove finisce), mentre il «realistico» è quello che si riconosce come una cava.
 Dimmi anche se qualcosa delle due prove non ti piace — colore, quantità di colature, la linea del ciglio dopo
 lo sparo — e lo cambio prima di portarlo nell'app.
+
+## 53. Genesi: la «legge di progetto al 95%» delle vibrazioni è davvero al 95% quando i referti sono pochi?
+
+**Che cosa c'è oggi.** Quando in Genesi si caricano le misure delle vibrazioni di volate fatte, Genesi ricava la
+legge di sito e ne disegna due righe: la **media** e la **legge di progetto al 95%**. È questa seconda che poi usa
+per prevedere le vibrazioni delle volate nuove. La riga al 95% si calcola alzando la media di **1,645 volte lo
+scarto** delle misure. Genesi la accetta già da **3 referti**, e sotto gli 8 scrive «legge provvisoria».
+
+**Che cosa ho misurato** (dati inventati, non di nessuna cava: 4.000 prove per ogni numero di referti, con lo
+stesso calcolo che usa Genesi; lo strumento è in `docs/prototipi/misura-legge-sito-95.mjs`). La domanda è: su 100
+volate nuove, quante superano la riga «al 95%»? Dovrebbero essere **5**.
+
+| referti | oggi | con la correzione della statistica |
+|---|---|---|
+| 3 | **22 su 100** | 5 |
+| 5 | **12 su 100** | 4 |
+| 8 | **9 su 100** | 4–5 |
+| 15 | **8 su 100** | 5 |
+| 30 | 6 su 100 | 5 |
+
+Cioè con pochi referti la riga che si chiama «95%» viene superata **due-quattro volte più spesso** di quanto
+dice il nome. La ragione è conosciuta: con poche misure non si sa bene nemmeno quanto le misure siano disperse,
+e la statistica corregge con due cose — un moltiplicatore più grande quando i referti sono pochi (la «t di
+Student»: 6,3 con 3 referti invece di 1,645) e un allargamento per le distanze lontane da quelle misurate.
+I programmi della ricerca (OSMRE, BlastIQ) parlano di «banda di previsione» proprio per questo, e l'ente
+americano raccomanda almeno **30** eventi (`reports/Genesi come migliorare ogni aspetto.md`).
+
+**Le strade.**
+- **A — correzione piena** (consigliata): moltiplicatore corretto per il numero di referti **e** allargamento
+  per la distanza. La riga di progetto diventa un po' curva (più larga agli estremi) e la vibrazione prevista
+  con pochi referti **sale**. Misurato con lo stesso strumento (valore tipico, e uno su dieci): con **3** referti
+  sale di **9 volte** (e una volta su dieci di centinaia: tre punti non dicono niente su quanto si disperdono),
+  con **5** di 1,6 volte (2,5), con **8** di 1,3 (1,6), con **15** di 1,1, con **30** di 1,05. È la più prudente e
+  quella che dice la verità sul nome «95%».
+- **B — solo il moltiplicatore**: la riga resta dritta; con 3 referti la supera ancora 7 volate su 100.
+- **C — lasciare il calcolo, ma cambiare le parole**: sotto i 15-30 referti non chiamarla «95%».
+- **D — lasciare com'è.**
+
+E, con qualunque delle prime tre, una scelta in più: **alzare il minimo** sotto cui Genesi non usa la legge di
+sito e torna alle costanti della roccia. Oggi è **3**; i numeri qui sopra dicono che con 3 la correzione onesta
+rende la previsione inservibile, e che da **5** in su resta utile. Ti consiglierei **5**.
+
+⚠️ Perché non l'ho cambiato da solo: tocca un numero di **sicurezza** (la vibrazione prevista dove abita la
+gente) e lo fa **salire**. Una volata che oggi Genesi dà «sotto il limite» potrebbe passare «sopra»: va saputo
+da chi firma prima che succeda.
