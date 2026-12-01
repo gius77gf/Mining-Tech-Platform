@@ -130,6 +130,18 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
    - **fori inclinati**: la «profondità» fa due mestieri (altezza del gradone e lunghezza del foro), e a 30° il foro
      del 3D finisce sopra il piano → **decisione 45**; toccato un foro, la sua scheda resta fuori dallo schermo
      (0 campi su 8 a 320 px, 3 su 8 anche al computer) → **decisione 46**.
+6. **Seconde passate del 01/12**:
+   - **pianta, agganci CAD**: all'**incrocio** di due linee (`intersezioniDisegno`), al **piede della
+     perpendicolare** dall'ultimo punto del tratto (`piediPerpendicolari`), interruttore **«Ortogonale»**
+     (`puntoOrtogonale`); banco `genesi-snap-estremo.mjs` da 10 a 21 prove. La tabella CAD in
+     `docs/RICERCA_GENESI_CAD.md` è riallineata: la griglia nascondibile c'era già (G34), l'array dei fori è la
+     maglia, il colore per livello è una scelta; le **quote** → ricerca + **decisione 48** (righello);
+   - **polvere che sfuma**: misurata su 18 scatti, il bordo netto non c'è più (29/11) → non è un lavoro da fare
+     (`docs/PIANO_FISICA_SPARO.md`, parte 2);
+   - **guida «?» del 3D**: dice i gesti del dito sul telefono e non usa gergo;
+   - **Progetto 2D**: annulla e ripeti vanno a capo insieme; **tendine**: strumento nuovo
+     `genesi-tendine-misura.mjs`; le tendine lunghe a tutta riga nel 2D (voci tagliate da 105 a 26) e quella
+     dell'esplosivo del 3D su una riga sua (da 37 a 14); i nomi lunghi del catalogo → **decisione 49**.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
