@@ -43934,11 +43934,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
   test("Genesi · dxfPianoFori: il piede dei fori inclinati esce su un livello suo — e una volata a fori verticali esce com'era", () => {
     const fori = [{ id: "a", mx: 0, my: 3 }, { id: "b", mx: 3.5, my: 3, incl: 20 }, { id: "c", mx: 7, my: 3, incl: 0 }, { id: "d", mx: 10.5, my: 3, prof: 6 }];
     const prima = genesi.dxfPianoFori(fori, 102, []);
-    eq(genesi.dxfPianoFori(fori.map(({ incl, ...h }) => h), 102, [], { prof: 10, incl: 0 }), genesi.dxfPianoFori(fori.map(({ incl, ...h }) => h), 102, []), "⛔ NEUTRALITÀ: fori verticali → il file è byte per byte quello senza il quarto argomento");
+    /* ⏱️ 01/12: con il progetto esce anche l'asse 3D di ogni foro (livello FORI_3D, prova sua qui sotto):
+       la neutralità del PIEDE si misura col livello FORI_3D tolto */
+    const senza3D = (t) => t.replace(/0\nPOLYLINE\n8\nFORI_3D[\s\S]*?0\nSEQEND\n/g, "");
+    eq(senza3D(genesi.dxfPianoFori(fori.map(({ incl, ...h }) => h), 102, [], { prof: 10, incl: 0 })), genesi.dxfPianoFori(fori.map(({ incl, ...h }) => h), 102, []), "⛔ NEUTRALITÀ: fori verticali → tolto l'asse 3D, il file è byte per byte quello senza il quarto argomento (nessun piede)");
     eq(prima.includes("PIEDI"), false, "e senza `progetto` il livello PIEDI non esiste: chi chiamava la funzione ieri riceve il file di ieri");
     eq(genesi.dxfPianoFori(fori, 102, [], {}).includes("PIEDI") && genesi.dxfPianoFori(fori.slice(0, 1), 102, [], {}).includes("PIEDI"), false, "un progetto che non sa né lunghezza né inclinazione non disegna piedi inventati («non lo so» non è «verticale», e nemmeno «inclinato»)");
     /* progetto a 10 m e 10°: il piede di ogni foro, coi SUOI valori */
-    const dxf = genesi.dxfPianoFori(fori, 102, [], { prof: 10, incl: 10 });
+    const dxf = senza3D(genesi.dxfPianoFori(fori, 102, [], { prof: 10, incl: 10 }));
     const letto = genesi.dxfLeggi(dxf);
     const piedi = letto.tratti.filter((t) => t.pts.length === 2).map((t) => t.pts.map((q) => [q.x, Math.round(q.y * 1000) / 1000]));
     const seno = (g) => Math.sin(g * Math.PI / 180), y = (lung, g) => Math.round((3 - lung * seno(g)) * 1000) / 1000;
@@ -43948,6 +43951,29 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((dxf.match(/\n8\nPIEDI\n/g) || []).length > 0 && (dxf.match(/\n8\nFORI\n/g) || []).length, (prima.match(/\n8\nFORI\n/g) || []).length, "sul livello PIEDI, e il livello FORI è quello di prima (stessi cerchi, stessi numeri)");
     eq(dxf.replace(/0\nPOLYLINE\n8\nPIEDI[\s\S]*?0\nSEQEND\n/g, ""), prima, "⛔ tolte le linee dei piedi, il resto del file è IDENTICO a quello senza: niente altro è cambiato");
     eq(letto.tratti.length, 4 + 3, "riaperto col nostro lettore: i quattro cerchi dei fori (contorni) e le tre linee dei piedi, come tratti");
+  });
+  test("⛔ Genesi · dxfPianoFori: l'asse di ogni foro esce in 3D (livello FORI_3D), dalla bocca a quota 0 al fondo", () => {
+    /* delta 5·2 di «Genesi come migliorare ogni aspetto»: fino al 01/12 il DXF era solo una pianta, ogni
+       quota a 0. Un foro è un SEGMENTO 3D: POLYLINE con 70 = 8, VERTEX con 70 = 32. */
+    const fori = [{ id: "a", mx: 0, my: 3 }, { id: "b", mx: 3.5, my: 3, incl: 20 }, { id: "c", mx: 7, my: 3, incl: 0 }, { id: "d", mx: 10.5, my: 3, prof: 6 }];
+    const dxf = genesi.dxfPianoFori(fori, 102, [], { prof: 10, incl: 10 });
+    const blocchi = dxf.match(/0\nPOLYLINE\n8\nFORI_3D[\s\S]*?0\nSEQEND\n/g) || [];
+    eq(blocchi.length, 4, "un asse per foro, anche per «c» che è verticale: in pianta è un punto, in 3D è il foro");
+    ok(blocchi.every((b) => /\n70\n8\n0\nVERTEX/.test(b) && (b.match(/\n70\n32\n/g) || []).length === 2), "ogni asse è una POLYLINE 3D (70 = 8) di due VERTEX 3D (70 = 32)");
+    const punti = blocchi.map((b) => [...b.matchAll(/\n10\n(\S+)\n20\n(\S+)\n30\n(\S+)\n70\n32/g)].map((m) => [+m[1], +m[2], +m[3]]));
+    const g = (x) => x * Math.PI / 180, r3 = (v) => Math.round(v * 1000) / 1000;
+    const atteso = (x, L, a) => [[x, 3, 0], [x, r3(3 - L * Math.sin(g(a))), r3(-L * Math.cos(g(a)))]];
+    eq(punti, [atteso(0, 10, 10), atteso(3.5, 10, 20), atteso(7, 10, 0), atteso(10.5, 6, 10)],
+      "⛔ bocca a quota 0 (il piano di testa); fondo L·cos(α) più in basso e L·sen(α) verso la faccia — coi valori DEL FORO dove li ha («b» 20°, «d» 6 m)");
+    ok(punti[0][1][2] === -9.848 && punti[2][1][2] === -10, "il foro a 10° scende di 9,848 m, quello verticale di 10: la lunghezza è lungo l'asse, non in verticale");
+    eq(genesi.dxfPianoFori(fori, 102, []).includes("FORI_3D"), false, "⛔ NEUTRALITÀ: senza il progetto nessun asse — la chiamata di una volta riceve il file di una volta");
+    eq(genesi.dxfPianoFori(fori, 102, [], {}).includes("FORI_3D"), false, "⛔ un progetto che non sa la lunghezza né l'inclinazione non disegna assi inventati («non lo so» non è «verticale»)");
+    eq((genesi.dxfPianoFori(fori, 102, [], { prof: 10 }).match(/8\nFORI_3D\n66/g) || []).length, 2, "senza l'inclinazione del progetto, l'asse ce l'hanno solo i fori che la sanno di loro («b» e «c»)");
+    /* riletto dal nostro lettore come SFONDO in pianta: l'asse di un foro inclinato è una linea, quello di un foro verticale è un punto e non entra */
+    const solo3D = "0\nSECTION\n2\nENTITIES\n" + blocchi.join("") + "0\nENDSEC\n0\nEOF\n";
+    const letto = genesi.dxfLeggi(solo3D);
+    eq(letto.tratti.length, 3, "riaperto: tre tratti in pianta (a, b, d) — l'asse verticale di «c» cade in un punto, e un punto non è un tratto");
+    eq(letto.nNonLette, 0, "e niente finisce fra le entità non lette");
   });
   test("⛔ Genesi · foriFuoriDalForoTipo e avvisoForoTipo: una previsione sul foro tipo dice per quanti fori NON è stata fatta", () => {
     const lisci = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }];

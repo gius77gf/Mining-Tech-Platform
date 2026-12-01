@@ -11,6 +11,8 @@
 # Di ogni testo scrive tre cose: `grezzo` (com'e' nel file), `mostrato` (quello
 # che un CAD mette a schermo: ezdxf decodifica \U+XXXX e i codici del testo DXF)
 # e `recupero` (come lo rende il lettore di recupero di ezdxf).
+# Una POLYLINE 3D (l'asse di un foro, livello FORI_3D, dal 01/12) porta anche
+# la quota di ogni vertice e `tre_d: true`; quelle piane restano come prima.
 # Il risultato e' committato: la suite node non ha bisogno di Python, e pretende
 # che i .dxf di questa cartella siano ANCORA quelli che Genesi scrive.
 import ezdxf, json, sys, os, glob
@@ -42,6 +44,7 @@ for p in sorted(glob.glob(os.path.join(D, '*.dxf'))):
             grezzo = e.dxf.text
             d.update(grezzo=grezzo, mostrato=plain_text(ezdxf.decode_dxf_unicode(grezzo)), recupero=testi_rec[nt] if nt < len(testi_rec) else None,
                      p=[r6(e.dxf.insert.x), r6(e.dxf.insert.y)], h=r6(e.dxf.height)); nt += 1
+        elif t == 'POLYLINE' and e.is_3d_polyline: d.update(v=[[r6(v.dxf.location.x), r6(v.dxf.location.y), r6(v.dxf.location.z)] for v in e.vertices], chiusa=bool(e.is_closed), tre_d=True)
         elif t == 'POLYLINE': d.update(v=[[r6(v.dxf.location.x), r6(v.dxf.location.y)] for v in e.vertices], chiusa=bool(e.is_closed))
         elif t == 'LWPOLYLINE': d.update(v=[[r6(x), r6(y)] for x, y, *_ in e.get_points()], chiusa=bool(e.closed))
         elif t == 'LINE': d.update(v=[[r6(e.dxf.start.x), r6(e.dxf.start.y)], [r6(e.dxf.end.x), r6(e.dxf.end.y)]])

@@ -81,8 +81,18 @@ function atteso(c) {
     const avanti = L * Math.sin(a * Math.PI / 180);
     if (avanti > 0) piedi.push([[+h.mx, +h.my], [+h.mx, +h.my - avanti]]);
   }
+  /* l'asse 3D di ogni foro (dal 01/12, livello FORI_3D): bocca a quota 0, fondo
+     L·cos(α) più in basso e L·sen(α) verso la faccia; verticali compresi, e
+     niente dove lunghezza o inclinazione non si sanno */
+  const assi = [];
+  if (P) for (const h of fori) {
+    const L = num(h.prof) !== null ? +h.prof : num(P.prof), a = num(h.incl) !== null ? +h.incl : num(P.incl);
+    if (L === null || a === null || !(L > 0)) continue;
+    const g = a * Math.PI / 180;
+    assi.push([[+h.mx, +h.my, 0], [+h.mx, +h.my - L * Math.sin(g), -L * Math.cos(g)]]);
+  }
   const fr = (Array.isArray(c.profilo) ? c.profilo : []).filter((p) => p && num(p.x) !== null && num(p.y) !== null).map((p) => [+p.x, +p.y]);
-  return { cerchi, nomi, piedi, fronte: fr.length >= 2 ? fr : null };
+  return { cerchi, nomi, piedi, assi, fronte: fr.length >= 2 ? fr : null };
 }
 
 /* ───────── il giudizio su UNA lettura di ezdxf ───────── */
@@ -93,8 +103,8 @@ function giudicaLettura(nome, r) {
   if ((r.verifica_errori || []).length) guai.push("la verifica di ezdxf trova errori: " + r.verifica_errori.join(" · "));
   if ((r.verifica_correzioni || []).length) guai.push("la verifica di ezdxf ha dovuto correggere: " + r.verifica_correzioni.join(" · "));
   const E = r.entita || [];
-  const altri = E.filter((e) => !["FORI", "PIEDI", "FRONTE"].includes(e.livello));
-  if (altri.length) guai.push(`${altri.length} entità su un livello che non è FORI, PIEDI o FRONTE: ${altri.map((e) => e.t + "@" + e.livello).join(", ")}`);
+  const altri = E.filter((e) => !["FORI", "PIEDI", "FRONTE", "FORI_3D"].includes(e.livello));
+  if (altri.length) guai.push(`${altri.length} entità su un livello che non è FORI, PIEDI, FRONTE o FORI_3D: ${altri.map((e) => e.t + "@" + e.livello).join(", ")}`);
   const cerchi = E.filter((e) => e.t === "CIRCLE"), testi = E.filter((e) => e.t === "TEXT"), poli = E.filter((e) => e.t === "POLYLINE");
   const resto = E.filter((e) => !["CIRCLE", "TEXT", "POLYLINE"].includes(e.t));
   if (resto.length) guai.push("entità di un tipo non previsto: " + resto.map((e) => e.t).join(", "));
@@ -129,6 +139,17 @@ function giudicaLettura(nome, r) {
     else if (!vicino(p.v[0][0], a[0][0]) || !vicino(p.v[0][1], a[0][1]) || !vicino(p.v[1][0], a[1][0]) || !vicino(p.v[1][1], a[1][1]))
       guai.push(`il piede ${i + 1} va da (${p.v[0]}) a (${p.v[1]}); doveva andare da (${a[0]}) a (${a[1].map((v) => +v.toFixed(4))})`);
   });
+  /* gli assi 3D: uno per foro di cui si sanno lunghezza e inclinazione, una POLYLINE 3D di due punti */
+  const assi = poli.filter((p) => p.livello === "FORI_3D");
+  if (assi.length !== A.assi.length) guai.push(`assi 3D: ${assi.length} letti, ${A.assi.length} fori con lunghezza e inclinazione`);
+  A.assi.forEach((a, i) => {
+    const p = assi[i]; if (!p) return;
+    if (!p.tre_d) guai.push(`l'asse ${i + 1} non è una polilinea 3D: ezdxf la legge piana, e la quota del fondo si perde`);
+    else if (p.v.length !== 2 || p.chiusa) guai.push(`l'asse ${i + 1} non è un tratto di due punti aperto`);
+    else if (p.v.some((q, k) => q.length !== 3 || q.some((x, j) => !vicino(x, a[k][j]))))
+      guai.push(`l'asse ${i + 1} va da (${p.v[0]}) a (${p.v[1]}); doveva andare da (${a[0]}) a (${a[1].map((v) => +v.toFixed(4))})`);
+  });
+  if (poli.some((p) => p.tre_d && p.livello !== "FORI_3D")) guai.push("una polilinea 3D fuori dal livello FORI_3D: la pianta deve restare piana");
   /* il fronte: una polilinea aperta coi suoi punti, o niente */
   if (A.fronte) {
     if (fronti.length !== 1) guai.push(`fronte: ${fronti.length} polilinee sul livello FRONTE invece di una`);
@@ -138,7 +159,7 @@ function giudicaLettura(nome, r) {
       if (f.v.length !== A.fronte.length || f.v.some((v, i) => !vicino(v[0], A.fronte[i][0]) || !vicino(v[1], A.fronte[i][1]))) guai.push(`il fronte ha i punti ${JSON.stringify(f.v)} invece di ${JSON.stringify(A.fronte)}`);
     }
   } else if (fronti.length) guai.push("c'è un fronte nel disegno, ma il caso non ne ha uno");
-  const previste = A.cerchi.length + A.nomi.length + A.piedi.length + (A.fronte ? 1 : 0);
+  const previste = A.cerchi.length + A.nomi.length + A.piedi.length + A.assi.length + (A.fronte ? 1 : 0);
   if (E.length !== previste) guai.push(`${E.length} entità lette in tutto, ${previste} previste dagli ingressi`);
   return guai;
 }
@@ -171,6 +192,10 @@ const DIFETTI = [
    "{x:+h.mx, y:+h.my - avanti}]);", "{x:+h.mx, y:+h.my + avanti}]);"],
   ["tutti i cerchi col diametro del progetto",
    "const suo = valoreProprioDiForo(h, 'diam'), r = suo === null ? raggio : suo/2000;", "const suo = null, r = raggio;"],
+  ["il fondo del foro sta SOPRA la bocca",
+   "z:-L*Math.cos(rad)}", "z:L*Math.cos(rad)}"],
+  ["l'asse del foro esce piatto (POLYLINE 2D)",
+   "'\\n66\\n1\\n70\\n8\\n';", "'\\n66\\n1\\n70\\n0\\n';"],
   ["il fronte esce chiuso",
    "let s='0\\nPOLYLINE\\n8\\n'+layer+'\\n66\\n1\\n70\\n0\\n';", "let s='0\\nPOLYLINE\\n8\\n'+layer+'\\n66\\n1\\n70\\n1\\n';"],
 ];
@@ -187,6 +212,9 @@ const GUASTI = [
   ["un piede dalla parte sbagliata", "inclinata", (r) => { const p = primo(r, (e) => e.livello === "PIEDI"); p.v[1][1] = 2 * p.v[0][1] - p.v[1][1]; }],
   ["un piede calcolato coi valori del progetto per un foro che ha i suoi", "mista", (r) => { const P = r.entita.filter((e) => e.livello === "PIEDI"); P[5].v[1][1] = P[5].v[0][1] - 10 * Math.sin(10 * Math.PI / 180); }],
   ["un piede anche per un foro verticale", "liscia", (r) => { r.entita.push({ t: "POLYLINE", livello: "PIEDI", chiusa: false, v: [[0, 3], [0, 3]] }); }],
+  ["un asse 3D in meno", "inclinata", (r) => { r.entita.splice(r.entita.findIndex((e) => e.livello === "FORI_3D"), 1); }],
+  ["il fondo di un asse alla quota della bocca", "mista", (r) => { r.entita.filter((e) => e.livello === "FORI_3D")[7].v[1][2] = 0; }],
+  ["un asse letto piano", "liscia", (r) => { const p = primo(r, (e) => e.livello === "FORI_3D"); delete p.tre_d; p.v = p.v.map((q) => q.slice(0, 2)); }],
   ["il fronte chiuso", "liscia", (r) => { primo(r, (e) => e.livello === "FRONTE").chiusa = true; }],
   ["un punto del fronte spostato", "liscia", (r) => { primo(r, (e) => e.livello === "FRONTE").v[1][1] += 0.01; }],
   ["un fronte dove il caso non ne ha", "senza_fronte", (r) => { r.entita.push({ t: "POLYLINE", livello: "FRONTE", chiusa: false, v: [[0, 0], [1, 0]] }); }],

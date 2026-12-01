@@ -6203,6 +6203,23 @@ function _dxfPolilinea(layer, punti){
   s+='0\nSEQEND\n';
   return s;
 }
+/* L'ASSE DEL FORO IN 3D (01/12, delta 5·2 di «Genesi come migliorare ogni
+   aspetto»: «nel DXF il foro è un segmento 3D»). Fino a oggi questo file era
+   SOLO una pianta: ogni VERTEX a quota 0, il piede del foro inclinato
+   schiacciato sul piano. Chi apre il disegno in un CAD e gira la vista non
+   vede dove finisce un foro. Una LWPOLYLINE non basta (ha UNA quota per tutta
+   la linea): serve la POLYLINE 3D — 70 = 8 sull'entità, 70 = 32 su ogni
+   VERTEX — che è la forma R12 che il resto del file usa già.
+   ⚠️ Le quote sono RELATIVE: 0 è il piano di testa del gradone, dove stanno i
+   boccafori. La quota assoluta del piazzale Genesi non la conosce, e una
+   quota inventata qui sarebbe un dato falso dentro un file che va in CAD. */
+function _dxfPolilinea3D(layer, punti){
+  if(!Array.isArray(punti) || punti.length<2) return '';
+  let s='0\nPOLYLINE\n8\n'+layer+'\n66\n1\n70\n8\n';
+  for(const p of punti) s+='0\nVERTEX\n8\n'+layer+'\n10\n'+_dxfNum(p.x)+'\n20\n'+_dxfNum(p.y)+'\n30\n'+_dxfNum(p.z)+'\n70\n32\n';
+  s+='0\nSEQEND\n';
+  return s;
+}
 /* G47d (14/09) — import DXF in SOLA LETTURA, ultima fetta di "Genesi
    simile a un CAD" (il fondatore ha risposto "tutto"). Legge LINE,
    POLYLINE (col suo VERTEX/SEQEND, la stessa forma che `_dxfPolilinea`
@@ -6571,7 +6588,12 @@ export function dxfLeggi(testo){
         continue;
       }
       if(e.tipo==='SEQEND'){
-        if(poli && poli.verts.length>=2){
+        /* una polilinea i cui punti cadono TUTTI nello stesso punto della pianta
+           (l'asse 3D di un foro verticale: bocca e fondo uno sopra l'altro) in
+           pianta non è una linea, è un punto — come un LINE con i due estremi
+           uguali, che qui sotto già non entra */
+        const unPunto = poli && poli.verts.every(q=>q.x===poli.verts[0].x && q.y===poli.verts[0].y);
+        if(poli && poli.verts.length>=2 && !unPunto){
           const r=_dxfPoliConArchi(poli.verts, poli.chiusa, scala);
           esito.archiSpezzati += r.archi;
           metti(poli.ocs ? r.pts.map(q=>poli.ocs(q)) : r.pts);
@@ -6748,7 +6770,11 @@ export function dxfFraseNonLette(nonLette){
    boccaforo→piede su un livello suo, `PIEDI`, così si accende e si spegne.
    ⛔ NEUTRALITÀ: senza `progetto`, o con fori verticali, o dove lunghezza o
    inclinazione non si sanno, non esce niente di nuovo — il file di una volata
-   a fori verticali è byte per byte quello di prima (provato). */
+   a fori verticali è byte per byte quello di prima (provato).
+   ⏱️ 01/12: con `progetto` esce ANCHE l'asse 3D di ogni foro (livello
+   `FORI_3D`, vedi `_dxfPolilinea3D`), verticali compresi. La neutralità che
+   resta, provata: senza `progetto` il file è quello di prima, e tolto il
+   livello FORI_3D il resto è identico a com'era. */
 export function dxfPianoFori(fori, diamMm, profilo, progetto){
   const H = Array.isArray(fori) ? fori.filter(h=>h && Number.isFinite(+h.mx) && Number.isFinite(+h.my)) : [];
   const raggio = (Number.isFinite(+diamMm) && +diamMm>0) ? (+diamMm/2000) : 0.05; // 50mm di default, mai zero: un cerchio a raggio 0 non si vede e sembra un foro mancante
@@ -6764,6 +6790,18 @@ export function dxfPianoFori(fori, diamMm, profilo, progetto){
   if(progetto) for(const h of H){
     const avanti = scostamentoPiedeForo(h, progetto);
     if(avanti !== null && avanti > 0) ent += _dxfPolilinea('PIEDI', [{x:+h.mx, y:+h.my}, {x:+h.mx, y:+h.my - avanti}]);
+  }
+  /* l'asse di ogni foro, in 3D, su un livello suo (`FORI_3D`): dal boccaforo
+     (quota 0, il piano di testa) al fondo, `lunghezza × cos(inclinazione)` più
+     in basso e `lunghezza × sen(inclinazione)` verso la faccia. Anche il foro
+     VERTICALE ha il suo asse: in pianta è un punto, in 3D è il foro.
+     ⛔ «non lo so» non è «verticale»: dove lunghezza o inclinazione non si
+     sanno, il foro non ha asse — come non ha piede. */
+  if(progetto) for(const h of H){
+    const L = valoreDiForo(h, 'prof', progetto), a = valoreDiForo(h, 'incl', progetto);
+    if(L === null || a === null || !(L > 0)) continue;
+    const rad = a * Math.PI / 180;
+    ent += _dxfPolilinea3D('FORI_3D', [{x:+h.mx, y:+h.my, z:0}, {x:+h.mx, y:+h.my - L*Math.sin(rad), z:-L*Math.cos(rad)}]);
   }
   const P = Array.isArray(profilo) ? profilo.filter(p=>p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) : [];
   ent += _dxfPolilinea('FRONTE', P.map(p=>({x:p.x, y:p.y})));
