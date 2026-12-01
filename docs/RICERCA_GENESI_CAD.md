@@ -959,9 +959,11 @@ codice che la risponde, così chi la riapre la verifica con un `grep`.*
 | limite dell'annulla «non misurato» | **misurato e scritto** (G54): 40 passi nella pianta, 40 nel modellatore del fronte | `D2_UNDO_MAX`, `MDL_UNDO_MAX` |
 | griglia: aggancio | **c'è**, spento di default (`D2.snap`, passo 0,25 m), con un interruttore | `dlSnap` |
 | ✅ 01/12 **ortogonale come interruttore**: bottone «Ortogonale» accanto a «Griglia», spento di default; acceso, il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente (asse dello scarto maggiore); un aggancio a un punto esistente vince; la griglia aggancia solo la coordinata libera; anteprima tratteggiata | `puntoOrtogonale`, `D2.ortho`, `dlOrto` |
-| griglia nascondibile, colore per layer, array di un oggetto, quotature come strumento, blocchi riusabili, DWG | **ancora assenti** — nessuna funzione che lo faccia | — |
+| griglia nascondibile | ✅ **c'è già, per scelta** (riverificato il 01/12): la griglia si DISEGNA solo quando l'aggancio è acceso (G34, «un aiuto muto non aiuta»), quindi si nasconde spegnendo «Griglia». Quello che un CAD ha in più è la griglia visibile SENZA aggancio (due interruttori invece di uno): sarebbe tornare su una scelta di G34, non colmare un vuoto | commento G34 sopra il disegno della griglia, `D2.snap` |
+| colore per layer | **assente**, e non è un lavoro tecnico: gli strati (fori, fronte, piede, tratti) hanno visibile e bloccato, ciascuno ha un colore fisso; chi sceglie i colori (fissi per strato, o scelti dall'utente) è una scelta di prodotto | `D2.strati` |
+| array di un oggetto, quotature come strumento, blocchi riusabili, DWG | **ancora assenti** — nessuna funzione che lo faccia | — |
 
 Cioè delle undici voci aperte, **due sono fatte**, **cinque in parte**, e restano assenti le sette dell'ultima
-riga. Nessuna entra in roadmap da qui: il piano del fondatore del 26/11 mette prima il progetto foro per foro,
+riga. ⏱️ *01/12: fatti anche l'incrocio, la perpendicolare e l'ortogonale; la griglia nascondibile c'era già per scelta; restano assenti colore per layer (scelta di prodotto), array, quote, blocchi, DWG.* Nessuna entra in roadmap da qui: il piano del fondatore del 26/11 mette prima il progetto foro per foro,
 il LAZ e il DXF, e lo snap a punto medio e intersezione o la selezione a rettangolo sono il prossimo passo
 naturale quando si torna su questo asse.
