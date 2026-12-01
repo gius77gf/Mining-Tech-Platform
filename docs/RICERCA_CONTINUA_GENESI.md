@@ -6375,3 +6375,19 @@ circolano in rete vengono da una guida per i **cantieri edili** [seconda mano], 
 seguire la procedura di sicurezza per un colpo inesploso» SOLO quando il consuntivo di Campo dichiara dei colpi
 mancati, e senza norma; accanto alla firma non c'è nessun promemoria fisso. Se aggiungerlo, e con quali parole, è
 la **decisione 51**.
+
+---
+
+## 01/12 — Il delta dal meccanismo sulla ricerca «Genesi come migliorare ogni aspetto»
+
+*Fatto da chi ha il codice in mano, partendo dalle domande sul meccanismo e non dai nomi. Verificato contro
+`ad9b8353`. Le prove sono comandi che si rilanciano.*
+
+| aspetto (rapporto) | domanda di meccanismo | che cosa fa Genesi | verdetto |
+|---|---|---|---|
+| 1·1 la catena si ricalcola e la regola è dichiarata | chi aggiorna spalla, borraggio e sottoperforazione quando cambia il diametro? | nessuno li riscrive: `grep -n "D2\.B *=[^=]\|D2\.stem *=[^=]\|D2\.sub *=[^=]" apps/genesi/genesi.html` → solo campi del modulo e importazioni. Ma le regole ci sono **come soglie d'avviso**, che è la forma che il rapporto raccomanda: `grep -n "rows.push(badge(" apps/genesi/genesi.html` → Spalla/Ø (con la spalla consigliata, 23–28·Ø o 27–33·Ø secondo la densità dell'esplosivo), S/B, H/B, consumo specifico, borraggio/B, sottoperforazione/B, tempi fra fori e fra file | **metà c'è**: avvisa e consiglia, non propone la catena intera da applicare → decisione 56 |
+| 1·2 la spalla contro la parete rilevata | chi misura la spalla vera di un foro? | `burdenVeroDaRilievo` (posizioni perforate misurate, fila per fila) e il profilo del fronte nel 2D (`quotaCresta`, `energiaSuMaglia` col profilo); **non** contro la nuvola di punti in 3D sul solo tratto carico | **metà c'è**; il 3D contro la nuvola è un cantiere grande, non una riga |
+| 3·1 vibrazioni come coppia probabile / 95% | chi decide la riga al 95%? | `sitoFit`: K e K95 con N e R² | c'è; ma il 95% con pochi referti non è al 95% → **decisione 53** (misurata) |
+| 3·3 MIC su una finestra dichiarata | chi conta la carica massima per ritardo? | `finestraDellaMic` / `foriNellaMic`: finestra mobile di 8 ms, una carica per foro | **c'è**, come BlastLogic e DataBlast; 8 ms anche con l'elettronico è la scelta prudente |
+| 6 art. 128, oltre 5.000 m³ | chi scrive il volume in posto della volata? | nessuno: `grep -n "5000\|art\. *128\|autorizzaz" apps/genesi/genesi-data.js apps/genesi/genesi.html` → nessun controllo pertinente; le sezioni del foglio non hanno una riga «volume» | **manca** → decisione 54 |
+| 7·1 bersagli in millimetri | quanti comandi stanno sotto i 44 px, e quanti arrivano a 20 mm? | `node apps/deepwork-id/tests/browser/genesi-bersagli-misura.mjs` → 0 su 510 sotto i 44 (dopo `ad9b8353`), 0 a ~76 px | 44 c'è; i 20 mm no → decisione 55 |

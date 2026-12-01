@@ -1136,6 +1136,7 @@ momento.
 | **53** | Genesi: la «legge di progetto al 95%» delle vibrazioni si calcola con 1,645 volte lo scarto qualunque sia il numero di referti. Misurato su dati inventati: con 3 referti la superano 22 volate su 100, con 8 ne superano 9, invece di 5. La statistica la corregge (t di Student e allargamento per la distanza); la vibrazione prevista con pochi referti salirebbe (01/12) | da decidere: correzione piena (consigliato), solo il moltiplicatore, cambiare solo il nome sotto i 15-30 referti, o lasciare com'è — e se alzare da 3 a 5 i referti minimi (vedi la sezione 53) |
 | **54** | Genesi: il report della volata non dice il volume di roccia in posto che abbatte, e quindi nessuno avvisa quando supera i 5.000 m³, la soglia oltre cui l'art. 128 del D.P.R. 128/1959 chiede autorizzazione e avviso pubblico (competenza regionale) (01/12) | da decidere: volume sul report e avviso oltre 5.000 m³ (consigliato), solo il volume, o lasciare com'è (vedi la sezione 54) |
 | **55** | Genesi: ogni comando è almeno 44 × 44 px (510 su 510 contati l'01/12), cioè 7–9,5 mm sul vetro; per chi porta i guanti la ricerca indica circa 20 mm (76 px), e nessun comando ci arriva. Una pagina web non può accendere la «modalità guanti» del telefono (01/12) | da decidere: un interruttore «Guanti» in Genesi (consigliato, da provare prima sul vetro coi guanti veri), comandi più grandi per tutti, o lasciare 44 px (vedi la sezione 55) |
+| **56** | Genesi: cambiando diametro o esplosivo la maglia resta com'era; la scheda la giudica e consiglia la spalla, ma non propone la catena intera (spalla, interasse, borraggio, sottoperforazione) come fanno gli altri (01/12) | da decidere: un bottone «Proponi la maglia» che mostra i valori e le loro regole e applica solo se confermi (consigliato), ricalcolo automatico, o lasciare gli avvisi (vedi la sezione 56) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3957,3 +3958,22 @@ accendere. Nessuno studio grande sui guanti da lavoro: è il punto più debole d
 
 Prima di costruire la A la proverei sul vetro vero, col righello e coi guanti di chi lavora in cava, come dice la
 ricerca: i 76 px sono un conto sullo schermo di riferimento, non una misura sul telefono di un fochino.
+
+## 56. Genesi: quando cambio diametro o esplosivo, deve propormi tutta la maglia?
+
+**Che cosa c'è oggi.** Se cambi il diametro del foro o l'esplosivo, Genesi **non tocca** spalla, interasse, borraggio
+e sottoperforazione: restano quelli che avevi. Però li **giudica** subito: la scheda dice per esempio «spalla elevata
+per Ø 102 mm con questo esplosivo (consigliata ~2,6 m)», e fa lo stesso per borraggio, sottoperforazione, rapporto
+fra interasse e spalla e consumo specifico.
+
+**Che cosa fanno gli altri** (`reports/Genesi come migliorare ogni aspetto.md`, sezione 1). Cambiando diametro o
+esplosivo ricalcolano **insieme** spalla, interasse, sottoperforazione, borraggio e tempi, e ogni valore dice da
+quale regola viene. Le regole restano **valori di partenza**, non vincoli: chi progetta può cambiarli.
+
+**Le strade.**
+- **A — un bottone «Proponi la maglia»** (consigliato): compare quando un valore esce dalle soglie dopo un cambio
+  di diametro o esplosivo. Apre una finestra con i valori proposti accanto a quelli di oggi, e per ognuno la
+  regola da cui viene; si applica solo premendo «Applica». Niente cambia da solo.
+- **B — ricalcolo automatico** come fanno alcuni concorrenti: più rapido, ma riscrive valori che magari avevi
+  scelto apposta.
+- **C — lasciare com'è**: gli avvisi bastano.
