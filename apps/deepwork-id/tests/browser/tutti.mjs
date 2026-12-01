@@ -536,6 +536,8 @@ const BANCHI = [
   ['numeri a mano nella scheda del foro di Genesi · controprova', 'genesi-scheda-foro-numeri.mjs', ['--controprova'], true],
   ["il regolatore della qualità di Genesi misura solo il 3D: fuori tace, dentro lavora", 'genesi-qualita-solo-nel-3d.mjs', []],
   ['regolatore della qualità solo nel 3D (Genesi) · controprova', 'genesi-qualita-solo-nel-3d.mjs', ['--controprova'], true],
+  ['Genesi: a scena ferma il 3D si disegna a riposo', 'genesi-disegno-a-riposo.mjs', []],
+  ['disegno a riposo di Genesi · controprova', 'genesi-disegno-a-riposo.mjs', ['--controprova'], true],
   ["le misure del cumulo di Genesi danno lo stesso x50 comunque le si separi", 'genesi-misure-cumulo.mjs', []],
   ['misure del cumulo di Genesi · controprova', 'genesi-misure-cumulo.mjs', ['--controprova'], true],
   ["in Genesi una frase detta con una finestra aperta si legge: niente le si dipinge sopra", 'genesi-frase-sopra-le-finestre.mjs', []],

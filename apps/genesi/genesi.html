@@ -2048,6 +2048,20 @@ let simT = 0;              // tempo simulato in ms (reale 1:1)
 let playing = false;
 let speed = 1;             // ms-sim per ms-reale (1 / 0.1 / 0.025)
 let lastNow = 0;
+/* ⏱️ 01/12 — A SCENA FERMA NON SI DISEGNA 60 VOLTE AL SECONDO. Il ciclo ridisegnava la scena a ogni fotogramma anche a
+   sparo fermo e con nessuno che tocca lo schermo: misurato in un browser senza scheda grafica, 52 pulizie dello schermo
+   al secondo da ferma contro 7 in riproduzione. Sul telefono è batteria e calore per un'immagine che non cambia.
+   Quando lo sparo è fermo e da 2 s non arriva né un tocco né un cambio di tempo, si ridisegna ogni 150 ms (circa 7 al
+   secondo: un cambio fatto da programma si vede comunque entro quel tempo); al primo tocco, alla rotellina, a un tasto o
+   a un nuovo istante si torna subito al ritmo pieno. Il regolatore della qualità conta i GIRI del ciclo, come prima, non i
+   disegni: a riposo su un telefono i giri restano veloci (non si disegna) e la qualità non scende per niente, mentre su
+   un apparecchio davvero lento il regolatore lavora come sempre — anche a sparo fermo, che è quello che pretendono
+   `genesi-qualita-non-ferma` e `genesi-qualita-solo-nel-3d` (provato: con i disegni al posto dei giri cadevano). (Ricerca «Genesi come migliorare ogni aspetto», sezione 4: «disegno solo
+   quando qualcosa cambia».) */
+let aRiposoOra = false, ultimoInput = performance.now(), ultimoCambio = performance.now(), ultimoDisegno = 0, contaDisegni = 0, contaGiri = 0;
+const RIPOSO_DOPO_MS = 2000, RIPOSO_OGNI_MS = 150;
+for(const ev of ['pointerdown','pointermove','wheel','keydown','touchstart']) addEventListener(ev, ()=>{ ultimoInput = performance.now(); }, { passive:true, capture:true });
+addEventListener('resize', ()=>{ ultimoInput = performance.now(); });
 let staticGroup = null;    // geometria fissa scena
 let flyGroup = null;       // overlay zona flyrock (layer lFly)
 let dynGroup = null;       // oggetti dinamici (pannelli, chunk, polvere, pile)
@@ -3293,6 +3307,7 @@ function _measUpdate(){
 }
 /* ⛔ `fmtT` (il tempo sull'orologio della scena) è salita in `./genesi-formato.js` il 10/09 (G27). */
 function setSimT(t, fromScrub){
+  ultimoCambio = performance.now();
   const prev = simT;
   simT = Math.max(0, Math.min(SIM.tEnd, t));
   if(!fromScrub) checkShake(prev, simT);
@@ -9232,8 +9247,13 @@ function loop(now){
       cam.position.y += (Math.random()-0.5)*a*0.7;
     } else shakeT0 = -1;
   }
-  if(document.body.classList.contains('scr-sim')){ ctrl.update(); hudUpdate(now); if(composer) composer.render(); else renderer.render(scene, cam); }
-  fpsTick(dt, document.body.classList.contains('scr-sim'));
+  const inScena = document.body.classList.contains('scr-sim');
+  const aRiposo = !playing && shakeT0 <= 0 && (now - ultimoInput) > RIPOSO_DOPO_MS && (now - ultimoCambio) > RIPOSO_DOPO_MS;
+  let disegnato = false;
+  if(inScena){ ctrl.update(); hudUpdate(now);
+    contaGiri++; if(!aRiposo || now - ultimoDisegno >= RIPOSO_OGNI_MS){ if(composer) composer.render(); else renderer.render(scene, cam); ultimoDisegno = now; disegnato = true; contaDisegni++; } }
+  fpsTick(dt, inScena);
+  aRiposoOra = aRiposo;
 }
 
 addEventListener('resize', ()=>{
@@ -9262,6 +9282,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     rebuild, renderScheda2D, get SIM(){return SIM}, get P(){return P}, get D2(){return D2}, get simT(){return simT}, get GDB(){return GDB},
     get d2HoverSnap(){return d2HoverSnap},
     get d2HoverOrto(){return d2HoverOrto},
+    get disegno(){ return { aRiposo:aRiposoOra, disegni:contaDisegni, giri:contaGiri }; },
     get d2AlignGuide(){return d2AlignGuide},
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
