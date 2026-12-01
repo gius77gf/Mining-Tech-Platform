@@ -1137,6 +1137,7 @@ momento.
 | **54** | Genesi: il report della volata non dice il volume di roccia in posto che abbatte, e quindi nessuno avvisa quando supera i 5.000 m³, la soglia oltre cui l'art. 128 del D.P.R. 128/1959 chiede autorizzazione e avviso pubblico (competenza regionale) (01/12) | da decidere: volume sul report e avviso oltre 5.000 m³ (consigliato), solo il volume, o lasciare com'è (vedi la sezione 54) |
 | **55** | Genesi: ogni comando è almeno 44 × 44 px (510 su 510 contati l'01/12), cioè 7–9,5 mm sul vetro; per chi porta i guanti la ricerca indica circa 20 mm (76 px), e nessun comando ci arriva. Una pagina web non può accendere la «modalità guanti» del telefono (01/12) | da decidere: un interruttore «Guanti» in Genesi (consigliato, da provare prima sul vetro coi guanti veri), comandi più grandi per tutti, o lasciare 44 px (vedi la sezione 55) |
 | **56** | Genesi: cambiando diametro o esplosivo la maglia resta com'era; la scheda la giudica e consiglia la spalla, ma non propone la catena intera (spalla, interasse, borraggio, sottoperforazione) come fanno gli altri (01/12) | da decidere: un bottone «Proponi la maglia» che mostra i valori e le loro regole e applica solo se confermi (consigliato), ricalcolo automatico, o lasciare gli avvisi (vedi la sezione 56) |
+| **57** | Genesi: la dispersione del detonatore elettronico è 0,1 ms; la misura di campo letta nella ricerca dell'01/12 dà una forbice di 1,8 ms, cioè circa 0,5 ms di scarto tipico (mio conto) — il Nonel invece torna (01/12) | da decidere: portarlo a 0,5 ms (consigliato) o lasciarlo a 0,1 (vedi la sezione 57) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3999,3 +4000,20 @@ quale regola viene. Le regole restano **valori di partenza**, non vincoli: chi p
 - **B — ricalcolo automatico** come fanno alcuni concorrenti: più rapido, ma riscrive valori che magari avevi
   scelto apposta.
 - **C — lasciare com'è**: gli avvisi bastano.
+
+## 57. Genesi: di quanto «sbaglia» un detonatore elettronico — 0,1 ms o 0,5 ms?
+
+**Che cosa c'è oggi.** Genesi mette un piccolo errore casuale sul tempo di ogni foro, perché nessun detonatore spara
+esattamente quando dice. Per il tubo d'urto (Nonel) l'errore è il 2 % del tempo, per l'elettronico **0,1 ms**.
+
+**Che cosa dice la misura di campo** (`reports/Genesi come migliorare ogni aspetto.md`, sezione 2, Quarry Academy 2009,
+letta): con un registratore preciso, i pirotecnici sono usciti in una forbice di 26 ms (scarto tipico circa 8 ms, e il
+nostro 2 % di un fondo foro da 500 ms fa 10: torna), gli elettronici in una forbice di **1,8 ms**, cioè uno scarto
+tipico di circa **0,5 ms** (questo è un mio conto sui dati letti, non un numero scritto nella fonte).
+
+**Le strade.**
+- **A — portare l'elettronico a 0,5 ms** (consigliato): più prudente e più vicino alla misura. Cambia poco: due fori
+  elettronici a meno di 1–2 ms l'uno dall'altro verrebbero segnalati come «partono insieme» un po' più spesso.
+- **B — lasciare 0,1 ms**, il valore dichiarato da alcuni fabbricanti.
+
+⚠️ Non l'ho cambiato da solo perché è un dato che entra nel motore di calcolo.
