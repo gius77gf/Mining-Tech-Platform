@@ -3670,6 +3670,12 @@ trascinamento (spostare un foro). Quale comportamento è giusto è una scelta tu
 **Che cosa ti consiglio: A.** È il cambiamento più piccolo, vale uguale sul telefono e sul computer, e non cambia
 nessun gesto.
 
+⏱️ *01/12 — un dato in più per il computer, misurato.* Su uno schermo da 1366 px tutto il Progetto 2D (modulo,
+pianta, strumenti, scheda) sta in una colonna larga **560 px** al centro, e su uno da 1920 px è sempre 560: la
+pianta resta larga 560 e ai lati restano 800 px (o 1360) vuoti. Una **quarta strada, solo per il computer**,
+sarebbe mettere la scheda del foro **accanto** alla pianta invece che sotto: si vede sempre, senza scorrere. È
+un cambio di impaginazione più grande di A, e va deciso con te.
+
 ## 47. Genesi: la roccia dello sparo deve muoversi come dicono le misure delle volate vere?
 
 **Perché te lo chiedo.** Mi hai detto che la simulazione «funziona troppo sulla teoria e troppo poco sulla
