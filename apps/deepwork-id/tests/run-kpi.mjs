@@ -47961,6 +47961,17 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno(fronte, [], [{pts:[{x:3,y:-2},{x:3,y:6}]}], 3.1, 0.1, 0.5, {x:3.2,y:5}), {x:3,y:0,tipo:"incrocio"}, "l'incrocio vince sulla perpendicolare");
     eq(genesi.puntoSnapDisegno(fronte, [], [], 0.2, 0.1, 0.5, {x:0.3,y:5}), {x:0,y:0,tipo:"estremo"}, "e l'estremo vince su tutto");
   });
+  test("Genesi · la guida rapida del 3D dice i gesti di chi la legge, senza gergo (01/12)", () => {
+    /* La guida del «?» diceva solo «mouse: ruota, rotella: zoom» anche sul telefono, e parlava di «scrubber» e «stile
+       Blender». La frase per il dito è la stessa del visore del rilievo; quale delle due si vede lo decide il
+       puntatore (`pointer:coarse`), misurato nel browser a 1366, 390 e 320 px. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const guida = pag.slice(pag.indexOf('id="helpcard"'), pag.indexOf('id="btnHelpClose"'));
+    ok(guida.length > 200, `la guida si trova (${guida.length} caratteri)`);
+    ok(guida.includes('<span class="h-mouse">mouse: ruota · rotella: zoom · tasto destro: sposta</span>') && guida.includes('<span class="h-tocco">un dito: ruota · due dita: zoom e sposta</span>'), "le due frasi dei gesti ci sono");
+    ok(/@media\(pointer:coarse\)\{ #helpcard \.h-mouse\{display:none\} #helpcard \.h-tocco\{display:inline\} \}/.test(pag) && pag.includes("#helpcard .h-tocco{display:none}"), "e il foglio ne mostra una sola, secondo il puntatore");
+    eq(["scrubber", "Blender", "fori E fronte"].filter(p => guida.includes(p)), [], "niente gergo né maiuscole a caso");
+  });
   test("Genesi · puntoOrtogonale: orizzontale o verticale rispetto all'ultimo punto, sull'asse dello scarto maggiore (01/12)", () => {
     eq(genesi.puntoOrtogonale({x:2,y:3}, 9, 4), {x:9,y:3,asse:"x"}, "spostato più in orizzontale: la y resta quella di partenza, esatta");
     eq(genesi.puntoOrtogonale({x:2,y:3}, 2.5, -6), {x:2,y:-6,asse:"y"}, "spostato più in verticale: la x resta quella di partenza");

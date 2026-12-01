@@ -465,6 +465,9 @@ body.scr-design #scr-design{display:flex}
 .es-pick{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#3a1e00;background:linear-gradient(135deg,#ffc12e,#ff8c1d);padding:6px 13px;border-radius:9px}
 .es-card.sel .es-pick{background:#1a140b;color:#ffd54f;border:1px solid var(--cu)}
 body:not(.scr-sim) #view,body:not(.scr-sim) #cams,body:not(.scr-sim) #params,body:not(.scr-sim) #topright,body:not(.scr-sim) #tl,body:not(.scr-sim) #helpcard{display:none!important}
+/* ⏱️ 01/12 — la guida rapida del 3D dice i gesti di chi la legge: col mouse sul computer, col dito sul telefono (la stessa forma del visore del rilievo) */
+#helpcard .h-tocco{display:none}
+@media(pointer:coarse){ #helpcard .h-mouse{display:none} #helpcard .h-tocco{display:inline} }
 body.scr-sim #tl{bottom:80px}
 /* ⛔ NIENTE `position:relative` QUI: la Home è `position:fixed;inset:0` (regola
    condivisa con #scr-design, più su) ed è quell'inset a darle un'altezza; il
@@ -1274,11 +1277,11 @@ body.scr-sim #tl{bottom:80px}
 
 <div class="hud" id="helpcard" style="display:none;top:60px;right:16px;width:300px;background:rgba(16,13,7,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,171,0,.25);border-radius:14px;padding:14px 16px;box-shadow:0 0 40px rgba(255,171,0,.1),0 10px 34px rgba(0,0,0,.5);z-index:60;font-size:12.5px;line-height:1.55;color:var(--tx)">
   <div style="font-family:'Barlow Condensed';font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#ffd54f;margin-bottom:8px">Guida rapida — Simulazione 3D</div>
-  <div><b style="color:var(--cu)">▶ / Spazio</b> — avvia la volata · <b style="color:var(--cu)">slow ×10/×40</b> — rallenta · trascina lo <b style="color:var(--cu)">scrubber</b> per muoverti nel tempo</div>
-  <div style="margin-top:6px"><b style="color:var(--cu)">Camere 1–4</b> — Da terra / Drone / Laterale / Libera (mouse: ruota, rotella: zoom)</div>
+  <div><b style="color:var(--cu)">▶ / Spazio</b> — avvia la volata · <b style="color:var(--cu)">slow ×10/×40</b> — rallenta · trascina la <b style="color:var(--cu)">barra del tempo</b> per andare avanti e indietro</div>
+  <div style="margin-top:6px"><b style="color:var(--cu)">Camere 1–4</b> — Da terra / Drone / Laterale / Libera (<span class="h-mouse">mouse: ruota · rotella: zoom · tasto destro: sposta</span><span class="h-tocco">un dito: ruota · due dita: zoom e sposta</span>)</div>
   <div style="margin-top:6px"><b style="color:var(--cu)">👁 Raggi-X progetto</b> (pannello ⚙, in basso) — il fronte diventa trasparente e vedi <b>fori, cariche (ambra) e borraggio (grigio)</b> dentro la roccia; regola con il cursore <b>Trasparenza fronte</b></div>
-  <div style="margin-top:6px"><b style="color:var(--cu)">✋ Modella fronte</b> — compaiono le sfere sulla cresta: <b>trascinane una</b> avanti/indietro e le vicine seguono (stile Blender); al rilascio il fronte si ricostruisce e si sincronizza col Progetto 2D</div>
-  <div style="margin-top:6px"><b style="color:var(--cu)">Inclinazione fori (°)</b> — nel pannello ⚙: inclina fori E fronte</div>
+  <div style="margin-top:6px"><b style="color:var(--cu)">✋ Modella fronte</b> — compaiono le sfere sulla cresta: <b>trascinane una</b> avanti/indietro e le vicine seguono; al rilascio il fronte si ricostruisce e si sincronizza col Progetto 2D</div>
+  <div style="margin-top:6px"><b style="color:var(--cu)">Inclinazione fori (°)</b> — nel pannello ⚙: inclina insieme i fori e il fronte</div>
   <div style="margin-top:6px;color:var(--mut)">Maglia, roccia, esplosivo, sequenza e vibrazioni si impostano in <b>Progetto 2D</b> → "Simula questa volata".</div>
   <button class="btn sm" id="btnHelpClose" style="margin-top:10px;width:100%">Chiudi</button>
 </div>
