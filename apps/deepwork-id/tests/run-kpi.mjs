@@ -17227,6 +17227,24 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq(v.periodoReferti(null), { n: 0, conData: 0, senzaData: 0, dal: null, al: null }, "niente resta niente");
   });
 
+  test("⛔ Genesi · provenienzaPpv: il testo dei documenti dice anche QUANDO sono stati misurati i referti", () => {
+    const P = [[100, 40, 8, "2025-03-02"], [150, 40, 5, "2024-11-20"], [220, 40, 3, null], [300, 40, 2, "2025-06-30"]]
+      .map(([d, w, ppv, ts]) => ({ d, w, ppv, ts }));
+    const fit = v.sitoFit(P);
+    eq(fit.periodo, v.periodoReferti(P), "sitoFit porta con sé il periodo, calcolato da periodoReferti (una funzione sola)");
+    const t = v.provenienzaPpv({ fonte: "sito", K: fit.K95, beta: fit.beta, fit }, 30, "calcare").testo;
+    ok(t.endsWith(", dal 20/11/2024 al 30/06/2025 (1 senza data)"), "⛔ il periodo e il referto senza data, in coda al testo del foglio: " + t);
+    const tutti = P.map((p) => ({ ...p, ts: null })), f2 = v.sitoFit(tutti);
+    ok(v.provenienzaPpv({ fonte: "sito", K: f2.K95, beta: f2.beta, fit: f2 }, 30, "calcare").testo.endsWith(", nessuno con una data"),
+      "⛔ nessun referto con la data: lo dice, invece di tacere o di mettere oggi");
+    const vecchio = { ...fit }; delete vecchio.periodo;
+    ok(/R²=[\d,]+\)$/.test(v.provenienzaPpv({ fonte: "sito", K: fit.K95, beta: fit.beta, fit: vecchio }, 30, "calcare").testo),
+      "⛔ NEUTRALITÀ: una legge salvata prima, senza periodo, scrive il testo di prima");
+    eq(v.frasePeriodoReferti({ n: 2, conData: 2, senzaData: 0, dal: "2025-03-02", al: "2025-03-02" }), ", del 02/03/2025", "un giorno solo: «del»");
+    eq([v.frasePeriodoReferti(null), v.frasePeriodoReferti({ n: 0, conData: 0, senzaData: 0, dal: null, al: null })], ["", ""], "senza referti, niente coda");
+    eq(v.provenienzaPpv({ fonte: "sito", K: fit.K95, beta: fit.beta, fit }, 30, "calcare").periodo, fit.periodo, "e la scheda sullo schermo legge lo stesso periodo");
+  });
+
   test("⛔ Genesi · _sitoMappaColonne: un file con PIÙ velocità lo dichiara, invece di proporre la prima come giusta", () => {
     /* delta 5·5: un sismografo triassiale esporta i tre assi e il vettore somma. Fino al 01/12 entrava la
        trasversale per puro ordine di colonna, e la finestra scriveva «proposte giuste». */

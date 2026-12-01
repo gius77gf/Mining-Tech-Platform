@@ -36,7 +36,7 @@
    due, sotto il centinaio uno, sopra nessuno), e li scrive chiamando `gnum`
    di `genesi-formato.js`. Una sola implementazione, un parametro diverso. */
 
-import { gnum, gseg, gfix, gIn } from './genesi-formato.js';
+import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
 /* il lettore dei numeri italiani e quello dei CSV: vivono in `shared/` perché
    servono a tutte e sei le app, e la regola di casa dice che una regola che
    serve a due app non si riscrive. `_riconParseCampo` li usava già così
@@ -152,7 +152,10 @@ export function sitoFit(punti){
        importa. Si toglie lo strato che inventa. */
     r2: sst>1e-12 ? +(1-ssr/sst).toFixed(3) : null,
     sdMin:+Math.min.apply(null,sd).toFixed(1),
-    sdMax:+Math.max.apply(null,sd).toFixed(1) };
+    sdMax:+Math.max.apply(null,sd).toFixed(1),
+    /* ⏱️ 01/12 — il periodo dei referti viaggia con la legge, così arriva anche ai documenti che la citano
+       (`provenienzaPpv`): la stessa funzione della scheda, `periodoReferti` */
+    periodo: periodoReferti(P) };
   if(!(beta>0.5 && beta<3)) out.errore='pendenza';
   else if(n<8) out.avviso='pochi';                    // sotto gli 8 referti la legge resta provvisoria
   return out;
@@ -433,6 +436,14 @@ export function esitoAirblast(db){
    `st` è quello che risponde `ppvSite()` nella pagina: `{K,beta,fonte,fit}`.
    ⚠️ Una `fonte:'sito'` senza `fit` non inventa referti: ricade su litologia,
    che è l'unica cosa vera che si può dire di una legge che non c'è. */
+/* la coda «, dal … al … (N senza data)» con cui un documento dice QUANDO sono stati misurati i referti di una legge:
+   una funzione sola per il foglio (`provenienzaPpv`) e per la scheda sullo schermo */
+export function frasePeriodoReferti(pr){
+  if(!pr || !(pr.n>0)) return '';
+  if(pr.dal===null) return ', nessuno con una data';
+  const quando = pr.dal===pr.al ? 'del '+gdata(pr.dal) : 'dal '+gdata(pr.dal)+' al '+gdata(pr.al);
+  return ', '+quando+(pr.senzaData ? ' ('+conta(pr.senzaData,'senza data','senza data')+')' : '');
+}
 export function provenienzaPpv(st, sd, roccia){
   const s = st||{};
   const capo = 'K≈'+gnum(s.K,0)+'/β≈'+gnum(s.beta,2);
@@ -458,10 +469,13 @@ export function provenienzaPpv(st, sd, roccia){
     +gnum(f.sdMin,1)+'–'+gnum(f.sdMax,1)+'): qui la legge estrapola.');
   return { fonte:'sito', K:s.K, beta:s.beta, referti:f.n,
     r2:(f.r2===null||f.r2===undefined)?null:f.r2,
-    provvisoria, fuoriIntervallo:fuori, sdMin:f.sdMin, sdMax:f.sdMax, avvisi,
+    provvisoria, fuoriIntervallo:fuori, sdMin:f.sdMin, sdMax:f.sdMax, avvisi, periodo:f.periodo||null,
     breve: 'legge di sito · '+conta(f.n,'referto','referti')+(provvisoria?' · provvisoria':'')
       +(fuori?' · estrapola':''),
-    testo: capo+' ricavati dai tuoi '+gnum(f.n,0)+' referti (riga al 95° percentile, R²='+gnum(f.r2,3)+')' };
+    testo: capo+' ricavati dai tuoi '+gnum(f.n,0)+' referti (riga al 95° percentile, R²='+gnum(f.r2,3)+')'
+      /* ⏱️ 01/12 — QUANDO sono stati misurati: una legge di tre anni fa non vale come una di ieri, e un referto senza
+         data si conta invece di sparire (`periodoReferti`). Senza `periodo` (una legge salvata prima) non si scrive. */
+      +frasePeriodoReferti(f.periodo) };
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
