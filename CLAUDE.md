@@ -334,6 +334,13 @@ scadenza, tariffa o formula attribuita a una norma viene da **risultati di
 ricerca** e va marcata così. Un numero di legge riportato di seconda mano e
 scritto in una schermata è **peggio di un numero assente** — il fondatore lo
 mostrerebbe a un cliente.
+✅ **Rimisurato il 30/11–01/12: quel limite oggi NON c'è.** Nelle quattro ricerche
+di quei giorni `WebFetch` ha letto pagine e PDF primari su domini qualunque
+(GitHub, Google Patents, OSTI, MDPI, ambientCG, Poly Haven, docs Unity/Imagination,
+PlayCanvas, cdc.gov); i rifiuti erano dei **siti** (403 di Springer, Wiley, AusIMM,
+ResearchGate; PDF oltre 10 MB), non del contenitore. Quindi una ricerca può e deve
+leggere il testo primario, e marca «seconda mano» solo quello che non ha aperto. È la
+regola «ogni rinuncia scritta qui va rimisurata in un contenitore nuovo», applicata.
 
 ⛔ **E ALLA QUARTA VOLTA SU QUATTRO IL MANDATO NON BASTA PIÙ: LA METÀ DEL DELTA
 VA TOLTA ALLA RICERCA.** Il 14/08 quattro ricerche di fila hanno consegnato una
