@@ -1131,6 +1131,7 @@ momento.
 | **48** | Genesi: misurare una distanza sulla pianta. Oggi Genesi calcola da sé spalla, spaziatura e distanza dal vicino di ogni foro, ma non ha uno strumento per misurare fra due punti qualsiasi. I CAD hanno due cose distinte: il **righello** che non lascia traccia e la **quota** che resta nel disegno ed esce nei documenti (01/12) | da decidere: solo il righello (consigliato), anche le quote che restano ed escono nel PDF e nel DXF, o niente (vedi la sezione 48) |
 | **49** | Genesi: i nomi nelle tendine dell'esplosivo sono lunghi (tipo + marchi commerciali fra parentesi, fino a 438 px): dopo aver dato alle tendine tutta la riga, la voce scelta si legge ancora tagliata in 4 voci su 14 a 390 px e 9 su 14 sul pannello del computer (01/12) | da decidere: nome breve nella tendina e nome completo nella scheda «Approfondimento» (consigliato), o lasciare (vedi la sezione 49) |
 | **50** | Genesi: nel Progetto 2D ci sono 12 comandi impilati uno sotto l'altro, centrati e di larghezze diverse (3 calcoli, 3 importazioni, 4 esportazioni, salva, report); nei programmi della ricerca c'è un solo «Esporta» che apre l'elenco dei formati (01/12) | da decidere: «Esporta» e «Importa» che aprono un elenco (consigliato), solo riordinare in gruppi a tutta larghezza, o lasciare (vedi la sezione 50) |
+| **51** | Genesi: un promemoria fisso sul report della volata, accanto alla firma, con quello che la legge chiede dopo lo sparo (10 minuti per tutti; 60 minuti e il sorvegliante se un colpo non elettrico è mancato o in dubbio; nuovo foro ad almeno 20 cm), letto alla fonte (D.P.R. 128/1959, artt. 350–355) (01/12) | da decidere: sì, con gli articoli citati (consigliato), sì ma senza numeri, o no (vedi la sezione 51) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3793,4 +3794,34 @@ foglio che sale dal basso.
 **Che cosa ti consiglio: A.** È la forma di tutti i programmi che ho potuto leggere, e accorcia la colonna sul
 telefono. ⚠️ Prima di farla, il foglio va costruito con la STRUTTURA del core (stesse finestre e stessi
 movimenti), come pretende la tua regola sullo stile.
+
+## 51. Genesi: sul report della volata, un promemoria su che cosa fare dopo lo sparo?
+
+**Che cosa c'è oggi.** Il report che si stampa e si porta in cava dice di seguire «la procedura di sicurezza per
+un colpo inesploso» solo quando Campo ha registrato dei colpi mancati, e senza dire quale sia. Accanto alla firma
+del responsabile del tiro non c'è niente.
+
+**Che cosa dice la legge** (letto due volte sul testo ufficiale, Normattiva; fonti e frasi esatte in
+`docs/RICERCA_CONTINUA_GENESI.md`, voce del 01/12). D.P.R. 128/1959, che vale anche per le cave:
+- **art. 350**: nessuno torna sul cantiere prima di **10 minuti** dall'ultima esplosione, e comunque finché i gas
+  non si sono diradati; se con un brillamento **non elettrico** una mina è mancata o c'è il dubbio, si avvisa
+  subito il **sorvegliante** e non si va alla fronte prima di **60 minuti**, e solo col suo ordine;
+- **art. 351**: dopo ogni sparo si ispeziona la fronte per cercare mine inesplose, alla presenza del capo squadra;
+- **art. 352**: vietato scaricare una mina mancata, svuotare o approfondire il foro; vietato lasciarla lì;
+- **art. 353**: un nuovo foro vicino alla mina mancata va fatto ad **almeno 20 cm**, diretto lontano dalla carica;
+- **art. 355**: queste operazioni si fanno alla presenza del sorvegliante.
+
+⚠️ Due cose da sapere: il testo è del 1959 e dice «non elettrico» — che valga anche per il tubo d'urto (Nonel) è
+una lettura possibile ma non scritta; e le regole regionali non le ho controllate.
+
+**Le strade.**
+- **A — sì, con gli articoli** (consigliato): un riquadro fisso accanto alla firma, «Dopo lo sparo
+  (D.P.R. 128/1959)», con le cinque righe qui sopra e il numero dell'articolo accanto a ciascuna. Chi firma ha
+  davanti che cosa la legge gli chiede.
+- **B — sì ma senza numeri**: solo «seguire le procedure dell'ordine di servizio (art. 305) per lo sparo e le
+  mine mancate».
+- **C — no**: il foglio resta com'è.
+
+**Che cosa ti consiglio: A**, ma lo mostrerei prima a chi in cava fa da sorvegliante o da direttore: è un testo
+che finisce su un foglio firmato, e la parola giusta la sa chi lo usa.
 

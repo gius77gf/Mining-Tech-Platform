@@ -6347,3 +6347,31 @@ spalla, spalla per foro), 3 importazioni (rilievo deviazione CSV, DXF, piano d'i
 Sotto «Simula» altri sette, a tutta larghezza (`#d2-altri`). Contati con `sed -n '/id="d2-scheda"/,/id="d2-cta"/p'
 apps/genesi/genesi.html | grep -c '<button class="btn'` → **13** (12 + «Simula»). Come ordinarli è la
 **decisione 50**.
+
+## Ricerca del 2026-12-01 — che cosa dice la legge sulla mina mancata (testo primario; il delta è la decisione 51)
+
+*Agente in sottofondo, e una seconda lettura INDIPENDENTE degli artt. 350, 352 e 353 sulla stessa fonte (Normattiva,
+«Testo in vigore dal: 1-1-1960», atto aggiornato al 29/12/2000). Il Titolo VIII del D.P.R. 128/1959 vale «per i
+lavori delle miniere e delle cave» (art. 296); il D.Lgs. 624/1996 lo richiama («Ferme restando le disposizioni di cui
+al Titolo VIII», art. 35 c.2) senza cambiare questi articoli. Norme regionali e provinciali NON controllate.*
+
+| prescrizione | D.P.R. 128/1959 | frase (dal testo di legge) | marcatura |
+|---|---|---|---|
+| attesa per tutti | art. 350 c.1 | «non prima di dieci minuti dall'ultima esplosione», e comunque finché «i gas prodotti dalla esplosione» non si sono diradati | [letto] due volte |
+| mina mancata o dubbio, brillamento **non elettrico** | art. 350 c.2 | «deve essere avvertito subito il sorvegliante»; divieto di accedere alla fronte «prima che siano trascorsi 60 minuti dall'esplosione, e senza ordine del sorvegliante» | [letto] due volte |
+| ispezione dopo ogni sparo | art. 351 c.1–2 | ispezione della fronte «per individuare eventuali mine inesplose», in presenza del capo squadra; il lavoro riprende solo dopo che il caposquadra ha accertato che non ne sono rimaste | [letto] |
+| consegna al turno dopo | art. 351 c.3 | ragguagli «sul numero dei colpi sparati e sulla posizione dei fori di mina», e avviso al sorvegliante «nel caso di sospetto di mina inesplosa» | [letto] |
+| divieti | art. 352 | «È proibito scaricare, sia pure parzialmente, le mine mancate»; «È vietato lasciare abbandonate mine cariche inesplose» | [letto] due volte |
+| nuovo foro | art. 353 c.1 | a distanza «non inferiore a 20 cm» e diretto in modo da non avvicinarsi alla carica inesplosa | [letto] due volte |
+| chi è presente | art. 355 | le operazioni degli artt. 352–354 «alla presenza del sorvegliante» | [letto] |
+
+**Limiti dichiarati.** Il testo del 1959 dice «brillamento non elettrico»: che i 60 minuti valgano anche per il tubo
+d'urto (Nonel) è una lettura possibile, non scritta [dedotto]. Per l'accensione **elettrica** il testo non fissa
+un'attesa propria per la mina mancata. Non esiste un **registro** delle mine mancate: c'è il registro di carico e
+scarico dell'esplosivo (art. 320) e la consegna al turno secondo l'ordine di servizio (art. 305). I «30 minuti» che
+circolano in rete vengono da una guida per i **cantieri edili** [seconda mano], non da questa norma.
+
+**Il delta, dal meccanismo (01/12).** Il report della volata (`foglioReportVolata`) dice «Prima di avvicinarsi,
+seguire la procedura di sicurezza per un colpo inesploso» SOLO quando il consuntivo di Campo dichiara dei colpi
+mancati, e senza norma; accanto alla firma non c'è nessun promemoria fisso. Se aggiungerlo, e con quali parole, è
+la **decisione 51**.
