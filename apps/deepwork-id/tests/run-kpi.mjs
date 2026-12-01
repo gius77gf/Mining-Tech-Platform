@@ -47961,6 +47961,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno(fronte, [], [{pts:[{x:3,y:-2},{x:3,y:6}]}], 3.1, 0.1, 0.5, {x:3.2,y:5}), {x:3,y:0,tipo:"incrocio"}, "l'incrocio vince sulla perpendicolare");
     eq(genesi.puntoSnapDisegno(fronte, [], [], 0.2, 0.1, 0.5, {x:0.3,y:5}), {x:0,y:0,tipo:"estremo"}, "e l'estremo vince su tutto");
   });
+  test("Genesi · la tendina dell'esplosivo del pannello 3D sta su una riga sua (01/12)", () => {
+    /* Era larga 86 px come i campi numerici e si leggeva «ANFO sta». Misurato nel browser su tutte le 14 voci del
+       catalogo: farla crescere accanto all'etichetta ne lasciava tagliate 12 a 390 px; su una riga sua 1 a 390 px,
+       4 a 320, 9 sul pannello stretto del computer (le voci più lunghe arrivano a 377 px). */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes('<div class="row riga-tendina"><label>Esplosivo <button type="button" class="dc-info" id="pEsplInfo"') && pag.includes('<select id="pEspl"></select>'), "la riga dell'esplosivo è una riga-tendina, senza la larghezza scritta in linea");
+    ok(pag.includes("#params .row.riga-tendina{flex-wrap:wrap}") && pag.includes("#params .row.riga-tendina select{flex:1 1 100%;width:100%;max-width:none;"), "e il foglio manda la tendina sotto l'etichetta, a tutta larghezza");
+  });
   test("Genesi · annulla e ripeti del Progetto 2D vanno a capo insieme (01/12)", () => {
     /* Misurato nel browser: fra 341 e ~410 px «ripeti» andava a capo da solo, lontano da «annulla». Un gruppo
        non dipende dalla larghezza dei caratteri come una soglia: i due bottoni stanno nello stesso contenitore. */
