@@ -47942,6 +47942,25 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(r.length >= 1 && r.length <= 7 && r.every(p => Math.abs(p.x - 5) <= 0.035 && p.y === 0), `col filtro restano solo gli incroci vicini (${r.length})`);
     ok(ms < 50, `e il conto resta veloce a ogni movimento del mouse (${ms} ms per mille segmenti)`);
   });
+  test("Genesi · piediPerpendicolari: il piede dentro il segmento, e solo lì (01/12)", () => {
+    const fronte = [{x:0,y:0},{x:10,y:0}];
+    eq(genesi.piediPerpendicolari({x:3,y:5}, fronte, [], []), [{x:3,y:0}], "dal punto alla linea, ad angolo retto");
+    eq(genesi.piediPerpendicolari({x:0,y:10}, [{x:0,y:0},{x:10,y:10}], [], []), [{x:5,y:5}], "anche su una linea obliqua");
+    eq(genesi.piediPerpendicolari({x:12,y:5}, fronte, [], []), [], "il piede cadrebbe sul prolungamento: una linea che non è disegnata");
+    eq(genesi.piediPerpendicolari({x:0,y:5}, fronte, [], []), [], "il piede cade sull'estremo: quello è già un estremo");
+    eq(genesi.piediPerpendicolari({x:3,y:0}, fronte, [], []), [], "il punto sta già sulla linea: il piede sarebbe lui stesso");
+    eq(genesi.piediPerpendicolari({x:null,y:5}, [{x:-5,y:0},{x:5,y:0}], [], []), [], "un punto di partenza illeggibile non ha perpendicolare: `+null` fa 0, e da (0,5) il piede (0,0) cadrebbe proprio a metà");
+    eq(genesi.piediPerpendicolari({x:3,y:5}, fronte, [], [], {x:9, y:9, raggio:0.5}), [], "il cursore lontano dal segmento: il filtro lo toglie");
+    eq(genesi.piediPerpendicolari({x:3,y:5}, fronte, [], [], {x:3.1, y:0.2, raggio:0.5}), [{x:3,y:0}], "il cursore vicino: resta");
+  });
+  test("Genesi · puntoSnapDisegno: la perpendicolare solo con un punto di partenza, dopo l'incrocio e prima del medio (01/12)", () => {
+    const fronte = [{x:0,y:0},{x:10,y:0}];
+    const otto = [{x:0,y:0},{x:8,y:0}];   // il piede da x 5 cade a 5/8 del segmento: un numero esatto in binario
+    eq(genesi.puntoSnapDisegno(otto, [], [], 4.3, 0.1, 1, {x:5,y:6}), {x:5,y:0,tipo:"perpendicolare"}, "il piede (x 5) vince sul medio (x 4) anche se il medio è più vicino al cursore");
+    eq(genesi.puntoSnapDisegno(otto, [], [], 4.3, 0.1, 1), {x:4,y:0,tipo:"medio"}, "senza un tratto aperto non c'è perpendicolare: resta il medio");
+    eq(genesi.puntoSnapDisegno(fronte, [], [{pts:[{x:3,y:-2},{x:3,y:6}]}], 3.1, 0.1, 0.5, {x:3.2,y:5}), {x:3,y:0,tipo:"incrocio"}, "l'incrocio vince sulla perpendicolare");
+    eq(genesi.puntoSnapDisegno(fronte, [], [], 0.2, 0.1, 0.5, {x:0.3,y:5}), {x:0,y:0,tipo:"estremo"}, "e l'estremo vince su tutto");
+  });
   test("Genesi · puntoSnapDisegno: estremo, poi INCROCIO, poi medio (01/12)", () => {
     eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:4,y:-2},{x:4,y:6}]}], 4.2, 0.2, 0.5), {x:4,y:0,tipo:"incrocio"});
     eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:5.2,y:-2},{x:5.2,y:6}]}], 5.1, 0.1, 0.5), {x:5.2,y:0,tipo:"incrocio"}, "il medio (5,0) è altrettanto vicino, ma l'incrocio è un punto che esiste e vince");

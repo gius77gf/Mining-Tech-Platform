@@ -6798,11 +6798,15 @@ function _segmentiDisegno(profilo, piede, tratti){
   linea(profilo); linea(piede); for(const t of (tratti||[])) linea(t && t.pts);
   return s;
 }
+function _segmentiVicini(profilo, piede, tratti, vicino){
+  const S = _segmentiDisegno(profilo, piede, tratti);
+  if(!vicino) return S;
+  const x=+vicino.x, y=+vicino.y, r=+vicino.raggio;
+  if(!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r<0) return [];
+  return S.filter(p => x >= Math.min(p.ax,p.bx)-r && x <= Math.max(p.ax,p.bx)+r && y >= Math.min(p.ay,p.by)-r && y <= Math.max(p.ay,p.by)+r);
+}
 export function intersezioniDisegno(profilo, piede, tratti, vicino){
-  let S = _segmentiDisegno(profilo, piede, tratti);
-  if(vicino){ const x=+vicino.x, y=+vicino.y, r=+vicino.raggio;
-    if(!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r<0) return [];
-    S = S.filter(p => x >= Math.min(p.ax,p.bx)-r && x <= Math.max(p.ax,p.bx)+r && y >= Math.min(p.ay,p.by)-r && y <= Math.max(p.ay,p.by)+r); }
+  const S = _segmentiVicini(profilo, piede, tratti, vicino);
   const out = [];
   for(let i=0;i<S.length;i++) for(let j=i+1;j<S.length;j++){ const p=S[i], q=S[j];
     const rx=p.bx-p.ax, ry=p.by-p.ay, sx=q.bx-q.ax, sy=q.by-q.ay, den=rx*sy-ry*sx;
@@ -6811,6 +6815,24 @@ export function intersezioniDisegno(profilo, piede, tratti, vicino){
     if(t<0 || t>1 || u<0 || u>1) continue;
     const x=p.ax+t*rx, y=p.ay+t*ry;
     if([[p.ax,p.ay],[p.bx,p.by],[q.ax,q.ay],[q.bx,q.by]].some(([vx,vy]) => vx===x && vy===y)) continue;
+    out.push({x, y});
+  }
+  return out;
+}
+/* ⏱️ 01/12 — LA PERPENDICOLARE, il quarto aggancio di un CAD («perpendicular snap», voce «in parte» di G48). Con un
+   tratto APERTO, il piede della perpendicolare dal suo ultimo punto (`da`) a un segmento della pianta: è il punto
+   che serve per tirare dal ciglio la linea più corta fino al piede, o una quota ad angolo retto sul fronte.
+   Si conta solo se il piede cade DENTRO il segmento (su un estremo è già un estremo; fuori dal segmento la
+   perpendicolare toccherebbe il prolungamento, una linea che non è disegnata) e se `da` non sta già sulla linea
+   (il piede sarebbe lui stesso). `vicino` come per gli incroci. */
+export function piediPerpendicolari(da, profilo, piede, tratti, vicino){
+  if(!_verticeLeggibile(da)) return [];
+  const px=+da.x, py=+da.y, out=[];
+  for(const s of _segmentiVicini(profilo, piede, tratti, vicino)){
+    const rx=s.bx-s.ax, ry=s.by-s.ay, t=((px-s.ax)*rx + (py-s.ay)*ry)/(rx*rx + ry*ry);
+    if(!(t>0 && t<1)) continue;
+    const x=s.ax+t*rx, y=s.ay+t*ry;
+    if(x===px && y===py) continue;
     out.push({x, y});
   }
   return out;
@@ -6827,16 +6849,19 @@ export function puntoSnapEstremo(candidati, mx, my, tolleranza){
   return (migliore && distMin<=tol) ? {x:+migliore.x, y:+migliore.y} : null;
 }
 /* ⏱️ 30/11 — L'AGGANCIO DELLA PIANTA, in un posto solo: prima un ESTREMO (un vertice che esiste), poi (01/12) un
-   INCROCIO, poi un punto MEDIO, entrambi entro la stessa tolleranza in metri. L'estremo vince anche se il medio è più vicino: è il punto
+   INCROCIO, poi (01/12, se c'è un tratto aperto) il piede della PERPENDICOLARE, poi un punto MEDIO, entrambi entro la stessa tolleranza in metri. L'estremo vince anche se il medio è più vicino: è il punto
    che si cerca quasi sempre (chiudere una linea, ripartire dalla fine di un'altra), e un medio a due centimetri da
    un estremo su un segmento corto lo ruberebbe. `tipo` dice alla pagina quale segno disegnare nell'anteprima. */
-export function puntoSnapDisegno(profilo, piede, tratti, mx, my, tolleranza){
+export function puntoSnapDisegno(profilo, piede, tratti, mx, my, tolleranza, da){
   const e = puntoSnapEstremo(estremiDisegno(profilo, piede, tratti), mx, my, tolleranza);
   if(e) return { ...e, tipo:'estremo' };
   /* ⏱️ 01/12 — poi l'INCROCIO, prima del medio: è un punto che esiste sulla pianta (dove il fronte e un tratto si
      tagliano), il medio è un punto calcolato su un segmento solo. */
   const x = puntoSnapEstremo(intersezioniDisegno(profilo, piede, tratti, { x:mx, y:my, raggio:tolleranza }), mx, my, tolleranza);
   if(x) return { ...x, tipo:'incrocio' };
+  /* ⏱️ 01/12 — poi la PERPENDICOLARE dall'ultimo punto del tratto aperto (`da`; senza, non c'è) */
+  const pp = da ? puntoSnapEstremo(piediPerpendicolari(da, profilo, piede, tratti, { x:mx, y:my, raggio:tolleranza }), mx, my, tolleranza) : null;
+  if(pp) return { ...pp, tipo:'perpendicolare' };
   const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);
   return m ? { ...m, tipo:'medio' } : null;
 }

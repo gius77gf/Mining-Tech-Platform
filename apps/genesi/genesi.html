@@ -6899,6 +6899,8 @@ function drawDesign2D(){
       /* ⏱️ 01/12 — sull'INCROCIO di due linee il segno è una X, come nei CAD. */
       if(d2HoverSnap.tipo==='medio'){ ctx.moveTo(X,Y-10); ctx.lineTo(X+9,Y+6); ctx.lineTo(X-9,Y+6); ctx.closePath(); }
       else if(d2HoverSnap.tipo==='incrocio'){ ctx.moveTo(X-8,Y-8); ctx.lineTo(X+8,Y+8); ctx.moveTo(X+8,Y-8); ctx.lineTo(X-8,Y+8); }
+      /* ⏱️ 01/12 — sul piede della PERPENDICOLARE un angolo retto, come nei CAD */
+      else if(d2HoverSnap.tipo==='perpendicolare'){ ctx.moveTo(X-9,Y-9); ctx.lineTo(X-9,Y+9); ctx.lineTo(X+9,Y+9); ctx.moveTo(X-9,Y); ctx.lineTo(X,Y); ctx.lineTo(X,Y+9); }
       else ctx.arc(X,Y,9,0,7);
       ctx.lineWidth=2; ctx.strokeStyle='#5fd97a'; ctx.stroke(); }
   }
@@ -7037,7 +7039,8 @@ function d2Down(e){ const p=d2EvtToCanvas(e);
        10 px di tolleranza, nelle unità della mappa alla scala corrente. */
     /* ⏱️ 30/11 — e se non c'è un estremo vicino, il PUNTO MEDIO di un segmento (`puntoSnapDisegno`); dal 01/12, prima
        del medio, l'INCROCIO di due linee. */
-    const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale);
+    const _aperto=D2.tratti[D2.tratti.length-1], _da=(_aperto && _aperto.aperto) ? _aperto.pts[_aperto.pts.length-1] : null;
+    const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, _da);
     if(estremo){ mx=estremo.x; my=estremo.y; } else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }
     d2PushUndo();
     const ultimo=D2.tratti[D2.tratti.length-1];
@@ -7080,7 +7083,8 @@ function d2Move(e){
   if(D2.tool==='tratto' && D2._m){
     const p=d2EvtToCanvas(e);
     const mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale;
-    d2HoverSnap=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale);
+    { const _ap=D2.tratti[D2.tratti.length-1];
+      d2HoverSnap=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, (_ap && _ap.aperto) ? _ap.pts[_ap.pts.length-1] : null); }
     drawDesign2D();
   }
   if(d2dragPt>=0 && D2._m){ if(!d2dragPushed){ d2PushUndo(); d2dragPushed=true; } e.preventDefault(); const p=d2EvtToCanvas(e); const arr=activeProf(D2); let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale; my=Math.max(-D2.B*1.2,Math.min(D2.B*1.6,my)); mx=_snapXY(D2, mx); my=_snapXY(D2, my); if(arr[d2dragPt]) arr[d2dragPt]={x:+mx.toFixed(2),y:+my.toFixed(2)}; drawDesign2D(); renderScheda2D(); return; }

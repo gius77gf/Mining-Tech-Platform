@@ -25,7 +25,7 @@ import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CONTROPROVA = process.argv.includes("--controprova");
-/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo, sul medio e (01/12) sull'incrocio (gli scatti vanno GUARDATI) */
+/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo, sul medio e (01/12) sull'incrocio e sulla perpendicolare (gli scatti vanno GUARDATI) */
 const SCATTO = (process.argv.find((x) => x.startsWith("--scatto=")) || "").slice(9);
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8762;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -42,13 +42,15 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    (30/11), quindi la sua iniezione va applicata a quel file — il banco applica ogni riga al file che nomina */
 const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
 const DIFETTI = [
-  [PAGINA, `    const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale);
+  [PAGINA, `    const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, _da);
     if(estremo){ mx=estremo.x; my=estremo.y; } else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }`,
    `    mx=_snapXY(D2, mx); my=_snapXY(D2, my);`],
   [MODULO, `  const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);`,
    `  const m = null;`],
   /* 01/12 — senza l'incrocio, il cursore sull'incrocio non aggancia (o aggancia al medio) */
   [MODULO, `  if(x) return { ...x, tipo:'incrocio' };`, `  /* incrocio tolto */`],
+  /* 01/12 — senza la perpendicolare, il cursore sul piede non aggancia */
+  [MODULO, `  if(pp) return { ...pp, tipo:'perpendicolare' };`, `  /* perpendicolare tolta */`],
 ];
 
 const colpiti = new Set();
@@ -244,6 +246,28 @@ const t5 = await pg.evaluate(() => window.__genesi.D2.tratti);
 const p5 = t5[t5.length - 1]?.pts?.slice(-1)[0];
 dice(p5 && p5.x === +inc.x.toFixed(2) && p5.y === +inc.y.toFixed(2),
   `⛔ un click a 1 px dall'incrocio aggancia l'incrocio, al centimetro (letto: ${JSON.stringify(p5)}, incrocio ${JSON.stringify(inc)})`, t5);
+
+/* ⏱️ 01/12 — LA PERPENDICOLARE. Si chiude il tratto e se ne apre uno nuovo in P, sopra il segmento bersaglio; il
+   piede della perpendicolare da P (letto indietro) al segmento si CALCOLA dai punti letti, e il cursore vicino al
+   piede deve agganciarlo. P è scelto perché il piede cada lontano dal medio e dagli estremi del bersaglio. */
+await pg.click("#dtTrattoFine"); await pg.waitForTimeout(150);
+await clicCanvas(pg, bersaglio.x + (b2.x - bersaglio.x) * 0.95, 1);
+const t6 = await pg.evaluate(() => window.__genesi.D2.tratti), P = t6[t6.length - 1]?.pts?.[0];
+let piedeP = null;
+if (P) { const rx = b2.x - bersaglio.x, ry = b2.y - bersaglio.y, t = ((P.x - bersaglio.x) * rx + (P.y - bersaglio.y) * ry) / (rx * rx + ry * ry);
+  if (t > 0 && t < 1) piedeP = { x: bersaglio.x + t * rx, y: bersaglio.y + t * ry }; }
+dice(piedeP && Math.hypot(piedeP.x - medio.x, piedeP.y - medio.y) > 1.5 && Math.hypot(piedeP.x - b2.x, piedeP.y - b2.y) > 1.5,
+  `il piede della perpendicolare da ${JSON.stringify(P)} cade dentro il bersaglio, lontano dal medio e dagli estremi (${JSON.stringify(piedeP)})`, t6);
+await muoviA(pg, await vicinoA(pg, piedeP.x, piedeP.y, 1, 1));
+const hoverPerp = await pg.evaluate(() => window.__genesi.d2HoverSnap);
+if (SCATTO) await pg.locator("#d2-canvas").screenshot({ path: `${SCATTO}/snap-perpendicolare.png` });
+dice(hoverPerp && hoverPerp.tipo === "perpendicolare" && Math.abs(hoverPerp.x - piedeP.x) < 1e-9 && Math.abs(hoverPerp.y - piedeP.y) < 1e-9,
+  `l'anteprima aggancia al piede della PERPENDICOLARE e lo dichiara (letto: ${JSON.stringify(hoverPerp)})`, hoverPerp);
+await cliccaA(pg, await vicinoA(pg, piedeP.x, piedeP.y, 1, 1));
+const t7 = await pg.evaluate(() => window.__genesi.D2.tratti);
+const p7 = t7[t7.length - 1]?.pts?.slice(-1)[0];
+dice(p7 && p7.x === +piedeP.x.toFixed(2) && p7.y === +piedeP.y.toFixed(2),
+  `⛔ un click a 1 px dal piede aggancia il piede, al centimetro (letto: ${JSON.stringify(p7)}, piede ${JSON.stringify(piedeP)})`, t7);
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,
