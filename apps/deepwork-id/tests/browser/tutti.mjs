@@ -577,6 +577,8 @@ const BANCHI = [
   ["la guida di allineamento sul trascinamento di un foro · controprova", 'genesi-guida-allineamento.mjs', ['--controprova'], true],
   ["l'annulla premuto a metà di un trascinamento (G56b)", 'genesi-drag-annulla.mjs', []],
   ["l'annulla premuto a metà di un trascinamento · controprova", 'genesi-drag-annulla.mjs', ['--controprova'], true],
+  ["due fori che si toccano, trascinati uno sull'altro (01/12)", 'genesi-fori-che-si-toccano.mjs', []],
+  ["due fori che si toccano · controprova", 'genesi-fori-che-si-toccano.mjs', ['--controprova'], true],
   ["Genesi: una volata salvata porta l'identità di chi era collegato", 'genesi-autore-volata.mjs', []],
   ['autore della volata di Genesi · controprova', 'genesi-autore-volata.mjs', ['--controprova'], true],
   ["Genesi: ogni comando del Progetto 2D sta nella colonna della pagina", 'genesi-colonna-progetto.mjs', []],

@@ -47984,6 +47984,22 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(larghe, ["dEspl", "dInnSel", "dRoccia", "dRecNorma"], "le quattro tendine stanno in un campo a tutta riga");
     ok(pag.includes(".dc-wide{grid-column:1/-1}"), "e la classe che le allarga c'è nel foglio");
   });
+  test("Genesi · foriCheSiToccano: due fori più vicini della somma dei raggi, e chi non si può confrontare (01/12)", () => {
+    const P = { diam: 102 };
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: 0, my: 3 }, { mx: 3.5, my: 3 }], P), { coppie: [{ a: 0, b: 1, distanzaM: 0, stessoPunto: true }], senzaPosizione: 0, senzaDiametro: 0 }, "due fori nello stesso punto");
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: 0.08, my: 3 }], P).coppie.length, 1, "8 cm fra i centri con fori da 102 mm: si toccano");
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: 0.11, my: 3 }], P).coppie.length, 0, "11 cm: non si toccano");
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: 0.11, my: 3, diam: 250 }], P).coppie.length, 1, "col diametro PROPRIO del foro (250 mm) si toccano: vale il raggio di ciascuno");
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: null, my: 3 }, { mx: 0, my: "" }], P), { coppie: [], senzaPosizione: 2, senzaDiametro: 0 }, "un foro senza posizione si conta, non si confronta (`+null` farebbe 0 e lo metterebbe sull'origine)");
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: 0.05, my: 3 }], {}), { coppie: [], senzaPosizione: 0, senzaDiametro: 1 }, "senza diametro non si sa: si conta, non si assolve");
+    eq(genesi.foriCheSiToccano([{ mx: 0, my: 3 }, { mx: 0, my: 3 }], {}).coppie.length, 1, "ma due fori nello stesso punto si toccano anche senza diametro");
+    eq(genesi.foriCheSiToccano(null, P), { coppie: [], senzaPosizione: 0, senzaDiametro: 0 }, "nessun foro");
+  });
+  test("Genesi · i fori che si toccano li dicono la scheda volata e la scheda del foro (01/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("rows.push({lab:'Fori che si toccano',cls:'sv-bad'") && pag.includes("rows.push(nonCalcolabile('Fori che si toccano',"), "la scheda volata ha la riga rossa e il caso non calcolabile");
+    ok(pag.includes("const _tocchi=foriCheSiToccano(D2.holes, D2).coppie.filter(c=>c.a===D2.sel||c.b===D2.sel)") && pag.includes("+toccaTx\n    +posTx"), "e la scheda del foro scelto lo dice sotto la sua posizione");
+  });
   test("Genesi · il visore della nuvola: «Carica 3D» alto quanto un dito (01/12)", () => {
     /* Misurato a 390 e 320 px nel visore (`nuvola-poc.html`): l'unico comando sotto i 44 px era «Carica 3D», 39. */
     const v = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");

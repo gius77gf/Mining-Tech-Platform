@@ -2889,6 +2889,30 @@ export function valoreDiForo(h, campo, progetto){
   const p = _numForo(progetto && progetto[campo]);
   return Number.isFinite(p) ? p : null;
 }
+/* ⏱️ 01/12 — DUE FORI CHE SI TOCCANO (voce aperta dal 14/09 in docs/RICERCA_CONTINUA_GENESI.md: «controllare che due
+   fori non si sovrappongano», mai fatta). Fino a oggi la distanza dal foro più vicino si calcolava solo per il foro
+   SCELTO, nella sua scheda: due fori disegnati uno sull'altro (un doppio tocco, un file importato due volte) non li
+   diceva nessuno, e contavano due volte carica, metri perforati e MIC.
+   È un fatto geometrico, non una soglia: due fori si toccano al colletto quando la distanza fra i centri è minore
+   della somma dei loro raggi (il diametro di ognuno, il suo o quello del progetto: `valoreDiForo`). Nessuna
+   distanza «di sicurezza» qui: quella sarebbe una scelta del fondatore.
+   Un foro senza posizione leggibile non si può confrontare: si CONTA (`senzaPosizione`), non si assolve. Due fori
+   con la stessa posizione si toccano anche senza diametro; con posizioni diverse e un diametro illeggibile non si
+   sa — si conta in `senzaDiametro`. `a` e `b` sono gli indici nell'elenco dei fori. */
+export function foriCheSiToccano(holes, progetto){
+  const leggibile = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);   // `+null` fa 0
+  const H = []; let senzaPosizione = 0;
+  (holes || []).forEach((h, i) => { if (h && leggibile(h.mx) && leggibile(h.my)) H.push({ i, h }); else senzaPosizione++; });
+  const coppie = []; let senzaDiametro = 0;
+  for (let a = 0; a < H.length; a++) for (let b = a + 1; b < H.length; b++) {
+    const p = H[a].h, q = H[b].h, d = Math.hypot(+p.mx - +q.mx, +p.my - +q.my);
+    if (d === 0) { coppie.push({ a: H[a].i, b: H[b].i, distanzaM: 0, stessoPunto: true }); continue; }
+    const dp = valoreDiForo(p, 'diam', progetto), dq = valoreDiForo(q, 'diam', progetto);
+    if (!(dp > 0) || !(dq > 0)) { senzaDiametro++; continue; }
+    if (d < (dp + dq) / 2000) coppie.push({ a: H[a].i, b: H[b].i, distanzaM: d, stessoPunto: false });
+  }
+  return { coppie, senzaPosizione, senzaDiametro };
+}
 /* F6b — DOVE STA IL PIEDE DEL FORO, in pianta, rispetto al colletto: un foro
    lungo L e inclinato di θ dalla verticale ha il piede L·sin θ più avanti,
    verso la faccia. Lunghezza e inclinazione sono quelle che VALGONO per quel

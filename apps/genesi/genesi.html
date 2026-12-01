@@ -1517,7 +1517,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -7477,6 +7477,10 @@ function renderInspector(){
      letto per un'azione in più. Nessun aggancio alla griglia qui: chi
      scrive un numero a mano lo vuole esatto, l'aggancio è per chi
      disegna col mouse. */
+  /* ⏱️ 01/12 — se QUESTO foro si tocca con un altro (`foriCheSiToccano`), la scheda lo dice subito sotto la riga
+     della posizione: è il posto dove chi ha appena toccato il foro guarda. */
+  const _tocchi=foriCheSiToccano(D2.holes, D2).coppie.filter(c=>c.a===D2.sel||c.b===D2.sel).map(c=>{ const j=c.a===D2.sel?c.b:c.a, o=D2.holes[j]; return (o&&o.seq!=null?o.seq:j)+1; });
+  const toccaTx=_tocchi.length ? '<div class="sv-bad" style="margin-top:5px;font-size:12px">⚠ si tocca con '+(_tocchi.length===1?'il foro ':'i fori ')+_tocchi.join(', ')+': due fori più vicini della somma dei loro raggi. Togline uno o spostalo.</div>' : '';
   const posTx='<div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
     +'<span style="'+_DI_GRUPPO+'"><span style="color:var(--mut2);font-size:12px">x</span>'
     +'<input id="diX" type="text" inputmode="decimal" value="'+gfix(h.mx,2)+'" style="width:66px" title="Posizione lungo la fila, in metri, dal primo foro. Oppure relativo al foro precedente: @dx;dy oppure @distanza<angolo"></span>'
@@ -7495,6 +7499,7 @@ function renderInspector(){
     ? '<div id="diCap" style="margin-top:5px;font-size:12px;color:#ef9a9a">⚠ <b style="color:inherit;margin-right:0">Non entra:</b> '+capienzaFrase(_capNo,'questo foro')+'. Riduci la carica, accorcia il borraggio o allunga il foro.</div>'
     : (_capLim ? '<div id="diCap" style="margin-top:5px;font-size:12px;color:#ffd54f">⚠ Al limite della capienza: '+capienzaFrase(_capLim,'questo foro')+'.</div>' : '');
   el.innerHTML='<div class="di-info"><b>Foro '+((h.seq!=null?h.seq:D2.sel)+1)+'</b><span>x&nbsp;'+gfix(h.mx,2)+'&nbsp;m · spalla&nbsp;'+gfix(h.my,1)+'&nbsp;m · vicino&nbsp;'+(isFinite(nn)?gfix(nn,1):'—')+'&nbsp;m'+distPrevTx+' · t&nbsp;'+gnum(h.tDet,1)+'&nbsp;ms'+(aMano?' (a mano)':'')+'</span>'
+    +toccaTx
     +posTx
     +ritTx
     +valoriForoHtml([D2.sel])
@@ -7683,6 +7688,19 @@ function renderScheda2D(){
   const _geoChe=_senzaGeo ? (_senzaGeo.che+'. '+_senzaGeo.come)
     : ('la maglia disegnata non dà due misure confrontabili (spalla '+gfix(B,2)+' m, interasse '+gfix(S,2)+' m).');
   const rows=[];
+  /* ⏱️ 01/12 — FORI CHE SI TOCCANO: due fori più vicini della somma dei loro raggi sono lo stesso foro disegnato due
+     volte o un punto messo per sbaglio, e contano due volte carica, metri e MIC. In rosso, e solo quando c'è: una
+     maglia sana non guadagna una riga. Se qualche foro non si può confrontare (posizione o diametro illeggibili),
+     la riga lo dice invece di tacere. */
+  { const _t=foriCheSiToccano(D2.holes, D2), _num=(i)=>{ const o=D2.holes[i]; return (o&&o.seq!=null?o.seq:i)+1; };
+    if(_t.coppie.length){
+      const elenco=_t.coppie.slice(0,4).map(c=>_num(c.a)+'–'+_num(c.b)).join(', ')+(_t.coppie.length>4?' e altre '+(_t.coppie.length-4):'');
+      rows.push({lab:'Fori che si toccano',cls:'sv-bad',valStr:_t.coppie.length+' '+(_t.coppie.length===1?'coppia':'coppie')+' <span>fori '+elenco+'</span>',
+        why:'due fori più vicini della somma dei loro raggi si toccano al colletto: di solito è lo stesso foro disegnato due volte, o un punto messo per sbaglio. Contano due volte carica, metri perforati e carica per ritardo. Toccane uno nella pianta e toglilo o spostalo.'});
+    } else if(_t.senzaPosizione || _t.senzaDiametro){
+      rows.push(nonCalcolabile('Fori che si toccano', (_t.senzaPosizione?_t.senzaPosizione+' '+(_t.senzaPosizione===1?'foro non ha':'fori non hanno')+' una posizione leggibile':'')
+        +(_t.senzaPosizione&&_t.senzaDiametro?'; ':'')+(_t.senzaDiametro?'manca il diametro di qualche foro':'')+': non si può dire se qualche foro si tocca con un altro.'));
+    } }
   if(!(_geoOk(S)&&_geoOk(B))) rows.push(nonCalcolabile('Rapporto S/B',_geoChe));
   else rows.push(badge(sb,'Rapporto S/B',gfix(sb,2),1.0,1.4,0.85,1.6,
     'spaziatura/spalla nel range tipico (1,0–1,4).',

@@ -3185,7 +3185,7 @@ grep -nE "overlap|sovrappos|distance.*hole.*hole|hole.*geometry.*check|boundary.
 
 ⚠️ **Output**: 0 linee esatte per questi pattern. Genesi **non valida**:
 
-- **Sovrapposizione fra fori**: nessun controllo che due fori non occupino lo stesso spazio 3D (dato che i fori sono su una griglia regolare senza variabilità geometrica, questo non è un rischio con `generaMaglia`, ma potrebbe esserlo se importati da rilievo boretrack o aggiusti manuali) [assente].
+- ✅ *01/12: fatto al colletto — `foriCheSiToccano` (due fori più vicini della somma dei loro raggi), riga rossa «Fori che si toccano» nella scheda volata e frase nella scheda del foro, banco `genesi-fori-che-si-toccano.mjs` col trascinamento vero. Non guardato: due fori INCLINATI che si incontrano in profondità.* **Sovrapposizione fra fori**: nessun controllo che due fori non occupino lo stesso spazio 3D (dato che i fori sono su una griglia regolare senza variabilità geometrica, questo non è un rischio con `generaMaglia`, ma potrebbe esserlo se importati da rilievo boretrack o aggiusti manuali) [assente].
 - **Distanza minima dal boundary della cava**: non c'è un vincolo su quanto il foro può stare vicino al limite della proprietà [assente].
 - ~~**Vincolo sul rapporto S/B**: nessun avviso se spacing non è fra 1,0 e 1,8 × burden [assente].**~~
   ⛔ **FALSO, corretto il 14/09 rileggendo il codice invece di fidarsi del
