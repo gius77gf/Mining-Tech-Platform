@@ -1522,7 +1522,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
          fattoreRoccia, x50DaMisure, misureScritte, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
-         quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, isoPasso,
+         quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          fileDeiFori, unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
@@ -6412,8 +6412,25 @@ function drawIsocrone2D(ctx,g){
     ctx.fillStyle='rgba(13,10,6,.9)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1; ctx.stroke();
     ctx.fillStyle=col; ctx.fillText(txt,0,0.5); ctx.restore(); nEtich++;
   });
+  /* ⏱️ 01/12 — le frecce di primo movimento: una per foro, perpendicolare alle isocrone, verso i fori già partiti
+     (`frecceDiPrimoMovimento`, dallo stesso campo dei tempi). Partono dal bordo del foro; dove il modulo non dà un
+     verso (tempi uguali, foro senza tempo) non si disegna niente. */
+  const frecce=frecceDiPrimoMovimento(H, h2), lung=Math.max(14, Math.min(30, 0.5*sp*g.scale));
+  let nFrecce=0;
+  frecce.forEach((f,k)=>{
+    if(f.ux===null) return;
+    const [cx,cy]=pos[k];
+    /* la punta si ferma 4 px prima della faccia libera: oltre non c'è roccia, e sul telefono toccava le scritte del fronte */
+    let L=lung; if(f.uy<0){ const yFaccia=g.faceY+interpProf(D2.profilo, f.x)*g.scale; L=Math.min(L, (cy-yFaccia-4)/(-f.uy)-8); }
+    if(L<6) return;
+    const x0=cx+f.ux*8, y0=cy+f.uy*8, x1=cx+f.ux*(8+L), y1=cy+f.uy*(8+L), a=Math.atan2(f.uy,f.ux);
+    const punta=()=>{ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-6*Math.cos(a-0.45),y1-6*Math.sin(a-0.45)); ctx.lineTo(x1-6*Math.cos(a+0.45),y1-6*Math.sin(a+0.45)); ctx.closePath(); };
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.strokeStyle='rgba(8,6,3,.6)'; ctx.lineWidth=3.6; ctx.stroke(); punta(); ctx.fillStyle='rgba(8,6,3,.6)'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.strokeStyle='rgba(240,232,216,.9)'; ctx.lineWidth=1.6; ctx.stroke(); punta(); ctx.fillStyle='rgba(240,232,216,.95)'; ctx.fill();
+    nFrecce++;
+  });
   ctx.restore();
-  return {passo:passo, n:nEtich};
+  return {passo:passo, n:nEtich, frecce:nFrecce};
 }
 /* ===== G5 — la mappa dell'energia disegnata sulla pianta =====
    Ogni foro colora il blocco di roccia che serve davvero. I bordi seguono il
@@ -6907,7 +6924,11 @@ function drawDesign2D(){
   ctx.fillStyle='#f0e8d8'; ctx.textAlign='right'; ctx.font="600 12px 'Barlow Condensed',sans-serif";
   ctx.fillText(_ricPlur(H.length,'foro','fori')+' · '+D2.file+(D2.file>1?' file':' fila')+' · '+(selInnesco()?selInnesco().short:'Nonel')+' '+D2.ritardo+' ms', W-padX, yRiep);
   if(isoInfo){ ctx.fillStyle=isoColore(.35); ctx.textAlign='right'; ctx.font="600 11px 'Barlow Condensed',sans-serif";
-    ctx.fillText('isocrone ogni '+isoInfo.passo+' ms · ultimo foro a '+Math.round(D2.lastDet||0)+' ms', W-padX, yIso); }
+    /* con le frecce, la loro spiegazione sulla stessa riga; se non ci sta, cede prima «ultimo foro a…» (che la linea
+       del tempo dice già), e solo dopo la spiegazione */
+    const _base='isocrone ogni '+isoInfo.passo+' ms', _ult=' · ultimo foro a '+Math.round(D2.lastDet||0)+' ms', _fr=isoInfo.frecce?' · frecce: primo movimento':'';
+    const _posto=W-2*padX-4, _riga=[_base+_ult+_fr, _base+_fr, _base+_ult].find(s=>ctx.measureText(s).width<=_posto)||_base;
+    ctx.fillText(_riga, W-padX, yIso); }
   if(D2.rel || eneInfo) _legendaDisegna(ctx,gGeo,_leg,_legRighe);      // una legenda per volta in fondo alla pianta: due si sovrapporrebbero
   ritaglia();    // i punti del fronte, del tratto e le guide sono di nuovo contenuto
   if(D2.tool==='fronte'||D2.tool==='piede'){ const arr=activeProf(D2); arr.forEach((p,k)=>{ const X=mx2(p.x), Y=my2(p.y); ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.fillStyle=(k===D2.selPt)?'#fff':(D2.tool==='piede'?'#ffe27a':'#ffd54f'); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#ff6d00'; ctx.stroke(); }); }

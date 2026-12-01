@@ -4333,14 +4333,41 @@ export function tempoInPunto(px,py,H,h2){
     St+=w*t; Stx+=w*dx*t; Sty+=w*dy*t;
   }
   const dm=Math.sqrt(dmin);
-  if(W<=0) return {t:null, dmin:dm};
+  if(W<=0) return {t:null, dmin:dm, gx:null, gy:null};
   const lam=1e-3*W*h2;                                       // regolarizzazione su b,c: regge i fori allineati
   const a11=W,a12=Sx,a13=Sy, a22=Sxx+lam,a23=Sxy, a33=Syy+lam;
   const det=a11*(a22*a33-a23*a23) - a12*(a12*a33-a23*a13) + a13*(a12*a23-a22*a13);
-  if(!isFinite(det) || Math.abs(det)<1e-12) return {t:St/W, dmin:dm};
+  if(!isFinite(det) || Math.abs(det)<1e-12) return {t:St/W, dmin:dm, gx:null, gy:null};
   const d0=St*(a22*a33-a23*a23) - a12*(Stx*a33-a23*Sty) + a13*(Stx*a23-a22*Sty);
   const t=d0/det;
-  return {t:isFinite(t)?t:St/W, dmin:dm};
+  /* ⏱️ 01/12 — e la PENDENZA del piano, che il conto aveva già: (gx, gy) in ms per metro, regola di Cramer sulle
+     colonne di b e c. È la direzione in cui il tempo cresce; il primo movimento della roccia va al contrario
+     (`frecceDiPrimoMovimento`). Il tempo `t` resta quello di prima, cifra per cifra. */
+  const db=a11*(Stx*a33-a23*Sty) - St*(a12*a33-a23*a13) + a13*(a12*Sty-Stx*a13);
+  const dc=a11*(a22*Sty-Stx*a23) - a12*(a12*Sty-Stx*a13) + St*(a12*a23-a22*a13);
+  const gx=db/det, gy=dc/det;
+  return {t:isFinite(t)?t:St/W, dmin:dm, gx:isFinite(gx)?gx:null, gy:isFinite(gy)?gy:null};
+}
+/* ⏱️ 01/12 — LE FRECCE DI PRIMO MOVIMENTO (delta dal meccanismo, `reports/Genesi come migliorare ogni aspetto.md`,
+   sezione 2: BlastLogic e DataBlast disegnano accanto alle isocrone il verso in cui la roccia si muove per prima —
+   «il materiale si muove di solito perpendicolare alle isocrone» — verso i fori già sparati). Il campo dei tempi è
+   quello delle isocrone (`tempoInPunto`), quindi la freccia è perpendicolare alle curve che si vedono, per
+   costruzione. Una per foro, nel suo punto.
+   ⛔ Dove non c'è un verso non si inventa: un foro senza tempo suo (`tDet` non numerico) o con la pendenza sotto
+   `soglia` ms/m (tempi tutti uguali: la volata parte insieme e il campo non dice da che parte) dà `ux:null` con la
+   ragione, mai una freccia in una direzione qualunque. */
+export function frecceDiPrimoMovimento(H, h2, soglia = 0.5){
+  const F = Array.isArray(H) ? H : [];
+  return F.map((h, i) => {
+    const x = h && Number.isFinite(+h.mx) ? +h.mx : null, y = h && Number.isFinite(+h.my) ? +h.my : null;
+    if (x === null || y === null) return { i, x, y, ux: null, uy: null, msm: null, ragione: 'senzaPosizione' };
+    if (!(h.tDet !== null && h.tDet !== '' && Number.isFinite(+h.tDet))) return { i, x, y, ux: null, uy: null, msm: null, ragione: 'senzaTempo' };
+    const r = tempoInPunto(x, y, F, h2);
+    if (r.gx === null || r.gy === null) return { i, x, y, ux: null, uy: null, msm: null, ragione: 'senzaVicini' };
+    const n = Math.hypot(r.gx, r.gy);
+    if (!(n >= soglia)) return { i, x, y, ux: null, uy: null, msm: +n.toFixed(2), ragione: 'tempiUguali' };
+    return { i, x, y, ux: -r.gx / n, uy: -r.gy / n, msm: +n.toFixed(2), ragione: '' };
+  });
 }
 export function passoIsocrone(passoScelto, ultimaDetonazione){
   if(passoScelto>0) return passoScelto;

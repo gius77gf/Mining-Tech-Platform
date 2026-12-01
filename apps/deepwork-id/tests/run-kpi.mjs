@@ -28169,6 +28169,22 @@ console.log("\n— Campo: i file che escono —");
     eq(lontano.t, null, "a cento metri nessun foro pesa: t null, non zero"); eq(+lontano.dmin.toFixed(3), +Math.hypot(91, 100).toFixed(3), "ma dmin dice quanto è lontano il più vicino");
     eq(v.tempoInPunto(1, 0, [{ mx: 0, my: 0 }, { mx: 3, my: 0 }], h2).t, 0, "fori senza tDet valgono 0 ms, il verso prudente");
   });
+  test("⛔ Genesi · frecceDiPrimoMovimento: perpendicolari alle isocrone, verso i fori già sparati, e nessun verso inventato", () => {
+    const h2 = Math.pow(1.15 * 3.5, 2), H = [];
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) H.push({ mx: i * 3.5, my: r * 3, tDet: i * 42 + r * 84 });
+    const g = v.tempoInPunto(7, 0, H, h2);
+    ok(Math.abs(g.gx - 12) < 0.2 && Math.abs(g.gy - 28) < 0.4, `la pendenza del piano è quella della sequenza: 42 ms ogni 3,5 m (12 ms/m) e 84 ogni 3 m (28): ${g.gx.toFixed(2)} · ${g.gy.toFixed(2)}`);
+    const F = v.frecceDiPrimoMovimento(H, h2), f = F[2];
+    ok(f.ux < -0.35 && f.ux > -0.45 && f.uy < -0.88 && f.uy > -0.95, `riga per riga, da sinistra: la freccia della prima fila va verso il fronte e un po' a sinistra, dove i fori sono già partiti (${f.ux.toFixed(2)}, ${f.uy.toFixed(2)})`);
+    ok(Math.abs((f.ux * g.gx + f.uy * g.gy) / Math.hypot(g.gx, g.gy) + 1) < 1e-6, "ed è proprio contraria alla pendenza dei tempi, cioè perpendicolare alle isocrone");
+    const M = H.map((h) => ({ ...h, tDet: (5 - h.mx / 3.5) * 42 + (h.my / 3) * 84 }));
+    ok(v.frecceDiPrimoMovimento(M, h2)[2].ux > 0.35, "con la sequenza da destra la freccia gira a destra");
+    const U = v.frecceDiPrimoMovimento(H.map((h) => ({ ...h, tDet: 100 })), h2)[0];
+    eq([U.ux, U.ragione], [null, "tempiUguali"], "tempi tutti uguali: nessun verso, e il perché");
+    const S = v.frecceDiPrimoMovimento([{ mx: 0, my: 0 }, { mx: 3, my: 0, tDet: 25 }, { mx: 6, my: 0, tDet: 50 }], h2)[0];
+    eq([S.ux, S.ragione], [null, "senzaTempo"], "un foro senza tempo suo non ha freccia (il campo lo conta 0 ms, la freccia no)");
+    eq(v.frecceDiPrimoMovimento(null, h2), [], "nessun foro: nessuna freccia");
+  });
   test("⛔ Genesi · passoIsocrone: quello scelto a schermo, se no la scala che dà al massimo dieci curve", () => {
     eq(v.passoIsocrone(7, 462), 7, "il passo scelto vince");
     eq(v.passoIsocrone(0, 462), 50, "462 ms: 50 dà 9 curve, 25 ne darebbe 18");
