@@ -1,8 +1,16 @@
 diff --git a/apps/genesi/genesi.html b/apps/genesi/genesi.html
-index 8ba5e4c8..f273b070 100644
+index 8ba5e4c8..b6f4b308 100644
 --- a/apps/genesi/genesi.html
 +++ b/apps/genesi/genesi.html
-@@ -1532,6 +1532,12 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+@@ -1266,6 +1266,7 @@ body.scr-sim #tl{bottom:80px}
+   <button class="btn sm" data-cam="1">Drone<span class="k">2</span></button>
+   <button class="btn sm" data-cam="2">Laterale<span class="k">3</span></button>
+   <button class="btn sm" data-cam="3">Libera<span class="k">4 / mouse</span></button>
++  <button class="btn sm" data-cam="4" id="camPianta" style="display:none">Pianta<span class="k">5</span></button>
+   <button class="btn sm" id="btnModella" style="margin-top:8px;border-color:rgba(255,171,0,.4)">✋ Modella fronte</button>
+   <div id="mdlTools" style="display:none;margin-top:8px">
+     <div style="font-size:10px;color:#d8cbb0;line-height:1.55;margin-bottom:7px;text-align:left;background:rgba(0,0,0,.28);border-radius:7px;padding:6px 8px">
+@@ -1532,6 +1533,12 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
  import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
  import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
  import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -15,7 +23,7 @@ index 8ba5e4c8..f273b070 100644
  /* Come si legge un numero scritto a mano: la convenzione è UNA e vive in
     shared/. Genesi era l'ultima delle sei a farsi la sua — è il monolite 3D e
     non caricava niente da shared/ — e leggeva «1.250» come 1,25 in silenzio.
-@@ -1930,8 +1936,79 @@ function lithoTint(){ const r=(typeof selRoccia==='function')&&selRoccia(); retu
+@@ -1930,8 +1937,83 @@ function lithoTint(){ const r=(typeof selRoccia==='function')&&selRoccia(); retu
  /* texture PBR procedurali (value-noise multi-ottava, generate una volta): albedo neutra ×tinta litotipo, roughness, normal.
     Set 'strat' con bancate orizzontali (sedimentarie) e 'mass' uniforme (granito/basalto). */
  const _rockTex={};
@@ -25,7 +33,7 @@ index 8ba5e4c8..f273b070 100644
 +const PRO = STILE==='pro';
 +/* PROVA «tecnico 2» (pro): curve di livello sulla roccia — una linea sottile ogni metro di quota, più marcata ogni
 +   cinque, larga un numero fisso di pixel (fwidth), solo sulle superfici ripide (fronte, cumulo), non sui piani */
-+function conLivelli(m, rilievo){
++function conLivelli(m, rilievo, coloreBase){
 +  /* rilievo nello SPAZIO del mondo (non nelle coordinate di trama): continuo da un pannello all'altro, quindi niente
 +     riquadri; stirato in orizzontale come gli strati del calcare. Due ottave di rumore a valori, pendenza per
 +     differenze finite, applicata alla normale in vista. `rilievo` 0 lo spegne (piazzale). */
@@ -33,12 +41,15 @@ index 8ba5e4c8..f273b070 100644
 +  m.onBeforeCompile=(sh)=>{
 +    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying float vNY;')
 +      .replace('#include <project_vertex>','#include <project_vertex>\n vWP=(modelMatrix*vec4(transformed,1.0)).xyz; vNY=normalize(mat3(modelMatrix)*objectNormal).y;');
++    if(coloreBase) sh.uniforms.uBase={ value:coloreBase };
++    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>', coloreBase ? '#include <color_fragment>\n diffuseColor.rgb=mix(uBase, diffuseColor.rgb, smoothstep(0.03,0.65,vWP.y));' : '#include <color_fragment>');
 +    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 +      varying vec3 vWP; varying float vNY;
 +      float h3(vec3 p){ p=fract(p*0.3183099+vec3(0.71,0.113,0.419)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 +      float vn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
 +        return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
 +                   mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
++      ${coloreBase?'uniform vec3 uBase;':''}
 +      float roccia(vec3 p){ return 0.45*vn(p*vec3(0.32,1.25,0.32)+vec3(0.0,0.37*vn(p*0.4),0.0)) + 0.35*vn(p*0.9+vec3(3.1,1.7,5.3)) + 0.20*vn(p*2.7+vec3(7.7,2.3,1.1)); }`)
 +      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 +      { float e=0.07, r0=roccia(vWP); vec3 g=vec3(roccia(vWP+vec3(e,0,0))-r0, roccia(vWP+vec3(0,e,0))-r0, roccia(vWP+vec3(0,0,e))-r0)/e;
@@ -47,9 +58,10 @@ index 8ba5e4c8..f273b070 100644
 +      { float h=vWP.y; float w1=max(fwidth(h),1e-4), w5=max(fwidth(h/5.0),1e-4);
 +        float l1=1.0-min(abs(fract(h+0.5)-0.5)/w1/0.9,1.0), l5=1.0-min(abs(fract(h/5.0+0.5)-0.5)/w5/1.4,1.0);
 +        float k=step(0.35,h)*(1.0-smoothstep(0.955,0.995,abs(vNY)));
++        l1*=1.0-smoothstep(0.12,0.30,w1); l5*=1.0-smoothstep(0.12,0.30,w5*5.0);   /* curve troppo fitte sullo schermo (meno di ~4 px fra l'una e l'altra) sfumano, come sulle carte */
 +        gl_FragColor.rgb*=1.0-k*max(l1*0.20,l5*0.42); }`);
 +  };
-+  m.customProgramCacheKey=()=>'roccia2-'+K;
++  m.customProgramCacheKey=()=>'roccia2-'+K+(coloreBase?'-base':'');
 +  return m;
 +}
 +const VIRIDIS=[0x440154,0x472d7b,0x3b528b,0x2c728e,0x21918c,0x28ae80,0x5ec962,0xaddc30,0xfde725];
@@ -76,7 +88,7 @@ index 8ba5e4c8..f273b070 100644
 +  const ord=etichetteMisura.filter(e=>e.parent).sort((a,b)=>(b.userData.priorita||0)-(a.userData.priorita||0));
 +  for(const e of ord){ e.getWorldPosition(_vP).project(cam);
 +    if(_vP.z>1){ e.visible=false; continue; }
-+    const k=Hh/(2*Math.tan(cam.fov*Math.PI/360)), cx=(_vP.x+1)/2*W, cy=(1-_vP.y)/2*Hh, hw=e.scale.x*k/2+3, hh=e.scale.y*k/2+2;
++    const k=Hh/(2*Math.tan(cam.fov*Math.PI/360)), cx=(_vP.x+1)/2*W, cy=(1-_vP.y)/2*Hh, hw=e.scale.x*k/2+6, hh=e.scale.y*k/2+3;
 +    const tocca=messe.some(m=>Math.abs(m[0]-cx)<hw+m[2] && Math.abs(m[1]-cy)<hh+m[3]);
 +    e.visible=!tocca; if(!tocca) messe.push([cx,cy,hw,hh]); } }
 +/* etichetta di misura: testo sul suo fondo scuro, sempre dritta verso chi guarda, alta `h` metri nel mondo */
@@ -97,7 +109,7 @@ index 8ba5e4c8..f273b070 100644
    const S=256, rnd=mulberry32(strat?71:131), h=new Float32Array(S*S);
    for(const oc of [[8,0.5],[24,0.28],[64,0.16],[128,0.06]]){
      const cells=oc[0], amp=oc[1], gN=cells+1, grid=new Float32Array(gN*gN);
-@@ -1948,11 +2025,13 @@ function rockTextures(strat){
+@@ -1948,11 +2030,13 @@ function rockTextures(strat){
        h[y*S+x]+=amp*((a*(1-sx)+b*sx)*(1-sy)+(c2*(1-sx)+d*sx)*sy);
      }
    }
@@ -112,7 +124,7 @@ index 8ba5e4c8..f273b070 100644
    const rough=mk(d=>{ for(let i=0;i<S*S;i++){ const v=Math.round(205+42*(1-h[i])); d[i*4]=v; d[i*4+1]=v; d[i*4+2]=v; d[i*4+3]=255; } });
    const normal=mk(d=>{ for(let y=0;y<S;y++)for(let x=0;x<S;x++){ const i=y*S+x;
      const dx=h[y*S+((x+1)%S)]-h[y*S+((x-1+S)%S)], dy=h[((y+1)%S)*S+x]-h[((y-1+S)%S)*S+x];
-@@ -1960,10 +2039,14 @@ function rockTextures(strat){
+@@ -1960,10 +2044,14 @@ function rockTextures(strat){
      d[i*4]=Math.round((nx/l*0.5+0.5)*255); d[i*4+1]=Math.round((ny/l*0.5+0.5)*255); d[i*4+2]=Math.round((1/l*0.5+0.5)*255); d[i*4+3]=255; } });
    return _rockTex[key]={ map:albedo, roughnessMap:rough, normalMap:normal };
  }
@@ -130,15 +142,15 @@ index 8ba5e4c8..f273b070 100644
      m.map=tx.map; m.roughnessMap=tx.roughnessMap; m.normalMap=tx.normalMap; m.normalScale=new THREE.Vector2(0.85,0.85); m.roughness=1;
    }
    return m;
-@@ -2360,6 +2443,7 @@ function buildSim(){
+@@ -2360,6 +2448,7 @@ function buildSim(){
  
  /* ============ costruzione scena 3D ============ */
  let filePannelli = new Map();   // le file del fronte coi fori in ordine lungo il fronte (rigonfiamento continuo)
-+let lineeProgetto=[];
++let lineeProgetto=[], righelloMat=null;
  let panels=[], chunkMeshes=[], jetPts=null, gonnaPts=null, curtainPts=null, cloudSprites=[], pileMesh=null, pileGeo=null, xrayGroup=null, xrayCyls=[], ghostWall=null;
  let quotaFloor=null, quotaBench=null;   // piazzale e banco: servono alla mappa delle quote
  /* ===== MAPPA DELLE QUOTE (altimetria) =====
-@@ -2468,6 +2552,12 @@ function applyLook(name){
+@@ -2468,6 +2557,12 @@ function applyLook(name){
    hemiL.color.setHex(L.hemi[0]); hemiL.groundColor.setHex(L.hemi[1]); hemiL.intensity=L.hemi[2];
    sun.color.setHex(L.sun[0]); sun.intensity=L.sun[1]; sun.position.set(L.sun[2][0],L.sun[2][1],L.sun[2][2]);
    renderer.toneMappingExposure=L.exp;
@@ -151,7 +163,7 @@ index 8ba5e4c8..f273b070 100644
  }
  applyLook('tech');   // Studio Tecnico = look di default (direzione approvata); ?look= lo sovrascrive in dev
  /* flash di detonazione (innesto Ora d'oro): PointLight impulsiva al colletto, segue la sequenza reale, niente ombre */
-@@ -2475,16 +2565,27 @@ const detFlash = new THREE.PointLight(0xffa040, 0, 34, 2); scene.add(detFlash);
+@@ -2475,37 +2570,51 @@ const detFlash = new THREE.PointLight(0xffa040, 0, 34, 2); scene.add(detFlash);
  /* bloom SELETTIVO vendorizzato (innesto Ora d'oro): threshold alto → fioriscono solo flash e alte luci, solo su qualità Piena */
  let composer = null;
  function refreshComposer(){
@@ -164,6 +176,9 @@ index 8ba5e4c8..f273b070 100644
 +    const ao=new N8AOPass(scene, cam, innerWidth, innerHeight);
 +    ao.configuration.aoRadius=2.2; ao.configuration.distanceFalloff=1.0; ao.configuration.intensity=2.6; ao.configuration.color=new THREE.Color(0x000000);
 +    ao.configuration.halfRes=true; ao.setQualityMode(qLevel==='Piena'?'Medium':'Performance');
++    /* N8AO disegna la scena in un SUO bersaglio senza multicampionamento: tutti i bordi uscivano seghettati (misurato al
++       bordo del cumulo in pianta). Si accende lì il campionamento multiplo */
++    if(ao.beautyRenderTarget){ ao.beautyRenderTarget.samples=4; ao.beautyRenderTarget.dispose(); }
 +    ao.configuration.gammaCorrection=true;   /* la conversione in sRGB la fa N8AO, che è l'ultimo passo: con un OutputPass dopo era fatta due volte (immagine slavata) */
 +    composer.addPass(ao); window.__aoPass=ao; return; }
    if(qLevel!=='Piena'){ if(composer){ composer.dispose&&composer.dispose(); } composer=null; return; }
@@ -181,7 +196,12 @@ index 8ba5e4c8..f273b070 100644
    staticGroup = new THREE.Group(); dynGroup = new THREE.Group();
    scene.add(staticGroup); scene.add(dynGroup);
    const { Lm, H } = SIM;
-@@ -2496,16 +2597,16 @@ function buildScene(){
+   const DPT = SIM.depth || SPALLA;                            // profondità totale scavata (multi-fila)
+   const maxCz = Math.max(0, ...SIM.fori.map(f=>f.cz));        // offset cresta massimo (fronte sagomato importato)
+-  renderer.shadowMap.enabled = (qLevel!=='Base');           // ombre off su qualità Base
++  renderer.shadowMap.enabled = (qLevel!=='Base') && !PRO;  // ombre off su qualità Base; nel pro niente ombre proiettate (gli strumenti d'ingegneria non le usano: la profondità la dà l'occlusione ambientale)
+   sun.target.position.set(Lm/2, 0, -4); sun.target.updateMatrixWorld();
+   const _lt = lithoTint();                                   // colore del litotipo scelto in progettazione
    /* DIORAMA "solo volata" (linea Deepwork): niente piazzale infinito ne spalle — solo il blocco, un grembiule di terreno per il cumulo e un accenno di banco dietro */
    /* a terra la variante NON stratificata: le bande da parete sul piazzale
       sembravano strisce che "disegnano" l'area di lancio (fondatore 25/07) */
@@ -201,7 +221,7 @@ index 8ba5e4c8..f273b070 100644
    uvDelMondo(_benchGeo, _benchPos);
    const bench = new THREE.Mesh(_benchGeo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0));
    bench.position.copy(_benchPos); bench.castShadow = true; bench.receiveShadow = true; staticGroup.add(bench); quotaBench = bench;
-@@ -2516,8 +2617,9 @@ function buildScene(){
+@@ -2516,8 +2625,9 @@ function buildScene(){
       netti (in qualità Base, senza trama, a tutta parete). Qui la parete si stacca dal blocco di metà del suo rilievo
       più quello del blocco, più 2 cm: non si toccano in nessun punto. */
    const _ampParete = D2.presplit?0.12:0.5, _staccoParete = _ampParete/2 + 0.35/2 + 0.02;
@@ -212,7 +232,7 @@ index 8ba5e4c8..f273b070 100644
    backWall.receiveShadow = true; staticGroup.add(backWall);
    /* presplit: mezzifondelli (halfcast) sul nuovo fronte — mezze canne verticali
       equispaziate, firma del taglio ben riuscito; parete resa più liscia sopra */
-@@ -2566,19 +2668,71 @@ function buildScene(){
+@@ -2566,19 +2676,71 @@ function buildScene(){
    /* pannelli per-foro (il fronte da sparare; le file dietro stanno più in profondità).
       Rumore continuo nel mondo (bordi combacianti) + texture sfalsata per pannello + shear di inclinazione → parete unica e naturale, non "riquadri". */
    panels = [];
@@ -271,7 +291,7 @@ index 8ba5e4c8..f273b070 100644
 +    for(let x=0; x<=Lm+0.01; x+=10){ const xm=Math.min(x,Lm); const et=etichetta(gnum(x,0)+' m', xm, Hmax+1.55, -0.4, 1.0); if(x>0 && x+10<=Lm+0.01) et.userData.priorita=0.5; staticGroup.add(et);
 +      const tk=new LineGeometry(); tk.setPositions([xm,Hmax+0.08,-0.4, xm,Hmax+0.9,-0.4]); const tm=new LineMaterial({ color:0xd8d3ca, linewidth:1.2, transparent:true, opacity:0.8 }); tm.resolution.set(innerWidth,innerHeight); staticGroup.add(new Line2(tk,tm)); }
 +    { const xr=Lm+1.4, zr=-0.3, pts=[xr,0,zr, xr,Hmax,zr]; for(let y=0;y<=Hmax+0.01;y+=1){ const L=(y%5===0)?0.7:0.35; pts.push(xr,y,zr, xr+L,y,zr); }
-+      const rg=new LineSegmentsGeometry(); rg.setPositions(pts); const rm=new LineMaterial({ color:0xd8d3ca, linewidth:1.2, transparent:true, opacity:0.85 }); rm.resolution.set(innerWidth,innerHeight); staticGroup.add(new LineSegments2(rg,rm));
++      const rg=new LineSegmentsGeometry(); rg.setPositions(pts); const rm=new LineMaterial({ color:0xd8d3ca, linewidth:1.2, transparent:true, opacity:0.85 }); rm.resolution.set(innerWidth,innerHeight); staticGroup.add(new LineSegments2(rg,rm)); righelloMat=rm;
 +      for(let y=5;y<=Hmax+0.01;y+=5) staticGroup.add(etichetta(gnum(y,0)+' m', xr+1.9, y, zr, 0.9)); }
 +    /* (il contorno del banco è stato provato e tolto: dove il banco tocca il fronte si leggeva come una fessura; la forma la dà l'occlusione ambientale) */
 +  }
@@ -288,7 +308,7 @@ index 8ba5e4c8..f273b070 100644
    /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
    filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
    for(const l of filePannelli.values()) l.sort((a,b)=>SIM.fori[a].x-SIM.fori[b].x);
-@@ -2685,13 +2839,15 @@ function buildScene(){
+@@ -2685,13 +2847,15 @@ function buildScene(){
    /* tre sassi diversi = tre semi diversi; il corpo è quello di `jitterGeo`,
       che adesso il seme lo prende come argomento invece di tenerlo inchiodato */
    const geos = [0,1,2].map(k=>jitterGeo(new THREE.IcosahedronGeometry(0.6,0), 0.26, 11+k));
@@ -305,7 +325,7 @@ index 8ba5e4c8..f273b070 100644
      im.userData.offset = k*per; im.frustumCulled = false;
      dynGroup.add(im); chunkMeshes.push(im);
    }
-@@ -2710,7 +2866,7 @@ function buildScene(){
+@@ -2710,7 +2874,7 @@ function buildScene(){
         misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
         invece di restare puntini separati (provato a misura 1,1 con le misure per particella: colonne di puntini) */
      const m = new THREE.PointsMaterial({ size:2.6, map:SOFT, transparent:true, opacity:0.42,
@@ -314,7 +334,18 @@ index 8ba5e4c8..f273b070 100644
      m.onBeforeCompile = polvereAPunti;
      jetPts = new THREE.Points(g,m); jetPts.frustumCulled=false; dynGroup.add(jetPts);
    }
-@@ -2767,6 +2923,21 @@ function buildScene(){
+@@ -2760,6 +2924,10 @@ function buildScene(){
+        aveva creste a zigzag. Ombreggiatura morbida, e la trama in coordinate di mondo come il piazzale (prima una
+        sola trama da 8 m stirata su tutta la griglia). Le altezze NON cambiano: sono quelle del deposito. */
+     pileMesh = new THREE.Mesh(pileGeo, matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0));
++    /* PROVA pro: il piede del cumulo prende il colore del piazzale negli ultimi 60 cm, come il materiale fine che si
++       confonde col suolo — e il bordo, che segue le celle della griglia, non si legge più come una scaletta */
++    if(PRO){ const pc=pileMesh.material.color.clone(), fc=rockMat(shade(lithoTint(),0.6), true).color.clone();
++      pileMesh.material=conLivelli(new THREE.MeshStandardMaterial({ color:pc, roughness:1, metalness:0 }), qLevel==='Base'?0:0.25, fc); }
+     pileMesh.position.set(gx0+(NX-1)*cell/2, 0, gz0+(NZ-1)*cell/2);
+     pileMesh.frustumCulled=false; pileMesh.receiveShadow = true;
+     dynGroup.add(pileMesh);
+@@ -2767,6 +2935,21 @@ function buildScene(){
    buildTicks();
    updateInfochip();
    applyCamera(camIdx, true);
@@ -336,7 +367,7 @@ index 8ba5e4c8..f273b070 100644
    renderSim(0, true);
  }
  
-@@ -2838,7 +3009,13 @@ function uvDelMondo(g, pos){
+@@ -2838,7 +3021,14 @@ function uvDelMondo(g, pos){
  const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Euler();
  let evPtr = 0, hgtNow = null, hgtDisp = null, lastEvPtr = -1;
  
@@ -347,10 +378,11 @@ index 8ba5e4c8..f273b070 100644
 +  if(STILE==='tecnico'||PRO) dynGroup.children.forEach(o=>{ if(o.isPoints||o.isSprite) o.layers.set(1); });
 +  if(PRO) for(const q of lineeProgetto) q.l.visible = q.tratteggio ? t>0 : !(t>0);
 +  if(PRO && spostLinee) spostLinee.visible = SPOSTAMENTI && t>=T_FINE;
++  if(PRO && righelloMat) righelloMat.opacity = t>0 ? 0.35 : 0.85;   /* dopo lo sparo il righello è un riferimento del progetto, come il ciglio tratteggiato */
    const S = SIM; if(!S) return;
    const { H } = S;
    const bs = CAL.bulge.inizioDopoDetonazioneS*1000, bd = CAL.bulge.durataS*1000, det = S.tDetach;
-@@ -2849,7 +3026,7 @@ function renderSim(t, force){
+@@ -2849,7 +3039,7 @@ function renderSim(t, force){
       istante DOPO la detonazione: durata e decadimento sono quelli di prima. */
    { let bf=null; for(const f of S.fori){ const dt=t-f.tDet; if(dt>0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f; }
      if(bf){ const dt=t-bf.tDet; detFlash.position.set(bf.x, bf.h*0.75, SPALLA+bf.cz+1.5); detFlash.intensity=46*Math.exp(-dt/26); }
@@ -359,7 +391,29 @@ index 8ba5e4c8..f273b070 100644
    /* pannelli: intatto -> bulge -> via */
    /* ⏱️ 29/11 (le modalità di sparo) — IL FRONTE SI GONFIA COME UNA SUPERFICIE, NON A LASTRE. Ogni pannello (il tratto di
       fronte di un foro) traslava in blocco del suo rigonfiamento: due fori vicini sparati a 42 ms l'uno dall'altro erano
-@@ -2965,8 +3142,14 @@ function renderSim(t, force){
+@@ -2927,11 +3117,18 @@ function renderSim(t, force){
+          il fianco attraversa il suolo dove il materiale finirebbe, dentro la cella, e il bordo si arrotonda.
+          Mai sopra −0,03 (sotto il piazzale) e mai sotto −0,45; le celle lontane dal cumulo restano a −0,45. */
+       const _md = S.grid.cell*Math.tan(CAL.muckpile.angoloRiposoDeg*Math.PI/180);
++      /* PROVA pro: la superficie DISEGNATA del cumulo sfumata con un nucleo 3×3 (1-2-1): in pianta il bordo seguiva le
++         celle della griglia e usciva a scalini. Solo il disegno: le altezze su cui si posano i sassi restano `hgtDisp` */
++      let HD=hgtDisp;
++      if(PRO){ HD=new Float32Array(NX*NZ); const w=[1,2,1];
++        for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ let s=0, sw=0;
++          for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){ const jx=ix+dx, jz=iz+dz; if(jx<0||jz<0||jx>=NX||jz>=NZ) continue; const ww=w[dx+1]*w[dz+1]; s+=ww*hgtDisp[jz*NX+jx]; sw+=ww; }
++          HD[iz*NX+ix]=s/sw; } }
+       const piede = (ix, iz)=>{ let m=0, v;
+-        if(ix>0 && (v=hgtDisp[iz*NX+ix-1])>m) m=v; if(ix<NX-1 && (v=hgtDisp[iz*NX+ix+1])>m) m=v;
+-        if(iz>0 && (v=hgtDisp[(iz-1)*NX+ix])>m) m=v; if(iz<NZ-1 && (v=hgtDisp[(iz+1)*NX+ix])>m) m=v;
++        if(ix>0 && (v=HD[iz*NX+ix-1])>m) m=v; if(ix<NX-1 && (v=HD[iz*NX+ix+1])>m) m=v;
++        if(iz>0 && (v=HD[(iz-1)*NX+ix])>m) m=v; if(iz<NZ-1 && (v=HD[(iz+1)*NX+ix])>m) m=v;
+         return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };
+-      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=hgtDisp[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }
++      for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){ const _h=HD[iz*NX+ix]; pa[(iz*NX+ix)*3+1] = _h>0.02 ? _h : piede(ix, iz); }
+       pileGeo.attributes.position.needsUpdate = true;
+       pileGeo.computeVertexNormals();
+     }
+@@ -2965,8 +3162,14 @@ function renderSim(t, force){
        Q4.setFromEuler(E3);
        M4.compose(V3.set(x,y,z), Q4, new THREE.Vector3(sc,sc*0.82,sc));
        im.setMatrixAt(k, M4);
@@ -375,7 +429,33 @@ index 8ba5e4c8..f273b070 100644
    }
    /* getti colletto */
    {
-@@ -9201,7 +9384,7 @@ function loop(now){
+@@ -3342,11 +3545,25 @@ const CAMS = [
+   { name:'drone',  pos:(S)=>[S.Lm/2+10, 55, -52],        tgt:(S)=>[S.Lm/2, 0, -6] },
+   { name:'lato',   pos:(S)=>[-34, 9, -16],               tgt:(S)=>[S.Lm*0.35, S.H*0.35, 0] },
+   { name:'libera', pos:null, tgt:null },
++  { name:'pianta', pos:null, tgt:null },
+ ];
++/* PROVA pro: la PIANTA — dall'alto, senza prospettiva come una carta: una camera molto alta con 8° di apertura (a
++   quella distanza la differenza dalla proiezione ortografica è sotto il pixel), rotazione bloccata, nebbia spostata
++   oltre la distanza. Inquadra fronte e cumulo con un margine, su qualunque forma dello schermo. */
++const PIANTA_FOV=8; let _nebbiaPrima=null;
++function entraPianta(){ const S=SIM, a=innerWidth/innerHeight, larg=S.Lm+(a<1?12:30), prof=a<1?58:66, t2=2*Math.tan(PIANTA_FOV*Math.PI/360);
++  const hVis=Math.max(prof, larg/a), D=hVis/t2;
++  cam.fov=PIANTA_FOV; cam.near=Math.max(0.1, D-120); cam.far=D+400; cam.updateProjectionMatrix();   /* il piano vicino a 10 cm con la camera a un chilometro toglieva precisione alla profondità: velo e rumore */
++  ctrl.target.set(S.Lm/2, 0, -14); cam.position.set(S.Lm/2, D, -14-0.6); ctrl.enableRotate=false; ctrl.update();
++  if(!_nebbiaPrima) _nebbiaPrima=[scene.fog.near, scene.fog.far]; scene.fog.near=D+200; scene.fog.far=D+900; }
++function escePianta(){ if(cam.fov!==PIANTA_FOV) return; cam.fov=aperturaCamera(innerWidth/innerHeight, APERTURA_CAMERA_DEG); cam.near=0.1; cam.far=1200; cam.updateProjectionMatrix(); ctrl.enableRotate=true;
++  if(_nebbiaPrima){ scene.fog.near=_nebbiaPrima[0]; scene.fog.far=_nebbiaPrima[1]; _nebbiaPrima=null; } }
++if(PRO){ const b=document.getElementById('camPianta'); if(b) b.style.display=''; }
+ function applyCamera(i, force){
+   camIdx = i;
+   document.querySelectorAll('[data-cam]').forEach((b,k)=>b.classList.toggle('on', k===i));
+   const c = CAMS[i];
++  if(c.name==='pianta'){ entraPianta(); return; } else escePianta();
+   if(c.pos){
+     cam.position.set(...c.pos(SIM));
+     ctrl.target.set(...c.tgt(SIM));
+@@ -9201,12 +9418,12 @@ function loop(now){
        cam.position.y += (Math.random()-0.5)*a*0.7;
      } else shakeT0 = -1;
    }
@@ -384,7 +464,13 @@ index 8ba5e4c8..f273b070 100644
    fpsTick(dt, document.body.classList.contains('scr-sim'));
  }
  
-@@ -9226,6 +9409,8 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
+ addEventListener('resize', ()=>{
+-  cam.aspect = innerWidth/innerHeight; cam.fov = aperturaCamera(cam.aspect, APERTURA_CAMERA_DEG); cam.updateProjectionMatrix();
++  cam.aspect = innerWidth/innerHeight; cam.fov = aperturaCamera(cam.aspect, APERTURA_CAMERA_DEG); cam.updateProjectionMatrix(); if(CAMS[camIdx] && CAMS[camIdx].name==='pianta') entraPianta();
+   renderer.setSize(innerWidth, innerHeight);
+   if(composer) composer.setSize(innerWidth, innerHeight);
+   /* 27/11 — la pianta è disegnata nella misura dello schermo: se lo schermo cambia larghezza
+@@ -9226,6 +9443,8 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
  if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
    window.__genesi = {
      seek:(ms)=>{ setPlaying(false); setSimT(ms, true); return simT; },
@@ -393,7 +479,7 @@ index 8ba5e4c8..f273b070 100644
      look:(name)=>applyLook(name),
      play:()=>setPlaying(true), pause:()=>setPlaying(false),
      rebuild, renderScheda2D, get SIM(){return SIM}, get P(){return P}, get D2(){return D2}, get simT(){return simT}, get GDB(){return GDB},
-@@ -9378,5 +9563,36 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+@@ -9378,5 +9597,36 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
    };
  }
  </script>
