@@ -1134,6 +1134,7 @@ momento.
 | **51** | Genesi: un promemoria fisso sul report della volata, accanto alla firma, con quello che la legge chiede dopo lo sparo (10 minuti per tutti; 60 minuti e il sorvegliante se un colpo non elettrico è mancato o in dubbio; nuovo foro ad almeno 20 cm), letto alla fonte (D.P.R. 128/1959, artt. 350–355) (01/12) | da decidere: sì, con gli articoli citati (consigliato), sì ma senza numeri, o no (vedi la sezione 51) |
 | **52** | Genesi: che faccia deve avere lo sparo nel 3D. Gli altri programmi lo mostrano «tecnico» (fondo grigio, ciglio rosso e piede blu, griglia, sassi colorati per velocità con la legenda, niente polvere); un fronte vero di calcare ha colature ruggine, terreno bruno in cima e detriti al piede. Le due versioni sono costruite in prova, fuori dall'app, e le immagini a confronto sono in conversazione; movimento, tempi e taratura non cambiano (01/12) | da decidere: tutt'e due con un interruttore (consigliato), solo «tecnico», solo «realistico», o lasciare com'è (vedi la sezione 52) |
 | **53** | Genesi: la «legge di progetto al 95%» delle vibrazioni si calcola con 1,645 volte lo scarto qualunque sia il numero di referti. Misurato su dati inventati: con 3 referti la superano 22 volate su 100, con 8 ne superano 9, invece di 5. La statistica la corregge (t di Student e allargamento per la distanza); la vibrazione prevista con pochi referti salirebbe (01/12) | da decidere: correzione piena (consigliato), solo il moltiplicatore, cambiare solo il nome sotto i 15-30 referti, o lasciare com'è — e se alzare da 3 a 5 i referti minimi (vedi la sezione 53) |
+| **54** | Genesi: il report della volata non dice il volume di roccia in posto che abbatte, e quindi nessuno avvisa quando supera i 5.000 m³, la soglia oltre cui l'art. 128 del D.P.R. 128/1959 chiede autorizzazione e avviso pubblico (competenza regionale) (01/12) | da decidere: volume sul report e avviso oltre 5.000 m³ (consigliato), solo il volume, o lasciare com'è (vedi la sezione 54) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3905,3 +3906,31 @@ rende la previsione inservibile, e che da **5** in su resta utile. Ti consiglier
 ⚠️ Perché non l'ho cambiato da solo: tocca un numero di **sicurezza** (la vibrazione prevista dove abita la
 gente) e lo fa **salire**. Una volata che oggi Genesi dà «sotto il limite» potrebbe passare «sopra»: va saputo
 da chi firma prima che succeda.
+
+## 54. Genesi: il volume della volata sul report, e l'avviso oltre i 5.000 m³ (art. 128)?
+
+**Che cosa c'è oggi.** La scheda e il report della volata dicono maglia, fori, cariche, consumo specifico,
+vibrazioni, gittata e costi — ma **non il volume di roccia in posto** che la volata abbatte. Il numero Genesi
+ce l'ha (spalla × interasse × altezza, foro per foro), solo non lo scrive da nessuna parte; e nessuna riga
+confronta quel volume con una soglia.
+
+**Che cosa dice la legge** (`reports/Genesi come migliorare ogni aspetto.md`, sezione 6, letta su Normattiva).
+D.P.R. 128/1959, **art. 128**: una volata «suscettibile di distaccare presumibilmente un volume di oltre **5000 m
+cubi** di roccia in posto» richiede un'**autorizzazione** e un «tempestivo pubblico avviso con manifesti murali»
+negli abitati vicini. Dopo la sentenza della Corte costituzionale 218/1988 la competenza è della **Regione**,
+quindi chi autorizza e come lo dice la Regione della cava — questo non l'ho controllato.
+
+**Le strade.**
+- **A — volume sul report, e avviso oltre i 5.000 m³** (consigliato): una riga «Volume in posto ≈ N m³» nella
+  scheda e nel foglio; oltre i 5.000 m³ un riquadro: «Volata oltre 5.000 m³ di roccia in posto: serve
+  l'autorizzazione e l'avviso pubblico (D.P.R. 128/1959, art. 128; competenza regionale)». Con un foro senza
+  misure il volume resta «non calcolabile», mai uno zero.
+- **B — solo il volume**, senza avviso.
+- **C — lasciare com'è.**
+
+Su una volata di prova dei nostri banchi (24 fori, maglia 3 × 3,5 m, banco 10 m) il volume sarebbe circa **2.500 m³**: sotto la
+soglia, quindi il riquadro non comparirebbe.
+
+**Una cosa che ho guardato e che NON va cambiata**: la carica massima per ritardo (MIC) Genesi la conta su una
+finestra di **8 ms**, come fanno BlastLogic e DataBlast. Per gli inneschi elettronici qualcuno usa 1–2 ms, che
+darebbe una MIC più bassa: tenere 8 ms sempre è la scelta più prudente, e la lascerei così.
