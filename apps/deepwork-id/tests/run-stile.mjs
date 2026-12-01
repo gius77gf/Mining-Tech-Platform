@@ -3522,6 +3522,12 @@ const VIETATI = [
      guardato le pagine: i JSON pubblicati tali e quali no. */
   [/\bVID_\d{6,}/, "la ripresa di riferimento di quell'origine"],
   [/\bdominio_validita\b/i, "il dominio di validità del modello, scritto come chiave"],
+  /* 01/12: la passata sui testi di Genesi ha trovato l'origine della taratura detta in due frasi, non in un numero:
+     «calibrato su volate vere» sotto il logo dell'accesso e «la dinamica osservata nelle volate reali» nella
+     finestra del consenso (la seconda anche smentita dalla misura del 01/12: decisione 47). Sono frasi che non
+     nascono per caso; il vocabolario del mestiere («volata», «osservato») resta libero. */
+  [/calibrat[oa]\s+su\s+volate\s+(vere|reali)/i, "l'origine della taratura, detta come «calibrato su volate vere»"],
+  [/osservat[ao]\s+nelle\s+volate\s+(vere|reali)/i, "l'origine della taratura, detta come «osservata nelle volate reali»"],
 ];
 
 test("regola 26: i dati di riferimento del fondatore non compaiono in nessuna superficie", () => {
@@ -3560,7 +3566,8 @@ test("regola 26: la controprova — rimessi i sei dati, la regola li vede tutti 
   const sano = senzaCommenti(leggi("index.html"));
   const finti = ["maglia 4,5×3,5", "archivio di 190 video", "6/23 volate misurate",
                  "il dominio di validità del modello",
-                 "riprese VID_20250606", "\"dominio_validita\": \"…\""];   // 03/09: i due del JSON di Genesi
+                 "riprese VID_20250606", "\"dominio_validita\": \"…\"",   // 03/09: i due del JSON di Genesi
+                 "v0.1 · calibrato su volate vere", "la dinamica osservata nelle volate reali"];   // 01/12: le due frasi
   const visti = [];
   for (let i = 0; i < VIETATI.length; i++) {
     /* si inietta in una COPIA in memoria, mai sul file: il core lo carica il
