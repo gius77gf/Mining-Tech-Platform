@@ -44470,7 +44470,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const titoli = (doc) => [...doc.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
     const testo = (doc) => doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
     const d = fa({}), doc = genesi.foglioReportVolata(d, DA(d, {})), S = sezioni(doc);
-    ok(doc.startsWith("<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><title>Report volata Genesi</title><style>") && doc.endsWith("</div></body></html>")
+    ok(doc.startsWith("<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Report volata Genesi</title><style>") && doc.endsWith("</div></body></html>")
       && doc.includes("<h1>Report volata — Genesi</h1><div class=\"sub\">Generato il 28/11/2026, 12:51:05 · progetto/stima, non misura di campo</div>"), "è un documento intero, e l'ora è quella che la pagina gli passa, non una letta qui");
     eq(titoli(doc), ["Pianta della volata", "Geometria", "Carica &amp; sequenza", "Cariche nel tempo", "Roccia", "Previsioni (PREVISTO — non misura)", "Stima economica (ordine di grandezza)", "Tabella dei fori"], "otto sezioni, in quest'ordine: la pianta apre, la tabella dei fori chiude");
     eq(S["Geometria"], { "Maglia (spalla × interasse)": "3,0 × 3,5 m", "Diametro foro": "102 mm", "Fori × file": "16 (8 × 2)", "Profondità / sottoperf.": "10 / 0,9 m", "Borraggio": "2,2 m", "Inclinazione": "0°", "Fronte": "26,3 m" }, "⛔ «Geometria», riga per riga");
@@ -44485,6 +44485,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     /* la larghezza che la pagina passa arriva ai due disegni */
     const stretto = genesi.foglioReportVolata(d, DA(d, { larghezza: 358 }));
     ok(/<svg [^>]*class="pianta" viewBox="0 0 358 /.test(stretto) && /<svg [^>]*class="tempi" viewBox="0 0 358 /.test(stretto) && /<svg [^>]*class="pianta" viewBox="0 0 680 /.test(doc), "⛔ la larghezza della finestra arriva alla pianta E al disegno delle cariche: a 358 tutt'e due si stringono");
+    /* ⏱️ 01/12 — e il foglio dice al telefono di usare la sua larghezza: senza `meta viewport` una finestra nuova si
+       impagina larga 980 px e si rimpicciolisce (misurato a 390 px: tutto il report al 40%), e la pianta disegnata
+       sulla larghezza del telefono qui sopra non serviva a niente. Una sola, dentro `<head>`. */
+    eq((doc.match(/<meta name="viewport" content="width=device-width, initial-scale=1">/g) || []).length, 1, "⛔ il foglio porta il suo meta viewport");
+    ok(doc.indexOf('<meta name="viewport"') < doc.indexOf("</head>") && doc.indexOf('<meta name="viewport"') > doc.indexOf("<head>"), "e sta dentro la testa del foglio");
     /* ⛔ fori disegnati diversi dalla griglia e valori propri */
     const dp = fa({}, (q) => { q.holes[2].kg = 0; q.holes[4].prof = 8.5; q.holes[4].stem = 1.5; q.holes.push({ ...q.holes[0], id: "x", mx: 30, my: 3 }); }), docp = genesi.foglioReportVolata(dp, DA(dp, {})), Sp = sezioni(docp);
     eq(titoli(docp)[4], "Fori con valori propri", "coi valori propri esce la sezione sua, dopo «Cariche nel tempo»");

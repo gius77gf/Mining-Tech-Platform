@@ -4976,7 +4976,10 @@ export function foglioReportVolata(progetto, daPagina){
      cui assomigliano. */
   const firma='<div class="firma"><div>Responsabile del tiro (nome e cognome)<span></span></div>'
     +'<div>Firma<span></span></div><div>Data e ora dello sparo<span></span></div></div>';
-  const doc='<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report volata Genesi</title><style>'
+  /* ⏱️ 01/12 — IL FOGLIO DICE AL TELEFONO DI USARE LA SUA LARGHEZZA. Senza `meta viewport` un telefono impagina la
+     finestra nuova come uno schermo largo 980 px e la rimpicciolisce: misurato a 390 px, tutto il report (testo da
+     13 px) si leggeva al 40%. La pianta era già disegnata sulla larghezza del telefono (`larghezza`), il resto no. */
+  const doc='<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Report volata Genesi</title><style>'
     +'body{font-family:system-ui,Arial,sans-serif;color:#1a1a1a;max-width:720px;margin:24px auto;padding:0 16px;font-size:13px}'
     +'h1{font-size:20px;margin:0 0 2px;color:#a05a00}.sub{color:#666;font-size:12px;margin-bottom:16px}'
     +'h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#a05a00;border-bottom:1px solid #e0c090;padding-bottom:3px;margin:16px 0 6px}'

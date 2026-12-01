@@ -104,6 +104,8 @@ const DIFETTI = [
    "      A.kpi.ppv<=B.kpi.ppv?'A':'B'],"],
   // 5b · e la riga che dichiara la base nel confronto
   ["    ['↳ base della previsione', _baseTx(A), _baseTx(B), null],\n", ""],
+  /* 01/12 · il foglio senza `meta viewport`: sul telefono si impagina a 980 px e si rimpicciolisce */
+  ['<meta name="viewport" content="width=device-width, initial-scale=1"><title>Report volata Genesi', '<title>Report volata Genesi'],
   /* 6 · IL FOGLIO PIÙ LARGO DELLA CARTA. Sullo schermo non si vede niente — il
      documento vive in un popup e nasce solo quando lo si stampa — e dalla
      stampante esce tagliato sul bordo destro.
@@ -278,6 +280,14 @@ async function larghezzaFoglio(b, pg, chi) {
   dice(m.doc <= m.win + 1 && m.sporgenti.length === 0
        && (!m.testoPiuADestra || m.testoPiuADestra.destra <= m.win + 1),
     `⛔ ${chi}: ci sta nella larghezza della carta (${CARTA_PX} px CSS)`, m);
+  /* ⏱️ 01/12 — E SUL TELEFONO. Il foglio si apre in una finestra nuova, e un telefono senza `meta viewport` la
+     impagina larga 980 px e la rimpicciolisce: misurato, tutto il report al 40%. La pagina sopra è aperta come un
+     computer (larghezza = finestra), quindi non poteva vederlo: qui si apre come un telefono (`isMobile`). */
+  const ctel = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p3 = await ctel.newPage(); await p3.setContent(html, { waitUntil: "load" }); await p3.waitForTimeout(200);
+  const tel = await p3.evaluate(() => ({ larga: window.innerWidth, doc: document.documentElement.scrollWidth }));
+  await ctel.close();
+  dice(tel.larga === 390 && tel.doc <= 391, `⛔ ${chi}: sul telefono si impagina sulla sua larghezza (390 px), non su 980 rimpicciolito`, tel);
 }
 
 const BASE = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, stem: 2.2, sub: 0.9,
