@@ -1,0 +1,166 @@
+diff --git a/apps/genesi/genesi.html b/apps/genesi/genesi.html
+index 8ba5e4c8..6144a264 100644
+--- a/apps/genesi/genesi.html
++++ b/apps/genesi/genesi.html
+@@ -1930,8 +1930,10 @@ function lithoTint(){ const r=(typeof selRoccia==='function')&&selRoccia(); retu
+ /* texture PBR procedurali (value-noise multi-ottava, generate una volta): albedo neutra ×tinta litotipo, roughness, normal.
+    Set 'strat' con bancate orizzontali (sedimentarie) e 'mass' uniforme (granito/basalto). */
+ const _rockTex={};
+-function rockTextures(strat){
+-  const key=strat?'s':'m'; if(_rockTex[key]) return _rockTex[key];
++const STILE = (new URLSearchParams(location.search).get('stile')||'');   /* PROVA 01/12: '' | 'tecnico' | 'realistico' */
++function rockTextures(strat, faccia){
++  const COL=(STILE==='realistico' && !!faccia), key=(strat?'s':'m')+(COL?'f':''); if(_rockTex[key]) return _rockTex[key];
++  const mask=new Float32Array(256*256);
+   const S=256, rnd=mulberry32(strat?71:131), h=new Float32Array(S*S);
+   for(const oc of [[8,0.5],[24,0.28],[64,0.16],[128,0.06]]){
+     const cells=oc[0], amp=oc[1], gN=cells+1, grid=new Float32Array(gN*gN);
+@@ -1948,11 +1950,13 @@ function rockTextures(strat){
+       h[y*S+x]+=amp*((a*(1-sx)+b*sx)*(1-sy)+(c2*(1-sx)+d*sx)*sy);
+     }
+   }
++  if(COL){ const rs=mulberry32(919); for(let k=0;k<34;k++){ const x0=Math.floor(rs()*S), w=2+Math.floor(rs()*7), a=0.35+rs()*0.65, y0=Math.floor(rs()*S*0.5);
++      for(let y=y0;y<S;y++){ const f=a*(1-(y-y0)/(S-y0))**0.5; for(let dx=0;dx<w;dx++){ const x=(x0+dx+Math.round(1.5*Math.sin(y*0.05+k))+S)%S, q=f*(1-Math.abs(dx-(w-1)/2)/w); h[y*S+x]-=0.08*q; mask[y*S+x]=Math.max(mask[y*S+x],q); } } } }
+   if(strat){ for(let y=0;y<S;y++){ const band=0.5+0.5*Math.sin(y*0.10+2.2*Math.sin(y*0.013)); const dk=band>0.84?-0.14:(band<0.12?-0.06:0); if(dk) for(let x=0;x<S;x++) h[y*S+x]+=dk; } }
+   let mn=1e9,mx=-1e9; for(let i=0;i<S*S;i++){ if(h[i]<mn)mn=h[i]; if(h[i]>mx)mx=h[i]; }
+   for(let i=0;i<S*S;i++) h[i]=(h[i]-mn)/((mx-mn)||1);
+   const mk=fill=>{ const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); const im=x.createImageData(S,S); fill(im.data); x.putImageData(im,0,0); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; };
+-  const albedo=mk(d=>{ for(let i=0;i<S*S;i++){ const v=Math.round(168+72*h[i]); d[i*4]=v; d[i*4+1]=v; d[i*4+2]=v; d[i*4+3]=255; } }); albedo.colorSpace=THREE.SRGBColorSpace;
++  const albedo=mk(d=>{ for(let i=0;i<S*S;i++){ const v=Math.round(168+72*h[i]), m=COL?Math.min(1,mask[i])*0.75:0; d[i*4]=Math.round(v*(1-m)+176*m); d[i*4+1]=Math.round(v*(1-m)+112*m); d[i*4+2]=Math.round(v*(1-m)+62*m); d[i*4+3]=255; } }); albedo.colorSpace=THREE.SRGBColorSpace;
+   const rough=mk(d=>{ for(let i=0;i<S*S;i++){ const v=Math.round(205+42*(1-h[i])); d[i*4]=v; d[i*4+1]=v; d[i*4+2]=v; d[i*4+3]=255; } });
+   const normal=mk(d=>{ for(let y=0;y<S;y++)for(let x=0;x<S;x++){ const i=y*S+x;
+     const dx=h[y*S+((x+1)%S)]-h[y*S+((x-1+S)%S)], dy=h[((y+1)%S)*S+x]-h[((y-1+S)%S)*S+x];
+@@ -1960,10 +1964,11 @@ function rockTextures(strat){
+     d[i*4]=Math.round((nx/l*0.5+0.5)*255); d[i*4+1]=Math.round((ny/l*0.5+0.5)*255); d[i*4+2]=Math.round((1/l*0.5+0.5)*255); d[i*4+3]=255; } });
+   return _rockTex[key]={ map:albedo, roughnessMap:rough, normalMap:normal };
+ }
+-function rockMat(col, smooth){
+-  const m = new THREE.MeshStandardMaterial({ color:col, roughness:0.97, metalness:0, flatShading:!smooth });
++function rockMat(col, smooth, faccia){
++  if(STILE==='tecnico') return new THREE.MeshStandardMaterial({ color:new THREE.Color(col).lerp(new THREE.Color(0xa4a6a8),0.7), roughness:0.92, metalness:0, flatShading:true });
++  const m = new THREE.MeshStandardMaterial({ color:col, roughness:0.97, metalness:0, flatShading:STILE==='realistico' ? true : !smooth });
+   if(typeof qLevel!=='undefined' && qLevel!=='Base'){
+-    const r=(typeof selRoccia==='function')&&selRoccia(); const tx=rockTextures(!r||r.strat!==false);
++    const r=(typeof selRoccia==='function')&&selRoccia(); const tx=rockTextures(!r||r.strat!==false, faccia);
+     m.map=tx.map; m.roughnessMap=tx.roughnessMap; m.normalMap=tx.normalMap; m.normalScale=new THREE.Vector2(0.85,0.85); m.roughness=1;
+   }
+   return m;
+@@ -2468,6 +2473,9 @@ function applyLook(name){
+   hemiL.color.setHex(L.hemi[0]); hemiL.groundColor.setHex(L.hemi[1]); hemiL.intensity=L.hemi[2];
+   sun.color.setHex(L.sun[0]); sun.intensity=L.sun[1]; sun.position.set(L.sun[2][0],L.sun[2][1],L.sun[2][2]);
+   renderer.toneMappingExposure=L.exp;
++  if(STILE==='realistico'){ sun.position.set(110, 48, -45); sun.intensity*=1.15; }
++  if(STILE==='tecnico'){ scene.background=new THREE.Color(0x4b4e53); scene.fog.color.setHex(0x4b4e53); scene.fog.near=400; scene.fog.far=1400;
++    hemiL.color.setHex(0xe8ecf0); hemiL.groundColor.setHex(0x3a3630); hemiL.intensity=0.55; sun.color.setHex(0xffffff); sun.intensity=1.05; ambL.intensity=0.25; }
+ }
+ applyLook('tech');   // Studio Tecnico = look di default (direzione approvata); ?look= lo sovrascrive in dev
+ /* flash di detonazione (innesto Ora d'oro): PointLight impulsiva al colletto, segue la sequenza reale, niente ombre */
+@@ -2496,7 +2504,7 @@ function buildScene(){
+   /* DIORAMA "solo volata" (linea Deepwork): niente piazzale infinito ne spalle — solo il blocco, un grembiule di terreno per il cumulo e un accenno di banco dietro */
+   /* a terra la variante NON stratificata: le bande da parete sul piazzale
+      sembravano strisce che "disegnano" l'area di lancio (fondatore 25/07) */
+-  const floorMat = rockMat(shade(_lt,1.0), true);
++  const floorMat = rockMat(shade(_lt, STILE==='realistico'?1.16:(STILE==='tecnico'?0.72:1.0)), true);
+   if(floorMat.map){ const _txm=rockTextures(false); floorMat.map=_txm.map; floorMat.roughnessMap=_txm.roughnessMap; floorMat.normalMap=_txm.normalMap; floorMat.normalScale=new THREE.Vector2(0.5,0.5); }
+   matWorldUV(floorMat, Lm+44, 66, 0, 0);
+   const floor = new THREE.Mesh(jitterGeo(new THREE.PlaneGeometry(Lm+44, 66, 48, 34),0.10), floorMat);
+@@ -2516,7 +2524,7 @@ function buildScene(){
+      netti (in qualità Base, senza trama, a tutta parete). Qui la parete si stacca dal blocco di metà del suo rilievo
+      più quello del blocco, più 2 cm: non si toccano in nessun punto. */
+   const _ampParete = D2.presplit?0.12:0.5, _staccoParete = _ampParete/2 + 0.35/2 + 0.02;
+-  backWall = new THREE.Mesh(jitterGeo(new THREE.PlaneGeometry(Lm, H, Math.max(8,SIM.fori.length), 6), _ampParete), matWorldUV(rockMat(shade(_lt,0.8), true), Lm, H, 0, 0));
++  backWall = new THREE.Mesh(jitterGeo(new THREE.PlaneGeometry(Lm, H, Math.max(8,SIM.fori.length), 6), _ampParete), matWorldUV(rockMat(shade(_lt,0.8), true, true), Lm, H, 0, 0));
+   backWall.position.set(Lm/2, H/2, DPT-_staccoParete+maxCz); backWall.rotation.y = Math.PI;
+   backWall.receiveShadow = true; staticGroup.add(backWall);
+   /* presplit: mezzifondelli (halfcast) sul nuovo fronte — mezze canne verticali
+@@ -2572,13 +2580,32 @@ function buildScene(){
+     const pos = new THREE.Vector3(f.x, f.h/2, SPALLA/2 + f.cz + (f.zoff||0));
+     worldJitter(pgeo, pos, 0.62);
+     uvDelMondo(pgeo, pos);
+-    const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0); pm.transparent = true;   // per la vista raggi-X
++    const pm = matWorldUV(rockMat(shade(_lt,0.92), true, true), TEXM, TEXM, 0, 0); pm.transparent = true;   // per la vista raggi-X
+     const m = new THREE.Mesh(pgeo, pm);
+     m.position.copy(pos);
+     m.castShadow = true; m.receiveShadow = true;
+     m.userData.orig = Float32Array.from(pgeo.attributes.position.array); m.userData.baseZ = pos.z; m.userData.fila = f.zoff||0;
+     dynGroup.add(m); panels.push(m);
+   }
++  /* PROVA 01/12 — stile */
++  if(STILE==='tecnico'){
++    const prima = SIM.fori.filter(f=>!(f.zoff)).sort((a,b)=>a.x-b.x);
++    const linea=(fy,col)=>{ const pts=[]; prima.forEach(f=>{ pts.push(new THREE.Vector3(f.x-INTERASSE/2, fy(f), f.cz-0.25)); pts.push(new THREE.Vector3(f.x+INTERASSE/2, fy(f), f.cz-0.25)); });
++      if(pts.length<2) return; const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'), pts.length*6, 0.11, 6, false);
++      staticGroup.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color:col }))); };
++    linea(f=>f.h+0.05, 0xff3b30); linea(()=>0.12, 0x2f6bff);
++    const gr=new THREE.GridHelper(Lm+44, Math.round((Lm+44)/5), 0x2d5f9a, 0x2d5f9a); gr.scale.set(1,1,66/(Lm+44)); gr.material.transparent=true; gr.material.opacity=0.55; gr.position.set(Lm/2,0.04,-14); staticGroup.add(gr);
++  }
++  if(STILE==='realistico'){
++    const cap=new THREE.Mesh(jitterGeo(new THREE.BoxGeometry(Lm+0.6, 1.3, 9.4, 60, 2, 6),0.22), new THREE.MeshStandardMaterial({ color:0x6a4a30, roughness:1, metalness:0, flatShading:true }));
++    cap.position.set(Lm/2, H+0.6, DPT+4.5); cap.receiveShadow=true; cap.castShadow=true; staticGroup.add(cap);
++    const erba=new THREE.Mesh(jitterGeo(new THREE.BoxGeometry(Lm+0.6, 0.18, 9.4, 80, 1, 10),0.16), new THREE.MeshStandardMaterial({ color:0x6e6a48, roughness:1, metalness:0, flatShading:true }));
++    erba.position.set(Lm/2, H+1.3, DPT+4.5); staticGroup.add(erba);
++    const rsD=mulberry32(4242), nD=Math.round(Lm*7), dGeo=new THREE.IcosahedronGeometry(1,0), dMat=rockMat(shade(_lt,0.85)), dIm=new THREE.InstancedMesh(dGeo,dMat,nD), Md=new THREE.Matrix4(), Qd=new THREE.Quaternion(), Ed=new THREE.Euler();
++    for(let q=0;q<nD;q++){ const x=rsD()*Lm, d=rsD()**1.6*3.2, s=0.12+0.5*rsD()**2*(1-d/4); Ed.set(rsD()*6,rsD()*6,rsD()*6); Qd.setFromEuler(Ed);
++      Md.compose(new THREE.Vector3(x, s*0.4, -d-0.2), Qd, new THREE.Vector3(s, s*(0.6+0.4*rsD()), s)); dIm.setMatrixAt(q,Md); }
++    dIm.castShadow=true; dIm.receiveShadow=true; staticGroup.add(dIm);
++  }
+   /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
+   filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
+   for(const l of filePannelli.values()) l.sort((a,b)=>SIM.fori[a].x-SIM.fori[b].x);
+@@ -2685,13 +2712,14 @@ function buildScene(){
+   /* tre sassi diversi = tre semi diversi; il corpo è quello di `jitterGeo`,
+      che adesso il seme lo prende come argomento invece di tenerlo inchiodato */
+   const geos = [0,1,2].map(k=>jitterGeo(new THREE.IcosahedronGeometry(0.6,0), 0.26, 11+k));
+-  const mats = [shade(_lt,0.92),shade(_lt,0.82),shade(_lt,0.72)].map(c=>rockMat(c));
++  const mats = [shade(_lt,0.92),shade(_lt,0.82),shade(_lt,0.72)].map(c=>STILE==='tecnico' ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.8, metalness:0, flatShading:true }) : rockMat(c));
+   const per = Math.ceil(SIM.chunks.length/3);
+   for(let k=0;k<3;k++){
+     const count = Math.min(per, SIM.chunks.length-k*per);
+     if(count<=0) break;
+     const im = new THREE.InstancedMesh(geos[k], mats[k], count);
+     im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
++    if(STILE==='tecnico'){ for(let q=0;q<count;q++) im.setColorAt(q, new THREE.Color(0x2f6bff)); }
+     im.userData.offset = k*per; im.frustumCulled = false;
+     dynGroup.add(im); chunkMeshes.push(im);
+   }
+@@ -2710,7 +2738,7 @@ function buildScene(){
+        misura base 1,1 → 2,6 e opacità 0,7 → 0,42: particelle più grandi e più tenui si fondono in un getto,
+        invece di restare puntini separati (provato a misura 1,1 con le misure per particella: colonne di puntini) */
+     const m = new THREE.PointsMaterial({ size:2.6, map:SOFT, transparent:true, opacity:0.42,
+-      color:tintaPolvere(0xcdbb96, selRoccia().tint), depthWrite:false, sizeAttenuation:true, vertexColors:true });
++      color:STILE==='realistico' ? 0xe8e5de : tintaPolvere(0xcdbb96, selRoccia().tint), depthWrite:false, sizeAttenuation:true, vertexColors:true });
+     m.onBeforeCompile = polvereAPunti;
+     jetPts = new THREE.Points(g,m); jetPts.frustumCulled=false; dynGroup.add(jetPts);
+   }
+@@ -2838,7 +2866,11 @@ function uvDelMondo(g, pos){
+ const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Euler();
+ let evPtr = 0, hgtNow = null, hgtDisp = null, lastEvPtr = -1;
+ 
++const _cv=new THREE.Color();
++function _coloreVel(u){ const st=[[0,0x1f4fd6],[0.25,0x1fb5e0],[0.5,0x34c759],[0.75,0xf2c230],[1,0xe5432f]]; let i=0; while(i<st.length-2 && u>st[i+1][0]) i++;
++  const a=st[i], b=st[i+1], w=(u-a[0])/(b[0]-a[0]); return _cv.setHex(a[1]).lerp(new THREE.Color(b[1]), Math.max(0,Math.min(1,w))); }
+ function renderSim(t, force){
++  if(STILE==='tecnico') dynGroup.children.forEach(o=>{ if(o.isPoints||o.isSprite) o.layers.set(1); });
+   const S = SIM; if(!S) return;
+   const { H } = S;
+   const bs = CAL.bulge.inizioDopoDetonazioneS*1000, bd = CAL.bulge.durataS*1000, det = S.tDetach;
+@@ -2965,8 +2997,10 @@ function renderSim(t, force){
+       Q4.setFromEuler(E3);
+       M4.compose(V3.set(x,y,z), Q4, new THREE.Vector3(sc,sc*0.82,sc));
+       im.setMatrixAt(k, M4);
++      if(STILE==='tecnico'){ let v=0; if(tau>=0 && tau<c.tl){ const e=Math.exp(-DRAG_K*tau); v=Math.hypot(c.vx*e, c.vy-G*tau, c.vz*e); }
++        const u=Math.max(0,Math.min(1,v/20)), CC=_coloreVel(u); im.setColorAt(k, CC); }
+     }
+-    im.instanceMatrix.needsUpdate = true;
++    im.instanceMatrix.needsUpdate = true; if(im.instanceColor) im.instanceColor.needsUpdate = true;
+   }
+   /* getti colletto */
+   {
+@@ -9378,5 +9412,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+   };
+ }
+ </script>
++<div id="legVel" style="display:none;position:fixed;right:70px;bottom:150px;z-index:5;background:rgba(20,22,26,.82);color:#eee;font:12px sans-serif;padding:8px 10px;border-radius:8px">Velocità dei frammenti (m/s)<div style="height:10px;width:180px;margin:6px 0 3px;background:linear-gradient(90deg,#1f4fd6,#1fb5e0,#34c759,#f2c230,#e5432f)"></div><div style="display:flex;justify-content:space-between"><span>0</span><span>10</span><span>20+</span></div><div style="margin-top:6px"><span style="color:#ff3b30">━</span> ciglio &nbsp; <span style="color:#2f6bff">━</span> piede</div></div>
++<script>if(new URLSearchParams(location.search).get('stile')==='tecnico'){ const f=()=>{ const l=document.getElementById('legVel'); l.style.display=document.body.className.includes('scr-sim')?'block':'none'; }; setInterval(f,300); }</script>
+ </body>
+ </html>

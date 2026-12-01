@@ -1132,6 +1132,7 @@ momento.
 | **49** | Genesi: i nomi nelle tendine dell'esplosivo sono lunghi (tipo + marchi commerciali fra parentesi, fino a 438 px): dopo aver dato alle tendine tutta la riga, la voce scelta si legge ancora tagliata in 4 voci su 14 a 390 px e 9 su 14 sul pannello del computer (01/12) | da decidere: nome breve nella tendina e nome completo nella scheda «Approfondimento» (consigliato), o lasciare (vedi la sezione 49) |
 | **50** | Genesi: nel Progetto 2D ci sono 12 comandi impilati uno sotto l'altro, centrati e di larghezze diverse (3 calcoli, 3 importazioni, 4 esportazioni, salva, report); nei programmi della ricerca c'è un solo «Esporta» che apre l'elenco dei formati (01/12) | da decidere: «Esporta» e «Importa» che aprono un elenco (consigliato), solo riordinare in gruppi a tutta larghezza, o lasciare (vedi la sezione 50) |
 | **51** | Genesi: un promemoria fisso sul report della volata, accanto alla firma, con quello che la legge chiede dopo lo sparo (10 minuti per tutti; 60 minuti e il sorvegliante se un colpo non elettrico è mancato o in dubbio; nuovo foro ad almeno 20 cm), letto alla fonte (D.P.R. 128/1959, artt. 350–355) (01/12) | da decidere: sì, con gli articoli citati (consigliato), sì ma senza numeri, o no (vedi la sezione 51) |
+| **52** | Genesi: che faccia deve avere lo sparo nel 3D. Gli altri programmi lo mostrano «tecnico» (fondo grigio, ciglio rosso e piede blu, griglia, sassi colorati per velocità con la legenda, niente polvere); un fronte vero di calcare ha colature ruggine, terreno bruno in cima e detriti al piede. Le due versioni sono costruite in prova, fuori dall'app, e le immagini a confronto sono in conversazione; movimento, tempi e taratura non cambiano (01/12) | da decidere: tutt'e due con un interruttore (consigliato), solo «tecnico», solo «realistico», o lasciare com'è (vedi la sezione 52) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3825,3 +3826,36 @@ una lettura possibile ma non scritta; e le regole regionali non le ho controllat
 **Che cosa ti consiglio: A**, ma lo mostrerei prima a chi in cava fa da sorvegliante o da direttore: è un testo
 che finisce su un foglio firmato, e la parola giusta la sa chi lo usa.
 
+
+## 52. Genesi: che faccia deve avere lo sparo — «tecnico», «realistico», o tutt'e due?
+
+**Che cosa c'è oggi.** Il fronte è un blocco di roccia con una trama a strati uniforme, il cielo chiaro, e lo
+sparo si vede come sassi grigi che volano e una nuvola di polvere beige. Non somiglia né ai programmi dei
+concorrenti né a un fronte vero.
+
+**Che cosa fanno gli altri** (le due ricerche dell'01/12, `reports/Estetica di altri concorrenti.md`). Nei
+programmi veri lo sparo è **tecnico**: fondo grigio neutro, il fronte in un solo tono con il rilievo in ombra,
+il **ciglio in rosso** e il **piede in blu**, una griglia leggera sul piazzale, e i pezzi di roccia **colorati per
+una grandezza** (la velocità o il tempo) con la sua legenda. Polvere e fiamme **non ci sono**: il realismo lo
+mostrano solo nei video pubblicitari. Un fronte vero di calcare, invece, ha le **colature** verticali color
+ruggine, uno strato di **terreno bruno** in cima e i **detriti** caduti ai piedi.
+
+**Le strade** — tutt'e due già costruite in prova, fuori dall'app (le immagini a confronto te le ho mandate in
+conversazione; la prova è salvata in `docs/prototipi/genesi-estetica-tecnico-realistico.patch`).
+- **A — «tecnico»** come gli altri: fondo grigio, fronte grigio a facce, ciglio rosso e piede blu, griglia sul
+  piazzale, sassi colorati per velocità (blu fermi → rosso oltre 20 m/s) con legenda, niente polvere.
+  ⚠️ La linea del ciglio resta dov'era il fronte anche dopo lo sparo: è il riferimento del progetto.
+- **B — «realistico»**: lo stesso sparo di oggi, ma il fronte ha le colature ruggine, il terreno bruno in cima
+  con un velo d'erba secca, i detriti al piede, il piazzale più chiaro e una luce più radente che fa vedere il
+  rilievo; i getti dai fori sono bianchi come nei filmati invece che beige.
+- **C — tutt'e due, con un interruttore** (consigliato): «tecnico» per chi progetta e controlla, «realistico»
+  per mostrarlo a un cliente o in riunione.
+- **D — lasciare com'è.**
+
+In nessuna delle quattro cambiano **movimento, tempi o taratura**: è solo come si disegna. Il movimento della
+roccia resta legato alla decisione 47.
+
+**Che cosa ti consiglio: C.** Le immagini dicono che la differenza più grande la fa il «tecnico» (si legge
+subito chi va più veloce e dove finisce), mentre il «realistico» è quello che si riconosce come una cava.
+Dimmi anche se qualcosa delle due prove non ti piace — colore, quantità di colature, la linea del ciglio dopo
+lo sparo — e lo cambio prima di portarlo nell'app.
