@@ -3868,6 +3868,12 @@ lo sparo diventano tratteggiate perché sono il progetto; quote lungo il ciglio 
 griglia ogni 5 m che sfuma con la distanza; niente bagliori né lampi; legenda che sul telefono sale in alto.
 Il confronto oggi · tecnico · tecnico 2 è in conversazione. Le strade restano quelle sopra, con «tecnico 2» al posto
 del primo «tecnico».
+**E il «tecnico 3» (stessa sera)**, chiesto dal fondatore «al massimo»: ombreggiatura negli incavi (occlusione
+ambientale N8AO, libreria di pubblico dominio, a metà risoluzione) che fa leggere la profondità del cumulo; rilievo
+della roccia calcolato nello spazio, con la stratificazione orizzontale, continuo da un pezzo all'altro; quote di
+grandezza fissa sullo schermo che si diradano da sole quando si accavallano; orizzonte senza riga (misurata: la
+nebbia era più scura del cielo, 92 contro 105); testate del fronte continue anche con la maglia sfalsata. ⚠️ Il costo
+sul telefono non è misurato: l'occlusione ambientale è la parte più cara, e sotto la qualità «Base» resta spenta.
 
 **Che cosa ti consiglio: C.** Le immagini dicono che la differenza più grande la fa il «tecnico» (si legge
 subito chi va più veloce e dove finisce), mentre il «realistico» è quello che si riconosce come una cava.
