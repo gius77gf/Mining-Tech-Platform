@@ -1129,6 +1129,7 @@ momento.
 | **46** | Genesi: toccando un foro nella pianta la sua scheda compare sotto la pianta, e senza scorrere se ne vedono 0 campi su 8 a 320×640, 3 a 390×844, 5 a 430×932 — e 3 anche sul computer a 1366×860 (30/11) | da decidere: far scorrere la pagina fino alla scheda quando il dito (o il mouse) si alza senza aver trascinato (consigliato), una scheda che sale dal basso sopra la pianta, o lasciare com'è (vedi la sezione 46) |
 | **47** | Genesi: far muovere la roccia dello sparo come nelle volate vere misurate — oggi parte 450 ms dopo il foro (nella realtà ~10–50 ms), a 8–10 m/s (nella realtà 15–20) e con la stessa velocità a tutte le altezze (nella realtà la metà bassa avanza circa il doppio). Tre di questi numeri sono valori di taratura marcati «osservato» (30/11) | da decidere: rifare il movimento sui numeri della ricerca, nell'ordine di `docs/PIANO_FISICA_SPARO.md` (consigliato), solo il profilo lungo l'altezza lasciando la taratura com'è, o lasciare com'è (vedi la sezione 47) |
 | **48** | Genesi: misurare una distanza sulla pianta. Oggi Genesi calcola da sé spalla, spaziatura e distanza dal vicino di ogni foro, ma non ha uno strumento per misurare fra due punti qualsiasi. I CAD hanno due cose distinte: il **righello** che non lascia traccia e la **quota** che resta nel disegno ed esce nei documenti (01/12) | da decidere: solo il righello (consigliato), anche le quote che restano ed escono nel PDF e nel DXF, o niente (vedi la sezione 48) |
+| **49** | Genesi: i nomi nelle tendine dell'esplosivo sono lunghi (tipo + marchi commerciali fra parentesi, fino a 438 px): dopo aver dato alle tendine tutta la riga, la voce scelta si legge ancora tagliata in 4 voci su 14 a 390 px e 9 su 14 sul pannello del computer (01/12) | da decidere: nome breve nella tendina e nome completo nella scheda «Approfondimento» (consigliato), o lasciare (vedi la sezione 49) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3733,4 +3734,29 @@ a un fabbricato importato da DXF, o fra due fori di file diverse. (Prova: `grep 
 
 **Che cosa ti consiglio: A.** È quello che hanno tutti, anche i programmi di volata, e non tocca niente di
 quello che esce. Le quote che restano si possono aggiungere dopo, se qualcuno le chiede.
+
+## 49. Genesi: nelle tendine dell'esplosivo, nomi brevi?
+
+**Che cosa si vede (misurato il 01/12 con `apps/deepwork-id/tests/browser/genesi-tendine-misura.mjs`).** Le voci
+del catalogo degli esplosivi dicono il tipo e, fra parentesi, i nomi commerciali: per esempio «Emulsione
+incartucciata (Powermite Pro / Senatel Powerfrag)», che chiede **438 px** in una tendina del telefono larga
+332. Ho già dato a quelle tendine tutta la riga (nel Progetto 2D le voci tagliate sono scese da 105 a 26 su
+quattro larghezze), e quello che resta tagliato è quasi tutto **lunghezza del nome**:
+
+| dove | voci dell'esplosivo che si leggono tagliate quando sono scelte |
+|---|---|
+| Progetto 2D, telefono 390 px | 4 su 14 |
+| Progetto 2D, telefono 320 px | 9 su 14 |
+| pannello del 3D, computer | 9 su 14 |
+
+**Le strade.**
+- **A — nome breve nella tendina** (per esempio «Emulsione incartucciata», «Heavy ANFO 50% gasato») e il nome
+  completo, coi marchi, nella scheda «Approfondimento» (ⓘ) che c'è già accanto alla tendina. Si legge sempre
+  quello che hai scelto. Sono parole del catalogo: le scriverei io e le rivedresti tu.
+- **B — lasciare com'è**: aprendo la tendina i nomi interi si leggono; chiusa, la voce scelta resta tagliata.
+
+**Che cosa ti consiglio: A**, perché sul telefono in cava la tendina chiusa è quella che si guarda. ⚠️ Una
+cosa da sapere comunque: i nomi fra parentesi sono **marchi di produttori**, e Genesi la vendi ad aziende che
+possono comprare da produttori diversi — se preferisci che i marchi non compaiano affatto, è il momento di
+dirlo.
 
