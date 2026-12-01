@@ -122,6 +122,11 @@ const DIFETTI = [
   /* ⏱️ 30/11 — la conferma dei referti leggeva le celle con una copia debole del lettore di casa */
   ["  const val=(r,i)=>numIt(r[i]==null?'':r[i]);",
    "  const val=(r,i)=>parseFloat(String(r[i]==null?'':r[i]).replace(',','.'));"],
+  /* ⏱️ 01/12 — un file con PIÙ colonne di velocità: la finestra diceva «proposte giuste» e taceva quante erano */
+  ["(rico && !map.pScelte?", "(rico?"],
+  ["+(map.pScelte?' <b>Il file ha '", "+(false?' <b>Il file ha '"],
+  /* ⏱️ 01/12 — un referto senza data prendeva la data dell'importazione */
+  ["      ts: dataISOEsiste(dt)?dt:null,", "      ts: dataISOEsiste(dt)?dt:oggiISO(),"],
 ];
 
 const colpiti = new Set();
@@ -373,6 +378,29 @@ console.log("\n· i file importati con un foro / una riga sola");
   await dai(pg, "sitoFile", "referti.csv", "distanza_m;carica_kg;ppv_mms\n120;50;9,2\n");
   frase(await pg.evaluate(() => (document.getElementById("sitoBody") || {}).innerText),
         "Il file ha 1 riga.", "1 righe", "⛔ referti del sismografo, una riga: «Il file ha 1 riga.»");
+  /* ⏱️ 01/12 — UN SISMOGRAFO A TRE ASSI: quattro colonne di velocità. La finestra lo dice e non le spaccia per
+     «proposte giuste» (delta 5·5 di «Genesi come migliorare ogni aspetto») */
+  await pg.evaluate(() => { const c = document.getElementById("sito-imp-no"); if (c) c.click(); });
+  await pg.waitForTimeout(300);
+  await dai(pg, "sitoFile", "triassiale.csv", "Distanza m;Carica kg;PPV Tran mm/s;PPV Vert mm/s;PPV Long mm/s;PVS mm/s\n120;50;3,1;4,2;2,9;5,0\n");
+  frase(await pg.evaluate(() => (document.getElementById("sitoBody") || {}).innerText),
+        "Il file ha 4 colonne di velocità", "proposte giuste",
+        "⛔ un file a tre assi più il vettore somma: «Il file ha 4 colonne di velocità», e NON «proposte giuste»");
+  /* ⏱️ 01/12 — UN FILE SENZA DATE: i referti restano senza data, il messaggio li conta e la scheda della legge lo
+     dice nel periodo (delta 8·3). Prima prendevano la data dell'importazione. */
+  await pg.evaluate(() => { const c = document.getElementById("sito-imp-no"); if (c) c.click(); });
+  await pg.waitForTimeout(300);
+  await toasts(pg);
+  await dai(pg, "sitoFile", "senza-date.csv", "distanza_m;carica_kg;ppv_mms\n100;40;8\n150;40;5\n220;40;3\n300;40;2\n");
+  await pg.evaluate(() => { const c = document.getElementById("sito-imp-ok"); if (c) c.click(); });
+  frase(await aspettaToast(pg), "4 senza una data leggibile", null,
+        "⛔ quattro referti senza data: il messaggio lo dice («4 senza una data leggibile»)");
+  await pg.waitForTimeout(500);
+  frase(await pg.evaluate(() => (document.getElementById("sitoBody") || {}).innerText),
+        "Periodo dei referti", null, "e la scheda della legge ha la riga del periodo");
+  const per = await pg.evaluate(() => { const t = (document.getElementById("sitoBody") || {}).innerText || ""; const m = t.replace(/\s+/g, " ").match(/Periodo dei referti (.{0,40})/); return m ? m[1] : ""; });
+  dice(!/\d{2}\/\d{2}\/\d{4}/.test(per) || /senza data/.test(per),
+       "⛔ il periodo NON è la data di oggi: o nessuna data, o le date con i senza data contati", per);
   /* ⏱️ 30/11 — e confermando, le celle si leggono all'italiana: «1.200,5» sono milleduecento metri, non 1,2;
      «3,2abc» non è un numero e la riga si conta fra le non valide */
   await pg.evaluate(() => { const c = document.getElementById("sito-imp-no"); if (c) c.click(); });

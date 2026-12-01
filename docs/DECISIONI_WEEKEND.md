@@ -2844,6 +2844,17 @@ cosa che faccio è la misura che mi manca (i nove file, e il tempo su una
 nuvola grande): se non tornano tutti, non entra. Finché non rispondi resta
 la strada 1, che è quella di oggi.
 
+⏱️ **Aggiornamento del 01/12** (`reports/Nuvole LAZ nel browser.md`). La ricerca ha confermato i dati che servono per
+decidere:
+- **La libreria:** `laz-perf` 0.0.7, licenza Apache-2.0 (gratuita, si può tenere nel prodotto dichiarandola). Due file:
+  circa 89 KB di codice e 214 KB di WebAssembly.
+- **Che cosa legge:** i formati di punto 0, 1, 2, 3, 6, 7 e 8, cioè anche il LAS 1.4 «formato 7» che scrive oggi
+  OpenDroneMap. I formati 4, 5, 9 e 10 non li decodifica e non dà errore: il nostro lettore li rifiuterebbe prima.
+- **Chi la usa:** Potree, Giro3D e plas.io, i visualizzatori di nuvole più diffusi sul web.
+- **Che cosa ho provato a fare:** ho riscritto il lettore di prova, che ricostruisce un LAS coi soli punti campionati
+  e lo passa al lettore di oggi. Eseguirlo sui nove gemelli è stato negato di nuovo dal controllo di sicurezza, per
+  la stessa ragione di prima. Quindi la misura manca ancora, e la decisione resta tua.
+
 ## 35. Genesi: la spalla al piede dei fori inclinati — con che pendenza del fronte la calcolo?
 
 *(26/11, nata facendo l'inclinazione per foro. Qui dentro ciò che ho
