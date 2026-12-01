@@ -1141,6 +1141,7 @@ momento.
 | **58** | Genesi: quale velocità del sismografo entra nella legge di sito — la componente più grande di ogni volata, o il vettore somma? Le norme sul danno (USBM, 30 CFR, BS 7385, DIN 4150-3 e quindi UNI 9916) ragionano sulla componente; oggi Genesi lascia scegliere una COLONNA a chi importa (01/12) | da decidere: aggiungere la scelta «la più grande delle tre, volata per volata» (consigliato) o lasciare la sola colonna (vedi la sezione 58) |
 | **59** | Genesi: il fattore di roccia somma RMD e JF, mentre Cunningham 2005 (pagine lette) usa JF AL POSTO di RMD; e l'esponente dell'esplosivo è 19/30 dove il 2005 scrive 19/20. Con l'ANFO la pezzatura prevista esce più grossa del 5–55 % secondo la roccia (calcare +12 %) (01/12) | da decidere: allineare a Cunningham 2005 (consigliato, con una taratura sulle volate vere) o lasciare (vedi la sezione 59) |
 | **60** | Genesi: la formula della sovrapressione aerea (172 − 24·log₁₀ della distanza scalata) non ha una fonte scritta, e non dice di quanto può sbagliare (USBM: circa 8 dB per una volata) (01/12) | da decidere: scrivere la fonte e la banda, o sostituirla con una legge pubblicata o di sito (vedi la sezione 60) |
+| **61** | Genesi: la riconciliazione confronta la carica reale solo col PROGETTO, con colori a soglie fisse (15 % e 35 %); i migliori (BlastLogic) la confrontano anche col progetto AGGIORNATO sul perforato, e le soglie le sceglie il sito (01/12) | da decidere: aggiungere il secondo riferimento e le soglie del sito, o lasciare (vedi la sezione 61) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4139,3 +4140,27 @@ formula non è scritta nessuna fonte.
   la radice cubica).
 
 ⚠️ Non l’ho cambiata da solo perché è un numero di sicurezza per chi abita vicino.
+
+## 61. Genesi: nella riconciliazione, contro che cosa si misura la carica vera?
+
+**Che cosa c'è oggi.** Quando arriva il consuntivo da Campo, Genesi mette accanto a ogni foro la carica progettata e
+quella messa davvero, e colora lo scarto: verde sotto il **15 %**, giallo fino al **35 %**, rosso oltre. Il
+riferimento è uno solo, il **progetto**. Le soglie sono scritte nel codice.
+
+**Che cosa fanno i migliori** (`reports/Genesi come migliorare ogni aspetto.md`, sezione 8, BlastLogic letto):
+- **due riferimenti**: il progetto **originale** e il progetto **aggiornato sul perforato**. Se un foro è venuto più
+  corto in perforazione, chi carica ne mette di meno e fa bene: confrontato col progetto originale sembra un errore
+  di carica, confrontato col progetto aggiornato no. Così lo scarto nato in perforazione non ricade su chi carica;
+- **le soglie le sceglie il sito**: una cava può volere il verde entro il 10 %, un'altra entro il 20 %.
+
+Genesi sa già quasi tutto quello che servirebbe: le posizioni perforate misurate (`deviazioneForiDaCsv`), le
+profondità per foro (fetta F1) e la regola con cui la carica segue la profondità (`caricaForoDaGeometria`).
+
+**Le strade.**
+- **A — secondo riferimento e soglie del sito** (consigliata): una colonna in più, «rispetto al perforato», che compare
+  solo quando ci sono le profondità perforate; e le due soglie si scrivono nei parametri del sito, con 15 e 35 di
+  partenza, così niente cambia per chi non le tocca.
+- **B — solo le soglie del sito.**
+- **C — lasciare com'è.**
+
+Non è un numero di sicurezza, ma cambia il giudizio sul lavoro delle persone. Per questo te lo chiedo.
