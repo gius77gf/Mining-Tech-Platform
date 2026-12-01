@@ -24,12 +24,16 @@ partenza, punto d'arrivo). Strumento: `apps/deepwork-id/tests/browser/genesi-mis
 
 Oggi la **metà bassa** del fronte si sposta **0,58 volte** la metà alta (6,0 contro 10,3 m), in tutte e
 quattro le sequenze. Il dato che la ricerca riporta dai sensori sepolti dice il contrario — la metà bassa
-circa **il doppio** dell'alta — ma è **di seconda mano** (un brevetto e una sintesi, testo primario non letto).
+circa **il doppio** dell'alta — e la ricerca del 01/12 l'ha **verificato sui testi**: in sette misure su sette coi
+sensori sepolti la metà alta finisce a **0,51–0,71** volte la bassa (brevetto US 7,490,507 letto; Adamus, Ghana,
+letto); il massimo della velocità della faccia sta davanti alla colonna di carica, e borraggio e piede trattenuto
+restano indietro (Lee Ranch 1994, letto). Rapporto: `reports/Movimento della roccia lungo il gradone.md`.
 La ragione nel modello è strutturale, non un numero di taratura: un blocco parte dalla sua quota e vola in
 parabola, quindi chi parte dal piede **atterra subito** e niente lo spinge lungo il piano. Un profilo di
 velocità lungo l'altezza (punto 3) da solo **non basta** a ribaltarlo: serve anche che il piede scivoli in
-avanti sul piano. Prima di scegliere come, è in corso una ricerca mirata («Movimento della roccia lungo il
-gradone») che verifica il dato sui testi primari, come pretende la direttiva del 30/11.
+avanti sul piano. Quindi la correzione giusta ha due pezzi: il profilo di velocità lungo l'altezza **e** lo scivolamento del
+piede in avanti sul piano. Prova da pretendere: con `genesi-misura-lancio` la metà alta deve finire fra 0,5 e
+0,75 volte la bassa, e il lancio mediano restare fra 0,8 e 1,4 volte l'altezza del gradone.
 
 ## Il confronto, punto per punto
 
