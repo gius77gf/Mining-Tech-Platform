@@ -598,6 +598,9 @@ body.scr-sim #tl{bottom:80px}
 .dt-undo{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--mut2);font-size:15px;width:32px;height:32px;border-radius:9px;cursor:pointer;line-height:1}
 .dt-undo:hover:not(:disabled){border-color:var(--cu);color:var(--cu)}
 .dt-undo:disabled{opacity:.35;cursor:default}
+/* ⏱️ 01/12 — annulla e ripeti vanno a capo INSIEME: fra 341 e ~410 px «ripeti» finiva da solo sulla riga sotto (la
+   nota del 27/11 lo aveva curato solo sotto i 340 px, con una soglia). Un gruppo non dipende dalla larghezza dei caratteri. */
+.dt-storia{display:flex;gap:10px}
 #d2-strati{width:100%;max-width:560px;margin:8px auto 0;padding:0 14px;display:flex;flex-wrap:wrap;gap:8px}
 .ds-chip{display:flex;align-items:center;gap:7px;background:#1a140b;border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut2)}
 .ds-occhio,.ds-lucchetto{background:none;border:none;color:var(--mut2);font-size:13px;cursor:pointer;padding:2px;line-height:1;opacity:.95}
@@ -1045,8 +1048,7 @@ body.scr-sim #tl{bottom:80px}
   </div>
   <div id="d2-tools">
     <div class="dt-seg"><button type="button" id="dtFori" class="on">Fori</button><button type="button" id="dtFronte">Fronte</button><button type="button" id="dtPiede">Piede</button><button type="button" id="dtTratto">Tratto</button></div>
-    <button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled>↩</button>
-    <button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled>↪</button>
+    <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled>↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled>↪</button></span>
     <button type="button" id="dtTrattoFine" class="dt-reset" hidden>✓ Fine tratto</button>
     <button type="button" id="dtEliminaSel" class="dt-reset" hidden title="Elimina tutti i fori selezionati con Maiusc+clic">✕ Elimina selezionati</button>
     <button type="button" id="dtRifletti" class="dt-reset" hidden title="Specchia i fori selezionati lungo la fila, attorno al loro centro">⇋ Rifletti selezionati</button>

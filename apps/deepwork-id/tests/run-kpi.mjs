@@ -47961,6 +47961,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno(fronte, [], [{pts:[{x:3,y:-2},{x:3,y:6}]}], 3.1, 0.1, 0.5, {x:3.2,y:5}), {x:3,y:0,tipo:"incrocio"}, "l'incrocio vince sulla perpendicolare");
     eq(genesi.puntoSnapDisegno(fronte, [], [], 0.2, 0.1, 0.5, {x:0.3,y:5}), {x:0,y:0,tipo:"estremo"}, "e l'estremo vince su tutto");
   });
+  test("Genesi · annulla e ripeti del Progetto 2D vanno a capo insieme (01/12)", () => {
+    /* Misurato nel browser: fra 341 e ~410 px «ripeti» andava a capo da solo, lontano da «annulla». Un gruppo
+       non dipende dalla larghezza dei caratteri come una soglia: i due bottoni stanno nello stesso contenitore. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/<span class="dt-storia"><button type="button" id="d2Undo"[^>]*>↩<\/button><button type="button" id="d2Redo"[^>]*>↪<\/button><\/span>/.test(pag), "i due bottoni sono nello stesso gruppo, uno dopo l'altro");
+    ok(pag.includes(".dt-storia{display:flex;gap:10px}"), "e il gruppo li tiene affiancati");
+  });
   test("Genesi · la guida rapida del 3D dice i gesti di chi la legge, senza gergo (01/12)", () => {
     /* La guida del «?» diceva solo «mouse: ruota, rotella: zoom» anche sul telefono, e parlava di «scrubber» e «stile
        Blender». La frase per il dito è la stessa del visore del rilievo; quale delle due si vede lo decide il
