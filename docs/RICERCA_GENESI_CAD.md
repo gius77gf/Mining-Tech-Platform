@@ -958,7 +958,8 @@ codice che la risponde, così chi la riapre la verifica con un `grep`.*
 | rotate e scale | **fatto per i tratti** (G57, G58); per i fori **escluso di proposito** — `mx`/`my` di un foro sono spaziatura e spalla rispetto alla faccia, e ruotarli o scalarli le mescolerebbe (commento G57 sopra `trattiRuotati`, riletto il 30/11): non è una mancanza da colmare | `trattiRuotati`, `trattiScalati` |
 | limite dell'annulla «non misurato» | **misurato e scritto** (G54): 40 passi nella pianta, 40 nel modellatore del fronte | `D2_UNDO_MAX`, `MDL_UNDO_MAX` |
 | griglia: aggancio | **c'è**, spento di default (`D2.snap`, passo 0,25 m), con un interruttore | `dlSnap` |
-| ortho come interruttore, griglia nascondibile, colore per layer, array di un oggetto, quotature come strumento, blocchi riusabili, DWG | **ancora assenti** — nessuna funzione che lo faccia | — |
+| ✅ 01/12 **ortogonale come interruttore**: bottone «Ortogonale» accanto a «Griglia», spento di default; acceso, il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente (asse dello scarto maggiore); un aggancio a un punto esistente vince; la griglia aggancia solo la coordinata libera; anteprima tratteggiata | `puntoOrtogonale`, `D2.ortho`, `dlOrto` |
+| griglia nascondibile, colore per layer, array di un oggetto, quotature come strumento, blocchi riusabili, DWG | **ancora assenti** — nessuna funzione che lo faccia | — |
 
 Cioè delle undici voci aperte, **due sono fatte**, **cinque in parte**, e restano assenti le sette dell'ultima
 riga. Nessuna entra in roadmap da qui: il piano del fondatore del 26/11 mette prima il progetto foro per foro,

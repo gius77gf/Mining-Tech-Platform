@@ -611,6 +611,8 @@ body.scr-sim #tl{bottom:80px}
 #dlEne i{width:22px;height:8px;border-radius:3px;background:linear-gradient(90deg,#5c8dd6,#86b0d8 25%,#66bb6a 50%,#ffb300 75%,#ef5350);box-shadow:0 0 8px rgba(255,255,255,.18)}
 #dlInn i{width:22px;height:2px;border-radius:2px;background:#ffd54f;box-shadow:0 0 8px rgba(255,213,79,.8)}
 #dlMic i{background:transparent;border:2px solid #ff8c1d;box-shadow:0 0 8px rgba(255,140,29,.7);width:11px;height:11px;box-sizing:border-box}
+/* ⏱️ 01/12 — Ortogonale: un angolo retto, nel colore del testo del bottone (spento e acceso) */
+#dlOrto i{background:transparent;border-left:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:0;width:10px;height:10px;box-sizing:border-box;box-shadow:none}
 .dl-f{display:none;align-items:center;gap:6px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:11px;padding:4px 9px;min-height:44px}   /* ⏱️ 27/11: era 38 — le opzioni dei livelli (passo delle isocrone, finestra del relief, passo della griglia) erano 38-40 px */
 .dl-f.on{display:flex}
 .dl-f>span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
@@ -1064,6 +1066,7 @@ body.scr-sim #tl{bottom:80px}
     <button type="button" id="dlInn" class="dl-tog" title="Rete di innesco: quale foro accende quale, e con che ritardo di raccordo"><i></i>Innesco</button>
     <button type="button" id="dlMic" class="dl-tog" title="Cerchia i fori dei gruppi che arrivano alla carica massima per ritardo (MIC): quelli che partono entro 8 ms l'uno dall'altro"><i></i>MIC</button>
     <button type="button" id="dlSnap" class="dl-tog" title="Aggancia alla griglia il posizionamento manuale di fori, fronte e piede — un aiuto opzionale, non tocca i punti già posizionati"><i></i>Griglia</button>
+    <button type="button" id="dlOrto" class="dl-tog" title="Ortogonale (il modo «orto» dei CAD): il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente — un aggancio a un punto già disegnato vince comunque"><i></i>Ortogonale</button>
     <label class="dl-f" id="dlSnapPassoF"><span>passo <u class="uni">m</u></span><select id="dlSnapPasso">
       <option value="0.1">0,10</option><option value="0.25" selected>0,25</option>
       <option value="0.5">0,50</option><option value="1">1,00</option></select></label>
@@ -1504,7 +1507,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -1788,7 +1791,7 @@ const D2 = { B:3.0, S:3.5, file:1, perRow:12, bf:3.0, diam:102, prof:10, kg:60, 
   /* G34 (13/09) — aggancio alla griglia: aiuto opzionale al posizionamento
      manuale, spento di default così un progetto aperto da prima di questa
      unità disegna e si comporta esattamente come prima. */
-  snap:false, snapPasso:0.25,
+  snap:false, snapPasso:0.25, ortho:false,
   /* G49 (19/09) — selezione multipla dei fori, la prima fetta piccola del
      secondo asse CAD confermato dal censimento (window/crossing selection
      nella ricerca è il passo successivo; questo è "Maiusc+clic" perché non
@@ -6903,6 +6906,10 @@ function drawDesign2D(){
       else if(d2HoverSnap.tipo==='perpendicolare'){ ctx.moveTo(X-9,Y-9); ctx.lineTo(X-9,Y+9); ctx.lineTo(X+9,Y+9); ctx.moveTo(X-9,Y); ctx.lineTo(X,Y); ctx.lineTo(X,Y+9); }
       else ctx.arc(X,Y,9,0,7);
       ctx.lineWidth=2; ctx.strokeStyle='#5fd97a'; ctx.stroke(); }
+    /* ⏱️ 01/12 — ortogonale: la linea tratteggiata dall'ultimo punto a dove cadrebbe il prossimo */
+    if(d2HoverOrto){ const X0=mx2(d2HoverOrto.da.x), Y0=my2(d2HoverOrto.da.y), X=mx2(d2HoverOrto.x), Y=my2(d2HoverOrto.y);
+      ctx.save(); ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(X0,Y0); ctx.lineTo(X,Y); ctx.lineWidth=1.5; ctx.strokeStyle='#8cbedc'; ctx.stroke();
+      ctx.setLineDash([]); ctx.beginPath(); ctx.arc(X,Y,4,0,7); ctx.fillStyle='#8cbedc'; ctx.fill(); ctx.restore(); }
   }
   /* G56 — guida di allineamento in Y mentre si trascina un foro: PURA
      anteprima, come d2HoverSnap qui sopra — non tocca lo snap effettivo
@@ -6949,6 +6956,8 @@ let d2dragPt=-1;
    cursore non è vicino a niente, così il cerchio di anteprima non si disegna
    da solo su un punto vecchio quando ci si allontana. */
 let d2HoverSnap=null;
+/* ⏱️ 01/12 — con l'ortogonale acceso, il punto su cui cadrebbe il prossimo click e quello da cui parte la linea */
+let d2HoverOrto=null;
 /* G56 — il valore di `my` (metri) a cui si allineerebbe il foro in
    trascinamento, se un'altra fila è entro tolleranza: `null` quando
    nessuna fila è vicina. Solo anteprima visiva (disegnata in
@@ -7041,7 +7050,12 @@ function d2Down(e){ const p=d2EvtToCanvas(e);
        del medio, l'INCROCIO di due linee. */
     const _aperto=D2.tratti[D2.tratti.length-1], _da=(_aperto && _aperto.aperto) ? _aperto.pts[_aperto.pts.length-1] : null;
     const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, _da);
-    if(estremo){ mx=estremo.x; my=estremo.y; } else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }
+    /* ⏱️ 01/12 — ORTOGONALE: vale solo quando non si aggancia a niente (il punto esatto che si cerca vince), e la
+       griglia aggancia soltanto la coordinata libera, se no il punto uscirebbe dalla linea. */
+    const _orto=(!estremo && D2.ortho) ? puntoOrtogonale(_da, mx, my) : null;
+    if(estremo){ mx=estremo.x; my=estremo.y; }
+    else if(_orto){ mx=_orto.asse==='x' ? _snapXY(D2, _orto.x) : _orto.x; my=_orto.asse==='y' ? _snapXY(D2, _orto.y) : _orto.y; }
+    else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }
     d2PushUndo();
     const ultimo=D2.tratti[D2.tratti.length-1];
     if(ultimo && ultimo.aperto) ultimo.pts.push({x:+mx.toFixed(2),y:+my.toFixed(2)});
@@ -7084,7 +7098,12 @@ function d2Move(e){
     const p=d2EvtToCanvas(e);
     const mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale;
     { const _ap=D2.tratti[D2.tratti.length-1];
-      d2HoverSnap=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, (_ap && _ap.aperto) ? _ap.pts[_ap.pts.length-1] : null); }
+      const _daH=(_ap && _ap.aperto) ? _ap.pts[_ap.pts.length-1] : null;
+      d2HoverSnap=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, _daH);
+      /* ⏱️ 01/12 — con l'ortogonale acceso e nessun aggancio, dove cadrebbe il punto (la griglia, se accesa, sulla
+         sola coordinata libera: lo stesso conto del click) */
+      const _o=(!d2HoverSnap && D2.ortho && _daH) ? puntoOrtogonale(_daH, mx, my) : null;
+      d2HoverOrto=_o ? { da:_daH, x:_o.asse==='x' ? _snapXY(D2, _o.x) : _o.x, y:_o.asse==='y' ? _snapXY(D2, _o.y) : _o.y } : null; }
     drawDesign2D();
   }
   if(d2dragPt>=0 && D2._m){ if(!d2dragPushed){ d2PushUndo(); d2dragPushed=true; } e.preventDefault(); const p=d2EvtToCanvas(e); const arr=activeProf(D2); let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale; my=Math.max(-D2.B*1.2,Math.min(D2.B*1.6,my)); mx=_snapXY(D2, mx); my=_snapXY(D2, my); if(arr[d2dragPt]) arr[d2dragPt]={x:+mx.toFixed(2),y:+my.toFixed(2)}; drawDesign2D(); renderScheda2D(); return; }
@@ -7162,7 +7181,7 @@ function d2SulVuoto(e){ const p=d2EvtToCanvas(e);
 function d2AnnullaGesto(){
   const cambiato=d2dragPushed;
   if(cambiato){ d2ApplySnap(d2UndoStack.pop()); d2BtnSync(); d2dragPushed=false; }
-  d2drag=-1; d2dragPt=-1; d2Attesa=null; d2HoverSnap=null; d2AlignGuide=null;
+  d2drag=-1; d2dragPt=-1; d2Attesa=null; d2HoverSnap=null; d2HoverOrto=null; d2AlignGuide=null;
   if(!cambiato) drawDesign2D();
 }
 function d2PuntGiu(e){
@@ -8835,6 +8854,7 @@ function syncLayerUI(){
   if($('dlMic')) $('dlMic').classList.toggle('on', !!D2.micCerchi);
   if($('dlSnap')) $('dlSnap').classList.toggle('on', !!D2.snap);
   if($('dlSnapPassoF')) $('dlSnapPassoF').classList.toggle('on', !!D2.snap);
+  if($('dlOrto')) $('dlOrto').classList.toggle('on', !!D2.ortho);
 }
 if($('dlIso')) $('dlIso').addEventListener('click', ()=>{ D2.iso=!D2.iso; syncLayerUI(); drawDesign2D();
   if(typeof toast==='function') toast(D2.iso?('Isocrone attive — passo '+isoPasso(D2)+' ms: ogni curva unisce i punti che sparano nello stesso istante'):'Isocrone disattivate'); });
@@ -8857,6 +8877,8 @@ if($('dlMic')) $('dlMic').addEventListener('click', ()=>{ D2.micCerchi=!D2.micCe
 if($('dlIsoStep')) $('dlIsoStep').addEventListener('change', ()=>{ D2.isoStep=Math.max(0,+$('dlIsoStep').value||0); drawDesign2D(); });
 if($('dlSnap')) $('dlSnap').addEventListener('click', ()=>{ D2.snap=!D2.snap; syncLayerUI(); drawDesign2D();
   if(typeof toast==='function') toast(D2.snap?('Griglia attiva — passo '+D2.snapPasso+' m: il posizionamento a mano si aggancia, i fori già piazzati restano dove sono'):'Griglia disattivata'); });
+if($('dlOrto')) $('dlOrto').addEventListener('click', ()=>{ D2.ortho=!D2.ortho; d2HoverOrto=null; syncLayerUI(); drawDesign2D();
+  if(typeof toast==='function') toast(D2.ortho?'Ortogonale attivo: il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente':'Ortogonale disattivato'); });
 if($('dlSnapPasso')) $('dlSnapPasso').addEventListener('change', ()=>{ D2.snapPasso=Math.max(0.01,+$('dlSnapPasso').value||0.25); if(D2.snap) drawDesign2D(); });
 ['dlRelLo','dlRelHi'].forEach(id=>{ const el=$(id); if(!el) return; el.addEventListener('change', ()=>{
   /* ⛔ G20 · LA FINESTRA DEL RELIEF È UN INGRESSO, NON UNA SOGLIA DI
@@ -9180,6 +9202,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     play:()=>setPlaying(true), pause:()=>setPlaying(false),
     rebuild, renderScheda2D, get SIM(){return SIM}, get P(){return P}, get D2(){return D2}, get simT(){return simT}, get GDB(){return GDB},
     get d2HoverSnap(){return d2HoverSnap},
+    get d2HoverOrto(){return d2HoverOrto},
     get d2AlignGuide(){return d2AlignGuide},
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},

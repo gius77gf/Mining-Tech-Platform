@@ -47863,7 +47863,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi._snapXY({ snap: true, snapPasso: 0 }, 3.137), 3.137, "acceso ma senza un passo valido: nessun aggancio possibile");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/function _snapXY/g) || []).length, 0, "il legame non c'è più nella pagina");
-    eq((pag.match(/_snapXY\(D2,/g) || []).length, 10, "e la pagina lo chiama dai suoi dieci punti, passando D2");
+    eq((pag.match(/_snapXY\(D2,/g) || []).length, 14, "e la pagina lo chiama dai suoi dieci punti, passando D2 — più i quattro dell'ortogonale (01/12: click e anteprima, la sola coordinata libera)");
   });
 }
 /* ===== fine l'aggancio alla griglia (13/09) ===== */
@@ -47961,6 +47961,21 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.puntoSnapDisegno(fronte, [], [{pts:[{x:3,y:-2},{x:3,y:6}]}], 3.1, 0.1, 0.5, {x:3.2,y:5}), {x:3,y:0,tipo:"incrocio"}, "l'incrocio vince sulla perpendicolare");
     eq(genesi.puntoSnapDisegno(fronte, [], [], 0.2, 0.1, 0.5, {x:0.3,y:5}), {x:0,y:0,tipo:"estremo"}, "e l'estremo vince su tutto");
   });
+  test("Genesi · puntoOrtogonale: orizzontale o verticale rispetto all'ultimo punto, sull'asse dello scarto maggiore (01/12)", () => {
+    eq(genesi.puntoOrtogonale({x:2,y:3}, 9, 4), {x:9,y:3,asse:"x"}, "spostato più in orizzontale: la y resta quella di partenza, esatta");
+    eq(genesi.puntoOrtogonale({x:2,y:3}, 2.5, -6), {x:2,y:-6,asse:"y"}, "spostato più in verticale: la x resta quella di partenza");
+    eq(genesi.puntoOrtogonale({x:0,y:0}, 4, -4), {x:4,y:0,asse:"x"}, "a pari scarto vince l'orizzontale");
+    eq(genesi.puntoOrtogonale({x:"2",y:"3"}, "9", "4"), {x:9,y:3,asse:"x"}, "coordinate scritte come stringhe numeriche");
+    eq(genesi.puntoOrtogonale(null, 9, 4), null, "senza un punto di partenza non c'è ortogonale");
+    eq(genesi.puntoOrtogonale({x:null,y:3}, 9, 4), null, "un punto di partenza illeggibile non vale come (0,3)");
+    eq(genesi.puntoOrtogonale({x:2,y:3}, null, 4), null, "un cursore illeggibile non vale come x 0");
+  });
+  test("Genesi · ortogonale nella pagina: vale solo senza aggancio, e la griglia tocca la sola coordinata libera (01/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("const _orto=(!estremo && D2.ortho) ? puntoOrtogonale(_da, mx, my) : null;"), "il click chiede l'ortogonale solo se non si aggancia a niente");
+    ok(pag.includes("mx=_orto.asse==='x' ? _snapXY(D2, _orto.x) : _orto.x; my=_orto.asse==='y' ? _snapXY(D2, _orto.y) : _orto.y;"), "la griglia aggancia la sola coordinata libera");
+    ok(/snap:false, snapPasso:0\.25, ortho:false,/.test(pag), "l'ortogonale parte spento, come la griglia");
+  });
   test("Genesi · puntoSnapDisegno: estremo, poi INCROCIO, poi medio (01/12)", () => {
     eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:4,y:-2},{x:4,y:6}]}], 4.2, 0.2, 0.5), {x:4,y:0,tipo:"incrocio"});
     eq(genesi.puntoSnapDisegno([{x:0,y:0},{x:10,y:0}], [], [{pts:[{x:5.2,y:-2},{x:5.2,y:6}]}], 5.1, 0.1, 0.5), {x:5.2,y:0,tipo:"incrocio"}, "il medio (5,0) è altrettanto vicino, ma l'incrocio è un punto che esiste e vince");
@@ -48029,7 +48044,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq((pag.match(/puntoSnapDisegno\(/g) || []).length, 2, "d2Down (il click) e d2Move (l'anteprima)");
     eq((pag.match(/puntoSnapEstremo\(|estremiDisegno\(|puntiMediDisegno\(/g) || []).length, 0, "nessuna chiamata diretta ai pezzi: una regola sola per il click e per l'anteprima");
     ok(/d2HoverSnap\.tipo==='medio'/.test(pag), "l'anteprima disegna un segno diverso sul punto medio");
-    eq((pag.match(/_snapXY\(D2,/g) || []).length, 10, "il fallback alla griglia quando lo snap a estremo non trova nulla resta agli stessi dieci punti di prima");
+    eq((pag.match(/_snapXY\(D2,/g) || []).length, 14, "il fallback alla griglia quando lo snap a estremo non trova nulla resta agli stessi dieci punti di prima, più i quattro dell'ortogonale (01/12)");
   });
 }
 /* ===== fine snap a un estremo già disegnato (19/09, G48) ===== */

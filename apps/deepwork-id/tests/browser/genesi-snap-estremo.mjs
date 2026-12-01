@@ -25,7 +25,7 @@ import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CONTROPROVA = process.argv.includes("--controprova");
-/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo, sul medio e (01/12) sull'incrocio e sulla perpendicolare (gli scatti vanno GUARDATI) */
+/* --scatto=<cartella>: fotografa la tela con l'anteprima sull'estremo, sul medio e (01/12) sull'incrocio, sulla perpendicolare e con l'ortogonale (gli scatti vanno GUARDATI) */
 const SCATTO = (process.argv.find((x) => x.startsWith("--scatto=")) || "").slice(9);
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8762;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -42,15 +42,18 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    (30/11), quindi la sua iniezione va applicata a quel file — il banco applica ogni riga al file che nomina */
 const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
 const DIFETTI = [
-  [PAGINA, `    const estremo=puntoSnapDisegno(D2.profilo, D2.piede, D2.tratti, mx, my, 10*D2._m.u/D2._m.scale, _da);
-    if(estremo){ mx=estremo.x; my=estremo.y; } else { mx=_snapXY(D2, mx); my=_snapXY(D2, my); }`,
-   `    mx=_snapXY(D2, mx); my=_snapXY(D2, my);`],
+  [PAGINA, `    if(estremo){ mx=estremo.x; my=estremo.y; }
+    else if(_orto)`,
+   `    if(false){ }
+    else if(_orto)`],
   [MODULO, `  const m = puntoSnapEstremo(puntiMediDisegno(profilo, piede, tratti), mx, my, tolleranza);`,
    `  const m = null;`],
   /* 01/12 — senza l'incrocio, il cursore sull'incrocio non aggancia (o aggancia al medio) */
   [MODULO, `  if(x) return { ...x, tipo:'incrocio' };`, `  /* incrocio tolto */`],
   /* 01/12 — senza la perpendicolare, il cursore sul piede non aggancia */
   [MODULO, `  if(pp) return { ...pp, tipo:'perpendicolare' };`, `  /* perpendicolare tolta */`],
+  /* 01/12 — l'interruttore «Ortogonale» acceso non cambia il click */
+  [PAGINA, `    const _orto=(!estremo && D2.ortho) ? puntoOrtogonale(_da, mx, my) : null;`, `    const _orto=null;`],
 ];
 
 const colpiti = new Set();
@@ -268,6 +271,29 @@ const t7 = await pg.evaluate(() => window.__genesi.D2.tratti);
 const p7 = t7[t7.length - 1]?.pts?.slice(-1)[0];
 dice(p7 && p7.x === +piedeP.x.toFixed(2) && p7.y === +piedeP.y.toFixed(2),
   `⛔ un click a 1 px dal piede aggancia il piede, al centimetro (letto: ${JSON.stringify(p7)}, piede ${JSON.stringify(piedeP)})`, t7);
+
+/* ⏱️ 01/12 — L'ORTOGONALE. Si accende l'interruttore, si chiude il tratto e se ne apre uno in una zona libera; il
+   punto dopo, cliccato un po' storto, deve restare sull'orizzontale (poi sulla verticale) del precedente, LETTO
+   indietro. E vicino a un punto già disegnato l'aggancio vince sull'ortogonale. */
+await pg.click("#dtTrattoFine"); await pg.waitForTimeout(150);
+await pg.click("#dlOrto"); await pg.waitForTimeout(150);
+dice(await pg.evaluate(() => window.__genesi.D2.ortho === true && document.getElementById("dlOrto").classList.contains("on")), "il bottone «Ortogonale» si accende (stato e aspetto)");
+await clicCanvas(pg, 2, 10);
+const o0 = (await pg.evaluate(() => window.__genesi.D2.tratti)).slice(-1)[0]?.pts?.[0];
+await muoviA(pg, await vicinoA(pg, 8, 10.8, 0, 0));
+const hOrto = await pg.evaluate(() => window.__genesi.d2HoverOrto);
+if (SCATTO) await pg.locator("#d2-canvas").screenshot({ path: `${SCATTO}/ortogonale.png` });
+dice(hOrto && o0 && hOrto.y === o0.y && hOrto.da.x === o0.x, `l'anteprima mostra il punto sull'orizzontale del precedente (letto: ${JSON.stringify(hOrto)}, partenza ${JSON.stringify(o0)})`, hOrto);
+await cliccaA(pg, await vicinoA(pg, 8, 10.8, 0, 0));
+const o1 = (await pg.evaluate(() => window.__genesi.D2.tratti)).slice(-1)[0]?.pts?.[1];
+dice(o1 && o1.y === o0.y && Math.abs(o1.x - 8) < 0.5, `⛔ cliccato storto, il punto resta in ORIZZONTALE (letto: ${JSON.stringify(o1)}, partenza ${JSON.stringify(o0)})`, o1);
+await cliccaA(pg, await vicinoA(pg, 8.6, 4, 0, 0));
+const o2 = (await pg.evaluate(() => window.__genesi.D2.tratti)).slice(-1)[0]?.pts?.[2];
+dice(o2 && o1 && o2.x === o1.x && Math.abs(o2.y - 4) < 0.5, `⛔ e poi in VERTICALE (letto: ${JSON.stringify(o2)}, precedente ${JSON.stringify(o1)})`, o2);
+await muoviA(pg, await vicinoA(pg, bersaglio.x, bersaglio.y, 1, 1));
+const hVince = await pg.evaluate(() => ({ s: window.__genesi.d2HoverSnap, o: window.__genesi.d2HoverOrto }));
+dice(hVince.s && hVince.s.tipo === "estremo" && hVince.o === null, `vicino a un punto già disegnato l'aggancio vince sull'ortogonale (letto: ${JSON.stringify(hVince)})`, hVince);
+await pg.click("#dlOrto"); await pg.waitForTimeout(150);
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,

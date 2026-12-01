@@ -6837,6 +6837,17 @@ export function piediPerpendicolari(da, profilo, piede, tratti, vicino){
   }
   return out;
 }
+/* ⏱️ 01/12 — ORTOGONALE COME INTERRUTTORE (il modo «ORTO» dei CAD; voce «ancora assente» della tabella del 30/11 in
+   docs/RICERCA_GENESI_CAD.md). Acceso, il prossimo punto di un tratto resta in ORIZZONTALE o in VERTICALE rispetto
+   all'ultimo (`da`): si tiene l'asse su cui il cursore si è spostato di più, e l'altra coordinata è quella di `da`,
+   esatta. `asse` dice alla pagina quale coordinata è libera (la sola su cui la griglia, se accesa, può ancora
+   agganciare: agganciare anche l'altra sposterebbe il punto fuori dalla linea). Un `da` o un cursore illeggibili
+   non hanno ortogonale: `null`, e la pagina usa il punto com'è. A pari scarto vince l'orizzontale. */
+export function puntoOrtogonale(da, mx, my){
+  if(!_verticeLeggibile(da) || mx===null || my===null || mx==='' || my==='' || !Number.isFinite(+mx) || !Number.isFinite(+my)) return null;
+  const dx=+mx - +da.x, dy=+my - +da.y;
+  return Math.abs(dx) >= Math.abs(dy) ? { x:+mx, y:+da.y, asse:'x' } : { x:+da.x, y:+my, asse:'y' };
+}
 export function puntoSnapEstremo(candidati, mx, my, tolleranza){
   const x=+mx, y=+my, tol=+tolleranza;
   if(!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(tol) || tol<=0) return null;
