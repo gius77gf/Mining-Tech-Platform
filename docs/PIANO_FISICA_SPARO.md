@@ -81,3 +81,24 @@ prova da pretendere è che **scheda e scena dicano lo stesso numero**, dentro la
 
 Ogni passo: misura sulla scena prima e dopo, scatti affiancati al computer e al telefono, banco nel
 browser con la sua controprova.
+
+## Parte 2 — la resa grafica, confrontata con `reports/Realismo visivo dello sparo 3D.md` (01/12)
+
+La ricerca mette in cima alla classifica del realismo **le cose di fisica e di tempi** (tempi veri col rallentatore
+scritto, la parete che si gonfia e scivola come un corpo, frammenti di misure diverse con pochi sassi isolati,
+polvere bassa che nasce dal cumulo) e **dopo** quelle di resa. Le prime quattro sono già nella decisione 47.
+Sulla resa, lo stato della scena letto nel codice:
+
+| Voce della classifica | Genesi oggi | Che cosa manca |
+|---|---|---|
+| colori gestiti e curva per le luci forti | uscita sRGB e curva **ACES** (`renderer.toneMapping`) | niente di grave: ACES sposta un po' le tinte; provate **AgX** e **Neutral** sulla stessa volata (scatti affiancati mandati al fondatore il 01/12): AgX schiarisce e spegne i colori, Neutral è vicina ad ACES ma più fredda. **Differenza piccola**: non è lì il problema |
+| sole e cielo veri | sole direzionale + luce emisferica + ambiente generato al volo (`PMREMGenerator`) | un cielo fotografico (HDRI CC0 di Poly Haven) — guadagno modesto |
+| ombre | ombre morbide del sole (`PCFSoftShadowMap`), spente in qualità Base | ombre di contatto / occlusione ambientale (N8AO: 0,7–2 ms su un computer di fascia alta, nessuna misura su telefono) |
+| roccia con materiale fotografico | trama generata dal programma (`CanvasTexture`) | trame fotografiche CC0 (ambientCG), con il colore preso dalle foto della cava del cliente: la ricerca dice che la roccia appena rotta non è sempre più chiara, dipende dalla roccia |
+| polvere che sfuma dove tocca le superfici | punti con uno sprite morbido (`PointsMaterial`), **senza** dissolvenza sulla profondità | la dissolvenza sulla profondità («soft particles»): toglie il bordo netto dove la polvere taglia il suolo e la roccia |
+
+**Lettura onesta**: la differenza che il fondatore non trova soddisfacente non sta nella curva di colore — gli
+scatti affiancati lo mostrano. Sta nel **movimento** (decisione 47: la parete che parte tardi, lenta e tutta
+insieme; i sassi tondi tutti uguali sospesi in aria a 1,8 s) e poi nella **polvere**. L'ordine resta: prima la
+decisione 47, poi polvere che sfuma e nasce dal cumulo, poi la roccia fotografica, per ultimi cielo e ombre di
+contatto.
