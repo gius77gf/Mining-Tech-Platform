@@ -8,7 +8,8 @@
 
    ⛔ PERCHÉ ESISTE (01/12). Guardando il pannello 3D a 390 px la tendina dell'esplosivo si leggeva «ANFO sta»: era
    larga 86 px e le 14 voci del catalogo ne chiedono da 147 a 377. Le tendine DENTRO le finestre le misura già
-   `tendine-nelle-finestre.mjs`; queste no, e nessun banco le guardava. Il righello è il suo, non uno mio: si clona
+   `tendine-nelle-finestre.mjs`; queste no, e nessun banco le guardava. (E in Genesi le finestre tendine non ne
+   hanno: `tendine-nelle-finestre.mjs --solo=genesi`, misurato il 01/12, apre 5 finestre e conta 0 tendine.) Il righello è il suo, non uno mio: si clona
    la tendina con la SOLA voce da provare, le si toglie la larghezza imposta (`width:max-content`) e si chiede al
    browser quanto vuole per mostrarla intera — testo, padding, freccia e bordi compresi. Se vuole più della
    scatola vera, la voce scelta si legge tagliata.
