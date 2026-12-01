@@ -17204,9 +17204,29 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq(v._sitoMappaColonne(["a", "b", "c"]), ordine, "tre colonne senza nome");
     for (const niente of [null, undefined, []])
       eq(v._sitoMappaColonne(niente), ordine, `${mostra(niente)}: nessuna intestazione`);
-    eq(v._sitoMappaColonne(["ppv distanza", "ppv", "carica kg"]), ordine,
+    eq(v._sitoMappaColonne(["distanza carica", "ppv", "carica kg"]), ordine,
        "e se due riconoscimenti cadono sulla STESSA colonna la proposta si annulla tutta, "
        + "invece di mappare due grandezze sullo stesso numero");
+    /* ⏱️ 01/12: l'esempio di prima era «ppv distanza» — dal 01/12 una colonna che nomina la distanza non è più
+       una candidata velocità (vedi la prova delle colonne di velocità), quindi non collide più: la distanza va
+       lì e la PPV sulla colonna «ppv». La regola della collisione resta, provata qui sopra con distanza e carica. */
+    eq(v._sitoMappaColonne(["ppv distanza", "ppv", "carica kg"]), { d: 0, w: 2, p: 1, rif: -1, data: -1, org: -1 },
+       "«ppv distanza» non è una velocità: la PPV è la colonna che si chiama «ppv»");
+  });
+
+  test("⛔ Genesi · _sitoMappaColonne: un file con PIÙ velocità lo dichiara, invece di proporre la prima come giusta", () => {
+    /* delta 5·5: un sismografo triassiale esporta i tre assi e il vettore somma. Fino al 01/12 entrava la
+       trasversale per puro ordine di colonna, e la finestra scriveva «proposte giuste». */
+    const tri = v._sitoMappaColonne(["Distanza m", "Carica kg", "PPV Tran mm/s", "PPV Vert mm/s", "PPV Long mm/s", "PVS mm/s"]);
+    eq(tri.pScelte, [2, 3, 4, 5], "⛔ quattro colonne di velocità, e il file lo dice: tre assi e il vettore somma");
+    eq([tri.d, tri.w], [0, 1], "distanza e carica restano riconosciute");
+    const conFreq = v._sitoMappaColonne(["Data", "Distanza (m)", "Carica per ritardo (kg)", "Trans (mm/s)", "Vert (mm/s)", "Long (mm/s)", "PVS (mm/s)", "Freq T (Hz)"]);
+    eq(conFreq.pScelte, [3, 4, 5, 6], "la frequenza al picco NON è una velocità candidata");
+    /* il registro volate di Sentinella: otto colonne che cominciano con «ppv», una sola misurata */
+    const sent = v._sitoMappaColonne("data;fronte;nFori;kgTotali;kgMaxRitardo;distanzaRicettore;esito;note;ppvMisurata;ppvFonte;ppvPunto;ppvOra;stato;ppvPrevista;ppvPrevLimite;ppvPrevNorma;ppvPrevFonte;airblastPrevisto;codiceVolata".split(";"));
+    eq(sent.pScelte, undefined, "⛔ la PPV PREVISTA, il limite, la norma, la fonte, il punto e l'ora non sono velocità misurate: una prevista fra i referti farebbe confermare alla legge sé stessa");
+    eq(v._sitoMappaColonne(["distanza", "carica", "PPV mm/s"]).pScelte, undefined, "⛔ NEUTRALITÀ: una velocità sola, nessuna dichiarazione");
+    eq(v._sitoMappaColonne(["distanza_m", "carica_kg", "ppv_mm_s", "riferimento", "data", "origine"]).pScelte, undefined, "e il nostro export rientra com'era");
   });
 
   test("Genesi · l'asse logaritmico non resta muto sugli intervalli stretti", () => {

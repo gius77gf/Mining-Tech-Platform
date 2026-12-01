@@ -598,9 +598,25 @@ export function _sitoMappaColonne(intest){
   if(!intest||!intest.length) return out;
   const H=intest.map(_sitoNormH);
   const trova=(re,no)=>H.findIndex(h=>re.test(h)&&!(no&&no.test(h)));
+  /* ⛔ 01/12 — QUANTE VELOCITÀ HA IL FILE (delta 5·5 di «Genesi come migliorare
+     ogni aspetto»). Un sismografo triassiale esporta TRE componenti e spesso il
+     vettore somma: «PPV Tran», «PPV Vert», «PPV Long», «PVS». Fino a oggi entrava
+     la PRIMA colonna che combaciava — la trasversale, per puro ordine — e la
+     finestra scriveva «le colonne sono già proposte giuste». Quale velocità
+     entri nella legge di sito (la componente massima, il vettore somma…) è una
+     scelta di METODO, e non la si prende qui: si dichiara che il file ne ha più
+     d'una (`pScelte`) e la sceglie chi importa.
+     Non sono velocità misurate le colonne che parlano di una velocità senza
+     esserlo — la PREVISTA, il limite, la norma, la fonte, il punto, l'ora (il
+     registro di Sentinella ne ha otto che cominciano con «ppv»), né una
+     frequenza: una PPV prevista che entra fra i referti fa confermare alla
+     legge sé stessa. */
+  const NON_VEL=/previst|limit|norma|fonte|punto|\bora\b|ppvora|freq|\bhz\b|distanz|caric/;
+  const pScelte=H.map((h,i)=>i).filter(i=>/ppv|pvs|vibraz|velocit|mm ?\/? ?s/.test(H[i]) && !NON_VEL.test(H[i]));
   const d=trova(/distanz|dist\b/,/scalat|\bsd\b/), w=trova(/caric|\bkg\b/,/total/),
-        p=trova(/ppv|vibraz|velocit|mm ?\/? ?s/,null);
+        p=pScelte.length ? pScelte[0] : -1;
   if(d>=0&&w>=0&&p>=0&&d!==w&&w!==p&&d!==p){ out.d=d; out.w=w; out.p=p; }
+  if(pScelte.length>1) out.pScelte=pScelte;
   out.rif=trova(/riferiment|volata|descriz|nota|evento|nome/,null);
   out.data=trova(/^data|giorno/,null);
   out.org=trova(/origine|fonte|provenienz|sorgente/,null);

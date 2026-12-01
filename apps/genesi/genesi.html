@@ -5060,7 +5060,11 @@ function sitoRender(){
     const conteggi = decl ? _sitoCsv.righe.reduce((a,r)=>{ const k=_sitoFonteDaTesto(r[map.org]); a[k]=(a[k]||0)+1; return a; },{}) : null;
     const rico = _sitoCsv.intest && (map.d!==0||map.w!==1||map.p!==2||map.rif>=0);
     body.innerHTML='<div style="color:var(--mut);font-size:12px;margin-bottom:10px;">Il file ha <b>'+_sitoCsv.righe.length+'</b> '+(_sitoCsv.righe.length===1?'riga':'righe')+'. I sismografi esportano formati diversi: dimmi tu quale colonna è quale, poi guarda l’anteprima e conferma.'
-      +(rico?' L’intestazione è stata riconosciuta e le colonne sono già proposte giuste: controllale comunque.':'')+'</div>'
+      /* ⛔ 01/12 — con più colonne di velocità (`pScelte`: i tre assi e il vettore somma di un sismografo
+         triassiale) la proposta della PPV è solo la prima in ordine: non si scrive «giuste», si dice quante
+         sono e che la scelta è di chi importa. Quale velocità usare è una scelta di metodo, non di codice. */
+      +(rico && !map.pScelte?' L’intestazione è stata riconosciuta e le colonne sono già proposte giuste: controllale comunque.':'')
+      +(map.pScelte?' <b>Il file ha '+map.pScelte.length+' colonne di velocità</b> ('+map.pScelte.map(i=>'«'+_rEsc(_sitoCsv.intest[i]||'')+'»').join(', ')+'): quale entra nella legge di sito non lo deduco dall’ordine delle colonne — sceglila tu nella riga «PPV misurata», e usa sempre la stessa per tutti i referti.':'')+'</div>'
       +'<div class="sito-form">'
       +'<label>Distanza (m)<br>'+sel('sito-c-d',map.d)+'</label>'
       +'<label>Carica per ritardo (kg)<br>'+sel('sito-c-w',map.w)+'</label>'
