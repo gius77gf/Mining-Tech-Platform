@@ -1527,7 +1527,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -5116,6 +5116,13 @@ function sitoRender(){
          dato, nella stessa app, sono un errore nostro */
       +'<div style="color:var(--mut)">Aderenza R²</div><div style="color:'+qual[0]+'">'+gnum(f.r2,3)+' — '+qual[1]+'</div>'
       +'<div style="color:var(--mut)">Intervallo calibrato SD</div><div>'+_sitoNum(f.sdMin)+' – '+_sitoNum(f.sdMax)+' m/kg^½</div>'
+      /* ⛔ 01/12 — il periodo dei referti (delta 8·3): una legge porta con sé QUANDO sono state misurate le sue
+         vibrazioni, e quanti referti una data non ce l'hanno (`periodoReferti`) */
+      +(()=>{ const pr=periodoReferti(P);
+          const quando = pr.dal===null ? 'nessun referto ha una data'
+            : (pr.dal===pr.al ? 'il '+gdata(pr.dal) : 'dal '+gdata(pr.dal)+' al '+gdata(pr.al));
+          return '<div style="color:var(--mut)">Periodo dei referti</div><div>'+quando
+            +(pr.dal!==null && pr.senzaData ? ' <span style="color:#ffca28">· '+(pr.senzaData===1?'1 senza data':pr.senzaData+' senza data')+'</span>':'')+'</div>'; })()
       +'</div>';
     if(f.avviso==='pochi') h+='<div style="margin-top:8px;color:#ffca28;font-size:12px;">Legge <b>provvisoria</b>: con meno di 8 referti la pendenza si muove ancora parecchio a ogni misura nuova. Continua ad aggiungerli.</div>';
     h+='<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="sito-usa"'+(s.usa?' checked':'')+'> Usa questa legge nei calcoli (al posto della stima da litologia)</label>';
@@ -5198,8 +5205,7 @@ function sitoImportaConferma(){
      che non è un numero: la riga si conta fra quelle non valide, e il messaggio lo dice. */
   const val=(r,i)=>numIt(r[i]==null?'':r[i]);
   const txt=(r,i)=>i>=0?String(r[i]==null?'':r[i]).trim().slice(0,90):'';
-  const oggi=oggiISO();
-  const st=sitoStore(); let ok=0, scartate=0, doppie=0;
+  const st=sitoStore(); let ok=0, scartate=0, doppie=0, senzaData=0;
   const gia=new Set((st.punti||[]).map(p=>p.d+'|'+p.w+'|'+p.ppv));
   for(const r of _sitoCsv.righe){
     const d=val(r,cd), w=val(r,cw), p=val(r,cp);
@@ -5207,17 +5213,22 @@ function sitoImportaConferma(){
     const chiave=d+'|'+w+'|'+p;
     if(gia.has(chiave)){ doppie++; continue; }
     /* la data del referto: quella scritta nel file se c'è (è il giorno della
-       volata, non quello dell'import), altrimenti oggi */
+       volata, non quello dell'import).
+       ⛔ 01/12: ALTRIMENTI NESSUNA — qui c'era «altrimenti oggi», e un file senza colonna data (o con la data in
+       una forma che non si legge) entrava tutto datato al giorno dell'importazione: una legge fatta con referti di
+       tre anni fa sembrava di stamattina. Il referto resta senza data, e la frase qui sotto li conta. */
     const dt=txt(r,map.data);
     gia.add(chiave);
+    if(!dataISOEsiste(dt)) senzaData++;
     st.punti.push({ d, w, ppv:p, nome:txt(r,cr),
-      ts: dataISOEsiste(dt)?dt:oggi,
+      ts: dataISOEsiste(dt)?dt:null,
       fonte: map.org>=0 ? _sitoFonteDaTesto(r[map.org]) : fonteFile }); ok++;
   }
   sitoSalva(st); _sitoCsv=null;
   toast((ok===1?'1 referto importato':ok+' referti importati')
     +(doppie?' · '+(doppie===1?'1 doppione scartato':doppie+' doppioni scartati'):'')
-    +(scartate?' · '+(scartate===1?'1 riga non valida':scartate+' righe non valide'):''));
+    +(scartate?' · '+(scartate===1?'1 riga non valida':scartate+' righe non valide'):'')
+    +(senzaData?' · '+(senzaData===1?'1 senza una data leggibile (resta senza data)':senzaData+' senza una data leggibile (restano senza data)'):''));
   if(typeof draw2D==="function") draw2D();
   sitoRender();
 }

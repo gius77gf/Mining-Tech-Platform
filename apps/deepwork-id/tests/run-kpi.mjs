@@ -17214,6 +17214,19 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
        "«ppv distanza» non è una velocità: la PPV è la colonna che si chiama «ppv»");
   });
 
+  test("⛔ Genesi · periodoReferti: la legge di sito dice QUANDO sono state misurate le sue vibrazioni, e quanti referti non hanno data", () => {
+    const r = (ts, extra) => ({ d: 120, w: 50, ppv: 4, ts, ...extra });
+    eq(v.periodoReferti([r("2025-03-02"), r("2024-11-20"), r("2026-01-15")]), { n: 3, conData: 3, senzaData: 0, dal: "2024-11-20", al: "2026-01-15" },
+      "il primo e l'ultimo giorno, qualunque sia l'ordine in cui i referti sono stati scritti");
+    eq(v.periodoReferti([r("2025-03-02"), r(null), r(""), r("boh"), r("2026-02-30")]), { n: 5, conData: 1, senzaData: 4, dal: "2025-03-02", al: "2025-03-02" },
+      "⛔ un referto senza data, con una parola o con un giorno che non esiste non sposta il periodo: si CONTA fra i senza data");
+    eq(v.periodoReferti([r(null), r(undefined)]).dal, null, "⛔ nessuna data: il periodo è null, non oggi");
+    eq(v.periodoReferti([r("2025-03-02T10:15"), r("2025-04-01")]).dal, "2025-03-02", "un istante vale il suo giorno");
+    eq(v.periodoReferti([r("2025-03-02"), { d: 0, w: 50, ppv: 4, ts: "2020-01-01" }, { d: 120, w: 50, ppv: 0, ts: "2027-01-01" }]),
+      { n: 1, conData: 1, senzaData: 0, dal: "2025-03-02", al: "2025-03-02" }, "gli stessi referti che usa sitoFit: uno senza distanza o senza PPV non c'entra");
+    eq(v.periodoReferti(null), { n: 0, conData: 0, senzaData: 0, dal: null, al: null }, "niente resta niente");
+  });
+
   test("⛔ Genesi · _sitoMappaColonne: un file con PIÙ velocità lo dichiara, invece di proporre la prima come giusta", () => {
     /* delta 5·5: un sismografo triassiale esporta i tre assi e il vettore somma. Fino al 01/12 entrava la
        trasversale per puro ordine di colonna, e la finestra scriveva «proposte giuste». */

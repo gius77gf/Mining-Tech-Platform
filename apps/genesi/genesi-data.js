@@ -158,6 +158,18 @@ export function sitoFit(punti){
   return out;
 }
 
+/* ⛔ 01/12 — IL PERIODO DEI REFERTI (delta 8·3 di «Genesi come migliorare ogni aspetto»: la legge di sito si
+   stampa col periodo dei dati, come chiede il foglio OSMRE). Gli stessi referti che `sitoFit` usa, con la stessa
+   condizione: il primo e l'ultimo giorno, e QUANTI non hanno una data che esiste. Un referto senza data non sposta
+   il periodo e non si conta come recente — e il numero si dice, perché un periodo calcolato su metà dei referti
+   sembra quello di tutti. `null` se nessun referto ha una data. */
+export function periodoReferti(punti){
+  const P=(punti||[]).filter(p=>p&&p.d>0&&p.w>0&&p.ppv>0);
+  const date=P.map(p=>String(p.ts==null?'':p.ts).slice(0,10)).filter(dataISOEsiste).sort();
+  return { n:P.length, conData:date.length, senzaData:P.length-date.length,
+           dal: date.length ? date[0] : null, al: date.length ? date[date.length-1] : null };
+}
+
 /* nome leggibile della normativa scelta per il limite PPV: serve nel report,
    e serve al file per Sentinella (che deve poter dire ACCANTO al numero quale
    limite è stato citato). Sta qui, accanto ai codici che traduce. */
