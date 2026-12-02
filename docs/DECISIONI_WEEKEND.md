@@ -1148,6 +1148,7 @@ momento.
 | **65** | Genesi: nel pannello del 3D il campo «Numero fori» mostra i fori PER FILA (12 su una volata a due file da 12, sotto un riepilogo che dice 24), e cambiarlo butta via i fori del progetto (visto il 28/11, riconfermato negli scatti del 02/12) | da decidere: chiamarlo «Fori per fila» e bloccarlo quando la scena viene dal progetto (consigliato), nasconderlo, o lasciarlo (vedi la sezione 65) |
 | **66** | ⚠️ SICUREZZA · Genesi applica i limiti DIN 4150-3 a gradini, col valore più ALTO di ogni fascia: abitazioni 15 mm/s già da 10 Hz, dove la norma sale gradualmente da 5 a 15 (a 25 Hz, la frequenza di partenza di Genesi, la norma dà 8,75 e Genesi 15). E con la frequenza non misurata le fonti indicano la fascia più bassa (02/12) | da decidere: interpolare come la norma e usare la fascia bassa quando la frequenza non è misurata (consigliato), o lasciare (vedi la sezione 66) |
 | **67** | Genesi: la curva dei fini si chiama «KCO/Swebrec» ma il suo parametro b non usa l'uniformità di Kuz-Ram come prevede il modello KCO; la formula che usa non si trova in nessuna fonte aperta. Sulla volata d'esempio b vale 2,7 invece di 5,5 (02/12) | da decidere: usare la forma KCO (consigliato) o lasciare dichiarandola stima (vedi la sezione 67) |
+| **68** | Genesi: la carica lineare «buona» del presplit è 0,25–0,9 kg/m per qualunque diametro, mentre la regola di Konya la fa crescere col quadrato del diametro (0,86 kg/m a 102 mm, 2,24 a 165 mm): dai 115 mm in su Genesi segna giallo la carica dei manuali (02/12) | da decidere: legare la fascia al diametro, o alla carica per metro quadro di parete (vedi la sezione 68) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4344,3 +4345,28 @@ e scrive la quota di **fini** (i pezzi sotto 2,5 cm) secondo l'una e l'altra: su
 - **B — lasciare la formula**, scrivendo accanto che è una stima e non la forma KCO.
 
 È una formula di previsione (la quota di fini): per questo non l'ho cambiata da solo.
+
+## 68. Genesi: la carica del presplit non dipende dal diametro del foro
+
+**Che cosa c'è oggi.** La scheda giudica la fila di presplit con due regole: interasse fra **8 e 14 diametri** e carica
+lineare fra **0,25 e 0,9 kg/m**. La seconda vale uguale per un foro da 76 mm e per uno da 165 mm.
+
+**Che cosa dicono le fonti** (`research_notes/Regole del presplit/presplit.md`):
+- **Konya**, regola tradizionale (letta sulla guida Austin Powder): carica = D²/28, in libbre per piede con il diametro
+  in pollici. Convertita (conto mio, ricontrollato): 76 mm → **0,48** kg/m · 89 → **0,65** · 102 → **0,86** ·
+  115 → **1,09** · 127 → **1,33** · 165 → **2,24**. Cioè la carica cresce col **quadrato** del diametro;
+- **Dyno Nobel** (letto) e il manuale **FHWA** (letto) ragionano invece sulla carica per **metro quadro di parete**:
+  circa 0,3–0,6 kg/m², con l'interasse a 10–12 diametri (fino a 14 in roccia molto favorevole);
+- l'interasse di Genesi (8–14 diametri) sta dentro le fonti.
+
+Quindi la fascia fissa di Genesi coincide con la regola di Konya solo fra circa **60 e 105 mm**. Con fori da 115 mm in
+su, una carica da manuale esce **gialla** («troppo carica»); con fori piccoli succede il contrario.
+
+**Le strade.**
+- **A — fascia legata al diametro** (consigliata): la carica «buona» attorno a D²/28, con la stessa larghezza
+  relativa di oggi.
+- **B — carica per metro quadro di parete**: carica diviso interasse fra 0,3 e 0,6 kg/m², come Dyno e FHWA. È la
+  forma più fedele, ma cambia il modo in cui la scheda presenta il presplit.
+- **C — lasciare com'è.**
+
+Non è una soglia di sicurezza, ma cambia il giudizio della scheda su un progetto: per questo te lo chiedo.
