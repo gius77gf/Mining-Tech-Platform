@@ -66,6 +66,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    Si contano i difetti CENTRATI, non le sostituzioni: la pagina viene caricata
    più volte, e un conto crescente direbbe «21 su 7». */
 const DIFETTI = [
+  // 02/12 · la lettura non scattata contata fra le righe non valide
+  ["    if((d>0)&&(w>0)&&!(p>0)&&cellaNonScattata(cp>=0?r[cp]:'')){ nonScattate++; continue; }\n",
+   ""],
   // 1 · la volata importata da un file JSON
   ["toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')",
    "toast('✓ Volata importata: '+fori.length+' fori'"],
@@ -411,6 +414,16 @@ console.log("\n· i file importati con un foro / una riga sola");
   const fSito = await toasts(pg), corpoSito = await pg.evaluate(() => (document.getElementById("sitoBody") || {}).innerText || "");
   dice(/1 referto importato/.test(fSito) && /1 riga non valida/.test(fSito) && /1\.201 m · 50 kg\/ritardo/.test(corpoSito) && !/\b1,2 m\b/.test(corpoSito),
     `⛔ referti del sismografo: «1.200,5» entra come milleduecento metri («1.201 m» nell'elenco, che dai 100 m non scrive decimali) e «3,2abc» è una riga non valida (letto «${String(fSito).slice(0, 90)}») — prima 1,2 m, e la riga sporca passava`, String(corpoSito).slice(-700));
+  /* ⏱️ 02/12 — e un sismografo che NON è scattato («< 0,9», «No Trigger») non ha scritto una riga rotta: resta fuori
+     dalla legge, ma il messaggio lo conta a parte invece di chiamarlo «non valida» (ricerca «Contenuto del piano di tiro»). */
+  await pg.evaluate(() => { const c = document.getElementById("sito-imp-no"); if (c) c.click(); });
+  await dai(pg, "sitoFile", "non-scattati.csv", "distanza_m;carica_kg;ppv_mms\n410;50;< 0,9\n420;50;No Trigger\n430;50;abc\n");
+  await toasts(pg);
+  await pg.evaluate(() => document.getElementById("sito-imp-ok").click());
+  await pg.waitForTimeout(500);
+  const fNs = await toasts(pg);
+  dice(/2 letture sotto la soglia dello strumento/.test(fNs) && /1 riga non valida/.test(fNs) && !/3 righe non valide/.test(fNs),
+    `⛔ «< 0,9» e «No Trigger» sono due letture sotto la soglia dello strumento, «abc» una riga non valida (letto «${String(fNs).slice(0, 160)}»)`, fNs);
   dice(pg.__errori.length === 0, "la pagina non solleva errori", pg.__errori[0]);
   await pg.close();
 }

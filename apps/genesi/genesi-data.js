@@ -631,6 +631,18 @@ export function _sitoNormH(s){
    dei referti di Sentinella) entra senza rimappare niente a mano. Senza
    intestazione, o se non si riconoscono tutte e tre le colonne che contano,
    si torna all'ordine di prima (prima, seconda, terza colonna). */
+/* ⏱️ 02/12 — IL SISMOGRAFO CHE NON È SCATTATO NON HA SCRITTO UNA RIGA ROTTA. Ricerca «Contenuto del piano di tiro»:
+   un rapporto vero di monitoraggio, quando lo strumento non scatta, scrive «Less than 0.900 mm/s» — cioè la soglia
+   sotto la quale niente è stato registrato — e i software di volata hanno un'opzione «No Trigger». L'importazione dei
+   referti scartava quelle righe (giusto: `ln 0` non esiste, e una PPV che non c'è non entra in una regressione) ma le
+   contava fra le «righe non valide», come se il file fosse rovinato. Questa funzione riconosce SOLO la dichiarazione
+   esplicita: un «<» o «≤» davanti a un numero, «No Trigger», «non scattato», «sotto soglia». Una cella vuota, uno
+   zero o una parola qualunque restano «non valide»: uno zero può essere un refuso, e indovinarlo sarebbe un dato
+   inventato. Non cambia la legge: quelle righe restano fuori come prima, cambia solo come vengono nominate. */
+export function cellaNonScattata(c){
+  const s = String(c === null || c === undefined ? '' : c).trim();
+  return /^[<≤]\s*\d/.test(s) || /\bno[\s-]*trigger\b|\bnon\s+(?:è\s+)?scattat|\bsotto\s+(?:la\s+)?soglia\b|\bbelow\s+trigger\b/i.test(s);
+}
 export function _sitoMappaColonne(intest){
   const out={ d:0, w:1, p:2, rif:-1, data:-1, org:-1 };
   if(!intest||!intest.length) return out;

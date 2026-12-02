@@ -1527,7 +1527,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -5204,10 +5204,13 @@ function sitoImportaConferma(){
      che non è un numero: la riga si conta fra quelle non valide, e il messaggio lo dice. */
   const val=(r,i)=>numIt(r[i]==null?'':r[i]);
   const txt=(r,i)=>i>=0?String(r[i]==null?'':r[i]).trim().slice(0,90):'';
-  const st=sitoStore(); let ok=0, scartate=0, doppie=0, senzaData=0;
+  const st=sitoStore(); let ok=0, scartate=0, doppie=0, senzaData=0, nonScattate=0;
   const gia=new Set((st.punti||[]).map(p=>p.d+'|'+p.w+'|'+p.ppv));
   for(const r of _sitoCsv.righe){
     const d=val(r,cd), w=val(r,cw), p=val(r,cp);
+    /* ⏱️ 02/12 — una lettura «< 0,9» o «No Trigger» non è una riga rotta: lo strumento ha detto che sotto la sua
+       soglia non è arrivato niente. Resta FUORI dalla legge come prima (`cellaNonScattata`), ma si conta a parte. */
+    if((d>0)&&(w>0)&&!(p>0)&&cellaNonScattata(cp>=0?r[cp]:'')){ nonScattate++; continue; }
     if(!(d>0)||!(w>0)||!(p>0)){ scartate++; continue; }
     const chiave=d+'|'+w+'|'+p;
     if(gia.has(chiave)){ doppie++; continue; }
@@ -5227,6 +5230,7 @@ function sitoImportaConferma(){
   toast((ok===1?'1 referto importato':ok+' referti importati')
     +(doppie?' · '+(doppie===1?'1 doppione scartato':doppie+' doppioni scartati'):'')
     +(scartate?' · '+(scartate===1?'1 riga non valida':scartate+' righe non valide'):'')
+    +(nonScattate?' · '+(nonScattate===1?'1 lettura sotto la soglia dello strumento (non entra nella legge: non c’è una PPV da usare)':nonScattate+' letture sotto la soglia dello strumento (non entrano nella legge: non c’è una PPV da usare)'):'')
     +(senzaData?' · '+(senzaData===1?'1 senza una data leggibile (resta senza data)':senzaData+' senza una data leggibile (restano senza data)'):''));
   if(typeof draw2D==="function") draw2D();
   sitoRender();

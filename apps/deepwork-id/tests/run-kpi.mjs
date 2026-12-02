@@ -17183,6 +17183,12 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq([v._sitoNormH(null), v._sitoNormH(undefined)], ["", ""], "niente resta niente");
   });
 
+  test("⛔ Genesi · cellaNonScattata: «< 0,9» e «No Trigger» sono letture sotto la soglia dello strumento, non righe rotte (02/12)", () => {
+    eq(["< 0,9", "<0.900", "≤ 0,5 mm/s", "No Trigger", "NO-TRIGGER", "non scattato", "Non è scattato", "sotto soglia", "below trigger"].map(v.cellaNonScattata),
+      Array(9).fill(true), "le dichiarazioni esplicite di uno strumento che non è scattato");
+    eq(["", "0", "abc", "1,2", "<", "> 5", null, undefined, "nota"].map(v.cellaNonScattata),
+      Array(9).fill(false), "⛔ una cella vuota, uno zero, un numero o una parola qualunque NON sono «non scattato»: uno zero può essere un refuso");
+  });
   test("⛔ Genesi · la colonna sbagliata darebbe una legge sbagliata: le due trappole si evitano", () => {
     /* «distanza scalata» e «carica totale» sono le due colonne che i sismografi
        scrivono ACCANTO a quelle giuste. Prese per buone, la regressione gira
