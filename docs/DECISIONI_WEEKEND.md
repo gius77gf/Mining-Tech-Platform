@@ -1152,6 +1152,7 @@ momento.
 | **69** | Genesi: le tre fasce del «confinamento al colletto» (SDoB) non corrispondono alla scala di Chiappetta, che ne ha sei: Genesi segna gialla e chiama «cratere parziale» la fascia 0,92–1,40, che nella scala è quella di progetto (energia controllata), e chiama «disturbo minimo» quella da 1,4, dove la scala dice «frammentazione più grossa» (02/12) | da decidere: adottare le sei classi con le loro parole (consigliato), o correggere solo le frasi (vedi la sezione 69) |
 | **70** | Genesi: nell'uniformità di Cunningham la precisione di perforazione W è fissa a 0,3 m, anche se l'utente scrive l'errore al colletto e la deviazione del suo carro; con i valori di partenza quasi coincide (≈ 0,29 m), ma se li cambia la pezzatura non se ne accorge (02/12) | da decidere: ricavare W dai due campi, o lasciare 0,3 (vedi la sezione 70) |
 | **71** | Genesi: il foglio della volata somiglia a un piano di tiro, ma non ha sorvegliante, posizione di sparo e sentinelle, segnali e orari, meteo; e il modello di Trento chiede un borraggio di almeno 25 diametri (02/12) | da decidere: righe bianche in più, campi veri, o niente; e sul borraggio avviso, decisione 69 o niente (vedi la sezione 71) |
+| **72** | Genesi: le letture del sismografo «non scattato» restano fuori dalla legge di sito; vicino alla volata questo abbassa la linea al 95 % (misurato −4/−8 %, la ricerca trova fino a −20 %), e la guida americana le tollera solo sotto il 5 % (02/12) | da decidere: dirlo nella scheda sopra il 5 %, regressione per dati sotto soglia, o niente (vedi la sezione 72) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4471,3 +4472,36 @@ quando il borraggio è sotto i 25 diametri, dicendo che è la regola trentina; (
 già parla del confinamento al colletto; (3) niente.
 
 ⚠️ Riguarda la sicurezza in cava (sorveglianza, sgombero, borraggio): per questo non l'ho fatto da solo.
+
+## 72. Genesi: le letture «non scattate» del sismografo e la legge di sito
+
+**Che cosa c'è oggi.** Quando si importano i referti del sismografo, una riga in cui lo strumento non è scattato
+(«< 0,9», «No Trigger») resta fuori dalla legge di sito. Dal 02/12 il messaggio la conta a parte invece di chiamarla
+«riga non valida», ma Genesi non la conserva: dopo l'importazione non sa più quante ce n'erano.
+
+**Che cosa dice la ricerca** (`reports/Letture sotto soglia nella legge di sito.md`). L'unica guida ufficiale trovata
+(OSMRE, BIVDEP 2.0, letta) permette di togliere quelle righe o di sostituirle con la soglia dello strumento, ma chiede
+che siano **meno del 5 %** dei dati, «per non distorcere i risultati». In sismologia si usa una regressione apposta
+per i dati sotto soglia (regressione «censurata» o «troncata»); per le volate non è stato trovato nessun articolo che
+la usi.
+
+**Quanto pesa, misurato da me** (simulazione su una legge inventata, non sui dati di nessuno: 2.000 ripetizioni, con
+la stessa funzione `sitoFit` di Genesi). Togliendo le letture sotto 0,9 mm/s:
+- con circa il **10 %** di letture tolte: la linea al 95 % è **più bassa del 4-6 %** a 50 m dalla volata (direzione
+  NON prudente), quasi esatta a 100 m, **più alta dell'8-13 %** a 300-600 m (direzione prudente);
+- con **un quarto o un terzo** tolte: a 50 m **più bassa del 6-8 %**;
+- con nessuna lettura sotto soglia, la legge torna esatta.
+La simulazione fatta dalla ricerca, con una dispersione più grande e un archivio che arriva più lontano, trova
+lo stesso verso ma più forte: fino al **18-20 %** in meno vicino alla volata. Quanto pesa dipende da fin dove
+l'archivio arriva rispetto alla soglia dello strumento; il verso è sempre lo stesso. Sostituire con la soglia è peggio.
+E una condizione pratica: per usare un metodo migliore ogni «non scattato» deve portare la soglia a cui era armato
+lo strumento e la conferma che era acceso — se no un silenzio vero non si distingue da un guasto.
+
+**Le strade.**
+- **A — dirlo** (consigliata): Genesi conserva quante letture non scattate c'erano e, se superano il 5 % (la regola
+  americana), la scheda della legge lo scrive accanto alla legge. Nessun numero cambia.
+- **B — regressione per dati sotto soglia** (Tobit): ricupera la pendenza giusta, ma è un metodo nuovo che cambia
+  la linea di progetto; con pochi referti (meno di 30-50 letture) la statistica stessa la sconsiglia.
+- **C — lasciare com'è.**
+
+⚠️ Riguarda la linea al 95 % con cui si decide quanta carica sparare vicino alle case: per questo non l'ho toccata.
