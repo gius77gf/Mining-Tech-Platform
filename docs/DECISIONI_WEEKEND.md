@@ -1006,6 +1006,25 @@ cinque elencate qui sotto.
 
 # 📖 Da dove cominciare — le decisioni aperte sono **30**
 
+> ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
+> controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
+> ancora aperte nelle tabelle qui sotto sono **60**, e **43** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 72; la 36 riguarda anche le altre app).
+>
+> **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
+> - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
+>   (le letture del sismografo non scattato tolte dalla legge di sito abbassano la linea al 95 % vicino alla volata), la
+>   **53** (la linea al 95 % con pochi referti), la **33** (la gittata quando i fori hanno cariche diverse), la **69**
+>   (le fasce del confinamento al colletto), la **60** (la formula della sovrapressione aerea senza una fonte), la **71**
+>   e la **51** (che cosa scrivere sul foglio della volata: sorvegliante, sentinelle, segnali, meteo, e il promemoria
+>   di legge dopo lo sparo — sono la stessa famiglia, conviene deciderle insieme), la **68** (la carica del presplit).
+> - **Poi — le formule di previsione:** **59** (fattore di roccia), **64** (quota d'urto), **67** (curva dei fini),
+>   **70** (precisione di perforazione), **62** (le regole della scheda che non possono essere tutte verdi), **58** (quale
+>   velocità entra nella legge di sito), **57**, **63**.
+> - **Infine — come si usa:** tutte le altre (schermi, comandi, 3D, file). Nessuna di queste cambia un numero.
+>
+> Per ognuna, la sezione numerata più in basso dice che cosa c'è oggi, che cosa dice la ricerca e la strada che
+> consiglierei.
+
 *Erano 19 fino al 07/08. **Nove** sono state chiuse dal **ciclo**, non da te, con
 la regola che avevi concesso il 01/08 (senza risposta entro la settimana si
 procede con la colonna «la mia risposta» e lo si dichiara nel commit):
