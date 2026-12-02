@@ -4920,7 +4920,12 @@ export function foglioReportVolata(progetto, daPagina){
      porta in cava la differenza è tutta: `nc` lo scrive a parole. */
   const nc=(x,suf)=>x===null||x===undefined?'non calcolabile':(suf||'');
   const seqL={riga:'Riga per riga',diagonale:'Diagonale (echelon)',vcut:'V-cut',box:'Box cut'}[D2.sequenza]||D2.sequenza;
-  const normL=normaPpvLab(D2.recNorma);
+  /* ⏱️ 02/12 — LA TERZA USCITA SENZA LA FREQUENZA. Il CSV della scheda e il file per Sentinella scrivono
+     «DIN residenziale @ 25 Hz» con `normaConFrequenza`, la scheda a schermo «… mm/s @ 25 Hz»; il foglio
+     che si porta in cava scriveva soltanto «limite 15,0, DIN residenziale». Ma quel 15 È la soglia a 25 Hz:
+     con la DIN il limite cambia con la frequenza (decisione 66), e chi legge il foglio non poteva sapere su
+     quale frequenza era stato scelto. Si usa la stessa funzione dei due file: nessuna soglia è toccata. */
+  const normL=normaConFrequenza(D2.recNorma, D2.recFreq);
   /* ⛔ IL FOGLIO CHE SI PORTA IN CAVA DEVE DIRE QUELLO CHE DICE LO SCHERMO.
      Fino al 03/08 questa sezione stampava «PPV al recettore (60 m) 77,7 mm/s
      (limite 8,0, DIN sensibile/storico)» e passava oltre: nessun verdetto,
