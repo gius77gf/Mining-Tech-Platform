@@ -1006,6 +1006,15 @@ cinque elencate qui sotto.
 
 # 📖 Da dove cominciare — le decisioni aperte sono **30**
 
+> ⛔ **02/12 — DUE NUMERAZIONI SI SCONTRANO, e va detto prima di tutto.** Le **caselle** `[ ]` più in alto (i blocchi
+> datati, dal 19/09 in giù) sono numerate dalla **19** alla **43** per conto loro, e le **sezioni** `## N.` con la
+> tabella qui sotto usano gli **stessi numeri per domande diverse**: «33» è sia la casella su Sentinella («un valore
+> scritto senza data») sia la sezione di Genesi sulle cariche diverse e la gittata; «43» è sia la casella sui blocchi
+> riusabili sia la sezione sul cumulo nel 3D. Contati: **26 numeri** con due significati (il 15, e tutti dal 19 al 43).
+> Rinumerare romperebbe i riferimenti già scritti in checkpoint e commit, quindi la regola da qui in avanti è:
+> **«decisione N» vuol dire la SEZIONE `## N.` e la riga N della tabella.** Le caselle si citano col loro titolo.
+> Se rispondi con un numero solo, lo leggo come sezione.
+>
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
 > ancora aperte nelle tabelle qui sotto sono **60**, e **43** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 72; la 36 riguarda anche le altre app).
