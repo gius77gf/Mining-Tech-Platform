@@ -4193,6 +4193,13 @@ fascia buona. Quindi chi segue tutte le regole si trova comunque un pallino gial
 fori, 8–15 ms per metro di spalla fra le file) tornano con le tabelle di Konya, la prima letta e la seconda di seconda
 mano (`research_notes/Regole di progetto della maglia/ritardi_konya.md`). Lì non c'è niente da decidere.
 
+⏱️ **Visto il 02/12 nella seconda passata sugli scatti della scheda.** La volata d'esempio che Genesi apre la prima volta
+ha tre pallini non verdi **su regole sue**: il ritardo fra i fori è 42 ms su 3,5 m di interasse, cioè **12 ms/m** contro
+la fascia 3–7 (rosso); la spalla è 29,4 diametri contro 23–28 (giallo); il consumo è 0,55 (giallo, al bordo). Chi apre
+Genesi per la prima volta vede un esempio che il programma stesso giudica fuori regola. I valori della volata
+d'esempio sono dati di partenza sensibili e non li tocco senza di te: se scegli la strada A, insieme si possono
+rivedere anche questi.
+
 **Le strade.**
 - **A — legare la fascia del consumo alla roccia** (consigliata): tenera, media e dura come già fa la «classe di
   brillabilità» (0,25–0,40, 0,40–0,55, 0,55–0,80), invece di una fascia sola per tutte le rocce.
