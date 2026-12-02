@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **60**, e **43** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 72; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **61**, e **44** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 73; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1181,6 +1181,7 @@ momento.
 | **70** | Genesi: nell'uniformità di Cunningham la precisione di perforazione W è fissa a 0,3 m, anche se l'utente scrive l'errore al colletto e la deviazione del suo carro; con i valori di partenza quasi coincide (≈ 0,29 m), ma se li cambia la pezzatura non se ne accorge (02/12) | da decidere: ricavare W dai due campi, o lasciare 0,3 (vedi la sezione 70) |
 | **71** | Genesi: il foglio della volata somiglia a un piano di tiro, ma non ha sorvegliante, posizione di sparo e sentinelle, segnali e orari, meteo; e il modello di Trento chiede un borraggio di almeno 25 diametri (02/12) | da decidere: righe bianche in più, campi veri, o niente; e sul borraggio avviso, decisione 69 o niente (vedi la sezione 71) |
 | **72** | Genesi: le letture del sismografo «non scattato» restano fuori dalla legge di sito; vicino alla volata questo abbassa la linea al 95 % (misurato −4/−8 %, la ricerca trova fino a −20 %), e la guida americana le tollera solo sotto il 5 % (02/12) | da decidere: dirlo nella scheda sopra il 5 %, regressione per dati sotto soglia, o niente (vedi la sezione 72) |
+| **73** | Genesi: la «carica automatica» calcola UNA carica per il progetto; i concorrenti applicano la regola foro per foro (un foro più corto riceve una carica sua), portano a zero la colonna quando il foro è troppo corto (Genesi tiene 0,5 m e 2 kg), e cambiano esplosivo nei fori bagnati (02/12) | da decidere: regola per foro sì/no, e che cosa dire quando un foro non ha posto per la carica (vedi la sezione 73) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4533,3 +4534,31 @@ lo strumento e la conferma che era acceso — se no un silenzio vero non si dist
 - **C — lasciare com'è.**
 
 ⚠️ Riguarda la linea al 95 % con cui si decide quanta carica sparare vicino alle case: per questo non l'ho toccata.
+
+## 73. Genesi: la carica automatica, foro per foro
+
+**Che cosa c'è oggi.** Con «carica automatica» accesa, Genesi calcola la carica di un foro dalla geometria del
+progetto: colonna = profondità + sottoperforazione − borraggio, per i chili al metro dell'esplosivo
+(`caricaForoDaGeometria`). La calcola **una volta**, per il progetto. Un foro a cui hai dato una profondità sua
+(scheda del foro o tabella dei fori) tiene la carica del progetto, non una ricalcolata sulla sua profondità. E se il
+borraggio è più lungo del foro, la funzione tiene comunque una colonna di 0,5 m e almeno 2 kg — un numero che la
+geometria non permette (con i limiti dei campi succede solo al bordo: 6 m di foro, 6 m di borraggio, nessuna
+sottoperforazione, o con un file importato).
+
+**Che cosa fanno gli altri** (`research_notes/Regole di carica dei fori/regole.md`; Maptek e Datamine letti, Orica
+di seconda mano): la regola si applica **a ogni foro** con la sua profondità — strati fissi (il borraggio) più uno
+strato «variabile» che riempie il resto; quando un foro è troppo corto lo strato variabile va **a zero** (nessuna
+fonte inventa una carica); se un foro è più profondo del progetto oltre una tolleranza si riempie il fondo con
+materiale inerte; nei fori **bagnati** la regola può cambiare esplosivo (Genesi oggi ha una casella sola «fori
+bagnati» per tutta la volata, che toglie forza all'esplosivo secondo la sua resistenza all'acqua). Una carica
+corretta a mano resta com'è e la regola non la riscrive.
+
+**Le strade.**
+- **A — la regola per foro** (consigliata): con la carica automatica accesa, ogni foro **senza** una carica scritta a
+  mano riceve quella della sua geometria; se non c'è posto per la carica, il foro la dice «non calcolabile» con la
+  ragione («il borraggio è più lungo del foro»). I progetti in cui nessun foro ha una profondità sua restano identici.
+- **B — solo la seconda metà**: niente regola per foro, ma la carica impossibile diventa «non calcolabile».
+- **C — lasciare com'è.**
+- E una domanda separata, più grande: lo **stato bagnato per foro**, con un esplosivo diverso nei fori bagnati.
+
+⚠️ Cambia le cariche, quindi la carica massima per ritardo e le vibrazioni previste: per questo non l'ho fatto da solo.
