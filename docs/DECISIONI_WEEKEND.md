@@ -1143,6 +1143,7 @@ momento.
 | **60** | Genesi: la formula della sovrapressione aerea (172 − 24·log₁₀ della distanza scalata) non ha una fonte scritta, e non dice di quanto può sbagliare (USBM: circa 8 dB per una volata) (01/12) | da decidere: scrivere la fonte e la banda, o sostituirla con una legge pubblicata o di sito (vedi la sezione 60) |
 | **61** | Genesi: la riconciliazione confronta la carica reale solo col PROGETTO, con colori a soglie fisse (15 % e 35 %); i migliori (BlastLogic) la confrontano anche col progetto AGGIORNATO sul perforato, e le soglie le sceglie il sito (01/12) | da decidere: aggiungere il secondo riferimento e le soglie del sito, o lasciare (vedi la sezione 61) |
 | **62** | Genesi: le regole della scheda non possono essere tutte verdi insieme — con l'ANFO una maglia che rispetta spalla/Ø, interasse, borraggio e sottoperforazione «buoni» dà un consumo specifico di 0,45–1,13 kg/m³, mentre la fascia buona del consumo è 0,30–0,55 (01/12, misurato) | da decidere: rivedere la fascia del consumo, o legarla alla roccia (vedi la sezione 62) |
+| **63** | Genesi: con l'innesco non elettrico ogni foro ha UN tempo solo, quindi Genesi non può controllare che il segnale in superficie corra avanti a quello in fondo al foro (il «cut-off»: una linea tagliata dalla roccia già in movimento lascia fori inesplosi) (02/12) | da decidere: aggiungere il ritardo in foro e il controllo, o lasciare (vedi la sezione 63) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4199,3 +4200,32 @@ mano (`research_notes/Regole di progetto della maglia/ritardi_konya.md`). Lì no
 - **C — lasciare com'è**, e scrivere accanto che le regole sono indipendenti e possono non essere tutte verdi insieme.
 
 Non tocca un numero di sicurezza, ma cambia i colori con cui la scheda giudica un progetto. Per questo te lo chiedo.
+
+## 63. Genesi: il controllo del «cut-off» con l'innesco non elettrico
+
+**Che cosa c'è oggi.** Per Genesi ogni foro ha **un tempo solo**: l'istante in cui spara. Con l'innesco non elettrico
+(tubo d'urto), però, il tempo di un foro è la somma di **due ritardi**:
+- quello dei **connettori in superficie**, che portano il segnale di foro in foro (pochi millisecondi ciascuno);
+- quello del **detonatore in fondo al foro**, lungo, tipicamente qualche centinaio di millisecondi.
+
+**Perché conta.** Il segnale in superficie deve aver raggiunto **tutti** i fori prima che il primo esploda in fondo.
+Se no, la roccia già in movimento può tagliare un tubo non ancora attraversato dal segnale: quel foro non spara e
+resta carico nel cumulo. È il «cut-off», cioè un colpo inesploso. Le fonti della ricerca lo dicono chiaramente
+(`reports/Genesi come migliorare ogni aspetto.md`, sezione 2): DataBlast controlla che la superficie sia «well ahead
+of the downhole initiation» [letto]; il ritardo in fondo al foro tipico è di **350 ms** [letto, manuale del 1994].
+
+**Che cosa servirebbe.** Un campo in più, il ritardo **in foro**, per il progetto e, come le altre cinque fette, per il
+singolo foro. Poi un controllo: quando spara il primo foro in fondo, il segnale in superficie è già arrivato a tutti?
+Se no, la scheda lo dice e indica i fori a rischio. Con l'innesco elettronico il problema non c'è, perché il tempo è
+programmato nel detonatore.
+
+**Le strade.**
+- **A — aggiungere il ritardo in foro e il controllo** (consigliata): è un cantiere di qualche unità, con le sue prove.
+  I progetti esistenti restano identici: senza ritardo in foro scritto, il controllo dice «non calcolabile», non
+  «a posto».
+- **B — solo una frase** nella scheda, per l'innesco non elettrico: «controlla che la superficie corra avanti al fondo
+  foro».
+- **C — lasciare com'è.**
+
+Non te lo costruisco da solo perché cambia il modo in cui Genesi descrive i tempi di ogni foro, e riguarda la
+sicurezza (un colpo inesploso nel cumulo).
