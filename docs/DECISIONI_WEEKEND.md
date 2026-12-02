@@ -1149,6 +1149,7 @@ momento.
 | **66** | ⚠️ SICUREZZA · Genesi applica i limiti DIN 4150-3 a gradini, col valore più ALTO di ogni fascia: abitazioni 15 mm/s già da 10 Hz, dove la norma sale gradualmente da 5 a 15 (a 25 Hz, la frequenza di partenza di Genesi, la norma dà 8,75 e Genesi 15). E con la frequenza non misurata le fonti indicano la fascia più bassa (02/12) | da decidere: interpolare come la norma e usare la fascia bassa quando la frequenza non è misurata (consigliato), o lasciare (vedi la sezione 66) |
 | **67** | Genesi: la curva dei fini si chiama «KCO/Swebrec» ma il suo parametro b non usa l'uniformità di Kuz-Ram come prevede il modello KCO; la formula che usa non si trova in nessuna fonte aperta. Sulla volata d'esempio b vale 2,7 invece di 5,5 (02/12) | da decidere: usare la forma KCO (consigliato) o lasciare dichiarandola stima (vedi la sezione 67) |
 | **68** | Genesi: la carica lineare «buona» del presplit è 0,25–0,9 kg/m per qualunque diametro, mentre la regola di Konya la fa crescere col quadrato del diametro (0,86 kg/m a 102 mm, 2,24 a 165 mm): dai 115 mm in su Genesi segna giallo la carica dei manuali (02/12) | da decidere: legare la fascia al diametro, o alla carica per metro quadro di parete (vedi la sezione 68) |
+| **69** | Genesi: le tre fasce del «confinamento al colletto» (SDoB) non corrispondono alla scala di Chiappetta, che ne ha sei: Genesi segna gialla e chiama «cratere parziale» la fascia 0,92–1,40, che nella scala è quella di progetto (energia controllata), e chiama «disturbo minimo» quella da 1,4, dove la scala dice «frammentazione più grossa» (02/12) | da decidere: adottare le sei classi con le loro parole (consigliato), o correggere solo le frasi (vedi la sezione 69) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4370,3 +4371,38 @@ su, una carica da manuale esce **gialla** («troppo carica»); con fori piccoli 
 - **C — lasciare com'è.**
 
 Non è una soglia di sicurezza, ma cambia il giudizio della scheda su un progetto: per questo te lo chiedo.
+
+## 69. Genesi: le fasce del confinamento al colletto (SDoB)
+
+**Che cosa c'è oggi.** La scheda calcola la «profondità scalata» della carica sotto il borraggio (SDoB, in m/kg^⅓) e la
+colora con tre fasce: **da 1,4 verde** («disturbo superficiale minimo»), **da 0,9 a 1,4 giallo** («mounding/cratere
+parziale possibile; valuta più borraggio»), **sotto 0,9 rosso**. Il modo di calcolarla è quello giusto: borraggio più
+mezza colonna di 10 diametri, diviso la radice cubica della carica in quei 10 diametri. Lo conferma un caso Orica
+ricalcolato dalla ricerca (1,40 dichiarato, 1,41 calcolato).
+
+**Che cosa dice la scala** (`research_notes/Modelli predittivi delle volate/sdob_soglie.md`; figura di Chiappetta, letta
+in due riproduzioni: le slide di McKenzie del 2018 e uno studio Orica del 2022). Sei classi, in m/kg^⅓:
+- **sotto 0,60**: energia non controllata, proiezioni violente, cratere;
+- **0,64–0,88**: cratere con ricaduta parziale;
+- **0,92–1,40**: **energia controllata, buona frammentazione**, cumulo rigonfio. Orica: «typically targeted»;
+- **1,44–1,80**: energia **molto** controllata, **nessuna proiezione**, ma frammentazione **più grossa** in testa;
+- **1,84–2,40**: piccolo disturbo di superficie;
+- **oltre 2,40**: effetti trascurabili.
+
+**Che cosa vuol dire per Genesi.**
+- Il rosso sotto 0,9 è coerente con la scala.
+- La fascia gialla è proprio la fascia **di progetto**, e il «cratere parziale» nella scala sta più in basso (0,64–0,88).
+- Il verde da 1,4 dice «disturbo minimo», ma la scala lo dice solo da 1,84; fra 1,44 e 1,80 il prezzo è la pezzatura
+  grossa in testa.
+- Con l'ANFO la SDoB dipende solo dal borraggio in diametri (conto con la funzione di Genesi): 20 diametri danno
+  **1,34** (oggi giallo), 25 danno **1,61** (verde).
+
+**Le strade.**
+- **A — le sei classi, con le parole della scala** (consigliata). Fra 0,92 e 1,40 la scheda direbbe «energia
+  controllata: è la fascia di progetto, ma il borraggio non basta a escludere le proiezioni»; sopra direbbe «nessuna
+  proiezione attesa, testa più grossa». Il colore della fascia di progetto lo decidi tu: verde per la frammentazione,
+  giallo per le proiezioni.
+- **B — solo le frasi**, lasciando i tre colori.
+- **C — lasciare com'è.**
+
+⚠️ Riguarda le proiezioni di sassi, quindi non l'ho cambiato da solo.
