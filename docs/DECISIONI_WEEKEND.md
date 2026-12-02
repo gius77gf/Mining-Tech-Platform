@@ -1147,6 +1147,7 @@ momento.
 | **64** | Genesi: la «quota d'urto» degli esplosivi (barra shock ↔ heave della scheda e lancio del cumulo nel 3D) viene da una formula sulla sola VOD che le misure smentiscono: ANFO 20 % ed emulsione 91 % per Genesi, 40 % e 46 % nella prova subacquea (02/12) | da decidere: sostituirla con valori misurati per tipo di esplosivo, o lasciarla dichiarandola stima (vedi la sezione 64) |
 | **65** | Genesi: nel pannello del 3D il campo «Numero fori» mostra i fori PER FILA (12 su una volata a due file da 12, sotto un riepilogo che dice 24), e cambiarlo butta via i fori del progetto (visto il 28/11, riconfermato negli scatti del 02/12) | da decidere: chiamarlo «Fori per fila» e bloccarlo quando la scena viene dal progetto (consigliato), nasconderlo, o lasciarlo (vedi la sezione 65) |
 | **66** | ⚠️ SICUREZZA · Genesi applica i limiti DIN 4150-3 a gradini, col valore più ALTO di ogni fascia: abitazioni 15 mm/s già da 10 Hz, dove la norma sale gradualmente da 5 a 15 (a 25 Hz, la frequenza di partenza di Genesi, la norma dà 8,75 e Genesi 15). E con la frequenza non misurata le fonti indicano la fascia più bassa (02/12) | da decidere: interpolare come la norma e usare la fascia bassa quando la frequenza non è misurata (consigliato), o lasciare (vedi la sezione 66) |
+| **67** | Genesi: la curva dei fini si chiama «KCO/Swebrec» ma il suo parametro b non usa l'uniformità di Kuz-Ram come prevede il modello KCO; la formula che usa non si trova in nessuna fonte aperta. Sulla volata d'esempio b vale 2,7 invece di 5,5 (02/12) | da decidere: usare la forma KCO (consigliato) o lasciare dichiarandola stima (vedi la sezione 67) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4322,3 +4323,24 @@ dicono tutte la stessa cosa: se non è misurata, si usa la **fascia più bassa**
 
 ⚠️ Non l'ho cambiato perché sono soglie di sicurezza: la regola è che non si toccano senza la tua conferma. Va detto che
 qui il conto di Genesi è **meno prudente** della norma che dichiara di applicare.
+
+## 67. Genesi: la curva dei fini «KCO/Swebrec»
+
+**Che cosa c'è oggi.** Nel pannello della scena 3D Genesi disegna due curve della pezzatura, Kuz-Ram e «KCO/Swebrec»,
+e scrive la quota di **fini** (i pezzi sotto 2,5 cm) secondo l'una e l'altra: sulla volata d'esempio **1 %** e
+**17 %**. La seconda curva dipende da un parametro, **b**, che Genesi calcola con `0,5·x50^0,25·ln(xmax/x50)`.
+
+**Che cosa dice la ricerca** (`research_notes/Modelli predittivi delle volate/swebrec_b.md`):
+- il modello **KCO** (Kuznetsov-Cunningham-Ouchterlony) lega b all'uniformità di Kuz-Ram:
+  `b = 2·ln2·ln(xmax/x50)·n` [letto su una fonte secondaria; ed è il modo esatto di far combaciare le due curve
+  attorno alla misura media, verificato col conto];
+- la formula che usa Genesi **non si trova in nessuna fonte aperta**, e non si sa se la misura media vada in
+  centimetri o in millimetri (fra i due la formula cambia di 1,78 volte);
+- sulla volata d'esempio b vale **2,7** con la formula di Genesi e **5,5** con quella KCO. Cioè la quota di fini
+  scritta accanto alla curva «KCO» non è quella del modello KCO.
+
+**Le strade.**
+- **A — la forma KCO** (consigliata): b dall'uniformità di Kuz-Ram, come nel modello che dà il nome alla curva.
+- **B — lasciare la formula**, scrivendo accanto che è una stima e non la forma KCO.
+
+È una formula di previsione (la quota di fini): per questo non l'ho cambiata da solo.

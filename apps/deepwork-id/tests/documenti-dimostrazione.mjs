@@ -239,7 +239,7 @@ if (CONTROPROVA) {
   console.log("  ⚠️ CONTROPROVA: sette documenti sporcati in memoria (il primo di ogni app, Genesi compresa) — qui sotto il rosso è quello VOLUTO");
 }
 const perApp = {};
-let chiamabili = 0, caratteri = 0, singolari = [], sporchi = [], vuoti = [], rotti = [], tranquilli = 0;
+let chiamabili = 0, caratteri = 0, singolari = [], sporchi = [], vuoti = [], rotti = [], tranquilli = 0, contesti = [];
 const tranqPer = [];
 for (const d of DOC) {
   let out;
@@ -256,7 +256,11 @@ for (const d of DOC) {
     if (SPORCO.test(t)) sporchi.push(d.app + " · " + d.nome + " → «" + t.slice(0, 120).replace(/\n/g, " ") + "»");
   }
   const n = (testo.match(TRANQUILLO) || []).length;
-  if (n) { tranquilli += n; tranqPer.push([d.app + " · " + d.nome, n]); }
+  if (n) { tranquilli += n; tranqPer.push([d.app + " · " + d.nome, n]);
+    /* ⏱️ 02/12 — con --dimmi si vede ANCHE dove sta ogni cella tranquilla: un conto senza il contesto non si può
+       giudicare, e giudicarlo è il motivo per cui esiste --dimmi. Solo stampa: il verdetto del controllo non cambia. */
+    if (DIMMI) { const re = new RegExp(TRANQUILLO.source, TRANQUILLO.flags.includes("g") ? TRANQUILLO.flags : TRANQUILLO.flags + "g"); let m2;
+      while ((m2 = re.exec(testo))) contesti.push(d.app + " · " + d.nome + " → «" + testo.slice(Math.max(0, m2.index - 60), m2.index + 20).replace(/\n/g, " ⏎ ") + "»"); } }
 }
 const denominatore = `${chiamabili} documenti su ${DOC.length} (${Object.entries(perApp).map(([a, n]) => a + " " + n).join(", ")}), ${caratteri.toLocaleString("it-IT", { useGrouping: true })} caratteri letti`;
 console.log("  [denominatore] " + denominatore);
@@ -266,6 +270,7 @@ ok(sporchi.length === 0, "⛔ nessun documento scrive «undefined», «NaN», «
 ok(singolari.length === 0, "⛔ nessun documento dice «1 rilievi», «1 fermi», «1 giorni»… (" + PLURALI.split("|").length + " plurali cercati)", singolari.join("\n      "));
 ok(chiamabili >= 60 && caratteri > 50000, "il controllo ha guardato abbastanza soggetti da voler dire qualcosa: " + denominatore);
 console.log(`  [misura] celle «tranquille» (€ 0,00 · 0% · 0 m³ · ;0;): ${tranquilli} in ${tranqPer.length} documenti — CANDIDATI, non verdetti: se lo zero sia misurato lo sa solo chi apre il documento` + (DIMMI ? "\n      " + tranqPer.map(([n, k]) => n + " (" + k + ")").join("\n      ") : " (--dimmi per l'elenco)"));
+if (DIMMI && contesti.length) { console.log("  [dimmi] dove stanno le celle tranquille:"); for (const c of contesti) console.log("      " + c); }
 console.log(`\nRisultato documenti della dimostrazione: ${passati} passati, ${falliti} falliti  ·  ${denominatore}`);
 if (CONTROPROVA) {
   const bene = falliti === 2 && sporchi.length === 7 && singolari.length === 7 && tranqPer.filter(([n]) => /csvInventari|csvSituazioneFatture|csvAppello Mattina|csvRegistroInfortuni|csvRegistroInterventi|csvRefertiGenesi|genesi · piantaPerFoglio com'è$/.test(n)).length === 7;
