@@ -3999,6 +3999,8 @@
   dimostrativa a una fila. Serve una scelta piccola ma di prodotto: nasconderlo
   quando la scena viene dal progetto, o chiamarlo «fori per fila», o
   bloccarlo. Da decidere prima di toccare.
+  ⏱️ *02/12: riconfermato negli scatti della seconda passata e portato nel documento delle decisioni come
+  **decisione 65** (non c'era): resta aperto finché il fondatore non sceglie.*
 - [x] **Genesi — seconda passata sul 3D, gli strumenti del pannello: la virgola, l'ingresso muto, la legenda** *(28/11)*
   Lo strumento «Maglia da pezzatura-obiettivo» e il «Confronto con misure
   reali», provati con cinque ingressi a 430 e 320 px, lo scatto guardato e

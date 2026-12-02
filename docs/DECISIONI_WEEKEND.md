@@ -1145,6 +1145,7 @@ momento.
 | **62** | Genesi: le regole della scheda non possono essere tutte verdi insieme — con l'ANFO una maglia che rispetta spalla/Ø, interasse, borraggio e sottoperforazione «buoni» dà un consumo specifico di 0,45–1,13 kg/m³, mentre la fascia buona del consumo è 0,30–0,55 (01/12, misurato) | da decidere: rivedere la fascia del consumo, o legarla alla roccia (vedi la sezione 62) |
 | **63** | Genesi: con l'innesco non elettrico ogni foro ha UN tempo solo, quindi Genesi non può controllare che il segnale in superficie corra avanti a quello in fondo al foro (il «cut-off»: una linea tagliata dalla roccia già in movimento lascia fori inesplosi) (02/12) | da decidere: aggiungere il ritardo in foro e il controllo, o lasciare (vedi la sezione 63) |
 | **64** | Genesi: la «quota d'urto» degli esplosivi (barra shock ↔ heave della scheda e lancio del cumulo nel 3D) viene da una formula sulla sola VOD che le misure smentiscono: ANFO 20 % ed emulsione 91 % per Genesi, 40 % e 46 % nella prova subacquea (02/12) | da decidere: sostituirla con valori misurati per tipo di esplosivo, o lasciarla dichiarandola stima (vedi la sezione 64) |
+| **65** | Genesi: nel pannello del 3D il campo «Numero fori» mostra i fori PER FILA (12 su una volata a due file da 12, sotto un riepilogo che dice 24), e cambiarlo butta via i fori del progetto (visto il 28/11, riconfermato negli scatti del 02/12) | da decidere: chiamarlo «Fori per fila» e bloccarlo quando la scena viene dal progetto (consigliato), nasconderlo, o lasciarlo (vedi la sezione 65) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4266,3 +4267,19 @@ bolla di gas. Le misure lette, da tre brevetti americani (le uniche fonti primar
   differenze molto più piccole.
 
 ⚠️ Non l'ho cambiata da solo perché entra nella simulazione 3D, che è ferma fino alla decisione 47.
+
+## 65. Genesi: il campo «Numero fori» nel pannello della scena 3D
+
+**Che cosa c'è oggi.** Nel pannello a sinistra della scena 3D c'è un campo «Numero fori». Quando la scena arriva dal
+progetto 2D, quel campo mostra i fori **di una fila**. Su una volata a due file da 12 dice **12**, mentre il
+riepilogo poco sopra dice giustamente **24 fori**. E se lo si cambia, Genesi butta via i fori del progetto e torna alla
+volata dimostrativa a una fila sola. Nel modulo 2D lo stesso numero si chiama già «Fori per fila».
+
+**Le strade.**
+- **A — chiamarlo «Fori per fila» e bloccarlo** quando la scena viene dal progetto, con una riga che dice «si cambia
+  nel progetto 2D» (consigliata): il numero è vero, e nessuno perde il progetto toccando un campo.
+- **B — nasconderlo** quando la scena viene dal progetto.
+- **C — solo cambiare il nome** in «Fori per fila», lasciandolo modificabile.
+- **D — lasciare com'è.**
+
+È piccola, ma decide che cosa si può cambiare dalla scena 3D. Per questo non l'ho toccata.
