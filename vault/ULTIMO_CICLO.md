@@ -1,10 +1,9 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Wed Dec  2 00:46:49 UTC 2026
-- **Commit di partenza:** d3622bd0
+- **Avvio (UTC, da `date -u`):** Wed Dec  2 03:45:45 UTC 2026
+- **Commit di partenza:** a53db3a0
 - **Ambito:** solo Genesi.
-- **Che cosa sto per fare:** il ciclo prima ha fatto i controlli scientifici chiesti dal fondatore (ricerche sui
-  modelli predittivi, sul consumo specifico e sulle regole della maglia; decisioni 59–62; i ritardi tornano con Konya)
-  e ha portato il periodo dei referti sul foglio e nei banchi. Il LAZ resta fermo sulla decisione 34. Proseguo con le
-  seconde passate su Genesi (punto 4 del piano): scatti guardati delle schermate, bottoni che producono file, righe
-  aperte di docs/RICERCA_CONTINUA_GENESI.md, e una ricerca nei tempi morti su una domanda precisa.
+- **Che cosa sto per fare:** il ciclo prima ha fatto la seconda passata visiva (tendine del progetto corrette e
+  misurate dal banco), ha portato la quota d'urto in una funzione sola e ha scritto le decisioni 63 e 64. Proseguo con
+  la seconda passata sulla scena 3D (scatti a 390 e 1366 in qualità piena, guardati) e con una ricerca nei tempi morti
+  su una domanda precisa di Genesi.
