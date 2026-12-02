@@ -84,6 +84,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    i comandi centrati tornano senza tetto, e la riga dei due scatti torna
    attaccata al bordo sinistro. */
 const DIFETTI = [
+  /* ⏱️ 02/12 — la voce «Diagonale (echelon)» della sequenza di sparo era tagliata a 360, 390 e 1280 px */
+  [`scaglioni">Diagonale</option>`, `scaglioni">Diagonale (echelon)</option>`],
+  [`'">'+_rEsc(corto)+'</option>'; }).join('');`, `'">'+_rEsc(e.nome)+'</option>'; }).join('');`],
   [`#d2-altri{width:100%;max-width:560px;margin:8px auto 0;padding:0 14px}`, `#d2-altri{display:contents}`],
   [`#scr-design>.btn{max-width:calc(100% - 28px);white-space:normal}`, ``],
   [`#d2-altri .d2-ab{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}`, `#d2-altri .d2-ab{display:flex;gap:8px}`],
@@ -391,6 +394,28 @@ const campi = await pg.evaluate(() => { let n = 0; const chiari = [];
     if ((c.length < 4 || c[3] > 0.5) && (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.5) chiari.push(e.id || e.name || e.className || e.tagName); }
   return { n, chiari }; });
 dice(campi.n >= 50 && campi.chiari.length === 0, `⛔ nessuno dei ${campi.n} campi della pagina ha il fondo bianco del browser (erano 5: profondità, carica, vento, x50 obiettivo, misure reali)`, campi.chiari.join(" · "));
+/* ⏱️ 02/12 — LE TENDINE DEL PROGETTO NON TAGLIANO LE LORO VOCI. Il banco delle tendine (`modali-dentro`) guarda solo
+   quelle dentro le finestre; le tendine del modulo di progetto, sempre a schermo, non le misurava nessuno, e
+   «Diagonale (echelon)» si leggeva «Diagonale (echelor» a 360, 390 e 1280 px (visto in uno scatto, poi misurato).
+   Il metodo è quello di `modali-dentro`, che sa della freccia: si clona la tendina con UNA voce e larghezza
+   `max-content`, e si chiede al browser quanto la vuole — non si sottrae il padding, che la freccia non la contiene. */
+for (const w of [360, 390, 1280]) {
+  await pg.setViewportSize({ width: w, height: 900 });
+  await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { for (const h of document.querySelectorAll("#scr-design .dc-sec.closed .dc-sec-h")) h.click(); });
+  await pg.waitForTimeout(400);
+  const t = await pg.evaluate(() => { let n = 0, voci = 0; const tagliate = [];
+    for (const s of document.querySelectorAll("#scr-design select")) { const r = s.getBoundingClientRect(); if (r.width < 1) continue; n++;
+      const cs = getComputedStyle(s);
+      for (const o of s.options) { voci++;
+        const cl = s.cloneNode(false); cl.removeAttribute("id"); const solo = document.createElement("option"); solo.textContent = o.textContent; cl.appendChild(solo);
+        cl.style.cssText = cs.cssText; cl.style.position = "absolute"; cl.style.left = "-9999px"; cl.style.top = "0";
+        cl.style.width = "max-content"; cl.style.minWidth = "0"; cl.style.maxWidth = "none"; cl.style.flex = "0 0 auto";
+        s.parentNode.appendChild(cl); const vuole = cl.getBoundingClientRect().width; cl.remove();
+        if (vuole > r.width + 0.5) tagliate.push(`${s.id} «${o.textContent}» ${vuole.toFixed(0)}>${r.width.toFixed(0)}`); } }
+    return { n, voci, tagliate }; });
+  dice(t.n >= 8 && t.tagliate.length === 0, `⛔ a ${w} px · le ${t.n} tendine del progetto (${t.voci} voci) mostrano ogni voce intera`, t.tagliate.slice(0, 4));
+}
 await pg.setViewportSize({ width: 430, height: 900 });
 await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(400);
 

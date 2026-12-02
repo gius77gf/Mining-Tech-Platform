@@ -1010,7 +1010,7 @@ body.scr-sim #tl{bottom:80px}
             <label class="dc-f"><span>Carica <u class="uni">(kg/foro)</u></span><input type="text" inputmode="decimal" id="dKg" step="5" min="10" max="120" value="60" placeholder="vuoto = non calcolabile"></label>
             <label class="dc-f"><span>Ritardo foro <u class="uni">(ms)</u></span><select id="dRit"><option>17</option><option>25</option><option selected>42</option><option>65</option></select></label>
             <label class="dc-f"><span>Ritardo fila <u class="uni">(ms)</u></span><input type="number" id="dRitFila" step="1" min="8" max="200" value="84"></label>
-            <label class="dc-f"><span>Sequenza di sparo</span><select id="dSeq"><option value="riga">Riga per riga</option><option value="diagonale" selected>Diagonale (echelon)</option><option value="vcut">V-cut</option><option value="box">Box cut</option></select></label>
+            <label class="dc-f"><span>Sequenza di sparo</span><select id="dSeq"><option value="riga">Riga per riga</option><option value="diagonale" selected title="Diagonale (echelon): la sequenza a scaglioni">Diagonale</option><option value="vcut">V-cut</option><option value="box">Box cut</option></select></label>
             <label class="dc-f"><span>Decking <u class="uni">(cariche/foro)</u></span><select id="dDecks"><option value="1" selected>1 · colonna unica</option><option value="2">2 deck</option><option value="3">3 deck</option></select></label>
             <label class="dc-f"><span>Borraggio tra deck <u class="uni">(m)</u></span><input type="text" inputmode="decimal" id="dDeckStem" step="0.1" min="0.3" max="4" value="1.0"></label>
           </div>
@@ -1027,7 +1027,7 @@ body.scr-sim #tl{bottom:80px}
             </select></label>
             <label class="dc-f"><span>UCS <u class="uni">(MPa)</u></span><input type="number" id="dUcs" step="5" min="5" max="400" value="100"></label>
             <label class="dc-f"><span>Modulo E <u class="uni">(GPa)</u></span><input type="number" id="dEmod" step="1" min="2" max="150" value="55"></label>
-            <label class="dc-f"><span>Fratturazione</span><select id="dFrat"><option value="fessurata">Fessurata</option><option value="media" selected>Media</option><option value="compatta">Compatta/massiccia</option></select></label>
+            <label class="dc-f"><span>Fratturazione</span><select id="dFrat"><option value="fessurata">Fessurata</option><option value="media" selected>Media</option><option value="compatta" title="Compatta/massiccia">Compatta</option></select></label>
           </div>
         </div>
         <div class="dc-sec closed"><button type="button" class="dc-sec-h">Fori bagnati<span class="dc-sec-x">▾</span></button>
@@ -1038,7 +1038,7 @@ body.scr-sim #tl{bottom:80px}
         </div>
         <div class="dc-sec closed"><button type="button" class="dc-sec-h">Presplit (taglio del profilo)<span class="dc-sec-x">▾</span></button>
           <div class="dc-grid">
-            <label class="dc-f"><span>Presplit</span><select id="dPresplit"><option value="0" selected>No</option><option value="1">Sì — fila di taglio sul nuovo fronte</option></select></label>
+            <label class="dc-f"><span>Presplit</span><select id="dPresplit"><option value="0" selected>No</option><option value="1" title="Sì — fila di taglio sul nuovo fronte">Sì, fila di taglio</option></select></label>
             <label class="dc-f"><span>Spaziatura fori <u class="uni">(m)</u></span><input type="text" inputmode="decimal" id="dPsSpacing" step="0.1" min="0.3" max="2" value="0.9"></label>
             <label class="dc-f"><span>Carica lineare <u class="uni">(kg/m)</u></span><input type="text" inputmode="decimal" id="dPsCharge" step="0.05" min="0.1" max="2" value="0.4"></label>
           </div>
@@ -5540,7 +5540,11 @@ function showEsplInfo(kind){
 if($('ei-close')) $('ei-close').onclick=()=>{ $('esplInfo').style.display='none'; };
 if($('esplInfo')) $('esplInfo').addEventListener('click',e=>{ if(e.target.id==='esplInfo') $('esplInfo').style.display='none'; });
 function fillEsplSelects(){
-  const oEspl=ESPL.map(e=>'<option value="'+e.id+'"'+(e.id===D2.esplosivo?' selected':'')+'>'+e.nome+'</option>').join('');
+  /* ⏱️ 02/12 — nella TENDINA il nome senza la parentesi (i nomi commerciali): «Emulsione incartucciata (Powermite Pro /
+     Senatel Powerfrag)» chiedeva 438 px dove la tendina ne ha 302 a 360 e si leggeva tagliato. Il nome intero resta nel
+     `title` e in tutti i documenti (che leggono `e.nome`); i nomi corti sono tutti diversi fra loro (misurato sui 14). */
+  const oEspl=ESPL.map(e=>{ const corto=String(e.nome).replace(/\s*\([^)]*\)\s*$/,'').trim()||e.nome;
+    return '<option value="'+e.id+'"'+(e.id===D2.esplosivo?' selected':'')+' title="'+_rEsc(e.nome)+'">'+_rEsc(corto)+'</option>'; }).join('');
   const oInn=INNESCHI.map(e=>'<option value="'+e.id+'"'+(e.id===D2.innesco?' selected':'')+'>'+e.nome+'</option>').join('');
   if($('dEspl')) $('dEspl').innerHTML=oEspl;
   if($('dInnSel')) $('dInnSel').innerHTML=oInn;
