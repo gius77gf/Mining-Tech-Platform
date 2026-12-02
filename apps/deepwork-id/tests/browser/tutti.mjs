@@ -384,6 +384,8 @@ const BANCHI = [
      leggendo: si è visto premendo il bottone e aprendo il documento. */
   ['il foglio che si porta in cava (Genesi)', 'genesi-foglio-in-cava.mjs', []],
   ['foglio in cava · controprova', 'genesi-foglio-in-cava.mjs', ['--controprova'], true],
+  ['il foglio non stacca un numero dalla sua unità (Genesi)', 'genesi-unita-a-capo.mjs', []],
+  ['unità a capo · controprova', 'genesi-unita-a-capo.mjs', ['--controprova'], true],
   /* ⛔ IL PIANO DI INNESCO XML — l'uscita di Genesi che nessun banco premeva, e
      l'unica delle dieci che NON leggiamo noi: la leggono i software dei
      detonatori e delle perforatrici. Censendo per EFFETTO invece che per
