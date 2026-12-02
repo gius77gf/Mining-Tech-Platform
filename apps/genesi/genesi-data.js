@@ -5084,7 +5084,14 @@ export function foglioReportVolata(progetto, daPagina){
      punti della pagina, un ruolo citato in prosa e mai un dato) — righe
      bianche da compilare a penna dopo la stampa, come il modulo di carta a
      cui assomigliano. */
-  const firma='<div class="firma"><div>Responsabile del tiro (nome e cognome)<span></span></div>'
+  /* ⏱️ 02/12 — E LA RIGA CHE DICE DOVE. Ricerca «Contenuto del piano di tiro»: la specifica di volata del codice
+     inglese (L118, Appendice 2) apre con la zona da abbattere, il modello valdostano con il luogo, e ogni software
+     di volata letto mette in testa cava e gradone. Il foglio diceva chi firma e quando si spara, non DOVE: un foglio
+     archiviato col rapportino senza il fronte non si ricollega alla volata. Stessa forma delle altre tre — una riga
+     bianca da scrivere a penna — perché il nome del fronte Genesi lo conosce solo nella finestra verso Sentinella,
+     e un nome preso da lì sarebbe un dato di un'altra schermata stampato come se fosse di questa. */
+  const firma='<div class="firma"><div>Cava e fronte (gradone)<span></span></div>'
+    +'<div>Responsabile del tiro (nome e cognome)<span></span></div>'
     +'<div>Firma<span></span></div><div>Data e ora dello sparo<span></span></div></div>';
   /* ⏱️ 01/12 — IL FOGLIO DICE AL TELEFONO DI USARE LA SUA LARGHEZZA. Senza `meta viewport` un telefono impagina la
      finestra nuova come uno schermo largo 980 px e la rimpicciolisce: misurato a 390 px, tutto il report (testo da

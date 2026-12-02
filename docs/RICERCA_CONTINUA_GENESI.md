@@ -6431,3 +6431,32 @@ lette io sul PDF; il resto viene dalle note di ricerca, con la loro marcatura.*
 | precisione di perforazione | la precisione dichiarata entra nella pezzatura? | `simulaPerforazione` usa errore al colletto (0,15 m) e deviazione (2,5 %) per il rischio di burden basso; `indiceUniformita` usa W = 0,3 m fisso | valori di partenza **ragionevoli** (ricerca: GNSS ±5 cm, picchettamento 30 cm; DTH 0,4–1,2 %, martello in testa 2–6 %, di costruttori); W fisso non segue i campi → **decisione 70** |
 | relief per foro | la finestra 5–15 ms/m regge, e un foro senza vicini si colora «ok»? | `classeRelief(r, relLo, relHi)`: sotto 0,6·relLo rosso, sotto relLo giallo, fino a relHi verde, sopra azzurro «eccessivo»; predefiniti `relLo: 5`, `relHi: 15` (`D2`), modificabili e salvati con la volata; `r == null` → `none` o `noneGap` (foro mancante nel mezzo, colore di avviso) | **regge**: la dispensa Quarry Academy 2005 (letta, in `research_notes/Fisica reale delle volate in cava/tempi_e_velocita.md`) dà il tempo di risposta della parete ≈ 5,5·B ms con intervallo **3–18 ms/m**, e la fascia inter-fila di Konya è 8–15 ms/m: 5–15 sta dentro. Il dato assente **non** è verde. Niente da fare |
 | energia per foro | contro che cosa si confronta, e un rapporto che non si sa diventa verde? | `pfCls(rapporto)` con `SOGLIE_PF` 0,75 / 0,90 / 1,15 / 1,40 del consumo specifico **di progetto** (`pfNominale`) | è un controllo **interno** (ogni foro contro la media della sua volata), non una soglia di letteratura: non c'è niente da verificare fuori. `pfCls(null)` risponde «ok» — dichiarato nella prova di `run-kpi` — ma i tre chiamanti (mappa, scheda, tinte dei fori) escono prima se manca il riferimento o il valore del foro (`pfNom === null`, `h.pfLoc == null`, «non calcolabile» nella scheda): letti uno per uno il 02/12. Niente da fare |
+
+---
+
+## 02/12 — Il delta dal meccanismo sulla ricerca «Contenuto del piano di tiro»
+
+*Il mondo sta in `reports/Contenuto del piano di tiro.md` e nelle note in `research_notes/Contenuto del piano di
+tiro/` (Italia, estero, software), con la loro marcatura. Qui la nostra metà: per ogni voce, chi la compone nel
+foglio della volata (`foglioReportVolata`, quello che si stampa e si porta in cava), letta aprendo la funzione e
+il foglio della dimostrazione composto da `documenti-dimostrazione.mjs`. Il foglio è un piano di tiro di
+**progetto**: l'ordine di servizio (art. 305 DPR 128/59) lo scrive il direttore responsabile, e il piano di tiro
+gli è allegato — Genesi non lo sostituisce.*
+
+| voce chiesta fuori | chi la chiede | chi la compone nel foglio | verdetto |
+|---|---|---|---|
+| dove: cava, zona, gradone | L118 App. 2 (la parte della cava da abbattere, su planimetria); modello Valle d'Aosta (cava in località, Comune); avviso trentino («sul gradone a quota … m s.l.m.», cava, località); intestazione dei software letti | nessuno fino al 02/12 | **mancava** → aggiunta come riga bianca «Cava e fronte (gradone)» nel riquadro da compilare a penna, come le altre tre (Genesi il nome del fronte lo tiene solo nella finestra verso Sentinella) |
+| il limite di vibrazione e la sua frequenza | Sicilia 2023 (DIN 4150, frequenza dominante), AS 2187.2 | `normaConFrequenza` nel CSV e nel file per Sentinella; il foglio usava `normaPpvLab` | **copia più debole** → dal 02/12 il foglio scrive «DIN residenziale @ 25 Hz» con la stessa funzione (commit 07673dd6) |
+| fori: identificativo, profondità, diametro, inclinazione, sottoperforazione | L118 App. 2; Valle d'Aosta (profondità, diametro, interasse) | «Tabella dei fori» (numero, posizione, spalla, ritardo, carica, profondità, borraggio, diametro, inclinazione); «Profondità / sottoperf.» in Geometria | **c'è**. La DIREZIONE dell'inclinazione non è scritta: nel modello è sempre verso il fronte (F6b) e 0° è verticale, ma il foglio dice solo «Inclinazione 0°» → vedi sotto |
+| profilo del fronte → spalla di ogni foro | L118 App. 2 (solo il Regno Unito, esplicito) | colonna «Spalla (m)» della tabella dei fori, distanza di ogni foro dal fronte | **c'è** |
+| carica, esplosivo, innesco e borraggio per foro | tutti | tabella dei fori + «Carica & sequenza»; «Fori con valori propri» quando un foro ne ha | **c'è** (progetto); il caricato reale arriva da Campo nella riconciliazione |
+| sequenza e tempi | tutti | «Sequenza», «Ritardo foro / fila», ritardo di ogni foro, disegno «Cariche nel tempo» | **c'è** |
+| carica massima per ritardo | 30 CFR 816.68 (finestra 8 ms), AS 2187.2; «carica massima per colpo simultaneo» nel modello valdostano | «MIC (carica massima per ritardo)», finestra 8 ms, coi fori che la formano | **c'è**, con la stessa finestra della norma americana |
+| distanza dai recettori e previsione | 30 CFR (abitazione più vicina), Spagna (raggi 500/1.000 m), AS 2187.2 | «PPV al recettore (N m)», «Airblast a N m», base della previsione | **c'è** per UN recettore; i raggi fissi spagnoli sono una regola di quel paese |
+| chi spara e chi sorveglia | Valle d'Aosta (fochino e sorvegliante, con le firme); Trento (idoneità dei fochini) | riga bianca «Responsabile del tiro (nome e cognome)» e «Firma» | **in parte**: una persona sola; il sorvegliante no → decisione 71 |
+| zona di pericolo / sgombero | L118, AS 2187.2, Trento (banderuole, sgombero) | «Sgombero mezzi 2× / persone 4×» dalla gittata | **c'è** la distanza; **posizione di sparo e sentinelle no** → decisione 71 |
+| orari di sparo e segnali acustici | Valle d'Aosta, Trento (tre lunghi, uno prolungato, cinque brevi), Spagna | solo la riga bianca «Data e ora dello sparo» | **no** → decisione 71 (sono prescrizioni dell'ordine di servizio della singola cava, non un calcolo) |
+| meteo / temporali | L118 (data, ora e meteo), 30 CFR, Trento (no tiro elettrico con temporali entro 10 km) | nessuno | **no** → decisione 71 |
+| borraggio minimo in diametri | Trento: non meno di 25 diametri | badge borraggio/spalla 0,7–1,0 e «Confin. colletto» (SDoB, decisione 69) | regola **di una provincia**: con 102 mm vuol dire 2,55 m, e la maglia d'esempio ne ha 2,2 → decisione 71 |
+| dopo lo sparo: mancati, colpi contati | DPR 128/59 artt. 351-355, L118 reg. 28(c), Queensland s 72 | «Esito della detonazione (da Campo)» con i misfire dichiarati e i fori | **c'è** quando c'è il consuntivo di Campo |
+| ritorno di esperienza | AS 2187.2 (modifiche per i tiri futuri) | Riconciliazione progetto/reale, legge di sito | **c'è** in Genesi, non sul foglio (è un'altra fase) |

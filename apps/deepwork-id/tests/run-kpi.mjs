@@ -44623,6 +44623,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "⛔ la frequenza del limite sul foglio: scritta all'italiana, e «non indicata» quando non c'è — mai «null»");
     eq(ppvRiga(25).replace(/^.*\(limite [^ ]+ /, "").replace(/\)$/, ""), genesi.csvSchedaVolata(fa({}), K()).split("\n").find((r) => r.startsWith("Norma PPV;")).slice(10),
       "⛔ e il foglio e il CSV della scheda scrivono la norma con le stesse parole");
+    /* ⏱️ 02/12 — il riquadro da compilare a penna dice anche DOVE: cava e fronte, prima di chi firma e di quando. */
+    eq([...((doc.match(/<div class="firma">([\s\S]*?)<\/div><\/div>/) || [, ""])[1] + "</div>").matchAll(/<div>([^<]*)<span>/g)].map((m) => m[1]),
+      ["Cava e fronte (gradone)", "Responsabile del tiro (nome e cognome)", "Firma", "Data e ora dello sparo"], "⛔ le quattro righe bianche del foglio, la prima è il luogo");
     /* la MIC c'è ma la distanza no: la terza ragione */
     const senzaDist = sezioni(genesi.foglioReportVolata(d, DA(d, { k: K({ ppv: null }), mic: MIC(d, { distLeggibile: false, distChe: "la distanza del recettore non è leggibile", distCome: "Scrivila nel progetto." }) })))["Previsioni (PREVISTO — non misura)"];
     ok(Object.values(senzaDist).some((v) => v.includes("<b>Non si può dire se è sotto soglia</b> — la distanza del recettore non è leggibile. Scrivila nel progetto.")), "⛔ MIC contata ma distanza non leggibile: il foglio dice la ragione della DISTANZA, non quella della carica");

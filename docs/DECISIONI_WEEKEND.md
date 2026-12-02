@@ -1151,6 +1151,7 @@ momento.
 | **68** | Genesi: la carica lineare «buona» del presplit è 0,25–0,9 kg/m per qualunque diametro, mentre la regola di Konya la fa crescere col quadrato del diametro (0,86 kg/m a 102 mm, 2,24 a 165 mm): dai 115 mm in su Genesi segna giallo la carica dei manuali (02/12) | da decidere: legare la fascia al diametro, o alla carica per metro quadro di parete (vedi la sezione 68) |
 | **69** | Genesi: le tre fasce del «confinamento al colletto» (SDoB) non corrispondono alla scala di Chiappetta, che ne ha sei: Genesi segna gialla e chiama «cratere parziale» la fascia 0,92–1,40, che nella scala è quella di progetto (energia controllata), e chiama «disturbo minimo» quella da 1,4, dove la scala dice «frammentazione più grossa» (02/12) | da decidere: adottare le sei classi con le loro parole (consigliato), o correggere solo le frasi (vedi la sezione 69) |
 | **70** | Genesi: nell'uniformità di Cunningham la precisione di perforazione W è fissa a 0,3 m, anche se l'utente scrive l'errore al colletto e la deviazione del suo carro; con i valori di partenza quasi coincide (≈ 0,29 m), ma se li cambia la pezzatura non se ne accorge (02/12) | da decidere: ricavare W dai due campi, o lasciare 0,3 (vedi la sezione 70) |
+| **71** | Genesi: il foglio della volata somiglia a un piano di tiro, ma non ha sorvegliante, posizione di sparo e sentinelle, segnali e orari, meteo; e il modello di Trento chiede un borraggio di almeno 25 diametri (02/12) | da decidere: righe bianche in più, campi veri, o niente; e sul borraggio avviso, decisione 69 o niente (vedi la sezione 71) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4435,3 +4436,38 @@ La ricerca (`research_notes/Precisione di perforazione/precisione.md`) aggiunge:
 - **B — lasciare 0,3 m**, scrivendo accanto che la pezzatura presume una precisione fissa.
 
 È una formula di previsione, per quanto piccola: per questo non l'ho cambiata da solo.
+
+## 71. Genesi: che cosa aggiungere al foglio della volata perché somigli a un piano di tiro
+
+**Che cosa c'è oggi.** Il foglio che Genesi stampa (bottone del report) ha la pianta, la geometria, le cariche, la
+sequenza, la carica massima per ritardo, le previsioni di vibrazione, rumore e proiezioni con le distanze di
+sgombero, la tabella di tutti i fori e, in fondo, righe bianche da compilare a penna. Dal 02/12 dice anche su quale
+frequenza vale il limite di vibrazione («DIN residenziale @ 25 Hz») e ha una riga bianca in più, «Cava e fronte
+(gradone)»: quelle due cose le ho fatte da solo perché non cambiano nessun numero.
+
+**Che cosa dice la ricerca** (`reports/Contenuto del piano di tiro.md`). In Italia nessuna legge elenca i campi di
+un piano di tiro: il piano è un allegato dell'**ordine di servizio** che il direttore responsabile scrive e
+l'autorità approva (art. 305 DPR 128/59, letto). Due modelli ufficiali (Valle d'Aosta 2016, Provincia di Trento
+2022-2025, letti) e la specifica di volata del codice inglese (L118, Appendice 2, letta) chiedono però alcune cose che
+il nostro foglio non ha:
+- **chi sorveglia**, oltre a chi spara (Valle d'Aosta: fochino E sorvegliante, con le firme);
+- **la posizione di sparo e le sentinelle** (L118);
+- **orari e segnali acustici** (Valle d'Aosta, Trento: tre suoni lunghi 5-10 minuti prima, uno prolungato prima
+  del brillamento, cinque brevi per il cessato pericolo);
+- **il meteo** (L118: data, ora e meteo; Trento: niente tiro elettrico con temporali entro 10 km; già il DPR 128/59, art. 349, vieta il brillamento
+  elettrico all'aperto durante i temporali, letto nella trascrizione valdostana);
+- **il borraggio minimo di 25 diametri** (solo il modello di Trento): con un foro da 102 mm sono 2,55 m. È lo stesso
+  numero della decisione 69, dove 25 diametri danno una SDoB di 1,61.
+
+**Le strade.**
+- **A — righe bianche in più** (consigliata): «Sorvegliante», «Posizione di sparo e sentinelle», «Segnali e orario»,
+  «Meteo», da compilare a penna come le altre. Non inventano niente e non promettono un controllo che Genesi non fa.
+- **B — campi veri nel progetto**, che Genesi salva con la volata e stampa: più comodo, ma vuol dire tenere nomi di
+  persone e orari dentro Genesi, che oggi non lo fa di proposito.
+- **C — lasciare com'è**: il foglio resta un allegato tecnico, e tutto il resto sta nell'ordine di servizio della cava.
+
+Sul **borraggio di 25 diametri** la domanda è separata: è una regola di una sola provincia. Si può (1) avvisare
+quando il borraggio è sotto i 25 diametri, dicendo che è la regola trentina; (2) lasciarlo alla decisione 69, che
+già parla del confinamento al colletto; (3) niente.
+
+⚠️ Riguarda la sicurezza in cava (sorveglianza, sgombero, borraggio): per questo non l'ho fatto da solo.
