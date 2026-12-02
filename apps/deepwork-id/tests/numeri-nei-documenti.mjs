@@ -646,6 +646,30 @@ test("docs/LA_STRUTTURA_DEL_CORE_SCRITTA_SEI_VOLTE.md: il conto del contagio è 
     ok(!fuori.length, `${fuori.length} sezioni non compaiono in nessuna tabella dell'indice: ${fuori.join(", ")}`);
   });
   console.log(`\ndecisioni del fondatore: ${aperte} aperte, ${sezioni.length} sezioni, ${citate.size} indicizzate`);
+  /* ⛔ 02/12 — DUE NUMERAZIONI CHE SI SCONTRANO. Le caselle numerate dei blocchi datati («- [ ] **33. …») e le
+     sezioni «## 33. …» usavano gli stessi numeri per domande DIVERSE: 26 numeri, il 15 e tutti dal 19 al 43. Se il
+     fondatore risponde «la 33 va bene» non si sa a quale. Rinumerare romperebbe i riferimenti già scritti in commit e
+     checkpoint, quindi il lascito resta, DICHIARATO PER INTERVALLO e non a elenco, e la regola vale da qui in avanti:
+     una casella nuova non prende un numero che una sezione usa per un'altra domanda. «La stessa domanda» la decide il
+     titolo: i primi dodici caratteri della casella stanno nel titolo della sezione. */
+  const LASCITO_COLLISIONI = (n) => n === 15 || (n >= 19 && n <= 43);
+  const collisioni = (t) => {
+    const sez = new Map([...t.matchAll(/^## (\d+)\. ([^\n]*)/gm)].map((m) => [m[1], m[2].toLowerCase()]));
+    return [...t.matchAll(/^- \[[ x]\] \*\*(\d+)\.\s*([^\n]{0,80})/gm)]
+      .filter((m) => sez.has(m[1]) && !sez.get(m[1]).includes(m[2].replace(/\*\*/g, "").slice(0, 12).toLowerCase()))
+      .map((m) => +m[1]);
+  };
+  const tutte = collisioni(testo), nuove = tutte.filter((n) => !LASCITO_COLLISIONI(n));
+  test("docs/DECISIONI_WEEKEND.md: nessun numero NUOVO indica due domande diverse (casella e sezione)", () => {
+    ok(!nuove.length, `casella e sezione con lo stesso numero e due domande diverse: ${nuove.join(", ")} — dai alla casella un numero libero o citala col titolo`);
+  });
+  test("e la controprova: una casella nuova col numero di una sezione diversa viene vista, una del lascito no", () => {
+    const finto = "## 99. Una sezione qualunque\n- [ ] **99. Tutt'altra domanda** sì o no\n## 20. Lascito\n- [ ] **20. Un'altra cosa**\n## 98. Stessa domanda\n- [ ] **98. Stessa domanda** con dettagli\n";
+    const c = collisioni(finto);
+    ok(c.includes(99) && c.includes(20) && !c.includes(98), `collisioni viste: ${c.join(", ")} (attese 99 e 20, non 98)`);
+    ok(c.filter((n) => !LASCITO_COLLISIONI(n)).join() === "99", "e solo la 99 è nuova: il lascito è dichiarato per intervallo");
+  });
+  console.log(`numerazioni: ${tutte.length} numeri con due domande (lascito dichiarato: il 15 e dal 19 al 43), nuovi: ${nuove.length}`);
 }
 
 // ── LA TABELLA DEL DELTA, SCRITTA SEI VOLTE ──
