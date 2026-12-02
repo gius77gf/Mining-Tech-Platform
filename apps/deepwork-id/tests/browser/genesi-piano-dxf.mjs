@@ -208,20 +208,38 @@ if (dxf) {
   }
   dice(coordOk, "ogni cerchio è sulla posizione VERA di un foro (non solo un numero qualunque)", cerchi.slice(0, 2).map((c) => [c.campi["10"], c.campi["20"]]));
 
-  /* il layer FRONTE: un profilo di 4 punti -> POLYLINE con 4 VERTEX */
-  const vertici = entita.filter((e) => e.tipo === "VERTEX");
+  /* il layer FRONTE: un profilo di 4 punti -> POLYLINE con 4 VERTEX.
+     ⏱️ 02/12 — I VERTICI SI CONTANO PER LIVELLO. Dal 01/12 ogni foro esce anche come asse 3D sul livello `FORI_3D`
+     (una POLYLINE di due VERTEX dal colletto al piede, letta da ezdxf in `dxf-nostro-da-cad.mjs`): questo banco
+     contava TUTTI i VERTEX e tutti i SEQEND del file, e accusava 28 vertici su 4 — un righello rimasto indietro,
+     non lo scrittore. Il conto per livello è più severo di prima: il fronte deve avere ESATTAMENTE i suoi punti,
+     e i fori i loro assi. */
+  const vertici = entita.filter((e) => e.tipo === "VERTEX" && e.campi["8"] === "FRONTE");
   dice(vertici.length === DESIGN.profilo.length,
     `il profilo del fronte esce come POLYLINE con un VERTEX per punto disegnato (${vertici.length} su ${DESIGN.profilo.length})`,
     vertici.length);
-  const seqend = entita.filter((e) => e.tipo === "SEQEND").length;
-  dice(seqend === 1, "la POLYLINE del fronte si chiude con un SEQEND", seqend);
+  /* il SEQEND non porta il livello (nel DXF R12 è facoltativo, ezdxf lo legge): si segue la SEQUENZA — dopo la
+     POLYLINE del fronte vengono i suoi VERTEX e poi un SEQEND, prima di qualunque altra entità */
+  const chiuse = [];
+  for (let i = 0; i < entita.length; i++) {
+    if (entita[i].tipo !== "POLYLINE") continue;
+    let j = i + 1; while (j < entita.length && entita[j].tipo === "VERTEX") j++;
+    chiuse.push({ livello: entita[i].campi["8"], vertici: j - i - 1, chiusa: !!entita[j] && entita[j].tipo === "SEQEND" });
+  }
+  const fronti = chiuse.filter((c) => c.livello === "FRONTE");
+  dice(fronti.length === 1 && fronti[0].chiusa && chiuse.every((c) => c.chiusa),
+    `la POLYLINE del fronte si chiude con un SEQEND dopo i suoi vertici (e così tutte le ${chiuse.length} polilinee del file)`, JSON.stringify(fronti));
+  const poli3d = entita.filter((e) => e.tipo === "POLYLINE" && e.campi["8"] === "FORI_3D").length;
+  const vert3d = entita.filter((e) => e.tipo === "VERTEX" && e.campi["8"] === "FORI_3D").length;
+  dice(poli3d === nFori && vert3d === 2 * nFori,
+    `e ogni foro ha il suo asse 3D sul livello FORI_3D: ${poli3d} polilinee su ${nFori} fori, ${vert3d} vertici (due per foro)`, [poli3d, vert3d]);
 
-  /* tutti i layer dichiarati sono solo FORI e FRONTE — un layer indovinato
+  /* tutti i layer dichiarati sono solo FORI, FORI_3D e FRONTE — un layer indovinato
      a mano, sbagliato, uscirebbe silenzioso: qui non trattato come stringa
      libera, si spacchetta davvero */
   const layers = new Set(entita.map((e) => e.campi["8"]).filter(Boolean));
-  dice([...layers].every((l) => l === "FORI" || l === "FRONTE"),
-    `nessun layer fuori da FORI/FRONTE (${[...layers].join(", ")})`, [...layers]);
+  dice([...layers].every((l) => l === "FORI" || l === "FORI_3D" || l === "FRONTE"),
+    `nessun layer fuori da FORI/FORI_3D/FRONTE (${[...layers].join(", ")})`, [...layers]);
 }
 
 if (CONTROPROVA) {
