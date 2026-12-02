@@ -1150,6 +1150,7 @@ momento.
 | **67** | Genesi: la curva dei fini si chiama «KCO/Swebrec» ma il suo parametro b non usa l'uniformità di Kuz-Ram come prevede il modello KCO; la formula che usa non si trova in nessuna fonte aperta. Sulla volata d'esempio b vale 2,7 invece di 5,5 (02/12) | da decidere: usare la forma KCO (consigliato) o lasciare dichiarandola stima (vedi la sezione 67) |
 | **68** | Genesi: la carica lineare «buona» del presplit è 0,25–0,9 kg/m per qualunque diametro, mentre la regola di Konya la fa crescere col quadrato del diametro (0,86 kg/m a 102 mm, 2,24 a 165 mm): dai 115 mm in su Genesi segna giallo la carica dei manuali (02/12) | da decidere: legare la fascia al diametro, o alla carica per metro quadro di parete (vedi la sezione 68) |
 | **69** | Genesi: le tre fasce del «confinamento al colletto» (SDoB) non corrispondono alla scala di Chiappetta, che ne ha sei: Genesi segna gialla e chiama «cratere parziale» la fascia 0,92–1,40, che nella scala è quella di progetto (energia controllata), e chiama «disturbo minimo» quella da 1,4, dove la scala dice «frammentazione più grossa» (02/12) | da decidere: adottare le sei classi con le loro parole (consigliato), o correggere solo le frasi (vedi la sezione 69) |
+| **70** | Genesi: nell'uniformità di Cunningham la precisione di perforazione W è fissa a 0,3 m, anche se l'utente scrive l'errore al colletto e la deviazione del suo carro; con i valori di partenza quasi coincide (≈ 0,29 m), ma se li cambia la pezzatura non se ne accorge (02/12) | da decidere: ricavare W dai due campi, o lasciare 0,3 (vedi la sezione 70) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4406,3 +4407,31 @@ in due riproduzioni: le slide di McKenzie del 2018 e uno studio Orica del 2022).
 - **C — lasciare com'è.**
 
 ⚠️ Riguarda le proiezioni di sassi, quindi non l'ho cambiato da solo.
+
+## 70. Genesi: la precisione di perforazione entra nella pezzatura?
+
+**Che cosa c'è oggi.** Nella scheda c'è un riquadro «Precisione di perforazione»: dall'errore al colletto (di partenza
+**0,15 m**) e dalla deviazione (di partenza **2,5 %** della lunghezza) Genesi simula 300 perforazioni e dice quanto
+spesso un foro finisce con troppo poco burden. Però l'**uniformità** della pezzatura, cioè quanto i pezzi sono simili
+fra loro, usa una precisione **fissa di 0,3 m**, scritta nel codice.
+
+**Che cosa dice l'autore.** Cunningham 2005 (letto, equazione 3): W è «la deviazione standard della precisione di
+perforazione, in metri». Cioè proprio la grandezza che l'utente scrive nei due campi.
+
+**Quanto cambia.** Con i valori di partenza, errore al colletto e deviazione su un foro di 10 m danno
+√(0,15² + 0,25²) ≈ **0,29 m**, quasi gli 0,3 di oggi. Ma chi dichiara un carro con navigazione satellitare (errore
+d'imbocco di pochi centimetri, secondo i costruttori) o una perforazione a mano meno precisa vede cambiare il rischio
+di proiezioni, e non la pezzatura.
+
+La ricerca (`research_notes/Precisione di perforazione/precisione.md`) aggiunge:
+- i valori di partenza sono ragionevoli: 0,15 m sta fra il GNSS (±5 cm) e il picchettamento a stima (30 cm);
+- il 2,5 % sta fra le due tecniche principali: 0,4–1,2 % col martello in fondo al foro, 2–6 % col martello in testa,
+  da materiale dei costruttori;
+- non ci sono tolleranze di capitolato pubblicate.
+
+**Le strade.**
+- **A — W dai due campi** (consigliata): la pezzatura segue la precisione dichiarata; con i valori di partenza cambia
+  di pochissimo.
+- **B — lasciare 0,3 m**, scrivendo accanto che la pezzatura presume una precisione fissa.
+
+È una formula di previsione, per quanto piccola: per questo non l'ho cambiata da solo.
