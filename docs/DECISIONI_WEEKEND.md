@@ -1017,15 +1017,15 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **62**, e **45** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 74; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **63**, e **46** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 75; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
 >   (le letture del sismografo non scattato tolte dalla legge di sito abbassano la linea al 95 % vicino alla volata), la
->   **53** (la linea al 95 % con pochi referti), la **33** (la gittata quando i fori hanno cariche diverse), la **69**
+>   **75** (il relief che non guarda la faccia libera), la **53** (la linea al 95 % con pochi referti), la **33** (la gittata quando i fori hanno cariche diverse), la **69**
 >   (le fasce del confinamento al colletto), la **60** (la formula della sovrapressione aerea senza una fonte), la **71**
 >   e la **51** (che cosa scrivere sul foglio della volata: sorvegliante, sentinelle, segnali, meteo, e il promemoria
->   di legge dopo lo sparo — sono la stessa famiglia, conviene deciderle insieme), la **68** (la carica del presplit).
+>   di legge dopo lo sparo — sono la stessa famiglia, conviene deciderle insieme), la **68** (la carica del presplit), la **73** (la carica automatica foro per foro).
 > - **Poi — le formule di previsione:** **59** (fattore di roccia), **64** (quota d'urto), **67** (curva dei fini),
 >   **70** (precisione di perforazione), **62** (le regole della scheda che non possono essere tutte verdi), **58** (quale
 >   velocità entra nella legge di sito), **57**, **63**.
@@ -1183,6 +1183,7 @@ momento.
 | **72** | Genesi: le letture del sismografo «non scattato» restano fuori dalla legge di sito; vicino alla volata questo abbassa la linea al 95 % (misurato −4/−8 %, la ricerca trova fino a −20 %), e la guida americana le tollera solo sotto il 5 % (02/12) | da decidere: dirlo nella scheda sopra il 5 %, regressione per dati sotto soglia, o niente (vedi la sezione 72) |
 | **73** | Genesi: la «carica automatica» calcola UNA carica per il progetto; i concorrenti applicano la regola foro per foro (un foro più corto riceve una carica sua), portano a zero la colonna quando il foro è troppo corto (Genesi tiene 0,5 m e 2 kg), e cambiano esplosivo nei fori bagnati (02/12) | da decidere: regola per foro sì/no, e che cosa dire quando un foro non ha posto per la carica (vedi la sezione 73) |
 | **74** | Genesi: nella pianta mancano i comandi per «far vedere» la sequenza di sparo (play/pausa, passo avanti e indietro, cursore, fori che si accendono uno dopo l'altro): ce l'hanno Maptek, Kirra, Vulcan e Austin; Genesi anima solo il 3D (02/12) | da decidere: un lettore della sequenza in pianta sì/no, e dove metterlo (vedi la sezione 74, lega con la 50) |
+| **75** | ⚠️ SICUREZZA · Genesi: il «relief per foro» non guarda la direzione — un foro di seconda fila che spara PRIMA del foro davanti a lui esce verde se un vicino di fianco ha già sparato, e un foro di prima fila può essere misurato contro un foro che gli sta DIETRO (02/12) | da decidere: misurare il relief solo verso la faccia libera e avvisare il foro «senza faccia libera», o lasciare com'è (vedi la sezione 75) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4584,3 +4585,27 @@ in cui un fochino controlla a colpo d'occhio che nessun foro parta prima di quel
 - **B — no**: la sequenza animata resta nel 3D.
 
 È una scelta di come si usa Genesi, non di sicurezza.
+
+## 75. Genesi: il relief per foro e la faccia libera
+
+**Che cosa c'è oggi.** Per ogni foro Genesi cerca, fra i vicini che hanno **già** sparato, quello col ritardo per metro
+più stretto (`reliefSuMaglia`), e lo colora: verde fra 5 e 15 ms/m. Non guarda **da che parte** sta quel vicino.
+
+**Misurato il 02/12** con la funzione vera, su quattro fori (spalla 3 m, interasse 3,5 m): in prima fila A spara a 0 ms
+e B a 200 ms; in seconda fila C a 50 ms e D a 100 ms. Il foro **D spara prima del foro B che gli sta davanti**, cioè
+senza faccia libera davanti a sé — e Genesi lo segna **verde** (14,3 ms/m), perché lo misura contro C, che gli sta di
+fianco. Il foro **B**, in prima fila, viene misurato contro **C, che gli sta dietro**, e segnato «relief eccessivo».
+
+**Che cosa dice il mestiere** (ricerche già raccolte: «Regole di progetto della maglia», «Fisica reale delle volate»):
+il relief si misura **nella direzione della spalla**, verso la roccia che si deve spostare prima; un foro che spara
+mentre quello davanti è ancora carico lavora contro roccia confinata, che è la causa tipica di crateri e proiezioni
+dal colletto.
+
+**Le strade.**
+- **A — relief verso la faccia libera, e un avviso nuovo** (consigliata): il relief di un foro si misura solo contro i
+  vicini che stanno **davanti** (più vicini al fronte) o di fianco **sulla stessa fila**; e un foro che spara prima del
+  suo vicino davanti si segna in rosso, «spara senza faccia libera». Le volate già disegnate bene restano verdi.
+- **B — solo l'avviso**, lasciando il calcolo del relief com'è.
+- **C — lasciare com'è.**
+
+⚠️ È un controllo che serve a prevenire proiezioni: per questo non l'ho cambiato da solo.
