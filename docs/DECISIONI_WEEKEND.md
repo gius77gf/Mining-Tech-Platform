@@ -4595,6 +4595,8 @@ più stretto (`reliefSuMaglia`), e lo colora: verde fra 5 e 15 ms/m. Non guarda 
 e B a 200 ms; in seconda fila C a 50 ms e D a 100 ms. Il foro **D spara prima del foro B che gli sta davanti**, cioè
 senza faccia libera davanti a sé — e Genesi lo segna **verde** (14,3 ms/m), perché lo misura contro C, che gli sta di
 fianco. Il foro **B**, in prima fila, viene misurato contro **C, che gli sta dietro**, e segnato «relief eccessivo».
+Le **frecce di primo movimento** (stessa volata, misurate) dicono già la verità: quella di D punta di lato e un po'
+all'indietro, non verso il fronte. Quindi il disegno mostra il problema, e il colore del relief lo smentisce.
 
 **Che cosa dice il mestiere** (ricerche già raccolte: «Regole di progetto della maglia», «Fisica reale delle volate»):
 il relief si misura **nella direzione della spalla**, verso la roccia che si deve spostare prima; un foro che spara
