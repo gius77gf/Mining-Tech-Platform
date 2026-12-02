@@ -52,7 +52,7 @@ const DIFETTI = [
   [MODULO, `fragChe:_fk.che||_ind.che, fragCome:_fk.come||_ind.come,`, `fragChe:_fk.che, fragCome:_fk.come,`],
   /* le due righe dei DATI DI PROGETTO che stampavano uno zero al posto di un valore illeggibile */
   [MODULO, `gnum(_seAssenteZero(D2.sub),1)`, `gnum(D2.sub||0,1)`],
-  [MODULO, `gnum(_seAssenteZero(D2.incl),0)`, `gnum(D2.incl||0,0)`],
+  [MODULO, `_inclFoglio(_seAssenteZero(D2.incl))`, `_inclFoglio(D2.incl||0)`],   // 02/12: la riga passa da `_inclFoglio`
   /* la riconciliazione che decide sulla bandiera della curva invece che sulla mediana che usa */
   [PAGINA, `+(prev.x50===null?'<div id="ric-x50-manca"`, `+(!k.fragCalcolabile?'<div id="ric-x50-manca"`],
 ];
@@ -207,7 +207,7 @@ if (sana) { if (!sana.ricon) nonMisurati.push("volata sana (la riconciliazione n
    illeggibile un campo alla volta (la prova «a tappeto» di `run-kpi`): ogni riga lo faceva già, tranne due — la
    sottoperforazione usciva «0 m» e l'inclinazione «0°», cioè «fora verticale», sul foglio che si porta in cava. */
 console.log("\n· i dati di progetto sul foglio: illeggibile si stampa «—»");
-if (sana) dice(sana.progetto["Profondità / sottoperf."] === "10 / 0,9 m" && sana.progetto["Inclinazione"] === "0°", "volata sana: «Profondità / sottoperf.» 10 / 0,9 m e «Inclinazione» 0° (la volata di prova è verticale: uno zero VERO)", JSON.stringify([sana.progetto["Profondità / sottoperf."], sana.progetto["Inclinazione"]]));
+if (sana) dice(sana.progetto["Profondità / sottoperf."] === "10 / 0,9 m" && sana.progetto["Inclinazione"] === "0° (verticale)", "volata sana: «Profondità / sottoperf.» 10 / 0,9 m e «Inclinazione» 0° (la volata di prova è verticale: uno zero VERO)", JSON.stringify([sana.progetto["Profondità / sottoperf."], sana.progetto["Inclinazione"]]));
 {
   const rs = await documenti("sottoperforazione illeggibile (riga del foglio)", (d) => { d.sub = null; });
   if (rs) dice(rs.progetto["Profondità / sottoperf."] === "10 / — m", "⛔ sottoperforazione illeggibile: il foglio stampa «10 / — m» (prima: «10 / 0 m»)", rs.progetto["Profondità / sottoperf."], "sub-riga");
@@ -218,7 +218,7 @@ if (sana) dice(sana.progetto["Profondità / sottoperf."] === "10 / 0,9 m" && san
     dice(ri.x.join("/") === "13/28/50" && ri.errori.length === 0, "e il resto del foglio non ne risente: la curva resta 13 / 28 / 50, nessun errore di pagina", JSON.stringify([ri.x, ri.errori[0]]));
   }
   const rv = await documenti("inclinazione scritta (15°)", (d) => { d.incl = 15; });
-  if (rv) dice(rv.progetto["Inclinazione"] === "15°", "e un'inclinazione scritta si stampa com'è: 15°", rv.progetto["Inclinazione"]);
+  if (rv) dice(rv.progetto["Inclinazione"] === "15° dalla verticale, piede verso il fronte", "e un'inclinazione scritta si stampa com'è, con la direzione: 15° dalla verticale, piede verso il fronte", rv.progetto["Inclinazione"]);
 }
 
 /* 4 — ASSENTE non è ILLEGGIBILE: una volata salvata prima che il campo esistesse non ha un dato corrotto.

@@ -44578,7 +44578,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(doc.startsWith("<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Report volata Genesi</title><style>") && doc.endsWith("</div></body></html>")
       && doc.includes("<h1>Report volata — Genesi</h1><div class=\"sub\">Generato il 28/11/2026, 12:51:05 · progetto/stima, non misura di campo</div>"), "è un documento intero, e l'ora è quella che la pagina gli passa, non una letta qui");
     eq(titoli(doc), ["Pianta della volata", "Geometria", "Carica &amp; sequenza", "Cariche nel tempo", "Roccia", "Previsioni (PREVISTO — non misura)", "Stima economica (ordine di grandezza)", "Tabella dei fori"], "otto sezioni, in quest'ordine: la pianta apre, la tabella dei fori chiude");
-    eq(S["Geometria"], { "Maglia (spalla × interasse)": "3,0 × 3,5 m", "Diametro foro": "102 mm", "Fori × file": "16 (8 × 2)", "Profondità / sottoperf.": "10 / 0,9 m", "Borraggio": "2,2 m", "Inclinazione": "0°", "Fronte": "26,3 m" }, "⛔ «Geometria», riga per riga");
+    eq(S["Geometria"], { "Maglia (spalla × interasse)": "3,0 × 3,5 m", "Diametro foro": "102 mm", "Fori × file": "16 (8 × 2)", "Profondità / sottoperf.": "10 / 0,9 m", "Borraggio": "2,2 m", "Inclinazione": "0° (verticale)", "Fronte": "26,3 m" }, "⛔ «Geometria», riga per riga");
     eq(S["Carica &amp; sequenza"], { "Esplosivo": "ANFO standard (sfuso)", "Carica per foro": "58 kg", "Carica totale": "928 kg", "Powder factor": "0,55 kg/m³", "Innesco": "Nonel (tubo d&#39;urto)", "Sequenza": "Diagonale (echelon)", "Ritardo foro / fila": "42 / 100 ms" }, "⛔ «Carica & sequenza», riga per riga — e l'apostrofo del nome dell'innesco è protetto");
     eq([S["Previsioni (PREVISTO — non misura)"]["MIC (carica massima per ritardo)"], S["Previsioni (PREVISTO — non misura)"]["PPV al recettore (300 m)"], S["Previsioni (PREVISTO — non misura)"]["Base della previsione PPV"], S["Previsioni (PREVISTO — non misura)"]["Airblast (sovrappressione) a 300 m"], S["Previsioni (PREVISTO — non misura)"]["Gittata flyrock"], S["Previsioni (PREVISTO — non misura)"]["Sgombero mezzi 2× / persone 4×"]],
       ["116 kg (finestra 8 ms)<br>La MIC la formano i fori 4 e 5, che partono fra 121 e 126 ms. Altri 4 gruppi arrivano alla stessa carica.", "11,0 mm/s (limite 15,0, DIN residenziale @ 25 Hz)<br><b>sotto soglia ma vicino</b> — monitora.",
@@ -45185,10 +45185,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
 
     /* le tre righe del foglio, per nome */
     const riga = (q, et) => { const f = righeFoglio(esce(q).foglio); return f[Object.keys(f).find((n) => n.startsWith(et))]; };
-    eq([riga({}, "Profondità"), riga({}, "Inclinazione"), riga({}, "Decking")], ["10 / 0,9 m", "10°", "2 cariche/foro (~29 kg/deck, borraggio tra deck 1 m)"], "sane: 10 / 0,9 m · 10° · ~29 kg/deck");
+    eq([riga({}, "Profondità"), riga({}, "Inclinazione"), riga({}, "Decking")], ["10 / 0,9 m", "10° dalla verticale, piede verso il fronte", "2 cariche/foro (~29 kg/deck, borraggio tra deck 1 m)"], "sane: 10 / 0,9 m · 10° · ~29 kg/deck");
     for (const v of [null, "", "abc"]) eq([riga({ sub: v }, "Profondità"), riga({ incl: v }, "Inclinazione")], ["10 / — m", "—°"], `sottoperforazione e inclinazione ${JSON.stringify(v)}: «—», come ogni altro dato di progetto che non si legge (prima: «10 / 0 m» e «0°», cioè «fora verticale»)`);
-    eq([riga({ sub: 0 }, "Profondità"), riga({ incl: 0 }, "Inclinazione")], ["10 / 0 m", "0°"], "uno zero VERO resta zero: nessuna sottoperforazione, foro verticale");
-    eq([riga({ sub: undefined }, "Profondità"), riga({ incl: undefined }, "Inclinazione")], ["10 / 0 m", "0°"], "e la chiave ASSENTE (volata salvata prima che il campo esistesse) vale zero, com'era");
+    eq([riga({ sub: 0 }, "Profondità"), riga({ incl: 0 }, "Inclinazione")], ["10 / 0 m", "0° (verticale)"], "uno zero VERO resta zero: nessuna sottoperforazione, foro verticale");
+    eq([riga({ sub: undefined }, "Profondità"), riga({ incl: undefined }, "Inclinazione")], ["10 / 0 m", "0° (verticale)"], "e la chiave ASSENTE (volata salvata prima che il campo esistesse) vale zero, com'era");
     for (const v of [null, ""]) eq(riga({ kg: v }, "Decking"), "2 cariche/foro (~— kg/deck, borraggio tra deck 1 m)", `carica per foro ${JSON.stringify(v)}: i chili per deck sono «—» (prima: «~0 kg/deck»)`);
   });
 

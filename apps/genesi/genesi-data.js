@@ -4883,6 +4883,13 @@ const _seAssenteZero = (x) => (x === undefined ? 0 : x);
 const _haNumero = (x) => typeof x === 'number' && Number.isFinite(x);   // 28/11: «la mediana c'è» — un numero vero, non null
 /* E la terza, stesso giorno e stessa sonda: la riga «Decking» scriveva `D2.kg/D2.decks`, e `null/2` fa **0** — «2 cariche/foro
    (~0 kg/deck…)» con la carica per foro illeggibile, due righe sotto un «Carica per foro — kg». */
+/* ⏱️ 02/12 — E L'INCLINAZIONE DICE DA DOVE SI MISURA E VERSO DOVE VA. Ricerca «Contenuto del piano di tiro»: la
+   specifica di volata del codice inglese (L118, Appendice 2, letta) chiede per ogni foro «inclinazione E direzione».
+   Il foglio scriveva «10°» e basta. Nel modello 0° è il foro verticale e il piede va SEMPRE verso il fronte libero
+   (pianta 2D, DXF e — dal 29/11 — anche il 3D, F6b in genesi.html): lo si scrive, perché chi legge il foglio in cava
+   non deve indovinarlo. Un valore illeggibile resta «—°», com'era dal 28/11: non diventa né verticale né inclinato. */
+const _inclFoglio = (x) => !_haNumero(x) ? gnum(x, 0) + '°'
+  : x === 0 ? '0° (verticale)' : gnum(x, 0) + '° dalla verticale, piede verso il fronte';
 const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
 export function foglioReportVolata(progetto, daPagina){
   const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, generato:now } = daPagina, g = measureGeom2D(D2);
@@ -5006,7 +5013,7 @@ export function foglioReportVolata(progetto, daPagina){
   const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_rLarga });
   const body=
     (_rPianta ? '<h2>Pianta della volata</h2>'+_rPianta : '')
-   +sec('Geometria',[['Maglia (spalla × interasse)',gfix(D2.B,1)+' × '+gfix(D2.S,1)+' m'],['Diametro foro',gnum(D2.diam,0)+' mm'+_fpNota('diam',false)],['Fori × file',gnum(nf,0)+' ('+gnum(D2.perRow,0)+' × '+gnum(D2.file,0)+')'],['Profondità / sottoperf.',gnum(D2.prof,1)+' / '+gnum(_seAssenteZero(D2.sub),1)+' m'+_fpNota('prof',true)],['Borraggio',gnum(D2.stem,1)+' m'+_fpNota('stem',false)],['Inclinazione',gnum(_seAssenteZero(D2.incl),0)+'°'+_fpNota('incl',true)],['Fronte',gnum(g.Lm,1)+' m']])
+   +sec('Geometria',[['Maglia (spalla × interasse)',gfix(D2.B,1)+' × '+gfix(D2.S,1)+' m'],['Diametro foro',gnum(D2.diam,0)+' mm'+_fpNota('diam',false)],['Fori × file',gnum(nf,0)+' ('+gnum(D2.perRow,0)+' × '+gnum(D2.file,0)+')'],['Profondità / sottoperf.',gnum(D2.prof,1)+' / '+gnum(_seAssenteZero(D2.sub),1)+' m'+_fpNota('prof',true)],['Borraggio',gnum(D2.stem,1)+' m'+_fpNota('stem',false)],['Inclinazione',_inclFoglio(_seAssenteZero(D2.incl))+_fpNota('incl',true)],['Fronte',gnum(g.Lm,1)+' m']])
    +sec('Carica & sequenza',[['Esplosivo',esc(E.nome||D2.esplosivo)],['Carica per foro',gnum(D2.kg,1)+' kg'+_fpNota('kg',true)],['Carica totale',nc(kgTot,gnum(kgTot,0)+' kg')],['Powder factor',nc(k.pf,gfix(k.pf,2)+' kg/m³')],['Innesco',esc(I.nome||D2.innesco)],['Sequenza',esc(seqL)],['Ritardo foro / fila',gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila,1)+' ms']].concat((D2.decks||1)>1?[['Decking',gnum(D2.decks,0)+' cariche/foro (~'+gnum(_kgPerDeck(D2.kg,D2.decks),0)+' kg/deck, borraggio tra deck '+gnum(D2.deckStem,1)+' m)']]:[]))
    +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')
    +_fpSez
