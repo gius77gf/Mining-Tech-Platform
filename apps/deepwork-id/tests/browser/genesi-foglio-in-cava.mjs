@@ -65,12 +65,12 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    ha trovato il suo pezzo — un `replace` che non trova niente esce in silenzio. */
 const DIFETTI = [
   // 1 e 4 · la riga della PPV com'era: numero, limite, norma, e via
-  [`gfix(k.ppv,1)+' mm/s (limite '+gfix(k.lim,1)+', '+esc(normL)+')<br>'
+  [`gfix(k.ppv,1)+' mm/s (limite '+gfix(k.lim,1)+', '+_normaUnita(esc(normL))+')<br>'
         + (_rEp.confrontabile
             ? '<b>'+esc(_rEp.verdetto)+'</b>'+(_rEp.consiglio?' — '+esc(_rEp.consiglio):'')
             : '<b>Non si può dire se è sotto soglia</b>'
               + (_rPerche?' — '+esc(_rPerche.che)+'. '+esc(_rPerche.come):''))`,
-   `gfix(k.ppv,1)+' mm/s (limite '+gfix(k.lim,1)+', '+esc(normL)+')'`],
+   `gfix(k.ppv,1)+' mm/s (limite '+gfix(k.lim,1)+', '+_normaUnita(esc(normL))+')'`],
   // 2 · la riga dell'airblast, che nel foglio non c'era
   [`      ['Airblast (sovrappressione) a '+gnum(D2.recDist,0)+' m',
         gnum(_rDb,0)+' dB(L)<br><b>'+esc(_rEa.verdetto)+'</b>'+(_rEa.consiglio?' — '+esc(_rEa.consiglio):'')],\n`, ""],

@@ -4902,6 +4902,11 @@ const _haNumero = (x) => typeof x === 'number' && Number.isFinite(x);   // 28/11
    non deve indovinarlo. Un valore illeggibile resta «—°», com'era dal 28/11: non diventa né verticale né inclinato. */
 const _inclFoglio = (x) => !_haNumero(x) ? gnum(x, 0) + '°'
   : x === 0 ? '0° (verticale)' : gnum(x, 0) + '° dalla verticale, piede verso il fronte';
+/* ⏱️ 02/12 — «@ 25 Hz» NON SI SPEZZA. Lo scatto del foglio a 390 px mostrava «DIN residenziale @ 25» su una riga e
+   «Hz» da solo su quella dopo: un numero staccato dalla sua unità, sul foglio che si porta in cava. Lo spazio che non
+   va a capo si mette SOLO qui, nell'HTML del foglio: il CSV e il file per Sentinella restano con lo spazio normale,
+   perché chi li apre con un altro programma non deve trovarsi un carattere invisibile nella cella. */
+const _normaUnita = (h) => String(h).replace(/ @ (\d[\d.,]*) Hz/, ' @&nbsp;$1&nbsp;Hz');
 const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
 export function foglioReportVolata(progetto, daPagina){
   const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, generato:now } = daPagina, g = measureGeom2D(D2);
@@ -5042,7 +5047,7 @@ export function foglioReportVolata(progetto, daPagina){
         _rM.calcolabile ? gnum(_rMic,1)+' kg (finestra 8 ms)'+(_rM.chi?'<br>'+esc(_rM.chi):'')
                         : '<b>Non calcolabile</b> — '+esc(_rM.che)+'. '+esc(_rM.come)],
       ['PPV al recettore ('+gnum(D2.recDist,0)+' m)',
-        gfix(k.ppv,1)+' mm/s (limite '+gfix(k.lim,1)+', '+esc(normL)+')<br>'
+        gfix(k.ppv,1)+' mm/s (limite '+gfix(k.lim,1)+', '+_normaUnita(esc(normL))+')<br>'
         + (_rEp.confrontabile
             ? '<b>'+esc(_rEp.verdetto)+'</b>'+(_rEp.consiglio?' — '+esc(_rEp.consiglio):'')
             : '<b>Non si può dire se è sotto soglia</b>'
