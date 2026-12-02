@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **61**, e **44** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 73; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **62**, e **45** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 74; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1182,6 +1182,7 @@ momento.
 | **71** | Genesi: il foglio della volata somiglia a un piano di tiro, ma non ha sorvegliante, posizione di sparo e sentinelle, segnali e orari, meteo; e il modello di Trento chiede un borraggio di almeno 25 diametri (02/12) | da decidere: righe bianche in più, campi veri, o niente; e sul borraggio avviso, decisione 69 o niente (vedi la sezione 71) |
 | **72** | Genesi: le letture del sismografo «non scattato» restano fuori dalla legge di sito; vicino alla volata questo abbassa la linea al 95 % (misurato −4/−8 %, la ricerca trova fino a −20 %), e la guida americana le tollera solo sotto il 5 % (02/12) | da decidere: dirlo nella scheda sopra il 5 %, regressione per dati sotto soglia, o niente (vedi la sezione 72) |
 | **73** | Genesi: la «carica automatica» calcola UNA carica per il progetto; i concorrenti applicano la regola foro per foro (un foro più corto riceve una carica sua), portano a zero la colonna quando il foro è troppo corto (Genesi tiene 0,5 m e 2 kg), e cambiano esplosivo nei fori bagnati (02/12) | da decidere: regola per foro sì/no, e che cosa dire quando un foro non ha posto per la carica (vedi la sezione 73) |
+| **74** | Genesi: nella pianta mancano i comandi per «far vedere» la sequenza di sparo (play/pausa, passo avanti e indietro, cursore, fori che si accendono uno dopo l'altro): ce l'hanno Maptek, Kirra, Vulcan e Austin; Genesi anima solo il 3D (02/12) | da decidere: un lettore della sequenza in pianta sì/no, e dove metterlo (vedi la sezione 74, lega con la 50) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4562,3 +4563,24 @@ corretta a mano resta com'è e la regola non la riscrive.
 - E una domanda separata, più grande: lo **stato bagnato per foro**, con un esplosivo diverso nei fori bagnati.
 
 ⚠️ Cambia le cariche, quindi la carica massima per ritardo e le vibrazioni previste: per questo non l'ho fatto da solo.
+
+## 74. Genesi: la sequenza di sparo «riprodotta» nella pianta
+
+**Che cosa c'è oggi.** Nella pianta Genesi mostra la sequenza **ferma**: le curve dei tempi (isocrone), le frecce del
+primo movimento, il ritardo per metro di spalla colorato e la rete d'innesco. La sequenza **in movimento** c'è solo
+nella scena 3D, con la barra del tempo.
+
+**Che cosa fanno gli altri** (`research_notes/Estetica fronte e sparo concorrenti/simulazione_sparo.md`): Maptek
+BlastLogic (letto) anima l'innesco in pianta con play/pausa, velocità, cursore dei fotogrammi e anelli che partono dal
+foro; Kirra (letto) ha una modalità che fa crescere la volata foro per foro, con passo di mezzo millisecondo avanti e
+indietro, ripetizione e cursore che parte dalla fine; Vulcan e Austin Paradigm lo dichiarano (seconda mano). È il modo
+in cui un fochino controlla a colpo d'occhio che nessun foro parta prima di quello davanti.
+
+**Le strade.**
+- **A — un interruttore «Sequenza» nella barra delle viste della pianta** (consigliata), accanto a «Isocrone» e
+  «Relief»: i fori si accendono nell'ordine e al tempo del progetto, con play/pausa, passo avanti e indietro e un
+  cursore; nessun numero cambia. Dipende da dove va messo, che è la domanda della **decisione 50** (i comandi del
+  progetto 2D impilati).
+- **B — no**: la sequenza animata resta nel 3D.
+
+È una scelta di come si usa Genesi, non di sicurezza.
