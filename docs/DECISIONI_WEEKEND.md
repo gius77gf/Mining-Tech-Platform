@@ -1033,6 +1033,25 @@ cinque elencate qui sotto.
 >
 > Per ognuna, la sezione numerata più in basso dice che cosa c'è oggi, che cosa dice la ricerca e la strada che
 > consiglierei.
+>
+> **🗺️ Quali righe della scheda di Genesi può cambiare ogni risposta** (le 29 righe della scheda della volata
+> d'esempio, lette il 02/12). Le righe che nessuna decisione aperta tocca non sono in elenco.
+>
+> | riga della scheda | decisioni che la possono cambiare |
+> |---|---|
+> | PPV al recettore | **66** (limite DIN), **53** e **72** (linea al 95 % della legge di sito), **58** (quale velocità), **73** (cariche) |
+> | MIC (carica per ritardo) | **29** (finestra di 8 ms sul tempo nominale), **73** (cariche per foro) |
+> | Gittata flyrock e distanze di sgombero | **33** (cariche diverse fra i fori), **69** (fasce del confinamento), **73** |
+> | Confinamento al colletto (SDoB) | **69** |
+> | Relief per foro | **75** (faccia libera) |
+> | Airblast | **60** (formula senza fonte) |
+> | X50 prevista, brillabilità | **59** (fattore di roccia ed esponente dell'esplosivo), **70** (precisione di perforazione) |
+> | Curva dei fini (KCO/Swebrec) | **67** |
+> | Impedenza roccia/esplosivo (quota d'urto) | **64** |
+> | Consumo specifico, regole di spalla/borraggio, carica consigliata | **62** (regole che non possono essere tutte verdi), **73** |
+> | Scatter dell'innesco | **30**, **57** |
+> | Precisione di perforazione | **70** |
+> | Rete di innesco | **63** (il taglio della linea in superficie, che con l'innesco non elettrico non si controlla) |
 
 *Erano 19 fino al 07/08. **Nove** sono state chiuse dal **ciclo**, non da te, con
 la regola che avevi concesso il 01/08 (senza risposta entro la settimana si
