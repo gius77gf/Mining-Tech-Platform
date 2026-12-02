@@ -4907,6 +4907,15 @@ const _inclFoglio = (x) => !_haNumero(x) ? gnum(x, 0) + '°'
    va a capo si mette SOLO qui, nell'HTML del foglio: il CSV e il file per Sentinella restano con lo spazio normale,
    perché chi li apre con un altro programma non deve trovarsi un carattere invisibile nella cella. */
 const _normaUnita = (h) => String(h).replace(/ @ (\d[\d.,]*) Hz/, ' @&nbsp;$1&nbsp;Hz');
+/* ⏱️ 02/12 — E OGNI NUMERO RESTA ATTACCATO ALLA SUA UNITÀ. Dopo «@ 25 Hz», misurato sul foglio della dimostrazione
+   parola per parola con un Range (10 fogli × 320/360/390 px, 22.000 parole): 48 volte un numero finiva la riga e la
+   sua unità cominciava quella dopo — «133 / dB(L)», «300 / m», «8 / ms». Una regola sola, dove ogni riga del foglio
+   si compone (`sec`): numero e unità in uno `<span class="nu">` che non va a capo. Uno span e non uno spazio
+   speciale, perché il testo resta identico per chi lo legge, lo copia o lo cerca. Il numero comincia dove non c'è
+   una lettera, una cifra o un separatore prima (così «x50» o «1.906» non vengono spezzati), e l'unità finisce
+   dove finisce la parola (così «2 mezzi» non diventa «2 m»). */
+const _UNITA_FOGLIO = /(?<![\w.,])(\d[\d.,]*) (mm\/s|Hz|ms|kg\/m³|kg|m³|cm|mm|MPa|dB\(L\)|dB|m|t|%)(?=[\s).,;:<]|$)/g;
+const _legaUnita = (h) => String(h).replace(_UNITA_FOGLIO, '<span class="nu">$1 $2</span>');
 const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
 export function foglioReportVolata(progetto, daPagina){
   const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, generato:now } = daPagina, g = measureGeom2D(D2);
@@ -4992,7 +5001,7 @@ export function foglioReportVolata(progetto, daPagina){
     : (!_rM.distLeggibile
         ? { che:_rM.distChe, come:_rM.distCome }
         : ppvSenzaSoglia(D2.recNorma,D2.recFreq));
-  const sec=(t,rows)=>'<h2>'+esc(t)+'</h2><table>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';
+  const sec=(t,rows)=>'<h2>'+esc(t)+'</h2><table>'+rows.map(r=>'<tr><td>'+_legaUnita(esc(r[0]))+'</td><td>'+_legaUnita(r[1])+'</td></tr>').join('')+'</table>';
   /* ⛔ 26/11 — IL FOGLIO DICE I FORI DIVERSI. Diametro, profondità, borraggio,
      inclinazione e «carica per foro» qui sotto sono quelli del PROGETTO; fino
      a oggi il foglio non diceva da nessuna parte che qualche foro ne ha di
@@ -5127,7 +5136,7 @@ export function foglioReportVolata(progetto, daPagina){
     +'table{width:100%;border-collapse:collapse}td{padding:3px 6px;border-bottom:1px solid #f0f0f0;vertical-align:top;font-variant-numeric:tabular-nums}td:first-child{color:#555;width:52%;font-variant-numeric:normal}'
     +'.firma{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap}.firma div{flex:1 1 180px;font-size:10.5px;color:#666}'
     +'.firma span{display:block;margin-top:22px;border-top:1px solid #999}'
-    +'.fpi{margin:0 0 6px;color:#555;font-size:12px}.fpn{color:#8a5a00;font-size:11.5px}'
+    +'.fpi{margin:0 0 6px;color:#555;font-size:12px}.fpn{color:#8a5a00;font-size:11.5px}.nu{white-space:nowrap}'
     +'table.fp{width:auto}table.fp th{font-size:11px;font-weight:600;color:#555;text-align:right;padding:3px 14px 3px 6px;border-bottom:1px solid #e0c090}'
     +'table.fp td{text-align:right;width:auto;padding:3px 14px 3px 6px}table.fp th:first-child,table.fp td:first-child{text-align:left;width:auto;color:#1a1a1a;font-weight:700}'
     /* la tabella di tutti i fori: nove colonne strette. L'intestazione è un `thead` vero, quindi sulla carta si ripete da sé

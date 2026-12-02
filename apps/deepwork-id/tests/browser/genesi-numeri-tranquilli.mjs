@@ -306,7 +306,8 @@ console.log("\n· volata salvata con una normativa che Genesi non conosce");
   await pg.evaluate(() => document.getElementById("btn-report").click());
   await pg.waitForTimeout(500);
   const doc = String(await pg.evaluate(() => window.__doc) || "");
-  const m = doc.match(/PPV al recettore[^<]*<\/td><td>([^<]*)</);
+  /* 02/12: numero e unità sono avvolti in `<span class="nu">` (non vanno a capo): si legge il testo, non i tag */
+  const m = doc.replace(/<span class="nu">([^<]*)<\/span>/g, "$1").match(/PPV al recettore[^<]*<\/td><td>([^<]*)</);
   dice(m && /limite —/.test(m[1]), "e il report stampabile scriveva già «limite —»", m && m[1]);
   dice(pg.__errori.length === 0, "la pagina non solleva errori", pg.__errori[0]);
   await pg.close();

@@ -44577,7 +44577,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const MIC = (d, q) => ({ calcolabile: true, mic: genesi.micFinestra(d.holes, d.kg), sd: 27.9, db: 129, distLeggibile: true, chi: genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)), ...q });
     const DA = (d, q) => ({ k: K({}), E: { nome: "ANFO standard (sfuso)" }, I: { nome: "Nonel (tubo d'urto)" }, R: { nome: "Calcare", rho: 2.6 }, mic: MIC(d, {}), sito: { K: 1906, beta: 1.55 }, larghezza: 680, campo: null, generato: "28/11/2026, 12:51:05", ...q });
     /* il foglio letto per SEZIONI: «Esplosivo» è una riga di «Carica & sequenza» e un'altra di «Stima economica» */
-    const sezioni = (doc) => Object.fromEntries(doc.split("<h2>").slice(1).map((s) => [s.slice(0, s.indexOf("</h2>")), Object.fromEntries([...s.matchAll(/<tr><td>([^<]*(?:<b[^>]*>[^<]*<\/b>)?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [m[1], m[2]]))]));
+    const sezioni = (doc) => Object.fromEntries(doc.replace(/<span class="nu">([^<]*)<\/span>/g, "$1").split("<h2>").slice(1).map((s) => [s.slice(0, s.indexOf("</h2>")), Object.fromEntries([...s.matchAll(/<tr><td>([^<]*(?:<b[^>]*>[^<]*<\/b>)?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [m[1], m[2]]))]));
     const titoli = (doc) => [...doc.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
     const testo = (doc) => doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
     const d = fa({}), doc = genesi.foglioReportVolata(d, DA(d, {})), S = sezioni(doc);
@@ -44633,6 +44633,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     /* ⏱️ 02/12 — il riquadro da compilare a penna dice anche DOVE: cava e fronte, prima di chi firma e di quando. */
     eq([...((doc.match(/<div class="firma">([\s\S]*?)<\/div><\/div>/) || [, ""])[1] + "</div>").matchAll(/<div>([^<]*)<span>/g)].map((m) => m[1]),
       ["Cava e fronte (gradone)", "Responsabile del tiro (nome e cognome)", "Firma", "Data e ora dello sparo"], "⛔ le quattro righe bianche del foglio, la prima è il luogo");
+    /* ⏱️ 02/12 — numero e unità non si separano a capo riga: uno span che non va a capo, messo dove ogni riga si compone */
+    const nu = [...doc.matchAll(/<span class="nu">([^<]*)<\/span>/g)].map((m) => m[1]);
+    ok(nu.includes("300 m") && nu.includes("133 dB(L)") && nu.includes("8 ms") && nu.includes("1.680 m³") && /\.nu\{white-space:nowrap\}/.test(doc),
+      "⛔ «300 m», «133 dB(L)», «8 ms», «1.680 m³» sono legati, e il foglio ha la regola che non li manda a capo", nu.join(" | "));
+    eq([(doc.match(/[\w.,]<span class="nu">/g) || []).length, nu.filter((x) => /mezz|deck/.test(x)).length, /x<span class="nu">50/.test(doc)], [0, 0, false],
+      "e non spezza un numero dentro una parola («x50», «K≈1.906») né prende «2 mezzi» per «2 m»: lo span comincia dove comincia la parola");
     /* la MIC c'è ma la distanza no: la terza ragione */
     const senzaDist = sezioni(genesi.foglioReportVolata(d, DA(d, { k: K({ ppv: null }), mic: MIC(d, { distLeggibile: false, distChe: "la distanza del recettore non è leggibile", distCome: "Scrivila nel progetto." }) })))["Previsioni (PREVISTO — non misura)"];
     ok(Object.values(senzaDist).some((v) => v.includes("<b>Non si può dire se è sotto soglia</b> — la distanza del recettore non è leggibile. Scrivila nel progetto.")), "⛔ MIC contata ma distanza non leggibile: il foglio dice la ragione della DISTANZA, non quella della carica");
@@ -45148,7 +45154,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       const k = genesi.kpiVolata(d, C);
       return { k, csv: genesi.csvSchedaVolata(d, k), foglio: genesi.foglioReportVolata(d, { k, E: anfo, I: { nome: "Nonel" }, R: calcare, mic: genesi.micDaMostrareDi(d), sito: C.sito, larghezza: 680, campo: null, generato: "x" }) }; };
     const righeCsv = (csv) => Object.fromEntries(csv.split("\n").filter((r) => r.includes(";")).map((r) => { const i = r.indexOf(";"); return [r.slice(0, i), r.slice(i + 1)]; }));
-    const righeFoglio = (html) => { const o = {}; for (const m of html.replace(/<style[\s\S]*?<\/style>/g, "").matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    const righeFoglio = (html) => { const o = {}; for (const m of html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<span class="nu">([^<]*)<\/span>/g, "$1").matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
       const td = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((x) => x[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()); if (td.length === 2 && td[0] && !(td[0] in o)) o[td[0]] = td[1]; } return o; };
     const cifre = (t) => String(t).match(/\d+(?:[.,]\d+)*/g) || [];
     const eNumero = (x) => typeof x === "number" ? Number.isFinite(x) : (typeof x === "string" && x.trim() !== "" && Number.isFinite(+x));
