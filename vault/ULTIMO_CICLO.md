@@ -1,8 +1,8 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Wed Dec  2 18:46:13 UTC 2026
-- **Commit di partenza:** 613863bf
+- **Avvio (UTC, da `date -u`):** Wed Dec  2 21:46:34 UTC 2026
+- **Commit di partenza:** cc01a764
 - **Ambito:** solo Genesi.
-- **Che cosa sto per fare:** il ciclo prima ha chiuso la ricerca sulle regole di carica (decisione 73) e ha
-  verificato che le fette del piano sono chiuse tranne la LAZ (decisione 34). Riparto dal «Prossimo passo atomico»:
-  una ricerca precisa nuova (la sequenza di sparo animata in pianta nei concorrenti) e il suo delta dal meccanismo.
+- **Che cosa sto per fare:** il ciclo prima ha misurato il relief che non guarda la faccia libera (decisione 75) e la
+  sequenza animata in pianta (decisione 74). Riparto dal «Prossimo passo atomico»: contare sulla scheda della
+  dimostrazione quali indicatori «in fascia» dipendono da una decisione aperta (66, 69, 75).
