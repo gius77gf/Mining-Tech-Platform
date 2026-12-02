@@ -1527,7 +1527,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -4639,7 +4639,7 @@ async function riconRender(){
   body.innerHTML=
     _riconCampoHtml()
     +'<div style="color:var(--mut);font-size:12px;margin-bottom:10px;">Dopo lo sparo inserisci i valori <b>misurati</b> per confrontarli con la previsione della volata corrente (dalla Scheda validatori). Verde = scostamento &lt;15%, giallo &lt;35%, rosso oltre.</div>'
-    +'<div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr);gap:6px 8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto;">'
+    +'<div style="display:grid;grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(0,1.1fr);gap:6px 8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto;">'
     +'<div style="color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Metrica</div><div style="color:#ffd54f;font-weight:700" title="Previsto">Prev.</div><div style="color:#ffd54f;font-weight:700">Reale</div><div style="color:#ffd54f;font-weight:700">Scarto</div>'
     +'<div style="color:var(--mut)">X50 pezzatura</div><div>'+gnum(prev.x50,1)+' cm</div><div><input id="ric-x50" class="ric-in" type="text" inputmode="decimal" min="0"><span class="ric-u">cm</span></div><div id="ric-d-x50">—</div>'
     +'<div style="color:var(--mut)">PPV vibrazione</div><div>'+gnum(prev.ppv,1)+' mm/s</div><div><input id="ric-ppv" class="ric-in" type="text" inputmode="decimal" min="0" step="0.1"><span class="ric-u">mm/s</span></div><div id="ric-d-ppv">—</div>'
@@ -5152,7 +5152,7 @@ function sitoRender(){
   }
   else h+='<div style="margin-top:12px;color:var(--mut);font-size:12px;">Nessun referto: aggiungine uno a mano qui sopra, oppure importa un CSV col pulsante in basso — il file dei referti di <b>Sentinella</b> (che li ricava dalle volate registrate, con la PPV del sismografo già agganciata) entra così com’è.</div>';
 
-  h+='<div style="margin-top:10px;color:var(--mut);font-size:12px;">La <b>carica per ritardo</b> è quella che conta, non il totale della volata: è la quantità che detona nella stessa finestra di 8 ms. Il progetto usa la <b>riga al 95° percentile</b> (quella piena): sulla media metà delle volate finirebbe sopra. Fuori dall’intervallo calibrato la legge è un’estrapolazione, non una misura.</div>';
+  h+='<div style="margin-top:10px;color:var(--mut);font-size:12px;">La <b>carica per ritardo</b> è quella che conta, non il totale della volata: è la quantità che detona nella stessa finestra di 8&nbsp;ms. Il progetto usa la <b>riga al 95° percentile</b> (quella piena): sulla media metà delle volate finirebbe sopra. Fuori dall’intervallo calibrato la legge è un’estrapolazione, non una misura.</div>';
 
   body.innerHTML=h;
   if($('sito-add')) $('sito-add').onclick=sitoAggiungi;
@@ -5438,7 +5438,7 @@ function sentRender(){
     +riga('Distanza scalata (la ricalcola Sentinella)',it(d.sd)+' m/kg^½')
     +riga('PPV <b>prevista</b>',it(d.ppv)+' mm/s',1)
     +riga('Limite citato',it(d.lim)+' mm/s')
-    +riga('Norma citata',_rEsc(d.norma),0,1)
+    +riga('Norma citata',normaSenzaACapo(_rEsc(d.norma)),0,1)
     +riga('Airblast previsto',it(d.db,0)+' dB(L)')
     +riga('Base della previsione',d.calibrata
       ? ('legge di sito calibrata sui tuoi '+_ricPlur(d.referti,'referto','referti')

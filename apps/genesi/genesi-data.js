@@ -4911,7 +4911,8 @@ const _inclFoglio = (x) => !_haNumero(x) ? gnum(x, 0) + '°'
    «Hz» da solo su quella dopo: un numero staccato dalla sua unità, sul foglio che si porta in cava. Lo spazio che non
    va a capo si mette SOLO qui, nell'HTML del foglio: il CSV e il file per Sentinella restano con lo spazio normale,
    perché chi li apre con un altro programma non deve trovarsi un carattere invisibile nella cella. */
-const _normaUnita = (h) => String(h).replace(/ @ (\d[\d.,]*) Hz/, ' @&nbsp;$1&nbsp;Hz');
+export function normaSenzaACapo(h){ return String(h).replace(/ @ (\d[\d.,]*) Hz/, ' @&nbsp;$1&nbsp;Hz'); }   // 02/12: la usa anche la finestra verso Sentinella
+const _normaUnita = normaSenzaACapo;
 /* ⏱️ 02/12 — E OGNI NUMERO RESTA ATTACCATO ALLA SUA UNITÀ. Dopo «@ 25 Hz», misurato sul foglio della dimostrazione
    parola per parola con un Range (10 fogli × 320/360/390 px, 22.000 parole): 48 volte un numero finiva la riga e la
    sua unità cominciava quella dopo — «133 / dB(L)», «300 / m», «8 / ms». Una regola sola, dove ogni riga del foglio

@@ -17183,6 +17183,11 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq([v._sitoNormH(null), v._sitoNormH(undefined)], ["", ""], "niente resta niente");
   });
 
+  test("⛔ Genesi · normaSenzaACapo: «@ 25 Hz» resta unito nell'HTML, la frequenza mancante non si tocca (02/12)", () => {
+    eq(v.normaSenzaACapo("DIN residenziale @ 25 Hz"), "DIN residenziale @&nbsp;25&nbsp;Hz", "la frequenza scritta si lega al suo @ e alla sua unità");
+    eq(v.normaSenzaACapo("DIN residenziale @ 9,6 Hz"), "DIN residenziale @&nbsp;9,6&nbsp;Hz", "anche coi decimali all'italiana");
+    eq(v.normaSenzaACapo("DIN residenziale @ frequenza non indicata"), "DIN residenziale @ frequenza non indicata", "⛔ senza una frequenza non c'è niente da legare");
+  });
   test("⛔ Genesi · cellaNonScattata: «< 0,9» e «No Trigger» sono letture sotto la soglia dello strumento, non righe rotte (02/12)", () => {
     eq(["< 0,9", "<0.900", "≤ 0,5 mm/s", "No Trigger", "NO-TRIGGER", "non scattato", "Non è scattato", "sotto soglia", "below trigger"].map(v.cellaNonScattata),
       Array(9).fill(true), "le dichiarazioni esplicite di uno strumento che non è scattato");
