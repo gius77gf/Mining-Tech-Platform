@@ -4702,6 +4702,11 @@ export function stimaGittata(progetto, catalogo){
   }
   const mech=[['face burst',lff(_B)]].concat(_altri).sort((a,b)=>b[1]-a[1]);
   const Lpred=Math.min(mech[0][1],Llund);
+  /* ⏱️ 02/12 — DA DOVE VENGONO IL 2 E IL 4 (ricerca «Fattori di sgombero della gittata», letto): Richards & Moore,
+     «Flyrock Control – By Chance or Design» — «the maximum throw distances be doubled to determine the minimum
+     clearance distances to plant and equipment and this be doubled again to determine minimum clearance distances
+     for personnel». Gli stessi autori la chiamano «rule of thumb»: è una regola pratica, non un'analisi di rischio
+     (McKenzie 2018: il fattore va scelto con una valutazione formale). Nessuna norma italiana letta dà un numero. */
   return { Lpred, Dmez:2*Lpred, Dper:4*Lpred, mech0:mech[0], kf, sdob,
     calcolabile:true, che:'', come:'' };
 }
