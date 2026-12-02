@@ -1146,6 +1146,7 @@ momento.
 | **63** | Genesi: con l'innesco non elettrico ogni foro ha UN tempo solo, quindi Genesi non può controllare che il segnale in superficie corra avanti a quello in fondo al foro (il «cut-off»: una linea tagliata dalla roccia già in movimento lascia fori inesplosi) (02/12) | da decidere: aggiungere il ritardo in foro e il controllo, o lasciare (vedi la sezione 63) |
 | **64** | Genesi: la «quota d'urto» degli esplosivi (barra shock ↔ heave della scheda e lancio del cumulo nel 3D) viene da una formula sulla sola VOD che le misure smentiscono: ANFO 20 % ed emulsione 91 % per Genesi, 40 % e 46 % nella prova subacquea (02/12) | da decidere: sostituirla con valori misurati per tipo di esplosivo, o lasciarla dichiarandola stima (vedi la sezione 64) |
 | **65** | Genesi: nel pannello del 3D il campo «Numero fori» mostra i fori PER FILA (12 su una volata a due file da 12, sotto un riepilogo che dice 24), e cambiarlo butta via i fori del progetto (visto il 28/11, riconfermato negli scatti del 02/12) | da decidere: chiamarlo «Fori per fila» e bloccarlo quando la scena viene dal progetto (consigliato), nasconderlo, o lasciarlo (vedi la sezione 65) |
+| **66** | ⚠️ SICUREZZA · Genesi applica i limiti DIN 4150-3 a gradini, col valore più ALTO di ogni fascia: abitazioni 15 mm/s già da 10 Hz, dove la norma sale gradualmente da 5 a 15 (a 25 Hz, la frequenza di partenza di Genesi, la norma dà 8,75 e Genesi 15). E con la frequenza non misurata le fonti indicano la fascia più bassa (02/12) | da decidere: interpolare come la norma e usare la fascia bassa quando la frequenza non è misurata (consigliato), o lasciare (vedi la sezione 66) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4283,3 +4284,41 @@ volata dimostrativa a una fila sola. Nel modulo 2D lo stesso numero si chiama gi
 - **D — lasciare com'è.**
 
 È piccola, ma decide che cosa si può cambiare dalla scena 3D. Per questo non l'ho toccata.
+
+## 66. ⚠️ Sicurezza — Genesi: i limiti di vibrazione della DIN sono applicati a gradini, col valore più alto
+
+**Che cosa c'è oggi.** Per confrontare la vibrazione prevista con il limite, Genesi chiede la **frequenza dominante**
+(di partenza **25 Hz**) e usa la tabella della DIN 4150-3 a **tre gradini**. Per le abitazioni dà 5 mm/s sotto i
+10 Hz, **15 mm/s da 10 a 50 Hz** e 20 sopra.
+
+**Che cosa dice la norma** (`research_notes/Frequenza dominante delle vibrazioni/frequenza.md`; la ricerca ha letto
+la linea guida del Brandeburgo del 2022, che riporta le rette della DIN 4150-3:2016). Dentro ogni fascia il limite
+**cresce gradualmente**: per le abitazioni va da 5 a 15 mm/s fra 10 e 50 Hz, e da 15 a 20 fra 50 e 100 Hz. Confronto,
+in mm/s:
+
+| frequenza | abitazioni: Genesi | abitazioni: norma | sensibili: Genesi | sensibili: norma | industriali: Genesi | industriali: norma |
+|---|---|---|---|---|---|---|
+| 10 Hz | 15 | **5** | 8 | **3** | 40 | **20** |
+| 25 Hz (partenza) | 15 | **8,75** | 8 | **4,9** | 40 | **27,5** |
+| 40 Hz | 15 | **12,5** | 8 | **6,75** | 40 | **35** |
+| 60 Hz | 20 | **16** | 10 | **8,4** | 50 | **42** |
+
+Cioè dentro la fascia 10–50 Hz Genesi è più permissiva della norma, fino a **tre volte** a 10 Hz. Alla frequenza di
+partenza (25 Hz) il limite per le abitazioni è **1,7 volte** quello della norma.
+
+**E quando la frequenza non si conosce.** Prima della volata la frequenza non si misura: si suppone. Le fonti lette
+dicono tutte la stessa cosa: se non è misurata, si usa la **fascia più bassa**.
+- USBM RI 8507 (letto): «The safest approach is to consider the low-frequency part … below 40 Hz».
+- La linea guida tedesca preferisce un metodo che dà comunque il valore della fascia bassa (5 mm/s per le abitazioni).
+- Nelle cave misurate dall'USBM la frequenza sta in media intorno ai 25–30 Hz. In un'altra serie di 49 volate,
+  metà erano **sotto i 25 Hz**, fino a 2 Hz. Quindi 25 Hz è un valore medio, non prudente.
+
+**Le strade.**
+- **A — come la norma** (consigliata): il limite cresce gradualmente dentro le fasce, e finché la frequenza è quella di
+  partenza (non misurata) Genesi usa la **fascia più bassa** e lo scrive accanto al numero. Un progetto oggi «sotto il
+  limite» può diventare «sopra».
+- **B — solo la crescita graduale**, lasciando 25 Hz di partenza.
+- **C — lasciare com'è.**
+
+⚠️ Non l'ho cambiato perché sono soglie di sicurezza: la regola è che non si toccano senza la tua conferma. Va detto che
+qui il conto di Genesi è **meno prudente** della norma che dichiara di applicare.
