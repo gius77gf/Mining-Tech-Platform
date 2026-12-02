@@ -17227,6 +17227,17 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq(v.periodoReferti(null), { n: 0, conData: 0, senzaData: 0, dal: null, al: null }, "niente resta niente");
   });
 
+  test("Genesi · quotaShockDaVod: la quota d'urto si calcola in un posto solo, coi numeri di prima", () => {
+    const vecchia = (vod) => { const v = vod || 3800; return Math.max(0.04, Math.min(0.96, (v * v - 9e6) / (36e6 - 9e6))); };
+    for (const vod of [3800, 3500, 2900, 4500, 5200, 5800, 6500, 2500, undefined, 0])
+      eq(v.quotaShockDaVod(vod), vecchia(vod), `⛔ NEUTRALITÀ: VOD ${vod} dà lo stesso numero dei due punti della pagina di prima`);
+    ok(Math.abs(v.quotaShockDaVod(3800) - 0.2015) < 0.001, "l'ANFO a 3800 m/s: circa 20 % d'urto, come mostra la scheda");
+    eq(v.quotaShockDaVod(undefined), v.quotaShockDaVod(v.VOD_PREDEFINITA_MS), "senza VOD vale VOD_PREDEFINITA_MS, quella dell'ANFO");
+    eq(v.VOD_PREDEFINITA_MS, 3800, "la VOD di ripiego è quella di prima");
+    eq([v.quotaShockDaVod(2000), v.quotaShockDaVod(9000)], [0.04, 0.96], "tenuta fra 4 e 96 %");
+    eq(v.quotaShockDaVod("abc"), v.quotaShockDaVod(3800), "una VOD che non è un numero vale quella dell'ANFO, invece di un NaN");
+  });
+
   test("⛔ Genesi · provenienzaPpv: il testo dei documenti dice anche QUANDO sono stati misurati i referti", () => {
     const P = [[100, 40, 8, "2025-03-02"], [150, 40, 5, "2024-11-20"], [220, 40, 3, null], [300, 40, 2, "2025-06-30"]]
       .map(([d, w, ppv, ts]) => ({ d, w, ppv, ts }));
@@ -37561,7 +37572,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        domanda si ripete su un intorno di burden invece che su uno solo. */
     eq([quante(/rws_pct\s*\)?\s*\|\|\s*100/g), (_corpoDelModulo("kpiVolata").match(/rws_pct\s*\)?\s*\|\|\s*100/g) || []).length], [6, 1], "energia relativa: 7 copie aperte — sei nella pagina e una nei KPI, salita nel modulo con loro il 28/11 (spostata, NON chiusa: il conto resta sette)");
     eq(quante(/densita_gcc\s*\|\|\s*0\.82/g), 3, "densità: 3 copie aperte (la quarta, in `deriveCharge`, è chiusa)");
-    eq(quante(/vod_ms\s*\)?\s*\|\|\s*3800/g), 5, "VOD: 5 copie, oggi mai raggiunte");
+    /* ⏱️ 02/12: due copie della VOD chiuse in `quotaShockDaVod` (il lancio in avanti e la barra shock ↔ heave) */
+    eq(quante(/vod_ms\s*\)?\s*\|\|\s*3800/g), 3, "VOD: 3 copie, oggi mai raggiunte (due chiuse il 02/12 in quotaShockDaVod)");
     /* ⚠️ E IL CENSIMENTO NON LE VEDE TUTTE, che è un fatto sullo STRUMENTO e
        va scritto dove qualcuno lo rilegge: `ripieghi-silenziosi.mjs` cerca un
        IDENTIFICATORE a sinistra del `||`, quindi un ripiego su

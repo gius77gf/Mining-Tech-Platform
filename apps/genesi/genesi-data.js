@@ -173,6 +173,18 @@ export function periodoReferti(punti){
            dal: date.length ? date[0] : null, al: date.length ? date[date.length-1] : null };
 }
 
+/* ⏱️ 02/12 — LA QUOTA «D'URTO» DI UN ESPLOSIVO, DALLA SUA VELOCITÀ DI DETONAZIONE. Era scritta due volte nella
+   pagina, con la stessa formula in due grafie (`3000*3000` e `9e6`): una per il lancio in avanti del cumulo
+   (`heaveFac`), una per la barra «shock ↔ heave» della scheda. È un'EURISTICA — nessuna fonte scritta accanto, e la
+   ricerca «Energia d'urto e di gas» la sta verificando —, quindi sta in un posto solo: se va cambiata, si cambia qui.
+   `(VOD² − 3000²) / (6000² − 3000²)`, tenuta fra 0,04 e 0,96; senza una VOD leggibile vale quella dell'ANFO (3800),
+   com'era nei due punti. */
+export const VOD_PREDEFINITA_MS = 3800;
+export function quotaShockDaVod(vod){
+  const v = (+vod > 0) ? +vod : VOD_PREDEFINITA_MS;
+  return Math.max(0.04, Math.min(0.96, (v*v - 3000*3000) / (6000*6000 - 3000*3000)));
+}
+
 /* nome leggibile della normativa scelta per il limite PPV: serve nel report,
    e serve al file per Sentinella (che deve poter dire ACCANTO al numero quale
    limite è stato citato). Sta qui, accanto ai codici che traduce. */

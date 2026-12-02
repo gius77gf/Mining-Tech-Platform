@@ -1527,7 +1527,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -2156,8 +2156,7 @@ function buildSim(){
   const diamMM = P.diam, A_rock = rockFactorA().A, RWS = Math.max(8, ((selEsplosivo()&&selEsplosivo().rws_pct)||100)*(1-_wetE)); // diametro foro (mm, editabile), borraggio (m, editabile), rock factor (Lilly/Cunningham da geologia), ANFO=100, RWS ridotto se foro bagnato
   /* ---- DUE ENERGIE: la quota di GAS (heave) governa lo spostamento/lancio del burden ----
      shock (VOD alta) frantuma; heave (VOD bassa, ANFO) spinge. heaveFac scala il lancio in avanti. */
-  const _eVOD = (selEsplosivo()&&selEsplosivo().vod_ms)||3800;
-  const _shk = Math.max(0.04, Math.min(0.96, (_eVOD*_eVOD-9e6)/(36e6-9e6)));
+  const _shk = quotaShockDaVod(selEsplosivo()&&selEsplosivo().vod_ms);   // 02/12: una formula sola, nel modulo
   const heaveFac = (0.82 + 0.48*(1-_shk)) * (1-0.5*_wetE);   // ANFO ~1.18 (lancia di piu), emulsione ~1.0, alto-shock ~0.84; ridotto se foro bagnato (lancia meno → muckpile basso/oversize)
   /* ⏱️ 28/11: il conto è `indiceUniformita` nel modulo — lo stesso dei numeri della volata — col pavimento di 0,5 m
      che questa copia aveva, e con la RAGIONE quando non si conta (prima `frag.che` restava vuota). */
@@ -8532,8 +8531,7 @@ function renderScheda2D(){
         :'🟢 <b>Tutti i '+_sintN+' indicatori</b> sono nella fascia consigliata'))
     +' <span style="color:var(--mut2)">— geometria, carica, esplosivo, vibrazione, airblast e flyrock. Stima di progetto: non sostituisce una misura sul campo.</span></div>';
   /* === barra bipolare shock <-> heave (carattere energetico esplosivo, da VOD) === */
-  const _vod=_e.vod_ms||3800;
-  const _shock=Math.max(0.04,Math.min(0.96,(_vod*_vod-3000*3000)/(6000*6000-3000*3000)));
+  const _shock=quotaShockDaVod(_e.vod_ms);   // 02/12: la stessa del lancio in avanti, nel modulo
   const _heave=1-_shock, _shPct=Math.round(_shock*100), _hvPct=100-_shPct, _thumb=_heave*100;
   const _char=_shock>0.6?'Shock-dominante':(_shock<0.4?'Heave-dominante':'Bilanciato');
   const _bipWhy=_shock>0.6?'Energia d&rsquo;urto prevalente: frantuma la roccia (fini uniformi, X50 più bassa). Ideale per roccia <b>dura/abrasiva</b>; muckpile compatto, poco spostamento.':(_shock<0.4?'Energia di gas prevalente: spinge e solleva il banco (heave). Ideale per roccia <b>tenera/stratificata</b> o quando serve lanciare il muckpile; rischio fini scarsi su roccia dura.':'Equilibrio urto/gas: buon compromesso frammentazione&ndash;spostamento, versatile sulla maggior parte delle rocce.');
