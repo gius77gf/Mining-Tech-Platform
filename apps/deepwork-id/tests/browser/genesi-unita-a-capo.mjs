@@ -39,6 +39,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const DIFETTI = [
   ["'<tr><td>'+_legaUnita(esc(r[0]))+'</td><td>'+_legaUnita(r[1])+'</td></tr>'",
    "'<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td></tr>'"],
+  /* e nella finestra della Riconciliazione la colonna «Prev.» com'era fino al 02/12: a 320 px «6,4 / mm/s» */
+  ["grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(0,1.1fr)",
+   "grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr)"],
 ];
 
 const colpiti = new Set();
@@ -47,7 +50,7 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi-data.js")) {
+  if (CONTROPROVA && (p.endsWith("apps/genesi/genesi-data.js") || p.endsWith("apps/genesi/genesi.html"))) {
     let t = corpo.toString("utf8");
     for (const [a, b] of DIFETTI) if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); }
     corpo = Buffer.from(t, "utf8");
@@ -137,6 +140,60 @@ for (const w of [320, 360, 390]) {
 console.log(`  [misura] ${parole} parole guardate, ${coppie} coppie «numero · unità» a 320/360/390 px`);
 dice(parole > 1000 && coppie > 30, `il righello ha guardato abbastanza: ${parole} parole e ${coppie} coppie (un foglio vuoto direbbe «zero a capo» lo stesso)`);
 dice(aCapo.length === 0, `⛔ nessun numero finisce la riga con la sua unità a capo (trovati ${aCapo.length})`, aCapo.slice(0, 6).join(" · "));
+
+/* 3 · LE FINESTRE (02/12). La stessa domanda sulle cinque finestre del progetto, a 320 e 390 px: lì i casi
+   erano tre — la colonna «Prev.» della Riconciliazione, «@ 25 Hz» verso Sentinella, «8 ms» nella legge di sito. */
+const FINESTRE = [["riconOpen", "riconModal"], ["sentOpen", "sentModal"], ["sigOpen", "sigModal"], ["sitoOpen", "sitoModal"], ["cmpShow", "cmpModal"]];
+let aCapoF = [], paroleF = 0, coppieF = 0, aperte = 0;
+for (const w of [320, 390]) {
+  const q = await b.newPage({ viewport: { width: w, height: 700 } });
+  const errQ = []; q.on("pageerror", (e) => errQ.push(e.message));
+  await q.addInitScript(() => localStorage.setItem("genesiDisclaimerV1", "1"));
+  await q.route("https://www.gstatic.com/**", (r) => r.abort());
+  await q.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  const fineQ = Date.now() + 25000;
+  while (await q.evaluate(() => !!document.getElementById("splash")) && Date.now() < fineQ) await q.waitForTimeout(400);
+  await q.evaluate(() => { const l = document.getElementById("loginBtn"); if (l) l.click();
+    const c = document.getElementById("consensoOk"); if (c) { document.getElementById("disclaimerChk").checked = true; c.classList.remove("disabled"); c.click(); } });
+  await q.waitForTimeout(600);
+  const scad = Date.now() + 20000;
+  while (!(await q.evaluate(() => document.body.className)).includes("scr-design") && Date.now() < scad) {
+    await q.evaluate(() => { const t = [...document.querySelectorAll("#bottomnav button")].find((x) => x.dataset.scr === "design"); if (t) t.click(); });
+    await q.waitForTimeout(500);
+  }
+  for (const [bott, mod] of FINESTRE) {
+    await q.evaluate((x) => { const e = document.getElementById(x); if (e) e.click(); }, bott);
+    await q.waitForTimeout(700);
+    const r = await q.evaluate((m) => {
+      const M = document.getElementById(m); if (!M || getComputedStyle(M).display === "none") return null;
+      const UNITA = /^(mm\/s|Hz|ms|kg|m|cm|mm|dB\(L\)|dB|m³|t|%|MPa|kg\/m³|ms\/m|m\/s)[)\.,;:]?$/;
+      const NUM = /\d[\d.,]*$/;
+      const ps = [];
+      const tw = document.createTreeWalker(M, NodeFilter.SHOW_TEXT);
+      for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+        const el = t.parentElement; if (!el || el.closest("svg,style,script,canvas")) continue;
+        const re = /\S+/g; let mm;
+        while ((mm = re.exec(t.data))) { const rg = document.createRange(); rg.setStart(t, mm.index); rg.setEnd(t, mm.index + mm[0].length);
+          const rc = rg.getClientRects()[0]; if (!rc || rc.width === 0) continue;
+          ps.push({ w: mm[0], top: rc.top, bot: rc.bottom, blocco: el.closest("td,p,div,li,label,button") }); }
+      }
+      const out = []; let coppie = 0;
+      for (let i = 1; i < ps.length; i++) { const a = ps[i - 1], c = ps[i];
+        if (a.blocco !== c.blocco || !UNITA.test(c.w) || !NUM.test(a.w)) continue; coppie++;
+        if (c.top >= a.bot - 1) out.push(a.w + " | " + c.w + " ← «" + (c.blocco.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60) + "»"); }
+      return { parole: ps.length, coppie, out };
+    }, mod);
+    if (!r) continue;
+    aperte++; paroleF += r.parole; coppieF += r.coppie;
+    for (const o of r.out) aCapoF.push(`${w} px · ${mod} · ${o}`);
+    await q.evaluate((m) => { document.getElementById(m).style.display = "none"; }, mod);
+  }
+  dice(errQ.length === 0, `${w} px · le finestre si aprono senza errori di pagina`, errQ[0]);
+  await q.close();
+}
+console.log(`  [misura] finestre aperte ${aperte} su ${FINESTRE.length * 2}, ${paroleF} parole, ${coppieF} coppie «numero · unità»`);
+dice(aperte === FINESTRE.length * 2 && paroleF > 800 && coppieF >= 20, `il righello ha guardato tutte le finestre: ${aperte} aperture, ${paroleF} parole, ${coppieF} coppie`);
+dice(aCapoF.length === 0, `⛔ nelle finestre nessun numero finisce la riga con la sua unità a capo (trovati ${aCapoF.length})`, aCapoF.slice(0, 6).join(" · "));
 
 await b.close(); srv.close();
 console.log(`\nRisultato unità a capo di Genesi: ${ok} passati, ${ko} falliti`);
