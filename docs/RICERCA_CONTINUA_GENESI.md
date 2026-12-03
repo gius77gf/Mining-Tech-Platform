@@ -6498,3 +6498,16 @@ SHOTPlus solo da snippet; nessun modello italiano di scheda per foro trovato).
 | in testa meteo, squadra, prova del circuito; in fondo firme | chi stampa le righe bianche? | `foglioReportVolata`, firma «Cava e fronte (gradone)» e righe da compilare | in parte; il resto è la **decisione 71** |
 | pianta con ritardi accanto ai fori | chi scrive il ritardo sul disegno? | `piantaPerFoglio`: ritardo sotto il foro quando c'è posto (`coiRitardi`), freccia del verso della sequenza | **c'è** |
 | pianta col nord | chi sa dov'è il nord? | nessuno: Genesi lavora in coordinate locali lungo il fronte; l'aggancio al cantiere è rimandato (decisione 32) | non si può senza la 32: un nord disegnato sarebbe inventato |
+
+## 03/12 — La verifica del progetto prima del tiro: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Verifica del progetto prima del tiro/verifica-progetto.md` (letti DataBlast e Kirra;
+BlastLogic in parte; SHOTPlus, Hexagon, Deswik, Dyno Nobel, MAXAM, JKSimBlast senza documentazione trovata).
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| controlli come comandi separati, colore sul foro | dove si vedono i problemi? | un pannello unico, la scheda (`renderScheda2D`, ~40 righe verde/giallo/rosso + verdetto di sintesi G45), e il colore sul foro dove ha senso (relief, MIC, valori propri, carica che non entra in tabella) | **c'è**, in forma più raccolta |
+| dal problema al foro (DataBlast «Check Next Hole») | chi porta dal «foro 7: non entra» al foro 7? | nessuno: le righe nominavano i fori a testo | **fatto il 03/12**: bottoni «foro N» in «Carica nel foro» e «Fori che si toccano» (`_bottoniFori`, `vaiAlForo`); banco `genesi-scheda-al-foro.mjs` con controprova |
+| soglie configurabili per sito (DataBlast, BlastLogic) | chi decide le fasce dei badge? | costanti nella pagina e nel modulo | scelta di prodotto (e per le soglie di sicurezza serve il fondatore): non fatta |
+| accettare un avviso con motivazione (BlastLogic «Force validate») | — | non c'è | scelta di prodotto: non fatta |
+| blocco dell'export per errori | — | nessuna fonte lo documenta; Genesi avvisa e non blocca | non proposto |

@@ -763,6 +763,10 @@ body.scr-sim #tl{bottom:80px}
 .sv-val span{font-size:11px;font-weight:600;color:var(--mut2)}
 .sv-why{display:none;font-size:11px;color:var(--mut2);line-height:1.42;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,228,180,.14)}
 .sv-row.open .sv-why{display:block}
+/* 03/12 — i fori che una riga della scheda nomina, da toccare: portano al foro sulla pianta (ricerca «Verifica del progetto prima del tiro»: DataBlast passa da un foro segnalato al successivo). 44 px di lato: è un bersaglio di tocco */
+.sv-vai{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.sv-foro{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,213,79,.32);background:#241d12;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;cursor:pointer}
+.sv-foro:hover,.sv-foro:focus-visible{border-color:var(--cu);color:var(--cu);outline:none}
 .sv-scale{margin-top:13px}
 .sv-scale .sv-lab{margin-bottom:6px}
 .sv-bar{position:relative;height:12px;border-radius:7px;overflow:hidden;display:flex}
@@ -7687,12 +7691,31 @@ function renderInspector(){
 const SVOPEN=new Set();
 (function(){ const el=$('d2-scheda'); if(!el) return;
   el.addEventListener('click',e=>{
+    const vai=e.target.closest('[data-vai]');
+    if(vai){ vaiAlForo(+vai.dataset.vai); return; }   // 03/12: non apre né chiude la riga — il tocco era per il foro
     const row=e.target.closest('.sv-row'); if(!row) return;
     const lab=row.getAttribute('data-lab')||'';
     if(SVOPEN.has(lab)){ SVOPEN.delete(lab); row.classList.remove('open'); }
     else { SVOPEN.add(lab); row.classList.add('open'); }
   });
 })();
+/* 03/12 — DALLA SCHEDA AL FORO. Le righe che nominano dei fori («fori 3–4», «foro 7: non entra») li danno anche come
+   bottoni: toccarne uno lo sceglie sulla pianta come un clic sul foro, apre la sua scheda e porta la tela in vista.
+   Non cambia nessun numero: è la strada più corta fra l'avviso e la cosa da correggere. */
+function _bottoniFori(indici){
+  const visti=[...new Set(indici)].filter(i=>D2.holes[i]);
+  if(!visti.length) return '';
+  const num=(i)=>((D2.holes[i].seq!=null?D2.holes[i].seq:i)+1);
+  return '<div class="sv-vai">'+visti.map(i=>'<button type="button" class="sv-foro" data-vai="'+i+'" title="Mostra il foro '+num(i)+' sulla pianta e apri la sua scheda">foro '+num(i)+'</button>').join('')+'</div>';
+}
+function vaiAlForo(i){
+  if(!D2.holes[i]) return;
+  if(D2.tool!=='fori') setTool('fori');
+  if(D2.selMulti.length){ D2.selMulti=[]; syncSelMultiUI(); }
+  if(D2.sel>=0 && D2.sel!==i) D2.selPrev=D2.sel;
+  D2.sel=i; drawDesign2D(); renderScheda2D(); renderInspector();
+  const c=$('d2-canvas'); if(c && typeof c.scrollIntoView==='function') c.scrollIntoView({block:'center'});
+}
 function renderScheda2D(){
   const el=$('d2-scheda'); if(!el) return;
   tabellaForiDaRifare();   // F4: ogni volta che la scheda si ricalcola i fori possono essere cambiati (qui in cima: sotto ci sono uscite anticipate)
@@ -7768,7 +7791,7 @@ function renderScheda2D(){
     if(_t.coppie.length){
       const elenco=_t.coppie.slice(0,4).map(c=>_num(c.a)+'–'+_num(c.b)).join(', ')+(_t.coppie.length>4?' e altre '+(_t.coppie.length-4):'');
       rows.push({lab:'Fori che si toccano',cls:'sv-bad',valStr:_t.coppie.length+' '+(_t.coppie.length===1?'coppia':'coppie')+' <span>fori '+elenco+'</span>',
-        why:'due fori più vicini della somma dei loro raggi si toccano al colletto: di solito è lo stesso foro disegnato due volte, o un punto messo per sbaglio. Contano due volte carica, metri perforati e carica per ritardo. Toccane uno nella pianta e toglilo o spostalo.'});
+        why:'due fori più vicini della somma dei loro raggi si toccano al colletto: di solito è lo stesso foro disegnato due volte, o un punto messo per sbaglio. Contano due volte carica, metri perforati e carica per ritardo. Toccane uno qui sotto o nella pianta e toglilo o spostalo.'+_bottoniFori(_t.coppie.slice(0,4).flatMap(c=>[c.a,c.b]))});
     } else if(_t.senzaPosizione || _t.senzaDiametro){
       rows.push(nonCalcolabile('Fori che si toccano', (_t.senzaPosizione?_t.senzaPosizione+' '+(_t.senzaPosizione===1?'foro non ha':'fori non hanno')+' una posizione leggibile':'')
         +(_t.senzaPosizione&&_t.senzaDiametro?'; ':'')+(_t.senzaDiametro?'manca il diametro di qualche foro':'')+': non si può dire se qualche foro si tocca con un altro.'));
@@ -8151,7 +8174,8 @@ function renderScheda2D(){
         +(nLim?'<b>Al limite</b> '+_ricPlur(nLim,'foro','fori')+' (sopra la capienza stimata, entro il margine) — '+elenco(c.alLimite)+'. ':'')
         +(!nNo&&!nLim?'Entra in tutti i '+_ricPlur(c.verificati,'foro verificato','fori verificati')+': il più pieno è il '+nomeForo(pieno)+', al '+gnum(pieno.rapporto*100,0)+'% della sua capienza. ':'')
         +(c.nonVerificabili?'<b>'+_ricPlur(c.nonVerificabili,'foro','fori')+' non verificabili</b>: manca la carica, la profondità o il borraggio, e non contano fra quelli a posto. ':'')
-        +'La capienza è una stima (densità di caricamento, diametro reale del foro e cariche spezzate la spostano): va letta come un avviso, non come una misura.'});
+        +'La capienza è una stima (densità di caricamento, diametro reale del foro e cariche spezzate la spostano): va letta come un avviso, non come una misura.'
+        +_bottoniFori(c.nonEntra.slice(0,3).concat(c.alLimite.slice(0,3)).map(q=>q.i))});
   })();
   /* G6 — di quanto può sbagliare la previsione, per colpa della perforazione */
   (function(){
