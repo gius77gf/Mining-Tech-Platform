@@ -38,9 +38,9 @@ diametro 102 mm, calcare, diagonale 42/84 ms, 2 file da 12 fori.
 | spalla 3 → 4 m | gittata −21 %, velocità −4 %, x50 +25 %, rigonfiamento −17 % | verso giusto |
 | interasse 3,5 → 4,5 m | gittata −16 %, velocità −11 %, x50 +21 %, allargamento +29 % | verso giusto |
 | profondità 10 → 14 m | gittata +7 %, velocità −11 %, x50 +32 % | da verificare |
-| ANFO → emulsione | gittata −23 %, x50 **+18 %** | x50 dovrebbe scendere (più urto = più fine): **verso da verificare** |
+| ANFO → emulsione | gittata −23 %, x50 +18 % | ✅ **verso verificato il 03/12: è giusto.** A parità di CHILI l'emulsione del catalogo ha meno energia per chilo dell'ANFO (RWS 77 contro 100), e Kuznetsov dà blocchi più grossi. In cava però si riempie lo stesso foro, e l'emulsione è più densa (1,20 contro 0,82): nello stesso foro entrano circa il 46 % di chili in più, e allora i blocchi vengono più fini. La prova della tabella teneva fissi i chili: era sbagliata l'aspettativa, non il modello |
 | ritardo fra fori 42 → 17 ms | gittata −10 %, durata −51 % | da verificare |
-| ritardo fra file 84 → 150 ms | gittata **−8 %** | con più ms/m la seconda fila dovrebbe lanciare di più in avanti: **verso da verificare** |
+| ritardo fra file 84 → 150 ms | gittata **−8 %** | con più ms/m la seconda fila dovrebbe lanciare di più in avanti: **verso da verificare**. ⚠️ Le fonti non sono d'accordo: la scheda chiama «ben disteso» 8–14 ms/m senza fonte, una dispensa del 1994 (che si dichiara non revisionata) dà minimo ~33 e ottimo ~49 ms/m. Ricerca mirata in corso (`research_notes/Ritardo fra le file e cumulo/`) |
 | diagonale → riga per riga | gittata −12 %, durata +78 % | da verificare |
 | fori bagnati (ANFO) | gittata −52 %, x50 +114 % | verso giusto, misura da verificare |
 | 2 → 3 file | gittata media −24 % | da verificare |
