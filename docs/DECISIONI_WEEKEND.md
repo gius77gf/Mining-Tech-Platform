@@ -3982,6 +3982,10 @@ volate nuove, quante superano la riga «al 95%»? Dovrebbero essere **5**.
 | 15 | **8 su 100** | 5 |
 | 30 | 6 su 100 | 5 |
 
+⏱️ *Rifatto il 03/12 con un'altra legge inventata (K 1100, β 1,6, distanze 40–400 m) e un altro seme, con la stessa
+`sitoFit` di Genesi:* 3 referti → **19** su 100, 5 → **12**, 8 → **10**, 15 → **7**, 30 → **6**. Stesso verso e stesso
+ordine di grandezza: la conclusione non dipende dai dati scelti.
+
 Cioè con pochi referti la riga che si chiama «95%» viene superata **due-quattro volte più spesso** di quanto
 dice il nome. La ragione è conosciuta: con poche misure non si sa bene nemmeno quanto le misure siano disperse,
 e la statistica corregge con due cose — un moltiplicatore più grande quando i referti sono pochi (la «t di
