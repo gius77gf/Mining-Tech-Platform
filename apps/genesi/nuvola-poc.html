@@ -15,10 +15,13 @@
   *{ box-sizing:border-box; }
   html,body{ margin:0; height:100%; background:var(--bg); color:var(--tx); font-family:Barlow,system-ui,Arial,sans-serif; overflow:hidden; }
   #c{ position:fixed; inset:0; display:block; }
-  #panel{ position:fixed; top:14px; left:14px; width:300px; max-width:calc(100vw - 28px); max-height:calc(100vh - 28px); overflow:auto; background:var(--panel); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 10px 34px rgba(0,0,0,.5); z-index:10; font-size:13px; line-height:1.5; }
+  /* ⏱️ 01/12 — il pannello finisce SOPRA il suggerimento dei gesti (fisso in basso, ~44 px con il margine): prima
+     poteva arrivare al fondo, e a 320 × 640 la scritta copriva l'ultima riga del pannello. */
+  #panel{ position:fixed; top:14px; left:14px; width:300px; max-width:calc(100vw - 28px); max-height:calc(100vh - 72px); overflow:auto; background:var(--panel); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 10px 34px rgba(0,0,0,.5); z-index:10; font-size:13px; line-height:1.5; }
   #panel h1{ font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:17px; letter-spacing:.05em; text-transform:uppercase; color:var(--cu2); margin:0 0 2px; }
   .sub{ color:var(--mut); font-size:11.5px; margin-bottom:10px; }
-  .btn{ display:block; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#ffc12e,#ff8c1d); color:#3a1e00; border:none; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:10px; border-radius:10px; font-size:12.5px; }
+  /* ⏱️ 01/12 — alto quanto un dito: «Carica 3D» era 39 px, sotto i 44 che il resto della casa pretende */
+  .btn{ display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#ffc12e,#ff8c1d); color:#3a1e00; border:none; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:10px; border-radius:10px; font-size:12.5px; }
   .btn:hover{ filter:brightness(1.06); }
   .btn.sec{ background:none; border:1px solid var(--line); color:var(--cu2); font-weight:700; }
   #drop{ margin-top:10px; border:1px dashed var(--line); border-radius:10px; padding:12px; text-align:center; color:var(--mut2); font-size:11.5px; }
@@ -30,9 +33,16 @@
   #crop h2{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--cu2); margin:0 0 6px; }
   .cf{ display:grid; grid-template-columns:52px 1fr 1fr; gap:4px 6px; align-items:center; font-size:10.5px; color:var(--mut2); margin-bottom:2px; }
   .cf input[type=range]{ width:100%; accent-color:var(--cu); }
+  /* ⏱️ 01/12 — sul telefono i sei cursori del ritaglio erano alti 16 px e «Lato cella» 29: col dito si prendono male.
+     Si alza il BERSAGLIO (la traccia del cursore resta sottile, disegnata dal browser), solo dove si tocca. */
+  @media(pointer:coarse){ .cf input[type=range]{ height:44px; margin:0; } #cella{ min-height:44px; } }
   .note{ margin-top:10px; font-size:10px; color:var(--mut); line-height:1.4; border-top:1px solid rgba(255,255,255,.08); padding-top:8px; }
   #err{ color:#ffa726; font-size:11.5px; margin-top:8px; }
-  #hint{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); color:var(--mut); font-size:11px; z-index:10; background:rgba(16,13,7,.7); padding:5px 12px; border-radius:20px; border:1px solid var(--line); }
+  #hint{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 28px); text-align:center; color:var(--mut); font-size:11px; z-index:10; background:rgba(16,13,7,.7); padding:5px 12px; border-radius:20px; border:1px solid var(--line); }
+  /* 29/11 — su un telefono il suggerimento parlava di mouse, rotella e tasto destro. I gesti sono quelli di
+     serie dei comandi d'orbita: un dito ruota, due dita avvicinano e spostano. */
+  #hint .h-tocco{ display:none; }
+  @media(pointer:coarse){ #hint .h-mouse{ display:none; } #hint .h-tocco{ display:inline; } }
 </style>
 </head>
 <body>
@@ -57,7 +67,7 @@
          grosse tirano la superficie verso l'alto e il volume sale. -->
     <div class="cf" style="margin-top:6px">
       <span>Lato cella</span>
-      <select id="cella" style="flex:1 1 auto;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px">
+      <select id="cella" style="grid-column:2 / -1;min-width:0;width:100%;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px">
         <option value="">Automatica (dal ritaglio)</option>
         <option value="0.25">0,25 m — più fine, volume più basso</option>
         <option value="0.5">0,50 m</option>
@@ -71,7 +81,7 @@
   <div id="err"></div>
   <div class="note">Prova. Formati: nuvola LAS (il formato con cui ODM esporta la nuvola), PLY (ascii/binario) o XYZ/TXT; mesh OBJ o GLB (ODM esporta la mesh in OBJ). Il LAZ (compresso) va prima riesportato in LAS/PLY. Il ritaglio isola la faccia della cava per progettarci la volata. Scala da drone consumer: approssimativa — buona per progettare, non per misure certificate.</div>
 </div>
-<div id="hint">Mouse: ruota · rotella: zoom · tasto destro: sposta</div>
+<div id="hint"><span class="h-mouse">Mouse: ruota · rotella: zoom · tasto destro: sposta</span><span class="h-tocco">Un dito: ruota · due dita: zoom e sposta</span></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -79,6 +89,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
+import { gnum, gfix } from './genesi-formato.js';
 import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
@@ -130,9 +141,11 @@ async function loadFile(f){
     if(name.endsWith('.obj')){ const s=preShiftOBJ(await f.text()); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off); }
     else if(name.endsWith('.glb')||name.endsWith('.gltf')){ const buf=await f.arrayBuffer();
       new GLTFLoader().parse(buf, '', gltf=>placeMesh(gltf.scene, f.name), err=>{ $('info').textContent=''; $('err').textContent='GLB non letto: '+err; }); }
-    else if(name.endsWith('.laz')){ throw new Error('LAZ è la nuvola compressa: riesportala in LAS o PLY (in WebODM/CloudCompare "Salva con nome"). Il visualizzatore legge LAS non compresso.'); }
     else { const buf=await f.arrayBuffer();
-      const p = name.endsWith('.las') ? parseLAS(buf)
+      /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
+         LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —
+         anche quando il file compresso si chiama .las */
+      const p = (name.endsWith('.las')||name.endsWith('.laz')) ? parseLAS(buf)
               : name.endsWith('.ply') ? parsePLY(buf)
               : parseXYZ(new TextDecoder().decode(buf));
       if(!p||!p.count) throw new Error('nessun punto letto');
@@ -205,9 +218,12 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo){
   $('info').innerHTML =
     '<div class="row"><span>File</span><b>'+escq(fname)+'</b></div>'
     +'<div class="row"><span>Tipo</span><b>'+escq(colInfo)+'</b></div>'
-    +'<div class="row"><span>Elementi</span><b>'+shown.toLocaleString('it-IT')+(step>1?' <span style="color:var(--mut)">di '+total.toLocaleString('it-IT')+'</span>':'')+'</b></div>'
-    +'<div class="row"><span>Dimensioni</span><b>'+(bb.max.x-bb.min.x).toFixed(1)+' × '+(bb.max.z-bb.min.z).toFixed(1)+' × '+(bb.max.y-bb.min.y).toFixed(1)+(georef?' m':'')+'</b></div>'
+    +'<div class="row"><span>Elementi</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
+    +'<div class="row"><span>Dimensioni</span><b>'+gfix(bb.max.x-bb.min.x,1)+' × '+gfix(bb.max.z-bb.min.z,1)+' × '+gfix(bb.max.y-bb.min.y,1)+(georef?' m':'')+'</b></div>'
     +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>';
+  /* C (29/11) — il lato cella è nell'unità della nuvola: su una nuvola senza coordinate reali le voci della
+     tendina dicevano «0,25 m» mentre tutto il resto della riga diceva «u». */
+  for(const o of $('cella').options) if(o.value) o.textContent=o.textContent.replace(/^(\S+) [mu]\b/, '$1 '+(georef?'m':'u'));
   $('crop').style.display='block';
   updateCrop();
 }
@@ -235,7 +251,7 @@ function updateCrop(){
   let cntTxt='';
   if(obj&&obj.isPoints){ const a=obj.geometry.attributes.position.array; let n=0;
     for(let i=0;i<a.length;i+=3){ if(insideCrop(a[i],a[i+1],a[i+2])) n++; }
-    cntTxt=' · <b style="color:var(--tx)">'+n.toLocaleString('it-IT')+' punti</b>'; }
+    cntTxt=' · <b style="color:var(--tx)">'+gnum(n,0)+' '+(n===1?'punto':'punti')+'</b>'; }
   const _georef = (Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000);
   const _um = _georef ? 'metri' : 'unità nuvola';
   // volume del ritaglio (solo nuvole, metodo griglia — stessa convenzione z=quota di ODM)
@@ -263,8 +279,8 @@ function updateCrop(){
          Perché il verso è quello: di ogni cella si prende la quota MASSIMA,
          quindi più la cella è grossa più la superficie viene tirata verso
          l'alto. Su una forma convessa il segno non cambia. */
-      volTxt=' · volume ≈ <b style="color:var(--tx)">'+Math.round(v.volume).toLocaleString('it-IT')+(_georef?' m³':' u³')+'</b>'
-        +' <span style="color:var(--mut)">(griglia '+_cella.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})+' m'
+      volTxt=' · volume ≈ <b style="color:var(--tx)">'+gnum(Math.round(v.volume),0)+(_georef?' m³':' u³')+'</b>'
+        +' <span style="color:var(--mut)">(griglia '+gfix(_cella,2)+(_georef?' m':' u')
         +(_auto?'':' scelta')
         +(Number.isFinite(v.zBase)?', base '+(v.zBase+offset.z).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true})+(_georef?' m':' u'):'')
         +' — stima)</span>'
@@ -337,7 +353,7 @@ function updateCrop(){
           localStorage.setItem(k, JSON.stringify(a)); } }catch(e){}
     }catch(e){} }
   }
-  $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+(x1-x0).toFixed(1)+' L × '+(z1-z0).toFixed(1)+' H × '+(y1-y0).toFixed(1)+' P</b> ('+_um+')'+cntTxt+volTxt;
+  $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')'+cntTxt+volTxt;
 }
 
 function insideCrop(x,y,z){ const c=window._crop; return x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1&&z>=c.z0&&z<=c.z1; }

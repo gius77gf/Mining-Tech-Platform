@@ -1,0 +1,23 @@
+Misura del 02/12 con sitoFit di Genesi su una legge inventata (K=1100, β=1,6, scarto ln 0,45, 60 kg/ritardo, soglia 0,9 mm/s, 2000 ripetizioni). Script: misura-sitoFit.mjs (lontano), con le righe a 50/100 m per il vicino.
+
+## 300 e 600 m
+n=12 dist 40-400 m · sotto soglia mediana 0% · linea 95% / vera a 300 m: tutti 1.00 tolti 1.01 · a 600 m: tutti 1.00 tolti 1.00 · beta: tutti 1.61 tolti 1.61
+n=12 dist 40-900 m · sotto soglia mediana 8% · linea 95% / vera a 300 m: tutti 1.00 tolti 1.05 · a 600 m: tutti 1.00 tolti 1.10 · beta: tutti 1.61 tolti 1.54
+n=20 dist 40-400 m · sotto soglia mediana 0% · linea 95% / vera a 300 m: tutti 1.01 tolti 1.01 · a 600 m: tutti 1.00 tolti 1.01 · beta: tutti 1.61 tolti 1.61
+n=20 dist 40-900 m · sotto soglia mediana 10% · linea 95% / vera a 300 m: tutti 1.01 tolti 1.08 · a 600 m: tutti 1.01 tolti 1.13 · beta: tutti 1.61 tolti 1.54
+n=40 dist 40-400 m · sotto soglia mediana 0% · linea 95% / vera a 300 m: tutti 1.01 tolti 1.01 · a 600 m: tutti 1.00 tolti 1.00 · beta: tutti 1.60 tolti 1.60
+n=40 dist 40-900 m · sotto soglia mediana 10% · linea 95% / vera a 300 m: tutti 1.02 tolti 1.08 · a 600 m: tutti 1.01 tolti 1.12 · beta: tutti 1.60 tolti 1.54
+
+## 50 e 100 m
+n=12 dist 40-400 m · sotto soglia mediana 0% · linea 95% / vera a 50 m: tutti 1.01 tolti 1.01 · a 100 m: tutti 1.00 tolti 1.00 · beta: tutti 1.61 tolti 1.61
+n=12 dist 40-900 m · sotto soglia mediana 8% · linea 95% / vera a 50 m: tutti 1.01 tolti 0.94 · a 100 m: tutti 1.00 tolti 0.98 · beta: tutti 1.61 tolti 1.54
+n=20 dist 40-400 m · sotto soglia mediana 0% · linea 95% / vera a 50 m: tutti 1.01 tolti 1.01 · a 100 m: tutti 1.01 tolti 1.01 · beta: tutti 1.61 tolti 1.61
+n=20 dist 40-900 m · sotto soglia mediana 10% · linea 95% / vera a 50 m: tutti 1.02 tolti 0.96 · a 100 m: tutti 1.01 tolti 1.00 · beta: tutti 1.61 tolti 1.54
+n=40 dist 40-400 m · sotto soglia mediana 0% · linea 95% / vera a 50 m: tutti 1.00 tolti 1.00 · a 100 m: tutti 1.02 tolti 1.02 · beta: tutti 1.60 tolti 1.60
+n=40 dist 40-900 m · sotto soglia mediana 10% · linea 95% / vera a 50 m: tutti 1.00 tolti 0.95 · a 100 m: tutti 1.01 tolti 0.99 · beta: tutti 1.60 tolti 1.54
+n=12 dist 40-1500 m · sotto soglia mediana 25% · linea 95% / vera a 50 m: tutti 1.01 tolti 0.94 · a 100 m: tutti 1.00 tolti 0.99 · beta: tutti 1.61 tolti 1.52
+n=12 dist 40-2500 m · sotto soglia mediana 33% · linea 95% / vera a 50 m: tutti 1.01 tolti 0.92 · a 100 m: tutti 1.00 tolti 0.98 · beta: tutti 1.61 tolti 1.51
+n=20 dist 40-1500 m · sotto soglia mediana 20% · linea 95% / vera a 50 m: tutti 1.02 tolti 0.95 · a 100 m: tutti 1.02 tolti 1.01 · beta: tutti 1.61 tolti 1.52
+n=20 dist 40-2500 m · sotto soglia mediana 35% · linea 95% / vera a 50 m: tutti 1.02 tolti 0.94 · a 100 m: tutti 1.02 tolti 1.00 · beta: tutti 1.60 tolti 1.51
+n=40 dist 40-1500 m · sotto soglia mediana 23% · linea 95% / vera a 50 m: tutti 1.00 tolti 0.94 · a 100 m: tutti 1.01 tolti 1.00 · beta: tutti 1.60 tolti 1.52
+n=40 dist 40-2500 m · sotto soglia mediana 33% · linea 95% / vera a 50 m: tutti 1.00 tolti 0.93 · a 100 m: tutti 1.01 tolti 0.99 · beta: tutti 1.60 tolti 1.50

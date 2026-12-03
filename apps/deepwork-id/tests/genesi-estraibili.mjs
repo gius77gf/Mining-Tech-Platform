@@ -55,6 +55,7 @@
      node apps/deepwork-id/tests/genesi-estraibili.mjs
      node apps/deepwork-id/tests/genesi-estraibili.mjs --elenco   (nomi e globali) */
 import { readFileSync } from "node:fs";
+import { mascheraCodice } from "./tokenizza.mjs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -66,7 +67,13 @@ const src = readFileSync(join(RADICE, "apps/genesi/genesi.html"), "utf8");
 
 /* le funzioni dichiarate, col corpo a graffe bilanciate */
 const funzioni = [];
-const dichiarazione = /(?:^|\n)\s*(?:export\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
+/* ⛔ `async function` entra nel conto (02/09): la forma precedente prendeva solo
+   `function`, e `salvaVolata` — asincrona da luglio — non era mai stata
+   contata; il giorno in cui `renderHome` è diventata asincrona (unità 2 del
+   piano) il censimento è sceso di uno e la tabella del documento ha smesso di
+   tornare. Un righello che non vede una forma di dichiarazione risponde «una
+   funzione in meno» con la stessa faccia con cui direbbe la verità. */
+const dichiarazione = /(?:^|\n)\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
 let m;
 while ((m = dichiarazione.exec(src))) {
   const apre = src.indexOf("{", m.index + m[0].length - 1);
@@ -87,8 +94,64 @@ const nomiFunzioni = new Set(funzioni.map((f) => f.nome));
    poco verrebbe contato per globale. Sbaglia nel verso prudente (conta più
    dipendenze di quante ce ne siano), che è il verso giusto per una misura che
    serve a decidere quanto lavoro c'è. */
+/* ⛔ 29/11 — E IL LETTORE CHE SA DOVE STA OGNI DICHIARAZIONE. L'euristica qui
+   sopra («rientro di al più quattro spazi») sbagliava in due versi, misurati sullo
+   stesso file: prendeva SOLO IL PRIMO NOME di `let a=[], b=null, c=…` (41 variabili
+   del modulo mai viste, fra cui `chunkMeshes`, `jetPts`, `pileMesh`, `xrayCyls`),
+   e prendeva per globali **667 variabili LOCALI** delle funzioni, dichiarate con
+   due spazi di rientro (`fori`, `lastDet`, `B`, `_prec` di `buildSim`): 761 nomi
+   «del modulo» dove sono 136. Adesso si legge la profondità vera delle parentesi
+   sul codice del tokenizzatore di casa (`mascheraCodice`, che sa stringhe,
+   commenti, regex e template), e si prendono TUTTI i dichiaratori di un `let`,
+   `const` o `var` che sta a profondità zero di un blocco `<script>`.
+   La destrutturazione (`const {a}=…`) a profondità zero non dà nomi: dichiarato,
+   e il caso non c'è nella pagina oggi. */
+export function variabiliDelModulo(codice) {
+  const vivo = mascheraCodice(codice), nomi = [];
+  let d = 0;
+  for (let i = 0; i < codice.length; i++) {
+    if (!vivo[i]) continue;
+    const c = codice[i];
+    if ("([{".includes(c)) { d++; continue; }
+    if (")]}".includes(c)) { d--; continue; }
+    if (d !== 0 || /[\w$.]/.test(codice[i - 1] || "")) continue;
+    const m = /^(?:let|const|var)\s+/.exec(codice.slice(i, i + 8));
+    if (!m) continue;
+    let j = i + m[0].length, dd = 0, inizio = true;
+    for (; j < codice.length; j++) {
+      if (inizio && vivo[j]) { const n = /^\s*([A-Za-z_$][\w$]*)/.exec(codice.slice(j, j + 80)); if (n) nomi.push(n[1]); inizio = false; }
+      if (!vivo[j]) continue;
+      const e = codice[j];
+      if ("([{".includes(e)) dd++;
+      else if (")]}".includes(e)) { dd--; if (dd < 0) break; }
+      else if (dd === 0 && e === ";") break;
+      else if (dd === 0 && e === ",") inizio = true;
+      else if (dd === 0 && e === "\n") { let k = j - 1; while (k > i && /\s/.test(codice[k])) k--; if (!/[,=+\-*/?:&|]/.test(codice[k])) break; }
+    }
+    i = j - 1;
+  }
+  return nomi;
+}
+/* il righello si interroga sui suoi punti di decisione prima di misurare:
+   se ne sbaglia uno si ferma, invece di stampare un quadro con la faccia giusta */
+{
+  const DOMANDE = [
+    ["let a=[], b=null, c=f(1,2);", "a b c", "tutti i dichiaratori, non solo il primo"],
+    ["function f(){\n  const x=1, y=2;\n}\nlet z=3;", "z", "una locale con due spazi di rientro non è del modulo"],
+    ["const s='let q=1', r=`${'const w'}`;", "s r", "una dichiarazione dentro una stringa non dichiara"],
+    ["/* let k=1 */ var v=g(a,\n  b), u=2;", "v u", "un commento non dichiara, e una chiamata su due righe non chiude"],
+    ["let m=new Map(), n=1\nfoo(x, y)", "m n", "senza punto e virgola l'a capo chiude la dichiarazione"],
+    ["for(let i=0;i<3;i++){}\nconst t=x.let", "t", "il `let` del ciclo non è del modulo, e `.let` non è una parola chiave"],
+    ["const {a1, b1}=o, c1=2;", "c1", "la destrutturazione non dà nomi (dichiarato)"],
+  ];
+  const sbagliate = DOMANDE.filter(([c, atteso]) => variabiliDelModulo(c).join(" ") !== atteso);
+  if (sbagliate.length) {
+    for (const [c, atteso, perche] of sbagliate) console.log(`⛔ il lettore delle dichiarazioni sbaglia — ${perche}: «${c}» → «${variabiliDelModulo(c).join(" ")}», atteso «${atteso}»`);
+    process.exit(2);
+  }
+}
 const globali = new Set();
-for (const g of src.matchAll(/\n\s{0,4}(?:let|const|var)\s+([A-Za-z_$][\w$]*)/g)) globali.add(g[1]);
+for (const blk of src.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) for (const n of variabiliDelModulo(blk[1])) globali.add(n);
 
 /* ⛔ `$` È L'ACCESSO AL DOM, e il rilevatore non lo vedeva: cerca variabili
    del modulo e nomi di funzione, e `$` è una funzione — quindi `gsv`, che
@@ -124,7 +187,12 @@ const AMBIENTE_BROWSER = new RegExp("(?:^|[^\\w$.])(?:localStorage|sessionStorag
   + "location|fetch|AudioContext|FileReader|URL|requestAnimationFrame|THREE|createElement|"
   + "getContext|addEventListener|alert|Blob)\\b");
 /* il DOM che arriva come ARGOMENTO: metodi che solo un elemento ha */
-const DOM_ARGOMENTO = /\.(?:closest|querySelector|querySelectorAll|appendChild|classList|getBoundingClientRect|innerHTML|innerText|textContent|dataset)\b/;
+/* ⏱️ 29/11 — e quello che il lettore nuovo delle dichiarazioni ha fatto vedere: tre
+   funzioni tenute fuori da una globale falsa ricevono come argomento uno SHADER del
+   3D (`sbuffoComePalla`, `polvereAPunti`: `sh.vertexShader`), la TELA
+   (`_legendaDisegna`: `ctx.textBaseline`) e una TENDINA (`selMostra`:
+   `sel.options`, `new Option`). Sono ambiente del browser come le altre. */
+const DOM_ARGOMENTO = /\.(?:closest|querySelector|querySelectorAll|appendChild|classList|getBoundingClientRect|innerHTML|innerText|textContent|dataset|options|vertexShader|fragmentShader|textBaseline|textAlign|fillText|strokeText|fillStyle|strokeStyle)\b|\bnew Option\b/;
 
 const BUILTIN = new Set(("Math Number String Array Object JSON Boolean Date Map Set WeakMap "
   + "isNaN isFinite parseFloat parseInt console Infinity NaN undefined null true false "
@@ -202,6 +270,13 @@ const conDom = censite.filter((c) => !c.glob.length && c.dom);
    ma con il DOM ricevuto, la tela, il 3D o `localStorage` dentro */
 const conAmbiente = censite.filter((c) => !c.glob.length && !c.dom && c.ambiente);
 const facili = censite.filter((c) => c.glob.length && c.glob.length <= 2);
+/* ⛔ LA PROSSIMA FETTA — «si cerca fra le 3-5 e le 6-10» diceva la roadmap,
+   e nessuno le poteva vedere: `--elenco` stampava solo gli estremi (0, 1-2,
+   11+), lasciando le due colonne di mezzo — 44 funzioni al 09/08 — senza
+   un nome da aprire. Stesso difetto già raccontato qui sopra per «i 47»:
+   un cantiere senza elenco si rifà il censimento a mano. */
+const mediaBassa = censite.filter((c) => c.glob.length >= 3 && c.glob.length <= 5);
+const mediaAlta = censite.filter((c) => c.glob.length >= 6 && c.glob.length <= 10);
 const duri = censite.filter((c) => c.glob.length > 10);
 console.log(`\n  ${subito.length} si portano fuori COME SONO (nessuna variabile del modulo, nessun tocco al DOM)`);
 console.log(`  ${conDom.length} non leggono variabili del modulo ma SCRIVONO NEL DOM con \`$(...)\`: restano nella pagina`);
@@ -224,10 +299,42 @@ console.log(`  ${conAmbiente.length} idem, ma toccano l'AMBIENTE del browser (DO
    che l'euristica salta, un oggetto THREE ricevuto come argomento, una
    funzione di libreria) non si distinguono da una regex senza sapere i TIPI, e
    un righello «un po' meno sbagliato» è peggio di uno che dichiara il suo
-   dubbio — è la regola già pagata su `contrasto.mjs`. */
-console.log(`     ⚠️ delle ${subito.length} qui sopra, aperte a mano il 09/08: solo \`_sentOggi\` è davvero pura`);
-console.log(`        (e non serve: è un alias di una riga di shared/). La colonna è ESAURITA — il cantiere`);
-console.log(`        che resta sono le ${facili.length} che leggono una o due variabili: cambio di firma, non trasloco.`);
+   dubbio — è la regola già pagata su `contrasto.mjs`.
+   ⏱️ 29/11 — E UN QUARTO PUNTO CIECO, misurato e CURATO lo stesso giorno: delle
+   dichiarazioni multiple del modulo (`let panels=[], chunkMeshes=[], …`)
+   l'euristica prendeva SOLO IL PRIMO NOME. Si era visto mettendo una
+   dichiarazione davanti a `panels` sulla stessa riga: `panels` spariva dalle
+   globali e `quotaApplica` scendeva da «6-10» a «3-5» senza che il codice fosse
+   cambiato. La prima cura provata (leggere tutte le dichiarazioni a rientro
+   basso) produceva nomi falsi, e NON è stata adottata: il difetto vero era il
+   criterio del rientro, che contava per globali le locali delle funzioni. Il
+   lettore che sa la profondità (`variabiliDelModulo`, in cima) cura tutt'e due,
+   e si interroga sui suoi sette punti di decisione prima di misurare. */
+/* ⛔ 29/11 — QUESTE TRE RIGHE ERANO SCRITTE A MANO, e il lettore nuovo delle
+   dichiarazioni le ha smentite il giorno stesso: la colonna «come sono» è passata
+   da 9 a 14. Le nove aperte a mano il 09/08 stanno in `APERTE_A_MANO` (di quelle,
+   `cancelAudio` e `mdlSet` adesso escono da sole: leggono `schedNodes` e
+   `mdlHandles`, che il lettore vecchio non vedeva); le altre si stampano per nome
+   come DA APRIRE, perché le teneva fuori una globale falsa (`sbuffoComePalla`
+   «leggeva n, t», che sono sue) e nessuno le ha ancora guardate una per una. */
+const APERTE_A_MANO = new Set(["worldJitter", "jitterGeo", "_legendaRighe", "ppvSite", "sitoLegge", "lithoTint", "cancelAudio", "mdlSet", "_sentOggi"]);
+/* aperte a mano il 29/11, dopo il lettore nuovo: pure davvero — compongono testo
+   con le funzioni di casa (`plurale`, `gnum`, `_rEsc`) o, `badge`, usano solo i
+   loro argomenti e `verdettoValidatore` del modulo (`badge` sta DENTRO
+   `renderScheda2D` ma non chiude su niente della funzione che la contiene). */
+const PURE_29_11 = new Set(["_dxfBilancioHtml", "_borraggioTroppoLungo", "badge"]);
+const daAprire = subito.filter((c) => !APERTE_A_MANO.has(c.nome) && !PURE_29_11.has(c.nome));
+const pureVere = subito.filter((c) => PURE_29_11.has(c.nome));
+console.log(`     ⚠️ di queste, ${subito.filter((c) => APERTE_A_MANO.has(c.nome)).length} aperte a mano il 09/08: solo \`_sentOggi\` era davvero pura (ed è un alias di shared/);`);
+/* ⏱️ 30/11: le tre sono salite nel modulo (`badgeValidatore`, `_dxfBilancioHtml`, `_borraggioTroppoLungo`): finché
+   non ne compaiono altre, la riga dice dove sono andate invece di stampare «0 … nessuna» */
+console.log(pureVere.length
+  ? `        ${pureVere.length} aperte a mano il 29/11 e pure davvero, candidate vere: ${pureVere.map((c) => c.nome).join(", ")}.`
+  : `        le ${PURE_29_11.size} aperte a mano il 29/11 e pure davvero sono salite nel modulo il 30/11.`);
+console.log(daAprire.length
+  ? `        ${daAprire.length} non sono mai state aperte una per una: ${daAprire.map((c) => c.nome).join(", ")}.`
+  : `        Nessuna resta da aprire.`);
+console.log(`        Il grosso del cantiere resta nelle ${facili.length} che leggono una o due variabili: cambio di firma, non trasloco.`);
 console.log(`  ${facili.length} ne leggono una o due: si portano fuori passandogliela`);
 console.log(`  ${duri.length} ne leggono più di dieci: lì è un rifacimento, non un trasloco`);
 /* ⛔ IL TOTALE ERA SCRITTO A MANO — «non è 192» — E IL 09/08 ERA DIVENTATO 169.
@@ -245,6 +352,20 @@ if (ELENCO) {
   for (const c of subito.sort((a, b) => b.corpo.length - a.corpo.length))
     console.log(`  ${String(c.corpo.length).padStart(5)} car.  riga ${String(c.riga).padStart(5)}  ${c.nome.padEnd(26)}`
       + (c.chiama.length ? "chiama: " + c.chiama.join(", ") : ""));
+  /* le 60 «facili» (una o due variabili del modulo): è il cantiere che resta,
+     e senza un elenco chi lo apre deve rifare il censimento a mano (04/09) */
+  console.log(`\n── Le ${facili.length} che leggono una o due variabili del modulo, dalla più grossa:`);
+  for (const c of facili.slice().sort((a, b) => b.corpo.length - a.corpo.length))
+    console.log(`  ${String(c.corpo.length).padStart(5)} car.  riga ${String(c.riga).padStart(5)}  ${c.nome.padEnd(26)} legge: ${c.glob.join(", ")}`
+      + (c.dom ? "  · scrive nel DOM" : "") + (c.ambiente ? "  · ambiente" : "") + (c.chiama.length ? "  · chiama: " + c.chiama.slice(0, 6).join(", ") : ""));
+  console.log(`\n── Le ${mediaBassa.length} che leggono da 3 a 5 variabili del modulo (la fetta di mezzo, dalla più grossa):`);
+  for (const c of mediaBassa.slice().sort((a, b) => b.corpo.length - a.corpo.length))
+    console.log(`  ${String(c.corpo.length).padStart(5)} car.  riga ${String(c.riga).padStart(5)}  ${c.nome.padEnd(26)} legge: ${c.glob.join(", ")}`
+      + (c.dom ? "  · scrive nel DOM" : "") + (c.ambiente ? "  · ambiente" : "") + (c.chiama.length ? "  · chiama: " + c.chiama.slice(0, 6).join(", ") : ""));
+  console.log(`\n── Le ${mediaAlta.length} che leggono da 6 a 10 variabili del modulo (dalla più grossa):`);
+  for (const c of mediaAlta.slice().sort((a, b) => b.corpo.length - a.corpo.length))
+    console.log(`  ${String(c.corpo.length).padStart(5)} car.  riga ${String(c.riga).padStart(5)}  ${c.nome.padEnd(26)} legge: ${c.glob.join(", ")}`
+      + (c.dom ? "  · scrive nel DOM" : "") + (c.ambiente ? "  · ambiente" : "") + (c.chiama.length ? "  · chiama: " + c.chiama.slice(0, 6).join(", ") : ""));
   console.log(`\n── Le ${duri.length} più legate allo stato, dalla peggiore:`);
   for (const c of duri.sort((a, b) => b.glob.length - a.glob.length))
     console.log(`  ${String(c.glob.length).padStart(3)} globali  ${c.nome.padEnd(26)} ${c.glob.slice(0, 10).join(", ")}`);
