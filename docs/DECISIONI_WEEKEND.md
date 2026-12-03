@@ -4550,6 +4550,11 @@ lo strumento e la conferma che era acceso — se no un silenzio vero non si dist
 **Le strade.**
 - **A — dirlo** (consigliata): Genesi conserva quante letture non scattate c'erano e, se superano il 5 % (la regola
   americana), la scheda della legge lo scrive accanto alla legge. Nessun numero cambia.
+  ⏱️ *Verificato il 03/12 sul codice:* i cinque punti che leggono i referti — la legge (`sitoFit`), il periodo
+  (`periodoReferti`), il conto e l'elenco della finestra, il CSV (`csvLeggeDiSito`) — scartano già ogni riga senza una
+  PPV valida, quindi una lettura «non scattata» conservata non entrerebbe in nessun numero. Per lasciare aperta la
+  strada B, la riga andrebbe conservata con distanza, carica **e la soglia dello strumento** (senza quella nessun
+  metodo distingue un silenzio vero da uno strumento spento).
 - **B — regressione per dati sotto soglia** (Tobit): ricupera la pendenza giusta, ma è un metodo nuovo che cambia
   la linea di progetto; con pochi referti (meno di 30-50 letture) la statistica stessa la sconsiglia.
 - **C — lasciare com'è.**
