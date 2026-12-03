@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **66**, e **49** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 78; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **67**, e **50** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 79; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1206,6 +1206,7 @@ momento.
 | **76** | Genesi: la tabella dei fori sul foglio della volata non ha colonne vuote da compilare in cava (profondità misurata, acqua, carica messa davvero, spunta) — i fogli di caricamento che si usano fuori le hanno (03/12) | da decidere: colonne vuote sul foglio, o lasciare il misurato a Campo com'è oggi (vedi la sezione 76) |
 | **77** | Genesi: le tolleranze del confronto progetto ↔ eseguito (carica in linea entro il 10 %, fuori fino al 25 %, oltre) sono fisse e senza fonte; nei programmi di riferimento sono un'impostazione del sito (03/12) | da decidere: lasciarle fisse, o farle diventare un'impostazione della cava (vedi la sezione 77) |
 | **78** | Genesi: cambiare spalla o interasse rigenera i fori e butta i valori per foro e i ritardi a mano senza poterlo annullare; e il progetto non si salva da solo, quindi chiudere la scheda prima di «Salva» lo perde (03/12) | da decidere: annulla che copre anche i parametri della maglia, salvataggio automatico di una bozza col ripristino all'apertura, tutt'e due o nessuno (vedi la sezione 78) |
+| **79** | Genesi: la sovrappressione d'aria si stima con una formula a costanti fisse (172 − 24·log) che nessuna fonte pubblica così, non si tara sulle misure della cava come la vibrazione, e Sentinella riceve la stima ma non la confronta mai con una misura (03/12) | da decidere: fonte dichiarata per le costanti, legge di sito anche per l'aria, confronto previsto/misurato in Sentinella, o lasciare com'è (vedi la sezione 79) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4737,3 +4738,40 @@ visibile dei passi di annulla c'è in QGIS, in nessun programma di volata trovat
 - **D — lasciare com'è**: il messaggio avvisa già della perdita dei valori per foro.
 
 Cambia come si lavora su ogni volata: per questo non l'ho fatto da solo.
+
+## 79. Genesi: da dove vengono i numeri della sovrappressione d'aria
+
+**Che cosa c'è oggi.** Genesi stima il «rumore d'aria» della volata al ricettore con una sola formula,
+`172 − 24·log10(distanza / radice cubica della carica per ritardo)` in dB(L), e la dichiara sullo schermo «Stima da
+calibrare». Lo stesso numero va sul foglio e nel file per Sentinella (`airblastPrevisto`). Letto nel codice il 03/12:
+- le due costanti, **172** e **24**, non hanno una fonte scritta accanto;
+- per la vibrazione esiste la **legge di sito** (`sitoFit`), che impara dai referti della cava; per l'aria **no**: la
+  formula resta la stessa in ogni cava;
+- Sentinella riceve la stima e la mostra («Sovrapressione prevista»), ma una volata eseguita porta solo la vibrazione
+  misurata: la stima d'aria **non viene mai confrontata con una misura**;
+- la formula non sa se il ricettore sta **davanti** al fronte o **dietro**.
+
+**Che cosa dice la ricerca** (`research_notes/Sovrappressione aerea delle volate/`, 03/12).
+- La forma `172 − 24·log` **non risulta pubblicata**. La più vicina è quella di McKenzie (1990), **165 − 24·log**:
+  stessa pendenza (24 dB per decade, cioè la legge R^-1,2), intercetta **7 dB più bassa**. Letta di seconda mano, in una
+  rassegna del 2025.
+- I 7 dB in più somigliano allo scarto fra la retta media e la retta al 95 % nei dati pubblicati (circa 6–9 dB): che il
+  172 sia una versione «prudente» è una **deduzione**, nessuna fonte lo dice.
+- Il rapporto USBM RI 8485 (letto) dà rette diverse per le cave **davanti** e **dietro** la parete: davanti si misurano
+  **5–10 dB in più**. Il vento verso il ricettore aggiunge 10–15 dB.
+- La taratura sul sito si fa come per la vibrazione: retta sui logaritmi delle misure, e una retta parallela al 95 %
+  (guida OSMRE, letta).
+- Dei programmi di volata, solo Maptek BlastLogic è documentato (letto): calcola l'aria con la norma australiana, chiede
+  il vento, e mostra una mappa con le curve ogni 5 dB.
+
+**Le strade.**
+- **A — dichiarare la fonte**: tenere la formula com'è, ma scrivere accanto da dove viene e che cosa vuol dire (per
+  esempio «retta prudente, pendenza di McKenzie»). Oppure passare alla retta pubblicata di McKenzie, che è **7 dB più
+  bassa**, cioè meno allarmante. ⚠️ Questa è una scelta sulla prudenza, e la formula non la cambio da solo.
+- **B — una legge di sito anche per l'aria**, tarata sulle letture d'aria della cava come già si fa per la vibrazione.
+- **C — il confronto previsto/misurato in Sentinella** anche per l'aria: la volata eseguita porterebbe la
+  sovrappressione misurata accanto a quella prevista.
+- **D — lasciare com'è**: la pagina dice già «Stima da calibrare».
+
+A, B e C non si escludono. B e C insieme sono la stessa strada già fatta per la vibrazione.
+

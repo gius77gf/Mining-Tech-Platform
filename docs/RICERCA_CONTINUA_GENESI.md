@@ -6552,3 +6552,17 @@ Metà sul mondo: `research_notes/Annulla e versioni del progetto/annulla-version
 | salvataggio automatico / recupero (Kirra ~2 s) | chi salva se non si preme «Salva»? | nessuno; nessun `beforeunload` | **decisione 78** |
 | elenco visibile dei passi (QGIS) | — | il toast dice «Modifica annullata», senza dire quale | non proposto: nessun programma di volata lo fa |
 | versioni, stati approvato/bloccato, firma | — | nessun programma di volata documenta blocco o firma | non proposto |
+
+## 03/12 — La sovrappressione d'aria: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Sovrappressione aerea delle volate/sovrappressione.md` (letti USBM RI 8485, OSMRE
+BIVDEP, Terrock, Maptek BlastLogic; AS 2187.2 e McKenzie solo di seconda mano).
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| retta pubblicata `a − b·log10(SD3)` con la sua fonte | da dove vengono le costanti? | `airblastDb`: 172 − 24·log10(SD3), nessuna fonte scritta; la pendenza combacia con McKenzie (165 − 24), l'intercetta no | **decisione 79** (la formula non si cambia da soli) |
+| legge di sito tarata sulle misure (log-log, retta al 95 %) | chi impara dalle letture d'aria? | `sitoFit` lo fa per la vibrazione; per l'aria nessuno | **decisione 79** |
+| previsto contro misurato per volata | chi confronta la stima d'aria con la misura? | Sentinella riceve `airblastPrevisto` e lo mostra; la volata eseguita porta solo `ppvMisurata` (`ppvDiVolata`, `scartoPpvVolata`) | **decisione 79** |
+| davanti / dietro la parete (5–10 dB), vento | la direzione del ricettore entra nel conto? | no: solo distanza e carica per ritardo | dentro la decisione 79 (strada A o B) |
+| assenza dichiarata | una MIC o una distanza assenti danno un numero? | no: `airblastDb` → `null`, `esitoAirblast` dice «non calcolabile» | **c'è** |
+| la stima dichiarata come stima | lo schermo lo dice? | sì: «Stima da calibrare» nella riga della scheda | **c'è** |
