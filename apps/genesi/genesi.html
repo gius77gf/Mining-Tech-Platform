@@ -1893,11 +1893,20 @@ view.appendChild(renderer.domElement);
 const ambL = new THREE.AmbientLight(0xfff4e0, 0.5); scene.add(ambL);
 const hemiL = new THREE.HemisphereLight(0xb8cce4, 0x4a3a1e, 0.55); scene.add(hemiL);
 const sun = new THREE.DirectionalLight(0xfff2d8, 1.5); sun.position.set(40, 95, -55);
+/* ⏱️ 03/12 — LA LUCE FRONTALE AGGANCIATA ALLA CAMERA. La parete del fronte, vista di fronte, usciva grigio-bruna
+   scura (misurata negli scatti: luminanza media circa 33 %, contro 65 % del piazzale) perché il sole sta alto e la
+   colpisce di sbieco: è fisica, ma un fronte di calcare nelle foto è chiaro, e la parete è la cosa che si guarda. I
+   visualizzatori tecnici risolvono con una luce attaccata alla camera, «per ridurre il contrasto e garantire la
+   visibilità» (ParaView, kit di luci: rapporto principale/frontale da 2 a 15 — reports/Estetica professionale scena
+   3D.md, letto). Qui il rapporto è 2,5, lo stesso con ogni aspetto della scena (il sole va da 1,25 a 2,1: la frontale lo segue in `applyLook`). Misurato con l'aspetto di partenza: la parete passa da
+   circa 33 % a circa 45 % di luminanza, il piazzale resta uguale). Non proietta ombre. */
+const RAPPORTO_SOLE_FRONTALE = 2.5;   // principale/frontale: metà bassa dell'intervallo 2–15 di ParaView, costante con ogni aspetto della scena
+const headL = new THREE.DirectionalLight(0xfff8ee, 1.5/RAPPORTO_SOLE_FRONTALE); headL.position.set(0, 0, 0); headL.target.position.set(0, 0, -1);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.near = 8; sun.shadow.camera.far = 360;
 sun.shadow.camera.left = -130; sun.shadow.camera.right = 130; sun.shadow.camera.top = 130; sun.shadow.camera.bottom = -130;
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.5;
-scene.add(sun); scene.add(sun.target);
+scene.add(sun); scene.add(sun.target); cam.add(headL); cam.add(headL.target); scene.add(cam);   // la frontale segue la camera (03/12)
 const ctrl = new OrbitControls(cam, renderer.domElement);
 ctrl.enableDamping = true; ctrl.dampingFactor = 0.08; ctrl.maxPolarAngle = Math.PI/2 - 0.02;
 
@@ -2579,7 +2588,7 @@ function applyLook(name){
   scene.fog.color.setHex(L.fog[0]); scene.fog.near=L.fog[1]; scene.fog.far=L.fog[2];
   ambL.color.setHex(L.amb[0]); ambL.intensity=L.amb[1];
   hemiL.color.setHex(L.hemi[0]); hemiL.groundColor.setHex(L.hemi[1]); hemiL.intensity=L.hemi[2];
-  sun.color.setHex(L.sun[0]); sun.intensity=L.sun[1]; sun.position.set(L.sun[2][0],L.sun[2][1],L.sun[2][2]);
+  sun.color.setHex(L.sun[0]); sun.intensity=L.sun[1]; sun.position.set(L.sun[2][0],L.sun[2][1],L.sun[2][2]); headL.intensity=sun.intensity/RAPPORTO_SOLE_FRONTALE;   // 03/12: la frontale segue il sole dell'aspetto scelto
   renderer.toneMappingExposure=L.exp;
 }
 applyLook('tech');   // Studio Tecnico = look di default (direzione approvata); ?look= lo sovrascrive in dev
@@ -9601,6 +9610,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2AlignGuide(){return d2AlignGuide},
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
+    get luci(){ return { sole:sun.intensity, frontale:headL.intensity, agganciata:headL.parent===cam && cam.parent===scene }; },   // 03/12: la luce frontale della camera
     get tintaFronte(){ let conColore=0, scuri=0, tot=0; for(const p of panels){ const c=p.geometry.attributes.color; if(!c||!p.material.vertexColors) continue; conColore++; for(let i=2;i<c.array.length;i+=3){ tot++; if(c.array[i]<0.8) scuri++; } } return { pannelli:panels.length, conColore, quotaScura:tot?+(scuri/tot).toFixed(3):0 }; },   // 03/12: colature, cappellaccio, piede
     get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },
     get bocche(){ return { fori:SIM?SIM.fori.length:0, costruite:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent).length, visibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent && p.userData.bocca.visible).length, connettori:panels.filter(p=>p.userData.bocca && p.userData.bocca.userData.rete && p.userData.bocca.userData.rete.parent).length, connettoriVisibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.userData.rete && p.userData.bocca.userData.rete.parent && p.userData.bocca.userData.rete.visible).length }; },   /* «costruite» = dentro la scena, non solo create */   // 03/12: le bocche dei fori sul gradone   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)

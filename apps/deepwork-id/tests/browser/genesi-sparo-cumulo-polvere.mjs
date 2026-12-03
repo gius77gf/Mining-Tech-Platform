@@ -97,6 +97,8 @@ const DIFETTI = [
   [PAGINA, `          dynGroup.add(pezzi); A.userData.rete = pezzi;`, `          A.userData.rete = pezzi;`],
   /* 03/12 — il fronte senza colature, cappellaccio e piede (la tinta per vertice non si calcola) */
   [PAGINA, `    coloraFronte(pgeo, pos, H);\n`, ``],
+  /* 03/12 — la luce frontale che non segue la camera */
+  [PAGINA, ` cam.add(headL); cam.add(headL.target); scene.add(cam);`, ``],
   /* 03/12 — la polvere che resta piena fino all'ultimo fotogramma, come prima */
   ["apps/genesi/genesi-data.js", `return s * s * (3 - 2 * s);`, `return 1;`],
   [PAGINA, `    m.onBeforeCompile = polvereAPunti;\n`, ``],
@@ -223,7 +225,10 @@ else {
       `⛔ la rete di superficie Nonel: ${bz.a.connettori} connettori su ${bz.a.fori} fori, ${bz.a.connettoriVisibili} in vista a sparo fermo, ${bz.z.connettoriVisibili} a fine sparo`, JSON.stringify(bz), "rete");
     const tf = await pg.evaluate(() => window.__genesi.tintaFronte);
     dice(tf.pannelli > 0 && tf.conColore === tf.pannelli && tf.quotaScura > 0.03 && tf.quotaScura < 0.6,
-      `⛔ il fronte porta le sue firme (colature, cappellaccio, piede): ${tf.conColore} pannelli su ${tf.pannelli} colorati, ${Math.round(tf.quotaScura * 100)} % dei vertici scuriti — né nessuno (parete uniforme) né tutti`, JSON.stringify(tf), "firme"); }
+      `⛔ il fronte porta le sue firme (colature, cappellaccio, piede): ${tf.conColore} pannelli su ${tf.pannelli} colorati, ${Math.round(tf.quotaScura * 100)} % dei vertici scuriti — né nessuno (parete uniforme) né tutti`, JSON.stringify(tf), "firme");
+    const lu = await pg.evaluate(() => window.__genesi.luci), rap = lu.sole / lu.frontale;
+    dice(lu.agganciata && rap >= 2 && rap <= 15,
+      `⛔ la luce frontale segue la camera e sta nel rapporto dei visualizzatori tecnici (principale/frontale ${rap.toFixed(1)}, fra 2 e 15, ParaView) — senza, la parete vista di fronte esce scura (luminanza ~33 % contro ~45 %)`, JSON.stringify(lu), "frontale"); }
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
   { const dv = prima.deriva;
     if (!dv || dv.sequenza !== "diagonale" || !dv.versoPartenza) nonMisurati.push("non c'è una diagonale con un lato di partenza da guardare: " + JSON.stringify(dv));
@@ -275,16 +280,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 29;
+const ATTESE = 30;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (12 sul fronte intatto, sul banco, sui solidi, sulla parete, sulle testate, sulle bocche dei fori, sulla rete di superficie e sulle firme del fronte, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 9 sul cumulo e sulla polvere che esce di scena, gli sbuffi, 3 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (13 sul fronte intatto, sul banco, sui solidi, sulla parete, sulle testate, sulle bocche dei fori, sulla rete di superficie, sulle firme del fronte e sulla luce frontale, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 9 sul cumulo e sulla polvere che esce di scena, gli sbuffi, 3 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine", "bocche", "rete", "firme"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine", "bocche", "rete", "firme", "frontale"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
