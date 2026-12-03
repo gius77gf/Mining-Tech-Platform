@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **67**, e **50** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 79; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **68**, e **51** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 80; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1207,6 +1207,7 @@ momento.
 | **77** | Genesi: le tolleranze del confronto progetto ↔ eseguito (carica in linea entro il 10 %, fuori fino al 25 %, oltre) sono fisse e senza fonte; nei programmi di riferimento sono un'impostazione del sito (03/12) | da decidere: lasciarle fisse, o farle diventare un'impostazione della cava (vedi la sezione 77) |
 | **78** | Genesi: cambiare spalla o interasse rigenera i fori e butta i valori per foro e i ritardi a mano senza poterlo annullare; e il progetto non si salva da solo, quindi chiudere la scheda prima di «Salva» lo perde (03/12) | da decidere: annulla che copre anche i parametri della maglia, salvataggio automatico di una bozza col ripristino all'apertura, tutt'e due o nessuno (vedi la sezione 78) |
 | **79** | Genesi: la sovrappressione d'aria si stima con una formula a costanti fisse (172 − 24·log) che nessuna fonte pubblica così, non si tara sulle misure della cava come la vibrazione, e Sentinella riceve la stima ma non la confronta mai con una misura (03/12) | da decidere: fonte dichiarata per le costanti, legge di sito anche per l'aria, confronto previsto/misurato in Sentinella, o lasciare com'è (vedi la sezione 79) |
+| **80** | Genesi: nella simulazione 3D la velocità della roccia ha un tetto fisso, quindi più carica non la fa andare più lontano; proposta: la legge di velocità del Bureau of Mines (Roth 1979), che dipende da carica per metro, spalla, densità della roccia ed esplosivo (03/12) | da decidere: legge di Roth in proporzione alla volata tipica (consigliata), legge di Roth in valore assoluto, o lasciare com'è (vedi la sezione 80) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4774,4 +4775,37 @@ calibrare». Lo stesso numero va sul foglio e nel file per Sentinella (`airblast
 - **D — lasciare com'è**: la pagina dice già «Stima da calibrare».
 
 A, B e C non si escludono. B e C insieme sono la stessa strada già fatta per la vibrazione.
+
+## 80. Genesi: la velocità della roccia nella simulazione 3D
+
+**Che cosa c'è oggi** (misurato il 03/12 con `genesi-causa-effetto.mjs`, vedi `docs/GENESI_CAUSA_EFFETTO.md`). Nella
+simulazione ogni blocco parte con una velocità presa da un intervallo fisso (4–10 m/s). Quella velocità si corregge
+solo per tre cose:
+- il consumo specifico, ma con un **tetto a 1,5 volte** il tipico: la volata di riferimento (0,55 kg/m³) ci sta già
+  sopra, e per questo **passare da 58 a 90 kg per foro non cambia di un centimetro la gittata**, cambia solo la
+  pezzatura;
+- il tipo di esplosivo;
+- la sequenza.
+
+Densità e durezza della roccia non cambiano la gittata. Spalla e inclinazione la cambiano dal 03/12 (decisione presa
+nel ciclo, con la legge di Roth applicata alla spalla lungo il foro).
+
+**Che cosa dice la ricerca** (`research_notes/Causa ed effetto nella volata/`, rapporto del Bureau of Mines di Roth del
+1979, letto per intero). La velocità con cui la roccia parte dalla faccia segue la legge di Gurney adattata:
+`u² = k·(c/m) − c₀`, dove c/m = carica per metro / (densità della roccia × spalla²). Le costanti sono tarate su misure
+vere: per il granito k = 3,487·10⁶ e c₀ = 584; per il calcare k ≈ 3·10⁶ e c₀ ≈ 200, che l'autore stesso chiama
+un'approssimazione. Sotto una soglia la faccia non parte affatto.
+⚠️ La legge è tarata sui frammenti proiettati, quindi dà un **tetto** alla velocità della massa. Sulla volata di
+riferimento (Ø 102, ANFO, calcare, spalla 3 m) fa circa **25 m/s**, contro i 9,9 di media di oggi.
+
+**Le strade.**
+- **A — Roth in proporzione (consigliata).** Si tiene la scala di oggi per la volata tipica, e ogni scelta la sposta di
+  quanto dice Roth. Esempi: più carica per metro la fa andare più lontano, una roccia più densa meno lontano, sotto la
+  soglia la faccia si muove appena. Toglie il tetto artificiale senza cambiare l'aspetto delle volate normali.
+- **B — Roth in valore assoluto.** La velocità della massa diventa quella della formula: circa 2,5 volte quella di
+  oggi, quindi le gittate di tutte le volate si allungano. Più fedele alla fonte, ma la fonte stessa dice che è un
+  tetto.
+- **C — lasciare com'è.**
+
+Cambia i numeri di **tutte** le simulazioni, ed è una formula di fisica: per questo non l'ho fatto da solo.
 

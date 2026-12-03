@@ -29,12 +29,12 @@ diametro 102 mm, calcare, diagonale 42/84 ms, 2 file da 12 fori.
 | leva | effetto misurato sulla simulazione | in cava ci si aspetterebbe (da verificare con la ricerca) |
 |---|---|---|
 | ✅ **inclinazione 0° → 30°** (il foro esce dalla parete) — **collegata il 03/12** | prima: nessuno. Ora: la scheda dice in rosso «Fori che escono dalla parete» (dopo 6,0 m di foro, a 5,2 m); restano in piedi 4,8 m di gradino non rotto; i blocchi lanciati scendono da 2.400 a 1.261; la gittata media passa da 6,4 a 25,9 m (la roccia sopra l'uscita ha una spalla sottile) | foro che sfora la faccia: il gas sfoga, il piede non si rompe, proiezioni dalla parete |
-| **sottoperforazione 0,9 → 0 m** | **nessuno** | piede non rotto, gradino al piede |
+| **sottoperforazione 0,9 → 0 m** | **nessuno** — e resta così finché non c'è una legge con i numeri: le fonti lette danno solo statistiche di area (a Kevitsa, con la sottoperforazione da 1,5 a 1,0 m la quota di piano con il piede sale, per esempio da 0,2 a 0,7 %) e la regola 0,2–0,5·spalla, nessuna altezza del gradino. La scheda avvisa già «sottoperf. scarsa → rischio toe» | piede non rotto, gradino al piede |
 | ✅ **borraggio 2,2 → 4,0 m** — **collegato il 03/12** | prima: nessuno. Ora i sassi dalla bocca salgono a 9 m/s invece di 20 (la massa della volata non cambia) | meno proiezioni dall'alto, testa del gradone più grossa |
 | ✅ **borraggio 2,2 → 0,8 m** — **collegato il 03/12** | prima: nessuno. Ora i sassi dalla bocca salgono a 74 m/s invece di 20 | cratere e proiezioni verso l'alto |
-| **diametro 102 → 140 mm** (stessa carica) | **nessuno** | a carica fissa la colonna diventa più corta e concentrata in basso |
-| carica 58 → 90 kg | solo la pezzatura (x50 −25 %); **gittata e velocità identiche** | più energia: gittata e velocità più alte |
-| calcare → granito | solo la pezzatura (x50 +7 %); **gittata identica** | roccia più densa e dura: meno gittata |
+| ✅ **diametro 102 → 140 mm** (stessa carica) | dal 03/12, tramite il borraggio: cambia la carica per metro e quindi i sassi dalla bocca. La massa non cambia ancora (decisione 80) | a carica fissa la colonna diventa più corta e concentrata in basso |
+| carica 58 → 90 kg | solo la pezzatura (x50 −25 %); **gittata e velocità identiche**: tetto sul consumo specifico, **decisione 80** | più energia: gittata e velocità più alte |
+| calcare → granito | solo la pezzatura (x50 +7 %); **gittata identica**: la densità non entra nella velocità, **decisione 80** | roccia più densa e dura: meno gittata |
 | spalla 3 → 4 m | gittata −21 %, velocità −4 %, x50 +25 %, rigonfiamento −17 % | verso giusto |
 | interasse 3,5 → 4,5 m | gittata −16 %, velocità −11 %, x50 +21 %, allargamento +29 % | verso giusto |
 | profondità 10 → 14 m | gittata +7 %, velocità −11 %, x50 +32 % | da verificare |
