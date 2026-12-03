@@ -1,0 +1,11 @@
+8×3 · box · 42/100 ms: 2 fori cambiano classe, 8 sparano prima del foro davanti
+8×3 · box · 25/67 ms: 2 fori cambiano classe, 8 sparano prima del foro davanti
+8×3 · box · 17/42 ms: 2 fori cambiano classe, 8 sparano prima del foro davanti
+8×2 sfalsata · box · 42/100 ms: 0 fori cambiano classe, 7 sparano prima del foro davanti
+8×2 sfalsata · box · 25/67 ms: 6 fori cambiano classe, 7 sparano prima del foro davanti
+8×2 sfalsata · box · 17/42 ms: 6 fori cambiano classe, 7 sparano prima del foro davanti
+12×3 sfalsata · box · 42/100 ms: 1 fori cambiano classe, 12 sparano prima del foro davanti
+12×3 sfalsata · box · 25/67 ms: 1 fori cambiano classe, 12 sparano prima del foro davanti
+12×3 sfalsata · box · 17/42 ms: 1 fori cambiano classe, 12 sparano prima del foro davanti
+
+TOTALE: 1104 fori guardati, 21 cambiano classe del relief, 81 senza faccia libera

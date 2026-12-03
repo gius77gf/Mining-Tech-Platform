@@ -4625,7 +4625,12 @@ dal colletto.
 **Le strade.**
 - **A — relief verso la faccia libera, e un avviso nuovo** (consigliata): il relief di un foro si misura solo contro i
   vicini che stanno **davanti** (più vicini al fronte) o di fianco **sulla stessa fila**; e un foro che spara prima del
-  suo vicino davanti si segna in rosso, «spara senza faccia libera». Le volate già disegnate bene restano verdi.
+  suo vicino davanti si segna in rosso, «spara senza faccia libera».
+  ⏱️ **Misurato il 03/12** (variante provata fuori dal prodotto, 1.104 fori: maglie 8×2, 8×3, sfalsate, 12×3; tre
+  coppie di ritardi): con le sequenze **diagonale, V e riga per riga** non cambia **niente** — 0 fori cambiano colore,
+  0 sparano senza faccia libera. Con il **box**, che parte dal centro, **81 fori** sparano prima di quello davanti e
+  21 cambierebbero colore: ma il box si usa proprio quando la faccia libera non c'è e la volata se la apre da sola,
+  quindi lì l'avviso andrebbe **spento** o spiegato, se no sarebbe un allarme che scatta sempre.
 - **B — solo l'avviso**, lasciando il calcolo del relief com'è.
 - **C — lasciare com'è.**
 
