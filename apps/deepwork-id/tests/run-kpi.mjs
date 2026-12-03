@@ -43595,6 +43595,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const vuoto = genesi.sintesiConfrontoPerForo(genesi.confrontoPerForo(H, [{ foro: 1, prog: 58, idForo: "f1-1" }]));
     eq([vuoto.valutabili, vuoto.pctInLinea, genesi.sintesiConfrontoPerForo(null)], [0, null, null], "⛔ nessun foro giudicabile: la percentuale è `null`, non zero e non cento");
   });
+  test("Genesi · dissolvenzaFinale: la polvere esce di scena negli ultimi secondi, a zero esatto alla fine", () => {
+    const f = genesi.dissolvenzaFinale, D = genesi.DISSOLVENZA_FINALE_MS;
+    eq([f(0, 20000), f(20000 - D, 20000), f(20000 - D - 1, 20000)], [1, 1, 1], "prima della finestra finale la polvere è quella della simulazione");
+    eq([f(20000, 20000), f(25000, 20000)], [0, 0], "⛔ alla fine e oltre: zero, così si vede il cumulo");
+    eq(f(20000 - D / 2, 20000), 0.5, "a metà della finestra: metà (curva morbida, simmetrica)");
+    eq(f(20000 - D / 4, 20000) < 0.25 && f(20000 - D / 4, 20000) > 0, true, "nell'ultimo quarto scende sotto un quarto, morbida e non a scalino");
+    eq([f(null, 20000), f(5000, undefined), f("abc", 20000), f(19000, 20000, 0)], [1, 1, 1, f(19000, 20000)], "⛔ un tempo o una fine illeggibili non fanno sparire niente; una durata assurda torna a quella di base");
+  });
   test("Genesi · confrontoPerForo per NUMERO quando l'id manca da una parte sola: dichiarato, e con lo scivolamento", () => {
     const R = [{ foro: 1, prog: 58, reale: 61, idForo: "" }, { foro: 2, prog: 58, reale: 70, idForo: "" }];
     const c = genesi.confrontoPerForo(H, R);

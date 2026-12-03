@@ -84,7 +84,15 @@ const DIFETTI = [
   [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   /* ancorata alla sola trasparenza: la misura la decide anche l'iniezione dei «getti che si aprono», e due iniezioni sullo stesso pezzo si riscrivono a vicenda */
-  [PAGINA, `jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2);`, `jA[i] = 1; jS[i] = 1;`],
+  [PAGINA, `jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2)*_finJ;`, `jA[i] = 1; jS[i] = 1;`],
+  /* 03/12 — la parete nuova di prima: grande quanto il fronte e mossa su tutti e tre gli assi (i bordi escono dal blocco) */
+  [PAGINA, `const _rientro = 0.6,`, `const _rientro = 0,`],
+  [PAGINA, `a[i]=_wXY[i]; a[i+1]=_wXY[i+1];`, ``],
+  /* 03/12 — le file sfalsate che non arrivano alle testate, come prima */
+  [PAGINA, `_xL = (f.x===_e.min) ?`, `_xL = (false) ?`],
+  [PAGINA, `_xR = (f.x===_e.max) ?`, `_xR = (false) ?`],
+  /* 03/12 — la polvere che resta piena fino all'ultimo fotogramma, come prima */
+  ["apps/genesi/genesi-data.js", `return s * s * (3 - 2 * s);`, `return 1;`],
   [PAGINA, `    m.onBeforeCompile = polvereAPunti;\n`, ``],
   [PAGINA, `const ix1=(ix+1)%cells, iy1=(iy+1)%cells;`, `const ix1=ix+1, iy1=iy+1;`],
   [PAGINA, `    uvDelMondo(pgeo, pos);\n`, ``],
@@ -197,6 +205,11 @@ else {
       `⛔ i sassi e il blocco del banco sono solidi chiusi: bordi aperti ${ss.map((x) => x.aperti + "/" + x.spigoli).join(", ")} nei tre sassi, ${bn.aperti}/${bn.spigoli} nel banco — prima lo spostamento casuale era estratto per ogni vertice, gli spigoli si aprivano, e i sassi erano nuvole di triangoli staccati (60 aperti su 60)`, JSON.stringify(so), "crepe");
     dice(typeof so.staccoParete === "number" && so.staccoParete > 0,
       `⛔ la parete nuova sta tutta davanti al blocco del banco: stacco minimo ${so.staccoParete} m — prima era a 5 cm con un rilievo di ±25 cm, le due superfici si attraversavano e la parete era una mimetica a due toni`, JSON.stringify(so), "parete"); }
+  { const bo = prima.bordi || {}, pw = bo.parete || {}, rows = bo.file || [];
+    dice(pw.yMax !== undefined && pw.yMax <= bo.H - 0.3 && pw.xMin >= 0.3 && pw.xMax <= bo.Lm - 0.3,
+      `⛔ i bordi della parete nuova stanno dentro il blocco: in alto fino a ${pw.yMax} m su un gradone di ${bo.H}, di lato da ${pw.xMin} a ${pw.xMax} su un fronte di ${bo.Lm} — prima uscivano fino a 25 cm sopra il piano e dalle testate, e disegnavano la riga scura sopra l'ultima fila (fondatore 03/12)`, JSON.stringify(pw), "bordi");
+    dice(rows.length >= 2 && rows.every((r) => r.xMin <= 0.01 && r.xMax >= bo.Lm - 0.01),
+      `⛔ ogni fila di blocchi arriva a tutt'e due le testate del fronte (0 e ${bo.Lm} m): ${rows.map((r) => r.xMin + "–" + r.xMax).join(", ")} — prima la fila sfalsata lasciava un gradino di mezzo interasse, la fessura verticale della vista laterale`, JSON.stringify(rows), "testate"); }
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
   { const dv = prima.deriva;
     if (!dv || dv.sequenza !== "diagonale" || !dv.versoPartenza) nonMisurati.push("non c'è una diagonale con un lato di partenza da guardare: " + JSON.stringify(dv));
@@ -216,6 +229,9 @@ else {
       `⛔ il piede del cumulo segue il materiale, non la griglia: delle ${pd.accanto} celle vuote accanto al cumulo ${pd.sulFianco} proseguono il fianco sotto il suolo e ${pd.aPicco} cadono a picco a −0,45 — prima cadevano tutte a picco sul confine della cella, e dall'alto il bordo era una scala di gradini da mezzo metro (i mucchietti isolati, quadratini)`, JSON.stringify(pd), "piede");
     dice(s.cumulo.sassiFuori === 0 && s.cumulo.bordo === 0, `⛔ ogni sasso (${s.cumulo.sassi}) atterra dentro il foglio del deposito, e il cumulo non tocca il bordo (${s.cumulo.bordo} celle) — prima il 2,7 % atterrava oltre i 18 m e il suo volume si ammucchiava sul confine: un muro alto fino a 3 m su 88 celle su 120`, JSON.stringify(s.cumulo), "bordo");
     const f = await a(16000);
+    { const pf = f.polvereInScena || {}, pm = (await a((pf.tEnd || 16000) - 4500)).polvereInScena || {};
+      dice(pf.nuvola === 0 && pf.getti === 0 && pf.gonna === 0 && pm.nuvola > 0.05,
+        `⛔ all'ultimo fotogramma la polvere è sparita (nuvola ${pf.nuvola}, getti ${pf.getti}, gonna ${pf.gonna}) e si vede il cumulo, mentre 4,5 s prima la nuvola c'era ancora (${pm.nuvola}) — prima alla fine era al massimo e copriva la volata (fondatore 03/12)`, JSON.stringify([pf, pm.nuvola]), "polvere-fine"); }
     dice(f.cumulo.piano === 0 && f.cumulo.su >= s.cumulo.su, "e a fine sparo è lo stesso: nessun punto nel piano del piazzale, e il cumulo non si è ristretto", JSON.stringify(f.cumulo), "lastra");
     dice(f.cumulo.coppie > 1000 && f.cumulo.oltreRiposo <= f.cumulo.coppie * 0.005 && f.cumulo.pendenzaMax < 40,
       `⛔ a fine sparo il cumulo rispetta il suo angolo di riposo: ${f.cumulo.oltreRiposo} coppie di celle vicine su ${f.cumulo.coppie} più ripide di 37°, la più ripida a ${f.cumulo.pendenzaMax}° — prima tre passate fisse di travaso lasciavano il 19 % delle coppie oltre (fino a 74–79°): in qualità Base una catena di punte`, JSON.stringify(f.cumulo), "riposo");
@@ -245,16 +261,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 23;
+const ATTESE = 26;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 sul fronte intatto, sul banco, sui solidi e sulla parete, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 8 sul cumulo, gli sbuffi, 3 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (9 sul fronte intatto, sul banco, sui solidi, sulla parete e sulle testate, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 9 sul cumulo e sulla polvere che esce di scena, gli sbuffi, 3 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

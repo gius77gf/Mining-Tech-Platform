@@ -882,6 +882,21 @@ export function confrontoPerForo(holes, righe){
    Non c'è nessuna soglia nuova: conta gli stati che `confrontoPerForo` ha già dato (`scartoLivello` di shared/).
    `pctInLinea` è `null` quando nessun foro si può giudicare — uno zero direbbe «tutti fuori», un cento «tutti in
    linea», e nessuno dei due è vero. */
+/* LA POLVERE CHE ESCE DI SCENA ALLA FINE DELLO SPARO (03/12, richiesta del fondatore: «preferirei si dissolvesse
+   alla fine della simulazione, in modo rapido, così da vedere il risultato finale della volata»).
+   Un moltiplicatore dell'opacità della polvere: 1 fino a `durata` ms prima di `tEnd`, poi scende con una curva morbida
+   (smoothstep) fino a 0 esatto alla fine — così all'ultimo fotogramma si vede il cumulo. Non è fisica e non lo finge:
+   in cava la polvere si posa in minuti; è il modo di chiudere la scena. Un tempo o una fine illeggibili danno 1, cioè
+   la polvere come la disegna la simulazione, invece di farla sparire per un numero che manca. */
+export const DISSOLVENZA_FINALE_MS = 3000;
+export function dissolvenzaFinale(t, tEnd, durata = DISSOLVENZA_FINALE_MS){
+  const x = (t === null || t === '' || t === undefined) ? NaN : +t, T = (tEnd === null || tEnd === '' || tEnd === undefined) ? NaN : +tEnd;
+  if (!Number.isFinite(x) || !Number.isFinite(T)) return 1;
+  const d = Number.isFinite(+durata) && +durata > 0 ? +durata : DISSOLVENZA_FINALE_MS;
+  const s = Math.min(1, Math.max(0, (T - x) / d));
+  return s * s * (3 - 2 * s);
+}
+
 export function sintesiConfrontoPerForo(c){
   if (!c || !Array.isArray(c.righe)) return null;
   const n = (st) => c.righe.filter((x) => x && x.stato === st).length;
