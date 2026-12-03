@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **68**, e **51** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 80; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **69**, e **52** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 81; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1208,6 +1208,7 @@ momento.
 | **78** | Genesi: cambiare spalla o interasse rigenera i fori e butta i valori per foro e i ritardi a mano senza poterlo annullare; e il progetto non si salva da solo, quindi chiudere la scheda prima di «Salva» lo perde (03/12) | da decidere: annulla che copre anche i parametri della maglia, salvataggio automatico di una bozza col ripristino all'apertura, tutt'e due o nessuno (vedi la sezione 78) |
 | **79** | Genesi: la sovrappressione d'aria si stima con una formula a costanti fisse (172 − 24·log) che nessuna fonte pubblica così, non si tara sulle misure della cava come la vibrazione, e Sentinella riceve la stima ma non la confronta mai con una misura (03/12) | da decidere: fonte dichiarata per le costanti, legge di sito anche per l'aria, confronto previsto/misurato in Sentinella, o lasciare com'è (vedi la sezione 79) |
 | **80** | Genesi: nella simulazione 3D la velocità della roccia ha un tetto fisso, quindi più carica non la fa andare più lontano; proposta: la legge di velocità del Bureau of Mines (Roth 1979), che dipende da carica per metro, spalla, densità della roccia ed esplosivo (03/12) | da decidere: legge di Roth in proporzione alla volata tipica (consigliata), legge di Roth in valore assoluto, o lasciare com'è (vedi la sezione 80) |
+| **81** | Genesi: il ritardo fra le file. La scheda chiama «ben disteso» 8–14 ms per metro di spalla e «al limite» oltre 14, senza fonte; la tabella di Konya (manuale FHWA, letta) dà il cumulo sparso fra 13 e 20 ms/m. La simulazione fa andare la roccia meno lontano con più ritardo, al contrario di tutte le fonti (03/12) | da decidere: allineare scheda e simulazione a Konya (consigliata), solo la scheda, o lasciare com'è (vedi la sezione 81) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4808,4 +4809,42 @@ riferimento (Ø 102, ANFO, calcare, spalla 3 m) fa circa **25 m/s**, contro i 9,
 - **C — lasciare com'è.**
 
 Cambia i numeri di **tutte** le simulazioni, ed è una formula di fisica: per questo non l'ho fatto da solo.
+
+## 81. Genesi: il ritardo fra una fila e l'altra
+
+**Che cosa c'è oggi.**
+- La scheda di verifica giudica la «Forma cumulo» dal ritardo fra le file diviso per la spalla (ms per metro):
+  - sotto 5 → rosso, «serrato»;
+  - 5–8 → giallo;
+  - 8–14 → verde, «ben disteso»;
+  - 14–16 → giallo, «al limite».
+  Accanto non c'è nessuna fonte.
+- La simulazione 3D, misurata il 03/12, fa andare la roccia **meno** lontano quando il ritardo cresce: da 84 a 150 ms,
+  −8 % di gittata. Il ritardo entra solo nell'angolo della diagonale, non nel «respiro» che la fila dietro trova.
+
+**Che cosa dice la ricerca** (`research_notes/Ritardo fra le file e cumulo/`).
+- Tutte le fonti sono d'accordo sul **verso**: più ritardo dà un cumulo più basso, più disteso, spostato in avanti;
+  meno ritardo dà un cumulo alto vicino al fronte e la fila dietro «sfoga verso l'alto».
+- Il manuale federale americano di Konya (FHWA, 1991, tabella 6.7, letto), in ms per metro di spalla:
+  - 6,6 → violento;
+  - 6,6–9,8 → cumulo alto;
+  - 9,8–13,1 → medio;
+  - **13,1–19,7 → sparso**, minimo sovrascavo;
+  - fino a 33–66 per cumuli bassi nei tiri a 6 o più file.
+- Gli «8–14» della scheda coincidono con un solo studio su un calcare (2021, letto solo il riassunto). Stanno fra il
+  «cumulo alto» e il «medio» di Konya.
+
+**Le strade.**
+- **A — allineare scheda e simulazione a Konya (consigliata).**
+  - Scheda: le fasce della tabella 6.7 con il loro nome (violento / cumulo alto / medio / sparso), e la fonte scritta
+    accanto.
+  - Simulazione: la fila dietro parte più piano e più verso l'alto quando il ritardo sta sotto la fascia «alto», più
+    libera sopra «sparso».
+  - ⚠️ Konya dà le **classi**, non una curva: la forma del passaggio fra una classe e l'altra la sceglierei io e la
+    dichiarerei.
+- **B — solo la scheda**: le fasce e il nome di Konya; la simulazione resta com'è, col verso sbagliato dichiarato.
+- **C — lasciare com'è.**
+
+Cambia il verdetto della scheda su molte volate (per esempio 15 ms/m oggi è «al limite», per Konya è la fascia
+migliore): per questo non l'ho fatto da solo.
 
