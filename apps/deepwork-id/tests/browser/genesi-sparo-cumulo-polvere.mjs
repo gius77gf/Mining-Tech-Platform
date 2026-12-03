@@ -91,6 +91,8 @@ const DIFETTI = [
   /* 03/12 — le file sfalsate che non arrivano alle testate, come prima */
   [PAGINA, `_xL = (f.x===_e.min) ?`, `_xL = (false) ?`],
   [PAGINA, `_xR = (f.x===_e.max) ?`, `_xR = (false) ?`],
+  /* 03/12 — le bocche dei fori che non ci sono, come prima (il gruppo si costruisce ma non entra nella scena) */
+  [PAGINA, `      dynGroup.add(g); m0.userData.bocca = g;`, `      m0.userData.bocca = g;`],
   /* 03/12 — la polvere che resta piena fino all'ultimo fotogramma, come prima */
   ["apps/genesi/genesi-data.js", `return s * s * (3 - 2 * s);`, `return 1;`],
   [PAGINA, `    m.onBeforeCompile = polvereAPunti;\n`, ``],
@@ -210,6 +212,9 @@ else {
       `⛔ i bordi della parete nuova stanno dentro il blocco: in alto fino a ${pw.yMax} m su un gradone di ${bo.H}, di lato da ${pw.xMin} a ${pw.xMax} su un fronte di ${bo.Lm} — prima uscivano fino a 25 cm sopra il piano e dalle testate, e disegnavano la riga scura sopra l'ultima fila (fondatore 03/12)`, JSON.stringify(pw), "bordi");
     dice(rows.length >= 2 && rows.every((r) => r.xMin <= 0.01 && r.xMax >= bo.Lm - 0.01),
       `⛔ ogni fila di blocchi arriva a tutt'e due le testate del fronte (0 e ${bo.Lm} m): ${rows.map((r) => r.xMin + "–" + r.xMax).join(", ")} — prima la fila sfalsata lasciava un gradino di mezzo interasse, la fessura verticale della vista laterale`, JSON.stringify(rows), "testate"); }
+  { const bz = await pg.evaluate(() => { window.__genesi.seek(0); const a = window.__genesi.bocche; window.__genesi.seek(99999); const z = window.__genesi.bocche; window.__genesi.seek(0); return { a, z }; });
+    dice(bz.a.fori > 0 && bz.a.costruite === bz.a.fori && bz.a.visibili >= bz.a.fori - 1 && bz.z.visibili === 0,
+      `⛔ le bocche dei fori sul gradone ci sono: ${bz.a.costruite} costruite su ${bz.a.fori} fori, ${bz.a.visibili} in vista a sparo fermo, ${bz.z.visibili} a fine sparo — prima il gradone non mostrava nessun foro (fondatore 03/12)`, JSON.stringify(bz), "bocche"); }
   dice(prima.cumulo.visibile === false, "a 0 ms, prima che cada qualcosa, il cumulo non si vede (era già così: non deve tornare a macchiare il suolo)", JSON.stringify(prima.cumulo));
   { const dv = prima.deriva;
     if (!dv || dv.sequenza !== "diagonale" || !dv.versoPartenza) nonMisurati.push("non c'è una diagonale con un lato di partenza da guardare: " + JSON.stringify(dv));
@@ -261,16 +266,16 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 26;
+const ATTESE = 27;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (9 sul fronte intatto, sul banco, sui solidi, sulla parete e sulle testate, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 9 sul cumulo e sulla polvere che esce di scena, gli sbuffi, 3 sulle particelle, gli errori)`);
+console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (10 sul fronte intatto, sul banco, sui solidi, sulla parete, sulle testate e sulle bocche dei fori, prima dello sparo, 1 sulla deriva della diagonale, 1 sul fronte che si gonfia, 9 sul cumulo e sulla polvere che esce di scena, gli sbuffi, 3 sulle particelle, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine", "bocche"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

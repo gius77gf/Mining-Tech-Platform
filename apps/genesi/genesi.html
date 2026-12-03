@@ -1949,13 +1949,18 @@ function jitterGeo(g, amp, seme = 7){ const a = g.attributes.position.array; con
   g.computeVertexNormals(); return g; }
 /* il rumore continuo NEL MONDO (`vnoise3`) sta in `./genesi-data.js`, blocco
    G7: è il generatore, `worldJitter` è chi lo spalma su una geometria THREE. */
+/* lo spostamento di un PUNTO del mondo, per ampiezza 1: `worldJitter` lo applica ai vertici, e chi deve appoggiare
+   qualcosa sulla superficie increspata (le bocche dei fori, 03/12) lo chiede per lo stesso punto — una funzione sola,
+   così la superficie e ciò che le sta sopra non possono divergere. */
+function spostamentoNelMondo(wx, wy, wz){ const f1=0.34, f2=1.1;
+  const n1=vnoise3(wx*f1,wy*f1,wz*f1)-0.5, n2=vnoise3(wx*f1+37.7,wy*f1+17.3,wz*f1+7.9)-0.5, n3=vnoise3(wx*f1+11.1,wy*f1+47.9,wz*f1+23.7)-0.5;
+  const m=0.35*(vnoise3(wx*f2,wy*f2,wz*f2)-0.5);   // dettaglio fine sopra la forma grande
+  return [n1+m, n2+m, n3+m]; }
 function worldJitter(g, off, amp){
-  const a=g.attributes.position.array, f1=0.34, f2=1.1;
+  const a=g.attributes.position.array;
   for(let i=0;i<a.length;i+=3){
-    const wx=a[i]+off.x, wy=a[i+1]+off.y, wz=a[i+2]+off.z;
-    const n1=vnoise3(wx*f1,wy*f1,wz*f1)-0.5, n2=vnoise3(wx*f1+37.7,wy*f1+17.3,wz*f1+7.9)-0.5, n3=vnoise3(wx*f1+11.1,wy*f1+47.9,wz*f1+23.7)-0.5;
-    const m=0.35*(vnoise3(wx*f2,wy*f2,wz*f2)-0.5);   // dettaglio fine sopra la forma grande
-    a[i]+=(n1+m)*amp; a[i+1]+=(n2+m)*amp; a[i+2]+=(n3+m)*amp;
+    const d=spostamentoNelMondo(a[i]+off.x, a[i+1]+off.y, a[i+2]+off.z);
+    a[i]+=d[0]*amp; a[i+1]+=d[1]*amp; a[i+2]+=d[2]*amp;
   }
   g.computeVertexNormals(); return g;
 }
@@ -2704,6 +2709,43 @@ function buildScene(){
     pm.position.copy(gp); pm.castShadow = true; pm.receiveShadow = true; pm.visible = false; pm.userData.piede = pd;
     dynGroup.add(pm); m0.userData.piede = pm;
   }
+  /* ⏱️ 03/12 (fondatore: «non sono presenti i fori in sé e per sé, dal punto di vista grafico») — LE BOCCHE DEI FORI
+     SUL GRADONE, come si vedono su una volata caricata (research_notes/Bocche dei fori sul gradone):
+       · il cono di detrito di perforazione attorno alla bocca, basso «a vulcano» [letto, IAGI 2007], largo circa
+         12 volte il diametro del foro e alto un terzo della sua larghezza [dedotto per scala da un foro da 310 mm:
+         cono di circa 3 m × 1 m]; più chiaro del gradone, perché asciutto e fine [dedotto: nessuna fonte sul colore];
+       · al centro il borraggio, la ghiaia che chiude il foro [letto: il detrito è il borraggio più comune];
+       · il tubo d'innesco che esce dal foro e si stende sul piano, rosso come la serie standard Nonel [letto, guida
+         Dyno Nobel 2010]. È disegnato con un raggio di 1,2 cm invece dei 3 mm veri, che a cinquanta metri non si
+         vedrebbero: un'esagerazione dichiarata, per leggibilità.
+     Sta sopra la superficie increspata nel punto esatto (`spostamentoNelMondo`, la stessa funzione dei pannelli) e
+     sparisce quando il suo foro spara. Il diametro è quello del foro se ce l'ha, se no quello del progetto. */
+  {
+    const _matCono = matWorldUV(rockMat(shade(_lt,1.06), false), 1.5, 1.5, 0, 0);   // roccia polverizzata: la trama della roccia, a faccette, appena più chiara del gradone
+    const _matBorr = new THREE.MeshStandardMaterial({ color:shade(_lt,0.62), roughness:1, metalness:0 });
+    const _matTubo = new THREE.MeshStandardMaterial({ color:0xd32f2f, roughness:0.55, metalness:0 });
+    SIM.fori.forEach((f, i)=>{
+      const m0 = panels[i]; if(!m0) return;
+      const _dF = (f.suoi && +f.suoi.diam>0) ? +f.suoi.diam : ((+D2.diam>0) ? +D2.diam : (+P.diam>0 ? +P.diam : 102));
+      const rh = _dF/2000, R = Math.max(0.35, 6*_dF/1000), hC = 2*R/3;
+      const x = f.x, z = f.cz + (f.zoff||0) + SPALLA, y = f.h + spostamentoNelMondo(x, f.h, z)[1]*0.62 - 0.02;
+      const g = new THREE.Group(); g.position.set(x, y, z);
+      const prof = [new THREE.Vector2(R, 0), new THREE.Vector2(R*0.8, hC*0.25), new THREE.Vector2(R*0.45, hC*0.82), new THREE.Vector2(rh*2.2, hC), new THREE.Vector2(rh, hC*0.72)];   // dal piede del cono alla bocca: così le facce guardano FUORI
+      const _gc = new THREE.LatheGeometry(prof, 18, (i*0.7)%6.28);
+      { const a=_gc.attributes.position.array; for(let k=0;k<a.length;k+=3){ const r=Math.hypot(a[k],a[k+2]); if(r<rh*1.5) continue;   // la bocca resta tonda
+          const s=1+0.22*spostamentoNelMondo(x+a[k]*2.5, 3.1*i, z+a[k+2]*2.5)[0]; a[k]*=s; a[k+2]*=s; a[k+1]*=1+0.25*spostamentoNelMondo(x+a[k]*3, 7.7, z+a[k+2]*3)[1]; }
+        _gc.computeVertexNormals(); }
+      /* un po' irregolare, ognuno a modo suo (lo stesso rumore nel mondo dei pannelli) */
+      const cono = new THREE.Mesh(_gc, _matCono); cono.castShadow = true; cono.receiveShadow = true; g.add(cono);
+      const borr = new THREE.Mesh(new THREE.CircleGeometry(rh*1.05, 12), _matBorr); borr.rotation.x = -Math.PI/2; borr.position.y = hC*0.72 + 0.002; g.add(borr);
+      /* il tubo esce dal borraggio, si piega sul cono e corre lungo la fila verso il foro successivo (dove in cava lo
+         si aggancia al connettore di superficie): basso, tutti nello stesso verso, non anelli a caso */
+      const curva = new THREE.CatmullRomCurve3([new THREE.Vector3(0, hC*0.72, 0), new THREE.Vector3(0.02, hC+0.1, 0), new THREE.Vector3(R*0.35, hC*0.92, 0.03),
+        new THREE.Vector3(R*0.75, hC*0.35, 0.05), new THREE.Vector3(R*1.1, 0.02, 0.06), new THREE.Vector3(R*1.1+0.9, 0.0, 0.08)]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 24, 0.012, 6, false), _matTubo));
+      dynGroup.add(g); m0.userData.bocca = g;
+    });
+  }
   /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
   filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
   for(const l of filePannelli.values()) l.sort((a,b)=>SIM.fori[a].x-SIM.fori[b].x);
@@ -2995,6 +3037,7 @@ function renderSim(t, force){
     const tau = t - f.tDet;
     if(tau >= 0) fired++;
     if(m && m.userData.piede) m.userData.piede.visible = tau >= 0;   // 03/12: il gradino non rotto compare quando il suo foro spara
+    if(m && m.userData.bocca) m.userData.bocca.visible = tau < 0;     // 03/12: la bocca del foro sparisce quando il foro spara
     if(tau >= 0 && tau < det){
       m.visible = true;
       m.position.z = m.userData.baseZ;
@@ -9502,7 +9545,8 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2AlignGuide(){return d2AlignGuide},
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
-    get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)
+    get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },
+    get bocche(){ return { fori:SIM?SIM.fori.length:0, costruite:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent).length, visibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent && p.userData.bocca.visible).length }; },   /* «costruite» = dentro la scena, non solo create */   // 03/12: le bocche dei fori sul gradone   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)
     get xrayCyls(){return xrayCyls}, holeInfoShow, buildTicks,
     get kpiQtot(){return computeKPI().qtot},   // F2 (26/11): sola lettura — la carica totale della scheda dei numeri principali
     get sentKgTotali(){return _sentDati().kgTotali},   // F2 (26/11): sola lettura — la carica totale che parte per Sentinella
@@ -9519,6 +9563,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
       const v=h.position.clone().project(cam), r=renderer.domElement.getBoundingClientRect();
       return { x: r.left+(v.x+1)/2*r.width, y: r.top+(1-v.y)/2*r.height }; },
     get camIdx(){return camIdx}, get camPos(){return cam.position.toArray()}, get camTarget(){return ctrl.target.toArray()},
+    inquadra:(p,q)=>{ cam.position.set(p[0],p[1],p[2]); ctrl.target.set(q[0],q[1],q[2]); ctrl.update(); return cam.position.toArray(); },   // 03/12: gli scatti da vicino (le bocche dei fori)
     /* quanto del fronte sta nell'inquadratura: i quattro spigoli del fronte (piede e cresta, ai due capi) proiettati
        nella camera, e la quota della larghezza che cade fra i bordi sinistro e destro dello schermo (30/11) */
     /* ⏱️ 30/11 — I GETTI COME LI SOMMA LO SCHERMO. Per ogni fila, le particelle dei getti maturi (metà vita o più)
