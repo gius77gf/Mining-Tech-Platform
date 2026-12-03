@@ -508,6 +508,8 @@ const BANCHI = [
   ['volate salvate nella Home di Genesi · controprova', 'genesi-home-volate.mjs', ['--controprova'], true],
   ["nella tabella dei fori di Genesi, sul telefono, una cella non taglia il numero scritto", 'genesi-tabella-celle.mjs', []],
   ['celle della tabella dei fori di Genesi · controprova', 'genesi-tabella-celle.mjs', ['--controprova'], true],
+  ["nella tabella dei fori di Genesi i fori scelti con Maiusc+clic sono gli stessi della pianta, nei due versi", 'genesi-tabella-selezione.mjs', []],
+  ['selezione tabella↔pianta di Genesi · controprova', 'genesi-tabella-selezione.mjs', ['--controprova'], true],
   ["in Genesi il numero mostrato in un campo non diventa un altro numero nel progetto", 'genesi-campo-riletto.mjs', []],
   ['campo riletto di Genesi · controprova', 'genesi-campo-riletto.mjs', ['--controprova'], true],
   ['campo riletto di Genesi · controprova (esplosivo totale)', 'genesi-campo-riletto.mjs', ['--controprova=derivato'], true],

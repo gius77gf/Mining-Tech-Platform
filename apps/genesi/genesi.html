@@ -681,6 +681,9 @@ body.scr-sim #tl{bottom:80px}
 .ft-r{padding:4px 8px;border-bottom:1px solid rgba(255,228,180,.08)}
 .ft-r:last-child{border-bottom:none}
 .ft-r.sel{background-color:#2b200b}
+/* i fori scelti con Maiusc+clic: la stessa tinta dell'anello tratteggiato che li segna sulla pianta, sul bordo sinistro della riga (sta nel padding: la cella ferma del numero non la copre) */
+.ft-r.multi{box-shadow:inset 3px 0 0 #4dd8e6}
+.ft-r.multi .ft-num{color:#4dd8e6}
 .ft-num,.ft-h button:first-child{position:sticky;left:0;z-index:1;background-color:inherit}
 .ft-num{border:none;padding:0;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--mut2);text-align:left;min-height:44px;white-space:nowrap}
 .ft-num i,.ft-v i{font-style:normal;font-size:9px;color:#ffd54f;margin-left:2px}
@@ -7405,7 +7408,8 @@ const _FT_LARGA={ diam:'ft-largo', incl:'ft-incl' };
 function renderTabellaFori(){
   const sec=$('ft-sec'), corpo=$('ft-corpo'); if(!sec || !corpo) return;
   const nf=D2.holes.length, vp=contaValoriPropri(D2.holes), cnt=$('ft-n');
-  if(cnt) cnt.textContent = nf ? ('· '+nf+' '+plurale(nf,'foro','fori')+(vp.fori ? ' · '+vp.fori+' con valori '+(vp.fori===1?'suoi':'loro') : '')) : '· nessun foro';
+  const _scelti=new Set(D2.tool==='fori' ? D2.selMulti : []), ns=D2.holes.filter(h=>_scelti.has(h.id)).length;
+  if(cnt) cnt.textContent = nf ? ('· '+nf+' '+plurale(nf,'foro','fori')+(vp.fori ? ' · '+vp.fori+' con valori '+(vp.fori===1?'suoi':'loro') : '')+(ns ? ' · '+ns+' '+plurale(ns,'scelto','scelti') : '')) : '· nessun foro';
   if(sec.classList.contains('closed')) return;
   if(!nf){ corpo.innerHTML='<div class="ft-nota">Nessun foro in pianta: cambia i parametri della maglia o clicca sulla tela per aggiungerne uno.</div>'; return; }
   const att=document.activeElement, fuoco=(att && att.id && corpo.contains(att)) ? att.id : '';
@@ -7418,13 +7422,13 @@ function renderTabellaFori(){
     +((r.propri[campo]||no||_FT_LARGA[campo])?' class="'+(r.propri[campo]?'suo':'')+(no?' oltre':'')+(_FT_LARGA[campo]?' '+_FT_LARGA[campo]:'')+'"':'')+(no?' title="Non entra: '+capienzaFrase(_nonEntra.get(r.i),'un foro')+'"':'')
     +' aria-label="'+lungo+' del foro '+r.n+(r.propri[campo]?(fem?', sua':', suo'):', dal progetto')+(no?', non entra nel foro':'')+'">'; };
   corpo.innerHTML='<div class="ft-scorri"><div class="ft-h">'+testa+'</div>'
-    +tabellaFori(D2.holes, D2, _ftOrdine).map(r=>'<div class="ft-r'+(r.i===D2.sel?' sel':'')+'" data-i="'+r.i+'">'
-      +'<button type="button" class="ft-num" data-sel="'+r.i+'" title="Apri la scheda del foro '+r.n+' e mostralo sulla pianta">'+r.n+(Object.values(r.propri).some(Boolean)?'<i title="Ha valori suoi, diversi da quelli del progetto">◆</i>':'')+(_nonEntra.has(r.i)?'<i class="ft-no" title="La carica non entra in questo foro">⚠</i>':'')+'</button>'
+    +tabellaFori(D2.holes, D2, _ftOrdine).map(r=>'<div class="ft-r'+(r.i===D2.sel?' sel':'')+(_scelti.has(r.id)?' multi':'')+'" data-i="'+r.i+'">'
+      +'<button type="button" class="ft-num" data-sel="'+r.i+'" title="Apri la scheda del foro '+r.n+' e mostralo sulla pianta · Maiusc+clic: aggiungilo o toglilo dai fori scelti">'+r.n+(Object.values(r.propri).some(Boolean)?'<i title="Ha valori suoi, diversi da quelli del progetto">◆</i>':'')+(_nonEntra.has(r.i)?'<i class="ft-no" title="La carica non entra in questo foro">⚠</i>':'')+'</button>'
       +'<span class="ft-v ft-pos">'+(r.x===null?'—':gfix(r.x,2))+'</span>'
       +'<span class="ft-v ft-pos">'+(r.spalla===null?'—':gfix(r.spalla,2))+'</span>'
       +'<span class="ft-v">'+(r.tDet===null?'—':fmtMs(r.tDet))+(r.aMano?'<i title="Ritardo messo a mano">✎</i>':'')+'</span>'
       +cella(r,'kg','carica',true)+cella(r,'prof','profondità',true)+cella(r,'stem','borraggio',false)+cella(r,'diam','diametro',false)+cella(r,'incl','inclinazione',true)+'</div>').join('')
-    +'</div><div class="ft-nota">'+(_cap.nonEntra.length?'<b id="ft-cap" style="color:#ef9a9a">⚠ In '+_cap.nonEntra.length+' '+plurale(_cap.nonEntra.length,'foro','fori')+' la carica non entra</b> (cella della carica bordata di rosso). ':'')+'Scrivi in una cella per dare a quel foro un valore suo; cella vuota = torna al progetto. ◆ ha valori suoi · ✎ ritardo messo a mano. Posizione e ritardo — e, su uno schermo stretto, diametro e inclinazione — si leggono e si cambiano nella scheda del foro: tocca il suo numero.</div>';
+    +'</div><div class="ft-nota">'+(_cap.nonEntra.length?'<b id="ft-cap" style="color:#ef9a9a">⚠ In '+_cap.nonEntra.length+' '+plurale(_cap.nonEntra.length,'foro','fori')+' la carica non entra</b> (cella della carica bordata di rosso). ':'')+'Scrivi in una cella per dare a quel foro un valore suo; cella vuota = torna al progetto. ◆ ha valori suoi · ✎ ritardo messo a mano'+(ns?' · <b style="color:#4dd8e6">bordo azzurro</b>: '+plurale(ns,'il foro scelto','i fori scelti')+' con Maiusc+clic, qui o sulla pianta — quello che scrivi nella scheda sopra la tela vale per '+(ns>1?'tutti':'lui'):'')+'. Posizione e ritardo — e, su uno schermo stretto, diametro e inclinazione — si leggono e si cambiano nella scheda del foro: tocca il suo numero.</div>';
   const daRifocalizzare=fuoco && $(fuoco);
   if(daRifocalizzare){ daRifocalizzare.focus(); if(typeof daRifocalizzare.select==='function') daRifocalizzare.select(); }
 }
@@ -9000,6 +9004,14 @@ if($('ft-corpo')){
     if(o){ const c=o.dataset.ord; _ftOrdine={ campo:c, verso:(_ftOrdine.campo===c && _ftOrdine.verso==='su') ? 'giu' : 'su' }; renderTabellaFori(); return; }
     const q=e.target.closest('[data-sel]');
     if(q){ const i=+q.dataset.sel; if(!D2.holes[i]) return;
+      /* Maiusc+clic sul numero = lo stesso gesto della pianta (G49): il foro
+         entra o esce dai fori scelti, e la scheda sopra la tela diventa quella
+         della selezione. Ricerca del 03/12: i programmi di riferimento legano
+         la selezione nei DUE versi, tabella↔pianta. */
+      if(e.shiftKey){ if(D2.tool!=='fori') setTool('fori');
+        const id=D2.holes[i].id, k=D2.selMulti.indexOf(id);
+        if(k>=0) D2.selMulti.splice(k,1); else D2.selMulti.push(id);
+        drawDesign2D(); syncSelMultiUI(); return; }
       if(D2.selMulti.length) D2.selMulti=[];
       if(D2.sel>=0 && D2.sel!==i) D2.selPrev=D2.sel;
       D2.sel=i; drawDesign2D(); syncSelMultiUI(); renderTabellaFori(); }
@@ -9159,6 +9171,7 @@ function syncSelMultiUI(){
   if(rb2){ rb2.hidden=!(D2.tool==='fori' && D2.selMulti.length>=2);
     rb2.textContent='⇋ Rifletti selezionati ('+D2.selMulti.length+')'; }
   renderInspector();   // F3: la scheda segue la selezione multipla (i tre campi valgono per i fori scelti)
+  tabellaForiDaRifare();   // e la tabella segna gli stessi fori (bordo azzurro), così pianta e tabella dicono la stessa selezione
 }
 if($('dtEliminaSel')) $('dtEliminaSel').onclick=()=>{
   if(D2.strati.fori.bloccato){ toast('I fori sono bloccati — sblocca dal pannello sopra la tela'); return; }

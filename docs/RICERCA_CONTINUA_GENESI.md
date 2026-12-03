@@ -6468,3 +6468,18 @@ gli è allegato — Genesi non lo sostituisce.*
 | sequenza di sparo animata in pianta | Genesi fa «riprodurre» la sequenza in pianta come i concorrenti? | in pianta solo viste ferme: isocrone (`dlIso`), relief (`dlRel`), energia, innesco (`dlInn`), MIC, frecce di primo movimento; l'animazione col tempo sta solo nel 3D (barra del tempo) | **manca il lettore in pianta** (Maptek BlastLogic e Kirra letti: play/pausa, passo ±, cursore, anelli; Vulcan e Austin di seconda mano) → **decisione 74**, legata alla 50 |
 | relief e faccia libera | il relief per foro guarda la direzione della spalla? un foro che spara prima di quello davanti viene segnalato? | `reliefSuMaglia`: il vicino già sparato col ritardo per metro più stretto, in QUALUNQUE direzione | **no, misurato**: quattro fori (A 0, B 200 in prima fila; C 50, D 100 in seconda) — D spara prima di B davanti a lui ed esce verde (14,3 ms/m contro C di fianco); B è misurato contro C che gli sta dietro → **decisione 75** (sicurezza: non toccato) |
 | rete d'innesco e direzione | il raccordo di superficie va verso un vicino già sparato in qualunque direzione? | `innescoSuMaglia`: il foro sparato POCO PRIMA (ritardo più piccolo, a parità il più vicino), qualunque direzione | **regge**: diversamente dal relief (decisione 75), il segnale di superficie può arrivare da un foro dietro o di fianco — conta solo che abbia già sparato e sia raggiungibile (`dMax` = 2,2 × la spaziatura). Niente da fare |
+
+## 03/12 — La tabella dei fori negli altri programmi: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Tabella dei fori nei concorrenti/tabella-fori.md` (letti BlastLogic, DataBlast, Kirra;
+SHOTPlus solo di seconda mano, 403 sul sito di supporto; niente di utile su O-Pitblast, Deswik, Micromine, i-Blast,
+Surpac, Dyno Nobel, MAXAM, JKSimBlast). Il delta qui sotto parte dalle funzioni, non dai nomi.
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| selezione legata tabella↔pianta nei due versi (BlastLogic [letto], DataBlast pianta→tabella [letto]) | chi dice alla tabella quali fori sono scelti? | `renderTabellaFori` segnava solo `D2.sel` (il foro singolo); i fori scelti con Maiusc+clic (`D2.selMulti`) non comparivano, e dalla tabella non si potevano scegliere | **fatto il 03/12**: bordo azzurro (la tinta dell'anello sulla pianta), «N scelti» accanto al titolo, Maiusc+clic sul numero; banco `genesi-tabella-selezione.mjs` con controprova |
+| modifica in blocco con valore misto («varies», Kirra [letto]; «Change/New value», BlastLogic [letto]) | chi scrive un valore su più fori, e che cosa mostra se sono diversi? | `valoriForoHtml` + `valoreComuneDiFori`: un campo vuoto con `placeholder="diversi"`, e la scrittura passa da `applicaValoreForo` per tutti | **c'è** |
+| progetto e reale in campi distinti (DataBlast Design*/Drilled*/Loaded* [letto]) | dove vive il caricato vero accanto al progettato? | i valori della tabella sono il PROGETTO; il caricato vero arriva da Campo nella riconciliazione | **c'è**, in un posto diverso dalla tabella |
+| foro bloccato (DataBlast «Locked» [letto]) | chi impedisce di modificare i fori? | `D2.strati.fori.bloccato` + `_foriBloccatiDetto`: blocca lo STRATO, non il singolo foro | c'è per lo strato; per foro sarebbe una scelta di prodotto, non fatta |
+| righe di totale in fondo (kg, metri, n. fori) | — | nessuna fonte letta le mostra; i totali stanno nei numeri principali della scheda (`computeKPI().qtot`) | non proposto: nessuna prova dal mondo |
+| colonne scelte dall'utente, preset salvabili (BlastLogic [letto]) | chi decide le colonne? | fisse, con due che compaiono solo su schermo largo (`_FT_LARGA`) | scelta di prodotto: non fatta |
