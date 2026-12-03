@@ -43586,6 +43586,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(c.senzaRiga, 1, "un foro del progetto senza riga");
     eq(c.orfane.map((o) => o.idForo), ["f1-2"], "⛔ e la riga del foro cancellato è orfana: si conta, non sparisce");
     eq(c.misurabile, true, "c'è almeno una carica reale accoppiata");
+    /* 03/12 — la sintesi: «N in linea su M valutabili», e chi non si può giudicare resta fuori dal conto */
+    eq(genesi.sintesiConfrontoPerForo(c), { fori: 3, valutabili: 2, ok: 2, warn: 0, danger: 0, daRegistrare: 0, senzaRiga: 1, pctInLinea: 100 },
+       "⛔ la sintesi conta 2 in linea su 2 valutabili: il foro senza riga non entra nel denominatore, e si conta a parte");
+    const R2 = [{ foro: 1, prog: 58, reale: 70, idForo: "f1-1" }, { foro: 3, prog: 58, reale: 90, idForo: "f1-3" }, { foro: 4, prog: 58, idForo: "m1" }];
+    eq(genesi.sintesiConfrontoPerForo(genesi.confrontoPerForo(H, R2)), { fori: 3, valutabili: 2, ok: 0, warn: 1, danger: 1, daRegistrare: 1, senzaRiga: 0, pctInLinea: 0 },
+       "70 su 58 è fuori 10–25 %, 90 è oltre 25 %, la riga senza carica reale è «da registrare» e non conta");
+    const vuoto = genesi.sintesiConfrontoPerForo(genesi.confrontoPerForo(H, [{ foro: 1, prog: 58, idForo: "f1-1" }]));
+    eq([vuoto.valutabili, vuoto.pctInLinea, genesi.sintesiConfrontoPerForo(null)], [0, null, null], "⛔ nessun foro giudicabile: la percentuale è `null`, non zero e non cento");
   });
   test("Genesi · confrontoPerForo per NUMERO quando l'id manca da una parte sola: dichiarato, e con lo scivolamento", () => {
     const R = [{ foro: 1, prog: 58, reale: 61, idForo: "" }, { foro: 2, prog: 58, reale: 70, idForo: "" }];

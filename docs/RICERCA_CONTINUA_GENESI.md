@@ -6526,3 +6526,16 @@ Strayos; gli altri senza testo primario trovato).
 | animazione della sequenza in pianta (play/cursore) | — | solo nel 3D | **decisione 74** |
 | tempo assoluto e ritardo del foro come interruttori separati (Kirra) | che numero sta accanto al foro? | il tempo di sparo sul foglio (`coiRitardi`) e nella tabella; il ritardo di superficie nella rete d'innesco | c'è in forma diversa: non proposto |
 | colori dei connettori per ritardo | — | dipendono dal fabbricante e le schede si contraddicono | non proposto: niente da prendere senza una scheda vera |
+
+## 03/12 — Il confronto fra progetto ed eseguito: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Progetto contro eseguito/progetto-eseguito.md` (letti DataBlast, BlastLogic, Trimble,
+Strayos e altri; BlastIQ e Orica solo di seconda mano).
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| confronto foro per foro della carica, tre stati con colore + «non valutabile» | chi giudica ogni foro? | `confrontoPerForo` → `scartoLivello` (shared): in linea / fuori 10–25 % / oltre 25 % / da registrare / senza riga; orfane e doppie contate | **c'è** |
+| punteggio «N entro tolleranza su M», i senza dato fuori dal denominatore | chi riassume? | nessuno: c'era solo l'elenco | **fatto il 03/12**: `sintesiConfrontoPerForo`, riga in testa al foro per foro; banco `genesi-riconciliazione-sintesi.mjs` con controprova |
+| tolleranze come impostazione del sito | chi fissa 10 e 25? | costanti in `scartoLivello`, dichiarate senza fonte | **decisione 77** |
+| profondità e collare misurati contro progetto | che cosa arriva dal consuntivo? | solo i chili (dichiarato nella pagina); la deviazione del piede arriva da un CSV a parte (`deviazioneForiDaCsv`) | la profondità misurata dipende da dove scrive chi carica: **decisione 76** |
+| ritorno sul progetto successivo (calibrazione) | chi impara dai referti? | la legge di sito (`sitoFit`) dai referti di vibrazione | c'è per la vibrazione |

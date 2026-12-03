@@ -877,6 +877,19 @@ export function confrontoPerForo(holes, righe){
            orfane: orfaneOut, doppie, misurabile: out.some(x=>x.reale!=null) };
 }
 
+/* 03/12 — LA SINTESI DEL CONFRONTO FORO PER FORO (ricerca «Progetto contro eseguito»: i programmi di riferimento
+   riassumono il confronto con «N fori entro tolleranza su M», e i fori senza dato restano FUORI dal denominatore).
+   Non c'è nessuna soglia nuova: conta gli stati che `confrontoPerForo` ha già dato (`scartoLivello` di shared/).
+   `pctInLinea` è `null` quando nessun foro si può giudicare — uno zero direbbe «tutti fuori», un cento «tutti in
+   linea», e nessuno dei due è vero. */
+export function sintesiConfrontoPerForo(c){
+  if (!c || !Array.isArray(c.righe)) return null;
+  const n = (st) => c.righe.filter((x) => x && x.stato === st).length;
+  const ok = n('ok'), warn = n('warn'), danger = n('danger'), valutabili = ok + warn + danger;
+  return { fori: c.righe.length, valutabili, ok, warn, danger, daRegistrare: n('da-registrare'), senzaRiga: n('senza-riga'),
+    pctInLinea: valutabili ? Math.round(ok / valutabili * 100) : null };
+}
+
 /* ⏱️ 12/09 (unità 129), il "P1.1 residuo" di `docs/GENESI_ROADMAP_COMPETITOR.md`:
    Genesi SIMULA la deviazione dei fori (banda d'incertezza Monte-Carlo, sopra
    in `simulaPerforazione` della pagina) ma non ha mai avuto modo di leggere

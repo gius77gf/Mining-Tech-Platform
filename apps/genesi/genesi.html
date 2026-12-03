@@ -352,6 +352,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
    suo contenitore invece di spingere la pagina di lato */
 .ricamp-fori{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,171,0,.14)}
 .ricamp-fh{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2);margin-bottom:6px}
+.ricamp-sx{font-size:12.5px;line-height:1.45;color:var(--tx);margin-bottom:8px}   /* 03/12: la sintesi del confronto foro per foro */
 .ricamp-ft{display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-size:12px;align-items:start;font-variant-numeric:tabular-nums}
 .ricamp-ft .th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2);align-self:end}
 .ricamp-ft .r{text-align:right;white-space:nowrap}
@@ -1551,7 +1552,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -4628,7 +4629,16 @@ function _riconForiHtml(){
      lascia circa 230 px, e il badge di stato finiva tagliato sul bordo
      (misurato con lo scatto: «FUORI 10–2», «SENZA RIGA» a metà). Il badge sta
      sotto foro e id, i numeri a destra. */
-  let h='<div class="ricamp-fori"><div class="ricamp-fh">Foro per foro — progetto aperto contro consuntivo</div>'
+  /* 03/12 — la sintesi in testa, come nei programmi di riferimento: quanti in linea su quanti si possono giudicare; chi
+     non si può giudicare (da registrare, senza riga) si dice a parte e non entra nella percentuale */
+  const sx=sintesiConfrontoPerForo(c);
+  const sintesi=!sx ? '' : '<div class="ricamp-sx" id="ricamp-sx">'+(sx.valutabili
+      ? '<b>'+sx.ok+' su '+_ricPlur(sx.valutabili,'foro','fori')+'</b> in linea col progetto ('+sx.pctInLinea+' %)'
+        +(sx.warn||sx.danger?' · fuori 10–25 %: <b>'+sx.warn+'</b> · oltre 25 %: <b>'+sx.danger+'</b>':'')
+      : '<b>Nessun foro si può ancora giudicare</b>')
+    +(sx.daRegistrare||sx.senzaRiga?' · non '+((sx.daRegistrare+sx.senzaRiga)===1?'conta':'contano')+': '+[sx.daRegistrare?sx.daRegistrare+' da registrare':'', sx.senzaRiga?sx.senzaRiga+' senza riga':''].filter(Boolean).join(', '):'')
+    +'</div>';
+  let h='<div class="ricamp-fori"><div class="ricamp-fh">Foro per foro — progetto aperto contro consuntivo</div>'+sintesi
     +'<div class="ricamp-ft">'
     +'<div class="th">foro · id · stato</div><div class="th r">progetto → reale <u class="uni">kg</u></div>';
   for(const x of c.righe){

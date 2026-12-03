@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **64**, e **47** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 76; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **65**, e **48** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 77; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1204,6 +1204,7 @@ momento.
 | **74** | Genesi: nella pianta mancano i comandi per «far vedere» la sequenza di sparo (play/pausa, passo avanti e indietro, cursore, fori che si accendono uno dopo l'altro): ce l'hanno Maptek, Kirra, Vulcan e Austin; Genesi anima solo il 3D (02/12) | da decidere: un lettore della sequenza in pianta sì/no, e dove metterlo (vedi la sezione 74, lega con la 50) |
 | **75** | ⚠️ SICUREZZA · Genesi: il «relief per foro» non guarda la direzione — un foro di seconda fila che spara PRIMA del foro davanti a lui esce verde se un vicino di fianco ha già sparato, e un foro di prima fila può essere misurato contro un foro che gli sta DIETRO (02/12) | da decidere: misurare il relief solo verso la faccia libera e avvisare il foro «senza faccia libera», o lasciare com'è (vedi la sezione 75) |
 | **76** | Genesi: la tabella dei fori sul foglio della volata non ha colonne vuote da compilare in cava (profondità misurata, acqua, carica messa davvero, spunta) — i fogli di caricamento che si usano fuori le hanno (03/12) | da decidere: colonne vuote sul foglio, o lasciare il misurato a Campo com'è oggi (vedi la sezione 76) |
+| **77** | Genesi: le tolleranze del confronto progetto ↔ eseguito (carica in linea entro il 10 %, fuori fino al 25 %, oltre) sono fisse e senza fonte; nei programmi di riferimento sono un'impostazione del sito (03/12) | da decidere: lasciarle fisse, o farle diventare un'impostazione della cava (vedi la sezione 77) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -3504,7 +3505,7 @@ lettura dell'etichetta di gravità dal vocabolario invece del campo grezzo,
 e il bottone «Scadenze» al posto di «Adempimenti» nella barra in basso di
 Sentinella (bersagli di tocco a 320px saliti da 41,4 a 45,61–46,86 px),
 lanciando le suite)*, più **141** che girano con l'emulatore Firestore (**93** sulle regole
-di sicurezza, 19 sull'SDK, 24 sulle funzioni, 8 sul primo avvio) e **547
+di sicurezza, 19 sull'SDK, 24 sulle funzioni, 8 sul primo avvio) e **549
 esecuzioni** che aprono davvero le pagine in un browser *(01/12: +2, Genesi — a scena ferma il 3D si disegna a riposo, con la sua controprova; 29/11: +2, Genesi — i referti scritti a mano nella Legge di sito (una distanza «1.250» m entrava come 1,25 m), con la sua controprova; prima — stesso giorno — +2, Genesi — i valori fuori limite nel pannello del 3D («✓ Volata generata» detto su un valore rifiutato, il vento che diventava zero), con la sua controprova; prima — stesso giorno — +2, Genesi — i valori fuori limite nei campi del progetto, digitati davvero (il messaggio diceva «il massimo è :» senza il numero; i campi interi rifiutavano in silenzio lasciando nel campo il valore rifiutato), con la sua controprova; prima — stesso giorno — +2, Genesi — la Riconciliazione usata davvero (l'oversize «12,5» che diventava 125 %, le percentuali impossibili che si salvavano, le unità sotto i campi), con la sua controprova; prima — stesso giorno — +2, Genesi — nessun comando resta sotto la barra in basso (Home, 2D, 3D e parametri, a tre misure di telefono: 121 comandi portati al centro e interrogati uno per uno), con la sua controprova; prima — stesso giorno — +2, Genesi — la riga «Impostazione» del confronto A/B dal percorso vero (virgole, «non leggibile» al posto di «Ønull», data dello scatto all'italiana), con la sua controprova; prima — stesso giorno — +2, Genesi — il primo avvio, provato col tocco vero a cinque misure (su telefoni bassi «Ho capito» stava sotto la barra in basso e non si poteva premere), con la sua controprova; prima — stesso giorno — +3, Genesi — i bottoni delle quattro finestre restano in vista sul telefono (piede fisso come nel core, due righe di bottoni, numero e unità sulla stessa riga), con le sue due controprove; prima — stesso giorno — +2, Genesi — le frasi dei ponti nella Home, scritte premendo i bottoni veri (genere giusto, e per Sentinella la data prevista), con la sua controprova; prima — stesso giorno — +2, Genesi — il visore dei rilievi (tendina dentro il pannello, virgole, la stessa unità per griglia e volume, suggerimento per le dita, e il percorso dal visore alla Home), con la sua controprova; prima — stesso giorno — +2, Genesi — i rilievi salvati nella Home (il volume con la sua unità, lo zero misurato, la data all'italiana), con la sua controprova; prima — 28/11 — +3, Genesi — il numero mostrato in un campo non cambia il progetto (carica, profondità, recettore, esplosivo totale: si tocca un altro campo e si rilegge), con le sue due controprove; prima — stesso giorno — +2, Genesi — le celle della tabella dei fori sul telefono (cinque caratteri senza tagli, a quattro larghezze), con la sua controprova; prima — stesso giorno — +2, Genesi — le volate salvate nella Home (nomi lunghi leggibili, nessuna riga senza nome), con la sua controprova; prima — stesso giorno — +3, Genesi — il pannello «Parametri» del 3D (in fondo ci si arriva a 5 larghezze × 4 altezze, e i numeri sono quelli del 2D), con le sue due controprove; prima — stesso giorno — +2, Genesi — nessuna parola del codice sullo schermo qualunque campo sia rovinato (27 campi in due modi), con la sua controprova; prima — stesso giorno — +2, Genesi — il ritardo che non si legge, con la sua controprova; prima — stesso giorno — +2, Genesi — nel pannello del 3D la mediana non si nega quando manca solo la curva, con la sua controprova; prima — stesso giorno — +2, Genesi — l'indice di uniformità che non si inventa (x20 e x80 con un ingresso illeggibile), con la sua controprova; prima — stesso giorno — +4, Genesi — la barra del tempo col dito e la qualità che si abbassa senza fermare lo sparo, ognuno con la sua controprova; 27/11: +2, il report di Genesi con la pianta e la tabella dei fori; +3, la pianta di Genesi sullo schermo del telefono; 26/11: +2, il piano di carico foro per foro di Genesi; 21/09, aggiunti
 anche i banchi su Genesi sulla timeline dello sparo — play/pausa/scrub —
 sulla modellazione 3D del fronte — trascinamento cresta/piede — sui
@@ -4687,3 +4688,23 @@ Valle d'Aosta). Le cose su cui le fonti concordano:
 
 La domanda vera è **dove scrive chi carica**: sulla carta o sul telefono. Non lo so, ed è per questo che non l'ho fatto
 da solo.
+
+## 77. Genesi: le tolleranze del confronto fra progetto ed eseguito
+
+**Che cosa c'è oggi.** Quando torna il consuntivo da Campo, Genesi mette ogni foro accanto alla sua riga e lo giudica:
+**in linea** se la carica vera sta entro il 10 % di quella di progetto, **fuori** fra il 10 e il 25 %, **oltre** sopra
+il 25 %. Dal 03/12 in testa c'è anche la sintesi: «3 su 4 fori in linea (75 %)», con i fori senza dato contati a parte
+e fuori dalla percentuale. Quelle due soglie, 10 e 25, sono quelle che Campo usava dal primo giorno, e **non hanno una
+fonte**: stanno scritte in un posto solo (`scartoLivello` in `shared/dw-ponti.js`) con questa avvertenza accanto.
+
+**Che cosa dice la ricerca** (`research_notes/Progetto contro eseguito/`, 03/12, e già la ricerca del 04/09). Nessuna
+fonte dà una tolleranza «standard»: nei programmi di riferimento è un **parametro** — per tipo di foro (BlastIQ, di
+seconda mano), per sito (BlastLogic, letto), per progetto (Trimble, letto). Maptek scrive che tolleranze fissate in
+modo incoerente erano proprio uno dei problemi da risolvere.
+
+**Le strade.**
+- **A — un'impostazione della cava** (consigliata se i clienti hanno abitudini diverse): due numeri, «in linea entro» e
+  «fuori fino a», con 10 e 25 come partenza; il foglio e la sintesi scrivono quali soglie sono state usate.
+- **B — lasciarle fisse** com'è oggi, con la loro avvertenza.
+
+Tocca Genesi **e** Campo (la regola è una sola, in `shared/`): per questo non l'ho fatto da solo.
