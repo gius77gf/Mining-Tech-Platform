@@ -28,7 +28,7 @@ diametro 102 mm, calcare, diagonale 42/84 ms, 2 file da 12 fori.
 
 | leva | effetto misurato sulla simulazione | in cava ci si aspetterebbe (da verificare con la ricerca) |
 |---|---|---|
-| **inclinazione 0° → 30°** (il foro esce dalla parete) | **nessuno** | foro che sfora la faccia: il gas sfoga, il piede non si rompe, proiezioni dalla parete |
+| ✅ **inclinazione 0° → 30°** (il foro esce dalla parete) — **collegata il 03/12** | prima: nessuno. Ora: la scheda dice in rosso «Fori che escono dalla parete» (dopo 6,0 m di foro, a 5,2 m); restano in piedi 4,8 m di gradino non rotto; i blocchi lanciati scendono da 2.400 a 1.261; la gittata media passa da 6,4 a 25,9 m (la roccia sopra l'uscita ha una spalla sottile) | foro che sfora la faccia: il gas sfoga, il piede non si rompe, proiezioni dalla parete |
 | **sottoperforazione 0,9 → 0 m** | **nessuno** | piede non rotto, gradino al piede |
 | **borraggio 2,2 → 4,0 m** | **nessuno** | meno proiezioni dall'alto, testa del gradone più grossa |
 | **borraggio 2,2 → 0,8 m** | **nessuno** | cratere e proiezioni verso l'alto |
@@ -70,3 +70,31 @@ dei blocchi.
    - la riga di questa tabella si aggiorna.
 3. Le formule di fisica e le soglie di sicurezza non si cambiano da soli. Dove la ricerca dà più strade, la scelta va
    fra le decisioni del fondatore. Qui è il fondatore stesso a chiedere che la simulazione diventi causa-effetto.
+
+## Leve collegate
+
+### Inclinazione e spalla lungo il foro (03/12)
+
+**Come funziona.** Per ogni foro, `spallaLungoIlForo` (in `genesi-data.js`, provata in `run-kpi.mjs`) calcola la
+spalla a ogni profondità, `b(z) = B − z·tanθ`. È la formula del burden al piede della guida Dyno Nobel 2010, con la
+faccia verticale. Da lì ricava se e dove il foro esce dalla parete, e quanta parte del gradone nessun foro raggiunge.
+
+**Che cosa cambia nella simulazione** (`buildSim` / `buildScene`):
+- la roccia non raggiunta resta in piedi come gradino non rotto;
+- la velocità di ogni blocco si moltiplica per la spalla di progetto divisa per la spalla alla sua quota (velocità ≈
+  1/spalla, Roth 1979). Il fattore massimo è 4: è una guardia numerica, perché a spalla zero la legge darebbe
+  infinito.
+
+**Che cosa cambia nella scheda di verifica:**
+- «Fori che escono dalla parete», in rosso;
+- «Piede non raggiunto», in giallo.
+
+**Cosa resta uguale.** Un foro verticale che arriva al piazzale ha fattore 1 e nessun gradino, quindi le volate
+verticali sono identiche a prima (provato).
+
+**Banco:** `genesi-foro-esce-parete.mjs`, 8 prove, con la controprova che rimette i 4 difetti.
+
+**Limiti dichiarati:**
+- quando il gas sfoga dalla faccia, nella realtà la spinta sul resto della roccia cala. Il modello di Roth vale per
+  la carica confinata, e questo calo non è rappresentato;
+- la gittata di 25,9 m è quindi un tetto, non una previsione.

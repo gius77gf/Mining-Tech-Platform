@@ -1552,7 +1552,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -2234,15 +2234,38 @@ function buildSim(){
      primo, non dal nome della direzione: stessa intensità (0,18 della spinta in avanti), solo il verso. */
   const _primoForo=fori.reduce((a,f)=>(!a||f.tDet<a.tDet)?f:a, null);
   const _versoPartenza=_primoForo?(Math.sign(_primoForo.x-_cxB)||0):0;
+  /* ⏱️ 03/12 (fondatore: «impostando l'inclinazione a 30 gradi il foro fuoriesce dalla parete … ma il fronte salta
+     esattamente come in ogni altra simulazione») — LA SPALLA LUNGO IL FORO ENTRA NELLO SPARO. Per ogni foro
+     `spallaLungoIlForo` (nel modulo, provata) dice dove la spalla si assottiglia, se il foro esce dalla parete e quanta
+     parte del gradone non raggiunge. Due conseguenze, tutte e due a zero per un foro verticale che arriva al piazzale
+     (quindi le volate di sempre non cambiano):
+       · la roccia che il foro NON raggiunge (sotto l'uscita, o fra il fondo e il piazzale) non parte: resta in piedi
+         come gradino non rotto (`piedi`, disegnati in `buildScene`);
+       · dove la spalla è più piccola la roccia parte più veloce: la velocità della faccia va circa come 1/spalla
+         (Roth 1979, legge di Gurney adattata, [letto]). Il rapporto è preso sulla spalla alla quota del blocco, o a
+         quella della cima della carica per i blocchi del borraggio. ⚠️ Il pavimento a un quarto della spalla di
+         progetto (fattore massimo 4) è una GUARDIA NUMERICA, non fisica: a spalla zero la legge darebbe infinito.
+     Lunghezza del foro = profondità + sottoperforazione, come nella vista raggi-X; l'inclinazione è quella del foro
+     o del progetto, con la stessa lettura della vista raggi-X. */
+  const piedi = [];
   for(const f of fori){
     const nC = Q.chunk;
+    const _iF = (f.suoi && 'incl' in f.suoi) ? f.suoi.incl : (D2.incl||0);
+    const _sl = spallaLungoIlForo({ B:SPALLA, H:f.h, L:f.h+(+D2.sub||0), incl:_iF });
+    const _zStemV = (+D2.stem>0) ? Math.min(+D2.stem, f.h)*Math.cos((+_iF||0)*Math.PI/180) : 0;
+    const _fineForo = _sl ? (f.h - _sl.piedeNonRotto) : f.h;
+    if(_sl && _sl.piedeNonRotto > 0.05) piedi.push({ i:f.i, x:f.x, zoff:f.zoff||0, cz:f.cz, h:_sl.piedeNonRotto, esce:_sl.esce, profUscita:_sl.profUscita, lungoUscita:_sl.lungoUscita });
     for(let c=0;c<nC;c++){
       const fly = c < CAL.distacco.flyrockPerForo;            // i primi 2 = flyrock estetici
       const px = f.x + (rng()-0.5)*INTERASSE*0.94;
       const py = rng()*f.h;                                   // altezza locale del foro
       const pz = f.cz + (f.zoff||0) + rng()*SPALLA;           // slab del proprio burden (file dietro = piu profonde)
       const depthFac = 1 - (pz-f.cz-(f.zoff||0))/SPALLA*0.45; // i più vicini alla faccia volano di più
-      const vz = -(CAL.distacco.vzM_s[0] + rng()*(CAL.distacco.vzM_s[1]-CAL.distacco.vzM_s[0])) * depthFac * (0.8+0.4*pfN) * heaveFac * _fwdFac;
+      /* 03/12 — la roccia che il foro non raggiunge resta dov'è (vedi sopra): nessun blocco da lì */
+      if(_sl && (f.h - py) > _fineForo) continue;
+      const _bLoc = _sl ? _sl.spallaA(Math.min(Math.max(f.h - py, _zStemV), _fineForo)) : SPALLA;
+      const _spallaFac = Math.min(4, SPALLA / Math.max(_bLoc, 0.25*SPALLA));
+      const vz = -(CAL.distacco.vzM_s[0] + rng()*(CAL.distacco.vzM_s[1]-CAL.distacco.vzM_s[0])) * depthFac * (0.8+0.4*pfN) * heaveFac * _fwdFac * _spallaFac;
       const vy = fly ? (CAL.distacco.flyrockVyM_s[0]+rng()*(CAL.distacco.flyrockVyM_s[1]-CAL.distacco.flyrockVyM_s[0]))
                      : rng()*0.6;
       let vx = (rng()-0.5)*2*CAL.distacco.vxJitterM_s;
@@ -2402,7 +2425,7 @@ function buildSim(){
       r0: 1.2+rng()*1.8, r1: CAL.polvereNuvola.raggioSpriteM[0]+rng()*(CAL.polvereNuvola.raggioSpriteM[1]-CAL.polvereNuvola.raggioSpriteM[0]),
       life: CAL.polvereNuvola.vitaS*1000*(0.7+rng()*0.6), seed: rng()*6.28 });
   }
-  return { fori, lastDet, tEnd, Lm, H, depth, bulgeAmp, chunks, jets, gonna, nuvola, curtain,
+  return { piedi, fori, lastDet, tEnd, Lm, H, depth, bulgeAmp, chunks, jets, gonna, nuvola, curtain,
            grid:{ gx0,gz0,NX,NZ,cell }, events, tDetach, frag };
 }
 
@@ -2653,8 +2676,21 @@ function buildScene(){
     const m = new THREE.Mesh(pgeo, pm);
     m.position.copy(pos);
     m.castShadow = true; m.receiveShadow = true;
-    m.userData.orig = Float32Array.from(pgeo.attributes.position.array); m.userData.baseZ = pos.z; m.userData.fila = f.zoff||0;
+    m.userData.orig = Float32Array.from(pgeo.attributes.position.array); m.userData.baseZ = pos.z; m.userData.fila = f.zoff||0; m.userData.xL = _xL; m.userData.xR = _xR;
     dynGroup.add(m); panels.push(m);
+  }
+  /* ⏱️ 03/12 — IL GRADINO NON ROTTO. Dove il foro non arriva (è uscito dalla parete, o il suo fondo sta sopra il
+     piazzale) la roccia resta in piedi: un blocco alto quanto la parte non raggiunta, largo quanto il pannello del
+     foro, che compare quando il foro spara (prima lo copre il pannello intatto). Stessa increspatura nel mondo dei
+     pannelli e del banco, quindi sul fianco e sul fondo combacia con loro. */
+  for(const pd of (SIM.piedi||[])){
+    const m0 = panels[pd.i]; if(!m0) continue;
+    const w = m0.userData.xR - m0.userData.xL, gp = new THREE.Vector3((m0.userData.xL+m0.userData.xR)/2, pd.h/2, SPALLA/2 + pd.cz + pd.zoff);
+    const geo = worldJitter(new THREE.BoxGeometry(w, pd.h, SPALLA, Math.max(2, Math.round(w/(INTERASSE/4))), Math.max(1, Math.round(pd.h/(H/7))), 3), gp, 0.62);
+    uvDelMondo(geo, gp);
+    const pm = new THREE.Mesh(geo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0));
+    pm.position.copy(gp); pm.castShadow = true; pm.receiveShadow = true; pm.visible = false; pm.userData.piede = pd;
+    dynGroup.add(pm); m0.userData.piede = pm;
   }
   /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
   filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
@@ -2946,6 +2982,7 @@ function renderSim(t, force){
     const f = S.fori[i], m = panels[i];
     const tau = t - f.tDet;
     if(tau >= 0) fired++;
+    if(m && m.userData.piede) m.userData.piede.visible = tau >= 0;   // 03/12: il gradino non rotto compare quando il suo foro spara
     if(tau >= 0 && tau < det){
       m.visible = true;
       m.position.z = m.userData.baseZ;
@@ -7876,6 +7913,25 @@ function renderScheda2D(){
       rows.push(nonCalcolabile('Fori che si toccano', (_t.senzaPosizione?_t.senzaPosizione+' '+(_t.senzaPosizione===1?'foro non ha':'fori non hanno')+' una posizione leggibile':'')
         +(_t.senzaPosizione&&_t.senzaDiametro?'; ':'')+(_t.senzaDiametro?'manca il diametro di qualche foro':'')+': non si può dire se qualche foro si tocca con un altro.'));
     } }
+  /* ⏱️ 03/12 (fondatore: «impostando l'inclinazione a 30 gradi il foro fuoriesce dalla parete») — IL FORO CHE ESCE
+     DALLA PARETE, E IL PIEDE CHE NESSUN FORO RAGGIUNGE. Geometria pura (`spallaLungoIlForo`, nel modulo e provata):
+     nessuna soglia, solo il fatto che il foro, inclinato verso la faccia, la attraversa prima del piazzale — oppure che
+     il suo fondo non ci arriva. È la stessa cosa che la simulazione 3D ora mostra (gradino non rotto, roccia che parte
+     più veloce dove la spalla si assottiglia). Solo quando c'è: una maglia sana non guadagna una riga. */
+  { const _Hb=+D2.prof, _esc=[], _corti=[]; let _es0=null, _co0=null;
+    if(_Hb>0 && +D2.B>0) D2.holes.forEach((h,i)=>{
+      const L=valoreDiForo(h,'prof',D2), a=valoreDiForo(h,'incl',D2); if(L===null||a===null) return;
+      const s=spallaLungoIlForo({ B:+D2.B, H:_Hb, L:L+(+D2.sub||0), incl:a }); if(!s) return;
+      if(s.esce){ _esc.push(i); if(!_es0) _es0={ s, a }; } else if(s.piedeNonRotto>0.05){ _corti.push(i); if(!_co0) _co0={ s, a }; } });
+    const _nF=(i)=>{ const o=D2.holes[i]; return (o&&o.seq!=null?o.seq:i)+1; }, _el=(l)=>l.slice(0,6).map(_nF).join(', ')+(l.length>6?' e altri '+(l.length-6):'');
+    if(_esc.length){ const s=_es0.s;
+      rows.push({lab:'Fori che escono dalla parete',cls:'sv-bad',valStr:_esc.length+' '+(_esc.length===1?'foro':'fori')+' <span>'+_el(_esc)+'</span>',
+        why:'con '+gnum(_es0.a,0)+'° di inclinazione verso la faccia e '+gfix(+D2.B,1)+' m di spalla, il foro attraversa la parete dopo '+gfix(s.lungoUscita,1)+' m di foro, a '+gfix(s.profUscita,1)+' m di profondità: prima del piazzale. La carica vicino all\'uscita non ha più roccia davanti, il gas sfoga dalla faccia con rischio di proiezioni, e sotto l\'uscita restano '+gfix(s.piedeNonRotto,1)+' m di gradone non rotti. Al livello del piazzale la spalla sarebbe '+gfix(s.spallaPiede,1)+' m (guida Dyno Nobel 2010, faccia verticale). Si riduce l\'inclinazione o si arretra il foro.'+_bottoniFori(_esc.slice(0,6))});
+    }
+    if(_corti.length){ const s=_co0.s;
+      rows.push({lab:'Piede non raggiunto',cls:'sv-warn',valStr:_corti.length+' '+(_corti.length===1?'foro':'fori')+' <span>'+_el(_corti)+'</span>',
+        why:'con '+gnum(_co0.a,0)+'° di inclinazione il fondo del foro scende a '+gfix(s.fondoVerticale,1)+' m su un gradone di '+gfix(_Hb,1)+' m: un foro inclinato, a parità di lunghezza, scende di meno. Restano '+gfix(s.piedeNonRotto,1)+' m di piede che nessuna carica raggiunge. Si allunga il foro (lunghezza = altezza / cos dell\'inclinazione, più la sottoperforazione).'+_bottoniFori(_corti.slice(0,6))});
+    } }
   if(!(_geoOk(S)&&_geoOk(B))) rows.push(nonCalcolabile('Rapporto S/B',_geoChe));
   else rows.push(badge(sb,'Rapporto S/B',gfix(sb,2),1.0,1.4,0.85,1.6,
     'spaziatura/spalla nel range tipico (1,0–1,4).',
@@ -9434,6 +9490,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2AlignGuide(){return d2AlignGuide},
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
+    get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)
     get xrayCyls(){return xrayCyls}, holeInfoShow, buildTicks,
     get kpiQtot(){return computeKPI().qtot},   // F2 (26/11): sola lettura — la carica totale della scheda dei numeri principali
     get sentKgTotali(){return _sentDati().kgTotali},   // F2 (26/11): sola lettura — la carica totale che parte per Sentinella

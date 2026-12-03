@@ -43595,6 +43595,17 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const vuoto = genesi.sintesiConfrontoPerForo(genesi.confrontoPerForo(H, [{ foro: 1, prog: 58, idForo: "f1-1" }]));
     eq([vuoto.valutabili, vuoto.pctInLinea, genesi.sintesiConfrontoPerForo(null)], [0, null, null], "⛔ nessun foro giudicabile: la percentuale è `null`, non zero e non cento");
   });
+  test("⛔ Genesi · spallaLungoIlForo: il foro inclinato di 30° esce dalla parete (il caso del fondatore, 03/12)", () => {
+    const f = genesi.spallaLungoIlForo, s = f({ B: 3, H: 10, L: 10, incl: 30 });
+    eq([s.esce, s.lungoUscita, s.profUscita, s.fondoVerticale, s.spallaPiede, s.spallaMinima, s.piedeNonRotto], [true, 6, 5.196, 8.66, -2.774, 0, 4.804],
+      "esce dopo 6 m di foro, a 5,2 m di profondità; il fondo arriva a 8,66; burden al piede −2,77 (Dyno Nobel 2010, faccia verticale); sotto l'uscita 4,8 m di gradone non rotti");
+    const v = f({ B: 3, H: 10, L: 10.9, incl: 0 });
+    eq([v.esce, v.spallaMinima, v.spallaPiede, v.piedeNonRotto], [false, 3, 3, 0], "verticale con sottoperforazione: spalla costante, piede raggiunto");
+    const p = f({ B: 3, H: 10, L: 10, incl: 15 });
+    eq([p.esce, p.spallaPiede, p.piedeNonRotto], [false, 0.321, 0.341], "15°: non esce (al piede 0,32 m, come la guida), ma il fondo a 9,66 m lascia 34 cm di piede");
+    eq([f({ B: 3, H: 10, L: 8, incl: 0 }).piedeNonRotto, f({ B: 3, H: 10, L: 10, incl: 30 }).spallaA(3)], [2, 3 - 3 * Math.tan(Math.PI / 6)], "foro corto: resta il piede che non raggiunge; e la spalla a ogni profondità");
+    eq([f({ B: 3, H: 10, L: 10, incl: null }), f({ B: null, H: 10, L: 10, incl: 0 }), f({ B: 3, H: 10, L: 10, incl: 95 })], [null, null, null], "⛔ un'inclinazione o una spalla illeggibili non sono «verticale»: null");
+  });
   test("Genesi · dissolvenzaFinale: la polvere esce di scena negli ultimi secondi, a zero esatto alla fine", () => {
     const f = genesi.dissolvenzaFinale, D = genesi.DISSOLVENZA_FINALE_MS;
     eq([f(0, 20000), f(20000 - D, 20000), f(20000 - D - 1, 20000)], [1, 1, 1], "prima della finestra finale la polvere è quella della simulazione");

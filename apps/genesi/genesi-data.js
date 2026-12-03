@@ -3029,6 +3029,40 @@ export function scostamentoPiedeForo(h, progetto){
   if (L === null || a === null) return null;
   return L * Math.sin(a * Math.PI / 180);
 }
+/* LA SPALLA LUNGO IL FORO, E IL FORO CHE ESCE DALLA PARETE (03/12, richiesta del fondatore: «impostando
+   l'inclinazione a 30 gradi il foro fuoriesce dalla parete, quindi non arriva alla fine del fronte, ma se si simula
+   la volata il fronte salta esattamente come in ogni altra simulazione»).
+   Geometria, con la faccia verticale com'è nel 3D (il fronte non si inclina, fondatore 25/07) e il foro inclinato di
+   θ verso la faccia: a z metri sotto la bocca il foro sta z·tanθ più avanti, quindi la spalla è b(z) = B − z·tanθ.
+   È la formula del burden al piede della guida Dyno Nobel 2010 (TB = tan(FA)·BH + CB − tan(HA)·BH) con la faccia
+   verticale [letto, research_notes/Causa ed effetto nella volata]. Il foro ESCE dalla parete alla profondità
+   zEsce = B / tanθ, se questa sta sopra il piano del piazzale (H) e sopra il fondo del foro (L·cosθ).
+   Che cosa ne segue in cava [letto, RESPEC 2019; Roth 1979 per la velocità]: la carica fra il borraggio e l'uscita ha
+   una spalla che va a zero, il gas sfoga dalla faccia e ci sono proiezioni; sotto l'uscita il foro non c'è più, e la
+   roccia fino al piazzale resta non rotta (il piede). Se il foro non esce ma il suo fondo non arriva al piazzale
+   (L·cosθ < H), resta non rotta la fascia fra il fondo e il piazzale.
+   Ogni numero è in metri, verticali dalla bocca. `null` se spalla, altezza del gradone, lunghezza o inclinazione non
+   si leggono — «non lo so» non è «verticale» (la stessa regola di `scostamentoPiedeForo`). */
+export function spallaLungoIlForo({ B, H, L, incl } = {}){
+  const n = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
+  const b = n(B), h = n(H), l = n(L), a = n(incl);
+  if (!(b > 0) || !(h > 0) || !(l > 0) || !Number.isFinite(a) || a < 0 || a >= 90) return null;
+  const t = Math.tan(a * Math.PI / 180), fondo = l * Math.cos(a * Math.PI / 180);
+  const zEsce = t > 0 ? b / t : Infinity;
+  const esce = zEsce < Math.min(fondo, h);
+  const fineForo = esce ? zEsce : Math.min(fondo, h);           // dove il foro smette di stare nella roccia sopra il piazzale
+  const r = (x) => Math.round(x * 1000) / 1000;
+  return {
+    spallaCresta: r(b),
+    spallaPiede: r(b - h * t),                                   // < 0: al livello del piazzale il foro sarebbe davanti alla faccia
+    spallaMinima: r(Math.max(0, b - fineForo * t)),              // la spalla più piccola fra il foro e la faccia, dentro la roccia
+    esce, profUscita: esce ? r(zEsce) : null, lungoUscita: esce ? r(zEsce / Math.cos(a * Math.PI / 180)) : null,
+    fondoVerticale: r(fondo),
+    piedeNonRotto: r(Math.max(0, h - fineForo)),                 // metri di gradone, dal piazzale in su, che il foro non raggiunge
+    spallaA: (z) => { const zz = n(z); return Number.isFinite(zz) ? b - zz * t : null; },
+  };
+}
+
 /* ciò che di un foro va nel file salvato OLTRE a id/posizione/ritardo: solo i
    valori suoi validi. Un foro senza valori suoi non guadagna chiavi — il
    `.volata.json` di un progetto di ieri esce byte per byte com'era. */
