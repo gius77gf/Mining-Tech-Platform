@@ -764,6 +764,20 @@ body.scr-sim #tl{bottom:80px}
 .sv-why{display:none;font-size:11px;color:var(--mut2);line-height:1.42;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,228,180,.14)}
 .sv-row.open .sv-why{display:block}
 /* 03/12 — i fori che una riga della scheda nomina, da toccare: portano al foro sulla pianta (ricerca «Verifica del progetto prima del tiro»: DataBlast passa da un foro segnalato al successivo). 44 px di lato: è un bersaglio di tocco */
+/* 03/12 — «Cariche nel tempo» anche sullo schermo, dentro la riga della MIC: lo stesso disegno del foglio
+   (`diagrammaTempiPerFoglio`), ridipinto coi colori della scheda. Aperta, quella riga prende tutta la larghezza: in una
+   colonna da 160 px le cifre dell'asse scenderebbero a quattro pixel. */
+.sv-row.open:has(.sv-tempi){grid-column:1/-1}
+.sv-tempi{margin-top:8px;cursor:pointer}
+.sv-tempi svg{display:block;max-width:100%}
+.sv-tempi svg.tempi>rect:first-of-type{fill:transparent;stroke:rgba(255,228,180,.14)}
+.sv-tempi .t-b{fill:#8a7a5c}
+.sv-tempi .t-b.t-max{fill:var(--cu)}
+.sv-tempi text{fill:var(--mut2)}
+.sv-tempi .t-micn{fill:var(--cu)}
+.sv-tempi path{stroke:var(--mut2)}
+.sv-tempi .t-mic{stroke:var(--cu)}
+.sv-tempi-n{font-size:11px;color:var(--mut2);margin-top:4px}
 .sv-vai{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .sv-foro{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,213,79,.32);background:#241d12;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;cursor:pointer}
 .sv-foro:hover,.sv-foro:focus-visible{border-color:var(--cu);color:var(--cu);outline:none}
@@ -1534,7 +1548,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -7692,7 +7706,9 @@ const SVOPEN=new Set();
 (function(){ const el=$('d2-scheda'); if(!el) return;
   el.addEventListener('click',e=>{
     const vai=e.target.closest('[data-vai]');
-    if(vai){ vaiAlForo(+vai.dataset.vai); return; }   // 03/12: non apre né chiude la riga — il tocco era per il foro
+    if(vai){ vaiAlForo(+vai.dataset.vai); return; }
+    const tg=e.target.closest('.sv-tempi');
+    if(tg){ scegliFinestraDelGrafico(tg, e.clientX); return; }   // 03/12: il tocco sul grafico è per i fori, non per la riga   // 03/12: non apre né chiude la riga — il tocco era per il foro
     const row=e.target.closest('.sv-row'); if(!row) return;
     const lab=row.getAttribute('data-lab')||'';
     if(SVOPEN.has(lab)){ SVOPEN.delete(lab); row.classList.remove('open'); }
@@ -7707,6 +7723,22 @@ function _bottoniFori(indici){
   if(!visti.length) return '';
   const num=(i)=>((D2.holes[i].seq!=null?D2.holes[i].seq:i)+1);
   return '<div class="sv-vai">'+visti.map(i=>'<button type="button" class="sv-foro" data-vai="'+i+'" title="Mostra il foro '+num(i)+' sulla pianta e apri la sua scheda">foro '+num(i)+'</button>').join('')+'</div>';
+}
+/* 03/12 — il tocco sul grafico «Cariche nel tempo»: la barra più vicina al dito (le barre sono larghe al più 12 px, il
+   bersaglio è il grafico intero), e i fori di quella finestra li dice il modulo (`foriDellaFinestra`, le stesse finestre
+   che fanno la barra). Diventano i fori scelti, come con Maiusc+clic: anello azzurro sulla pianta, bordo nella tabella. */
+function scegliFinestraDelGrafico(box, x){
+  const barre=[...box.querySelectorAll('rect[data-da]')];
+  if(!barre.length) return;
+  let b=barre[0], d=Infinity;
+  for(const r of barre){ const q=r.getBoundingClientRect(), dd=Math.abs(q.left+q.width/2-x); if(dd<d){ d=dd; b=r; } }
+  const da=+b.dataset.da, ind=foriDellaFinestra(D2.holes, D2.kg, da);
+  if(!ind || !ind.length) return;
+  const ids=ind.map(i=>D2.holes[i] && D2.holes[i].id).filter(Boolean);
+  if(D2.tool!=='fori') setTool('fori');
+  D2.selMulti=ids; D2.sel=-1; drawDesign2D(); syncSelMultiUI();
+  const c=$('d2-canvas'); if(c && typeof c.scrollIntoView==='function') c.scrollIntoView({block:'nearest'});
+  toast(ids.length+' '+plurale(ids.length,'foro parte','fori partono')+' fra '+fmtMs(da)+' e '+fmtMs(da+FINESTRA_MIC_MS)+' ms: '+plurale(ids.length,'scelto','scelti')+' sulla pianta');
 }
 function vaiAlForo(i){
   if(!D2.holes[i]) return;
@@ -8514,6 +8546,9 @@ function renderScheda2D(){
       : 'rumore d\'aria stimato a '+gnum(D2.recDist,0)+' m (cube-root SD '+gnum(_sd3,0)+'): '+_ea.verdetto+(_ea.consiglio?': '+_ea.consiglio:'.')+' Stima da calibrare.'});
   /* descrizioni compatte (richiesta fondatore 25/07): nome+valore sempre visibili,
      spiegazione solo al clic sulla voce (stato ricordato tra i ricalcoli) */
+  /* 03/12 — il diagramma «Cariche nel tempo» in fondo alla spiegazione della MIC (stringa vuota dove la MIC non si conta) */
+  { const _rm=rows.find(x=>x.lab==='MIC (carica/ritardo)'), _g=_rm ? diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:360 }) : '';
+    if(_g) _rm.why+='<div class="sv-tempi">'+_g+'<div class="sv-tempi-n">Tocca vicino a una barra per scegliere i suoi fori sulla pianta.</div></div>'; }
   const rowsHtml=rows.map(r=>'<div class="sv-row'+(SVOPEN.has(r.lab)?' open':'')+'" data-lab="'+r.lab.replace(/"/g,'&quot;')+'"><span class="sv-dot '+r.cls+'"></span><div class="sv-tx"><div class="sv-lab">'+r.lab+'</div><div class="sv-val">'+r.valStr+'</div><div class="sv-why">'+r.why+'</div></div><span class="sv-chev">▼</span></div>').join('');
   /* G45 (14/09, da docs/RICERCA_CONTINUA_GENESI.md, "Controlli automatici
      di validazione"): un verdetto di SINTESI sopra le decine di badge della

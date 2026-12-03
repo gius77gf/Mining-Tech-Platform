@@ -1897,6 +1897,16 @@ export function caricheNelTempo(holes, kg){
   for (const f of _finestreDiCarica(H, kg).finestre) if (!visti.has(f.t0)) { visti.add(f.t0); out.push({ da: f.t0, kg: f.kg, fori: f.dentro.length }); }
   return out.sort((a, b) => a.da - b.da);
 }
+/* 03/12 — I FORI DI UNA BARRA. Il diagramma «Cariche nel tempo» sta anche sullo schermo (nella riga della MIC della
+   scheda), e toccare una barra sceglie sulla pianta i fori che partono in quella finestra: è il gesto che i programmi
+   di riferimento danno al loro istogramma (ricerca «Sequenza di sparo in pianta»). Quali fori sono lo dice la STESSA
+   `_finestreDiCarica` che fa la barra — non una seconda regola degli 8 ms scritta nella pagina. Gli indici sono quelli
+   di `holes`, in ordine; `[]` se a quell'istante non parte nessuna finestra; `null` dove la MIC non si conta. */
+export function foriDellaFinestra(holes, kg, da){
+  if (!Array.isArray(holes) || micSenzaConto(holes, kg)) return null;
+  const f = _finestreDiCarica(holes, kg).finestre.find((x) => Object.is(x.t0, +da));
+  return f ? f.dentro.slice().sort((a, b) => a - b) : [];
+}
 export function diagrammaTempiPerFoglio(holes, kg, opz){
   const F = Array.isArray(holes) ? caricheNelTempo(holes, kg) : null;
   if (!F || !F.length) return '';
@@ -1918,7 +1928,7 @@ export function diagrammaTempiPerFoglio(holes, kg, opz){
   out.push('<path class="t-mic" d="M' + padL + ' ' + padTop + 'H' + (L - padR) + '" stroke="#c05a00" stroke-width="1" stroke-dasharray="4 3"/>');
   out.push('<text class="t-micn" x="' + padL + '" y="' + (padTop - 6) + '" font-size="10" font-weight="700" fill="#a05a00">MIC ' + gnum(mic, 1) + ' kg</text>');
   F.forEach((f) => { const h = f.kg / mic * altaBarre; if (!(h > 0)) return;
-    out.push('<rect class="t-b' + (f.kg === mic ? ' t-max' : '') + '" x="' + f1(X(f.da) - w / 2) + '" y="' + f1(base - h) + '" width="' + f1(w) + '" height="' + f1(h) + '" fill="' + (f.kg === mic ? '#c05a00' : '#8f8f8f') + '"/>'); });
+    out.push('<rect class="t-b' + (f.kg === mic ? ' t-max' : '') + '" x="' + f1(X(f.da) - w / 2) + '" y="' + f1(base - h) + '" width="' + f1(w) + '" height="' + f1(h) + '" fill="' + (f.kg === mic ? '#c05a00' : '#8f8f8f') + '" data-da="' + f.da + '"/>'); });   // data-da: l'istante della barra, per chi la tocca sullo schermo
   out.push('<path d="M' + padL + ' ' + base + 'H' + (L - padR) + '" stroke="#1a1a1a" stroke-width="1.2"/>');
   /* le tacche dei tempi: un passo tondo, al più sette tacche; con un istante solo, la sua */
   const passi = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000], pt = tMax > 0 ? (passi.find((p) => tMax / p <= 6) || 10000) : 0;

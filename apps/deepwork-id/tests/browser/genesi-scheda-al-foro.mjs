@@ -27,6 +27,8 @@ const DIFETTI = [
   [PAGINA, `forati e carica per ritardo. Toccane uno qui sotto o nella pianta e toglilo o spostalo.'+_bottoniFori(_t.coppie.slice(0,4).flatMap(c=>[c.a,c.b]))});`, `forati e carica per ritardo. Toccane uno qui sotto o nella pianta e toglilo o spostalo.'});`],
   // 2 · il tocco sul bottone apre/chiude la riga invece di portare al foro
   [PAGINA, `    if(vai){ vaiAlForo(+vai.dataset.vai); return; }`, `    if(false){ }`],
+  // 4 · il tocco sul grafico apre e chiude la riga invece di scegliere i fori
+  [PAGINA, `    if(tg){ scegliFinestraDelGrafico(tg, e.clientX); return; }`, `    if(false){ }`],
   // 3 · la riga del relief nomina quanti fori sono fuori finestra, e basta
   [PAGINA, `        +_bottoniFori(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))`, `        +(()=>'')(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))`],
 ];
@@ -145,10 +147,29 @@ if (pronta) {
   if (r && r.fori.length) { const s = await premi("Relief per foro", r.fori[0]);
     dice(s.sel === r.fori[0], `premere il primo porta a quel foro (sel ${s.sel})`, JSON.stringify(s), "vai"); }
   else nonMisurati.push("la riga «Relief per foro» senza bottoni");
+  // 4 · CARICHE NEL TEMPO: il grafico nella riga della MIC; un tocco vicino alla barra di un istante sceglie i suoi fori
+  await pg.evaluate(() => { const G = window.__genesi; G.D2.relLo = 5; G.renderScheda2D(); const r = document.querySelector('#d2-scheda .sv-row[data-lab="MIC (carica/ritardo)"]'); if (r && !r.classList.contains("open")) r.click(); });
+  await pg.waitForTimeout(300);
+  const g = await pg.evaluate(() => { const box = document.querySelector('#d2-scheda .sv-row[data-lab="MIC (carica/ritardo)"] .sv-tempi'); if (!box) return null;
+    const D2 = window.__genesi.D2, barre = [...box.querySelectorAll("rect[data-da]")], riga = box.closest(".sv-row").getBoundingClientRect(), griglia = box.closest(".sv-grid").getBoundingClientRect();
+    const b = box.querySelector("rect.t-max[data-da]") || barre[Math.floor(barre.length / 2)], da = +b.dataset.da;   // la barra della MIC: la finestra con più chili
+    const attesi = D2.holes.map((h, i) => [i, h.tDet || 0]).filter(([, t]) => t >= da && t < da + 8).map(([i]) => D2.holes[i].id);
+    const t = [...box.querySelectorAll("text.t-ms")][0], cs = t && getComputedStyle(t);
+    return { barre: barre.length, da, attesi, piena: Math.abs(riga.width - griglia.width) < 2, corpo: t ? t.getBoundingClientRect().height : 0 }; });
+  dice(!!g && g.barre > 1 && g.piena && g.corpo >= 9, `la riga della MIC aperta porta il grafico «Cariche nel tempo» a tutta larghezza (${g ? g.barre + " barre, cifre dell'asse alte " + Math.round(g.corpo) + " px" : "grafico assente"})`, JSON.stringify(g), "bottoni");
+  if (g && g.barre > 1) {
+    const box = await pg.locator('#d2-scheda .sv-row[data-lab="MIC (carica/ritardo)"] .sv-tempi').boundingBox();
+    const bx = await pg.evaluate((da) => { const b = document.querySelector(`#d2-scheda .sv-tempi rect[data-da="${da}"]`); b.scrollIntoView({ block: "center" }); const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2 + 3, y: q.top - 6 }; }, g.da);
+    await pg.mouse.click(bx.x, bx.y); await pg.waitForTimeout(350);
+    const s = await pg.evaluate(() => { const D2 = window.__genesi.D2; const r = document.querySelector('#d2-scheda .sv-row[data-lab="MIC (carica/ritardo)"]');
+      return { scelti: D2.selMulti.slice(), aperta: !!(r && r.classList.contains("open")), toast: (document.getElementById("toast") || {}).textContent || "" }; });
+    const uguali = s.scelti.length === g.attesi.length && s.scelti.every((x) => g.attesi.includes(x));
+    dice(uguali && s.aperta, `⛔ un tocco 3 px a lato della barra di ${g.da} ms sceglie i fori che partono negli 8 ms da lì (${s.scelti.length} su ${g.attesi.length} attesi) e la riga resta aperta («${s.toast}»)`, JSON.stringify([s, g.attesi]), "vai");
+  } else nonMisurati.push("la riga della MIC senza il grafico");
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
 }
 
-const ATTESE = 10;
+const ATTESE = 12;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");

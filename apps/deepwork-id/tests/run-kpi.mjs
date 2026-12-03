@@ -44369,6 +44369,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const T = (tempi, altro) => tempi.map((t, i) => ({ tDet: t, seq: i, ...((altro && altro[i]) || {}) }));
     const barre = (s) => [...s.matchAll(/<rect class="t-b( t-max)?" x="([\d.-]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => ({ max: !!m[1], x: +m[2] + +m[4] / 2, h: +m[5], w: +m[4] }));
     const tacche = (s) => [...s.matchAll(/<text class="t-ms" x="([\d.]+)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({ x: +m[1], t: +m[2].replace(/\./g, "").replace(",", ".") }));
+    const caricheDaBarre = (s) => [...s.matchAll(/<rect class="t-b[^"]*"[^>]* data-da="([^"]+)"/g)].map((m) => +m[1]);
     /* ── i dati ── */
     const H = T([0, 42, 84, 84, 84, 126, 130]), F = genesi.caricheNelTempo(H, 58);
     eq(F, [{ da: 0, kg: 58, fori: 1 }, { da: 42, kg: 58, fori: 1 }, { da: 84, kg: 174, fori: 3 }, { da: 126, kg: 116, fori: 2 }, { da: 130, kg: 58, fori: 1 }],
@@ -44380,6 +44381,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       if (!Object.is(Math.max(...C.map((f) => f.kg)), genesi.micFinestra(R, kg)) || C.some((f, i) => i > 0 && f.da <= C[i - 1].da)) diversi++; }
     eq(diversi, 0, "⛔ su 400 volate a caso il massimo delle voci è la MIC di `micFinestra`, alla cifra (`Object.is`), e gli istanti sono in ordine e senza doppioni");
     eq([genesi.caricheNelTempo([], 58), genesi.caricheNelTempo(T([0]), null)], [null, null], "`null` dove la MIC non si conta");
+    /* 03/12 — i fori di una barra, per chi la tocca sullo schermo: gli stessi della finestra che fa la barra */
+    eq([genesi.foriDellaFinestra(H, 58, 84), genesi.foriDellaFinestra(H, 58, 126), genesi.foriDellaFinestra(H, 58, 130), genesi.foriDellaFinestra(H, 58, 0)], [[2, 3, 4], [5, 6], [6], [0]],
+      "⛔ `foriDellaFinestra`: i tre fori a 84 ms; la finestra di 126 prende anche il foro a 130, quella di 130 no — le stesse finestre delle voci qui sopra");
+    eq([genesi.foriDellaFinestra(H, 58, 50), genesi.foriDellaFinestra([], 58, 0), genesi.foriDellaFinestra(T([0]), null, 0), genesi.foriDellaFinestra(null, 58, 0)], [[], null, null, null],
+      "un istante in cui non parte nessuno dà `[]`; dove la MIC non si conta, `null`");
+    eq(H.length && caricheDaBarre(genesi.diagrammaTempiPerFoglio(H, 58)), [0, 42, 84, 126, 130], "ogni barra porta il suo istante (`data-da`), lo stesso numero di `caricheNelTempo`: è quello che la pagina rilegge al tocco");
     /* ── il disegno ── */
     const svg = genesi.diagrammaTempiPerFoglio(H, 58), B = barre(svg), tk = tacche(svg);
     eq([B.length, B.filter((q) => q.max).length, /MIC 174 kg/.test(svg), /NaN|undefined|null|Infinity/.test(svg)], [5, 1, true, false], "una barra per istante, una sola in arancio (la MIC), col numero scritto");

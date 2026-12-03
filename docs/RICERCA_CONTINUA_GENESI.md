@@ -6511,3 +6511,18 @@ BlastLogic in parte; SHOTPlus, Hexagon, Deswik, Dyno Nobel, MAXAM, JKSimBlast se
 | soglie configurabili per sito (DataBlast, BlastLogic) | chi decide le fasce dei badge? | costanti nella pagina e nel modulo | scelta di prodotto (e per le soglie di sicurezza serve il fondatore): non fatta |
 | accettare un avviso con motivazione (BlastLogic «Force validate») | — | non c'è | scelta di prodotto: non fatta |
 | blocco dell'export per errori | — | nessuna fonte lo documenta; Genesi avvisa e non blocca | non proposto |
+
+## 03/12 — La sequenza di sparo in pianta: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Sequenza di sparo in pianta/sequenza-pianta.md` (letti BlastLogic, DataBlast, Kirra,
+Strayos; gli altri senza testo primario trovato).
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| isocrone con passo impostabile | chi le disegna e con che passo? | livello Isocrone sulla tela (G1), `isoStep` scelto dall'utente | **c'è** |
+| frecce di movimento perpendicolari alle isocrone, verso i fori già partiti | chi le disegna? | `frecceDiPrimoMovimento` (01/12) | **c'è** |
+| finestra di coincidenza di 8 ms, configurabile; 1–2 ms per l'elettronico | chi decide la finestra? | `FINESTRA_MIC_MS = 8`, fissa | configurabile/elettronico = **decisione 29** (numero di sicurezza) |
+| istogramma per finestra (kg), clic su un picco → fori in pianta | dove si vede il conto per finestra, e chi porta dal picco ai fori? | `caricheNelTempo` + `diagrammaTempiPerFoglio` solo sul FOGLIO; sullo schermo solo il bottone «MIC» che cerchia i gruppi della MIC | **fatto il 03/12**: lo stesso diagramma nella riga della MIC della scheda (a tutta larghezza), e il tocco vicino a una barra sceglie i fori di quella finestra (`foriDellaFinestra`, stesse finestre del conto) |
+| animazione della sequenza in pianta (play/cursore) | — | solo nel 3D | **decisione 74** |
+| tempo assoluto e ritardo del foro come interruttori separati (Kirra) | che numero sta accanto al foro? | il tempo di sparo sul foglio (`coiRitardi`) e nella tabella; il ritardo di superficie nella rete d'innesco | c'è in forma diversa: non proposto |
+| colori dei connettori per ritardo | — | dipendono dal fabbricante e le schede si contraddicono | non proposto: niente da prendere senza una scheda vera |
