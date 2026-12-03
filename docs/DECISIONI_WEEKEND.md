@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **65**, e **48** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 77; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **66**, e **49** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 78; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1205,6 +1205,7 @@ momento.
 | **75** | ⚠️ SICUREZZA · Genesi: il «relief per foro» non guarda la direzione — un foro di seconda fila che spara PRIMA del foro davanti a lui esce verde se un vicino di fianco ha già sparato, e un foro di prima fila può essere misurato contro un foro che gli sta DIETRO (02/12) | da decidere: misurare il relief solo verso la faccia libera e avvisare il foro «senza faccia libera», o lasciare com'è (vedi la sezione 75) |
 | **76** | Genesi: la tabella dei fori sul foglio della volata non ha colonne vuote da compilare in cava (profondità misurata, acqua, carica messa davvero, spunta) — i fogli di caricamento che si usano fuori le hanno (03/12) | da decidere: colonne vuote sul foglio, o lasciare il misurato a Campo com'è oggi (vedi la sezione 76) |
 | **77** | Genesi: le tolleranze del confronto progetto ↔ eseguito (carica in linea entro il 10 %, fuori fino al 25 %, oltre) sono fisse e senza fonte; nei programmi di riferimento sono un'impostazione del sito (03/12) | da decidere: lasciarle fisse, o farle diventare un'impostazione della cava (vedi la sezione 77) |
+| **78** | Genesi: cambiare spalla o interasse rigenera i fori e butta i valori per foro e i ritardi a mano senza poterlo annullare; e il progetto non si salva da solo, quindi chiudere la scheda prima di «Salva» lo perde (03/12) | da decidere: annulla che copre anche i parametri della maglia, salvataggio automatico di una bozza col ripristino all'apertura, tutt'e due o nessuno (vedi la sezione 78) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4708,3 +4709,31 @@ modo incoerente erano proprio uno dei problemi da risolvere.
 - **B — lasciarle fisse** com'è oggi, con la loro avvertenza.
 
 Tocca Genesi **e** Campo (la regola è una sola, in `shared/`): per questo non l'ho fatto da solo.
+
+## 78. Genesi: l'annulla sui parametri della maglia, e il salvataggio automatico
+
+**Che cosa c'è oggi.** L'annulla del disegno 2D tiene **40 passi** e copre fori, fronte, piede e tratti, compresi i
+valori che un foro ha di suo (carica, profondità, borraggio…): sono campi del foro e la copia li porta con sé. Due cose
+però **non** copre, lette nel codice il 03/12:
+- **cambiare spalla, interasse, file o fori per fila** rigenera la maglia (`applyDesign` → `genMaglia2D`): i valori per
+  foro e i ritardi messi a mano si perdono. Genesi lo **dice** nel messaggio, ma Ctrl+Z non li riporta, perché
+  l'annulla salva i fori e non i parametri — e tornare indietro coi fori vecchi sotto parametri nuovi darebbe una
+  maglia che non corrisponde ai numeri della scheda;
+- **non c'è nessun salvataggio automatico**: il progetto vive nella pagina finché non si preme «Salva». Chiudere la
+  scheda, o un telefono che la ricarica in cava, lo perde.
+
+**Che cosa dice la ricerca** (`research_notes/Annulla e versioni del progetto/`, 03/12). Il difetto più citato nei
+programmi di volata è proprio un annulla che **non riporta i dati collegati** (la carica del foro, il cablaggio): Kirra
+lo corregge strumento per strumento (letto). Kirra, che come Genesi gira nel browser, **salva da solo** circa due
+secondi dopo ogni modifica e indica l'esportazione come copia vera (letto); AutoCAD ha i file di recupero. Un elenco
+visibile dei passi di annulla c'è in QGIS, in nessun programma di volata trovato.
+
+**Le strade.**
+- **A — l'annulla copre anche i parametri della maglia**: un passo salva fori **e** spalla, interasse, file, fori per
+  fila, e annullando tornano tutti insieme (i campi della scheda compresi).
+- **B — una bozza salvata da sola** sul dispositivo, a ogni modifica, e all'apertura «c'è una bozza di ieri alle 17:42:
+  riprenderla?». Non tocca le volate salvate e non va nell'organizzazione.
+- **C — tutt'e due** (consigliata: sono due modi diversi di perdere lavoro).
+- **D — lasciare com'è**: il messaggio avvisa già della perdita dei valori per foro.
+
+Cambia come si lavora su ogni volata: per questo non l'ho fatto da solo.

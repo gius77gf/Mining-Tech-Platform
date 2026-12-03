@@ -6539,3 +6539,16 @@ Strayos e altri; BlastIQ e Orica solo di seconda mano).
 | tolleranze come impostazione del sito | chi fissa 10 e 25? | costanti in `scartoLivello`, dichiarate senza fonte | **decisione 77** |
 | profondità e collare misurati contro progetto | che cosa arriva dal consuntivo? | solo i chili (dichiarato nella pagina); la deviazione del piede arriva da un CSV a parte (`deviazioneForiDaCsv`) | la profondità misurata dipende da dove scrive chi carica: **decisione 76** |
 | ritorno sul progetto successivo (calibrazione) | chi impara dai referti? | la legge di sito (`sitoFit`) dai referti di vibrazione | c'è per la vibrazione |
+
+## 03/12 — Annulla e versioni del progetto: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Annulla e versioni del progetto/annulla-versioni.md`.
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| annulla che non riporta i dati collegati (il difetto più citato) | la copia dell'annulla porta i valori per foro? | `d2Snap` copia ogni foro con lo spread, e i valori per foro sono campi del foro (`valoreProprioDiForo` legge `h[campo]`) | **c'è**: riportati |
+| annulla delle modifiche in blocco | la modifica di più fori, la tabella, «torna al progetto» spingono un passo? | sì, `d2PushUndo` prima di `D2.holes=…` (23 punti) | **c'è** |
+| annulla dei parametri che rigenerano | cambiare spalla/interasse si annulla? | no: `applyDesign` → `genMaglia2D` senza passo; la perdita è detta nel messaggio | **decisione 78** |
+| salvataggio automatico / recupero (Kirra ~2 s) | chi salva se non si preme «Salva»? | nessuno; nessun `beforeunload` | **decisione 78** |
+| elenco visibile dei passi (QGIS) | — | il toast dice «Modifica annullata», senza dire quale | non proposto: nessun programma di volata lo fa |
+| versioni, stati approvato/bloccato, firma | — | nessun programma di volata documenta blocco o firma | non proposto |
