@@ -29,6 +29,8 @@ const DIFETTI = [
   [PAGINA, `    if(vai){ vaiAlForo(+vai.dataset.vai); return; }`, `    if(false){ }`],
   // 4 · il tocco sul grafico apre e chiude la riga invece di scegliere i fori
   [PAGINA, `    if(tg){ scegliFinestraDelGrafico(tg, e.clientX); return; }`, `    if(false){ }`],
+  // 5 · il grafico disegnato a una larghezza fissa, e stretto nella colonna del testo (com'era la prima stesura)
+  [PAGINA, `diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_larghezzaTempi })`, `diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:360 })`],
   // 3 · la riga del relief nomina quanti fori sono fuori finestra, e basta
   [PAGINA, `        +_bottoniFori(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))`, `        +(()=>'')(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))`],
 ];
@@ -165,11 +167,19 @@ if (pronta) {
       return { scelti: D2.selMulti.slice(), aperta: !!(r && r.classList.contains("open")), toast: (document.getElementById("toast") || {}).textContent || "" }; });
     const uguali = s.scelti.length === g.attesi.length && s.scelti.every((x) => g.attesi.includes(x));
     dice(uguali && s.aperta, `⛔ un tocco 3 px a lato della barra di ${g.da} ms sceglie i fori che partono negli 8 ms da lì (${s.scelti.length} su ${g.attesi.length} attesi) e la riga resta aperta («${s.toast}»)`, JSON.stringify([s, g.attesi]), "vai");
+    /* la scala del disegno: 1 vuol dire che le cifre dell'asse hanno il corpo scritto nel modulo (9,5); stretto nella
+       colonna del testo a 320 px scendevano a 5 px. Si rimisura a 1280 e a 320, ridisegnando la scheda come fa il telefono */
+    const scale = [];
+    for (const w of [1280, 320]) { await pg.setViewportSize({ width: w, height: 800 }); await pg.waitForTimeout(250); await pg.evaluate(() => window.__genesi.renderScheda2D()); await pg.waitForTimeout(250);
+      scale.push(await pg.evaluate(() => { const sv = document.querySelector('#d2-scheda .sv-row[data-lab="MIC (carica/ritardo)"] .sv-tempi svg'); if (!sv) return null;
+        const t = sv.querySelector("text.t-ms"); return { k: +(sv.getBoundingClientRect().width / sv.viewBox.baseVal.width).toFixed(2), cifra: +t.getBoundingClientRect().height.toFixed(1) }; })); }
+    await pg.setViewportSize({ width: 1280, height: 900 });
+    dice(scale.every((x) => x && x.k >= 0.95 && x.k <= 1.05 && x.cifra >= 9), `⛔ il grafico si disegna alla sua scala (1280: ${JSON.stringify(scale[0])}; 320: ${JSON.stringify(scale[1])}) — a 320 scorre di lato invece di stringersi`, JSON.stringify(scale), "scala");
   } else nonMisurati.push("la riga della MIC senza il grafico");
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
 }
 
-const ATTESE = 12;
+const ATTESE = 13;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -178,7 +188,7 @@ console.log(`\nRisultato dalla scheda al foro di Genesi: ${ok} passati, ${ko} fa
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["bottoni", "vai"];
+  const VOLUTI = ["bottoni", "vai", "scala"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0;

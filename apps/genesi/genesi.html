@@ -768,8 +768,11 @@ body.scr-sim #tl{bottom:80px}
    (`diagrammaTempiPerFoglio`), ridipinto coi colori della scheda. Aperta, quella riga prende tutta la larghezza: in una
    colonna da 160 px le cifre dell'asse scenderebbero a quattro pixel. */
 .sv-row.open:has(.sv-tempi){grid-column:1/-1}
-.sv-tempi{margin-top:8px;cursor:pointer}
-.sv-tempi svg{display:block;max-width:100%}
+/* ⏱️ 03/12, seconda passata a 320 px: disegnato a 360 e stretto nella colonna del testo (200 px) le cifre dell'asse
+   scendevano a 5 px. Adesso si disegna alla larghezza VERA della riga aperta (`_larghezzaTempi`), e sotto i 320 non si
+   stringe più: scorre di lato nel suo riquadro, come la tabella dei fori. */
+.sv-tempi{margin-top:8px;cursor:pointer;overflow-x:auto}
+.sv-tempi svg{display:block;width:100%;min-width:320px}
 .sv-tempi svg.tempi>rect:first-of-type{fill:transparent;stroke:rgba(255,228,180,.14)}
 .sv-tempi .t-b{fill:#8a7a5c}
 .sv-tempi .t-b.t-max{fill:var(--cu)}
@@ -8547,7 +8550,8 @@ function renderScheda2D(){
   /* descrizioni compatte (richiesta fondatore 25/07): nome+valore sempre visibili,
      spiegazione solo al clic sulla voce (stato ricordato tra i ricalcoli) */
   /* 03/12 — il diagramma «Cariche nel tempo» in fondo alla spiegazione della MIC (stringa vuota dove la MIC non si conta) */
-  { const _rm=rows.find(x=>x.lab==='MIC (carica/ritardo)'), _g=_rm ? diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:360 }) : '';
+  { const _sch=$('d2-scheda'), _larghezzaTempi=Math.max(320, Math.floor(((_sch && _sch.clientWidth) || 380) - 118));   // la colonna del testo nella riga aperta: la scheda meno 118 px (margini della scheda, bordo e spazi della riga, pallino, freccia — misurati il 03/12: 560→442 e 320→202)
+    const _rm=rows.find(x=>x.lab==='MIC (carica/ritardo)'), _g=_rm ? diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_larghezzaTempi }) : '';
     if(_g) _rm.why+='<div class="sv-tempi">'+_g+'<div class="sv-tempi-n">Tocca vicino a una barra per scegliere i suoi fori sulla pianta.</div></div>'; }
   const rowsHtml=rows.map(r=>'<div class="sv-row'+(SVOPEN.has(r.lab)?' open':'')+'" data-lab="'+r.lab.replace(/"/g,'&quot;')+'"><span class="sv-dot '+r.cls+'"></span><div class="sv-tx"><div class="sv-lab">'+r.lab+'</div><div class="sv-val">'+r.valStr+'</div><div class="sv-why">'+r.why+'</div></div><span class="sv-chev">▼</span></div>').join('');
   /* G45 (14/09, da docs/RICERCA_CONTINUA_GENESI.md, "Controlli automatici
