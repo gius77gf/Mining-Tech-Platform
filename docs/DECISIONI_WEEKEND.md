@@ -4395,8 +4395,14 @@ e scrive la quota di **fini** (i pezzi sotto 2,5 cm) secondo l'una e l'altra: su
   attorno alla misura media, verificato col conto];
 - la formula che usa Genesi **non si trova in nessuna fonte aperta**, e non si sa se la misura media vada in
   centimetri o in millimetri (fra i due la formula cambia di 1,78 volte);
-- sulla volata d'esempio b vale **2,7** con la formula di Genesi e **5,5** con quella KCO. Cioè la quota di fini
-  scritta accanto alla curva «KCO» non è quella del modello KCO.
+- sulla volata d'esempio b vale **1,5** con la formula di Genesi (1,49, portato al minimo che la pagina impone) e
+  **3,1** con quella KCO (uniformità 1,69, blocco massimo 100 cm, x50 27 cm). Con la b KCO i fini sotto 2,5 cm
+  sarebbero circa il **4 %**, non il 17 %. Cioè la quota di fini scritta accanto alla curva «KCO» non è quella del
+  modello KCO.
+  ⏱️ *Corretto il 03/12:* qui prima c'era scritto 2,7 e 5,5. Rifacendo il conto con i valori che la pagina usa davvero
+  (letti dal riquadro della granulometria del 3D: n = 1,69, x50 27 cm, fini 1 % e 17 %) quei due numeri non tornano —
+  venivano da una dimensione massima di 300 cm, mentre la pagina la limita al blocco della roccia (1 m con
+  fratturazione media). La conclusione non cambia, anzi è più netta.
 
 **Le strade.**
 - **A — la forma KCO** (consigliata): b dall'uniformità di Kuz-Ram, come nel modello che dà il nome alla curva.
