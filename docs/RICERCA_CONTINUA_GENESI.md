@@ -6507,7 +6507,7 @@ BlastLogic in parte; SHOTPlus, Hexagon, Deswik, Dyno Nobel, MAXAM, JKSimBlast se
 | ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
 |---|---|---|---|
 | controlli come comandi separati, colore sul foro | dove si vedono i problemi? | un pannello unico, la scheda (`renderScheda2D`, ~40 righe verde/giallo/rosso + verdetto di sintesi G45), e il colore sul foro dove ha senso (relief, MIC, valori propri, carica che non entra in tabella) | **c'è**, in forma più raccolta |
-| dal problema al foro (DataBlast «Check Next Hole») | chi porta dal «foro 7: non entra» al foro 7? | nessuno: le righe nominavano i fori a testo | **fatto il 03/12**: bottoni «foro N» in «Carica nel foro» e «Fori che si toccano» (`_bottoniFori`, `vaiAlForo`); banco `genesi-scheda-al-foro.mjs` con controprova |
+| dal problema al foro (DataBlast «Check Next Hole») | chi porta dal «foro 7: non entra» al foro 7? | nessuno: le righe nominavano i fori a testo | **fatto il 03/12**: bottoni «foro N» in «Carica nel foro», «Fori che si toccano» e «Relief per foro» (al più sei, prima i più stretti); la MIC no: è un dato, non un problema, e ha già il suo bottone sulla tela (`_bottoniFori`, `vaiAlForo`); banco `genesi-scheda-al-foro.mjs` con controprova |
 | soglie configurabili per sito (DataBlast, BlastLogic) | chi decide le fasce dei badge? | costanti nella pagina e nel modulo | scelta di prodotto (e per le soglie di sicurezza serve il fondatore): non fatta |
 | accettare un avviso con motivazione (BlastLogic «Force validate») | — | non c'è | scelta di prodotto: non fatta |
 | blocco dell'export per errori | — | nessuna fonte lo documenta; Genesi avvisa e non blocca | non proposto |

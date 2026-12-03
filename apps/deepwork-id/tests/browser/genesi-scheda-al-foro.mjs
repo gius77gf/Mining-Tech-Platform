@@ -27,6 +27,8 @@ const DIFETTI = [
   [PAGINA, `forati e carica per ritardo. Toccane uno qui sotto o nella pianta e toglilo o spostalo.'+_bottoniFori(_t.coppie.slice(0,4).flatMap(c=>[c.a,c.b]))});`, `forati e carica per ritardo. Toccane uno qui sotto o nella pianta e toglilo o spostalo.'});`],
   // 2 · il tocco sul bottone apre/chiude la riga invece di portare al foro
   [PAGINA, `    if(vai){ vaiAlForo(+vai.dataset.vai); return; }`, `    if(false){ }`],
+  // 3 · la riga del relief nomina quanti fori sono fuori finestra, e basta
+  [PAGINA, `        +_bottoniFori(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))`, `        +(()=>'')(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -134,10 +136,19 @@ if (pronta) {
   if (r && r.fori.includes(ultimo)) { const s = await premi("Fori che si toccano", ultimo);
     dice(s.sel === ultimo, `premere il secondo porta al foro doppio (sel ${s.sel}), che è quello da togliere`, JSON.stringify(s), "vai"); }
   else nonMisurati.push("la riga «Fori che si toccano» senza i bottoni");
+  // 3 · RELIEF PER FORO: la finestra alzata a 13–15 ms/m (com'è salvata in una volata riaperta), i fori a 12 escono «sotto»
+  await pg.evaluate(() => { const G = window.__genesi; G.D2.holes.pop(); G.D2.relLo = 13; G.renderScheda2D(); });
+  await pg.waitForTimeout(400);
+  r = await riga("Relief per foro");
+  const fuori = await pg.evaluate(() => { const D2 = window.__genesi.D2; return D2.holes.map((h, i) => [i, h.relief, h.relFuoriFascia]).filter(([, v, g]) => g || (v != null && (v < 13 || v > 15))).map(([i]) => i); });
+  dice(!!r && r.fori.length === Math.min(6, fuori.length) && r.fori.every((i) => fuori.includes(i)) && fuori.length > 0, `«Relief per foro» porta i bottoni dei fori fuori finestra, al più sei (${r ? r.testi.join(", ") : "riga assente"}; fuori finestra ${fuori.length})`, JSON.stringify([r, fuori]), "bottoni");
+  if (r && r.fori.length) { const s = await premi("Relief per foro", r.fori[0]);
+    dice(s.sel === r.fori[0], `premere il primo porta a quel foro (sel ${s.sel})`, JSON.stringify(s), "vai"); }
+  else nonMisurati.push("la riga «Relief per foro» senza bottoni");
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
 }
 
-const ATTESE = 8;
+const ATTESE = 10;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");

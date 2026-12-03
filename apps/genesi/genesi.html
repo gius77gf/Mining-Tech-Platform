@@ -8098,7 +8098,13 @@ function renderScheda2D(){
         +(nGap?'⚠️ '+_ricPlur(nGap,'foro','fori')+' con relief NON verificabile: il vicino più vicino già sparato è oltre la distanza di adiacenza — quasi sempre un foro mancante o tolto nella maglia. Non è "a posto": è un buco che non si sa quantificare, da controllare sulla pianta prima dello sparo. '
               :'')
         +'I fori che partono entro la dispersione dell\'innesco ('+fmtMs(scatterMs(D2))+' ms) contano come un istante solo: sparando insieme non si liberano a vicenda. I badge Timing inter-foro/inter-fila restano la media di progetto. '
-        +'Letteratura: ≈8–14 ms/m tra prima e seconda fila, ≈5 tra le ultime. È una <b>diagnosi</b>, non un\'istruzione: i ritardi restano decisione del responsabile del tiro.'});
+        +'Letteratura: ≈8–14 ms/m tra prima e seconda fila, ≈5 tra le ultime. È una <b>diagnosi</b>, non un\'istruzione: i ritardi restano decisione del responsabile del tiro.'
+        /* 03/12 — i fori da guardare, da toccare: prima i più stretti (sotto il 60% della finestra), poi gli altri
+           fuori finestra, poi quelli non verificabili — al più sei, perché sei bottoni sono un elenco e venti un muro */
+        +_bottoniFori(HH.map((h,i)=>({i,r:h.relief,g:!!h.relFuoriFascia}))
+          .filter(o=>o.g||(o.r!=null&&(o.r<lo||o.r>hi)))
+          .sort((a,b)=>((a.r!=null&&a.r<lo*0.6)?0:(a.g?2:1))-((b.r!=null&&b.r<lo*0.6)?0:(b.g?2:1)) || a.i-b.i)
+          .slice(0,6).map(o=>o.i))});
   })();
   /* G5 — energia foro per foro: il powder factor medio non dice DOVE la carica
      è diluita e dove è concentrata. Qui la sintesi della mappa. */
