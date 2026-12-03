@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **63**, e **46** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 75; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **64**, e **47** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 76; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1203,6 +1203,7 @@ momento.
 | **73** | Genesi: la «carica automatica» calcola UNA carica per il progetto; i concorrenti applicano la regola foro per foro (un foro più corto riceve una carica sua), portano a zero la colonna quando il foro è troppo corto (Genesi tiene 0,5 m e 2 kg), e cambiano esplosivo nei fori bagnati (02/12) | da decidere: regola per foro sì/no, e che cosa dire quando un foro non ha posto per la carica (vedi la sezione 73) |
 | **74** | Genesi: nella pianta mancano i comandi per «far vedere» la sequenza di sparo (play/pausa, passo avanti e indietro, cursore, fori che si accendono uno dopo l'altro): ce l'hanno Maptek, Kirra, Vulcan e Austin; Genesi anima solo il 3D (02/12) | da decidere: un lettore della sequenza in pianta sì/no, e dove metterlo (vedi la sezione 74, lega con la 50) |
 | **75** | ⚠️ SICUREZZA · Genesi: il «relief per foro» non guarda la direzione — un foro di seconda fila che spara PRIMA del foro davanti a lui esce verde se un vicino di fianco ha già sparato, e un foro di prima fila può essere misurato contro un foro che gli sta DIETRO (02/12) | da decidere: misurare il relief solo verso la faccia libera e avvisare il foro «senza faccia libera», o lasciare com'è (vedi la sezione 75) |
+| **76** | Genesi: la tabella dei fori sul foglio della volata non ha colonne vuote da compilare in cava (profondità misurata, acqua, carica messa davvero, spunta) — i fogli di caricamento che si usano fuori le hanno (03/12) | da decidere: colonne vuote sul foglio, o lasciare il misurato a Campo com'è oggi (vedi la sezione 76) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4654,3 +4655,35 @@ dal colletto.
 - **C — lasciare com'è.**
 
 ⚠️ È un controllo che serve a prevenire proiezioni: per questo non l'ho cambiato da solo.
+
+## 76. Genesi: colonne da compilare a mano nella tabella dei fori del foglio
+
+**Che cosa c'è oggi.** Il foglio della volata stampa la tabella di tutti i fori — numero, posizione, spalla, ritardo,
+carica, profondità, borraggio, diametro, inclinazione — coi valori del **progetto**. Quello che succede davvero in cava
+(la profondità misurata col metro, l'acqua nel foro, i chili messi davvero) Genesi non lo raccoglie: lo registra
+**Campo**, nel suo «Piano di carico», che riceve il piano da Genesi e torna indietro nella riconciliazione.
+
+**Che cosa dice la ricerca** (`research_notes/Foglio di caricamento in cava/`, 03/12; letti i registri di volata della
+British Columbia, dello stato di Washington, del Virginia, la norma USA 30 CFR 817.68, il registro di perforazione
+dell'irlandese HSA, i manuali di DataBlast e BlastLogic; il modello italiano letto è solo l'ordine di servizio della
+Valle d'Aosta). Le cose su cui le fonti concordano:
+- una riga per foro, con le stesse colonne che abbiamo noi — **c'è**;
+- il previsto e il misurato stanno **separati** («intended/actual depth», «designed/as-built») e il misurato lo scrive
+  chi carica, **a penna o sul tablet** — da noi sta in Campo, non sul foglio;
+- le anomalie sono **poche parole fisse**: bagnato, asciutto, non caricabile, argilla, cavità, franato;
+- in testa la volata (data, ora, meteo, squadra, prova del circuito), in fondo i totali e le firme — è già la
+  **decisione 71**;
+- la riga si ordina per **numero di foro**: da noi il numero del foro **è** l'ordine di sparo, quindi è la stessa cosa.
+
+**Le strade.**
+- **A — colonne vuote sul foglio** (consigliata se in cava si stampa): quattro colonne bianche in fondo alla tabella,
+  «Prof. misurata (m)», «Acqua», «Kg messi», «✓», e una riga di legenda con le parole fisse delle anomalie. Non cambia
+  nessun numero; il foglio diventa largo tredici colonne, quindi sul telefono scorre di lato (stampato in orizzontale
+  ci sta).
+- **B — lasciare il misurato a Campo** (consigliata se in cava si usa il telefono): il foglio resta il progetto, e il
+  misurato si scrive solo dove poi serve per la riconciliazione. Due posti per lo stesso dato vogliono dire due numeri
+  che possono non tornare.
+- **C — una sola colonna «Note»**, bianca, per le anomalie.
+
+La domanda vera è **dove scrive chi carica**: sulla carta o sul telefono. Non lo so, ed è per questo che non l'ho fatto
+da solo.

@@ -6483,3 +6483,18 @@ Surpac, Dyno Nobel, MAXAM, JKSimBlast). Il delta qui sotto parte dalle funzioni,
 | foro bloccato (DataBlast «Locked» [letto]) | chi impedisce di modificare i fori? | `D2.strati.fori.bloccato` + `_foriBloccatiDetto`: blocca lo STRATO, non il singolo foro | c'è per lo strato; per foro sarebbe una scelta di prodotto, non fatta |
 | righe di totale in fondo (kg, metri, n. fori) | — | nessuna fonte letta le mostra; i totali stanno nei numeri principali della scheda (`computeKPI().qtot`) | non proposto: nessuna prova dal mondo |
 | colonne scelte dall'utente, preset salvabili (BlastLogic [letto]) | chi decide le colonne? | fisse, con due che compaiono solo su schermo largo (`_FT_LARGA`) | scelta di prodotto: non fatta |
+
+## 03/12 — Il foglio di caricamento che si porta in cava: il delta, fatto dal meccanismo
+
+Metà sul mondo: `research_notes/Foglio di caricamento in cava/foglio-caricamento.md` (letti: registri di volata BC,
+Washington, Virginia, 30 CFR 817.68, registro HSA, DataBlast, BlastLogic, ordine di servizio VdA; HSE HSES08 e
+SHOTPlus solo da snippet; nessun modello italiano di scheda per foro trovato).
+
+| ricorrenza del mondo | domanda sul meccanismo | che cosa fa Genesi | esito |
+|---|---|---|---|
+| una riga per foro: n., profondità, carica, borraggio, ritardo | chi compone la tabella del foglio? | `tabellaForiPerFoglio` ← `tabellaFori`: n., lungo la fila, spalla, ritardo, carica, profondità, borraggio, diametro, inclinazione, coi valori che VALGONO per il foro | **c'è** |
+| ordine per numero di foro | in che ordine escono le righe? | `tabellaFori(…, {campo:'n'})`, e `n = seq + 1`: il numero del foro è l'ordine di sparo | **c'è** (le due cose coincidono) |
+| previsto e misurato separati, il misurato scritto da chi carica | chi raccoglie la profondità misurata e i kg messi? | Campo, «Piano di carico» (`righePianoDiCarico` → `pianoDaGenesi`) e la riconciliazione in Genesi | c'è, in Campo; colonne vuote sul foglio = **decisione 76** |
+| in testa meteo, squadra, prova del circuito; in fondo firme | chi stampa le righe bianche? | `foglioReportVolata`, firma «Cava e fronte (gradone)» e righe da compilare | in parte; il resto è la **decisione 71** |
+| pianta con ritardi accanto ai fori | chi scrive il ritardo sul disegno? | `piantaPerFoglio`: ritardo sotto il foro quando c'è posto (`coiRitardi`), freccia del verso della sequenza | **c'è** |
+| pianta col nord | chi sa dov'è il nord? | nessuno: Genesi lavora in coordinate locali lungo il fronte; l'aggancio al cantiere è rimandato (decisione 32) | non si può senza la 32: un nord disegnato sarebbe inventato |
