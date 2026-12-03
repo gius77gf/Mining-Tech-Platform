@@ -2730,7 +2730,11 @@ function buildScene(){
       const rh = _dF/2000, R = Math.max(0.35, 6*_dF/1000), hC = 2*R/3;
       const x = f.x, z = f.cz + (f.zoff||0) + SPALLA, y = f.h + spostamentoNelMondo(x, f.h, z)[1]*0.62 - 0.02;
       const g = new THREE.Group(); g.position.set(x, y, z);
-      const prof = [new THREE.Vector2(R, 0), new THREE.Vector2(R*0.8, hC*0.25), new THREE.Vector2(R*0.45, hC*0.82), new THREE.Vector2(rh*2.2, hC), new THREE.Vector2(rh, hC*0.72)];   // dal piede del cono alla bocca: così le facce guardano FUORI
+      /* il profilo, dal piede alla bocca (così le facce guardano FUORI): un fianco concavo come un mucchio versato, che
+         arriva in cima con la pendenza media del riposo (~34°: altezza 2/3 del raggio), poi il bordo e la piccola
+         conca della bocca. Otto punti invece di cinque: niente gradini sul fianco (seconda passata, 03/12). */
+      const prof = []; for(let k=0;k<=6;k++){ const u=k/6, r=R-(R-rh*2.2)*u; prof.push(new THREE.Vector2(r, hC*(1-Math.pow(1-u,1.6)))); }
+      prof.push(new THREE.Vector2(rh*1.4, hC*0.9), new THREE.Vector2(rh, hC*0.72));
       const _gc = new THREE.LatheGeometry(prof, 18, (i*0.7)%6.28);
       { const a=_gc.attributes.position.array; for(let k=0;k<a.length;k+=3){ const r=Math.hypot(a[k],a[k+2]); if(r<rh*1.5) continue;   // la bocca resta tonda
           const s=1+0.22*spostamentoNelMondo(x+a[k]*2.5, 3.1*i, z+a[k+2]*2.5)[0]; a[k]*=s; a[k+2]*=s; a[k+1]*=1+0.25*spostamentoNelMondo(x+a[k]*3, 7.7, z+a[k+2]*3)[1]; }
@@ -2743,8 +2747,33 @@ function buildScene(){
       const curva = new THREE.CatmullRomCurve3([new THREE.Vector3(0, hC*0.72, 0), new THREE.Vector3(0.02, hC+0.1, 0), new THREE.Vector3(R*0.35, hC*0.92, 0.03),
         new THREE.Vector3(R*0.75, hC*0.35, 0.05), new THREE.Vector3(R*1.1, 0.02, 0.06), new THREE.Vector3(R*1.1+0.9, 0.0, 0.08)]);
       g.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 24, 0.012, 6, false), _matTubo));
+      g.userData.capo = new THREE.Vector3(x + R*1.1+0.9, y, z + 0.08);   // dove il tubo finisce: lì si aggancia il connettore
       dynGroup.add(g); m0.userData.bocca = g;
     });
+    /* LA RETE DI SUPERFICIE (seconda passata, 03/12). In una volata a tubo Nonel il tubo di ogni foro si aggancia con un
+       connettore di superficie a quello del foro successivo della fila: lungo ogni fila corre una catena, con un
+       blocchetto colorato a ogni aggancio. Il colore dice il ritardo del connettore, con la tabella Dyno Nobel
+       [letto, research_notes/Bocche dei fori sul gradone]: 0 ms verde, 9 viola, 17 giallo, 25 rosso, 42 bianco, 67 blu,
+       109 nero, 150 verde scuro, 176 arancione, 200 oro. ⚠️ I colori cambiano da marca a marca: è la convenzione di
+       UNA marca, e un ritardo che quella tabella non ha prende un grigio neutro invece di un colore inventato. La
+       catena è disegnata solo se l'innesco è a tubo (Nonel): con gli elettronici in cava si vedono fili, non tubi. */
+    const _COLORI_RITARDO = { 0:0x2e7d32, 9:0x7b1fa2, 17:0xfdd835, 25:0xd32f2f, 42:0xf5f5f5, 67:0x1565c0, 109:0x212121, 150:0x1b5e20, 176:0xef6c00, 200:0xc9a227 };
+    const _rit = +D2.ritardo, _colConn = Object.prototype.hasOwnProperty.call(_COLORI_RITARDO, _rit) ? _COLORI_RITARDO[_rit] : 0x9e9e9e;
+    if(String(D2.innesco||'nonel').toLowerCase().includes('nonel')){
+      const _matConn = new THREE.MeshStandardMaterial({ color:_colConn, roughness:0.5, metalness:0 }), _geoConn = new THREE.BoxGeometry(0.09, 0.05, 0.06);
+      const _file = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!_file.has(k)) _file.set(k, []); _file.get(k).push(i); });   // le file, qui: `filePannelli` si costruisce più giù
+      for(const l of _file.values()){ l.sort((a,b)=>SIM.fori[a].x-SIM.fori[b].x);
+        for(let k=0;k<l.length;k++){
+          const A = panels[l[k]] && panels[l[k]].userData.bocca; if(!A) continue;
+          const c = A.userData.capo, conn = new THREE.Mesh(_geoConn, _matConn); conn.position.set(c.x, c.y+0.03, c.z); conn.castShadow = true;
+          const pezzi = new THREE.Group(); pezzi.add(conn);
+          const B = (k+1<l.length) && panels[l[k+1]] && panels[l[k+1]].userData.bocca;
+          if(B){ const q = B.position, mid = new THREE.Vector3((c.x+q.x)/2, Math.max(c.y,q.y)+0.02, (c.z+q.z)/2+0.25);
+            pezzi.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(c.x+0.05, c.y+0.03, c.z), mid, new THREE.Vector3(q.x-0.15, q.y+0.05, q.z+0.04)]), 20, 0.010, 5, false), _matTubo)); }
+          dynGroup.add(pezzi); A.userData.rete = pezzi;
+        }
+      }
+    }
   }
   /* le file del fronte, coi fori in ordine lungo il fronte: servono al rigonfiamento continuo (vedi `renderSim`) */
   filePannelli = new Map(); SIM.fori.forEach((f,i)=>{ const k=f.zoff||0; if(!filePannelli.has(k)) filePannelli.set(k, []); filePannelli.get(k).push(i); });
@@ -3038,6 +3067,7 @@ function renderSim(t, force){
     if(tau >= 0) fired++;
     if(m && m.userData.piede) m.userData.piede.visible = tau >= 0;   // 03/12: il gradino non rotto compare quando il suo foro spara
     if(m && m.userData.bocca) m.userData.bocca.visible = tau < 0;     // 03/12: la bocca del foro sparisce quando il foro spara
+    if(m && m.userData.bocca && m.userData.bocca.userData.rete) m.userData.bocca.userData.rete.visible = tau < 0;   // e il suo connettore con lei
     if(tau >= 0 && tau < det){
       m.visible = true;
       m.position.z = m.userData.baseZ;
@@ -9546,7 +9576,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
     get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },
-    get bocche(){ return { fori:SIM?SIM.fori.length:0, costruite:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent).length, visibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent && p.userData.bocca.visible).length }; },   /* «costruite» = dentro la scena, non solo create */   // 03/12: le bocche dei fori sul gradone   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)
+    get bocche(){ return { fori:SIM?SIM.fori.length:0, costruite:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent).length, visibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent && p.userData.bocca.visible).length, connettori:panels.filter(p=>p.userData.bocca && p.userData.bocca.userData.rete && p.userData.bocca.userData.rete.parent).length, connettoriVisibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.userData.rete && p.userData.bocca.userData.rete.parent && p.userData.bocca.userData.rete.visible).length }; },   /* «costruite» = dentro la scena, non solo create */   // 03/12: le bocche dei fori sul gradone   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)
     get xrayCyls(){return xrayCyls}, holeInfoShow, buildTicks,
     get kpiQtot(){return computeKPI().qtot},   // F2 (26/11): sola lettura — la carica totale della scheda dei numeri principali
     get sentKgTotali(){return _sentDati().kgTotali},   // F2 (26/11): sola lettura — la carica totale che parte per Sentinella
