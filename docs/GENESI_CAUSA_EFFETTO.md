@@ -1,0 +1,72 @@
+# Genesi — che cosa cambia davvero nello sparo simulato
+
+*Misurato il 03/12 con `apps/deepwork-id/tests/browser/genesi-causa-effetto.mjs`, su richiesta del fondatore.*
+
+## Perché
+
+Il fondatore, 03/12: «impostando l'inclinazione a 30 gradi il foro fuoriesce dalla parete, quindi non arriva alla fine
+del fronte, ma se si simula la volata il fronte salta esattamente come in ogni altra simulazione: che senso ha creare
+un simulatore di volate se poi ogni singola volata prodotta è identica? Genesi non è e non dev'essere solo estetica, ma
+dev'essere più di ogni cosa affidabile dal punto di vista scientifico».
+
+Un esempio non dice quante leve sono scollegate. Il banco cambia **una leva alla volta** rispetto a una volata di
+riferimento e confronta quello che la simulazione produce:
+- dove atterrano i blocchi (gittata media e al 90 %);
+- quanto si allarga il cumulo di lato;
+- la velocità in avanti e quella verso l'alto;
+- la pezzatura x50;
+- il rigonfiamento del fronte;
+- la durata.
+
+Il seme del caso è fisso: due lanci della stessa volata danno numeri identici (il banco lo verifica a ogni giro).
+Quindi ogni differenza viene dalla leva, non dal caso.
+
+Riferimento: spalla 3 m, interasse 3,5 m, profondità 10 m, sottoperforazione 0,9 m, borraggio 2,2 m, 58 kg di ANFO,
+diametro 102 mm, calcare, diagonale 42/84 ms, 2 file da 12 fori.
+
+## La tabella, 03/12
+
+| leva | effetto misurato sulla simulazione | in cava ci si aspetterebbe (da verificare con la ricerca) |
+|---|---|---|
+| **inclinazione 0° → 30°** (il foro esce dalla parete) | **nessuno** | foro che sfora la faccia: il gas sfoga, il piede non si rompe, proiezioni dalla parete |
+| **sottoperforazione 0,9 → 0 m** | **nessuno** | piede non rotto, gradino al piede |
+| **borraggio 2,2 → 4,0 m** | **nessuno** | meno proiezioni dall'alto, testa del gradone più grossa |
+| **borraggio 2,2 → 0,8 m** | **nessuno** | cratere e proiezioni verso l'alto |
+| **diametro 102 → 140 mm** (stessa carica) | **nessuno** | a carica fissa la colonna diventa più corta e concentrata in basso |
+| carica 58 → 90 kg | solo la pezzatura (x50 −25 %); **gittata e velocità identiche** | più energia: gittata e velocità più alte |
+| calcare → granito | solo la pezzatura (x50 +7 %); **gittata identica** | roccia più densa e dura: meno gittata |
+| spalla 3 → 4 m | gittata −21 %, velocità −4 %, x50 +25 %, rigonfiamento −17 % | verso giusto |
+| interasse 3,5 → 4,5 m | gittata −16 %, velocità −11 %, x50 +21 %, allargamento +29 % | verso giusto |
+| profondità 10 → 14 m | gittata +7 %, velocità −11 %, x50 +32 % | da verificare |
+| ANFO → emulsione | gittata −23 %, x50 **+18 %** | x50 dovrebbe scendere (più urto = più fine): **verso da verificare** |
+| ritardo fra fori 42 → 17 ms | gittata −10 %, durata −51 % | da verificare |
+| ritardo fra file 84 → 150 ms | gittata **−8 %** | con più ms/m la seconda fila dovrebbe lanciare di più in avanti: **verso da verificare** |
+| diagonale → riga per riga | gittata −12 %, durata +78 % | da verificare |
+| fori bagnati (ANFO) | gittata −52 %, x50 +114 % | verso giusto, misura da verificare |
+| 2 → 3 file | gittata media −24 % | da verificare |
+
+Sopra tutte le leve, una cosa non cambia mai: **la velocità massima verso l'alto (14,68 m/s)**. Viene dai pochi
+«sassi volanti» estetici di ogni foro, che partono con un intervallo fisso qualunque cosa si scelga, anche col borraggio
+a 0,8 m.
+
+## Perché succede, letto nel codice
+
+La velocità di ogni blocco (`buildSim`, `vz`) è un intervallo fisso (`CAL.distacco.vzM_s`), moltiplicato soltanto per:
+- il consumo specifico, **limitato a 1,5 volte il tipico**: la volata di riferimento ha già 0,55 kg/m³, cioè è già al
+  tetto, ed è per questo che aggiungere carica non cambia la gittata;
+- il tipo di esplosivo (quota di gas);
+- la sequenza.
+
+Spalla, borraggio, sottoperforazione, diametro, inclinazione e roccia **non entrano** nella velocità né nella partenza
+dei blocchi.
+
+## Che cosa si fa
+
+1. **La ricerca** sulle relazioni quantitative fra ogni leva e il risultato è in
+   `research_notes/Causa ed effetto nella volata/` (in corso il 03/12).
+2. **Una leva alla volta**, a partire dall'esempio del fondatore (il foro che sfora la faccia):
+   - il collegamento si fa dal meccanismo, con la fonte scritta accanto;
+   - la prova pretende che la simulazione risponda nel **verso** giusto e nella **misura** pubblicata;
+   - la riga di questa tabella si aggiorna.
+3. Le formule di fisica e le soglie di sicurezza non si cambiano da soli. Dove la ricerca dà più strade, la scelta va
+   fra le decisioni del fondatore. Qui è il fondatore stesso a chiedere che la simulazione diventi causa-effetto.
