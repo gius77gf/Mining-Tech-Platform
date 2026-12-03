@@ -28,6 +28,8 @@ const DIFETTI = [
   [PAGINA, ` * heaveFac * _fwdFac * _spallaFac;`, ` * heaveFac * _fwdFac;`],
   /* la scheda che tace */
   [PAGINA, `    if(_esc.length){ const s=_es0.s;`, `    if(false){ const s=_es0.s;`],
+  /* la riga aperta coi bottoni dei fori stretta in mezza scheda, come prima */
+  [PAGINA, `.sv-row.open:has(.sv-tempi),.sv-row.open:has(.sv-foro){grid-column:1/-1}`, `.sv-row.open:has(.sv-tempi){grid-column:1/-1}`],
   /* il gradino che non si vede */
   [PAGINA, `if(m && m.userData.piede) m.userData.piede.visible = tau >= 0;`, `if(m && m.userData.piede) m.userData.piede.visible = false;`],
 ];
@@ -56,6 +58,7 @@ async function apri(design) {
   await pg.evaluate(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]').click());
   const su = await pg.waitForFunction(() => document.body.className.includes("scr-design") && document.querySelector("#d2-scheda .sv-row"), null, { timeout: 12000 }).then(() => true).catch(() => false);
   const scheda = su ? await pg.evaluate(() => [...document.querySelectorAll("#d2-scheda .sv-row")].map((r) => ({ lab: r.dataset.lab, rosso: !!r.querySelector(".sv-dot.sv-bad"), testo: r.textContent }))) : null;
+  const largo = su ? await pg.evaluate(async () => { const r = document.querySelector('#d2-scheda .sv-row[data-lab="Fori che escono dalla parete"]'); if (!r) return null; r.click(); await new Promise((f) => setTimeout(f, 300)); const g = r.parentElement.getBoundingClientRect().width; return { riga: Math.round(r.getBoundingClientRect().width), griglia: Math.round(g) }; }) : null;
   await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
   const sim = await pg.waitForFunction(() => document.body.className.includes("scr-sim") && window.__genesi && window.__genesi.SIM, null, { timeout: 12000 }).then(() => true).catch(() => false);
   let m = null;
@@ -66,7 +69,7 @@ async function apri(design) {
     m.vistiPrima = await pg.evaluate(() => { window.__genesi.seek(0); return window.__genesi.piediVisibili; });
     m.vistiDopo = await pg.evaluate(() => { window.__genesi.seek(99999); return window.__genesi.piediVisibili; });
   }
-  await cx.close(); return { scheda, m };
+  await cx.close(); return { scheda, m, largo };
 }
 console.log(`\n════════ Genesi: il foro che esce dalla parete cambia la volata${CONTROPROVA ? " · controprova" : ""} ════════`);
 const v0 = await apri(BASE), v30 = await apri({ ...BASE, incl: 30 });
@@ -77,6 +80,7 @@ if (!nonMisurati.length) {
   dice(!!r30 && r30.rosso && /24 fori/.test(r30.testo) && /6,0 m di foro/.test(r30.testo) && /5,2 m di profondità/.test(r30.testo),
     "⛔ a 30° la scheda dice in rosso che i 24 fori escono dalla parete dopo 6,0 m di foro, a 5,2 m di profondità", r30 ? r30.testo.slice(0, 160) : "riga assente", "scheda");
   dice(!r0, "a 0° la riga non c'è (una maglia sana non guadagna righe)", r0 && r0.testo.slice(0, 80));
+  dice(!!v30.largo && v30.largo.riga >= v30.largo.griglia * 0.9, `⛔ aperta, la riga coi bottoni dei fori prende tutta la larghezza della scheda (${v30.largo && v30.largo.riga} px su ${v30.largo && v30.largo.griglia}) — prima restava in una colonna, a 390 px un bottone per riga`, JSON.stringify(v30.largo), "largo");
   dice(v30.m.piedi.length === 24 && v30.m.piedi.every((h) => Math.abs(h - 4.8) < 0.1), `⛔ a 30° la simulazione lascia in piedi il gradino non raggiunto: ${v30.m.piedi.length} pezzi alti ${[...new Set(v30.m.piedi)].join(", ")} m (attesi 24 da 4,8)`, JSON.stringify(v30.m.piedi.slice(0, 4)));
   dice(v30.m.blocchi < v0.m.blocchi * 0.7, `⛔ e quella roccia non parte: ${v30.m.blocchi} blocchi lanciati contro ${v0.m.blocchi} a 0°`, `${v30.m.blocchi}/${v0.m.blocchi}`, "piede");
   dice(v30.m.gittata > v0.m.gittata * 1.5, `⛔ la roccia sopra l'uscita parte più veloce (spalla più sottile): gittata media ${v30.m.gittata} m contro ${v0.m.gittata} a 0°`, `${v30.m.gittata}/${v0.m.gittata}`, "spalla");
@@ -84,12 +88,12 @@ if (!nonMisurati.length) {
   dice(v0.m.piedi.length === 0 && v0.m.vistiDopo === 0, "a 0° nessun gradino: le volate verticali non cambiano", JSON.stringify(v0.m.piedi));
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 8;
+const ATTESE = 9;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato foro che esce dalla parete: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
-  const VOLUTI = ["scheda", "piede", "spalla", "visibile"], mancati = VOLUTI.filter((x) => !caduti.has(x));
+  const VOLUTI = ["scheda", "piede", "spalla", "visibile", "largo"], mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
   console.log(buona ? "✔ CONTROPROVA OK: col difetto rimesso il banco cade dove deve" : "✘ CONTROPROVA NON DISTINGUE");

@@ -768,7 +768,7 @@ body.scr-sim #tl{bottom:80px}
 /* 03/12 — «Cariche nel tempo» anche sullo schermo, dentro la riga della MIC: lo stesso disegno del foglio
    (`diagrammaTempiPerFoglio`), ridipinto coi colori della scheda. Aperta, quella riga prende tutta la larghezza: in una
    colonna da 160 px le cifre dell'asse scenderebbero a quattro pixel. */
-.sv-row.open:has(.sv-tempi){grid-column:1/-1}
+.sv-row.open:has(.sv-tempi),.sv-row.open:has(.sv-foro){grid-column:1/-1}   /* 03/12: anche le righe coi bottoni dei fori, aperte, prendono tutta la larghezza (a 390 px stavano in 160 px, un bottone per riga) */
 /* ⏱️ 03/12, seconda passata a 320 px: disegnato a 360 e stretto nella colonna del testo (200 px) le cifre dell'asse
    scendevano a 5 px. Adesso si disegna alla larghezza VERA della riga aperta (`_larghezzaTempi`), e sotto i 320 non si
    stringe più: scorre di lato nel suo riquadro, come la tabella dei fori. */
