@@ -30,8 +30,8 @@ diametro 102 mm, calcare, diagonale 42/84 ms, 2 file da 12 fori.
 |---|---|---|
 | ✅ **inclinazione 0° → 30°** (il foro esce dalla parete) — **collegata il 03/12** | prima: nessuno. Ora: la scheda dice in rosso «Fori che escono dalla parete» (dopo 6,0 m di foro, a 5,2 m); restano in piedi 4,8 m di gradino non rotto; i blocchi lanciati scendono da 2.400 a 1.261; la gittata media passa da 6,4 a 25,9 m (la roccia sopra l'uscita ha una spalla sottile) | foro che sfora la faccia: il gas sfoga, il piede non si rompe, proiezioni dalla parete |
 | **sottoperforazione 0,9 → 0 m** | **nessuno** | piede non rotto, gradino al piede |
-| **borraggio 2,2 → 4,0 m** | **nessuno** | meno proiezioni dall'alto, testa del gradone più grossa |
-| **borraggio 2,2 → 0,8 m** | **nessuno** | cratere e proiezioni verso l'alto |
+| ✅ **borraggio 2,2 → 4,0 m** — **collegato il 03/12** | prima: nessuno. Ora i sassi dalla bocca salgono a 9 m/s invece di 20 (la massa della volata non cambia) | meno proiezioni dall'alto, testa del gradone più grossa |
+| ✅ **borraggio 2,2 → 0,8 m** — **collegato il 03/12** | prima: nessuno. Ora i sassi dalla bocca salgono a 74 m/s invece di 20 | cratere e proiezioni verso l'alto |
 | **diametro 102 → 140 mm** (stessa carica) | **nessuno** | a carica fissa la colonna diventa più corta e concentrata in basso |
 | carica 58 → 90 kg | solo la pezzatura (x50 −25 %); **gittata e velocità identiche** | più energia: gittata e velocità più alte |
 | calcare → granito | solo la pezzatura (x50 +7 %); **gittata identica** | roccia più densa e dura: meno gittata |
@@ -98,3 +98,23 @@ verticali sono identiche a prima (provato).
 - quando il gas sfoga dalla faccia, nella realtà la spinta sul resto della roccia cala. Il modello di Roth vale per
   la carica confinata, e questo calo non è rappresentato;
 - la gittata di 25,9 m è quindi un tetto, non una previsione.
+
+### Borraggio e sassi dalla bocca del foro (03/12)
+
+**Prima.** I sassi volanti di ogni foro partivano verso l'alto fra 8 e 15 m/s, qualunque fosse il borraggio.
+
+**Come funziona adesso.** Partono con la velocità del cratering di Richards & Moore, `v = kf·(√q/borraggio)^1,3`.
+È la stessa riga da cui `stimaGittata` ricava la gittata e quindi gli anelli di sgombero: v²/g è proprio quella
+gittata, e il modulo la restituisce come `vColletto`. Così la scena 3D e gli anelli di sgombero raccontano lo stesso
+borraggio.
+
+**Dettagli del lancio:**
+- l'alzata è fissa per sasso, fra 52° e 68°, perché il cratering lancia verso l'alto;
+- l'estrazione del caso è la stessa di prima, quindi la massa della volata è identica alla cifra (provato);
+- senza i dati per la stima (carica, borraggio, diametro illeggibili) restano gli 8–15 m/s di prima. La scheda dice
+  già perché la stima non si calcola.
+
+**Banco:** `genesi-borraggio-proiezioni.mjs`, con la controprova.
+
+**Che cosa NON fa ancora.** Un borraggio lungo in cava lascia anche una testa del gradone meno rotta (blocchi più
+grossi in alto). La pezzatura per quota non è nel modello.

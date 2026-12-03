@@ -43606,6 +43606,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([f({ B: 3, H: 10, L: 8, incl: 0 }).piedeNonRotto, f({ B: 3, H: 10, L: 10, incl: 30 }).spallaA(3)], [2, 3 - 3 * Math.tan(Math.PI / 6)], "foro corto: resta il piede che non raggiunge; e la spalla a ogni profondità");
     eq([f({ B: 3, H: 10, L: 10, incl: null }), f({ B: null, H: 10, L: 10, incl: 0 }), f({ B: 3, H: 10, L: 10, incl: 95 })], [null, null, null], "⛔ un'inclinazione o una spalla illeggibili non sono «verticale»: null");
   });
+  test("⛔ Genesi · stimaGittata dà la velocità dei sassi dalla bocca (vColletto): v²/g è la gittata del cratering, e cresce col borraggio corto", () => {
+    const cat = { esplosivo: { densita_gcc: 0.8 }, roccia: { ucs: 100 } }, P = { kg: 58, stem: 2.2, diam: 102, B: 3, ucs: 100, incl: 0 };
+    const a = genesi.stimaGittata(P, cat), corto = genesi.stimaGittata({ ...P, stem: 0.8 }, cat), lungo = genesi.stimaGittata({ ...P, stem: 4 }, cat);
+    const kf = a.kf, ql = Math.PI / 4 * 0.102 ** 2 * 800, lcr = (kf * kf / 9.81) * Math.pow(Math.sqrt(ql) / 2.2, 2.6);
+    eq(Math.abs(a.vColletto - Math.sqrt(lcr * 9.81)) < 1e-6, true, "la velocità è la stessa riga del cratering di Richards & Moore, scritta come velocità: v² / g = Lcr");
+    eq(corto.vColletto > a.vColletto * 3 && lungo.vColletto < a.vColletto * 0.6, true, `borraggio 0,8 → ${corto.vColletto.toFixed(1)} m/s, 2,2 → ${a.vColletto.toFixed(1)}, 4,0 → ${lungo.vColletto.toFixed(1)}: il borraggio corto lancia, quello lungo trattiene`);
+    eq(genesi.stimaGittata({ ...P, stem: null }, cat).vColletto, undefined, "⛔ senza borraggio la stima non si calcola, e non c'è una velocità da dare al 3D");
+  });
   test("Genesi · dissolvenzaFinale: la polvere esce di scena negli ultimi secondi, a zero esatto alla fine", () => {
     const f = genesi.dissolvenzaFinale, D = genesi.DISSOLVENZA_FINALE_MS;
     eq([f(0, 20000), f(20000 - D, 20000), f(20000 - D - 1, 20000)], [1, 1, 1], "prima della finestra finale la polvere è quella della simulazione");
@@ -44741,7 +44749,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const base = g({});
     eq([r2(base.Lpred), base.Dmez === 2 * base.Lpred, base.Dper === 4 * base.Lpred, base.mech0[0], r2(base.mech0[1]), Math.round(base.kf * 1000) / 1000, Math.round(base.sdob * 1000) / 1000, base.calcolabile, base.che, base.come],
       [103.68, true, true, "McKenzie", 103.68, 17.795, 1.411, true, "", ""], "⛔ la volata di tutti i giorni: 103,68 m (McKenzie), mezzi a due volte e persone a quattro volte ESATTE, kf 17,795 e confinamento 1,411");
-    eq(Object.keys(base).sort(), ["Dmez", "Dper", "Lpred", "calcolabile", "che", "come", "kf", "mech0", "sdob"], "nove campi, quelli che la scena 3D, i KPI e la scheda leggono da sempre");
+    eq(Object.keys(base).sort(), ["Dmez", "Dper", "Lpred", "calcolabile", "che", "come", "kf", "mech0", "sdob", "vColletto"], "dieci campi: i nove che la scena 3D, i KPI e la scheda leggono da sempre, più `vColletto` (03/12), la velocità del cratering che fa partire i sassi volanti del 3D");
     /* ⛔ dove un ingresso manca: `null`, la ragione, e MAI una distanza di sgombero */
     const manca = [g({ stem: null }), g({ kg: null }), g({ diam: null }), g({ stem: "abc" }), g({ diam: 0 })];
     eq(manca.map((x) => [x.Lpred, x.Dmez, x.Dper, x.mech0, x.calcolabile]), Array(5).fill([null, null, null, null, false]), "⛔ senza borraggio, senza carica, senza diametro (vuoti, «abc», zero): gittata e sgomberi `null` — una distanza di sgombero non si inventa");

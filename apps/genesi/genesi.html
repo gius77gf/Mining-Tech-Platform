@@ -2247,6 +2247,7 @@ function buildSim(){
          progetto (fattore massimo 4) è una GUARDIA NUMERICA, non fisica: a spalla zero la legge darebbe infinito.
      Lunghezza del foro = profondità + sottoperforazione, come nella vista raggi-X; l'inclinazione è quella del foro
      o del progetto, con la stessa lettura della vista raggi-X. */
+  const _fe = flyrockEst(), _vCol = (_fe && _fe.calcolabile && Number.isFinite(_fe.vColletto) && _fe.vColletto>0) ? _fe.vColletto : null;   // 03/12: vedi i sassi volanti qui sotto
   const piedi = [];
   for(const f of fori){
     const nC = Q.chunk;
@@ -2265,9 +2266,20 @@ function buildSim(){
       if(_sl && (f.h - py) > _fineForo) continue;
       const _bLoc = _sl ? _sl.spallaA(Math.min(Math.max(f.h - py, _zStemV), _fineForo)) : SPALLA;
       const _spallaFac = Math.min(4, SPALLA / Math.max(_bLoc, 0.25*SPALLA));
-      const vz = -(CAL.distacco.vzM_s[0] + rng()*(CAL.distacco.vzM_s[1]-CAL.distacco.vzM_s[0])) * depthFac * (0.8+0.4*pfN) * heaveFac * _fwdFac * _spallaFac;
-      const vy = fly ? (CAL.distacco.flyrockVyM_s[0]+rng()*(CAL.distacco.flyrockVyM_s[1]-CAL.distacco.flyrockVyM_s[0]))
+      let vz = -(CAL.distacco.vzM_s[0] + rng()*(CAL.distacco.vzM_s[1]-CAL.distacco.vzM_s[0])) * depthFac * (0.8+0.4*pfN) * heaveFac * _fwdFac * _spallaFac;
+      /* ⏱️ 03/12 — I SASSI VOLANTI PARTONO DAL BORRAGGIO, NON DA UN INTERVALLO FISSO. Prima partivano tutti a 8–15 m/s
+         verso l'alto qualunque fosse il borraggio (misurato: «volo max» 14,68 m/s con 0,8 m come con 4 m). Ora la
+         velocità è quella del cratering di Richards & Moore che la stima della gittata già usa (`vColletto`): un
+         borraggio corto li fa partire molto più forte, uno lungo quasi li ferma. Il numero estratto è lo stesso
+         `rng()` di prima (la sequenza del caso non cambia, quindi la massa della volata resta identica); l'alzata
+         è fissa per sasso, fra 52° e 68°, perché il cratering lancia verso l'alto. Senza i dati per la stima (carica,
+         borraggio, diametro illeggibili) restano gli 8–15 m/s di prima: è il cartone, la stima lo dice altrove. */
+      const _rFly = fly ? rng() : 0;
+      const _elev = (52.5 + 15*c/Math.max(1, CAL.distacco.flyrockPerForo-1))*Math.PI/180;
+      const _vFly = (fly && _vCol!==null) ? _vCol*(0.55+0.45*_rFly) : null;
+      const vy = fly ? (_vFly!==null ? _vFly*Math.sin(_elev) : (CAL.distacco.flyrockVyM_s[0]+_rFly*(CAL.distacco.flyrockVyM_s[1]-CAL.distacco.flyrockVyM_s[0])))
                      : rng()*0.6;
+      if(_vFly!==null) vz = -_vFly*Math.cos(_elev);                // il sasso volante va in avanti con la stessa velocità, all'alzata del cratering
       let vx = (rng()-0.5)*2*CAL.distacco.vxJitterM_s;
       if(_seq==='diagonale') vx += _versoPartenza*(-vz)*0.18;    // echelon: deriva verso il lato di partenza
       else if(_seq==='vcut') vx += (_cxB-f.x)*0.14;              // V: converge al centro

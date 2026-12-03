@@ -516,6 +516,8 @@ const BANCHI = [
   ['sintesi della riconciliazione di Genesi · controprova', 'genesi-riconciliazione-sintesi.mjs', ['--controprova'], true],
   ["il foro di Genesi che esce dalla parete cambia la volata: scheda, gradino non rotto, gittata", 'genesi-foro-esce-parete.mjs', []],
   ['foro che esce dalla parete di Genesi · controprova', 'genesi-foro-esce-parete.mjs', ['--controprova'], true],
+  ["il borraggio di Genesi decide quanto volano i sassi dalla bocca", 'genesi-borraggio-proiezioni.mjs', []],
+  ['borraggio e proiezioni di Genesi · controprova', 'genesi-borraggio-proiezioni.mjs', ['--controprova'], true],
   ["in Genesi il numero mostrato in un campo non diventa un altro numero nel progetto", 'genesi-campo-riletto.mjs', []],
   ['campo riletto di Genesi · controprova', 'genesi-campo-riletto.mjs', ['--controprova'], true],
   ['campo riletto di Genesi · controprova (esplosivo totale)', 'genesi-campo-riletto.mjs', ['--controprova=derivato'], true],

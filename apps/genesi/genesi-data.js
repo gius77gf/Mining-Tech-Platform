@@ -4770,7 +4770,7 @@ export function stimaGittata(progetto, catalogo){
        meccanismo no: chi lo stampa deve chiederselo, se no scriverebbe un
        meccanismo dominante inventato quanto il burden. */
     return { Lpred:_g.Lpred, Dmez:2*_g.Lpred, Dper:4*_g.Lpred,
-      mech0:_g.meccanismoNoto?_altri[0]:null, kf, sdob, calcolabile:true, che:'', come:'' };
+      mech0:_g.meccanismoNoto?_altri[0]:null, kf, sdob, vColletto:Math.sqrt(Lcr*g9), calcolabile:true, che:'', come:'' };
   }
   const mech=[['face burst',lff(_B)]].concat(_altri).sort((a,b)=>b[1]-a[1]);
   const Lpred=Math.min(mech[0][1],Llund);
@@ -4779,7 +4779,11 @@ export function stimaGittata(progetto, catalogo){
      clearance distances to plant and equipment and this be doubled again to determine minimum clearance distances
      for personnel». Gli stessi autori la chiamano «rule of thumb»: è una regola pratica, non un'analisi di rischio
      (McKenzie 2018: il fattore va scelto con una valutazione formale). Nessuna norma italiana letta dà un numero. */
-  return { Lpred, Dmez:2*Lpred, Dper:4*Lpred, mech0:mech[0], kf, sdob,
+  /* 03/12 — `vColletto`: la velocità di partenza dei sassi dalla BOCCA del foro (cratering di Richards & Moore,
+     v = kf·(√q/borraggio)^1,3), cioè quella la cui gittata a 45° è il `Lcr` qui sopra: v² / g = Lcr. Nessuna formula
+     nuova — la stessa riga, espressa come velocità — perché il 3D la usa per far partire i sassi volanti, e così la
+     scena e gli anelli di sgombero raccontano lo STESSO borraggio (docs/GENESI_CAUSA_EFFETTO.md). */
+  return { Lpred, Dmez:2*Lpred, Dper:4*Lpred, mech0:mech[0], kf, sdob, vColletto:Math.sqrt(Lcr*g9),
     calcolabile:true, che:'', come:'' };
 }
 
