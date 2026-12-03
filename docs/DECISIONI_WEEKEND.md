@@ -4577,7 +4577,11 @@ corretta a mano resta com'è e la regola non la riscrive.
 **Le strade.**
 - **A — la regola per foro** (consigliata): con la carica automatica accesa, ogni foro **senza** una carica scritta a
   mano riceve quella della sua geometria; se non c'è posto per la carica, il foro la dice «non calcolabile» con la
-  ragione («il borraggio è più lungo del foro»). I progetti in cui nessun foro ha una profondità sua restano identici.
+  ragione («il borraggio è più lungo del foro»). Restano identici i progetti in cui nessun foro ha una geometria sua
+  — profondità, borraggio o diametro (sono i tre valori da cui la regola ricava la carica): la volata d'esempio è così.
+  Cambia invece la carica dei fori che ne hanno una, ed è proprio lo scopo.
+  Misurato il 03/12 con la funzione vera, contro i 60 kg del progetto d'esempio: diametro suo 89 mm → 46 kg, borraggio
+  suo 3 m → 55 kg, profondità sua 8 m → 47 kg.
 - **B — solo la seconda metà**: niente regola per foro, ma la carica impossibile diventa «non calcolabile».
 - **C — lasciare com'è.**
 - E una domanda separata, più grande: lo **stato bagnato per foro**, con un esplosivo diverso nei fori bagnati.
