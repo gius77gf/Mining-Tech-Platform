@@ -1964,6 +1964,31 @@ function worldJitter(g, off, amp){
   }
   g.computeVertexNormals(); return g;
 }
+/* ⏱️ 03/12 (fondatore: l'estetica è «molto migliorabile») — LE FIRME DI UN FRONTE VERO, COME TINTA PER VERTICE.
+   La ricerca sull'aspetto dei fronti (research_notes/Estetica fronte e sparo concorrenti/fronte_di_cava.md, foto
+   lette) dà tre firme che nessuna trama contiene, perché sono a scala del gradone: le COLATURE verticali che partono
+   dalla cresta (arancio-brune nel calcare), la fascia di terreno alterato in CRESTA (il cappellaccio, bruno-rossiccio),
+   e il PIEDE scurito dal detrito. Qui sono una moltiplicazione del colore della trama, calcolata dal punto nel MONDO —
+   come l'increspatura — così combacia fra un pannello e l'altro e col banco dietro. Il piano in cima (normale verso
+   l'alto) resta com'è: le colature stanno sulla parete. Intensità tenute basse e scritte qui: sono una scelta di
+   resa, non una misura. */
+function tintaFronte(wx, wy, wz, H, inCima){
+  let r=1, g=1, b=1; if(inCima) return [r,g,b];
+  const u = Math.max(0, Math.min(1, wy/Math.max(1,H)));                       // 0 al piede, 1 in cresta
+  const s = Math.max(0, vnoise3(wx*0.95, 3.3, wz*0.4)-0.46)/0.54;              // dove scende una colatura (circa un metro lungo x)
+  const st = Math.pow(s,1.2) * Math.pow(u,0.5) * 0.62;                          // più forte in alto, si spegne scendendo
+  r*=1-st*0.48; g*=1-st*0.66; b*=1-st*0.86;                                    // arancio-bruno e più scuro (acqua e ossidi): toglie più blu che rosso
+  const c = Math.max(0, Math.min(1, (wy-(H-0.9))/0.9));                         // cappellaccio: l'ultimo metro scarso
+  r*=1-0.10*c; g*=1-0.22*c; b*=1-0.34*c;
+  const pd = Math.max(0, 1-wy/1.4);                                             // piede: il metro e mezzo più basso
+  r*=1-0.16*pd; g*=1-0.16*pd; b*=1-0.14*pd;
+  return [r,g,b];
+}
+function coloraFronte(g, off, H){
+  const a=g.attributes.position.array, n=g.attributes.normal.array, col=new Float32Array(a.length);
+  for(let i=0;i<a.length;i+=3){ const c=tintaFronte(a[i]+off.x, a[i+1]+off.y, a[i+2]+off.z, H, n[i+1]>0.7); col[i]=c[0]; col[i+1]=c[1]; col[i+2]=c[2]; }
+  g.setAttribute('color', new THREE.BufferAttribute(col,3)); return g;
+}
 /* colore roccia derivato dal litotipo del progetto (fronte di basalto ≠ fronte di arenaria) */
 /* ⛔ `shade` (il colore della roccia dal litotipo) è salita in `./genesi-data.js`, blocco G27 (10/09). */
 function lithoTint(){ const r=(typeof selRoccia==='function')&&selRoccia(); return (r&&r.tint)||0x9a8a6a; }
@@ -2600,10 +2625,10 @@ function buildScene(){
      sulla testata restava un gradino scuro e frastagliato. Qui la griglia del banco cade sugli stessi punti dei
      pannelli (passo INTERASSE/4 in lunghezza, H/7 in altezza, SPALLA/3 in profondità) e lo spostamento è la stessa
      funzione del punto nel mondo: sulla giunzione i vertici coincidono e la superficie è una sola. */
-  const _bSegX = Math.max(8, Math.round(Lm/INTERASSE)*4), _bSegZ = Math.max(3, Math.round(9/(SPALLA/3)));
-  const _benchPos = new THREE.Vector3(Lm/2, H/2, DPT+4.5+maxCz), _benchGeo = worldJitter(new THREE.BoxGeometry(Lm, H, 9, _bSegX, 7, _bSegZ), _benchPos, 0.62);
+  const _bSegX = Math.max(16, Math.round(Lm/INTERASSE)*8), _bSegZ = Math.max(3, Math.round(9/(SPALLA/3)));
+  const _benchPos = new THREE.Vector3(Lm/2, H/2, DPT+4.5+maxCz), _benchGeo = coloraFronte(worldJitter(new THREE.BoxGeometry(Lm, H, 9, _bSegX, 14, _bSegZ), _benchPos, 0.62), _benchPos, H);
   uvDelMondo(_benchGeo, _benchPos);
-  const bench = new THREE.Mesh(_benchGeo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0));
+  const bench = new THREE.Mesh(_benchGeo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0)); bench.material.vertexColors = true;
   bench.position.copy(_benchPos); bench.castShadow = true; bench.receiveShadow = true; staticGroup.add(bench); quotaBench = bench;
   /* nuovo fronte rivelato (taglio fresco, piu scuro e saturo) */
   /* ⏱️ 29/11 (nona parte) — LA PARETE NUOVA STA DAVANTI AL BANCO, NON CI PASSA ATTRAVERSO. Era 5 cm davanti alla
@@ -2683,13 +2708,14 @@ function buildScene(){
   const _estremi = new Map(); for(const f of SIM.fori){ const k=f.zoff||0, e=_estremi.get(k)||{ min:Infinity, max:-Infinity }; e.min=Math.min(e.min,f.x); e.max=Math.max(e.max,f.x); _estremi.set(k,e); }
   for(const f of SIM.fori){
     const _e = _estremi.get(f.zoff||0), _xL = (f.x===_e.min) ? Math.min(0, f.x-INTERASSE/2) : f.x-INTERASSE/2, _xR = (f.x===_e.max) ? Math.max(Lm, f.x+INTERASSE/2) : f.x+INTERASSE/2;
-    const _pw = _xR-_xL, _segX = Math.max(2, Math.round(_pw/(INTERASSE/4)));
-    const pgeo = new THREE.BoxGeometry(_pw, f.h, SPALLA, _segX, 7, 3);
+    const _pw = _xR-_xL, _segX = Math.max(4, Math.round(_pw/(INTERASSE/8)));   // 03/12: otto passi per interasse (erano quattro), per le colature strette
+    const pgeo = new THREE.BoxGeometry(_pw, f.h, SPALLA, _segX, 14, 3);
     /* fondatore 25/07: l'inclinazione riguarda i FORI, il fronte resta com'e' */
     const pos = new THREE.Vector3((_xL+_xR)/2, f.h/2, SPALLA/2 + f.cz + (f.zoff||0));
     worldJitter(pgeo, pos, 0.62);
     uvDelMondo(pgeo, pos);
-    const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0); pm.transparent = true;   // per la vista raggi-X
+    coloraFronte(pgeo, pos, H);
+    const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0); pm.transparent = true; pm.vertexColors = true;   // per la vista raggi-X; le colature (03/12)
     const m = new THREE.Mesh(pgeo, pm);
     m.position.copy(pos);
     m.castShadow = true; m.receiveShadow = true;
@@ -2703,9 +2729,9 @@ function buildScene(){
   for(const pd of (SIM.piedi||[])){
     const m0 = panels[pd.i]; if(!m0) continue;
     const w = m0.userData.xR - m0.userData.xL, gp = new THREE.Vector3((m0.userData.xL+m0.userData.xR)/2, pd.h/2, SPALLA/2 + pd.cz + pd.zoff);
-    const geo = worldJitter(new THREE.BoxGeometry(w, pd.h, SPALLA, Math.max(2, Math.round(w/(INTERASSE/4))), Math.max(1, Math.round(pd.h/(H/7))), 3), gp, 0.62);
+    const geo = coloraFronte(worldJitter(new THREE.BoxGeometry(w, pd.h, SPALLA, Math.max(4, Math.round(w/(INTERASSE/8))), Math.max(1, Math.round(pd.h/(H/14))), 3), gp, 0.62), gp, H);
     uvDelMondo(geo, gp);
-    const pm = new THREE.Mesh(geo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0));
+    const pm = new THREE.Mesh(geo, matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0)); pm.material.vertexColors = true;
     pm.position.copy(gp); pm.castShadow = true; pm.receiveShadow = true; pm.visible = false; pm.userData.piede = pd;
     dynGroup.add(pm); m0.userData.piede = pm;
   }
@@ -9575,6 +9601,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2AlignGuide(){return d2AlignGuide},
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
+    get tintaFronte(){ let conColore=0, scuri=0, tot=0; for(const p of panels){ const c=p.geometry.attributes.color; if(!c||!p.material.vertexColors) continue; conColore++; for(let i=2;i<c.array.length;i+=3){ tot++; if(c.array[i]<0.8) scuri++; } } return { pannelli:panels.length, conColore, quotaScura:tot?+(scuri/tot).toFixed(3):0 }; },   // 03/12: colature, cappellaccio, piede
     get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },
     get bocche(){ return { fori:SIM?SIM.fori.length:0, costruite:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent).length, visibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.parent && p.userData.bocca.visible).length, connettori:panels.filter(p=>p.userData.bocca && p.userData.bocca.userData.rete && p.userData.bocca.userData.rete.parent).length, connettoriVisibili:panels.filter(p=>p.userData.bocca && p.userData.bocca.userData.rete && p.userData.bocca.userData.rete.parent && p.userData.bocca.userData.rete.visible).length }; },   /* «costruite» = dentro la scena, non solo create */   // 03/12: le bocche dei fori sul gradone   // 03/12: i gradini non rotti in vista (banco genesi-foro-esce-parete)
     get xrayCyls(){return xrayCyls}, holeInfoShow, buildTicks,
