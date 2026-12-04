@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **70**, e **53** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 82; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **71**, e **54** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 83; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1210,6 +1210,7 @@ momento.
 | **80** | Genesi: nella simulazione 3D la velocità della roccia ha un tetto fisso, quindi più carica non la fa andare più lontano; proposta: la legge di velocità del Bureau of Mines (Roth 1979), che dipende da carica per metro, spalla, densità della roccia ed esplosivo (03/12) | da decidere: legge di Roth in proporzione alla volata tipica (consigliata), legge di Roth in valore assoluto, o lasciare com'è (vedi la sezione 80) |
 | **81** | Genesi: il ritardo fra le file. La scheda chiama «ben disteso» 8–14 ms per metro di spalla e «al limite» oltre 14, senza fonte; la tabella di Konya (manuale FHWA, letta) dà il cumulo sparso fra 13 e 20 ms/m. La simulazione fa andare la roccia meno lontano con più ritardo, al contrario di tutte le fonti (03/12) | da decidere: allineare scheda e simulazione a Konya (consigliata), solo la scheda, o lasciare com'è (vedi la sezione 81) |
 | **82** | Genesi: il piano di carico (CSV) non porta l'inclinazione dei fori e non avvisa di quelli che escono dalla parete, mentre scheda, foglio e piano d'innesco sì; le sue colonne le legge Campo (04/12) | da decidere: una colonna «inclinazione» e una «nota» in coda (Campo le ignorerebbe), oppure lasciare il CSV com'è (vedi la sezione 82) |
+| **83** | Genesi: la terza fila. Il manuale di Konya (FHWA, letto) dice che dalla terza fila in poi la roccia davanti aggiunge resistenza e confinamento, e per questo consiglia una spalla più corta (0,9 volte) per le file dalla terza in poi; nella simulazione la terza fila parte veloce come la prima (04/12) | da decidere: rallentare la terza fila in proporzione (0,9), oppure solo un avviso nella scheda, oppure lasciare com'è (vedi la sezione 83) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4890,3 +4891,33 @@ del fronte la disegna sempre («FRONTE — faccia libera»).
   profilo. Cambia il file di **tutte** le volate (oggi una volata a fori verticali esce identica byte per byte), per
   questo è una scelta e non una correzione.
 
+## 83. Genesi: la terza fila e quelle dopo
+
+**Che cosa dice la fonte** ([letto], manuale di Konya per la FHWA, 1992, paragrafo 6.1.2 e tabella 6.2). Quando le
+file sono tre o più, è più difficile rompere le ultime, perché le file sparate prima **aggiungono resistenza e
+confinamento**. Succede soprattutto quando i tempi non sono giusti, e nei tiri contro il materiale già sparato e non
+ancora rimosso. Per questo Konya consiglia di **accorciare la spalla** dalla terza fila in poi: la spalla di progetto
+per 0,9.
+
+**Che cosa fa oggi Genesi.**
+- La maglia ha una spalla sola per tutte le file: la terza fila ha la stessa spalla delle prime due.
+- Nella simulazione la terza fila parte **veloce come la prima**. Non c'è nessun confinamento per fila.
+- Misurato con `genesi-causa-effetto.mjs` (04/12), passando da 2 a 3 file:
+  - la gittata media scende del 24 %, ma solo perché la terza fila parte più indietro;
+  - la velocità in avanti non cambia (9,91 m/s in tutt'e due i casi).
+- La scheda non dice niente sulla terza fila.
+
+**Perché non l'ho cambiato da solo.** Konya dà una regola di **progetto** (accorciare la spalla), non una legge su
+quanto rallenta la roccia. Tradurla in una velocità è una scelta di modello. Le ricerche di questi giorni non hanno
+trovato misure da campo pubblicate (per esempio dai sensori di movimento) su quanto si sposta ogni fila.
+
+**Le strade.**
+- **A — rallentare la terza fila in proporzione.** Con la legge già usata per la spalla (velocità circa come 1/spalla,
+  Roth 1979), una spalla che «si sente» più lunga di 1/0,9 dà velocità per 0,9 dalla terza fila in poi. È una
+  traduzione mia della regola di Konya, e andrebbe scritta come tale.
+- **B — solo un avviso nella scheda**, in giallo, con tre file o più e la stessa spalla: «dalla terza fila Konya
+  consiglia una spalla di 0,9·B». La simulazione resta com'è.
+- **C — lasciare com'è.**
+
+Le due strade A e B si possono anche fare insieme. In tutti i casi la riga «2 → 3 file» di
+`docs/GENESI_CAUSA_EFFETTO.md` dice già che oggi il confinamento delle file posteriori non è nel modello.

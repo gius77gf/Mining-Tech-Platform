@@ -1,6 +1,6 @@
 # Genesi — che cosa cambia davvero nello sparo simulato
 
-*Misurato il 03/12 con `apps/deepwork-id/tests/browser/genesi-causa-effetto.mjs`, su richiesta del fondatore.*
+*Misurato il 03/12 con `apps/deepwork-id/tests/browser/genesi-causa-effetto.mjs`, su richiesta del fondatore. Rilanciato il 04/12: le cifre sono le stesse. Il 04/12 sono state controllate con le fonti anche le cinque righe ancora «da verificare» (note in `research_notes/Causa ed effetto nella volata/Leve da verificare.md`; il manuale di Konya letto direttamente).*
 
 ## Perché
 
@@ -37,13 +37,13 @@ diametro 102 mm, calcare, diagonale 42/84 ms, 2 file da 12 fori.
 | calcare → granito | solo la pezzatura (x50 +7 %); **gittata identica**: la densità non entra nella velocità, **decisione 80** | roccia più densa e dura: meno gittata |
 | spalla 3 → 4 m | gittata −21 %, velocità −4 %, x50 +25 %, rigonfiamento −17 % | verso giusto |
 | interasse 3,5 → 4,5 m | gittata −16 %, velocità −11 %, x50 +21 %, allargamento +29 % | verso giusto |
-| profondità 10 → 14 m | gittata +7 %, velocità −11 %, x50 +32 % | da verificare |
+| profondità 10 → 14 m (stessi 58 kg) | gittata +7 %, velocità −11 %, x50 +32 % | ✅ **verso coerente, controllato il 04/12.** A chili fissi la stessa carica rompe più roccia, il consumo specifico scende e i blocchi vengono più grossi. La tabella 6.5 di Konya ([letto]) dice un'altra cosa, che vale a carica proporzionata: col rapporto altezza/spalla da 3,3 a 4,7 la pezzatura passa da «buona» a «eccellente», e oltre 4 non si guadagna più niente. Quindi la prova misura la carica, non l'altezza. Nessuna misura pubblicata del lancio in funzione dell'altezza del gradone |
 | ANFO → emulsione | gittata −23 %, x50 +18 % | ✅ **verso verificato il 03/12: è giusto.** A parità di CHILI l'emulsione del catalogo ha meno energia per chilo dell'ANFO (RWS 77 contro 100), e Kuznetsov dà blocchi più grossi. In cava però si riempie lo stesso foro, e l'emulsione è più densa (1,20 contro 0,82): nello stesso foro entrano circa il 46 % di chili in più, e allora i blocchi vengono più fini. La prova della tabella teneva fissi i chili: era sbagliata l'aspettativa, non il modello |
-| ritardo fra fori 42 → 17 ms | gittata −10 %, durata −51 % | da verificare |
+| ritardo fra fori 42 → 17 ms | gittata −10 %, durata −51 %, x50 uguale | ⚠️ **non verificabile, 04/12.** Con l'interasse di 3,5 m sono 12 e 4,9 ms per metro. Konya (tabella 6.6, [letto]) consiglia per alcuni calcari 1,5–1,8 ms per piede di interasse, cioè 17–21 ms qui: 17 ms è nella sua finestra, 42 ms ne è fuori. Konya ([letto]) dice anche che i fori sparati insieme danno blocchi più grossi di quelli ritardati. Sul lancio non dice niente, e le altre fonti trovate sono [seconda mano] e non danno misure da campo. La pezzatura della simulazione non dipende da questo ritardo |
 | ritardo fra file 84 → 150 ms | gittata **−8 %** | con più ms/m la seconda fila dovrebbe lanciare di più in avanti: **verso da verificare**. ⚠️ Le fonti non sono d'accordo: la scheda chiama «ben disteso» 8–14 ms/m senza fonte, una dispensa del 1994 (che si dichiara non revisionata) dà minimo ~33 e ottimo ~49 ms/m. ✅ **Ricerca chiusa il 03/12**: tutte le fonti danno il verso opposto (più ritardo → cumulo più basso e più avanti); la tabella 6.7 di Konya (letta) dà il cumulo sparso a 13–20 ms/m. Quindi il modello sbaglia il verso: **decisione 81** |
-| diagonale → riga per riga | gittata −12 %, durata +78 % | da verificare |
-| fori bagnati (ANFO) | gittata −52 %, x50 +114 % | verso giusto, misura da verificare |
-| 2 → 3 file | gittata media −24 % | da verificare |
+| diagonale → riga per riga | gittata −12 %, durata +78 % | ⚠️ **solo qualitativo, 04/12.** Nella simulazione la diagonale lancia di più perché accorcia la spalla effettiva (fattore 1/cos θ, limitato a 1,5). Le fonti trovate ([seconda mano]) dicono che lo schema a V raccoglie il cumulo al centro e uno studio dà blocchi più fini, ma nessuna misura su lancio, larghezza o altezza del cumulo. La pezzatura della simulazione non dipende dallo schema |
+| fori bagnati (ANFO) | gittata −52 %, x50 +114 % | ✅ **verso giusto, misura senza fonte (04/12).** Konya ([letto], par. 3.4.3): l'ANFO non resiste all'acqua; in un foro bagnato la detonazione è marginale ed esce «significativamente» meno energia, e verso il 9 % d'acqua è dubbio che detoni. Konya aggiunge che i fori bagnati con ANFO **lanciano sassi** (il foro fa da geyser), e questo nella simulazione non c'è. Le percentuali della simulazione vengono dalla penalità della tabella degli esplosivi, non da una misura: nessuna fonte trovata dà quanto si perde in lancio o in pezzatura. La scheda dice già il rischio di mancata detonazione |
+| 2 → 3 file | gittata media −24 %, velocità in avanti uguale | ⚠️ **verso giusto, meccanismo mancante (04/12).** Konya ([letto], par. 6.1.2 e tabella 6.2): dalla terza fila le file già sparate aggiungono resistenza e confinamento, e si consiglia una spalla di 0,9 volte. Nella simulazione la terza fila parte veloce come la prima: la gittata media scende solo perché parte più indietro. **Decisione 83** |
 
 Sopra tutte le leve, una cosa non cambia mai: **la velocità massima verso l'alto (14,68 m/s)**. Viene dai pochi
 «sassi volanti» estetici di ogni foro, che partono con un intervallo fisso qualunque cosa si scelga, anche col borraggio
