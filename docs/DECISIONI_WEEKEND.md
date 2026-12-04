@@ -4848,3 +4848,15 @@ Cambia i numeri di **tutte** le simulazioni, ed è una formula di fisica: per qu
 Cambia il verdetto della scheda su molte volate (per esempio 15 ms/m oggi è «al limite», per Konya è la fascia
 migliore): per questo non l'ho fatto da solo.
 
+**Aggiunta del 04/12: nella scheda il ritardo fra le file è giudicato in TRE posti, con tre soglie diverse.**
+| riga della scheda | che cosa dice oggi | Konya (tab. 6.7) |
+|---|---|---|
+| «Forma cumulo» | verde 8–14 ms/m, giallo 14–16 «al limite» | sparso 13,1–19,7 ms/m, fino a 33–66 per i tiri a molte file |
+| «Timing inter-fila» | verde 8–15 ms/m, giallo fino a 18, oltre «relief eccessivo» | come sopra |
+| «Relief per foro» | «letteratura: ≈8–14 ms/m tra prima e seconda fila, ≈5 tra le ultime» | è lo studio del 2021 su un solo sito |
+
+Con la strada A le tre righe direbbero la stessa cosa, con la fonte scritta accanto.
+✅ **Il ritardo fra FORI, invece, è già allineato**: la scheda dà verde fra 3 e 7 ms per metro di interasse, e la
+tabella 6.6 di Konya (letta) va da 3,0 a 6,9 secondo la roccia (calcari compatti 3,9–4,9). Lì non c'è niente da
+decidere.
+
