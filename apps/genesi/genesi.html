@@ -762,13 +762,13 @@ body.scr-sim #tl{bottom:80px}
 .sv-lab{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .sv-val{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;line-height:1.05;color:var(--tx)}
 .sv-val span{font-size:11px;font-weight:600;color:var(--mut2)}
-.sv-why{display:none;font-size:11px;color:var(--mut2);line-height:1.42;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,228,180,.14)}
+.sv-why{display:none;font-size:11px;color:var(--mut2);line-height:1.42;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,228,180,.14);overflow-wrap:anywhere}   /* 04/12: «(Richards&Moore/McKenzie)» e «A=0,06·(RMD+JF+RDI+HF)» sono parole senza spazi e sporgevano dalla riga: solo `anywhere` riduce la larghezza minima (CLAUDE.md) */
 .sv-row.open .sv-why{display:block}
 /* 03/12 — i fori che una riga della scheda nomina, da toccare: portano al foro sulla pianta (ricerca «Verifica del progetto prima del tiro»: DataBlast passa da un foro segnalato al successivo). 44 px di lato: è un bersaglio di tocco */
 /* 03/12 — «Cariche nel tempo» anche sullo schermo, dentro la riga della MIC: lo stesso disegno del foglio
    (`diagrammaTempiPerFoglio`), ridipinto coi colori della scheda. Aperta, quella riga prende tutta la larghezza: in una
    colonna da 160 px le cifre dell'asse scenderebbero a quattro pixel. */
-.sv-row.open:has(.sv-tempi),.sv-row.open:has(.sv-foro){grid-column:1/-1}   /* 03/12: anche le righe coi bottoni dei fori, aperte, prendono tutta la larghezza (a 390 px stavano in 160 px, un bottone per riga) */
+.sv-row.open{grid-column:1/-1}   /* 03/12–04/12: una riga APERTA prende tutta la larghezza della scheda. Prima solo il grafico dei tempi e le righe coi bottoni dei fori: le altre restavano in una colonna da 160 px a 390 px, il testo a capo ogni tre parole e la cella accanto allungata vuota (strumento: tests/browser/genesi-scatti-scheda.mjs) */
 /* ⏱️ 03/12, seconda passata a 320 px: disegnato a 360 e stretto nella colonna del testo (200 px) le cifre dell'asse
    scendevano a 5 px. Adesso si disegna alla larghezza VERA della riga aperta (`_larghezzaTempi`), e sotto i 320 non si
    stringe più: scorre di lato nel suo riquadro, come la tabella dei fori. */

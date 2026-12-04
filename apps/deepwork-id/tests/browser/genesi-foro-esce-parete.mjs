@@ -29,7 +29,7 @@ const DIFETTI = [
   /* la scheda che tace */
   [PAGINA, `    if(_esc.length){ const s=_es0.s;`, `    if(false){ const s=_es0.s;`],
   /* la riga aperta coi bottoni dei fori stretta in mezza scheda, come prima */
-  [PAGINA, `.sv-row.open:has(.sv-tempi),.sv-row.open:has(.sv-foro){grid-column:1/-1}`, `.sv-row.open:has(.sv-tempi){grid-column:1/-1}`],
+  [PAGINA, `.sv-row.open{grid-column:1/-1}`, `.sv-row.open:has(.sv-tempi){grid-column:1/-1}`],
   /* il gradino che non si vede */
   [PAGINA, `if(m && m.userData.piede) m.userData.piede.visible = tau >= 0;`, `if(m && m.userData.piede) m.userData.piede.visible = false;`],
 ];
