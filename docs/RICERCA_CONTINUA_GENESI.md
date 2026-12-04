@@ -6275,6 +6275,10 @@ Dedotto (non trovato): la differenza fra n = 0,7–2 e 0,6–2,2 dipende da qual
 
 ⚠️ *Nota del ciclo (28/11): ricerca lanciata con un agente veloce mentre giravano i banchi. È TUTTA di seconda mano — nessun testo primario letto — quindi è una lista di candidati, non una fonte: niente di quanto sopra entra in roadmap o in una schermata. Serve da traccia per chi leggerà Cunningham 1987/2005 alla fonte. La metà del delta (che cosa fa la nostra formula) non è qui: la fa chi ha il codice in mano, partendo dal meccanismo.*
 
+✅ *Aggiornamento del 04/12: la fonte aperta che riporta le formule è stata letta in casa (Jethro et al. 2016, eq. 3, 5
+e 7), e il delta col nostro codice è la **decisione 85** in `docs/DECISIONI_WEEKEND.md`: il fattore di maglia P manca,
+le due edizioni sono mescolate, e il limite basso è 0,7 dove la fonte dice 0,6.*
+
 ## Ricerca del 2026-11-30 — come i concorrenti mostrano lo sparo nel 3D (solo il mondo)
 
 Metodo: WebSearch (standard) su 12 query; WebFetch riuscito su due pagine [letto]. Il PDF OSMRE supera il limite di 10 MB e resta solo snippet. Nessun file del repository letto.

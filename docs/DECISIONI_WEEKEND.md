@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **72**, e **55** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 84; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **73**, e **56** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 85; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1212,6 +1212,7 @@ momento.
 | **82** | Genesi: il piano di carico (CSV) non porta l'inclinazione dei fori e non avvisa di quelli che escono dalla parete, mentre scheda, foglio e piano d'innesco sì; le sue colonne le legge Campo (04/12) | da decidere: una colonna «inclinazione» e una «nota» in coda (Campo le ignorerebbe), oppure lasciare il CSV com'è (vedi la sezione 82) |
 | **83** | Genesi: la terza fila. Il manuale di Konya (FHWA, letto) dice che dalla terza fila in poi la roccia davanti aggiunge resistenza e confinamento, e per questo consiglia una spalla più corta (0,9 volte) per le file dalla terza in poi; nella simulazione la terza fila parte veloce come la prima (04/12) | da decidere: rallentare la terza fila in proporzione (0,9), oppure solo un avviso nella scheda, oppure lasciare com'è (vedi la sezione 83) |
 | **84** | Genesi: una domanda sul mestiere. A fine volata la simulazione lascia il cumulo con altezza zero al piede della parete nuova, e sale verso il davanti (misurato il 04/12); le fonti cercate non danno misure di com'è il cumulo lì. In cava, il cumulo è appoggiato alla parete o resta una striscia di piazzale scoperto? | da rispondere: «appoggiato», «striscia scoperta» o «dipende» (vedi la sezione 84) |
+| **85** | Genesi: l'indice di uniformità della pezzatura (quanto sono simili fra loro i blocchi). Confrontato il 04/12 con una fonte aperta letta: manca il fattore di maglia (1,1 nell'esempio della fonte), la formula mescola l'edizione 1987 con un pezzo di quella 2005, e il limite basso è 0,7 dove la fonte dice 0,6. Effetto sulla volata d'esempio: x80 da 46 a 44 cm, x20 da 14 a 15 cm | da decidere: aggiungere il fattore di maglia, scegliere un'edizione sola, allineare il limite (vedi la sezione 85) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4949,3 +4950,42 @@ un comportamento che le fonti non confermano e non smentiscono.
 
 Non cambio niente finché non c'è una risposta: è una scelta sul movimento della roccia, e senza una fonte la decide
 chi la volata la vede dal vero.
+
+## 85. Genesi: l'indice di uniformità della pezzatura (Kuz-Ram)
+
+**A che cosa serve.** La pezzatura prevista non è un numero solo: è una curva. La mediana x50 dice dove sta il centro;
+l'**indice di uniformità n** dice quanto i blocchi sono simili fra loro (n alto = blocchi tutti simili, n basso =
+molta polvere e molti blocchi grossi insieme). Da n vengono l'x20 e l'x80 che il riquadro «Granulometria prevista»
+mostra.
+
+**La fonte letta** ([letto], Jethro, Ogbodo e Peter, *J. Environment and Earth Science* 6(5), 2016, PDF aperto,
+equazioni 3, 5 e 7, testo estratto in casa):
+- **Cunningham 1987** (eq. 5): n = (2,2 − 14·B/D) · √((1 + S/B)/2) · (1 − Z/B) · (0,1 + |Lb − Lt|/L)^0,1 · (L/H) ·
+  **P**, dove P è il «fattore di maglia» (nell'esempio della fonte, tabella 1: **1,1**). B, S, Z, L, H in metri; D in
+  millimetri.
+- **Cunningham 2005** (eq. 7): n = **ns** · (2 − 30·B/d) · √((1 + S/B)/2) · (1 − W/B) · (L/H)^**0,3** · C(n), dove ns
+  dipende dalla dispersione dei tempi d'innesco. Nel testo estratto l'esponente del primo termine non si legge.
+- **Intervallo**: «tipicamente da 0,6 a 2,2» (attribuito a Clark 1987).
+- Che il fattore 1,1 valga per la maglia **sfalsata** e 1,0 per quella quadrata è scritto da altre fonti, che però
+  ho visto solo [di seconda mano]: in questo articolo P vale 1,1 senza spiegazione.
+
+**Che cosa fa oggi Genesi** (`indiceUniformita` in `genesi-data.js` e `buildSim` nella pagina):
+1. usa la base del **1987** senza il fattore P: la maglia sfalsata, che è quella di partenza, non alza n;
+2. sopra quella base moltiplica il fattore **ns del 2005** (precisione dell'innesco), limitato fra 0,8 e 1,25. È un
+   miscuglio delle due edizioni che nessuna fonte riporta così;
+3. omette il termine (0,1 + |Lb − Lt|/L)^0,1: con una colonna sola di carica vale circa 1,01, quindi pesa l'1 %;
+4. tiene n fra **0,7 e 2,2**, mentre la fonte dà 0,6–2,2;
+5. la precisione di perforazione è fissa a 0,3 m (è già la **decisione 70**).
+
+**Quanto cambia.** Sulla volata d'esempio (x50 28 cm, n 1,68) il fattore 1,1 porta n a 1,85: x20 da 14,3 a 15,2 cm e
+x80 da 46,2 a 44,2 cm. La mediana non cambia.
+
+**Le strade.**
+- **A — 1987 completa**: aggiungere P (1,1 sfalsata, 1,0 quadrata) e il termine delle due cariche, togliere ns.
+- **B — 2005 completa**: passare a (2 − 30B/d) e (L/H)^0,3 con ns. Serve però leggere Cunningham 2005 alla fonte per
+  l'esponente mancante e per C(n), e l'articolo originale non si apre (403 e 404).
+- **C — come oggi più il solo fattore P**: la correzione più piccola, che lascia il miscuglio dichiarato.
+- In tutti i casi, il limite basso a **0,6** come nella fonte.
+
+Non l'ho cambiato da solo perché è una formula del motore.
+Note della ricerca: `research_notes/Causa ed effetto nella volata/Indice di uniformita Cunningham.md`.
