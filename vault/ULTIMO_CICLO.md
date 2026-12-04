@@ -1,8 +1,8 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Thu Dec  3 21:45:49 UTC 2026
-- **Commit di partenza:** 2020c3e2
+- **Avvio (UTC, da `date -u`):** Fri Dec  4 00:46:15 UTC 2026
+- **Commit di partenza:** 28698c39
 - **Ambito:** solo Genesi.
-- **Che cosa sto per fare:** le decisioni 80 (velocità di Roth) e 81 (ritardo fra le file, Konya) aspettano il
-  fondatore e non si implementano. Riparto dal «Prossimo passo atomico»: seconda passata sulle bocche dei fori (profilo
-  all'angolo di riposo, connettori di superficie fra i fori), poi le righe aperte della tabella causa-effetto.
+- **Che cosa sto per fare:** decisioni 80 e 81 in attesa del fondatore (non si implementano). Riparto dal «Prossimo
+  passo atomico»: seconda passata a 390 e 320 px sulle righe della scheda di Genesi (testi che vanno a capo male,
+  unità, righe senza spiegazione), portando prima in tests/browser lo strumento di scatto della scheda.
