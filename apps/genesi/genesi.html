@@ -6233,7 +6233,7 @@ if($('btn-innesco-xml')) $('btn-innesco-xml').onclick=()=>{
   const rows=D2.holes.slice().sort((a,b)=>(a.tDet||0)-(b.tDet||0));
   const xml=xmlPianoInnesco({ B:D2.B, S:D2.S, diam:D2.diam, esplosivo:D2.esplosivo,
     innesco:{ id:inn.id, nome:inn.nome }, sequenza:D2.sequenza, ritardo:D2.ritardo,
-    ritardoFila:D2.ritardoFila, lastDet:last, mic, prof:D2.prof, kg:D2.kg, stem:D2.stem, incl:D2.incl,
+    ritardoFila:D2.ritardoFila, lastDet:last, mic, prof:D2.prof, kg:D2.kg, stem:D2.stem, incl:D2.incl, sub:D2.sub,   // sub: 04/12, per l'avviso dei fori fuori parete
     fori:D2.holes });
   const a=document.createElement('a');
   a.href='data:application/xml;charset=utf-8,'+encodeURIComponent(xml);

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Genesi: bozza di interscambio in stile IREDES (non conformità certificata) -->
+<!-- ATTENZIONE: 1 foro esce dalla parete prima del piazzale (n. 4): con 20 gradi verso la faccia il foro la attraversa a 8.2 m di profondita'. Il gas sfoga dalla faccia (rischio di proiezioni) e sotto resta gradone non rotto. Non caricare questi fori come da progetto. -->
 <BlastPlan xmlns="urn:genesi:blastplan:draft" generator="Genesi" schema="IREDES-like/0.1">
   <PlanData>
     <MeshBurden unit="m">3.00</MeshBurden>

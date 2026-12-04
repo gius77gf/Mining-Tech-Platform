@@ -1417,6 +1417,18 @@ export function xmlPianoInnesco(p){
   if(!micOk) xml+='<!-- ATTENZIONE: la carica massima per ritardo (MIC) NON e\' calcolabile su questo '
     +'progetto, e per questo MaxInstantCharge esce senza valore invece che a zero. '
     +'Non usare questo piano per programmare i detonatori finche\' la MIC non c\'e\'. -->\n';
+  /* 04/12 — I FORI CHE ESCONO DALLA PARETE, anche qui: la stessa decisione della scheda e del foglio
+     (`foriFuoriParete`). Un commento, come quello sulla MIC: il formato dei dati non cambia, l'inclinazione per foro
+     c'è già nell'`<Inclination>` di ogni `<Hole>`. Senza la sottoperforazione la funzione la prenderebbe zero e
+     accuserebbe di «piede non raggiunto» fori sani: per questo la pagina gliela passa (`p.sub`), e se manca l'avviso
+     sul piede non si scrive. Il commento non porta mai «--» (che chiuderebbe il commento XML): solo numeri e parole. */
+  { const _ffp=foriFuoriParete(p&&p.fori, { B:p&&p.B, prof:p&&p.prof, sub:p&&p.sub, incl:p&&p.incl });
+    const _nF=(i)=>{ const o=((p&&p.fori)||[])[i]; return (o&&o.seq!=null?o.seq:i)+1; }, _el=(l)=>l.slice(0,20).map(_nF).join(', ')+(l.length>20?' e altri '+(l.length-20):'');
+    if(_ffp.esce.length) xml+='<!-- ATTENZIONE: '+_ffp.esce.length+(_ffp.esce.length===1?' foro esce':' fori escono')+' dalla parete prima del piazzale (n. '+_el(_ffp.esce)+'): '
+      +'con '+_ffp.primoEsce.incl+' gradi verso la faccia il foro la attraversa a '+(Math.round(_ffp.primoEsce.s.profUscita*10)/10)+' m di profondita\'. '
+      +'Il gas sfoga dalla faccia (rischio di proiezioni) e sotto resta gradone non rotto. Non caricare questi fori come da progetto. -->\n';
+    if(_ffp.corti.length && _num(p&&p.sub)!==null) xml+='<!-- ATTENZIONE: '+_ffp.corti.length+(_ffp.corti.length===1?' foro non arriva':' fori non arrivano')+' al piazzale (n. '+_el(_ffp.corti)+'): '
+      +'resta un piede che nessuna carica raggiunge. -->\n'; }
   if(_foriSenzaTempo) xml+='<!-- ATTENZIONE: '+_foriSenzaTempo+' fori NON hanno un ritardo assegnato: il loro Delay esce '
     +'senza valore (status="non-calcolabile") invece che a zero. Non usare questo piano per programmare i detonatori. -->\n';
   if(_mancanti.length) xml+='<!-- ATTENZIONE: '+_mancanti.length+' valori del progetto NON sono leggibili '

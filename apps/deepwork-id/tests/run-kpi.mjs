@@ -43622,6 +43622,15 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.foriFuoriParete(H, { ...P, prof: null }).calcolabile, false, "⛔ senza l'altezza del gradone non si giudica nessuno: non «tutti sani»");
     eq(genesi.foriFuoriParete([{ mx: 0, my: 3 }], { ...P, incl: null }).nonGiudicabili, 1, "un foro senza inclinazione leggibile si conta fra i non giudicabili");
   });
+  test("⛔ Genesi · il piano d'innesco XML avvisa dei fori che escono dalla parete, come scheda e foglio (04/12)", () => {
+    const P = { B: 3, S: 3.5, prof: 10, sub: 0.9, stem: 2.2, kg: 58, diam: 102, incl: 0, ritardo: 42, ritardoFila: 84, sequenza: "riga", mic: 58 };
+    const H = genesi.generaMaglia(3, 3.5, 1, 3, 3, false); genesi.sequenzaSuMaglia(H, 42, 84, 3.5, "sx", "riga");
+    const sano = genesi.xmlPianoInnesco({ ...P, fori: H.map((h) => ({ ...h })) }), H2 = H.map((h) => ({ ...h })); H2[1].incl = 20;
+    const storto = genesi.xmlPianoInnesco({ ...P, fori: H2 }), senzaSub = genesi.xmlPianoInnesco({ ...P, sub: null, fori: H.map((h) => ({ ...h })) });
+    eq([/parete|piazzale/.test(sano), /<!-- ATTENZIONE: 1 foro esce dalla parete prima del piazzale \(n\. 2\): con 20 gradi verso la faccia il foro la attraversa a 8\.2 m/.test(storto), /piazzale/.test(senzaSub)],
+      [false, true, false], "il file sano tace; col foro 2 a 20° lo dice in un commento (3 / tan 20° = 8,2 m, prima dei 10 del piazzale); senza sottoperforazione non accusa di «piede non raggiunto» fori sani");
+    eq(/<!--(?:(?!-->)[\s\S])*--(?!>)/.test(storto), false, "⛔ nessun «--» dentro un commento: lo chiuderebbe e il file non sarebbe più XML valido");
+  });
   test("Genesi · dissolvenzaFinale: la polvere esce di scena negli ultimi secondi, a zero esatto alla fine", () => {
     const f = genesi.dissolvenzaFinale, D = genesi.DISSOLVENZA_FINALE_MS;
     eq([f(0, 20000), f(20000 - D, 20000), f(20000 - D - 1, 20000)], [1, 1, 1], "prima della finestra finale la polvere è quella della simulazione");
