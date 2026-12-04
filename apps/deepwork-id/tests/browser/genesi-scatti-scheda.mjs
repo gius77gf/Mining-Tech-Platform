@@ -2,7 +2,7 @@
    ⚠️ NON VA IN npm test: non giudica, SCATTA e MISURA. Per la seconda passata sulla scheda a larghezze di telefono.
 
    Uso:
-     node genesi-scatti-scheda.mjs <cartella-uscita> [--viste=tel:390x844,mini:320x640] [--d=incl:30,stem:0.8]
+     node genesi-scatti-scheda.mjs <cartella-uscita> [--viste=tel:390x844,mini:320x640] [--d=incl:30,stem:0.8] [--cosa=tabella]
           [--porta=11116] [--radice=<copia del repository>]
    Per ogni vista apre il progetto, apre UNA riga della scheda alla volta, la porta in vista e la fotografa
    (<vista>-<nn>-<etichetta>.png); poi chiede al BROWSER se qualcosa della riga esce dal suo spazio
@@ -43,6 +43,22 @@ for (const [nome, w, h] of VISTE) {
   await pg.evaluate(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]').click());
   const su = await pg.waitForFunction(() => document.querySelectorAll("#d2-scheda .sv-row").length > 5, null, { timeout: 12000 }).then(() => true).catch(() => false);
   if (!su) { console.log(`⚠️ ${nome}: la scheda non si è disegnata — NON MISURATO`); fuori++; await cx.close(); continue; }
+  /* --cosa=tabella (04/12): la tabella dei fori invece delle righe della scheda — si apre, si fotografa intera e si
+     misura cosa sporge; stessa domanda al browser, un'altra superficie (allargato invece di scrivere un altro strumento) */
+  if (arg("cosa", "scheda") === "tabella") {
+    await pg.evaluate(() => { const b = document.getElementById("ft-apri"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); }); await pg.waitForTimeout(500);
+    const tb = await pg.$("#d2-tabella"); if (!tb) { console.log(`⚠️ ${nome}: tabella dei fori assente — NON MISURATO`); fuori++; await cx.close(); continue; }
+    await tb.evaluate((e) => e.scrollIntoView({ block: "start" })); await pg.waitForTimeout(200); righe++;
+    const m = await tb.evaluate((e) => { const esce = [];
+      for (const x of [e, ...e.querySelectorAll("*")]) { const cs = getComputedStyle(x); if (cs.display === "none") continue;
+        if (x.scrollWidth > x.clientWidth + 1 && cs.overflowX !== "auto" && cs.overflowX !== "scroll") esce.push((typeof x.className === "string" && x.className ? x.className : x.tagName) + " " + x.scrollWidth + ">" + x.clientWidth); }
+      const scorre = [...e.querySelectorAll("*")].filter((x) => { const cs = getComputedStyle(x); return (cs.overflowX === "auto" || cs.overflowX === "scroll") && x.scrollWidth > x.clientWidth + 1; }).map((x) => (x.className || x.tagName) + " " + x.scrollWidth + "/" + x.clientWidth);
+      return { esce, scorre, righe: e.querySelectorAll("tr, .ft-r").length }; });
+    await tb.screenshot({ path: `${OUT}/${nome}-tabella.png` }).catch(() => {});
+    console.log(`\n══ ${nome} ${w}×${h}: tabella dei fori, ${m.righe} righe · scorre di lato: ${m.scorre.join(" · ") || "no"}`);
+    if (m.esce.length) { fuori++; console.log(`  ✗ esce dal suo spazio → ${m.esce.slice(0, 4).join(" · ")}`); }
+    await cx.close(); continue;
+  }
   const etich = await pg.evaluate(() => [...document.querySelectorAll("#d2-scheda .sv-row")].map((r) => r.dataset.lab));
   console.log(`\n══ ${nome} ${w}×${h}: ${etich.length} righe`);
   for (let i = 0; i < etich.length; i++) {
