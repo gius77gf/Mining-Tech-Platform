@@ -43614,6 +43614,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(corto.vColletto > a.vColletto * 3 && lungo.vColletto < a.vColletto * 0.6, true, `borraggio 0,8 → ${corto.vColletto.toFixed(1)} m/s, 2,2 → ${a.vColletto.toFixed(1)}, 4,0 → ${lungo.vColletto.toFixed(1)}: il borraggio corto lancia, quello lungo trattiene`);
     eq(genesi.stimaGittata({ ...P, stem: null }, cat).vColletto, undefined, "⛔ senza borraggio la stima non si calcola, e non c'è una velocità da dare al 3D");
   });
+  test("⛔ Genesi · foriFuoriParete: la decisione della scheda E del foglio, per foro (04/12)", () => {
+    const P = { B: 3, prof: 10, sub: 0.9, incl: 0 }, H = [{ mx: 0, my: 3 }, { mx: 3.5, my: 3, incl: 20 }, { mx: 7, my: 3, incl: 12, prof: 9 }];   // i valori propri stanno sul foro (valoreProprioDiForo legge h[campo])
+    const r = genesi.foriFuoriParete(H, P);
+    eq([r.calcolabile, r.esce, r.corti, r.nonGiudicabili], [true, [1], [2], 0], "il foro con 20° suoi esce (spalla al piede −0,64 m), quello corto e inclinato non arriva al piazzale, il verticale è sano");
+    eq([r.primoEsce.incl, +r.primoEsce.s.spallaPiede.toFixed(2)], [20, -0.64], "il primo che esce porta la sua inclinazione e la sua geometria");
+    eq(genesi.foriFuoriParete(H, { ...P, prof: null }).calcolabile, false, "⛔ senza l'altezza del gradone non si giudica nessuno: non «tutti sani»");
+    eq(genesi.foriFuoriParete([{ mx: 0, my: 3 }], { ...P, incl: null }).nonGiudicabili, 1, "un foro senza inclinazione leggibile si conta fra i non giudicabili");
+  });
   test("Genesi · dissolvenzaFinale: la polvere esce di scena negli ultimi secondi, a zero esatto alla fine", () => {
     const f = genesi.dissolvenzaFinale, D = genesi.DISSOLVENZA_FINALE_MS;
     eq([f(0, 20000), f(20000 - D, 20000), f(20000 - D - 1, 20000)], [1, 1, 1], "prima della finestra finale la polvere è quella della simulazione");
@@ -44328,7 +44336,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/const _rLarga=Math\.max\(320, Math\.min\(680, \(window\.innerWidth\|\|720\)-32\)\);\n  const doc=foglioReportVolata\(D2, \{[^}]*larghezza:_rLarga,/.test(pag) && /larghezza:_rLarga, [^}]*\} = daPagina/.test(_corpoFoglioReport())
       && /  const _rPianta=piantaPerFoglio\(D2, \{ larghezza:_rLarga \}\), _rTabFori=tabellaForiPerFoglio\(D2\.holes, D2\);/.test(_corpoFoglioReport()),
       "⛔ il foglio compone pianta e tabella dal PROGETTO (`D2`), non dalla tela: né la vista né gli strati nascosti entrano; la larghezza è quella della finestra");
-    ok(/\(_rPianta \? '<h2>Pianta della volata<\/h2>'\+_rPianta : ''\)\n   \+sec\('Geometria',/.test(_corpoFoglioReport()) && /    \+body\n    \+_rTabFori\n    \+_repEsito\n    \+firma/.test(_corpoFoglioReport()), "la pianta apre il foglio, la tabella dei fori sta dopo le sezioni e prima della firma");
+    ok(/\(_rPianta \? '<h2>Pianta della volata<\/h2>'\+_rPianta : ''\)\n   \+_fuoriSez\n   \+sec\('Geometria',/.test(_corpoFoglioReport()) && /    \+body\n    \+_rTabFori\n    \+_repEsito\n    \+firma/.test(_corpoFoglioReport()), "la pianta apre il foglio, la tabella dei fori sta dopo le sezioni e prima della firma");
     ok(/'\.tfs\{overflow-x:auto\}@media\(max-width:560px\)\{table\.tf\{font-size:10px\}/.test(_corpoFoglioReport()), "sullo schermo stretto la tabella si stringe, e dove non basta scorre nel suo riquadro invece di far scorrere la pagina");
   });
   test("⛔ Genesi · la MIC dice quali fori la formano e quando: una sola funzione conta le finestre, e la frase non dice più di quello che sa", () => {
@@ -44628,6 +44636,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const titoli = (doc) => [...doc.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
     const testo = (doc) => doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
     const d = fa({}), doc = genesi.foglioReportVolata(d, DA(d, {})), S = sezioni(doc);
+    /* 04/12 — il foglio dice i fori che escono dalla parete, con la stessa decisione della scheda (`foriFuoriParete`) */
+    { const dS = fa({}, (x) => { x.holes[1].incl = 20; }), docS = genesi.foglioReportVolata(dS, DA(dS, {}));
+      ok(!/escono? dalla parete/.test(doc) && /<b>⚠ 1 foro esce dalla parete<\/b> \(n\. 2\)/.test(docS) && docS.indexOf('class="avv"') < docS.indexOf("<h2>Geometria</h2>"),
+        "⛔ il foglio sano non ha l'avviso; col foro 2 a 20° (spalla al piede −0,64 m) lo dice in rosso, col numero del foro, prima della geometria"); }
     ok(doc.startsWith("<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Report volata Genesi</title><style>") && doc.endsWith("</div></body></html>")
       && doc.includes("<h1>Report volata — Genesi</h1><div class=\"sub\">Generato il 28/11/2026, 12:51:05 · progetto/stima, non misura di campo</div>"), "è un documento intero, e l'ora è quella che la pagina gli passa, non una letta qui");
     eq(titoli(doc), ["Pianta della volata", "Geometria", "Carica &amp; sequenza", "Cariche nel tempo", "Roccia", "Previsioni (PREVISTO — non misura)", "Stima economica (ordine di grandezza)", "Tabella dei fori"], "otto sezioni, in quest'ordine: la pianta apre, la tabella dei fori chiude");

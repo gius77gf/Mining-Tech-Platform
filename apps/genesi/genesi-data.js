@@ -3063,6 +3063,28 @@ export function spallaLungoIlForo({ B, H, L, incl } = {}){
   };
 }
 
+/* I FORI CHE ESCONO DALLA PARETE, E QUELLI CHE NON ARRIVANO AL PIAZZALE (04/12). Era un ciclo scritto nella pagina,
+   dentro la scheda di verifica: il foglio che si porta in cava non lo vedeva, e un foro con 20° suoi (spalla al piede
+   −0,64 m) usciva dal foglio senza una parola — la regola «dove la app compone qualcosa che ESCE, chi decide i suoi
+   numeri?» (CLAUDE.md). Adesso lo decide QUESTA funzione, e la chiamano tutt'e due. Per ogni foro: la lunghezza e
+   l'inclinazione che valgono per lui (`valoreDiForo`), più la sottoperforazione del progetto; l'altezza del gradone è
+   la profondità di progetto. Un foro di cui lunghezza o inclinazione non si leggono non entra in nessuno dei due
+   elenchi (non è «sano»: non è giudicabile) e si conta in `nonGiudicabili`. */
+export function foriFuoriParete(holes, progetto){
+  const P = progetto || {}, H = +P.prof, B = +P.B, esce = [], corti = [];
+  let primoEsce = null, primoCorto = null, nonGiudicabili = 0;
+  if (!(H > 0) || !(B > 0) || !Array.isArray(holes)) return { calcolabile:false, esce, corti, primoEsce, primoCorto, nonGiudicabili:Array.isArray(holes) ? holes.length : 0 };
+  holes.forEach((h, i) => {
+    const L = valoreDiForo(h, 'prof', P), a = valoreDiForo(h, 'incl', P);
+    if (L === null || a === null) { nonGiudicabili++; return; }
+    const s = spallaLungoIlForo({ B, H, L: L + (+P.sub || 0), incl: a });
+    if (!s) { nonGiudicabili++; return; }
+    if (s.esce) { esce.push(i); if (!primoEsce) primoEsce = { s, incl: a }; }
+    else if (s.piedeNonRotto > 0.05) { corti.push(i); if (!primoCorto) primoCorto = { s, incl: a }; }
+  });
+  return { calcolabile:true, esce, corti, primoEsce, primoCorto, nonGiudicabili };
+}
+
 /* ciò che di un foro va nel file salvato OLTRE a id/posizione/ritardo: solo i
    valori suoi validi. Un foro senza valori suoi non guadagna chiavi — il
    `.volata.json` di un progetto di ieri esce byte per byte com'era. */
@@ -5098,6 +5120,13 @@ export function foglioReportVolata(progetto, daPagina){
   const _rFlyTipo=avvisoForoTipo(D2.holes, CAMPI_DELLA_GITTATA, 'la gittata'), _rX50Tipo=avvisoForoTipo(D2.holes, CAMPI_DELLA_PEZZATURA, 'la pezzatura');
   const _fpNota=(campo,fem)=>_fp.quanti[campo] ? ' <span class="fpn">del progetto — '+_ricPlur(_fp.quanti[campo],'foro ne ha '+(fem?'una sua':'uno suo'),'fori ne hanno '+(fem?'una loro':'uno loro'))+': vedi «Fori con valori propri»</span>' : '';
   const _fpNomi={ kg:'Carica', prof:'Profondità', stem:'Borraggio', diam:'Diametro', incl:'Inclinazione' };
+  /* 04/12 — I FORI CHE ESCONO DALLA PARETE, SUL FOGLIO. La scheda lo diceva in rosso, il foglio che si porta in cava no:
+     la decisione è `foriFuoriParete`, la stessa della scheda. Sta in cima, prima della geometria, perché è la cosa che
+     chi carica deve sapere prima di tutte le altre. */
+  const _ffp=foriFuoriParete(D2.holes, D2), _nFf=(i)=>{ const o=(D2.holes||[])[i]; return (o&&o.seq!=null?o.seq:i)+1; };
+  const _elFf=(l)=>l.slice(0,12).map(_nFf).join(', ')+(l.length>12?' e altri '+(l.length-12):'');
+  const _fuoriSez=(_ffp.esce.length ? '<p class="avv"><b>⚠ '+_ricPlur(_ffp.esce.length,'foro esce','fori escono')+' dalla parete</b> (n. '+_elFf(_ffp.esce)+'): con '+gnum(_ffp.primoEsce.incl,0)+'° di inclinazione verso la faccia e '+gfix(+D2.B,1)+' m di spalla il foro attraversa la parete dopo '+gfix(_ffp.primoEsce.s.lungoUscita,1)+' m di foro, a '+gfix(_ffp.primoEsce.s.profUscita,1)+' m di profondità. Il gas sfoga dalla faccia (rischio di proiezioni) e sotto restano '+gfix(_ffp.primoEsce.s.piedeNonRotto,1)+' m di gradone non rotti. Si riduce l\'inclinazione o si arretra il foro.</p>' : '')
+    +(_ffp.corti.length ? '<p class="avv avv-g"><b>Piede non raggiunto</b> (n. '+_elFf(_ffp.corti)+'): il fondo del foro scende a '+gfix(_ffp.primoCorto.s.fondoVerticale,1)+' m su un gradone di '+gfix(+D2.prof,1)+' m; restano '+gfix(_ffp.primoCorto.s.piedeNonRotto,1)+' m che nessuna carica raggiunge.</p>' : '');
   const _fpSez=!_fp.conPropri ? '' : '<h2>Fori con valori propri</h2>'
     +'<p class="fpi">'+_ricPlur(_fp.conPropri,'foro','fori')+' su '+gnum(_fp.fori,0)+' '+(_fp.conPropri===1?'ha':'hanno')+' valori diversi da quelli del progetto, qui in <b>grassetto</b>; tutti gli altri fori seguono il progetto. Il numero è quello scritto dentro il foro sulla pianta.</p>'
     +'<table class="fp"><tr><th>Foro</th>'+_fp.campi.map(c=>'<th>'+_fpNomi[c]+' ('+LIMITI_PER_FORO[c].unita+')</th>').join('')+'</tr>'
@@ -5121,6 +5150,7 @@ export function foglioReportVolata(progetto, daPagina){
   const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_rLarga });
   const body=
     (_rPianta ? '<h2>Pianta della volata</h2>'+_rPianta : '')
+   +_fuoriSez
    +sec('Geometria',[['Maglia (spalla × interasse)',gfix(D2.B,1)+' × '+gfix(D2.S,1)+' m'],['Diametro foro',gnum(D2.diam,0)+' mm'+_fpNota('diam',false)],['Fori × file',gnum(nf,0)+' ('+gnum(D2.perRow,0)+' × '+gnum(D2.file,0)+')'],['Profondità / sottoperf.',gnum(D2.prof,1)+' / '+gnum(_seAssenteZero(D2.sub),1)+' m'+_fpNota('prof',true)],['Borraggio',gnum(D2.stem,1)+' m'+_fpNota('stem',false)],['Inclinazione',_inclFoglio(_seAssenteZero(D2.incl))+_fpNota('incl',true)],['Fronte',gnum(g.Lm,1)+' m']])
    +sec('Carica & sequenza',[['Esplosivo',esc(E.nome||D2.esplosivo)],['Carica per foro',gnum(D2.kg,1)+' kg'+_fpNota('kg',true)],['Carica totale',nc(kgTot,gnum(kgTot,0)+' kg')],['Powder factor',nc(k.pf,gfix(k.pf,2)+' kg/m³')],['Innesco',esc(I.nome||D2.innesco)],['Sequenza',esc(seqL)],['Ritardo foro / fila',gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila,1)+' ms']].concat((D2.decks||1)>1?[['Decking',gnum(D2.decks,0)+' cariche/foro (~'+gnum(_kgPerDeck(D2.kg,D2.decks),0)+' kg/deck, borraggio tra deck '+gnum(D2.deckStem,1)+' m)']]:[]))
    +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')
@@ -5227,8 +5257,10 @@ export function foglioReportVolata(progetto, daPagina){
     +'table.tf th{font-size:10.5px;font-weight:600;color:#555;text-align:right;padding:3px 6px;border-bottom:1px solid #e0c090;vertical-align:bottom}'
     +'table.tf td{text-align:right;width:auto;padding:2px 6px}table.tf th:first-child,table.tf td:first-child{text-align:left;width:auto;color:#1a1a1a;font-weight:700}'
     /* misurato il 27/11: a corpo pieno la tabella chiede 474 px. Sotto i 560 si stringe (350: ci sta da 390 in su);
-       ancora più stretto scorre nel suo riquadro, e la pagina resta ferma. */
+       ancora più stretto scorre nel suo riquadro, e la pagina resta ferma.
+       ⏱️ 04/12: con la colonna dell'inclinazione (F6) a 390 px non ci sta più tutta: scorre, come previsto — sulla carta sì. */
     +'.tfs{overflow-x:auto}@media(max-width:560px){table.tf{font-size:10px}table.tf th{font-size:9px;padding:3px 2px}table.tf td{padding:2px 2px}}'
+    +'.avv{margin:10px 0;padding:7px 9px;border:1px solid #d32f2f;border-left-width:4px;background:#fdecea;color:#7f1414;font-size:12.5px;line-height:1.4}.avv-g{border-color:#c98a00;background:#fff6e0;color:#5d4200}'
     +'.foot{margin-top:20px;font-size:10.5px;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{margin:0}}</style></head><body>'
     +'<h1>Report volata — Genesi</h1><div class="sub">Generato il '+esc(now)+' · progetto/stima, non misura di campo</div>'
     +body
