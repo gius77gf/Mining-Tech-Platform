@@ -4881,3 +4881,12 @@ prime. Ma è il formato di scambio fra due app, e una modifica lì è una scelta
   Prima di farlo si prova che Campo importi lo stesso file senza perdere niente.
 - **B — lasciare il CSV com'è.** Chi carica ha il foglio, che lo dice in rosso.
 
+**Aggiunta del 04/12: il disegno DXF.** Il DXF porta già, per ogni foro, la linea in pianta dal boccaforo al piede
+(livello `PIEDI`) e l'asse 3D (livello `FORI_3D`): il foro 2 a 20° ha il piede 0,73 m oltre la faccia. Ma la linea del
+**fronte** (livello `FRONTE`) esce solo se la volata ha un profilo del fronte importato o disegnato. Nel caso normale
+non c'è, e chi apre il file in CAD **non vede** che il piede sta oltre la faccia. Il foglio stampato, invece, la linea
+del fronte la disegna sempre («FRONTE — faccia libera»).
+- **C — disegnare sempre il fronte nel DXF**, come fa il foglio: la retta della faccia libera quando non c'è un
+  profilo. Cambia il file di **tutte** le volate (oggi una volata a fori verticali esce identica byte per byte), per
+  questo è una scelta e non una correzione.
+
