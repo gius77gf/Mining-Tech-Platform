@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **71**, e **54** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 83; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **72**, e **55** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 84; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1211,6 +1211,7 @@ momento.
 | **81** | Genesi: il ritardo fra le file. La scheda chiama «ben disteso» 8–14 ms per metro di spalla e «al limite» oltre 14, senza fonte; la tabella di Konya (manuale FHWA, letta) dà il cumulo sparso fra 13 e 20 ms/m. La simulazione fa andare la roccia meno lontano con più ritardo, al contrario di tutte le fonti (03/12) | da decidere: allineare scheda e simulazione a Konya (consigliata), solo la scheda, o lasciare com'è (vedi la sezione 81) |
 | **82** | Genesi: il piano di carico (CSV) non porta l'inclinazione dei fori e non avvisa di quelli che escono dalla parete, mentre scheda, foglio e piano d'innesco sì; le sue colonne le legge Campo (04/12) | da decidere: una colonna «inclinazione» e una «nota» in coda (Campo le ignorerebbe), oppure lasciare il CSV com'è (vedi la sezione 82) |
 | **83** | Genesi: la terza fila. Il manuale di Konya (FHWA, letto) dice che dalla terza fila in poi la roccia davanti aggiunge resistenza e confinamento, e per questo consiglia una spalla più corta (0,9 volte) per le file dalla terza in poi; nella simulazione la terza fila parte veloce come la prima (04/12) | da decidere: rallentare la terza fila in proporzione (0,9), oppure solo un avviso nella scheda, oppure lasciare com'è (vedi la sezione 83) |
+| **84** | Genesi: una domanda sul mestiere. A fine volata la simulazione lascia il cumulo con altezza zero al piede della parete nuova, e sale verso il davanti (misurato il 04/12); le fonti cercate non danno misure di com'è il cumulo lì. In cava, il cumulo è appoggiato alla parete o resta una striscia di piazzale scoperto? | da rispondere: «appoggiato», «striscia scoperta» o «dipende» (vedi la sezione 84) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4921,3 +4922,30 @@ trovato misure da campo pubblicate (per esempio dai sensori di movimento) su qua
 
 Le due strade A e B si possono anche fare insieme. In tutti i casi la riga «2 → 3 file» di
 `docs/GENESI_CAUSA_EFFETTO.md` dice già che oggi il confinamento delle file posteriori non è nel modello.
+
+## 84. Genesi: il cumulo al piede della parete nuova — una domanda sul mestiere
+
+**Che cosa fa oggi la simulazione** (misurato il 04/12 sull'altezza finale del cumulo, a metà del fronte).
+- Volata a 2 file (spalla 3 m, gradone 10 m): la parete nuova sta a 6 m dalla vecchia faccia.
+  - Al piede della parete il cumulo è alto **0 m**.
+  - Un metro più avanti è alto 0,3 m, due metri più avanti 0,9 m, poi sale verso il davanti.
+  - La cima del cumulo sta circa 9 m davanti alla parete nuova.
+- Volata a 1 fila: stessa forma.
+- Dalla vista laterale si vede una striscia di piazzale fra il cumulo e la parete.
+
+**Perché succede.** Ogni blocco parte in avanti con almeno qualche metro al secondo, anche quello che sta in fondo
+alla spalla, attaccato alla parete nuova. Nessun blocco resta fermo lì e nessuno cade dalla parete.
+
+**Che cosa dicono le fonti** (`research_notes/Causa ed effetto nella volata/Cumulo al piede della parete.md`, quasi
+tutto di seconda mano). Nessuna misura pubblicata trovata sull'altezza del cumulo al piede della parete nuova. L'unico
+numero è la cresta che cede (crest loss) in una miniera, «in media sotto i 3 m», senza il metodo. Il modello ha quindi
+un comportamento che le fonti non confermano e non smentiscono.
+
+**La domanda.** In cava, dopo una volata normale, al piede della parete che resta:
+- **A — il cumulo è appoggiato alla parete** (allora la simulazione andrebbe corretta, facendo restare indietro la
+  roccia in fondo alla spalla e cadere un po' di roccia dalla cresta);
+- **B — resta una striscia di piazzale scoperto** (allora va bene così);
+- **C — dipende** (da che cosa: ritardo fra le file, borraggio, roccia?).
+
+Non cambio niente finché non c'è una risposta: è una scelta sul movimento della roccia, e senza una fonte la decide
+chi la volata la vede dal vero.
