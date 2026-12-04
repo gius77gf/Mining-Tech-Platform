@@ -2990,7 +2990,17 @@ function buildScene(){
        mancante, cioè `flatShading`: su una griglia da 0,5 m ogni cella diventava una faccetta e da terra il cumulo
        aveva creste a zigzag. Ombreggiatura morbida, e la trama in coordinate di mondo come il piazzale (prima una
        sola trama da 8 m stirata su tutta la griglia). Le altezze NON cambiano: sono quelle del deposito. */
-    pileMesh = new THREE.Mesh(pileGeo, matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0));
+    const _pileMat = rockMat(shade(lithoTint(),0.82), true);
+    /* ⏱️ 04/12 — E LA ROCCIA SCIOLTA NON HA GLI STRATI. `rockMat` dà la trama STRATIFICATA della parete quando la
+       roccia è stratificata: sul cumulo disegnava strati su un mucchio di sassi — dalla vista laterale il fianco
+       aveva le stesse bande orizzontali della parete. Qui il cumulo prende la trama NON stratificata, la stessa del
+       piazzale e con lo stesso rilievo, PRIMA delle coordinate di mondo (come il piazzale). Tinta e altezze restano.
+       ⚠️ Il bordo del cumulo resta più scuro del piazzale dal drone (luminanza 0,55 contro 0,69, misurata a fine
+       sparo): è la luce sul fianco a 37°, non la trama né la tinta. Provato e scartato lo stesso giorno: portare la
+       tinta del bordo a quella del piazzale lo schiariva di 0,001 (0,573 → 0,573) con uno spessore di sfumatura di
+       0,6 m, e di 0,04 con 3 m — troppo poco per giustificare il codice. */
+    if(_pileMat.map){ const _txp=rockTextures(false); _pileMat.map=_txp.map; _pileMat.roughnessMap=_txp.roughnessMap; _pileMat.normalMap=_txp.normalMap; _pileMat.normalScale=new THREE.Vector2(0.5,0.5); }
+    pileMesh = new THREE.Mesh(pileGeo, matWorldUV(_pileMat, (NX-1)*cell, (NZ-1)*cell, gx0, gz0));
     pileMesh.position.set(gx0+(NX-1)*cell/2, 0, gz0+(NZ-1)*cell/2);
     pileMesh.frustumCulled=false; pileMesh.receiveShadow = true;
     dynGroup.add(pileMesh);
@@ -9737,7 +9747,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
           bordi.file.push({ xMin:+xMin.toFixed(3), xMax:+xMax.toFixed(3) }); } }
       const polvereInScena={ nuvola:+Math.max(0,...cloudSprites.map(s=>s.material.opacity)).toFixed(4),
         getti:jetPts?+Math.max(0,...jetPts.geometry.attributes.aAlpha.array).toFixed(4):null, gonna:gonnaPts?+Math.max(0,...gonnaPts.geometry.attributes.aAlpha.array).toFixed(4):null, tEnd:SIM?SIM.tEnd:null };
-      return { bordi, polvereInScena, deriva, gonfio, fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
+      return { bordi, polvereInScena, deriva, gonfio, fori3d, solidi, cumulo:{ visibile:!!(pileMesh&&pileMesh.visible), faccette:!!(pileMesh&&pileMesh.material.flatShading), strati:(pileMesh&&pileMesh.material.map&&_rockTex.s) ? pileMesh.material.map.image===_rockTex.s.map.image : null, su, piano, sotto, bordo, sassiFuori:fuori, sassi:SIM?SIM.chunks.length:0,
           pendenzaMax:+pendMax.toFixed(1), oltreRiposo:oltre, coppie, piede:{ accanto, aPicco, sulFianco }, sassiATerra:aTerra, sassiSepolti:sepolti, staccate, volStaccate, sassiIsolati:isolati },
         sbuffi:{ n:cloudSprites.length, palle:cloudSprites.filter(x=>x.material.onBeforeCompile===sbuffoComePalla).length },
         /* le particelle che si vedono adesso: quante, se il materiale legge misura e trasparenza di ognuna, e fra che valori stanno */

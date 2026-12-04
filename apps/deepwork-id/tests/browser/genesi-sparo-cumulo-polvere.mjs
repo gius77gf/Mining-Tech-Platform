@@ -81,7 +81,7 @@ const DIFETTI = [
   [PAGINA, `pa[v+2]=o[v+2]-dLungo(fila, x0+o[v]);`, `pa[v+2]=o[v+2]-dForo[i];`],
   /* la deriva della diagonale col verso di prima: verso il lato dove lo sparo FINISCE */
   [PAGINA, `vx += _versoPartenza*(-vz)*0.18;`, `vx -= _versoPartenza*(-vz)*0.18;`],
-  [PAGINA, `matWorldUV(rockMat(shade(lithoTint(),0.82), true), (NX-1)*cell, (NZ-1)*cell, gx0, gz0)`, `rockMat(shade(lithoTint(),0.82))`],
+  [PAGINA, `const _pileMat = rockMat(shade(lithoTint(),0.82), true);`, `const _pileMat = rockMat(shade(lithoTint(),0.82));`],   // 04/12: riancorata, la riga del materiale è diventata due
   [PAGINA, `    m.onBeforeCompile = sbuffoComePalla;\n`, ``],
   /* ancorata alla sola trasparenza: la misura la decide anche l'iniezione dei «getti che si aprono», e due iniezioni sullo stesso pezzo si riscrivono a vicenda */
   [PAGINA, `jA[i] = Math.min(1, eta*8)*Math.pow(1-eta, 1.2)*_finJ;`, `jA[i] = 1; jS[i] = 1;`],
@@ -104,6 +104,8 @@ const DIFETTI = [
   [PAGINA, `    m.onBeforeCompile = polvereAPunti;\n`, ``],
   [PAGINA, `const ix1=(ix+1)%cells, iy1=(iy+1)%cells;`, `const ix1=ix+1, iy1=iy+1;`],
   [PAGINA, `    uvDelMondo(pgeo, pos);\n`, ``],
+  /* 04/12 — il cumulo con la trama a strati della parete */
+  [PAGINA, `    if(_pileMat.map){ const _txp=rockTextures(false);`, `    if(false){ const _txp=rockTextures(false);`],
   [PAGINA, `const pm = matWorldUV(rockMat(shade(_lt,0.92), true), TEXM, TEXM, 0, 0)`, `const pm = matWorldUV(rockMat(shade(_lt,0.92), true), INTERASSE, f.h, f.x-INTERASSE/2, 0)`],
   [PAGINA, `if(dt>0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f;`, `if(dt>=0 && dt<110 && (!bf || f.tDet>bf.tDet)) bf=f;`],
   [PAGINA, `  uvDelMondo(_benchGeo, _benchPos);\n`, ``],
@@ -243,6 +245,8 @@ else {
   else {
     dice(s.cumulo.piano === 0 && s.cumulo.sotto > 0, `⛔ a 3,5 s nessun punto del cumulo sta nel piano del piazzale (${s.cumulo.su} punti di roccia, ${s.cumulo.sotto} sotto il suolo, ${s.cumulo.piano} nel piano) — prima le celle vuote stavano a quota 0 e dall'alto si vedeva una lastra rettangolare`, JSON.stringify(s.cumulo), "lastra");
     dice(s.cumulo.faccette === false, "⛔ il cumulo è ombreggiato morbido, non a faccette (prima: creste a zigzag su celle da 0,5 m)", JSON.stringify(s.cumulo), "faccette");
+    /* 04/12 — la roccia sciolta senza gli strati della parete (in Piena, dove la trama c'è: in Base vale null) */
+    dice(s.cumulo.strati === false, "⛔ il cumulo ha la trama NON stratificata del piazzale, non quella a strati della parete (prima: dalla vista laterale il fianco aveva le bande orizzontali della parete)", JSON.stringify({ strati: s.cumulo.strati }), "strati");
     const pd = s.cumulo.piede || {};
     dice(pd.accanto > 100 && pd.aPicco === 0 && pd.sulFianco >= pd.accanto * 0.95,
       `⛔ il piede del cumulo segue il materiale, non la griglia: delle ${pd.accanto} celle vuote accanto al cumulo ${pd.sulFianco} proseguono il fianco sotto il suolo e ${pd.aPicco} cadono a picco a −0,45 — prima cadevano tutte a picco sul confine della cella, e dall'alto il bordo era una scala di gradini da mezzo metro (i mucchietti isolati, quadratini)`, JSON.stringify(pd), "piede");
@@ -280,7 +284,7 @@ else {
 const glsl = avvisi.filter((x) => /shader|GLSL|THREE\.WebGLProgram/i.test(x));
 dice(errori.length === 0 && glsl.length === 0, "nessun errore di pagina e nessun errore di compilazione degli shader", (errori[0] || "") + " " + (glsl[0] || ""));
 
-const ATTESE = 30;
+const ATTESE = 31;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -289,7 +293,7 @@ console.log(`\nRisultato cumulo e polvere dello sparo di Genesi: ${ok} passati, 
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine", "bocche", "rete", "firme", "frontale"];
+  const VOLUTI = ["lastra", "faccette", "sbuffi", "getti", "particelle", "lampo", "trama", "fronte", "banco", "bordo", "riposo", "piede", "sassi", "crepe", "parete", "pillole", "gonfio", "deriva", "talpe", "bordi", "testate", "polvere-fine", "bocche", "rete", "firme", "frontale", "strati"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
