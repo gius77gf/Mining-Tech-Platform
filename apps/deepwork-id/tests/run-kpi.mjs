@@ -18014,8 +18014,11 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/if\(D2\.tool==='fori' && d2AlignGuide!=null\)/.test(pag), "si disegna solo in modalità fori, mai su fronte/piede/tratto");
     ok(/for\(let k=0;k<D2\.holes\.length;k\+\+\)\{ if\(k===d2drag\) continue;/.test(pag),
       "la ricerca esclude il foro che si sta trascinando (mai 'allineato a sé stesso')");
-    ok(/function d2Up\(\)\{ if\(d2AlignGuide!=null\)\{ d2AlignGuide=null; drawDesign2D\(\); \}/.test(pag),
-      "la guida sparisce al rilascio del mouse, con un ridisegno solo se era davvero visibile");
+    /* 04/12 — con la guida in X le guide da spegnere al rilascio sono due, e il ridisegno serve se ce n'era almeno una */
+    ok(/function d2Up\(\)\{ if\(d2AlignGuide!=null \|\| d2AlignGuideX!=null\)\{ d2AlignGuide=null; d2AlignGuideX=null; drawDesign2D\(\); \}/.test(pag),
+      "le due guide spariscono al rilascio del mouse, con un ridisegno solo se almeno una era davvero visibile");
+    ok(/if\(D2\.tool==='fori' && d2AlignGuideX!=null\)/.test(pag) && /get d2AlignGuideX\(\)\{return d2AlignGuideX\}/.test(pag),
+      "la guida in X (04/12) si disegna solo in modalità fori ed è leggibile dal debug hook");
     ok(/get d2AlignGuide\(\)\{return d2AlignGuide\}/.test(pag), "leggibile dal debug hook per il banco che la prova");
   });
 

@@ -43,6 +43,10 @@ const DIFETTI = [
   [`  d2AlignGuide=null; const tolAY=6*D2._m.u/D2._m.scale;
   for(let k=0;k<D2.holes.length;k++){ if(k===d2drag) continue; const oy=D2.holes[k].my; if(Math.abs(oy-my)<=tolAY){ d2AlignGuide=oy; break; } }`,
    `  d2AlignGuide=null;`],
+  /* 04/12 — la guida in X (la colonna): stesso difetto sull'altro asse. */
+  [`  d2AlignGuideX=null;
+  for(let k=0;k<D2.holes.length;k++){ if(k===d2drag) continue; const ox=D2.holes[k].mx; if(Math.abs(ox-mx)<=tolAY){ d2AlignGuideX=ox; break; } }`,
+   `  d2AlignGuideX=null;`],
 ];
 
 const colpiti = new Set();
@@ -126,7 +130,7 @@ async function scriviCampo(pg, id, valore) {
   await pg.waitForTimeout(250);
 }
 
-console.log(`\n════════ Genesi: la guida di allineamento in Y sul trascinamento di un foro (G56)${CONTROPROVA ? " · controprova" : ""} ════════`);
+console.log(`\n════════ Genesi: le guide di allineamento in Y e in X sul trascinamento di un foro (G56)${CONTROPROVA ? " · controprova" : ""} ════════`);
 
 const pg = await apriDesign();
 dice(pg.__err.length === 0, "la pagina non solleva errori", pg.__err.slice(0, 2));
@@ -184,6 +188,58 @@ await pg.mouse.up();
 await pg.waitForTimeout(150);
 const guidaDopoUp = await pg.evaluate(() => window.__genesi.d2AlignGuide);
 dice(guidaDopoUp === null, `la guida sparisce al rilascio del mouse (letto: ${JSON.stringify(guidaDopoUp)})`, guidaDopoUp);
+
+/* ─── 04/12: LA GUIDA IN X (LA COLONNA), la seconda metà di G56 rimasta aperta in docs/RICERCA_GENESI_CAD.md.
+   Un secondo foro della seconda fila viene trascinato a metà altezza fra le due file (lontano da ogni fila, quindi
+   nessuna guida in Y) e prima a metà fra due colonne (nessuna guida in X), poi a 1 cm dalla colonna di un altro
+   foro: la guida deve indicare l'`mx` ESATTO di quella colonna, essere DISEGNATA (pixel ciano nella striscia
+   della colonna) e sparire al rilascio. Il foro, come per la Y, resta dove l'ha portato il cursore. */
+const holes1 = await pg.evaluate(() => window.__genesi.D2.holes);
+const idx2 = holes1.findIndex((h, k) => k !== idx && Math.abs(h.my - 2 * B) < 0.01);
+dice(idx2 >= 0, `trovato un secondo foro nella seconda fila (indice ${idx2})`, idx2);
+const altri = [...new Set(holes1.filter((h, k) => k !== idx2).map(h => +h.mx.toFixed(6)))].sort((x, y) => x - y);
+let colonna = null, vuoto = null, larg = -1;
+for (let i = 0; i + 1 < altri.length; i++) {
+  if (altri[i + 1] - altri[i] > larg) { larg = altri[i + 1] - altri[i]; vuoto = (altri[i] + altri[i + 1]) / 2; colonna = altri[i]; }
+}
+dice(colonna !== null && larg > 0.5, `due colonne distinte con uno spazio fra loro (${larg.toFixed(2)} m, metà a mx=${vuoto})`, altri);
+/* quanti pixel ciano (il colore della guida, #5fd9d9) ci sono in una striscia verticale larga 7 px attorno a mx */
+const ciano = (mx) => pg.evaluate((mx) => {
+  /* `D2._m` è già in punti di TELA (startX e scale moltiplicati per kT in drawDesign2D): non si riscala */
+  const m = window.__genesi.D2._m, c = document.getElementById("d2-canvas");
+  const x = Math.round(m.startX + mx * m.scale);
+  const img = c.getContext("2d").getImageData(Math.max(0, x - 3), 0, 7, c.height).data;
+  let n = 0;
+  for (let i = 0; i < img.length; i += 4) if (Math.abs(img[i] - 95) < 30 && Math.abs(img[i + 1] - 217) < 30 && Math.abs(img[i + 2] - 217) < 30) n++;
+  return n;
+}, mx);
+const h2 = holes1[idx2];
+const p2 = await puntoVero(pg, h2.mx, h2.my);
+await pg.mouse.move(p2.x, p2.y);
+await pg.mouse.down();
+await pg.waitForTimeout(150);
+const pVuoto = await puntoVero(pg, vuoto, 1.5 * B);
+await pg.mouse.move(pVuoto.x, pVuoto.y);
+await pg.waitForTimeout(150);
+const gX0 = await pg.evaluate(() => ({ x: window.__genesi.d2AlignGuideX, y: window.__genesi.d2AlignGuide }));
+const cianoPrima = await ciano(colonna);
+dice(gX0.x === null && gX0.y === null, `a metà fra due colonne e fra due file nessuna guida (letto: ${JSON.stringify(gX0)})`, gX0);
+const pCol = await puntoVero(pg, colonna + 0.01, 1.5 * B);
+await pg.mouse.move(pCol.x, pCol.y);
+await pg.waitForTimeout(150);
+const gX1 = await pg.evaluate(() => ({ x: window.__genesi.d2AlignGuideX, y: window.__genesi.d2AlignGuide }));
+dice(gX1.x !== null && Math.abs(gX1.x - colonna) < 1e-6 && gX1.y === null,
+  `⛔ a 1 cm da una colonna la guida in X indica il suo mx ESATTO (letto: ${JSON.stringify(gX1)}, atteso ${colonna})`, gX1);
+const cianoDopo = await ciano(colonna);
+dice(cianoDopo > cianoPrima + 40, `⛔ la guida in X è DISEGNATA: pixel ciano nella striscia della colonna ${cianoPrima} → ${cianoDopo}`, [cianoPrima, cianoDopo]);
+const h2Dopo = await pg.evaluate((k) => window.__genesi.D2.holes[k], idx2);
+dice(Math.abs(h2Dopo.mx - (colonna + 0.01)) < 0.005,
+  `il foro resta al valore del cursore (${(colonna + 0.01).toFixed(3)}), NON scatta alla colonna (${colonna}) — letto: ${h2Dopo.mx}`, h2Dopo);
+await pg.mouse.up();
+await pg.waitForTimeout(150);
+const gX2 = await pg.evaluate(() => window.__genesi.d2AlignGuideX);
+dice(gX2 === null, `la guida in X sparisce al rilascio (letto: ${JSON.stringify(gX2)})`, gX2);
+dice(pg.__err.length === 0, "nessun errore di pagina durante i trascinamenti", pg.__err.slice(0, 2));
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,
