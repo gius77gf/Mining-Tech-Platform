@@ -473,6 +473,11 @@ body.scr-design #scr-design{display:flex}
 body:not(.scr-sim) #view,body:not(.scr-sim) #cams,body:not(.scr-sim) #params,body:not(.scr-sim) #topright,body:not(.scr-sim) #tl,body:not(.scr-sim) #helpcard{display:none!important}
 /* ⏱️ 01/12 — la guida rapida del 3D dice i gesti di chi la legge: col mouse sul computer, col dito sul telefono (la stessa forma del visore del rilievo) */
 #helpcard .h-tocco{display:none}
+/* ⏱️ 04/12 — LA GUIDA RAPIDA NON FINISCE SOTTO LA BARRA IN BASSO. È alta 531 px e parte a 60: a 320×640 finiva a 593,
+   e la barra in basso parte a 551 (sempre 89 px sopra il fondo) — misurato: l'ultima frase e il bottone «Chiudi»
+   coperti, `elementFromPoint` al centro del bottone dava la barra. Qui la guida si ferma 10 px sopra la barra e
+   scorre dentro di sé; dove ci sta (430×900, 1366×860) non cambia niente. */
+#helpcard{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain}
 @media(pointer:coarse){ #helpcard .h-mouse{display:none} #helpcard .h-tocco{display:inline} }
 body.scr-sim #tl{bottom:80px}
 /* ⛔ NIENTE `position:relative` QUI: la Home è `position:fixed;inset:0` (regola
