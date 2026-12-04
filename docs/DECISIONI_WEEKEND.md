@@ -1029,7 +1029,12 @@ cinque elencate qui sotto.
 > - **Poi — le formule di previsione:** **59** (fattore di roccia), **64** (quota d'urto), **67** (curva dei fini),
 >   **70** (precisione di perforazione), **62** (le regole della scheda che non possono essere tutte verdi), **58** (quale
 >   velocità entra nella legge di sito), **57**, **63**.
-> - **Infine — come si usa:** tutte le altre (schermi, comandi, 3D, file). Nessuna di queste cambia un numero.
+> - **Poi — la simulazione che risponde ai comandi** (aggiunte il 03–04/12, dopo la tua richiesta di causa ed effetto):
+>   **80** (la velocità della roccia: più carica oggi non la fa andare più lontano), **81** (il ritardo fra le file va
+>   nel verso sbagliato), **83** (la terza fila non è trattenuta da quelle davanti), **85** (l'indice di uniformità della
+>   pezzatura), e la **84**, che è una domanda sul mestiere: com'è il cumulo al piede della parete dopo la volata.
+> - **Infine — come si usa:** tutte le altre (schermi, comandi, 3D, file; per esempio la **82**, il piano di carico).
+>   Nessuna di queste cambia un numero.
 >
 > Per ognuna, la sezione numerata più in basso dice che cosa c'è oggi, che cosa dice la ricerca e la strada che
 > consiglierei.
@@ -1046,6 +1051,7 @@ cinque elencate qui sotto.
 > | Relief per foro | **75** (faccia libera) |
 > | Airblast | **60** (formula senza fonte) |
 > | X50 prevista, brillabilità | **59** (fattore di roccia ed esponente dell'esplosivo), **70** (precisione di perforazione) |
+> | X20 e X80 (la curva della pezzatura) | **85** (fattore di maglia ed edizione della formula), **70** |
 > | Curva dei fini (KCO/Swebrec) | **67** |
 > | Impedenza roccia/esplosivo (quota d'urto) | **64** |
 > | Consumo specifico, regole di spalla/borraggio, carica consigliata | **62** (regole che non possono essere tutte verdi), **73** |
