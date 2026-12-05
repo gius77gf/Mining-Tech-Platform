@@ -495,6 +495,19 @@ body.scr-sim #tl{bottom:80px}
 .hg-panel h4{margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:#ffd54f;display:flex;align-items:center;gap:7px}
 .hg-panel h4 .hg-n{margin-left:auto;font-size:10px;color:var(--mut2);letter-spacing:.04em}
 .hg-list{display:flex;flex-direction:column;gap:6px;max-height:172px;overflow-y:auto}
+/* ⏱️ 05/12 — LA BARRA DI SCORRIMENTO DEGLI ELENCHI È QUELLA DEL CORE («Scrollbar discreta»: 9 px, cursore tondo che
+   si accende nella tinta dell'app al passaggio). Prima su un computer usciva quella di sistema, grigia e larga
+   15 px su una scheda scura: misurato, `offsetWidth − clientWidth` = 15 → 9. Qui solo sui due elenchi della Home che
+   crescono (volate e rilievi), non su tutta la pagina: il core la mette ovunque, ma in Genesi toccherebbe anche la
+   scena 3D e le finestre, che nessuno ha misurato con una barra larga 9 px.
+   ⚠️ IL LIMITE, DICHIARATO: sul telefono Chrome per Android tiene la barra sovrapposta che compare solo mentre si
+   scorre (fonte: documentazione di Chrome sullo stile delle barre, e la discussione blink-dev su Android), quindi lì
+   un elenco tagliato esattamente fra due righe non dice ancora «ce n'è un'altra». La riga «N lavorazioni» in cima è,
+   oggi, l'unico indizio — come nel core. */
+.hg-list::-webkit-scrollbar{width:9px;height:9px}
+.hg-list::-webkit-scrollbar-track{background:transparent}
+.hg-list::-webkit-scrollbar-thumb{background:rgba(255,228,180,.16);border-radius:6px}
+.hg-list::-webkit-scrollbar-thumb:hover{background:var(--cu)}
 /* ⛔ 17/09, dal terzo giro di deep-pass: `#hgPonti` non è come le altre due
    `.hg-list` di questa griglia — porta SEMPRE esattamente tre righe (i ponti
    con Sentinella/Campo/Terra, mai di più, mai di meno), mentre `#hgVolate` e
