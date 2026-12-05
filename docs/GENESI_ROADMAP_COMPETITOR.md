@@ -172,6 +172,13 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      e distanza adattata — anche sul computer, dove il pannello copriva il capo sinistro
      (`genesi-visore-inquadra.mjs`). Con una nuvola LAS il ritaglio mosso dai cursori resta coerente (scatola,
      misure, «Esporta» raggiungibile): nessun difetto.
+   - **simulazione 3D al telefono** (emulazione con tocco, misurata con `elementFromPoint`): bussola e scala stavano
+     sotto la barra in basso (`genesi-hud-telefono.mjs`); le quattro camere erano nascoste sotto i 760 px dal primo
+     giorno del repository, senza una ragione scritta — adesso una riga sotto la barra in alto, etichette intere,
+     «Modella fronte» resta solo su computer (`genesi-camere-telefono.mjs`); il popup del foro e la legenda delle
+     quote stavano sotto la barra del tempo, e sul computer la legenda dei raggi-X copriva «Modella fronte»
+     (`genesi-hud-legende.mjs`). Limite dichiarato: su iPhone SE con raggi-X e quote accese le due legende si
+     sovrappongono di ~34 px.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
