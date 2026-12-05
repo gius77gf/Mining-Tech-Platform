@@ -2870,6 +2870,14 @@ con la 3 come lavoro successivo e dichiarato). Finché non scegli, le tre
 previsioni restano sulla carica del progetto e la fetta F3 esce con
 l'avviso della strada 1 — che è il comportamento più prudente.
 
+**Aggiunta del 05/12: che cosa mostra oggi la scena 3D di un singolo foro.**
+- La **scheda del foro** (si apre toccandolo nella vista raggi-X) dice i valori di quel foro, segnati «◆ suo», e che
+  la scena lo simula col foro tipo. È una frase che descrive, quindi è stata corretta senza aspettare
+  (`schedaForo3D`): prima scriveva la carica del progetto anche su un foro con la sua.
+- La **vista raggi-X** invece disegna in ogni foro il borraggio e la colonna di carica del **progetto**. Un foro con
+  un borraggio suo di 1,5 m ha lo stesso tratto grigio degli altri. Qui si tratta della scena, non di una frase, e
+  quindi segue questa decisione: con la strada che scegli, anche i raggi-X passano ai valori di ogni foro.
+
 ## 34. Genesi: le nuvole di punti in formato LAZ — facciamo entrare un decodificatore di terzi?
 
 *(26/11, dal piano «portare Genesi al livello dei concorrenti», punto «nuvole
