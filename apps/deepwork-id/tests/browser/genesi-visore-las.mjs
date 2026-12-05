@@ -9,7 +9,9 @@
    nuvole di testo. Aperti il 05/12, i nove LAS si leggono tutti col numero di punti giusto — e col ritaglio aperto
    su tutta la nuvola il visore contava 116 punti su 120: i punti sul bordo, arrotondati a 32 bit, cadevano un
    soffio fuori dai limiti calcolati in doppia precisione, e «Esporta ritaglio» li perdeva anche dal file.
-   LE DOMANDE, per ogni LAS: «Elementi» e il conto del ritaglio dicono il numero del generatore; e per uno (formato
+   Dal 05/12 anche i 21 PLY di plyfile (`../campioni/ply-da-plyfile`): «Elementi» era già giusto, ma il ritaglio
+   perdeva i punti sul bordo anche lì — col difetto rimesso cadono 26 prove su 33, PLY compresi.
+   LE DOMANDE, per ogni LAS e PLY: «Elementi» e il conto del ritaglio dicono il numero del generatore; e per uno (formato
    7, con colori) il file esportato ha tutte le righe e contiene i tre punti che il generatore ha scritto in
    `verita.json`, alle loro coordinate (entro 2 mm).
    ⚠️ La precondizione: se il visore non scrive l'«Elementi», il banco lo dichiara e non esce zero. */
@@ -28,9 +30,13 @@ const PAGINA = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
   [PAGINA, `window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};`, `window._crop={x0,x1,y0,y1,z0,z1};`],
 ];
-const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/las-da-laspy");
-const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
-const FILE = readdirSync(CAMPIONI).filter((f) => /\.las$/.test(f)).sort();
+/* 05/12 — anche i PLY scritti da plyfile (`../campioni/ply-da-plyfile`): stesse domande, un elenco solo */
+const CARTELLE = [["las-da-laspy", /\.las$/], ["ply-da-plyfile", /\.ply$/]];
+const FILE = [];
+for (const [cart, est] of CARTELLE) {
+  const dir = join(R, "apps/deepwork-id/tests/campioni", cart), V = JSON.parse(readFileSync(join(dir, "verita.json"), "utf8"));
+  for (const f of readdirSync(dir).filter((x) => est.test(x)).sort()) FILE.push({ dir, f, ver: V[f.replace(est, "")] });
+}
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -68,23 +74,23 @@ let ok = 0, ko = 0;
 const nonMisurati = [];
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
 
-console.log(`\n════════ Genesi: le nuvole LAS di laspy nel visore, e il ritaglio che esce${CONTROPROVA ? " · controprova" : ""} ════════`);
+console.log(`\n════════ Genesi: le nuvole LAS di laspy e PLY di plyfile nel visore, e il ritaglio che esce${CONTROPROVA ? " · controprova" : ""} ════════`);
 const errori = [];
-async function apri(f) {
+async function apri(dir, f) {
   const pg = await b.newPage({ viewport: { width: 1366, height: 860 }, acceptDownloads: true }); pg.on("pageerror", (e) => errori.push(f + ": " + e.message));
   await pg.route("https://www.gstatic.com/**", (r) => r.abort());
   await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`);
   await pg.waitForSelector("#file", { state: "attached", timeout: 15000 }).catch(() => {});
   await pg.waitForTimeout(800);
-  await pg.setInputFiles("#file", join(CAMPIONI, f));
+  await pg.setInputFiles("#file", join(dir, f));
   await pg.waitForFunction(() => /Elementi/.test((document.getElementById("info") || {}).innerText || ""), null, { timeout: 15000 }).catch(() => {});
   await pg.waitForTimeout(600);
   return pg;
 }
 const num = (s) => +String(s).replace(/\./g, "");
-for (const f of FILE) {
-  const k = f.replace(/\.las$/, ""), atteso = V[k] && V[k].n;
-  const pg = await apri(f);
+for (const { dir, f, ver } of FILE) {
+  const atteso = ver && ver.n;
+  const pg = await apri(dir, f);
   const r = await pg.evaluate(() => ({ info: (document.getElementById("info") || {}).innerText || "", riga: (document.getElementById("cropdim") || {}).textContent || "" }));
   const el = (r.info.match(/Elementi\s+([\d.]+)/) || [])[1], rit = (r.riga.match(/([\d.]+) punt[oi]/) || [])[1];
   if (el === undefined || atteso === undefined) { nonMisurati.push(`${f}: il visore non ha scritto «Elementi» (o manca la verità)`); await pg.close(); continue; }
@@ -95,7 +101,7 @@ for (const f of FILE) {
     else {
       const testo = readFileSync(await dl.path(), "utf8"), righe = testo.trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number));
       dice(righe.length === atteso, `⛔ ${f}: il file esportato ha ${righe.length} righe — una per punto, ${atteso}`, righe.length);
-      const lontani = V[k].xyz.map((p) => Math.min(...righe.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]))));
+      const lontani = ver.xyz.map((p) => Math.min(...righe.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]))));
       dice(lontani.every((d) => d <= 0.002), `${f}: i tre punti del generatore sono nel file alle loro coordinate (scarti ${lontani.map((d) => (d * 1000).toFixed(2)).join(", ")} mm, tollerati 2)`, JSON.stringify(lontani));
     }
   }
@@ -105,7 +111,7 @@ dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 const ATTESE = FILE.length + 3;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length}, 2 sul file esportato, più gli errori)`);
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
