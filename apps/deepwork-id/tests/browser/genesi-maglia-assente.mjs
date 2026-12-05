@@ -263,15 +263,32 @@ console.log("\n· con la pianta non disegnabile, nessun documento esce come se l
   else {
     await aggancia(pg);
     let finestre = 0; pg.on("popup", (p) => { finestre++; p.close().catch(() => {}); });
+    /* ⛔ 05/12 — UNA PAGINA CHE MUORE È UN KO, NON UN BANCO CHE CROLLA. Con la guardia tolta (la controprova dei
+       documenti) «d2-cta» fa partire `buildSim` con la spalla a zero: le velocità non sono finite, il foglio del deposito
+       (che dal 29/11 si allarga fino al sasso più lontano) diventa enorme e la scheda del browser MUORE («Target
+       crashed»). Il banco crollava su un'eccezione non presa: il rosso voluto c'era, il verdetto no, e il giro lo
+       contava «da guardare». Adesso la morte si conta come un KO col suo nome, il resto della sezione si dichiara non
+       misurato, e la controprova arriva in fondo. Il prodotto è al riparo: la spalla entra nella scena solo DOPO la
+       guardia (`simulaVolata2D`), e il «3D» della barra mostra la scena già costruita. */
+    let morta = null;
     for (const [id, frase] of COMANDI) {
-      await pg.evaluate(() => { window.__usc.length = 0; });
-      await pg.evaluate((i) => document.getElementById(i).click(), id); await pg.waitForTimeout(900);
-      const q = await dopo(pg);
+      let q;
+      try {
+        await pg.evaluate(() => { window.__usc.length = 0; });
+        await pg.evaluate((i) => document.getElementById(i).click(), id); await pg.waitForTimeout(900);
+        q = await dopo(pg);
+      } catch (e) {
+        morta = id;
+        dice(false, `⛔ ${id}: premuto, la pagina è MORTA invece di rispondere «${frase}… manca la spalla»`, e.message.split("\n")[0]);
+        break;
+      }
       dice(q.file.length === 0 && q.finestre.length === 0 && q.scr.includes("scr-design") && q.toast.includes(frase + ": la pianta non è disegnabile — manca la spalla. Scrivi il dato nei Parametri volata"),
         `⛔ ${id}: niente esce, la schermata resta quella, e il messaggio dice «${frase}… manca la spalla» e dove scriverla`, JSON.stringify(q));
       if (!q.scr.includes("scr-design")) { await pg.click('#bottomnav button[data-scr="design"]').catch(() => {}); await pg.waitForTimeout(400); }
       await pg.evaluate(() => { for (const c of ["sentClose", "cmpClose"]) { const e = document.getElementById(c); if (e) e.click(); } });
     }
+    if (morta) nonMisurati.push(`i documenti senza pianta dopo «${morta}» (la pagina è morta: i comandi dopo, il conto di ciò che è uscito e il salvataggio non sono stati guardati)`);
+    else {
     const fine = await dopo(pg);
     dice(finestre === 0 && fine.piani === 0 && fine.previste === 0 && fine.confronti === 0,
       "⛔ e NIENTE è stato scritto per le altre app: zero piani per Campo, zero volate previste per Sentinella, zero scatti — e nessuna finestra di stampa aperta", JSON.stringify([finestre, fine.piani, fine.previste, fine.confronti]));
@@ -282,8 +299,9 @@ console.log("\n· con la pianta non disegnabile, nessun documento esce come se l
     dice(!!salvata, "salvare la volata resta permesso: non si perde il lavoro per un dato che manca", String(!!salvata));
     dice(!!salvata && salvata.sintesi === "pianta non disegnabile — manca la spalla", `⛔ e la riga che resta in Home lo dice («${salvata && salvata.sintesi}»), non «0 fori · 0 kg»`, salvata && salvata.sintesi);
     dice(pg.__errori.length === 0, "nessun errore di pagina premendo i nove comandi", pg.__errori[0]);
+    }
   }
-  await pg.close();
+  await pg.close().catch(() => {});
 }
 /* il verso opposto: sul progetto sano gli stessi comandi producono i loro documenti */
 console.log("\n· il verso opposto: con la pianta disegnata i documenti escono");
@@ -304,7 +322,8 @@ console.log("\n· il verso opposto: con la pianta disegnata i documenti escono")
 
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
-  console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
+  console.log(CONTROPROVA ? "   (controprova: il verdetto lo decide il rosso qui sopra — la parte non misurata è dichiarata, non contata come difesa)"
+    : "   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
 if (CONTROPROVA) console.log(`\n(iniezioni: ${colpiti.size}/${(CONTRO_DOC ? DIFETTI_DOCUMENTI : DIFETTI).length} hanno trovato il loro pezzo)`);
 console.log(`\nRisultato maglia assente di Genesi: ${ok} passati, ${ko} falliti  ·  40 asserzioni attese (7 per caso × 3 casi, 4 sul progetto sano, 13 sui documenti senza pianta e 2 su quelli col progetto sano)`);
