@@ -14,6 +14,7 @@
    LE DOMANDE, per ogni LAS e PLY: «Elementi» e il conto del ritaglio dicono il numero del generatore; e per uno (formato
    7, con colori) il file esportato ha tutte le righe e contiene i tre punti che il generatore ha scritto in
    `verita.json`, alle loro coordinate (entro 2 mm).
+   E un GLB (Y in alto per specifica glTF) deve stare in piedi nel visore, che ha Z in alto: prima usciva sdraiato.
    ⚠️ La precondizione: se il visore non scrive l'«Elementi», il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync, readdirSync } from "node:fs";
@@ -29,6 +30,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
   [PAGINA, `window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};`, `window._crop={x0,x1,y0,y1,z0,z1};`],
+  /* 05/12 — il GLB non girato da Y a Z: la parete esce sdraiata */
+  [PAGINA, `gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }`, `gltf=>{ placeMesh(gltf.scene, f.name); }`],
 ];
 /* 05/12 — anche i PLY scritti da plyfile (`../campioni/ply-da-plyfile`): stesse domande, un elenco solo */
 const CARTELLE = [["las-da-laspy", /\.las$/], ["ply-da-plyfile", /\.ply$/]];
@@ -107,11 +110,19 @@ for (const { dir, f, ver } of FILE) {
   }
   await pg.close();
 }
+/* 05/12 — un GLB (Y in alto per specifica) nel visore, che ha Z in alto: la parete di trimesh alta 11,5 m deve stare
+   in piedi, cioè 11,5 nella colonna H del ritaglio, non nella P. */
+{ const dir = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh");
+  const pg = await apri(dir, "fronte.glb");
+  const riga = await pg.evaluate(() => ((document.getElementById("cropdim") || {}).textContent || "").replace(/\s+/g, " "));
+  if (!/Ritaglio:/.test(riga)) nonMisurati.push("fronte.glb: il visore non ha scritto il ritaglio");
+  else dice(/42,0 L × 11,5 H × 2,0 P/.test(riga), `⛔ fronte.glb (Y in alto per specifica): nel visore la parete sta in piedi — «42,0 L × 11,5 H × 2,0 P» (letto «${riga.slice(0, 60)}»; prima: «42,0 L × 2,0 H × 11,5 P», sdraiata)`, riga);
+  await pg.close(); }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = FILE.length + 3;
+const ATTESE = FILE.length + 4;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, più gli errori)`);
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 1 sul GLB in piedi, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

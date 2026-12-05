@@ -140,7 +140,10 @@ async function loadFile(f){
     const name=(f.name||'').toLowerCase();
     if(name.endsWith('.obj')){ const s=preShiftOBJ(await f.text()); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off); }
     else if(name.endsWith('.glb')||name.endsWith('.gltf')){ const buf=await f.arrayBuffer();
-      new GLTFLoader().parse(buf, '', gltf=>placeMesh(gltf.scene, f.name), err=>{ $('info').textContent=''; $('err').textContent='GLB non letto: '+err; }); }
+      /* ⏱️ 05/12 — IL GLB HA Y IN ALTO PER SPECIFICA, IL VISORE HA Z IN ALTO (come LAS, PLY e l'OBJ di ODM). Senza girarlo
+         la stessa parete scritta da trimesh (`campioni/mesh-da-trimesh/fronte.glb`) usciva sdraiata: «42,0 L × 2,0 H ×
+         11,5 P». Si gira di 90° attorno a X (Y → Z) prima di misurarlo, e l'export ritaglio segue lo stesso verso. */
+      new GLTFLoader().parse(buf, '', gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ $('info').textContent=''; $('err').textContent='GLB non letto: '+err; }); }
     else { const buf=await f.arrayBuffer();
       /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
          LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —

@@ -5021,3 +5021,12 @@ misurate. Se il modello ha Z in alto, Genesi lo legge coricato: esportalo con Y 
 - **C — lasciare l'avviso** com'è: chi importa riesporta il modello con Y in alto.
 
 Le strade A e B si possono unire: indovinare, e chiedere conferma solo quando la forma non basta a decidere.
+
+**Aggiunta del 05/12: i due caricatori di Genesi seguono convenzioni opposte.** Il **visore** dei rilievi
+(`nuvola-poc.html`) prende **Z** come altezza, come LAS, PLY e l'OBJ di OpenDroneMap. Il bottone **«Fronte 3D»** del
+3D prende **Y**.
+- Lo stesso OBJ si vede quindi in piedi in un posto e coricato nell'altro.
+- Per il **GLB** non c'era scelta, perché la specifica glTF impone Y in alto. Il visore lo mostrava sdraiato
+  («42,0 L × 2,0 H × 11,5 P»); ora lo gira, e lo prova `genesi-visore-las.mjs`.
+- Per l'**OBJ** la scelta resta questa decisione. Qualunque strada si prenda, conviene che i due caricatori la
+  prendano **insieme**.
