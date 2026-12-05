@@ -595,6 +595,8 @@ const BANCHI = [
   ["il fronte 3D importato da un file scritto da trimesh (OBJ e GLB) · controprova", 'genesi-fronte-importato.mjs', ['--controprova'], true],
   ["le nuvole LAS di laspy e PLY di plyfile nel visore, e il ritaglio che esce", 'genesi-visore-las.mjs', []],
   ["le nuvole LAS di laspy e PLY di plyfile nel visore, e il ritaglio che esce · controprova", 'genesi-visore-las.mjs', ['--controprova'], true],
+  ["le scorciatoie da tastiera del 3D (Spazio, frecce, R, camere, e la guardia nei campi)", 'genesi-tasti-3d.mjs', []],
+  ["le scorciatoie da tastiera del 3D (Spazio, frecce, R, camere, e la guardia nei campi) · controprova", 'genesi-tasti-3d.mjs', ['--controprova'], true],
   ["l'annulla premuto a metà di un trascinamento (G56b)", 'genesi-drag-annulla.mjs', []],
   ["l'annulla premuto a metà di un trascinamento · controprova", 'genesi-drag-annulla.mjs', ['--controprova'], true],
   ["due fori che si toccano, trascinati uno sull'altro (01/12)", 'genesi-fori-che-si-toccano.mjs', []],
