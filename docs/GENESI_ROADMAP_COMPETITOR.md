@@ -142,6 +142,23 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
    - **Progetto 2D**: annulla e ripeti vanno a capo insieme; **tendine**: strumento nuovo
      `genesi-tendine-misura.mjs`; le tendine lunghe a tutta riga nel 2D (voci tagliate da 105 a 26) e quella
      dell'esplosivo del 3D su una riga sua (da 37 a 14); i nomi lunghi del catalogo → **decisione 49**.
+7. **Seconde passate del 03–05/12** (dopo la richiesta del fondatore di causa ed effetto):
+   - **causa ed effetto**: le leve dello sparo misurate una per una (`docs/GENESI_CAUSA_EFFETTO.md`); il foro che
+     esce dalla parete e il borraggio collegati; le cinque leve «da verificare» confrontate col manuale di Konya
+     (letto) → **decisioni 80, 81, 83**; l'indice di uniformità contro una fonte aperta letta → **decisione 85**;
+     il cumulo al piede della parete nuova → **decisione 84** (domanda sul mestiere);
+   - **pianta**: guida di allineamento anche in X (colonna), oltre alla Y (G56); la riga «guide di allineamento»
+     della tabella CAD è chiusa;
+   - **scena 3D**: il cumulo senza gli strati della parete; la guida rapida «?» che a 320×640 aveva il «Chiudi»
+     sotto la barra (`genesi-guida-rapida.mjs`);
+   - **file scritti da un altro** (metodo del 26/11): il «Fronte 3D» con una parete di trimesh
+     (`campioni/mesh-da-trimesh`) — il GLB senza normali usciva nero, la frase contava 12 fori su 24, il modello con
+     Z in alto si spacciava per importato (`genesi-fronte-importato.mjs`, asse → **decisione 86**); il visore con
+     i 9 LAS di laspy e i 21 PLY di plyfile — il ritaglio «tutto» perdeva i punti sul bordo anche nel file
+     esportato, il GLB usciva sdraiato, una superficie si contava in vertici invece che in triangoli
+     (`genesi-visore-las.mjs`); DXF e XML esportati riletti da ezdxf e da Python: identici;
+   - **controlli senza difetti**: le 29 righe della scheda e la tabella dei fori a 430 px, le cinque finestre e la
+     Home a 430 px, ogni bottone che produce un file (10 nomi) ha un banco o una funzione provata.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
