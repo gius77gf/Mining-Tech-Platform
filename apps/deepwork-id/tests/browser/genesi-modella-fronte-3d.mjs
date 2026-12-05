@@ -142,6 +142,18 @@ const sRedo = await stato(pg);
 dice(JSON.stringify(sRedo.profilo) === JSON.stringify(sDrag.profilo) && sRedo.undoLen === 1 && sRedo.redoLen === 0,
   `Ripristina torna esattamente al profilo di prima dell'Annulla (letto ${sRedo.profilo.length} punti, undoLen=${sRedo.undoLen})`, sRedo);
 
+// --- 05/12: le stesse due mosse dalla TASTIERA (Ctrl+Z / Ctrl+Y, gestore con `modella` attivo): i bottoni erano
+//     provati, le scorciatoie no. Il fuoco va tolto dai campi, perché lì il gestore tace di proposito. ---
+await pg.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
+await pg.keyboard.press("Control+z");
+await pg.waitForTimeout(150);
+const sKz = await stato(pg);
+await pg.keyboard.press("Control+y");
+await pg.waitForTimeout(150);
+const sKy = await stato(pg);
+dice(sKz.profilo.length === 0 && sKz.redoLen === 1 && JSON.stringify(sKy.profilo) === JSON.stringify(sDrag.profilo) && sKy.redoLen === 0,
+  `Ctrl+Z annulla e Ctrl+Y ripristina il fronte modellato anche da tastiera (letto ${sKz.profilo.length} punti dopo Ctrl+Z, ${sKy.profilo.length} dopo Ctrl+Y)`, JSON.stringify([sKz.redoLen, sKy.redoLen]));
+
 // --- trascinamento della maniglia di PIEDE: scrive D2.piede, non P.profilo ---
 await trascina(pg, 4, "piede", 15);
 const sPiede = await stato(pg);
