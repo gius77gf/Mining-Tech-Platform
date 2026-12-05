@@ -18,6 +18,12 @@
   /* ⏱️ 01/12 — il pannello finisce SOPRA il suggerimento dei gesti (fisso in basso, ~44 px con il margine): prima
      poteva arrivare al fondo, e a 320 × 640 la scritta copriva l'ultima riga del pannello. */
   #panel{ position:fixed; top:14px; left:14px; width:300px; max-width:calc(100vw - 28px); max-height:calc(100vh - 72px); overflow:auto; background:var(--panel); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 10px 34px rgba(0,0,0,.5); z-index:10; font-size:13px; line-height:1.5; }
+  /* ⏱️ 05/12 — SUL TELEFONO IL PANNELLO COPRIVA IL MODELLO. In alto a sinistra e alto fino al suggerimento, a
+     320 × 568 nascondeva l'80 % della vista (31 % scoperto su un Pixel 5): si muovevano i cursori del ritaglio senza
+     vedere che cosa si ritagliava. Sotto i 560 px diventa un foglio in basso, alto al più il 46 % dello schermo e
+     scorribile, e l'immagine sale di metà foglio (`incornicia`, qui sotto) così il centro del modello cade nel mezzo
+     della parte libera invece che dietro il pannello. Su un computer non cambia niente. */
+  @media(max-width:560px){ #panel{ top:auto; bottom:52px; left:12px; right:12px; width:auto; max-width:none; max-height:46vh; max-height:46dvh; } }
   #panel h1{ font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:17px; letter-spacing:.05em; text-transform:uppercase; color:var(--cu2); margin:0 0 2px; }
   .sub{ color:var(--mut); font-size:11.5px; margin-bottom:10px; }
   /* ⏱️ 01/12 — alto quanto un dito: «Carica 3D» era 39 px, sotto i 44 che il resto della casa pretende */
@@ -117,7 +123,38 @@ const planes=[ new THREE.Plane(new THREE.Vector3(1,0,0),0), new THREE.Plane(new 
                new THREE.Plane(new THREE.Vector3(0,0,1),0), new THREE.Plane(new THREE.Vector3(0,0,-1),0) ];
 let cropBox=null;
 
-addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+/* ⏱️ 05/12 — LA VISTA SI INQUADRA NELLA PARTE CHE IL PANNELLO LASCIA LIBERA. Sul telefono il pannello è un foglio in
+   basso (vedi il foglio di stile) e la parte libera è quella SOPRA; sul computer è una colonna a sinistra e la parte
+   libera è quella a DESTRA. Si sposta la finestra di proiezione di metà della parte coperta, così ciò che la camera
+   guarda cade al centro della parte libera invece che dietro il pannello. Si misura il pannello, non la larghezza:
+   se il foglio di stile cambia, questa funzione segue. */
+function incornicia(){
+  const W=innerWidth, H=innerHeight, p=$('panel').getBoundingClientRect();
+  const foglio = p.bottom > H*0.6 && p.width > W*0.8;          // ancorato in basso e largo quanto lo schermo
+  const lato = !foglio && p.left < W*0.2 && p.right < W*0.6;     // colonna a sinistra che lascia libero il resto
+  const dy = foglio ? Math.max(0, Math.round((H - p.top)/2)) : 0;
+  const dx = lato ? Math.max(0, Math.round(p.right/2)) : 0;
+  camera.aspect=W/H;
+  if(dx||dy) camera.setViewOffset(W, H, -dx, dy, W, H); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  /* per i banchi e per la distanza della camera: il rettangolo libero */
+  window._inquadra={ foglio, lato, spostamento:dy, spostamentoX:dx, liberaFinoA:Math.round(foglio ? p.top : H),
+    liberaDa:Math.round(lato ? p.right : 0), largaLibera:Math.round(lato ? W - p.right : W), altaLibera:Math.round(foglio ? p.top : H) };
+}
+/* per i banchi: il rettangolo in pixel dentro cui la camera disegna il modello (gli otto spigoli della sua scatola
+   proiettati), da confrontare con la parte libera qui sopra */
+window.__visore = { rettangolo(){
+  if(!obj) return null;
+  const bb=new THREE.Box3().setFromObject(obj), W=innerWidth, H=innerHeight; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  camera.updateMatrixWorld();
+  for(const x of [bb.min.x,bb.max.x]) for(const y of [bb.min.y,bb.max.y]) for(const z of [bb.min.z,bb.max.z]){
+    const v=new THREE.Vector3(x,y,z).project(camera), px=(v.x+1)/2*W, py=(1-v.y)/2*H;
+    x0=Math.min(x0,px); x1=Math.max(x1,px); y0=Math.min(y0,py); y1=Math.max(y1,py); }
+  return { x0:Math.round(x0), y0:Math.round(y0), x1:Math.round(x1), y1:Math.round(y1) };
+} };
+addEventListener('resize', ()=>{ renderer.setSize(innerWidth,innerHeight); incornicia(); });
+if(window.ResizeObserver) new ResizeObserver(incornicia).observe($('panel'));
+incornicia();
 (function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
 
 $('file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) loadFile(f); });
@@ -232,6 +269,20 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta){
   for(const o of $('cella').options) if(o.value) o.textContent=o.textContent.replace(/^(\S+) [mu]\b/, '$1 '+(georef?'m':'u'));
   $('crop').style.display='block';
   updateCrop();
+  /* ⏱️ 05/12 — sul telefono il pannello è un foglio basso e, caricato il file, mostrava ancora il titolo e «Carica 3D»:
+     il riepilogo e i cursori del ritaglio stavano sotto il bordo. Il foglio scorre fino al riepilogo del file. */
+  incornicia();
+  if(window._inquadra && window._inquadra.foglio) $('panel').scrollTop = Math.max(0, $('info').offsetTop - 8);
+  /* ⏱️ 05/12 — LA DISTANZA DELLA CAMERA ERA FISSA (1,08 × la diagonale) e pensata per uno schermo largo. In verticale
+     l'angolo orizzontale è stretto (≈ 32° su un Pixel 5, contro i 55° in verticale), quindi un fronte di 42 m usciva a
+     destra e a sinistra; e col foglio in basso la parte libera è anche più bassa. Si prende la distanza che fa stare
+     la sfera del modello nell'angolo PIÙ STRETTO fra il largo e l'alto della parte libera — e mai meno di prima. */
+  { const r=diag/2, hv=camera.fov*Math.PI/360, W=innerWidth, H=innerHeight;
+    const q = window._inquadra || { largaLibera:W, altaLibera:H };
+    const ang = Math.min(Math.atan(Math.tan(hv)*q.largaLibera/H), Math.atan(Math.tan(hv)*q.altaLibera/H));
+    const serve = r/Math.sin(ang), ora = camera.position.length();
+    if(serve > ora) { camera.position.multiplyScalar(serve/ora); controls.update(); }
+    window._inquadra.distanza = Math.round(Math.max(serve, ora)*10)/10; }
 }
 
 function frac(id){ return (+$(id).value)/100; }

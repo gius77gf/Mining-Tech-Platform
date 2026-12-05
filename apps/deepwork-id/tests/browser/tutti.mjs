@@ -525,6 +525,8 @@ const BANCHI = [
   ['rilievi salvati nella Home di Genesi · controprova', 'genesi-home-rilievi.mjs', ['--controprova'], true],
   ["gli elenchi della Home di Genesi scorrono con la barra del core", 'genesi-home-barra-elenchi.mjs', []],
   ['barra degli elenchi della Home di Genesi · controprova', 'genesi-home-barra-elenchi.mjs', ['--controprova'], true],
+  ["il visore nuvola di Genesi inquadra il modello nella parte che il pannello lascia libera", 'genesi-visore-inquadra.mjs', []],
+  ['inquadratura del visore di Genesi · controprova', 'genesi-visore-inquadra.mjs', ['--controprova'], true],
   ["il visore dei rilievi di Genesi scrive misure che si leggono, con le unità giuste", 'genesi-visore-rilievo.mjs', []],
   ['visore dei rilievi di Genesi · controprova', 'genesi-visore-rilievo.mjs', ['--controprova'], true],
   ["nella Home di Genesi le frasi dei ponti hanno il genere giusto e dicono di che data parlano", 'genesi-home-ponti-frasi.mjs', []],
