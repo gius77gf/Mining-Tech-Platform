@@ -18,7 +18,8 @@
      · gli otto spigoli della scatola del modello, proiettati, cadono DENTRO la parte libera (non sotto il pannello,
        non fuori dallo schermo);
      · il centro di quel rettangolo sta vicino al centro della parte libera (entro il 12 % della sua misura);
-     · sul telefono, caricato il file, il riepilogo («Triangoli») è dentro il foglio visibile, senza scorrere a mano.
+     · sul telefono, caricato il file, il riepilogo («Triangoli») è dentro il foglio visibile, senza scorrere a mano;
+     · col telefono in ORIZZONTALE il pannello resta di lato, ma è basso: anche lì il riepilogo si vede da solo.
    ⚠️ La precondizione: se il file non si carica o il gancio `__visore` non risponde, il banco lo dichiara. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -38,8 +39,8 @@ const DIFETTI = [
   [PAGINA, "if(dx||dy) camera.setViewOffset(W, H, -dx, dy, W, H); else camera.clearViewOffset();", "camera.clearViewOffset();"],
   /* la distanza torna fissa */
   [PAGINA, "if(serve > ora) { camera.position.multiplyScalar(serve/ora); controls.update(); }", ""],
-  /* il foglio non scorre più al riepilogo */
-  [PAGINA, "if(window._inquadra && window._inquadra.foglio) $('panel').scrollTop = Math.max(0, $('info').offsetTop - 8);", ""],
+  /* il pannello non scorre più al riepilogo (né da foglio né di lato) */
+  [PAGINA, "if(pn.scrollHeight > pn.clientHeight + 4) pn.scrollTop = Math.max(0, $('info').offsetTop - 8);", ""],
 ];
 
 const colpiti = new Set();
@@ -80,7 +81,8 @@ const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { k
 
 console.log(`\n════════ Genesi: il visore nuvola inquadra il modello nella parte libera${CONTROPROVA ? " · controprova" : ""} ════════`);
 const FILE = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh/fronte.glb");
-const SCHERMI = [["iPhone SE", devices["iPhone SE"], true], ["Pixel 5", devices["Pixel 5"], true], ["computer 1366×860", { viewport: { width: 1366, height: 860 } }, false]];
+const SCHERMI = [["iPhone SE", devices["iPhone SE"], true], ["Pixel 5", devices["Pixel 5"], true], ["computer 1366×860", { viewport: { width: 1366, height: 860 } }, false],
+  ["iPhone 12 in orizzontale", devices["iPhone 12 landscape"], "orizzontale"]];
 
 for (const [nome, opz, telefono] of SCHERMI) {
   const ctx = await b.newContext(opz); const pg = await ctx.newPage();
@@ -109,15 +111,16 @@ for (const [nome, opz, telefono] of SCHERMI) {
   const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, lx = (lib.x0 + lib.x1) / 2, ly = (lib.y0 + lib.y1) / 2;
   dice(Math.abs(cx - lx) <= 0.12 * (lib.x1 - lib.x0) && Math.abs(cy - ly) <= 0.12 * (lib.y1 - lib.y0),
     `${nome}: il centro del modello sta vicino al centro della parte libera (${Math.round(cx)},${Math.round(cy)} contro ${Math.round(lx)},${Math.round(ly)})`, JSON.stringify(m));
-  if (telefono) dice(m.foglio && m.triVisibile, `⛔ ${nome}: il pannello è un foglio in basso e, caricato il file, il riepilogo («Triangoli») si vede senza scorrere`, JSON.stringify(m));
+  if (telefono === "orizzontale") dice(!m.foglio && m.triVisibile, `⛔ ${nome}: il pannello resta di lato e, caricato il file, il riepilogo («Triangoli») si vede senza scorrere`, JSON.stringify(m));
+  else if (telefono) dice(m.foglio && m.triVisibile, `⛔ ${nome}: il pannello è un foglio in basso e, caricato il file, il riepilogo («Triangoli») si vede senza scorrere`, JSON.stringify(m));
   dice(errori.length === 0, `${nome}: nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 11;
+const ATTESE = 15;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log(CONTROPROVA ? "   (controprova: il verdetto lo decide il rosso qui sopra)" : "   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato inquadratura del visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 per telefono × 2, 3 sul computer)`);
+console.log(`\nRisultato inquadratura del visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 per telefono × 2, 3 sul computer, 4 col telefono in orizzontale)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

@@ -270,9 +270,11 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta){
   $('crop').style.display='block';
   updateCrop();
   /* ⏱️ 05/12 — sul telefono il pannello è un foglio basso e, caricato il file, mostrava ancora il titolo e «Carica 3D»:
-     il riepilogo e i cursori del ritaglio stavano sotto il bordo. Il foglio scorre fino al riepilogo del file. */
+     il riepilogo e i cursori del ritaglio stavano sotto il bordo. Il pannello scorre fino al riepilogo del file —
+     ogni volta che non ci sta tutto, non solo quando è un foglio: col telefono in ORIZZONTALE il pannello resta di
+     lato ma è alto 221–268 px, e lì succedeva la stessa cosa. Dove ci sta tutto (computer) non si muove. */
   incornicia();
-  if(window._inquadra && window._inquadra.foglio) $('panel').scrollTop = Math.max(0, $('info').offsetTop - 8);
+  { const pn=$('panel'); if(pn.scrollHeight > pn.clientHeight + 4) pn.scrollTop = Math.max(0, $('info').offsetTop - 8); }
   /* ⏱️ 05/12 — LA DISTANZA DELLA CAMERA ERA FISSA (1,08 × la diagonale) e pensata per uno schermo largo. In verticale
      l'angolo orizzontale è stretto (≈ 32° su un Pixel 5, contro i 55° in verticale), quindi un fronte di 42 m usciva a
      destra e a sinistra; e col foglio in basso la parte libera è anche più bassa. Si prende la distanza che fa stare
