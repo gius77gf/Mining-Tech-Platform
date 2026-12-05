@@ -5,6 +5,7 @@
 # sale e scende (altezza 10 m ± 1,5 m) e la faccia che avanza e rientra di 0,8 m. Assi del glTF (Y in alto, il
 # formato lo impone); l'OBJ è scritto con gli stessi assi. Escono:
 #   fronte.obj, fronte.glb  — la stessa parete nei due formati
+#   fronte-zalto.obj        — la stessa parete con Z in alto
 #   verita.json             — larghezza, altezza della cresta a ogni foro che Genesi dovrebbe ricavare
 # La verità la scrive QUESTO file, con la stessa funzione che costruisce la parete: Genesi non la calcola.
 import json, math, sys, os
@@ -30,6 +31,10 @@ for i in range(nx - 1):
 m = trimesh.Trimesh(vertices=np.array(V), faces=np.array(F), process=False)
 m.export(os.path.join(out, "fronte.obj"))
 m.export(os.path.join(out, "fronte.glb"))
+# La stessa parete con Z in alto, come escono spesso i rilievi da fotogrammetria (coordinate di cantiere): l'OBJ non
+# impone un asse verticale, quindi chi legge non può saperlo dal file.
+mz = m.copy(); mz.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+mz.export(os.path.join(out, "fronte-zalto.obj"))
 n = max(6, min(30, round(L / INTERASSE)))
 verita = {
     "generatore": "trimesh " + trimesh.__version__,

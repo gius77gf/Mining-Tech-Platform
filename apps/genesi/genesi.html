@@ -4216,8 +4216,15 @@ function loadFrontMeshObject(obj){
     const n = Math.max(6, Math.min(30, Math.round(W/INTERASSE)));
     const czMean = crest.reduce((s,z)=>s+z,0)/crest.length;
     P.fori = n; P.foriH = []; P.profilo = [];
+    /* ⏱️ 05/12 — UNA QUOTA PORTATA AL LIMITE NON È UNA QUOTA LETTA. Le altezze si tengono fra 5 e 20 m; un modello
+       con Z in alto (l'OBJ non impone l'asse, e la fotogrammetria in coordinate di cantiere lo scrive così) dà
+       altezze sull'asse sbagliato: provato con `campioni/mesh-da-trimesh/fronte-zalto.obj`, la parete alta 8,5–11,5 m
+       usciva con tutte e 12 le quote a 5,00 e la frase diceva «importato» come se niente fosse. Qui si contano le
+       quote forzate, e la frase lo dice. Come leggere l'asse è la decisione 86. */
+    let _forzate = 0;
     for(let i=0;i<n;i++){ const x=i*INTERASSE+INTERASSE/2;
-      P.foriH.push(Math.max(5,Math.min(20, sampleAt(skyline,x))));
+      const _hRaw = sampleAt(skyline,x); if(!(_hRaw>=5 && _hRaw<=20)) _forzate++;
+      P.foriH.push(Math.max(5,Math.min(20, _hRaw)));
       P.profilo.push({ x, z: Math.max(-6,Math.min(10, sampleAt(crest,x)-czMean)) });
     }
     $('pFori').value = n;
@@ -4226,6 +4233,8 @@ function loadFrontMeshObject(obj){
        fori del progetto (`P.holes`), e dal fronte importato prende solo altezza e cresta colonna per colonna: la frase
        diceva «12 fori sulla geometria vera» mentre la scena ne disegnava 24. */
     const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;
+    if(_forzate>0){ toast('⚠ Fronte 3D importato, ma '+(_forzate===n ? (n===1?"l'unica quota d'altezza è":'tutte le '+n+" quote d'altezza sono") : _forzate+' quote d\'altezza su '+n+' sono')
+      +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'); return; }
     toast(_nProg>0
       ? '✓ Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
       : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera');

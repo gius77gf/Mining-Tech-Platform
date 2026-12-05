@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **73**, e **56** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 85; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **74**, e **57** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 86; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1219,6 +1219,7 @@ momento.
 | **83** | Genesi: la terza fila. Il manuale di Konya (FHWA, letto) dice che dalla terza fila in poi la roccia davanti aggiunge resistenza e confinamento, e per questo consiglia una spalla più corta (0,9 volte) per le file dalla terza in poi; nella simulazione la terza fila parte veloce come la prima (04/12) | da decidere: rallentare la terza fila in proporzione (0,9), oppure solo un avviso nella scheda, oppure lasciare com'è (vedi la sezione 83) |
 | **84** | Genesi: una domanda sul mestiere. A fine volata la simulazione lascia il cumulo con altezza zero al piede della parete nuova, e sale verso il davanti (misurato il 04/12); le fonti cercate non danno misure di com'è il cumulo lì. In cava, il cumulo è appoggiato alla parete o resta una striscia di piazzale scoperto? | da rispondere: «appoggiato», «striscia scoperta» o «dipende» (vedi la sezione 84) |
 | **85** | Genesi: l'indice di uniformità della pezzatura (quanto sono simili fra loro i blocchi). Confrontato il 04/12 con una fonte aperta letta: manca il fattore di maglia (1,1 nell'esempio della fonte), la formula mescola l'edizione 1987 con un pezzo di quella 2005, e il limite basso è 0,7 dove la fonte dice 0,6. Effetto sulla volata d'esempio: x80 da 46 a 44 cm, x20 da 14 a 15 cm | da decidere: aggiungere il fattore di maglia, scegliere un'edizione sola, allineare il limite (vedi la sezione 85) |
+| **86** | Genesi: il «Fronte 3D» importato da un rilievo con Z in alto. L'OBJ non dice quale asse è verticale; Genesi prende sempre Y, quindi una parete esportata con Z in alto (frequente in fotogrammetria) esce coricata e con le quote portate al limite. Dal 05/12 la frase lo dice; resta da scegliere come leggerlo bene | da decidere: indovinare l'asse dalla forma del modello, chiederlo all'utente all'import, o lasciare l'avviso (vedi la sezione 86) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -4995,3 +4996,28 @@ x80 da 46,2 a 44,2 cm. La mediana non cambia.
 
 Non l'ho cambiato da solo perché è una formula del motore.
 Note della ricerca: `research_notes/Causa ed effetto nella volata/Indice di uniformita Cunningham.md`.
+
+## 86. Genesi: il fronte 3D importato da un rilievo con Z in alto
+
+**Che cosa succede** (misurato il 05/12 con `apps/deepwork-id/tests/campioni/mesh-da-trimesh`, parete scritta da
+trimesh). Il bottone «Fronte 3D» legge OBJ, GLB e glTF.
+- Il **glTF/GLB** impone Y in alto: lì non c'è ambiguità.
+- L'**OBJ** non dice quale asse è verticale. I rilievi da drone in coordinate di cantiere lo scrivono spesso con
+  **Z in alto**.
+- Genesi prende sempre **Y** come altezza. La stessa parete (alta da 8,5 a 11,5 m) caricata con Z in alto esce
+  **coricata**: tutte e 12 le quote d'altezza fuori dai 5–20 m, portate a 5,00.
+
+**Che cosa ho già fatto** (non è una scelta: è il principio «un dato non misurato non si spaccia per misurato»). La
+frase dell'import ora lo dice: «tutte le 12 quote d'altezza sono fuori da 5–20 m e portate al limite: non sono
+misurate. Se il modello ha Z in alto, Genesi lo legge coricato: esportalo con Y in alto». Lo prova il banco
+`genesi-fronte-importato.mjs`.
+
+**Le strade per leggerlo bene.**
+- **A — indovinare l'asse dalla forma.** Una parete di cava è larga decine di metri e profonda pochi: l'asse con
+  l'estensione intermedia è quasi sempre l'altezza. È automatico, ma può sbagliare su un modello che contiene anche
+  il piazzale o il gradone sopra.
+- **B — chiederlo all'import**, solo per gli OBJ: una domanda «quale asse è verticale? Y / Z» con l'anteprima.
+  È sicuro, ma è un passo in più.
+- **C — lasciare l'avviso** com'è: chi importa riesporta il modello con Y in alto.
+
+Le strade A e B si possono unire: indovinare, e chiedere conferma solo quando la forma non basta a decidere.

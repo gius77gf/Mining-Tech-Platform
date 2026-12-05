@@ -14,6 +14,7 @@
        ne usava 24 (quelli del progetto, che dal fronte prendono solo altezza e cresta).
    LE DOMANDE, per l'OBJ e per il GLB: i fori della simulazione e la frase dicono lo stesso numero; le quote della
    cresta che Genesi ricava sono quelle del generatore (entro 15 cm); nessuna mesh importata resta senza normali.
+   E con `fronte-zalto.obj` (la stessa parete con Z in alto) la frase deve dire che le quote sono portate al limite.
    La verità la scrive il generatore (`verita.json`), non Genesi.
    ⚠️ La precondizione: se la pagina non arriva al 3D o il file non si carica, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
@@ -31,6 +32,7 @@ const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, `if(o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();`, ``],
   [PAGINA, `const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;`, `const _nProg = 0;`],
+  [PAGINA, `    if(_forzate>0){ toast(`, `    if(false){ toast(`],
 ];
 const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh");
 const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
@@ -105,11 +107,21 @@ else for (const f of ["fronte.obj", "fronte.glb"]) {
   dice(r.H.length === V.fori_attesi && peggio <= 0.15, `${f}: le ${V.fori_attesi} quote di cresta ricavate sono quelle del generatore (scarto massimo ${peggio.toFixed(3)} m, tollerati 0,15)`, JSON.stringify(r.H));
   dice(r.imp.mesh > 0 && r.imp.senzaNormali === 0, `⛔ ${f}: nessuna mesh importata resta senza normali (${r.imp.mesh} mesh, ${r.imp.senzaNormali} senza) — senza, la parete si disegna nera`, JSON.stringify(r.imp));
 }
+/* 05/12 — la stessa parete con Z in alto: l'OBJ non impone l'asse, quindi Genesi la legge coricata e porta le quote
+   al limite. Finché la decisione 86 non dice come leggere l'asse, la frase deve almeno dirlo, invece di «importato». */
+if (!nonMisurati.length) {
+  await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+  await pg.setInputFiles("#meshIn", join(CAMPIONI, "fronte-zalto.obj"));
+  await pg.waitForTimeout(2500);
+  const fz = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));
+  dice(/^⚠ Fronte 3D importato, ma tutte le 12 quote d'altezza sono fuori da 5–20 m/.test(fz) && /Z in alto/.test(fz) && !/✓/.test(fz),
+    `⛔ fronte-zalto.obj (Z in alto): la frase dice che le quote sono portate al limite e nomina l'asse, invece di «importato» (letto «${fz.slice(0, 130)}»)`, fz);
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 7;
+const ATTESE = 8;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, più gli errori)`);
+console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
