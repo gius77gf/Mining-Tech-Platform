@@ -20,14 +20,19 @@
        z-index, quindi «i quattro punti sono suoi» da solo non basta: coprirebbe i comandi del tempo);
      · raggi-X e quote, popup chiuso: la legenda delle quote ha il centro suo e non tocca le barre in basso, e la
        legenda dei raggi-X ha il centro suo.
-   ⚠️ FUORI PERIMETRO, DICHIARATO: su iPhone SE con le DUE legende accese, le legende si sovrappongono per ~34 px
+     · col telefono in ORIZZONTALE (390 px d'altezza) la legenda delle quote non copre nessun comando: lì non c'è
+       posto per tutto, e un bottone conta più di una legenda (controprova a parte: `--controprova=tetto`).
+   ⚠️ FUORI PERIMETRO, DICHIARATO: il telefono in orizzontale nel suo insieme (colonna delle camere sopra la barra
+   del tempo, vista 3D di ~155 px) è un cantiere a sé, non fatto qui.
+   ⚠️ E ANCHE: su iPhone SE con le DUE legende accese, le legende si sovrappongono per ~34 px
    (320 px non bastano per due affiancate); qui si misurano i loro CENTRI, che restano liberi. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
-const CONTROPROVA = process.argv.includes("--controprova");
+const CONTRO_TETTO = process.argv.includes("--controprova=tetto");
+const CONTROPROVA = process.argv.includes("--controprova") || CONTRO_TETTO;
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9781;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
@@ -35,9 +40,19 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "    hi.style.bottom = altoS<vH ? Math.max(128, Math.round(vH-altoS+8))+'px' : ''; } }", "    } }"],
-  [PAGINA, "  { const ql=document.getElementById('quotaLeg'); if(ql) ql.style.bottom = alto<vH ? Math.max(150, Math.round(vH-alto+8))+'px' : ''; }\n", ""],
+  [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; } } }\n", "      } } }\n"],
   [PAGINA, "      xl.style.top=top+'px';\n", "\n"],
 ];
+/* la seconda controprova, `--controprova=tetto`: le legende tornano allo stesso piano dei comandi e la legenda
+   delle quote si alza SEMPRE, anche sopra i comandi —
+   la forma della prima stesura di questa cura, che col telefono in orizzontale copriva «Fronte 3D», «Importa»,
+   «Esporta». Sta a parte perché la prima controprova toglie del tutto il sollevamento, e allora il tetto non si
+   metterebbe mai alla prova. */
+const DIFETTI_TETTO = [
+  [PAGINA, "#xrayLeg,#quotaLeg{z-index:9}\n", "\n"],
+  [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; } } }\n", "      ql.style.bottom=b+'px'; } } }\n"],
+];
+const INIEZIONI = CONTRO_TETTO ? DIFETTI_TETTO : DIFETTI;
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -47,7 +62,7 @@ const srv = createServer((q, s) => {
   let corpo = readFileSync(p);
   if (CONTROPROVA) {
     let t = null;
-    for (const [file, da, a] of DIFETTI) {
+    for (const [file, da, a] of INIEZIONI) {
       if (!p.endsWith(file)) continue;
       if (t === null) t = corpo.toString("utf8");
       if (t.includes(da)) { colpiti.add(da); t = t.split(da).join(a); }
@@ -79,7 +94,8 @@ console.log(`\n════════ Genesi: il popup del foro e le legende d
 const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
   roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42,
   ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
-const SCHERMI = [["iPhone SE", devices["iPhone SE"], true], ["Pixel 5", devices["Pixel 5"], true], ["computer 1366×860", { viewport: { width: 1366, height: 860 } }, false]];
+const SCHERMI = [["iPhone SE", devices["iPhone SE"], true], ["Pixel 5", devices["Pixel 5"], true], ["computer 1366×860", { viewport: { width: 1366, height: 860 } }, false],
+  ["iPhone 12 in orizzontale", devices["iPhone 12 landscape"], "orizzontale"]];
 /* chi si sovrappone alle due barre in basso (barra del tempo e barra di navigazione) */
 const SOTTO = `(el) => { const a = el.getBoundingClientRect(); return ["tl", "bottomnav"].filter((id) => { const e = document.getElementById(id);
   if (!e || getComputedStyle(e).display === "none") return false; const b = e.getBoundingClientRect();
@@ -103,6 +119,19 @@ for (const [nome, opz, telefono] of SCHERMI) {
   await pg.waitForTimeout(1500);
   const pronto = await pg.evaluate(() => document.body.className.includes("scr-sim") && !!document.getElementById("lXray") && !!document.getElementById("lQuote") && window.__genesi.xrayCyls.length > 5);
   if (!pronto) { nonMisurati.push(`${nome}: la pagina non è arrivata al 3D, o mancano i livelli raggi-X/quote o i fori`); await ctx.close(); continue; }
+  if (telefono === "orizzontale") {
+    /* col telefono in orizzontale (390 px d'altezza) non c'è posto per tutto: qui si chiede solo che la legenda delle
+       quote, accesa, non copra nessun comando della barra in alto o della riga delle camere */
+    await pg.evaluate(() => { document.getElementById("lQuote").click(); }); await pg.waitForTimeout(500);
+    const o = await pg.evaluate(() => { const q = document.getElementById("quotaLeg"), a = q.getBoundingClientRect();
+      const coperti = [...document.querySelectorAll("#topright .btn, #topright .chip, #cams .btn")].filter((e) => { const b = e.getBoundingClientRect();
+        if (!b.width) return false; const h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !(h && e.contains(h)); })
+        .map((e) => e.textContent.trim().slice(0, 14));
+      return { visibile: getComputedStyle(q).display !== "none", coperti, top: Math.round(a.top) }; });
+    dice(o.visibile && o.coperti.length === 0 && o.top >= 0, `⛔ ${nome}: con la legenda delle quote accesa ogni comando in alto si preme (centro suo) e la legenda non esce dall'alto (${o.coperti.length ? "coperti " + o.coperti.join(", ") : "nessuno coperto"}, parte a ${o.top} px)`, JSON.stringify(o));
+    dice(errori.length === 0, `${nome}: nessun errore di pagina`, errori[0]);
+    await ctx.close(); continue;
+  }
   /* solo raggi-X, un foro selezionato */
   await pg.evaluate(() => { document.getElementById("lXray").click(); });
   await pg.waitForTimeout(300);
@@ -113,11 +142,13 @@ for (const [nome, opz, telefono] of SCHERMI) {
     const n = document.getElementById("hudNord"), rn = n.getBoundingClientRect(), m = document.getElementById("btnModella"), rm = m.getBoundingClientRect();
     return { tocca: sotto(hi), popup: [[r.left + 10, r.top + 8], [r.left + r.width / 2, r.top + r.height / 2], [r.left + 10, r.bottom - 8], [rx.left + rx.width / 2, rx.top + rx.height / 2]].map(([p, q]) => chi(hi, p, q)),
       x: [Math.round(rx.width), Math.round(rx.height)], nordVisibile: getComputedStyle(n).visibility !== "hidden", nord: chi(n, rn.left + rn.width / 2, rn.top + rn.height / 2),
-      modella: rm.width ? chi(m, rm.left + rm.width / 2, rm.top + rm.height / 2) : "nascosto" }; }, [CHI, SOTTO]);
+      modella: rm.width ? chi(m, rm.left + rm.width / 2, rm.top + rm.height / 2) : "nascosto",
+      legSuCamere: (() => { const l = document.getElementById("xrayLeg").getBoundingClientRect(), c = document.getElementById("cams"); if (getComputedStyle(c).display === "none") return false;
+        const k = c.getBoundingClientRect(); return l.left < k.right - 1 && k.left < l.right - 1 && l.top < k.bottom - 1 && k.top < l.bottom - 1; })() }; }, [CHI, SOTTO]);
   dice(a.popup.every((c) => c === "suo") && a.tocca.length === 0, `⛔ ${nome}: il popup del foro si vede tutto e non sta sopra le barre in basso (quattro punti: ${a.popup.join(", ")}${a.tocca.length ? " · tocca " + a.tocca.join(", ") : ""})`, JSON.stringify(a));
   if (telefono) dice(a.x[0] >= 44 && a.x[1] >= 44, `${nome}: la ✕ del popup è grande quanto un dito (${a.x.join("×")} px)`, JSON.stringify(a));
   dice(!a.nordVisibile || a.nord === "suo", `${nome}: col raggi-X acceso la bussola, se si vede, ha il centro suo (${a.nordVisibile ? a.nord : "non mostrata: non c'è posto"})`, JSON.stringify(a));
-  if (!telefono) dice(a.modella === "suo", `⛔ ${nome}: col raggi-X acceso «✋ Modella fronte» si preme (lì risponde ${a.modella})`, JSON.stringify(a));
+  if (!telefono) dice(a.modella === "suo" && !a.legSuCamere, `⛔ ${nome}: col raggi-X acceso «✋ Modella fronte» si preme (lì risponde ${a.modella}) e la legenda non finisce sotto la colonna delle camere${a.legSuCamere ? " — ci finisce" : ""}`, JSON.stringify(a));
   /* raggi-X e quote insieme */
   /* le legende si guardano col popup chiuso: aperto, il popup sta sopra di loro di proposito */
   await pg.evaluate(() => { const x = document.getElementById("holeInfoX"); if (x) x.click(); document.getElementById("lQuote").click(); });
@@ -131,15 +162,15 @@ for (const [nome, opz, telefono] of SCHERMI) {
   await ctx.close();
 }
 
-const ATTESE = 18;
+const ATTESE = 20;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log(CONTROPROVA ? "   (controprova: il verdetto lo decide il rosso qui sopra)" : "   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato popup e legende del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per schermo × 3)`);
+console.log(`\nRisultato popup e legende del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per schermo × 3, più 2 col telefono in orizzontale)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
-  const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
+  const buona = colpiti.size === INIEZIONI.length && ko > 0 && !nonMisurati.length;
   console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
-    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== INIEZIONI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
   process.exit(buona ? 0 : 3);
 }
 process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

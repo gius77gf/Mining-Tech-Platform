@@ -54,8 +54,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 #holeInfo button{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:11px;padding:2px}
 #holeInfo button:hover{color:var(--tx)}
 /* ⏱️ 05/12 — la ✕ del popup era 13×17 px: col dito non si prende. Dove si tocca diventa 44×44, e il testo le lascia posto. */
-/* e il popup del foro sta SOPRA le legende: è la cosa che l'utente ha appena scelto, la legenda è fissa */
+/* e il popup del foro sta SOPRA le legende: è la cosa che l'utente ha appena scelto, la legenda è fissa.
+   E le legende stanno SOTTO i comandi (z 9 contro il 10 di ogni pannello): col telefono in orizzontale (340 px utili)
+   la legenda delle quote, alta 178, non trova un posto che non copra la barra in alto o la riga delle camere — misurato,
+   copriva otto bottoni. Un bottone conta più di una legenda: si preme sempre, e la legenda si legge negli spazi. */
 #holeInfo{z-index:11}
+#xrayLeg,#quotaLeg{z-index:9}
 @media(pointer:coarse){ #holeInfo{padding-right:44px} #holeInfo button{top:0;right:0;width:44px;height:44px;font-size:13px} }
 /* ---- brand ---- */
 #brand{top:14px;left:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
@@ -1981,7 +1985,14 @@ function hudUpdate(now){
        centro di «✋ Modella fronte» rispondeva `xrayLeg`, cioè col raggi-X acceso il bottone non si premeva. Parte
        sotto la colonna (che cresce quando «Modella fronte» apre i suoi strumenti); sul telefono la riga delle
        camere finisce molto prima, e resta a 264. */
-  { const ql=document.getElementById('quotaLeg'); if(ql) ql.style.bottom = alto<vH ? Math.max(150, Math.round(vH-alto+8))+'px' : ''; }
+  { const ql=document.getElementById('quotaLeg'); if(ql){ ql.style.bottom='';
+    if(alto<vH && getComputedStyle(ql).display!=='none'){ const b=Math.max(150, Math.round(vH-alto+8)), rq=ql.getBoundingClientRect();
+      /* ⛔ ma non sopra i comandi: col telefono in ORIZZONTALE (390 px d'altezza) la legenda alzata saliva oltre il bordo
+         e copriva «Fronte 3D», «Importa», «Esporta». Un bottone conta più di una legenda: se alzata toccherebbe la barra
+         in alto o la riga delle camere, resta dov'era. */
+      let tettoQ=0; for(const id of ['topright','cams']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
+        const r=e.getBoundingClientRect(); if(r.height>0 && r.right>rq.left && r.left<rq.right) tettoQ=Math.max(tettoQ, r.bottom); }
+      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; } } }
   { const xl=document.getElementById('xrayLeg'), cc=document.getElementById('cams');
     if(xl){ let top=264; if(cc && getComputedStyle(cc).display!=='none' && getComputedStyle(cc).flexDirection==='column'){ const rc=cc.getBoundingClientRect(); if(rc.height>0) top=Math.max(264, Math.round(rc.bottom+8)); }
       xl.style.top=top+'px';
