@@ -245,7 +245,7 @@ function updateCrop(){
   const g=new THREE.BoxGeometry(x1-x0||0.01, y1-y0||0.01, z1-z0||0.01);
   cropBox=new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color:0xffab00 }));
   cropBox.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); scene.add(cropBox);
-  window._crop={x0,x1,y0,y1,z0,z1};
+  window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};
   // conta i punti dentro il ritaglio (solo nuvole): conferma che il fronte è stato
   // catturato prima di esportare — utile alla prova col drone.
   let cntTxt='';
@@ -356,7 +356,12 @@ function updateCrop(){
   $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')'+cntTxt+volTxt;
 }
 
-function insideCrop(x,y,z){ const c=window._crop; return x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1&&z>=c.z0&&z<=c.z1; }
+/* ⏱️ 05/12 — I PUNTI SUL BORDO DELLA NUVOLA SONO DENTRO IL RITAGLIO «TUTTO». Le posizioni stanno in un Float32Array e
+   i limiti del ritaglio si calcolano in doppia precisione da `bounds`: un punto estremo, arrotondato a 32 bit, può
+   cadere un soffio oltre il limite. Misurato coi campioni di laspy: «Elementi 120» e, col ritaglio aperto su tutto,
+   «116 punti» — e la stessa funzione decide che cosa esce in «Esporta ritaglio», quindi i punti estremi sparivano
+   anche dal file. La tolleranza è un milionesimo della diagonale della nuvola: non sposta nessun ritaglio vero. */
+function insideCrop(x,y,z){ const c=window._crop, e=c.eps||0; return x>=c.x0-e&&x<=c.x1+e&&y>=c.y0-e&&y<=c.y1+e&&z>=c.z0-e&&z<=c.z1+e; }
 function exportCrop(){
   if(!obj||!bounds){ return; }
   const out=[]; const c=window._crop;

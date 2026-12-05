@@ -1,0 +1,116 @@
+/* GENESI — LE NUVOLE LAS SCRITTE DA LASPY APERTE NEL VISORE, E IL RITAGLIO CHE ESCE (05/12).
+   ────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-visore-las.mjs [--porta=9774]
+     node genesi-visore-las.mjs --controprova   (rimette il difetto: DEVE cadere)
+
+   PERCHÉ ESISTE. Il lettore LAS è provato in `run-pointcloud.mjs` sui campioni di laspy (`../campioni/las-da-laspy`,
+   metodo del 26/11), ma nessun banco apriva un file LAS nel VISORE (`nuvola-poc.html`): i banchi del visore usano
+   nuvole di testo. Aperti il 05/12, i nove LAS si leggono tutti col numero di punti giusto — e col ritaglio aperto
+   su tutta la nuvola il visore contava 116 punti su 120: i punti sul bordo, arrotondati a 32 bit, cadevano un
+   soffio fuori dai limiti calcolati in doppia precisione, e «Esporta ritaglio» li perdeva anche dal file.
+   LE DOMANDE, per ogni LAS: «Elementi» e il conto del ritaglio dicono il numero del generatore; e per uno (formato
+   7, con colori) il file esportato ha tutte le righe e contiene i tre punti che il generatore ha scritto in
+   `verita.json`, alle loro coordinate (entro 2 mm).
+   ⚠️ La precondizione: se il visore non scrive l'«Elementi», il banco lo dichiara e non esce zero. */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync, readdirSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9774;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+/* IL DIFETTO DA RIMETTERE: [file, cerca, sostituisci] — il ritaglio senza tolleranza, come prima del 05/12 */
+const PAGINA = "apps/genesi/nuvola-poc.html";
+const DIFETTI = [
+  [PAGINA, `window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};`, `window._crop={x0,x1,y0,y1,z0,z1};`],
+];
+const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/las-da-laspy");
+const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
+const FILE = readdirSync(CAMPIONI).filter((f) => /\.las$/.test(f)).sort();
+
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    let t = null;
+    for (const [file, da, a] of DIFETTI) {
+      if (!p.endsWith(file)) continue;
+      if (t === null) t = corpo.toString("utf8");
+      if (t.includes(da)) { colpiti.add(da); t = t.split(da).join(a); }
+    }
+    if (t !== null) corpo = Buffer.from(t, "utf8");
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che riusa la porta di un altro misura la sua copia. */
+const SEGNO = join(R, "__genesi-visore-las-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-visore-las-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+
+let ok = 0, ko = 0;
+const nonMisurati = [];
+const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
+
+console.log(`\n════════ Genesi: le nuvole LAS di laspy nel visore, e il ritaglio che esce${CONTROPROVA ? " · controprova" : ""} ════════`);
+const errori = [];
+async function apri(f) {
+  const pg = await b.newPage({ viewport: { width: 1366, height: 860 }, acceptDownloads: true }); pg.on("pageerror", (e) => errori.push(f + ": " + e.message));
+  await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`);
+  await pg.waitForSelector("#file", { state: "attached", timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(800);
+  await pg.setInputFiles("#file", join(CAMPIONI, f));
+  await pg.waitForFunction(() => /Elementi/.test((document.getElementById("info") || {}).innerText || ""), null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(600);
+  return pg;
+}
+const num = (s) => +String(s).replace(/\./g, "");
+for (const f of FILE) {
+  const k = f.replace(/\.las$/, ""), atteso = V[k] && V[k].n;
+  const pg = await apri(f);
+  const r = await pg.evaluate(() => ({ info: (document.getElementById("info") || {}).innerText || "", riga: (document.getElementById("cropdim") || {}).textContent || "" }));
+  const el = (r.info.match(/Elementi\s+([\d.]+)/) || [])[1], rit = (r.riga.match(/([\d.]+) punt[oi]/) || [])[1];
+  if (el === undefined || atteso === undefined) { nonMisurati.push(`${f}: il visore non ha scritto «Elementi» (o manca la verità)`); await pg.close(); continue; }
+  dice(num(el) === atteso && num(rit) === atteso, `⛔ ${f}: «Elementi» ${el} e ritaglio aperto su tutto ${rit} — il generatore ne ha scritti ${atteso}`, JSON.stringify([el, rit]));
+  if (f === "v14_pf7.las") {
+    const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 10000 }).catch(() => null), pg.click("#export").catch(() => {})]);
+    if (!dl) { nonMisurati.push(`${f}: «Esporta ritaglio» non ha prodotto un file`); }
+    else {
+      const testo = readFileSync(await dl.path(), "utf8"), righe = testo.trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number));
+      dice(righe.length === atteso, `⛔ ${f}: il file esportato ha ${righe.length} righe — una per punto, ${atteso}`, righe.length);
+      const lontani = V[k].xyz.map((p) => Math.min(...righe.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]))));
+      dice(lontani.every((d) => d <= 0.002), `${f}: i tre punti del generatore sono nel file alle loro coordinate (scarti ${lontani.map((d) => (d * 1000).toFixed(2)).join(", ")} mm, tollerati 2)`, JSON.stringify(lontani));
+    }
+  }
+  await pg.close();
+}
+dice(errori.length === 0, "nessun errore di pagina", errori[0]);
+
+const ATTESE = FILE.length + 3;
+if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length}, 2 sul file esportato, più gli errori)`);
+await b.close(); srv.close();
+if (CONTROPROVA) {
+  const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
+  console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
+  process.exit(buona ? 0 : 3);
+}
+process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
