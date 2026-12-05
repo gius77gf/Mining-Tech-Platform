@@ -531,6 +531,8 @@ const BANCHI = [
   ['bussola e scala del 3D di Genesi · controprova', 'genesi-hud-telefono.mjs', ['--controprova'], true],
   ["le camere del 3D di Genesi si scelgono anche sul telefono", 'genesi-camere-telefono.mjs', []],
   ['camere del 3D di Genesi al telefono · controprova', 'genesi-camere-telefono.mjs', ['--controprova'], true],
+  ["il popup del foro e le legende del 3D di Genesi non stanno sotto a niente", 'genesi-hud-legende.mjs', []],
+  ['popup e legende del 3D di Genesi · controprova', 'genesi-hud-legende.mjs', ['--controprova'], true],
   ["il visore dei rilievi di Genesi scrive misure che si leggono, con le unità giuste", 'genesi-visore-rilievo.mjs', []],
   ['visore dei rilievi di Genesi · controprova', 'genesi-visore-rilievo.mjs', ['--controprova'], true],
   ["nella Home di Genesi le frasi dei ponti hanno il genere giusto e dicono di che data parlano", 'genesi-home-ponti-frasi.mjs', []],

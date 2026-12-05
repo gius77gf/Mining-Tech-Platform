@@ -53,6 +53,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 #mdlQuote .q-sub{color:var(--mut);font-size:10.5px;margin-top:2px}
 #holeInfo button{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:11px;padding:2px}
 #holeInfo button:hover{color:var(--tx)}
+/* ⏱️ 05/12 — la ✕ del popup era 13×17 px: col dito non si prende. Dove si tocca diventa 44×44, e il testo le lascia posto. */
+/* e il popup del foro sta SOPRA le legende: è la cosa che l'utente ha appena scelto, la legenda è fissa */
+#holeInfo{z-index:11}
+@media(pointer:coarse){ #holeInfo{padding-right:44px} #holeInfo button{top:0;right:0;width:44px;height:44px;font-size:13px} }
 /* ---- brand ---- */
 #brand{top:14px;left:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
 #brand .mark{display:flex;align-items:center;justify-content:center}
@@ -1970,8 +1974,46 @@ function hudUpdate(now){
   const vH=view.clientHeight, vW=view.clientWidth; let alto=vH;
   for(const id of ['tl','bottomnav']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;   // non `offsetParent`: per un `fixed` è sempre null
     const r=e.getBoundingClientRect(); if(r.width>0 && r.right > vW-70 && r.top < vH) alto=Math.min(alto, r.top); }
-  const base = alto<vH ? Math.round(vH-alto+8) : 14;
+  /* ⏱️ 05/12 — LE DUE LEGENDE, prima della bussola (che poi le schiva):
+     · quella delle QUOTE stava a 150 px dal fondo a destra: sul telefono finiva sotto la barra del tempo, come il
+       popup del foro. Sale sopra chi occupa l'angolo;
+     · quella dei RAGGI-X stava fissa a 264 px dall'alto, e sul computer la colonna delle camere arriva a 312: il
+       centro di «✋ Modella fronte» rispondeva `xrayLeg`, cioè col raggi-X acceso il bottone non si premeva. Parte
+       sotto la colonna (che cresce quando «Modella fronte» apre i suoi strumenti); sul telefono la riga delle
+       camere finisce molto prima, e resta a 264. */
+  { const ql=document.getElementById('quotaLeg'); if(ql) ql.style.bottom = alto<vH ? Math.max(150, Math.round(vH-alto+8))+'px' : ''; }
+  { const xl=document.getElementById('xrayLeg'), cc=document.getElementById('cams');
+    if(xl){ let top=264; if(cc && getComputedStyle(cc).display!=='none' && getComputedStyle(cc).flexDirection==='column'){ const rc=cc.getBoundingClientRect(); if(rc.height>0) top=Math.max(264, Math.round(rc.bottom+8)); }
+      xl.style.top=top+'px';
+      /* sul telefono, con le due legende accese, non stanno una sopra l'altra: quella dei raggi-X passa a sinistra */
+      const qq=document.getElementById('quotaLeg'); xl.style.left=''; xl.style.right='';
+      if(qq && getComputedStyle(qq).display!=='none' && getComputedStyle(xl).display!=='none'){ const a=xl.getBoundingClientRect(), b=qq.getBoundingClientRect();
+        if(a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom){ xl.style.left='16px'; xl.style.right='auto'; } } } }
+  let base = alto<vH ? Math.round(vH-alto+8) : 14;
+  /* le legende dei raggi-X e delle quote stanno a destra a 264 px dall'alto: sul telefono, alzata sopra la barra del
+     tempo, la bussola finiva sotto di loro. Si sale anche sopra una legenda, ma SOLO se tocca davvero dove la bussola
+     starebbe — sul computer la legenda è molto più in alto e la bussola resta dov'è. */
+  const hudH=80;
+  /* più passate: schivata una legenda, la bussola può finire sull'altra (misurato su un Pixel 5) */
+  for(let giro=0; giro<3; giro++){ let mosso=false;
+    for(const id of ['xrayLeg','quotaLeg']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
+      const r=e.getBoundingClientRect(), giu=vH-base, su=giu-hudH;
+      if(r.width>0 && r.right > vW-70 && r.top < giu && r.bottom > su){ base=Math.round(vH-r.top+8); mosso=true; } }
+    if(!mosso) break; }
+  /* e se così salirebbe sopra la riga delle camere o la barra in alto, non c'è posto: in quel momento non si mostra
+     (le legende dicono che cosa si sta guardando, la bussola è un aiuto a orientarsi) */
+  let tetto=0; for(const id of ['cams','topright']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
+    const r=e.getBoundingClientRect(); if(r.height>0 && r.right > vW-70) tetto=Math.max(tetto, r.bottom); }
+  const ciSta = (vH-base-hudH) >= tetto+4;
+  hudScala.style.visibility=hudNord.style.visibility = ciSta ? '' : 'hidden';
   hudScala.style.bottom=base+'px'; hudNord.style.bottom=(base+30)+'px';
+  /* e il popup del foro, che stava a 128 px dal fondo nell'angolo a SINISTRA: sul telefono la barra del tempo parte
+     a ~220 px, e misurato il popup era tutto sotto di lei (quattro punti su quattro rispondevano `tl`). Stessa
+     domanda dell'angolo destro, sull'angolo sinistro. */
+  { const hi=document.getElementById('holeInfo'); if(hi && hi.style.display==='block'){ let altoS=vH; const destraHi=hi.getBoundingClientRect().right;
+    for(const id of ['tl','bottomnav']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
+      const r=e.getBoundingClientRect(); if(r.width>0 && r.left < destraHi && r.top < vH) altoS=Math.min(altoS, r.top); }
+    hi.style.bottom = altoS<vH ? Math.max(128, Math.round(vH-altoS+8))+'px' : ''; } }
   /* e sul telefono la riga delle camere sta subito sotto la barra in alto, che va su una o due righe */
   const cams=document.getElementById('cams'), tr=document.getElementById('topright');
   if(cams && tr && getComputedStyle(cams).flexDirection==='row') cams.style.top=Math.round(tr.getBoundingClientRect().bottom+6)+'px';
