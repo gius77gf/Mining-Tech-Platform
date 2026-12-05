@@ -877,7 +877,17 @@ body.scr-sim #tl{bottom:80px}
      solo l'icona, perché lì il pannello è già visibile. */
   .lbl-par{display:none}
   @media (max-width:899px){ .lbl-par{display:inline} }
-  #cams{display:none}
+  /* ⏱️ 05/12 — LE CAMERE C'ERANO SOLO SUL COMPUTER. Qui c'era `#cams{display:none}` dal primo giorno del repository,
+     senza una ragione scritta: sotto i 760 px non si poteva scegliere «Drone» o «Laterale», mentre la guida rapida
+     le elenca («Camere 1–4»). Sul telefono diventano una riga di quattro bottoni sotto la barra in alto (la posizione
+     la misura `hudUpdate`, perché la barra va su una o due righe secondo la larghezza), con le etichette intere —
+     «Da terra 50 m» dice la sua distanza, ed è la ragione della decisione 31. Senza il tasto (non c'è tastiera) e
+     SENZA «Modella fronte», che resta solo su computer: trascinare la cresta col dito è un lavoro a sé, non fatto.
+     Col pannello dei parametri aperto la riga si toglie: sul telefono quel pannello sale fin lì. */
+  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;gap:5px}
+  #cams .btn{font-size:11px;padding:6px 9px;min-height:40px;text-align:center}
+  #cams .k,#btnModella,#mdlTools{display:none!important}
+  body.show-params #cams{display:none}
   #scr-home .cards{max-width:100%}
   #bottomnav button{padding:7px 12px;min-width:64px}
   /* ⛔ niente-fuori-schermo (17/09): #d2-tools è una riga flex senza wrap,
@@ -1962,6 +1972,10 @@ function hudUpdate(now){
     const r=e.getBoundingClientRect(); if(r.width>0 && r.right > vW-70 && r.top < vH) alto=Math.min(alto, r.top); }
   const base = alto<vH ? Math.round(vH-alto+8) : 14;
   hudScala.style.bottom=base+'px'; hudNord.style.bottom=(base+30)+'px';
+  /* e sul telefono la riga delle camere sta subito sotto la barra in alto, che va su una o due righe */
+  const cams=document.getElementById('cams'), tr=document.getElementById('topright');
+  if(cams && tr && getComputedStyle(cams).flexDirection==='row') cams.style.top=Math.round(tr.getBoundingClientRect().bottom+6)+'px';
+  else if(cams) cams.style.top='';
 }
 
 /* materiale roccia irregolare (clonato dall'approccio del core: jitter vertici + flatShading) */
