@@ -33,9 +33,11 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /* IL DIFETTO DA RIMETTERE, parola per parola come stava prima del 18/09. */
+/* ⏱️ 05/12 — il testo della scheda del foro è salito nel modulo (`schedaForo3D` in genesi-data.js): l'iniezione si
+   applica lì, non più alla pagina */
 const DIFETTO_POPUP = [
-  `    +'<br>spara a <b>'+Math.round((f.tNom!=null?f.tNom:f.tDet)||0)+' ms</b>'`,
-  `    +'<br>spara a <b>'+Math.round(f.tDet||0)+' ms</b>'`,
+  `    + '<br>spara a <b>' + Math.round((o.tNom != null ? o.tNom : o.tDet) || 0) + ' ms</b>'`,
+  `    + '<br>spara a <b>' + Math.round(o.tDet || 0) + ' ms</b>'`,
 ];
 const DIFETTO_TICK = [
   `    d.title = 'foro '+(f.i+1)+' · '+(f.tNom!=null?f.tNom:f.tDet)+' ms';   // ⛔ 18/09: l'ETICHETTA è il tempo di progetto, non lo scatter — vedi holeInfoShow`,
@@ -50,10 +52,14 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
+  if (CONTROPROVA && p.endsWith("apps/genesi/genesi-data.js")) {
+    let t = corpo.toString("utf8");
+    if (t.includes(DIFETTO_POPUP[0])) { t = t.replace(DIFETTO_POPUP[0], DIFETTO_POPUP[1]); iniezioniDifetto++; }
+    corpo = Buffer.from(t, "utf8");
+  }
   if (p.endsWith("apps/genesi/genesi.html")) {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
-      if (t.includes(DIFETTO_POPUP[0])) { t = t.replace(DIFETTO_POPUP[0], DIFETTO_POPUP[1]); iniezioniDifetto++; }
       if (t.includes(DIFETTO_TICK[0])) { t = t.replace(DIFETTO_TICK[0], DIFETTO_TICK[1]); iniezioniDifetto++; }
     }
     corpo = Buffer.from(t, "utf8");

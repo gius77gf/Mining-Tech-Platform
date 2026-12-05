@@ -18,7 +18,7 @@ funzioni tutte provate.
 | la riga diceva | come si rimisura |
 |---|---|
 | «1.108 prove» di `run-kpi.mjs` | `node apps/deepwork-id/tests/run-kpi.mjs` |
-| «456 funzioni su 456» di copertura | `node apps/deepwork-id/tests/copertura-funzioni.mjs` |
+| «457 funzioni su 457» di copertura | `node apps/deepwork-id/tests/copertura-funzioni.mjs` |
 | «191 funzioni» nella pagina di Genesi | `node apps/deepwork-id/tests/genesi-estraibili.mjs` |
 | «entra solo `pointcloud.js` — 5 funzioni» | `copertura-funzioni.mjs` — oggi entrano anche `genesi-data.js` e `genesi-formato.js`, tutte coperte |
 
@@ -72,7 +72,7 @@ rilancia il comando della tabella qui sopra.
 
 Le sei app verticali tengono la loro logica in `apps/<nome>/<nome>-data.js`.
 `node` lo importa, e da lì vengono le **1.108 prove** di `run-kpi.mjs` e il
-«456 funzioni su 456» della copertura.
+«457 funzioni su 457» della copertura.
 
 **Genesi no.** Le sue **191 funzioni** stanno dentro `apps/genesi/genesi.html`.
 Di Genesi entra nelle suite solo `pointcloud.js` — **5 funzioni**.

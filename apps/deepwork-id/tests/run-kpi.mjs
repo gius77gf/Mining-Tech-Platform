@@ -48623,6 +48623,22 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
      dal giro completo del browser, non da una rilettura a occhio. La prova
      del singolare non era mai stata riscritta qui: la si aggiunge ora, sul
      livello giusto — la funzione pura, non più la pagina. */
+  test("Genesi · schedaForo3D: un foro senza valori suoi esce IDENTICO a prima (05/12)", () => {
+    const f = { i: 3, zoff: 3, tNom: 126, tDet: 128.7, h: 10 }, pr = { kg: 58, prof: 10, stem: 2.2, diam: 102, spalla: 3 };
+    /* la stringa di prima, ricostruita con la sua formula: progetto per carica, borraggio e diametro, fronte per la profondità */
+    const prima = '<b>Foro 4</b> · fila 2<br>spara a <b>126 ms</b><br>profondità 10,0 m · carica 58 kg<br>borraggio ' + '2,2' + ' m · Ø102 mm';
+    eq(genesi.schedaForo3D(f, pr), prima);
+    eq(genesi.schedaForo3D({ ...f, suoi: {} }, pr), prima, "suoi vuoto è come nessun valore suo");
+  });
+  test("Genesi · schedaForo3D: un foro con la sua carica dice la SUA, segnata, e che la scena usa il foro tipo (05/12)", () => {
+    const pr = { kg: 58, prof: 10, stem: 2.2, diam: 102, spalla: 3 };
+    const t = genesi.schedaForo3D({ i: 0, zoff: 0, tNom: 0, h: 10, suoi: { kg: 70, stem: 3 } }, pr);
+    ok(/carica 70 kg <span[^>]*>◆ suo<\/span>/.test(t) && !/carica 58/.test(t), "la carica è la sua (70), non quella del progetto (58)");
+    ok(new RegExp('borraggio ' + '3,0' + ' m <span[^>]*>◆ suo').test(t), "anche il borraggio suo");
+    ok(/Ø102 mm(?!\s*<span)/.test(t), "il diametro, che non è suo, resta quello del progetto senza segno");
+    ok(/la scena lo simula col foro tipo/.test(t), "e dice che la scena lo simula col foro tipo (decisione 33)");
+    ok(!/undefined|NaN|null/.test(genesi.schedaForo3D(null, null)), "senza dati non scrive parole del codice");
+  });
   test("Genesi · _puntiNuvola: una superficie si conta in triangoli, non in punti (05/12)", () => {
     eq(genesi._puntiNuvola({ triangoli: 3360 }), " · 3.360 triangoli (superficie)",
       "la parete di trimesh: 3.360 triangoli sia in OBJ sia in GLB — prima «10.080 punti» o «1.785 punti» secondo il formato");

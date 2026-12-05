@@ -3100,6 +3100,27 @@ export function foriFuoriParete(holes, progetto){
 /* ciò che di un foro va nel file salvato OLTRE a id/posizione/ritardo: solo i
    valori suoi validi. Un foro senza valori suoi non guadagna chiavi — il
    `.volata.json` di un progetto di ieri esce byte per byte com'era. */
+/* ⏱️ 05/12 — LA SCHEDA DEL FORO NELLA SCENA 3D DICE I VALORI DI QUEL FORO. La scheda che si apre toccando un foro
+   nella vista raggi-X scriveva carica, borraggio e diametro del PROGETTO (`P.kg`, `D2.stem`, `P.diam`) e la profondità
+   del fronte: su un foro con una carica sua (70 kg) diceva «carica 58 kg», un numero falso SU QUEL FORO. La scena
+   simula col foro tipo (decisione 33) e lo dichiara altrove; qui si scrive il valore del foro, segnato ◆ «suo», e
+   una riga che dice che la scena lo simula col foro tipo. Un foro senza valori propri esce identico a prima.
+   `f` è il foro della simulazione (`i`, `zoff`, `tNom`/`tDet`, `h`, `suoi`); `pr` il progetto
+   (`kg`, `prof`, `stem`, `diam`, `spalla`). */
+export function schedaForo3D(f, pr){
+  const o = f || {}, p = pr || {}, s = (o.suoi && typeof o.suoi === 'object') ? o.suoi : {};
+  const fila = Math.round((o.zoff || 0) / Math.max(1, +p.spalla || 0)) + 1;
+  const suo = (c) => s[c] !== undefined && s[c] !== null;
+  const segno = (c) => suo(c) ? ' <span style="color:#ffd54f">◆ suo</span>' : '';
+  const kg = suo('kg') ? s.kg : p.kg, prof = suo('prof') ? s.prof : (o.h || p.prof), stem = suo('stem') ? s.stem : p.stem, diam = suo('diam') ? s.diam : p.diam;
+  const nSuoi = ['kg', 'prof', 'stem', 'diam'].filter(suo).length;
+  return '<b>Foro ' + ((o.i != null ? o.i : 0) + 1) + '</b> · fila ' + fila
+    + '<br>spara a <b>' + Math.round((o.tNom != null ? o.tNom : o.tDet) || 0) + ' ms</b>'
+    + '<br>profondità ' + gfix(prof, 1) + ' m' + segno('prof') + ' · carica ' + gnum(kg, 0) + ' kg' + segno('kg')
+    + '<br>borraggio ' + gfix(stem, 1) + ' m' + segno('stem') + ' · Ø' + gnum(diam, 0) + ' mm' + segno('diam')
+    + (nSuoi ? '<br><span style="color:#ffd54f">la scena lo simula col foro tipo (◆ = valore suo)</span>' : '');
+}
+
 export function valoriPropriDiForo(h){
   const out = {};
   for (const c of CAMPI_PER_FORO){ const v = valoreProprioDiForo(h, c); if (v !== null) out[c] = v; }
