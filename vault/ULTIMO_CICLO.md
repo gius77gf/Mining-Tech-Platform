@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Sat Dec  5 06:46:20 UTC 2026
-- **Commit di partenza:** efa6c944
+- **Avvio (UTC, da `date -u`):** Sat Dec  5 09:46:24 UTC 2026
+- **Commit di partenza:** 5bdf9d8e
 - **Ambito:** solo Genesi.
-- **Che cosa sto per fare:** decisioni 66 (sicurezza), 80–86 in attesa del fondatore. Riparto dal «Prossimo passo
-  atomico»: nel visore la stessa superficie conta 10.080 elementi in OBJ e 1.785 in GLB; contare i triangoli.
+- **Che cosa sto per fare:** decisioni 65, 66 (sicurezza), 80–86 in attesa del fondatore. Riparto dal «Prossimo passo
+  atomico»: misurare la nuvola di polvere a 900 ms e confrontarla con le note di ricerca prima di toccarla.
