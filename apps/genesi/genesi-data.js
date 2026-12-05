@@ -7435,6 +7435,10 @@ export function measureGeom2D(design){ return misuraGeom2D(design.holes, design.
    I record vecchi hanno solo `punti`: si mostrano com'erano, senza inventare. */
 export function _puntiNuvola(e){
   if(!e) return '';
+  /* ⏱️ 05/12 — UNA SUPERFICIE NON HA PUNTI, HA TRIANGOLI. Il visore salvava come «punti» i vertici di una mesh, e lo
+     stesso modello scritto da trimesh dava 10.080 in OBJ (il lettore scioglie gli indici: 3360 triangoli × 3) e
+     1.785 in GLB. Adesso una mesh salva i triangoli, uguali nei due formati, e qui si scrivono col loro nome. */
+  if(e.triangoli>0) return ' · '+_ricPlur(e.triangoli,'triangolo','triangoli')+' (superficie)';
   if(e.puntiRitaglio>0) return ' · '+_ricPlur(e.puntiRitaglio,'punto','punti')+' nel ritaglio';
   const mostrati = e.puntiMostrati || e.punti || 0;
   if(!mostrati) return '';

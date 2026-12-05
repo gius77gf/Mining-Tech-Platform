@@ -32,6 +32,8 @@ const DIFETTI = [
   [PAGINA, `window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};`, `window._crop={x0,x1,y0,y1,z0,z1};`],
   /* 05/12 — il GLB non girato da Y a Z: la parete esce sdraiata */
   [PAGINA, `gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }`, `gltf=>{ placeMesh(gltf.scene, f.name); }`],
+  /* 05/12 — la mesh contata in vertici del buffer (10.080 in OBJ, 1.785 in GLB) invece che in triangoli */
+  [PAGINA, `nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3;`, `nv+=o.geometry.attributes.position.count;`],
 ];
 /* 05/12 — anche i PLY scritti da plyfile (`../campioni/ply-da-plyfile`): stesse domande, un elenco solo */
 const CARTELLE = [["las-da-laspy", /\.las$/], ["ply-da-plyfile", /\.ply$/]];
@@ -117,12 +119,17 @@ for (const { dir, f, ver } of FILE) {
   const riga = await pg.evaluate(() => ((document.getElementById("cropdim") || {}).textContent || "").replace(/\s+/g, " "));
   if (!/Ritaglio:/.test(riga)) nonMisurati.push("fronte.glb: il visore non ha scritto il ritaglio");
   else dice(/42,0 L × 11,5 H × 2,0 P/.test(riga), `⛔ fronte.glb (Y in alto per specifica): nel visore la parete sta in piedi — «42,0 L × 11,5 H × 2,0 P» (letto «${riga.slice(0, 60)}»; prima: «42,0 L × 2,0 H × 11,5 P», sdraiata)`, riga);
-  await pg.close(); }
+  const triGlb = await pg.evaluate(() => (((document.getElementById("info") || {}).innerText || "").match(/Triangoli\s+([\d.]+)/) || [])[1] || null);
+  await pg.close();
+  const po = await apri(dir, "fronte.obj");
+  const triObj = await po.evaluate(() => (((document.getElementById("info") || {}).innerText || "").match(/Triangoli\s+([\d.]+)/) || [])[1] || null);
+  await po.close();
+  dice(triGlb === "3.360" && triObj === "3.360", `⛔ la stessa parete in GLB e in OBJ conta gli stessi triangoli, 3.360 (letti ${triGlb} e ${triObj}; prima «Elementi» 1.785 e 10.080, i vertici del buffer)`, JSON.stringify([triGlb, triObj])); }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = FILE.length + 4;
+const ATTESE = FILE.length + 5;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 1 sul GLB in piedi, più gli errori)`);
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

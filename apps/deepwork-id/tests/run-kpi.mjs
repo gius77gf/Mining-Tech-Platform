@@ -48623,6 +48623,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
      dal giro completo del browser, non da una rilettura a occhio. La prova
      del singolare non era mai stata riscritta qui: la si aggiunge ora, sul
      livello giusto — la funzione pura, non più la pagina. */
+  test("Genesi · _puntiNuvola: una superficie si conta in triangoli, non in punti (05/12)", () => {
+    eq(genesi._puntiNuvola({ triangoli: 3360 }), " · 3.360 triangoli (superficie)",
+      "la parete di trimesh: 3.360 triangoli sia in OBJ sia in GLB — prima «10.080 punti» o «1.785 punti» secondo il formato");
+    eq(genesi._puntiNuvola({ triangoli: 1 }), " · 1 triangolo (superficie)");
+    eq(genesi._puntiNuvola({ triangoli: 0, puntiMostrati: 90, puntiTotali: 90 }), " · 90 punti caricati",
+      "zero triangoli non è una superficie: si ricade sul conto della nuvola");
+  });
   test("Genesi · _puntiNuvola: UN punto solo, non «1 punti»", () => {
     eq(genesi._puntiNuvola({ puntiMostrati: 1, puntiTotali: 1 }), " · 1 punto caricato");
     eq(genesi._puntiNuvola({ punti: 1 }), " · 1 punto caricato");

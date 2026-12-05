@@ -187,10 +187,12 @@ function placeMesh(group, fname, off){
   const bb={ min:{x:-size.x/2,y:-size.y/2,z:-size.z/2}, max:{x:size.x/2,y:size.y/2,z:size.z/2} };
   offset={ x:c.x+off.x, y:c.y+off.y, z:c.z+off.z };   // baricentro + pre-shift → riesporta in coord reali
   mats=[]; let nv=0;
-  group.traverse(o=>{ if(o.isMesh){ const m=new THREE.MeshStandardMaterial({ color:0xffb04a, roughness:.95, metalness:0, flatShading:true, side:THREE.DoubleSide, clippingPlanes:planes, clipIntersection:false }); o.material=m; mats.push(m); if(o.geometry&&o.geometry.attributes.position) nv+=o.geometry.attributes.position.count; } });
+  group.traverse(o=>{ if(o.isMesh){ const m=new THREE.MeshStandardMaterial({ color:0xffb04a, roughness:.95, metalness:0, flatShading:true, side:THREE.DoubleSide, clippingPlanes:planes, clipIntersection:false }); o.material=m; mats.push(m); if(o.geometry&&o.geometry.attributes.position) nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; } });
   obj=group; scene.add(group);
   const diag=diagOf(bb);
-  afterPlace(bb, diag, fname, nv, 1, nv, 'mesh (superficie)');
+  /* ⏱️ 05/12 — per una mesh si contano i TRIANGOLI, uguali in OBJ e GLB (i vertici no: l'OBJLoader scioglie gli
+     indici, e la stessa parete dava 10.080 in OBJ e 1.785 in GLB). */
+  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli');
 }
 
 function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy=-Infinity,mxz=-Infinity;
@@ -198,7 +200,7 @@ function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy
   return { min:{x:mnx,y:mny,z:mnz}, max:{x:mxx,y:mxy,z:mxz} }; }
 function diagOf(bb){ return Math.hypot(bb.max.x-bb.min.x, bb.max.y-bb.min.y, bb.max.z-bb.min.z)||1; }
 
-function afterPlace(bb, diag, fname, shown, step, total, colInfo){
+function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta){
   bounds=bb;
   /* storico lavorazioni per la home di Genesi (localStorage condiviso, max 30) */
   /* ⛔ `punti` qui è quello che si VEDE della nuvola intera — spesso
@@ -208,8 +210,9 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo){
      dove non era stato misurato niente. Adesso si salva anche il totale, e il
      conto del ritaglio lo scrive chi lo calcola. */
   try{ const k='genesiNuvole', a=JSON.parse(localStorage.getItem(k)||'[]');
-    a.push({ nome:String(fname||'rilievo'), puntiMostrati:shown||0, puntiTotali:total||shown||0,
-             data:timbroLocale() });
+    a.push(etichetta==='Triangoli'
+      ? { nome:String(fname||'rilievo'), triangoli:shown||0, data:timbroLocale() }
+      : { nome:String(fname||'rilievo'), puntiMostrati:shown||0, puntiTotali:total||shown||0, data:timbroLocale() });
     while(a.length>30) a.shift(); localStorage.setItem(k, JSON.stringify(a)); }catch(e){}
   camera.position.set(0, -diag*0.9, diag*0.6); controls.target.set(0,0,0); controls.update();
   grid.scale.setScalar(Math.max(1, diag/200));
@@ -221,7 +224,7 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo){
   $('info').innerHTML =
     '<div class="row"><span>File</span><b>'+escq(fname)+'</b></div>'
     +'<div class="row"><span>Tipo</span><b>'+escq(colInfo)+'</b></div>'
-    +'<div class="row"><span>Elementi</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
+    +'<div class="row"><span>'+(etichetta||'Elementi')+'</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
     +'<div class="row"><span>Dimensioni</span><b>'+gfix(bb.max.x-bb.min.x,1)+' × '+gfix(bb.max.z-bb.min.z,1)+' × '+gfix(bb.max.y-bb.min.y,1)+(georef?' m':'')+'</b></div>'
     +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>';
   /* C (29/11) — il lato cella è nell'unità della nuvola: su una nuvola senza coordinate reali le voci della
