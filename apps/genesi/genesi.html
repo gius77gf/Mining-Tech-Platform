@@ -914,6 +914,36 @@ body.scr-sim #tl{bottom:80px}
 }
 #btnParams{display:none}
 @media (max-width:760px){#btnParams{display:inline-block}}
+/* ⏱️ 05/12 — LO SCHERMO BASSO: IL TELEFONO IN ORIZZONTALE. Misurato con la simulazione aperta: su un iPhone 12 di
+   traverso (750×340) la barra del tempo e la barra in basso prendevano 235 px e la vista 3D ne restava 51, con la
+   barra del tempo sopra quella in basso; su un Pixel 5 di traverso (802×293, più largo dei 760) la colonna delle
+   camere stava sopra la barra del tempo — «Drone» e «Laterale» non si premevano — e il pannello dei parametri
+   stava aperto in mezzo alla scena. Sotto i 500 px d'altezza, qualunque la larghezza:
+     · la barra in basso mette parola e icona affiancate (alta ~50 invece di 75);
+     · la barra del tempo va su UNA riga, col cursore accanto ai comandi (i fps, informazione da officina, si tolgono);
+     · le camere sono una riga sotto la barra in alto, come sul telefono dritto;
+     · i parametri si aprono col loro bottone, sotto la barra in alto, e finiscono sopra la barra del tempo.
+   Misurato dopo: vista libera 51 → 108 px sull'iPhone 12 e da niente a 61 sul Pixel 5, nessun comando coperto. */
+@media (max-height:500px){
+  #bottomnav{padding:4px 6px}
+  #bottomnav button{flex-direction:row;gap:7px;padding:5px 8px;min-height:40px}
+  #bottomnav button .ic{width:19px;height:19px}
+  #bottomnav button.on::before{display:none}
+  body.scr-sim #tl{bottom:70px;display:flex;align-items:center;gap:12px;padding:6px 12px}
+  #tlrow1{margin-bottom:0;flex-wrap:nowrap}
+  #track{flex:1;min-width:120px}
+  #fps{display:none}
+  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;gap:5px}
+  #cams .btn{font-size:11px;padding:6px 9px;min-height:40px;text-align:center}
+  #cams .k{display:none}
+  body.show-params #cams{display:none}
+  #btnParams{display:inline-block}
+  #params{display:none;left:8px;right:auto;top:64px;bottom:auto;width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 200px);overflow-y:auto}
+  body.show-params #params{display:block}
+}
+/* e col dito «Modella fronte» resta fuori anche qui, come sul telefono dritto (trascinare la cresta col dito è un
+   lavoro a sé); una finestra bassa su un computer, col mouse, lo tiene */
+@media (max-height:500px) and (pointer:coarse){ #btnModella,#mdlTools{display:none!important} }
 /* ⛔ 27/11 — I COMANDI DEL PROGETTO 2D ALTI QUANTO UN DITO. Misurato: 49 comandi su 71 della
    schermata erano sotto i 44×44 px che il resto della casa pretende (`--tap` nello stile
    condiviso): le intestazioni delle sezioni 36, gli strumenti 30, i comandi in fondo 32 e
