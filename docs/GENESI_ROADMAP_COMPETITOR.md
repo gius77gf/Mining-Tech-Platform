@@ -159,6 +159,19 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      (`genesi-visore-las.mjs`); DXF e XML esportati riletti da ezdxf e da Python: identici;
    - **controlli senza difetti**: le 29 righe della scheda e la tabella dei fori a 430 px, le cinque finestre e la
      Home a 430 px, ogni bottone che produce un file (10 nomi) ha un banco o una funzione provata.
+   - **giro completo dei banchi di Genesi** (05/12, sulla copia di `6d406fc9`, 1h39): 206 a posto, zero KO nelle
+     passate sane; l'unica caduta era una **controprova che crollava** — tolta la guardia, «Avvia simulazione» con la
+     spalla nulla fa morire la scheda del browser, e il banco non lo contava come KO (`genesi-maglia-assente.mjs`).
+     Il prodotto è al riparo: la spalla entra nella scena solo dopo la guardia;
+   - **Home a 320 px**: gli elenchi «Le tue volate» e «Drone & rilievi 3D» scorrevano con la barra di sistema
+     (15 px, grigia) invece di quella del core (9 px) — `genesi-home-barra-elenchi.mjs`, che misura con le barre
+     ACCESE perché Playwright le nasconde a ogni altro banco. Limite dichiarato: sul telefono Android la barra è
+     sovrapposta e compare solo scorrendo;
+   - **visore nuvola al telefono**: il pannello copriva l'80 % della vista (iPhone SE) e il fronte usciva ai lati
+     (distanza fissa pensata per uno schermo largo). Adesso foglio in basso, proiezione spostata nella parte libera
+     e distanza adattata — anche sul computer, dove il pannello copriva il capo sinistro
+     (`genesi-visore-inquadra.mjs`). Con una nuvola LAS il ritaglio mosso dai cursori resta coerente (scatola,
+     misure, «Esporta» raggiungibile): nessun difetto.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
