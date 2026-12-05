@@ -580,7 +580,7 @@ body.scr-sim #tl{bottom:80px}
 .dc-h b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx)}
 .dc-h span{font-size:10.5px;color:var(--mut);margin-left:auto}
 .dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}
-.dc-f{display:flex;flex-direction:column;gap:4px}
+.dc-f{display:flex;flex-direction:column;gap:4px;justify-content:flex-end}   /* 05/12: a 320 px «Errore al colletto (m)» va a capo e la sua casella scendeva di 12 px rispetto a quella accanto; le caselle di una riga stanno sulla stessa linea, l'etichetta corta prende lo spazio sopra */
 .dc-f>span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 /* ---- unità di misura: MAI in maiuscolo ----
    Il maiuscolo delle etichette è stile; sulle unità di misura non è più
