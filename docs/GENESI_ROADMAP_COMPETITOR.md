@@ -179,6 +179,11 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      quote stavano sotto la barra del tempo, e sul computer la legenda dei raggi-X copriva «Modella fronte»
      (`genesi-hud-legende.mjs`). Limite dichiarato: su iPhone SE con raggi-X e quote accese le due legende si
      sovrappongono di ~34 px.
+   - **telefono in orizzontale** (iPhone 12 750×340, Pixel 5 802×293): vista 3D di 51 px, camere sopra la barra
+     del tempo, parametri aperti in mezzo. Modo «schermo basso» (`@media (max-height:500px)`): barra in basso
+     compatta, barra del tempo su una riga, camere in riga, parametri dal loro bottone — vista 108 e 61 px, nessun
+     comando coperto (`genesi-schermo-basso.mjs`); e le legende stanno un piano sotto i comandi, perché lì non
+     trovano un posto che non copra un bottone.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
