@@ -591,6 +591,8 @@ const BANCHI = [
   ["la guida di allineamento sul trascinamento di un foro · controprova", 'genesi-guida-allineamento.mjs', ['--controprova'], true],
   ["la guida rapida del 3D si legge e si chiude a ogni larghezza", 'genesi-guida-rapida.mjs', []],
   ["la guida rapida del 3D si legge e si chiude a ogni larghezza · controprova", 'genesi-guida-rapida.mjs', ['--controprova'], true],
+  ["il fronte 3D importato da un file scritto da trimesh (OBJ e GLB)", 'genesi-fronte-importato.mjs', []],
+  ["il fronte 3D importato da un file scritto da trimesh (OBJ e GLB) · controprova", 'genesi-fronte-importato.mjs', ['--controprova'], true],
   ["l'annulla premuto a metà di un trascinamento (G56b)", 'genesi-drag-annulla.mjs', []],
   ["l'annulla premuto a metà di un trascinamento · controprova", 'genesi-drag-annulla.mjs', ['--controprova'], true],
   ["due fori che si toccano, trascinati uno sull'altro (01/12)", 'genesi-fori-che-si-toccano.mjs', []],

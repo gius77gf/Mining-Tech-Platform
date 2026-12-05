@@ -4177,6 +4177,12 @@ $('fileIn').onchange = async e=>{
 function clearFrontMesh(){ if(frontMeshGroup){ disposeGroup(frontMeshGroup); frontMeshGroup=null; } frontMesh=null; }
 function applyRockMaterial(obj){
   obj.traverse(o=>{ if(o.isMesh){
+    /* ⏱️ 05/12 — UN MODELLO SENZA NORMALI SI DISEGNAVA NERO. L'OBJ e il glTF non le pretendono, e un rilievo esportato
+       spesso non le porta: provato con una parete scritta da trimesh (`campioni/mesh-da-trimesh`), né l'OBJ (nessuna
+       riga `vn`) né il GLB (solo POSITION) le avevano. Per l'OBJ le calcola già il lettore di three.js; il GLB invece
+       usciva NERO — il materiale senza normali non riceve luce. Il glTF dice che chi legge deve calcolarle; qui si
+       calcolano, e un modello che le ha resta com'è. */
+    if(o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     o.material = new THREE.MeshStandardMaterial({ color:0x8a7a5c, roughness:0.97, metalness:0, side:THREE.DoubleSide });
     o.castShadow = true; o.receiveShadow = true;
   }});
@@ -4216,7 +4222,13 @@ function loadFrontMeshObject(obj){
     }
     $('pFori').value = n;
     rebuild();                                  // costruisce la sim sulla geometria reale; frontMeshGroup resta come faccia visibile
-    toast('✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera');
+    /* ⏱️ 05/12 — LA FRASE DICE CHE COSA HA CAMBIATO DAVVERO. Con una volata del Progetto 2D aperta, `buildSim` usa i
+       fori del progetto (`P.holes`), e dal fronte importato prende solo altezza e cresta colonna per colonna: la frase
+       diceva «12 fori sulla geometria vera» mentre la scena ne disegnava 24. */
+    const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;
+    toast(_nProg>0
+      ? '✓ Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
+      : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera');
   }catch(err){ console.warn('fronte 3D:', err); toast('Import fronte fallito: il modello si è letto, ma non se ne ricava un fronte'); }
 }
 function loadFrontMeshFile(file){
@@ -9625,7 +9637,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2HoverSnap(){return d2HoverSnap},
     get d2HoverOrto(){return d2HoverOrto},
     get disegno(){ return { aRiposo:aRiposoOra, disegni:contaDisegni, giri:contaGiri }; },
-    get d2AlignGuide(){return d2AlignGuide}, get d2AlignGuideX(){return d2AlignGuideX},
+    get d2AlignGuide(){return d2AlignGuide}, get d2AlignGuideX(){return d2AlignGuideX}, get fronteImportato(){ if(!frontMeshGroup) return null; let mesh=0, senzaNormali=0; frontMeshGroup.traverse(o=>{ if(o.isMesh){ mesh++; if(!(o.geometry&&o.geometry.attributes.normal)) senzaNormali++; } }); return { mesh, senzaNormali }; },
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
     get luci(){ return { sole:sun.intensity, frontale:headL.intensity, agganciata:headL.parent===cam && cam.parent===scene }; },   // 03/12: la luce frontale della camera

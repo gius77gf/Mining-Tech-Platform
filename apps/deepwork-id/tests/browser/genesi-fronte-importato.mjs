@@ -1,0 +1,120 @@
+/* GENESI — IL FRONTE 3D IMPORTATO DA UN FILE SCRITTO DA UN ALTRO (05/12).
+   ────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-fronte-importato.mjs [--porta=9772]
+     node genesi-fronte-importato.mjs --controprova   (rimette i due difetti: DEVE cadere)
+
+   PERCHÉ ESISTE. Il bottone «Fronte 3D» (`#meshIn`) era provato solo con file rovinati: nessun banco caricava mai un
+   fronte valido. Il 05/12, con una parete scritta da trimesh (`../campioni/mesh-da-trimesh`, metodo del 26/11),
+   sono usciti due difetti:
+     · la parete in GLB si disegnava NERA: né l'OBJ (nessuna riga `vn`) né il GLB (solo POSITION) portano le
+       normali; per l'OBJ le calcola il lettore di three.js, per il GLB nessuno, e senza normali il materiale non
+       riceve luce. Ora `applyRockMaterial` le calcola quando mancano (la controprova cade sul GLB, non sull'OBJ);
+     · con una volata del Progetto 2D aperta, la frase diceva «12 fori sulla geometria vera» mentre la simulazione
+       ne usava 24 (quelli del progetto, che dal fronte prendono solo altezza e cresta).
+   LE DOMANDE, per l'OBJ e per il GLB: i fori della simulazione e la frase dicono lo stesso numero; le quote della
+   cresta che Genesi ricava sono quelle del generatore (entro 15 cm); nessuna mesh importata resta senza normali.
+   La verità la scrive il generatore (`verita.json`), non Genesi.
+   ⚠️ La precondizione: se la pagina non arriva al 3D o il file non si carica, il banco lo dichiara e non esce zero. */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9772;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+/* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] */
+const PAGINA = "apps/genesi/genesi.html";
+const DIFETTI = [
+  [PAGINA, `if(o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();`, ``],
+  [PAGINA, `const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;`, `const _nProg = 0;`],
+];
+const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh");
+const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
+
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    let t = null;
+    for (const [file, da, a] of DIFETTI) {
+      if (!p.endsWith(file)) continue;
+      if (t === null) t = corpo.toString("utf8");
+      if (t.includes(da)) { colpiti.add(da); t = t.split(da).join(a); }
+    }
+    if (t !== null) corpo = Buffer.from(t, "utf8");
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che riusa la porta di un altro misura la sua copia. */
+const SEGNO = join(R, "__genesi-fronte-importato-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-fronte-importato-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+
+let ok = 0, ko = 0;
+const nonMisurati = [];
+const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
+
+console.log(`\n════════ Genesi: il fronte 3D importato da un file scritto da un altro${CONTROPROVA ? " · controprova" : ""} ════════`);
+
+const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
+  roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42,
+  ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
+const pg = await b.newPage({ viewport: { width: 1366, height: 860 } });
+const errori = []; pg.on("pageerror", (e) => errori.push(e.message));
+await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1");
+  localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, D);
+await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+await pg.waitForTimeout(2500);
+await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+await pg.waitForTimeout(2500);
+await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
+await pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 10000 }).catch(() => {});
+await pg.waitForTimeout(1500);
+
+if (!(await pg.evaluate(() => document.body.className.includes("scr-sim") && !!document.getElementById("meshIn")))) nonMisurati.push("la pagina non è arrivata al 3D, o il «Fronte 3D» non c'è");
+else for (const f of ["fronte.obj", "fronte.glb"]) {
+  await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+  await pg.setInputFiles("#meshIn", join(CAMPIONI, f));
+  await pg.waitForFunction(() => !!window.__genesi.fronteImportato, null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
+  const r = await pg.evaluate(() => ({ imp: window.__genesi.fronteImportato, sim: window.__genesi.SIM ? window.__genesi.SIM.fori.length : null,
+    H: (window.__genesi.P.foriH || []).slice(), frase: [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | ") }));
+  if (!r.imp || !/Fronte 3D reale importato/.test(r.frase)) { nonMisurati.push(`${f}: il fronte non si è caricato (${JSON.stringify(r).slice(0, 200)})`); continue; }
+  const nFrase = +((r.frase.match(/(\d+) for[io]/) || [])[1]);
+  dice(nFrase === r.sim, `⛔ ${f}: la frase dice ${nFrase} fori e la simulazione ne usa ${r.sim} (letto «${r.frase.slice(0, 110)}»)`, r.frase);
+  const scarti = V.creste_m.map((h, k) => Math.abs((r.H[k] ?? NaN) - h));
+  const peggio = Math.max(...scarti);
+  dice(r.H.length === V.fori_attesi && peggio <= 0.15, `${f}: le ${V.fori_attesi} quote di cresta ricavate sono quelle del generatore (scarto massimo ${peggio.toFixed(3)} m, tollerati 0,15)`, JSON.stringify(r.H));
+  dice(r.imp.mesh > 0 && r.imp.senzaNormali === 0, `⛔ ${f}: nessuna mesh importata resta senza normali (${r.imp.mesh} mesh, ${r.imp.senzaNormali} senza) — senza, la parete si disegna nera`, JSON.stringify(r.imp));
+}
+dice(errori.length === 0, "nessun errore di pagina", errori[0]);
+
+const ATTESE = 7;
+if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
+console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, più gli errori)`);
+await b.close(); srv.close();
+if (CONTROPROVA) {
+  const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
+  console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
+  process.exit(buona ? 0 : 3);
+}
+process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

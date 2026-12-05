@@ -1,0 +1,20 @@
+{
+ "generatore": "trimesh 4.4.0",
+ "larghezza_m": 42.0,
+ "fori_attesi": 12,
+ "creste_m": [
+  10.388,
+  11.061,
+  11.449,
+  11.449,
+  11.061,
+  10.388,
+  9.612,
+  8.939,
+  8.551,
+  8.551,
+  8.939,
+  9.612
+ ],
+ "nota": "fori e quote come li ricava Genesi da una parete larga L con interasse 3,5 m; quote fra 5 e 20 m"
+}
