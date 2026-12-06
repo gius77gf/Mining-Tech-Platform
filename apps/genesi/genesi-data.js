@@ -1429,10 +1429,16 @@ export function xmlPianoInnesco(p){
       +'Il gas sfoga dalla faccia (rischio di proiezioni) e sotto resta gradone non rotto. Non caricare questi fori come da progetto. -->\n';
     if(_ffp.corti.length && _num(p&&p.sub)!==null) xml+='<!-- ATTENZIONE: '+_ffp.corti.length+(_ffp.corti.length===1?' foro non arriva':' fori non arrivano')+' al piazzale (n. '+_el(_ffp.corti)+'): '
       +'resta un piede che nessuna carica raggiunge. -->\n'; }
-  if(_foriSenzaTempo) xml+='<!-- ATTENZIONE: '+_foriSenzaTempo+' fori NON hanno un ritardo assegnato: il loro Delay esce '
+  if(_foriSenzaTempo) xml+='<!-- ATTENZIONE: '+_foriSenzaTempo+(_foriSenzaTempo===1?' foro NON ha un ritardo assegnato: il suo Delay esce ':' fori NON hanno un ritardo assegnato: il loro Delay esce ')
     +'senza valore (status="non-calcolabile") invece che a zero. Non usare questo piano per programmare i detonatori. -->\n';
-  if(_mancanti.length) xml+='<!-- ATTENZIONE: '+_mancanti.length+' valori del progetto NON sono leggibili '
-    +'(status="non-calcolabile"): escono senza valore invece che a zero. '
+  /* ⏱️ 06/12 — il commento diceva «1 valori del progetto NON sono leggibili» e non diceva QUALI: chi apre il file
+     doveva cercare a mano gli status="non-calcolabile". Adesso il singolare è giusto e i valori sono nominati, con
+     il nome del tag accanto perché il lettore li trovi nel file. Le lettere accentate restano con l'apostrofo, come
+     nel resto di questi commenti. */
+  const _NOMI_XML={ B:'burden (MeshBurden)', S:'spaziatura (MeshSpacing)', diam:'diametro (HoleDiameter)', prof:'profondita\' (DesignDepth)',
+    kg:'carica per foro (DesignCharge)', stem:'borraggio (DesignStemming)', ritardo:'ritardo fra i fori (HoleDelay)', ritardoFila:'ritardo fra le file (RowDelay)' };
+  if(_mancanti.length) xml+='<!-- ATTENZIONE: '+(_mancanti.length===1?'1 valore del progetto NON e\' leggibile':_mancanti.length+' valori del progetto NON sono leggibili')
+    +': '+_mancanti.map(k=>_NOMI_XML[k]||k).join(', ')+'. '+(_mancanti.length===1?'Esce senza valore':'Escono senza valore')+' (status="non-calcolabile") invece che a zero. '
     +'Non usare questo piano per programmare i detonatori ne\' per perforare. -->\n';
   xml+='<BlastPlan xmlns="urn:genesi:blastplan:draft" generator="Genesi" schema="IREDES-like/0.1">\n';
   xml+='  <PlanData>\n';

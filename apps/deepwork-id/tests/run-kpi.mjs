@@ -34886,6 +34886,8 @@ test("⛔ Conti · venditePerProdotto: l'eccedenza si CONTA, perché il contenim
     }
     ok(/6 valori del progetto NON sono leggibili/.test(x),
       "e il file lo dice in testa, a parole, come già fa per la MIC");
+    ok(/leggibili: burden \(MeshBurden\), spaziatura \(MeshSpacing\), diametro \(HoleDiameter\), profondita' \(DesignDepth\), carica per foro \(DesignCharge\), borraggio \(DesignStemming\)\. /.test(x),
+      "e dice QUALI, col nome del tag accanto: chi apre il file non deve cercare a mano gli status (06/12)");
   });
 
   test("⛔ Genesi · xmlPianoInnesco: uno zero SCRITTO resta uno zero", () => {
@@ -34894,7 +34896,7 @@ test("⛔ Conti · venditePerProdotto: l'eccedenza si CONTA, perché il contenim
        che `valoreCampo` fa un piano più su sulla sottoperforazione */
     ok(gz.xmlPianoInnesco({ ...PIANO_X, stem: 0 }).includes('<Stemming unit="m">0</Stemming>'),
       "il borraggio a zero è un dato e si scrive");
-    ok(!/valori del progetto NON sono leggibili/.test(gz.xmlPianoInnesco({ ...PIANO_X, stem: 0 })),
+    ok(!/valor[ei] del progetto NON (sono|e') leggibil/.test(gz.xmlPianoInnesco({ ...PIANO_X, stem: 0 })),
       "e non fa scattare l'avviso di ciò che manca");
   });
 
@@ -45188,7 +45190,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const xml = genesi.xmlPianoInnesco({ ...base, ritardo: null, lastDet: null, mic: genesi.micFinestra(H, 58), fori: H });
     eq([(xml.match(/<Delay unit="ms" status="non-calcolabile"\/>/g) || []).length, (xml.match(/<Delay unit="ms">/g) || []).length], [24, 0], "⛔ nel piano d'innesco i 24 Delay escono SENZA valore (prima: 24 volte «0.0»)");
     ok(/<HoleDelay unit="ms" status="non-calcolabile"\/>/.test(xml) && /<LastDetonation unit="ms" status="non-calcolabile"\/>/.test(xml) && /<RowDelay unit="ms">84<\/RowDelay>/.test(xml), "HoleDelay e LastDetonation dichiarati non calcolabili; RowDelay, che si legge, resta 84");
-    ok(/ATTENZIONE: 24 fori NON hanno un ritardo assegnato/.test(xml) && /ATTENZIONE: 1 valori del progetto NON sono leggibili/.test(xml), "e il file lo dice due volte in testa: i fori senza ritardo, e il valore del progetto che manca");
+    ok(/ATTENZIONE: 24 fori NON hanno un ritardo assegnato/.test(xml) && /ATTENZIONE: 1 valore del progetto NON e' leggibile: /.test(xml), "e il file lo dice due volte in testa: i fori senza ritardo, e il valore del progetto che manca — al singolare, e nominato (06/12: diceva «1 valori» e non diceva quale)");
     const Hs = maglia(2), us = genesi.sequenzaSuMaglia(Hs, 42, 84, 3.5, "sx", "diagonale"), xs = genesi.xmlPianoInnesco({ ...base, ritardo: 42, lastDet: us, mic: 58, fori: Hs });
     ok(!/ATTENZIONE/.test(xs) && /<HoleDelay unit="ms">42<\/HoleDelay>/.test(xs) && /<LastDetonation unit="ms">546\.0<\/LastDetonation>/.test(xs) && (xs.match(/<Delay unit="ms">\d+\.\d<\/Delay>/g) || []).length === 24, "il piano sano è quello di prima: nessun avviso, 42, 546.0, e 24 Delay coi loro numeri");
     const xf = genesi.xmlPianoInnesco({ ...base, ritardo: 42, ritardoFila: null, lastDet: null, mic: 58, fori: (() => { const q = maglia(2); genesi.sequenzaSuMaglia(q, 42, null, 3.5, "sx", "diagonale"); return q; })() });

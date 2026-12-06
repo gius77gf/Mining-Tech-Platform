@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **74**, e **57** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 86; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **75**, e **58** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 87; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1220,6 +1220,7 @@ momento.
 | **84** | Genesi: una domanda sul mestiere. A fine volata la simulazione lascia il cumulo con altezza zero al piede della parete nuova, e sale verso il davanti (misurato il 04/12); le fonti cercate non danno misure di com'è il cumulo lì. In cava, il cumulo è appoggiato alla parete o resta una striscia di piazzale scoperto? | da rispondere: «appoggiato», «striscia scoperta» o «dipende» (vedi la sezione 84) |
 | **85** | Genesi: l'indice di uniformità della pezzatura (quanto sono simili fra loro i blocchi). Confrontato il 04/12 con una fonte aperta letta: manca il fattore di maglia (1,1 nell'esempio della fonte), la formula mescola l'edizione 1987 con un pezzo di quella 2005, e il limite basso è 0,7 dove la fonte dice 0,6. Effetto sulla volata d'esempio: x80 da 46 a 44 cm, x20 da 14 a 15 cm | da decidere: aggiungere il fattore di maglia, scegliere un'edizione sola, allineare il limite (vedi la sezione 85) |
 | **86** | Genesi: il «Fronte 3D» importato da un rilievo con Z in alto. L'OBJ non dice quale asse è verticale; Genesi prende sempre Y, quindi una parete esportata con Z in alto (frequente in fotogrammetria) esce coricata e con le quote portate al limite. Dal 05/12 la frase lo dice; resta da scegliere come leggerlo bene | da decidere: indovinare l'asse dalla forma del modello, chiederlo all'utente all'import, o lasciare l'avviso (vedi la sezione 86) |
+| **87** | Genesi: nel disegno per il CAD (DXF) accanto a ogni foro c'è il suo NOME (per i fori disegnati in Genesi la sigla «f1-1», per quelli importati il nome del file), mentre la pianta, la tabella dei fori e il piano di carico lo chiamano col NUMERO dell'ordine di sparo («1», «2»…). Chi apre il DXF accanto al foglio stampato non ritrova i fori per numero (06/12) | da decidere: scrivere il numero, il numero col nome accanto («1 · f1-1»), o lasciare il nome (vedi la sezione 87) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -5038,3 +5039,28 @@ Le strade A e B si possono unire: indovinare, e chiedere conferma solo quando la
   («42,0 L × 2,0 H × 11,5 P»); ora lo gira, e lo prova `genesi-visore-las.mjs`.
 - Per l'**OBJ** la scelta resta questa decisione. Qualunque strada si prenda, conviene che i due caricatori la
   prendano **insieme**.
+
+## 87. Genesi: come si chiama un foro nel disegno per il CAD
+
+**Che cosa succede** (visto il 06/12 aprendo i file che Genesi esporta). Lo stesso foro ha due nomi a seconda del file.
+- Sulla **pianta**, nella **tabella dei fori**, nel **foglio stampato** e nella prima colonna del **piano di carico** si
+  chiama col **numero** dell'ordine di sparo: «1», «2», «3»…
+- Nel **DXF** (il disegno che si apre in un programma CAD) accanto al cerchio del foro c'è il suo **nome**: per i fori
+  disegnati in Genesi è una sigla interna di fila e posizione («f1-1», «f2-3»); per un piano importato da un file è
+  il nome che il cliente gli aveva dato («Foro n°1»).
+- Il piano di carico porta tutt'e due (colonna `foro` col numero, colonna `id_foro` col nome).
+
+Chi apre il DXF accanto al foglio stampato cerca il «7» e trova «f1-7» — che sulla pianta è un altro foro, perché la
+pianta numera nell'ordine di sparo e non per fila.
+
+**Perché non l'ho cambiato da solo.** Scrivere il nome è stata una scelta: la suite `dxf-nostro-da-cad` fa leggere il
+disegno a una libreria CAD vera (ezdxf) e pretende che il testo sia **il nome del foro**, anche con gli accenti e i
+simboli dei nomi importati. Cambiarlo toglie qualcosa a chi importa piani con nomi propri.
+
+**Le strade.**
+- **A — il numero** («7»), come sul foglio. Semplice; il nome resta solo nel piano di carico.
+- **B — il numero col nome accanto** («7 · f1-7», o «7 · Foro n°1»). Si ritrovano tutt'e due; il testo è più lungo.
+- **C — lasciare il nome**, com'è.
+
+Consiglio la **B**: il numero è quello che si legge sul foglio portato in cava, e il nome resta per chi lo usa.
+

@@ -126,8 +126,10 @@ function giudicaLettura(nome, r) {
   if (mic === null && !/MIC.*NON e' calcolabile/.test(C)) guai.push("la MIC non è calcolabile ma nessun commento lo dichiara");
   if (mic !== null && /MIC.*NON e' calcolabile/.test(C)) guai.push("un commento dichiara la MIC non calcolabile, ma c'è");
   const mancanti = ["B", "S", "diam", "prof", "kg", "stem"].filter((k) => num(p[k]) === null).length;
-  if (mancanti && !new RegExp("ATTENZIONE: " + mancanti + " valori del progetto NON sono leggibili").test(C)) guai.push(`${mancanti} valori del progetto non sono leggibili ma il commento non lo dice (o dice un altro numero)`);
-  if (!mancanti && /valori del progetto NON sono leggibili/.test(C)) guai.push("un commento dichiara valori illeggibili che non ci sono");
+  /* 06/12: col numero uno il commento è al singolare («1 valore del progetto NON e' leggibile») */
+  const _frase = mancanti === 1 ? "1 valore del progetto NON e' leggibile" : mancanti + " valori del progetto NON sono leggibili";
+  if (mancanti && !C.includes("ATTENZIONE: " + _frase)) guai.push(`${mancanti} valori del progetto non sono leggibili ma il commento non lo dice (o dice un altro numero, o sbaglia il singolare)`);
+  if (!mancanti && /valor[ei] del progetto NON (sono|e') leggibil/.test(C)) guai.push("un commento dichiara valori illeggibili che non ci sono");
   return guai;
 }
 

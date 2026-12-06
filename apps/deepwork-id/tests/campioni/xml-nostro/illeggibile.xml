@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Genesi: bozza di interscambio in stile IREDES (non conformità certificata) -->
 <!-- ATTENZIONE: la carica massima per ritardo (MIC) NON e' calcolabile su questo progetto, e per questo MaxInstantCharge esce senza valore invece che a zero. Non usare questo piano per programmare i detonatori finche' la MIC non c'e'. -->
-<!-- ATTENZIONE: 2 valori del progetto NON sono leggibili (status="non-calcolabile"): escono senza valore invece che a zero. Non usare questo piano per programmare i detonatori ne' per perforare. -->
+<!-- ATTENZIONE: 2 valori del progetto NON sono leggibili: profondita' (DesignDepth), carica per foro (DesignCharge). Escono senza valore (status="non-calcolabile") invece che a zero. Non usare questo piano per programmare i detonatori ne' per perforare. -->
 <BlastPlan xmlns="urn:genesi:blastplan:draft" generator="Genesi" schema="IREDES-like/0.1">
   <PlanData>
     <MeshBurden unit="m">3.00</MeshBurden>

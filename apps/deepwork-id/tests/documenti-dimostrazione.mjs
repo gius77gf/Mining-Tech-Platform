@@ -183,6 +183,11 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     doc("genesi", "tabellaForiPerFoglio " + veste, () => genesi.tabellaForiPerFoglio(d.holes, d));
     doc("genesi", "diagrammaTempiPerFoglio " + veste, () => genesi.diagrammaTempiPerFoglio(d.holes, d.kg));
     doc("genesi", "piano di carico " + veste, () => pontiG.pianoCsvGenesi(genesi.righePianoDiCarico(d.holes, d)));
+    /* 06/12 — i due file che vanno ad ALTRI programmi: il piano d'innesco (chi programma i detonatori) e il DXF (il CAD).
+       Nella veste «valori propri» il commento in testa all'XML diceva «1 valori del progetto NON sono leggibili». */
+    doc("genesi", "xmlPianoInnesco " + veste, () => genesi.xmlPianoInnesco({ ...progettoIntero(d), innesco: { id: "nonel", nome: "Nonel (tubo d'urto)" },
+      lastDet: Math.max(0, ...d.holes.map((h) => h.tDet || 0)), mic: genesi.micDaMostrareDi(progettoIntero(d)).mic, fori: d.holes }));
+    doc("genesi", "dxfPianoFori " + veste, () => genesi.dxfPianoFori(d.holes, d.diam, d.profilo, d));
     doc("genesi", "fraseFinestraMic " + veste, () => "MIC " + genesi.micFinestra(d.holes, d.kg) + " kg. " + genesi.fraseFinestraMic(genesi.finestraDellaMic(d.holes, d.kg)));
     /* 27/11: il CSV della scheda volata lo compone il modulo; 28/11: e i KPI che riceve li conta `kpiVolata`, veste per veste. */
     doc("genesi", "csvSchedaVolata " + veste, () => genesi.csvSchedaVolata(progettoIntero(d), kpiScheda(d)));
@@ -193,6 +198,8 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   const NIENTE = { kg: null, recDist: null, cExpl: null };
   doc("genesi", "foglioReportVolata dove niente si conta", () => genesi.foglioReportVolata(progettoIntero(VESTI[1][1], NIENTE), daPaginaFoglio(VESTI[1][1], NIENTE)));
   doc("genesi", "foglioReportVolata col consuntivo di Campo", () => genesi.foglioReportVolata(progettoIntero(VESTI[0][1]), daPaginaFoglio(VESTI[0][1], null, { larghezza: 358, campo: { colonnaEsito: true, nMisfire: 1, foriMisfire: ["F-07"], foriReg: 16, foriTot: 16 } })));
+  doc("genesi", "xmlPianoInnesco dove niente si conta", () => genesi.xmlPianoInnesco({ ...progettoIntero(VESTI[1][1], NIENTE), innesco: { id: "nonel", nome: "Nonel (tubo d'urto)" },
+    lastDet: 0, mic: null, fori: VESTI[1][1].holes }));
   doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata(progettoIntero(VESTI[1][1], NIENTE), kpiScheda(VESTI[1][1], NIENTE)));
   /* 28/11: e i tre ingressi dell'indice di uniformità, uno alla volta — i documenti che prima dicevano «6 / 28 / 93 cm» */
   for (const [nome, q] of [["senza diametro", { diam: null }], ["senza borraggio", { stem: null }], ["senza sottoperforazione", { sub: null }]]) {
@@ -225,7 +232,7 @@ const testoDi = (x, out = []) => {
 };
 /* i plurali che una frase col numero UNO non deve portare — le parole dei
    documenti di questa casa, non un dizionario */
-const PLURALI = "fori|gruppi|istanti|rilievi|fermi|giorni|righe|persone|dispositivi|addestramenti|rapportini|squadre|mesi|ore|minuti|volate|consegne|fatture|scadenze|mezzi|interventi|fronti|banchi|lotti|azioni|infortuni|letture|punti|indicativi|presenti|assenti|viaggi|turni|voci|ricambi|controlli|documenti|anomalie|riprese|cumuli|note di credito|near-miss registrati|mancati infortuni|clienti|ordini|preventivi|pesate|incassi|costi|manutenzioni|verifiche|ispezioni|lavoratori|operatori|reclami|ricettori|monitoraggi|superamenti|attività concluse|ore lavorate|euro|tonnellate|metri";
+const PLURALI = "valori|fori|gruppi|istanti|rilievi|fermi|giorni|righe|persone|dispositivi|addestramenti|rapportini|squadre|mesi|ore|minuti|volate|consegne|fatture|scadenze|mezzi|interventi|fronti|banchi|lotti|azioni|infortuni|letture|punti|indicativi|presenti|assenti|viaggi|turni|voci|ricambi|controlli|documenti|anomalie|riprese|cumuli|note di credito|near-miss registrati|mancati infortuni|clienti|ordini|preventivi|pesate|incassi|costi|manutenzioni|verifiche|ispezioni|lavoratori|operatori|reclami|ricettori|monitoraggi|superamenti|attività concluse|ore lavorate|euro|tonnellate|metri";
 const SINGOLARE = new RegExp("(^|[^\\d.,])1 (" + PLURALI + ")\\b", "g");
 const SPORCO = /\bundefined\b|\bNaN\b|\[object Object\]|(^|[;\s"(])null([;\s")]|$)/;
 const TRANQUILLO = /€ 0,00|(^|[^\d,.])0%|(^|[^\d,.])0 m³|;0(;|$)/gm;
