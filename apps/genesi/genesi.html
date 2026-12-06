@@ -5294,6 +5294,9 @@ function sigRender(){
        `_sigData.a` è la forma d'onda campionata del sismografo, che di
        campioni ne ha migliaia; un'onda da UN campione non è un'onda. */
     '<div style="color:var(--mut);font-size:12px;margin-bottom:8px;">Onda importata: '+gnum(_sigData.a.length,0)+' campioni · '+_ricPlur(times.length,'foro','fori')+' · dt '+gfix(_sigData.dt,2)+' ms</div>'
+    /* ⏱️ 06/12 — il tracciato non diceva che cosa fosse: guardato a 320 px, un'onda senza nome sotto «Onda importata»
+       si legge come l'onda importata, mentre è la SOMMA prevista. Una riga sopra lo dice, con la durata. */
+    +'<div style="color:var(--mut);font-size:11px;margin:0 0 4px;">'+(times.length===1?'Onda prevista del foro':'Onda composita prevista: i '+gnum(times.length,0)+' fori sommati coi loro ritardi')+' · '+gnum(r.steps*r.dt,0)+' ms</div>'
     +_sigSpark(r.comp,r.steps)
     +'<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:6px 10px;margin-top:10px;font-size:13.5px;align-items:center">'
     +'<div style="color:var(--mut)">PPV foro singolo (picco onda)</div><div>'+gfix(r.singolo,2)+' mm/s</div>'
