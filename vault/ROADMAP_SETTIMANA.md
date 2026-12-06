@@ -4004,6 +4004,10 @@
   salti pagina. Adesso titolo e riga introduttiva restano attaccati a ciò che segue, e righe, disegni, avvisi e firme
   non si tagliano. Banco nuovo `genesi-foglio-pagine.mjs`: stampa 27 volte spostando i salti (0–1040 px), legge il
   PDF pagina per pagina; senza la correzione 19 salti su 62 sbagliati, con la correzione 0.
+  ⏸️ Stampando una volata da 180 fori, un'altra cosa, che **non** ho corretto da solo: la PPV si giudica sul numero
+  pieno a schermo e su quello arrotondato nel foglio, nel CSV e verso Sentinella — a 14,99 contro 15 lo schermo dice
+  «sotto soglia ma vicino» e il foglio «SUPERA». È un verdetto di sicurezza: **decisione 89**. I CSV di Genesi letti
+  da Python (13 file): colonne coerenti, nessun difetto; gli accenti con Excel sono già la decisione 36.
 - [ ] **Genesi — nel pannello del 3D «Numero fori» mostra i fori PER FILA di una volata a più file**
   ⏱️ *visto nello scatto il 28/11, non toccato.* Quando la scena arriva dal
   progetto 2D con due file da 12, il campo «Numero fori» del pannello dice

@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **76**, e **59** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 88; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **77**, e **60** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 89; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1222,6 +1222,7 @@ momento.
 | **86** | Genesi: il «Fronte 3D» importato da un rilievo con Z in alto. L'OBJ non dice quale asse è verticale; Genesi prende sempre Y, quindi una parete esportata con Z in alto (frequente in fotogrammetria) esce coricata e con le quote portate al limite. Dal 05/12 la frase lo dice; resta da scegliere come leggerlo bene | da decidere: indovinare l'asse dalla forma del modello, chiederlo all'utente all'import, o lasciare l'avviso (vedi la sezione 86) |
 | **87** | Genesi: nel disegno per il CAD (DXF) accanto a ogni foro c'è il suo NOME (per i fori disegnati in Genesi la sigla «f1-1», per quelli importati il nome del file), mentre la pianta, la tabella dei fori e il piano di carico lo chiamano col NUMERO dell'ordine di sparo («1», «2»…). Chi apre il DXF accanto al foglio stampato non ritrova i fori per numero (06/12) | da decidere: scrivere il numero, il numero col nome accanto («1 · f1-1»), o lasciare il nome (vedi la sezione 87) |
 | **88** | Genesi: i testi del catalogo esplosivi (finestra «Approfondimento») sono scritti attorno a un «progetto-tipo»: «fori asciutti Ø89 mm in calcare», «adatto al progetto-tipo Ø89 bagnato», «riferimento per il calcare bagnato». Se quel progetto-tipo viene dai dati di riferimento del fondatore, per la regola ferrea non deve comparire (06/12) | da confermare: se viene da lì li riscrivo generici (per diametro e condizione d'acqua, senza un progetto-tipo); se no restano (vedi la sezione 88) |
+| **89** | Genesi: la PPV prevista si giudica sul numero pieno a schermo e su quello arrotondato a un decimale nel foglio stampato, nel CSV della scheda e nel riquadro per Sentinella. Su una PPV di 14,99 con soglia 15 lo schermo dice «sotto soglia ma vicino», il foglio «SUPERA — riduci la MIC». È un verdetto di sicurezza: le soglie non cambiano, ma va scelto su quale numero si giudica (06/12) | da scegliere: tutti sul numero pieno (consigliato), e dove l'arrotondato pareggia la soglia si scrivono due decimali («14,99 · limite 15,0»); oppure tutti sul numero mostrato, «pari alla soglia è superamento» anche a schermo (vedi la sezione 89) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -5086,3 +5087,30 @@ regola del ciclo dice di non toccare senza la tua conferma.
   medio diametro», «fori bagnati da 65 mm in su»), come fanno i cataloghi dei produttori.
 - **No** → restano come sono.
 
+## 89. Genesi: su quale numero si giudica la PPV prevista
+
+**Che cosa ho visto** (06/12, stampando il report di una volata da 180 fori). Il foglio diceva «PPV al recettore
+**15,0** mm/s (limite **15,0**) **SUPERA**»: due numeri uguali e il verdetto «supera». Il conto era giusto — la PPV vera
+era 15,03 — ma misurando ho trovato una cosa più seria. La stessa volata, con il recettore a 300,5 m (PPV vera 14,99):
+- **lo schermo** (scheda di verifica): «15,0 mm/s … Soglia DIN residenziale 15 mm/s → **sotto soglia ma vicino**:
+  monitora»;
+- **il foglio stampato**: «15,0 mm/s (limite 15,0) **SUPERA** — riduci la MIC o allontana il recettore».
+
+Stesso istante, stessi dati, due verdetti. La ragione: lo schermo confronta il numero pieno (14,99 < 15), mentre il
+foglio, il CSV della scheda («Esito PPV») e il riquadro che va a Sentinella confrontano il numero già arrotondato a un
+decimale (15,0 = 15,0, e pari alla soglia conta come superamento). Succede solo in una fascia stretta — quando la PPV è
+sotto la soglia di meno di cinque centesimi — e in quella fascia il foglio è più severo dello schermo, mai il contrario.
+
+**Perché non l'ho cambiato da solo.** È il verdetto che decide se una volata si può sparare. Le soglie (le curve DIN e
+USBM) non le tocco in nessun caso, ma anche scegliere su quale numero si confronta cambia che cosa esce su carta.
+
+**Le due strade:**
+- **(consigliata) tutti sul numero pieno.** Schermo, foglio, CSV e Sentinella dicono la stessa cosa. Dove l'arrotondato
+  pareggerebbe la soglia si scrivono due decimali, così chi legge vede perché: «14,99 mm/s (limite 15,0) — sotto soglia
+  ma vicino» e «15,03 mm/s (limite 15,0) — SUPERA». La previsione ha un'incertezza molto più grande di cinque centesimi,
+  quindi la scelta non sposta la sicurezza: sposta la coerenza.
+- **tutti sul numero mostrato.** Anche lo schermo giudica 15,0 contro 15,0 e dice «SUPERA»: è la scelta più prudente, e
+  coincide con la regola di Sentinella «pari alla soglia è superamento». Lo schermo diventerebbe più severo di oggi in
+  quella fascia.
+
+In tutt'e due i casi le quattro uscite dicono la stessa cosa. Dimmi quale.

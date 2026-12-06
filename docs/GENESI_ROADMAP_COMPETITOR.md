@@ -201,6 +201,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      tabella, con gittata e sgombero, in cima alla 2. Spostando i salti 27 volte: 19 salti su 62 sbagliati (titoli soli,
      firme spezzate); adesso zero (`genesi-foglio-pagine.mjs`). La tabella dei fori continua a spezzarsi fra le righe,
      con l'intestazione ripetuta.
+     Stampando una volata da 180 fori: la PPV giudicata sul numero arrotondato nel foglio e su quello pieno a schermo → **decisione 89**.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
