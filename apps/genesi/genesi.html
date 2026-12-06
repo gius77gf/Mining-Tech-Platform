@@ -9775,6 +9775,12 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
     get d2AlignGuide(){return d2AlignGuide}, get d2AlignGuideX(){return d2AlignGuideX}, get fronteImportato(){ if(!frontMeshGroup) return null; let mesh=0, senzaNormali=0; frontMeshGroup.traverse(o=>{ if(o.isMesh){ mesh++; if(!(o.geometry&&o.geometry.attributes.normal)) senzaNormali++; } }); return { mesh, senzaNormali }; },
     get d2UndoLen(){return d2UndoStack.length}, get d2RedoLen(){return d2RedoStack.length}, D2_UNDO_MAX,
     get frontMesh(){return frontMesh},
+    /* 06/12 — sola lettura, per il banco dei livelli del 3D: quanti oggetti di ogni livello si vedono ADESSO (alfa o
+       opacità sopra zero, frammenti sopra il terreno). Conta e basta: non tocca la scena. */
+    get livelli(){ const vivi=(pts)=>{ if(!pts) return 0; const a=pts.geometry.attributes.aAlpha.array; let n=0; for(let i=0;i<a.length;i++) if(a[i]>0) n++; return n; };
+      let frammenti=0; for(const im of chunkMeshes){ const m=im.instanceMatrix.array; for(let k=0;k<im.count;k++) if(m[k*16+13]>-40) frammenti++; }
+      return { getti:vivi(jetPts), frammenti, gonna:vivi(gonnaPts), nuvola:cloudSprites.filter(s=>s.material.opacity>0).length,
+        cumulo:!!(pileMesh&&pileMesh.visible), flyrock:!!(flyGroup&&flyGroup.visible) }; },
     get luci(){ return { sole:sun.intensity, frontale:headL.intensity, agganciata:headL.parent===cam && cam.parent===scene }; },   // 03/12: la luce frontale della camera
     get tintaFronte(){ let conColore=0, scuri=0, tot=0; for(const p of panels){ const c=p.geometry.attributes.color; if(!c||!p.material.vertexColors) continue; conColore++; for(let i=2;i<c.array.length;i+=3){ tot++; if(c.array[i]<0.8) scuri++; } } return { pannelli:panels.length, conColore, quotaScura:tot?+(scuri/tot).toFixed(3):0 }; },   // 03/12: colature, cappellaccio, piede
     get piediVisibili(){ return panels.filter(p=>p.userData.piede && p.userData.piede.visible).length; },
