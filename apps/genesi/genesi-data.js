@@ -5339,7 +5339,14 @@ export function foglioReportVolata(progetto, daPagina){
        ⏱️ 04/12: con la colonna dell'inclinazione (F6) a 390 px non ci sta più tutta: scorre, come previsto — sulla carta sì. */
     +'.tfs{overflow-x:auto}@media(max-width:560px){table.tf{font-size:10px}table.tf th{font-size:9px;padding:3px 2px}table.tf td{padding:2px 2px}}'
     +'.avv{margin:10px 0;padding:7px 9px;border:1px solid #d32f2f;border-left-width:4px;background:#fdecea;color:#7f1414;font-size:12.5px;line-height:1.4}.avv-g{border-color:#c98a00;background:#fff6e0;color:#5d4200}'
-    +'.foot{margin-top:20px;font-size:10.5px;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{margin:0}}</style></head><body>'
+    /* ⛔ 06/12 — UN TITOLO NON RESTA DA SOLO IN FONDO AL FOGLIO. Il foglio non diceva niente sui salti pagina, e il
+       browser spezza dove capita: stampato in A4 il report dimostrativo chiudeva la pagina 1 con «PREVISIONI
+       (PREVISTO — NON MISURA)» e metteva la sua tabella — gittata, PPV, sgombero — in cima alla 2. Su carta un titolo
+       orfano si legge come una sezione vuota. Il titolo e la riga che introduce una tabella restano attaccati a ciò
+       che segue; una riga, un disegno, un avviso e il blocco delle firme non si tagliano a metà. La tabella dei fori
+       continua a spezzarsi fra le righe (il suo `thead` si ripete). Prova: `genesi-foglio-pagine.mjs`. */
+    +'.foot{margin-top:20px;font-size:10.5px;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{margin:0}'
+    +'h2,.fpi{break-after:avoid;page-break-after:avoid}tr,svg,.avv,.firma{break-inside:avoid;page-break-inside:avoid}}</style></head><body>'
     +'<h1>Report volata — Genesi</h1><div class="sub">Generato il '+esc(now)+' · progetto/stima, non misura di campo</div>'
     +body
     +_rTabFori

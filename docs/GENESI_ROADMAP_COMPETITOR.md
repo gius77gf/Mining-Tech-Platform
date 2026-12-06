@@ -196,6 +196,11 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
    - **06/12, i comandi che nessun banco nomina** (185 id cercati in tutti i banchi): le sei spunte dei livelli del 3D
      non le premeva nessuno — `genesi-livelli-3d.mjs`, 12/12, nessun difetto. Gli altri import sono provati dal loro
      campo file; resta fuori **di proposito** l'import del rilievo di deviazione, fermo sulla convenzione degli assi.
+   - **06/12, il report stampato su A4** (terzo giro completo, sulla copia di `02645ac0`: 223 a posto, zero KO): il foglio
+     non diceva niente sui salti pagina, e la pagina 1 del report dimostrativo finiva col titolo «PREVISIONI» — la sua
+     tabella, con gittata e sgombero, in cima alla 2. Spostando i salti 27 volte: 19 salti su 62 sbagliati (titoli soli,
+     firme spezzate); adesso zero (`genesi-foglio-pagine.mjs`). La tabella dei fori continua a spezzarsi fra le righe,
+     con l'intestazione ripetuta.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato

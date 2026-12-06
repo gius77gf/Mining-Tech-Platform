@@ -3997,6 +3997,13 @@
   ⚠️ Il banco alla prima stesura si è dichiarato «non misurato»: usavo
   `offsetParent`, che per un elemento `position:fixed` è sempre nullo. La
   precondizione ha fatto il suo mestiere, invece di un verde su zero soggetti.
+- [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
+  Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
+  il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
+  NON MISURA)» e la tabella — gittata, PPV, sgombero — stava in cima alla 2. Il foglio non aveva nessuna regola sui
+  salti pagina. Adesso titolo e riga introduttiva restano attaccati a ciò che segue, e righe, disegni, avvisi e firme
+  non si tagliano. Banco nuovo `genesi-foglio-pagine.mjs`: stampa 27 volte spostando i salti (0–1040 px), legge il
+  PDF pagina per pagina; senza la correzione 19 salti su 62 sbagliati, con la correzione 0.
 - [ ] **Genesi — nel pannello del 3D «Numero fori» mostra i fori PER FILA di una volata a più file**
   ⏱️ *visto nello scatto il 28/11, non toccato.* Quando la scena arriva dal
   progetto 2D con due file da 12, il campo «Numero fori» del pannello dice
@@ -11338,8 +11345,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **579 esecuzioni** che
-  aprono le pagine in un browser vero, da **267** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **581 esecuzioni** che
+  aprono le pagine in un browser vero, da **268** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
