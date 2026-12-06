@@ -184,6 +184,18 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      compatta, barra del tempo su una riga, camere in riga, parametri dal loro bottone — vista 108 e 61 px, nessun
      comando coperto (`genesi-schermo-basso.mjs`); e le legende stanno un piano sotto i comandi, perché lì non
      trovano un posto che non copra un bottone.
+   - **06/12, secondo giro completo** (sulla copia di `05946fa7`, 220 passate, 1h40): un solo KO vero — le camere del
+     telefono alte 40 px e a 8 dal bordo (la casa vuole 44 e 12). Corrette; con la riga più alta la legenda delle
+     quote su iPhone SE restava sotto la barra del tempo per mezzo pixel, e ora entra nel varco stringendo il respiro
+     (controprova `--controprova=varco`);
+   - **06/12, i file che escono, aperti**: il piano d'innesco XML diceva «1 valori del progetto NON sono leggibili»
+     senza dire quale — ora singolare e nominato (una prova di run-kpi pretendeva il plurale sbagliato). XML e DXF
+     entrano in `documenti-dimostrazione`. Le celle a zero dei documenti di Genesi lette una per una: tutte misurate
+     (conteggi, il primo foro a 0 ms). L'etichetta dei fori nel DXF (nome, non numero della pianta) è la **decisione
+     87**;
+   - **06/12, i comandi che nessun banco nomina** (185 id cercati in tutti i banchi): le sei spunte dei livelli del 3D
+     non le premeva nessuno — `genesi-livelli-3d.mjs`, 12/12, nessun difetto. Gli altri import sono provati dal loro
+     campo file; resta fuori **di proposito** l'import del rilievo di deviazione, fermo sulla convenzione degli assi.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
