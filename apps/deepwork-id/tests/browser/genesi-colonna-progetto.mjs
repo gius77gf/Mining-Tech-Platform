@@ -114,6 +114,8 @@ const DIFETTI = [
   [`  .dl-f > select{min-height:44px;align-self:stretch;border-top:0;border-bottom:0;border-right:0;border-radius:0 10px 10px 0}`, ``],
   /* la scheda del foro torna a 40 px */
   [`#d2-insp .btn.sm{min-height:44px}`, `#d2-insp .btn.sm{min-height:40px}`],
+  /* le camere della scena 3D sul telefono (06/12): tornano alte 40 e a 8 px dal bordo */
+  [`#cams .btn{font-size:11px;padding:6px 9px;min-height:44px;text-align:center}`, `#cams .btn{font-size:11px;padding:6px 9px;min-height:40px;text-align:center}`],
   [`outline:none;min-height:44px;font-variant-numeric:tabular-nums;transition:border-color .1`, `outline:none;min-height:40px;font-variant-numeric:tabular-nums;transition:border-color .1`],
   /* la tabella dei fori torna a 40 px: il numero del foro e i campi */
   [`text-align:left;min-height:44px;white-space:nowrap}`, `text-align:left;min-height:40px;white-space:nowrap}`],

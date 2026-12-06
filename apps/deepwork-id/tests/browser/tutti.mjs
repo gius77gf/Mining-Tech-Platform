@@ -534,6 +534,7 @@ const BANCHI = [
   ["il popup del foro e le legende del 3D di Genesi non stanno sotto a niente", 'genesi-hud-legende.mjs', []],
   ['popup e legende del 3D di Genesi · controprova', 'genesi-hud-legende.mjs', ['--controprova'], true],
   ['popup e legende del 3D di Genesi · controprova del tetto (le legende sotto i comandi)', 'genesi-hud-legende.mjs', ['--controprova=tetto'], true],
+  ['popup e legende del 3D di Genesi · controprova del varco (la legenda delle quote solo col respiro pieno)', 'genesi-hud-legende.mjs', ['--controprova=varco'], true],
   ["il 3D di Genesi col telefono in orizzontale: nessun comando coperto, una vista che si vede", 'genesi-schermo-basso.mjs', []],
   ['3D di Genesi col telefono in orizzontale · controprova', 'genesi-schermo-basso.mjs', ['--controprova'], true],
   ["il visore dei rilievi di Genesi scrive misure che si leggono, con le unità giuste", 'genesi-visore-rilievo.mjs', []],

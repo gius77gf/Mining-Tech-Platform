@@ -28,7 +28,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
-  [PAGINA, "  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;gap:5px}\n", "  #cams{display:none}\n"],
+  [PAGINA, "  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:12px;right:12px;gap:5px}\n", "  #cams{display:none}\n"],
 ];
 
 const colpiti = new Set();

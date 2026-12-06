@@ -891,9 +891,11 @@ body.scr-sim #tl{bottom:80px}
      la misura `hudUpdate`, perché la barra va su una o due righe secondo la larghezza), con le etichette intere —
      «Da terra 50 m» dice la sua distanza, ed è la ragione della decisione 31. Senza il tasto (non c'è tastiera) e
      SENZA «Modella fronte», che resta solo su computer: trascinare la cresta col dito è un lavoro a sé, non fatto.
-     Col pannello dei parametri aperto la riga si toglie: sul telefono quel pannello sale fin lì. */
-  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;gap:5px}
-  #cams .btn{font-size:11px;padding:6px 9px;min-height:40px;text-align:center}
+     Col pannello dei parametri aperto la riga si toglie: sul telefono quel pannello sale fin lì.
+     ⏱️ 06/12 — alti 44 e a 12 px dai bordi, come ogni comando della casa: il giro completo li ha trovati a 40 e a 8
+     (`genesi-colonna-progetto`, scena 3D a 430 e 320 px). */
+  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:12px;right:12px;gap:5px}
+  #cams .btn{font-size:11px;padding:6px 9px;min-height:44px;text-align:center}
   #cams .k,#btnModella,#mdlTools{display:none!important}
   body.show-params #cams{display:none}
   #scr-home .cards{max-width:100%}
@@ -933,8 +935,8 @@ body.scr-sim #tl{bottom:80px}
   #tlrow1{margin-bottom:0;flex-wrap:nowrap}
   #track{flex:1;min-width:120px}
   #fps{display:none}
-  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:8px;right:8px;gap:5px}
-  #cams .btn{font-size:11px;padding:6px 9px;min-height:40px;text-align:center}
+  #cams{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:12px;right:12px;gap:5px}
+  #cams .btn{font-size:11px;padding:6px 9px;min-height:44px;text-align:center}
   #cams .k{display:none}
   body.show-params #cams{display:none}
   #btnParams{display:inline-block}
@@ -2022,7 +2024,11 @@ function hudUpdate(now){
          in alto o la riga delle camere, resta dov'era. */
       let tettoQ=0; for(const id of ['topright','cams']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
         const r=e.getBoundingClientRect(); if(r.height>0 && r.right>rq.left && r.left<rq.right) tettoQ=Math.max(tettoQ, r.bottom); }
-      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; } } }
+      /* ⏱️ 06/12 — e se il respiro di 8 px non ci sta, si stringe il respiro, non la regola: la legenda va nel varco fra
+         il tetto e la barra se ci entra comunque (su iPhone SE, con le camere alte 44, il varco è 190 px e la legenda 178:
+         col respiro pieno mancava mezzo pixel, e restava sotto la barra del tempo). */
+      const bMax=Math.floor(vH-tettoQ-4-rq.height), bMin=Math.ceil(vH-alto);
+      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; else if(bMax>=bMin) ql.style.bottom=bMax+'px'; } } }
   { const xl=document.getElementById('xrayLeg'), cc=document.getElementById('cams');
     if(xl){ let top=264; if(cc && getComputedStyle(cc).display!=='none' && getComputedStyle(cc).flexDirection==='column'){ const rc=cc.getBoundingClientRect(); if(rc.height>0) top=Math.max(264, Math.round(rc.bottom+8)); }
       xl.style.top=top+'px';

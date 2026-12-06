@@ -32,7 +32,8 @@ import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CONTRO_TETTO = process.argv.includes("--controprova=tetto");
-const CONTROPROVA = process.argv.includes("--controprova") || CONTRO_TETTO;
+const CONTRO_VARCO = process.argv.includes("--controprova=varco");
+const CONTROPROVA = process.argv.includes("--controprova") || CONTRO_TETTO || CONTRO_VARCO;
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9781;
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
@@ -40,7 +41,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "    hi.style.bottom = altoS<vH ? Math.max(128, Math.round(vH-altoS+8))+'px' : ''; } }", "    } }"],
-  [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; } } }\n", "      } } }\n"],
+  [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; else if(bMax>=bMin) ql.style.bottom=bMax+'px'; } } }\n", "      } } }\n"],
   [PAGINA, "      xl.style.top=top+'px';\n", "\n"],
 ];
 /* la seconda controprova, `--controprova=tetto`: le legende tornano allo stesso piano dei comandi e la legenda
@@ -50,9 +51,15 @@ const DIFETTI = [
    metterebbe mai alla prova. */
 const DIFETTI_TETTO = [
   [PAGINA, "#xrayLeg,#quotaLeg{z-index:9}\n", "\n"],
-  [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; } } }\n", "      ql.style.bottom=b+'px'; } } }\n"],
+  [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; else if(bMax>=bMin) ql.style.bottom=bMax+'px'; } } }\n", "      ql.style.bottom=b+'px'; } } }\n"],
 ];
-const INIEZIONI = CONTRO_TETTO ? DIFETTI_TETTO : DIFETTI;
+/* la terza, `--controprova=varco` (06/12): la legenda delle quote si alza solo col respiro pieno di 8 px, come prima
+   del 06/12. Su iPhone SE, con le camere alte 44, il varco fra la riga delle camere e la barra del tempo è 190 px e la
+   legenda 178: col respiro pieno mancava mezzo pixel, e la legenda restava sotto la barra. */
+const DIFETTI_VARCO = [
+  [PAGINA, " else if(bMax>=bMin) ql.style.bottom=bMax+'px'; } } }\n", " } } }\n"],
+];
+const INIEZIONI = CONTRO_TETTO ? DIFETTI_TETTO : (CONTRO_VARCO ? DIFETTI_VARCO : DIFETTI);
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
