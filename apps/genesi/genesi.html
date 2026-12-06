@@ -5420,9 +5420,9 @@ function sitoGrafico(P,f){
   /* i referti */
   for(const p of P){ const x=X(Math.log10(p.d/Math.sqrt(p.w))), y=Y(Math.log10(p.ppv));
     g+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="rgba(255,213,79,.9)" stroke="rgba(20,15,6,.9)" stroke-width="1"><title>'
-      +_rEsc((p.nome?p.nome+' — ':'')+'SD '+_sitoNum(p.d/Math.sqrt(p.w))+' m/kg^½ · '+_sitoNum(p.ppv)+' mm/s')+'</title></circle>'; }
+      +_rEsc((p.nome?p.nome+' — ':'')+'SD '+_sitoNum(p.d/Math.sqrt(p.w))+' m/√kg · '+_sitoNum(p.ppv)+' mm/s')+'</title></circle>'; }
   return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:rgba(0,0,0,.25);border-radius:10px;margin-top:10px" role="img" aria-label="Diagramma bilogaritmico distanza scalata contro PPV con la retta della legge di sito">'
-    +clip+g+'<text x="'+(ml+(W-ml-mr)/2)+'" y="'+(H-3)+'" fill="rgba(255,255,255,.5)" font-size="'+fsL+'" text-anchor="middle">distanza scalata SD (m/kg^½)</text>'
+    +clip+g+'<text x="'+(ml+(W-ml-mr)/2)+'" y="'+(H-3)+'" fill="rgba(255,255,255,.5)" font-size="'+fsL+'" text-anchor="middle">distanza scalata SD (m/√kg)</text>'
     +'<text x="12" y="'+(mt+(H-mt-mb)/2)+'" fill="rgba(255,255,255,.5)" font-size="'+fsL+'" text-anchor="middle" transform="rotate(-90 12 '+(mt+(H-mt-mb)/2)+')">PPV (mm/s)</text></svg>';
 }
 
@@ -5502,7 +5502,7 @@ function sitoRender(){
          la scheda validatori scrive 0,896 — due numeri diversi per lo stesso
          dato, nella stessa app, sono un errore nostro */
       +'<div style="color:var(--mut)">Aderenza R²</div><div style="color:'+qual[0]+'">'+gnum(f.r2,3)+' — '+qual[1]+'</div>'
-      +'<div style="color:var(--mut)">Intervallo calibrato SD</div><div>'+_sitoNum(f.sdMin)+' – '+_sitoNum(f.sdMax)+' m/kg^½</div>'
+      +'<div style="color:var(--mut)">Intervallo calibrato SD</div><div>'+_sitoNum(f.sdMin)+' – '+_sitoNum(f.sdMax)+' m/√kg</div>'
       /* ⛔ 01/12 — il periodo dei referti (delta 8·3): una legge porta con sé QUANDO sono state misurate le sue
          vibrazioni, e quanti referti una data non ce l'hanno (`periodoReferti`) */
       +(()=>{ const pr=periodoReferti(P);
@@ -5823,7 +5823,9 @@ function sentRender(){
       +'<b>La distanza del recettore non è leggibile</b>: '+_rEsc(d.distChe)+'. '+_rEsc(d.distCome)
       +' Nel file le celle di distanza, distanza scalata, PPV prevista e airblast escono <b>vuote</b>: '
       +'Sentinella riceverà la volata senza quei numeri invece che con degli zeri.</div>')
-    +riga('Distanza scalata (la ricalcola Sentinella)',it(d.sd)+' m/kg^½')
+    /* 06/12 — l'unità della distanza scalata si scrive «m/√kg» (SD = distanza diviso radice della carica): lo schermo
+       scriveva «m/kg^½», con l'accento circonflesso del codice in vista. Stessa forma in tutta la pagina. */
+    +riga('Distanza scalata (la ricalcola Sentinella)',it(d.sd)+' m/√kg')
     +riga('PPV <b>prevista</b>',it(d.ppv)+' mm/s',1)
     +riga('Limite citato',it(d.lim)+' mm/s')
     +riga('Norma citata',normaSenzaACapo(_rEsc(d.norma)),0,1)
@@ -8865,7 +8867,7 @@ function renderScheda2D(){
       why:'massima carica entro la finestra di 8 ms (fori sullo stesso ritardo): questa si conta, ed è quella. La carica massima ammissibile <b>non è calcolabile</b> finché manca la distanza del recettore: cresce col quadrato di quella distanza.'+(_m2.chi?' '+_rEsc(_m2.chi):'')});
   } else if(_lim===null){
     rows.push({lab:'PPV al recettore',valStr:gfix(_ppv,1)+' <span>mm/s</span>',cls:'sv-warn',
-      why:'a '+gnum(D2.recDist,0)+' m (SD '+gfix(_sd2,1)+' m/kg^½, MIC '+gnum(_mic,1)+' kg), legge di Devine PPV=K·SD^−β con '+_fonte+'. <b>Non si può dire se è sotto soglia</b>: '+_rEsc(_perche.che)+(_perche.norma?' (il codice salvato è «'+_rEsc(_normaLab)+'»)':'')+'. '+_rEsc(_perche.come)+' Poi il confronto torna.'+_coda});
+      why:'a '+gnum(D2.recDist,0)+' m (SD '+gfix(_sd2,1)+' m/√kg, MIC '+gnum(_mic,1)+' kg), legge di Devine PPV=K·SD^−β con '+_fonte+'. <b>Non si può dire se è sotto soglia</b>: '+_rEsc(_perche.che)+(_perche.norma?' (il codice salvato è «'+_rEsc(_normaLab)+'»)':'')+'. '+_rEsc(_perche.come)+' Poi il confronto torna.'+_coda});
     rows.push({lab:'MIC (carica/ritardo)',valStr:_mic+' <span>kg</span>',cls:'sv-info',
       why:'massima carica entro la finestra di 8 ms (fori sullo stesso ritardo). La carica massima ammissibile <b>non è calcolabile</b> finché manca la soglia: dipende da quella.'+(_m2.chi?' '+_rEsc(_m2.chi):'')});
   } else {
@@ -8890,7 +8892,7 @@ function renderScheda2D(){
      non intera arriva da una volata salvata (`apri` fa `Object.assign`), non
      dalla tastiera. */
   rows.push({lab:'PPV al recettore',valStr:gfix(_ppv,1)+' <span>mm/s</span>',cls:_ep.classe,
-    why:'a '+gnum(D2.recDist,0)+' m (SD '+gfix(_sd2,1)+' m/kg^½, MIC '+gnum(_mic,1)+' kg), legge di Devine PPV=K·SD^−β con '+_fonte+'. Soglia '+_normaLab+' '+gnum(_lim,1)+' mm/s @ '+gnum(D2.recFreq,2)+' Hz → '+(_ep.stato==='supera'?'<b>SUPERA</b>':_ep.verdetto)+(_ep.consiglio?': '+_ep.consiglio:'.')+_coda});
+    why:'a '+gnum(D2.recDist,0)+' m (SD '+gfix(_sd2,1)+' m/√kg, MIC '+gnum(_mic,1)+' kg), legge di Devine PPV=K·SD^−β con '+_fonte+'. Soglia '+_normaLab+' '+gnum(_lim,1)+' mm/s @ '+gnum(D2.recFreq,2)+' Hz → '+(_ep.stato==='supera'?'<b>SUPERA</b>':_ep.verdetto)+(_ep.consiglio?': '+_ep.consiglio:'.')+_coda});
   /* ⛔ QUI STAVA IL «null m»: `'… kg a '+D2.recDist+' m'` con la distanza
      assente stampava, davanti all'utente, «W max ammissibile alla soglia
      scelta ≈ 0 kg a **null m**» — due bugie in una riga sola (lo zero veniva

@@ -17956,6 +17956,15 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
      passivo, in coda alla STESSA frase di successo di sempre (mai un
      secondo `toast()`, che sovrascriverebbe la prima frase — la prima
      stesura ci è cascata ed è stata corretta prima del commit). */
+  test("Genesi · la distanza scalata si scrive «m/√kg», mai col «^½» del codice in vista (06/12)", () => {
+    /* lo scatto della finestra «Manda a Sentinella» a 320 px diceva «39,4 m/kg^½»: l'accento circonflesso è sintassi,
+       non tipografia. Si guarda dentro le stringhe che finiscono a schermo (aperte da un apice), non nei commenti che
+       raccontano com'era. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq((pag.match(/['"][^'"\n]*m\/kg\^½/g) || []).length, 0, "nessuna stringa della pagina scrive «m/kg^½»");
+    ok((pag.match(/m\/√kg/g) || []).length >= 6, "e la forma giusta c'è nei sei posti che la mostrano (grafico, punti, intervallo, Sentinella, due avvisi)");
+  });
+
   test("⛔ Genesi · il semaforo di sintesi è letto da TUTTI e QUATTRO gli export che portano il piano fuori dall'app (G53)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/fraseGraviExport\(\)/g) || []).length, 5,
