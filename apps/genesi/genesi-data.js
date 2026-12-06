@@ -536,7 +536,7 @@ export function stessaBasePpv(a, b){
    I referti salvati prima che questo campo esistesse restano validi e
    dichiarano «origine non registrata»: onesto, non riscritto a posteriori. */
 export const _SITO_FONTI = {
-  mano:       { et:'a mano',      cls:'',     lungo:'inseriti a mano in questa modale' },
+  mano:       { et:'a mano',      cls:'',     lungo:'inseriti a mano in questa finestra' },
   csv:        { et:'sismografo',  cls:'',     lungo:'importati dal file di uno strumento' },
   sentinella: { et:'Sentinella',  cls:'sent', lungo:'arrivati dal registro volate di Sentinella' },
 };

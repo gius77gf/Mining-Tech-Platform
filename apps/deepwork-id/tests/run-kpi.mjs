@@ -17956,6 +17956,16 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
      passivo, in coda alla STESSA frase di successo di sempre (mai un
      secondo `toast()`, che sovrascriverebbe la prima frase — la prima
      stesura ci è cascata ed è stata corretta prima del commit). */
+  test("Genesi · «modale» è una parola dei programmatori: nelle stringhe a schermo si dice «finestra» (06/12)", () => {
+    /* la legge di sito scriveva «Provenienza: 4 inseriti a mano in questa modale». Si guarda dentro le stringhe
+       (aperte da un apice), non nei commenti, dove «la modale» resta il nome tecnico. */
+    for (const f of ["../../genesi/genesi.html", "../../genesi/genesi-data.js"]) {
+      const t = readFileSync(join(HERE, f), "utf8");
+      eq((t.match(/['"][^'"\n]*\bmodal[ei]\b[^'"\n]*['"]/g) || []).length, 0, `nessuna stringa di ${f.split("/").pop()} dice «modale»`);
+    }
+    eq(genesi._sitoFonte({ fonte: "mano" }).lungo, "inseriti a mano in questa finestra", "e la provenienza dei referti scritti a mano dice «finestra»");
+  });
+
   test("Genesi · la distanza scalata si scrive «m/√kg», mai col «^½» del codice in vista (06/12)", () => {
     /* lo scatto della finestra «Manda a Sentinella» a 320 px diceva «39,4 m/kg^½»: l'accento circonflesso è sintassi,
        non tipografia. Si guarda dentro le stringhe che finiscono a schermo (aperte da un apice), non nei commenti che

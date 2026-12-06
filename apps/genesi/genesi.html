@@ -5533,7 +5533,7 @@ function sitoRender(){
         const f=_sitoFonte(p);
         return '<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 0;display:flex;gap:8px;align-items:center">'
           +'<span style="flex:1"><b style="color:#ffd54f">'+_rEsc(p.nome||('referto '+(i+1)))+'</b> '
-          +'<span class="sito-fonte '+f.cls+'" title="'+_rEsc('Referto '+f.lungo)+'">'+_rEsc(f.et)+'</span><br>'
+          +'<span class="sito-fonte '+f.cls+'" title="'+_rEsc('Provenienza del referto: '+f.et)+'">'+_rEsc(f.et)+'</span><br>'
           +_sitoNum(p.d)+' m · '+_sitoNum(p.w)+' kg/ritardo · '+_sitoNum(p.ppv)+' mm/s <span style="color:var(--mut2)">(SD '+_sitoNum(p.d/Math.sqrt(p.w))+')</span></span>'
           +'<button class="btn sm" data-sito-del="'+i+'" title="Elimina questo referto" style="padding:2px 8px">✕</button></div>'; }).join('')
       +'</div>';
