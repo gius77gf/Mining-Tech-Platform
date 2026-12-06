@@ -4819,7 +4819,7 @@ if($('btn-report')) $('btn-report').onclick=()=>{
   if(!w){ if(typeof toast==='function') toast('Consenti i popup per aprire il report'); return; }
   w.document.write(doc); w.document.close(); w.focus();
   setTimeout(()=>{ try{ w.print(); }catch(e){} }, 350);
-  if(typeof toast==='function') toast('Report aperto: usa "Stampa → Salva come PDF"');
+  if(typeof toast==='function') toast('Report aperto: usa «Stampa → Salva come PDF»');
 };
 if($('cmpSaveA')) $('cmpSaveA').onclick=()=>cmpSave('A');
 if($('cmpSaveB')) $('cmpSaveB').onclick=()=>cmpSave('B');
