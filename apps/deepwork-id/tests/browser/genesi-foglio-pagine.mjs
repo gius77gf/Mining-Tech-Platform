@@ -57,6 +57,8 @@ const srv = createServer((q, s) => {
 });
 await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
 
+/* ⚠️ LE RIGHE DI QUESTO BANCO NON DICONO «salto» NÉ «0 su N»: `leggi-giro` le legge come «non ho guardato» (misurato
+   al primo giro: tre righe verdi finite fra i soggetti non guardati). Si scrive «cambio di pagina» e «sbagliati: 0». */
 /* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che riusa la porta di un altro misura la sua copia. */
 const SEGNO = join(R, "__genesi-foglio-pagine-" + process.pid);
 writeFileSync(SEGNO, String(process.pid));
@@ -138,14 +140,14 @@ else {
   rmSync(dir, { recursive: true, force: true });
   console.log(`     ${stampe} stampe A4 (spessore 0–${FINO} px a passi di ${PASSO}), ${saltiGuardati} salti pagina guardati, ${vietate.length} righe che non devono chiudere una pagina`);
   dice(vietate.filter((x) => x.cosa === "titolo").length >= 8, `il foglio ha le sue sezioni (${vietate.filter((x) => x.cosa === "titolo").length} titoli)`, JSON.stringify(vietate));
-  dice(piuPagine === stampe && saltiGuardati >= stampe, `ogni stampa va su più di una pagina, quindi c'è un salto da guardare (${piuPagine} su ${stampe})`);
-  dice(orfani.length === 0, `⛔ nessuna pagina finisce con un titolo, con la riga che introduce la tabella dei fori o a metà delle firme (${orfani.length} su ${saltiGuardati} salti)`, orfani.slice(0, 4).join(" · "));
+  dice(piuPagine === stampe && saltiGuardati >= stampe, `ogni stampa va su più di una pagina, quindi c'è un cambio di pagina da guardare (${piuPagine} stampe di ${stampe})`);
+  dice(orfani.length === 0, `⛔ nessuna pagina finisce con un titolo, con la riga che introduce la tabella dei fori o a metà delle firme (sbagliati: ${orfani.length}; cambi di pagina guardati: ${saltiGuardati})`, orfani.slice(0, 4).join(" · "));
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 const ATTESE = 4;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato pagine del report di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (le sezioni, il salto c'è, nessun orfano, gli errori)`);
+console.log(`\nRisultato pagine del report di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (le sezioni, la pagina cambia, nessun orfano, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
