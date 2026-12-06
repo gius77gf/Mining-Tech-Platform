@@ -202,6 +202,10 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      firme spezzate); adesso zero (`genesi-foglio-pagine.mjs`). La tabella dei fori continua a spezzarsi fra le righe,
      con l'intestazione ripetuta.
      Stampando una volata da 180 fori: la PPV giudicata sul numero arrotondato nel foglio e su quello pieno a schermo → **decisione 89**.
+   - **06/12, controlli senza difetti**: i 13 CSV letti da Python (colonne coerenti); il report da 180 fori su A4 (6
+     pagine, intestazione ripetuta); la tastiera nelle tre schermate (ogni comando col fuoco ha un segno); la simulazione
+     con 180 fori a 750×340 e 320×640; il visore nuvola in orizzontale (iPhone 12, Pixel 5): il pannello scorre e ogni
+     comando si raggiunge.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
