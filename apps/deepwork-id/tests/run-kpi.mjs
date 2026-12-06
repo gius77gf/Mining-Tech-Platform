@@ -32827,6 +32827,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(gz14.volataSenzaValori({ B: 3, kg: undefined }), null, "e nemmeno un undefined");
     eq(gz14.volataSenzaValori({ kg: 0 }), null, "uno zero scritto è un dato: non si segnala");
     eq(gz14.volataSenzaValori(null), null, "e senza design non si inventa un elenco");
+    eq(gz14.volataSenzaValori({ diam: null, kg: null, kgAuto: true }).che, "un valore non si legge: diametro",
+      "⛔ con la carica automatica la carica non si elenca: si calcola dal diametro, ed è il diametro da riscrivere (06/12: diceva «diametro, carica per foro. Riscrivili»)");
+    eq(gz14.volataSenzaValori({ diam: null, kg: null, kgAuto: false }).campi.map((c) => c.chiave), ["diam", "kg"], "e con la carica scritta a mano resta elencata: lì è un campo che si riscrive");
     /* la frase viene dalla tabella, non è una seconda scrittura */
     eq(uno.campi[0].nome, gz14.CAMPI_VOLATA.kg, "il nome viene da CAMPI_VOLATA");
   });
@@ -45341,6 +45344,31 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(Math.round(genesi.stimaGittata({ ...base, ucs: 250 }, { esplosivo: E }).Lpred) > 0, true, "e l'UCS scritto nel progetto basta da solo, anche senza roccia di catalogo");
     const senzaCarica = genesi.stimaGittata({ ...base, kg: null }, { esplosivo: E });
     ok(senzaCarica.calcolabile === false && /carica per foro/.test(senzaCarica.che), "se mancano tutt'e due, la prima ragione resta quella che l'utente può sistemare: la carica");
+  });
+
+  test("⛔ Genesi · caricaAutoSenzaConto: con la carica automatica la ragione nomina il CAMPO che manca, non «la carica per foro» (06/12)", () => {
+    const g = { kgAuto: true, diam: 102, prof: 10, stem: 2.2, densita: 0.82 };
+    eq(genesi.caricaAutoSenzaConto(g), null, "tutto leggibile: niente da dire");
+    eq(genesi.caricaAutoSenzaConto({ ...g, kgAuto: false, diam: null }), null, "⛔ NEUTRALITÀ: con la carica scritta a mano non si accusa la geometria — la carica è un dato suo");
+    eq(genesi.caricaAutoSenzaConto({ ...g, diam: null }).manca, ["il diametro del foro"], "il diametro mancante, per nome");
+    eq(genesi.caricaAutoSenzaConto({ ...g, stem: 0 }), null, "un borraggio a ZERO è un dato (colonna piena), non un buco — la stessa regola di caricaForoDaGeometria");
+    eq(genesi.caricaAutoSenzaConto({ ...g, stem: "", prof: "abc" }).manca, ["la profondità del foro", "il borraggio"], "due mancanti, nell'ordine dei parametri");
+    eq(genesi.caricaAutoSenzaConto({ ...g, densita: undefined }), null, "una densità che chi chiama non conosce non viene accusata");
+    eq(genesi.caricaAutoSenzaConto({ ...g, densita: null }).manca, ["la densità dell’esplosivo"], "una densità nulla sì");
+    eq(genesi.conCausaCarica("x; e la carica per foro non è un numero leggibile, e poi", "Reimposta la carica per foro nei parametri della volata.", genesi.caricaAutoSenzaConto({ ...g, stem: null })),
+      { che: "x; e il borraggio non è un numero leggibile, e con la carica automatica la carica per foro si calcola da lì: quindi la carica per foro non c’è, e poi", come: "Scrivi il borraggio nei parametri della volata: la carica si ricalcola da sola." },
+      "conCausaCarica tocca SOLO la frase della carica, anche in mezzo a un'altra ragione, e il resto resta com'è");
+    eq(genesi.conCausaCarica("altro", "fai così", genesi.caricaAutoSenzaConto({ ...g, stem: null })), { che: "altro", come: "fai così" }, "una ragione che non parla della carica non si tocca");
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: null, kgAuto: true, prof: 10, stem: 2.2, diam: null, incl: 0, sub: 0.9,
+      esplosivo: "anfo-standard", roccia: "calcare", ucs: 100, recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12 };
+    P.holes = genesi.generaMaglia(P.B, P.S, P.file, P.perRow, P.bf, P.stagger); genesi.sequenzaSuMaglia(P.holes, P.ritardo, P.ritardoFila, P.S, P.dir, P.sequenza);
+    const k = genesi.kpiVolata(P, { esplosivo: { densita_gcc: 0.82, rws_pct: 100 }, roccia: { ucs: 100, vp: 4500 } });
+    for (const [nome, che, come] of [["costo", k.costChe, k.costCome], ["pezzatura", k.fragChe, k.fragCome], ["MIC", k.micChe, k.micCome], ["gittata", k.flyChe, k.flyCome]]) {
+      ok(/^il diametro del foro non è un numero leggibile, e con la carica automatica/.test(che) && !/la carica per foro non è un numero leggibile/.test(che), `⛔ ${nome}: la ragione comincia dal diametro, non dalla carica`, che);
+      ok(/^Scrivi il diametro del foro nei parametri della volata/.test(come) && !/Reimposta la carica/.test(come), `⛔ ${nome}: il consiglio dice di scrivere il diametro, non di «reimpostare» una carica che si calcola da sola`, come);
+    }
+    const aMano = genesi.kpiVolata({ ...P, kgAuto: false }, { esplosivo: { densita_gcc: 0.82, rws_pct: 100 }, roccia: { ucs: 100, vp: 4500 } });
+    ok(/^la carica per foro non è un numero leggibile/.test(aMano.costChe) && /Reimposta la carica/.test(aMano.costCome), "e con la carica scritta a mano (e vuota) la ragione resta quella di sempre: lì il campo da sistemare È la carica");
   });
 
   test("⛔ Genesi · kpiVolata: i numeri della volata li compone il modulo, chiamati da node — e sono quelli che le prove dei documenti scrivevano a mano", () => {

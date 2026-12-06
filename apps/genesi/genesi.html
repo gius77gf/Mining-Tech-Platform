@@ -1524,7 +1524,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    qui `riconStorico`, `riconSave`, `riconRender` e `_riconCampoHtml`, che
    leggono `localStorage`, il DOM o lo stato del progetto aperto. */
          _rEsc, rigaVolataSalvata, decimaliFedeli, _riconParseCampo, _riconRiassuntoCampo, riconDelta, csvRiconciliazione,
-         idForoNuovo, confrontoPerForo, foriDaDesign,
+         idForoNuovo, confrontoPerForo, foriDaDesign, caricaAutoSenzaConto, conCausaCarica,
 /* `campoMisurato` risponde alla stessa domanda per i DUE posti che rileggono un
    consuntivo già salvato — la riga di storico qui sotto e il CSV che esce
    dall'azienda — e sta nel modulo perché scritta due volte diventerebbe la
@@ -9046,7 +9046,10 @@ function renderScheda2D(){
     +_crow('Costo unitario',_nca(_cV.perM3,gfix(_cV.perM3,2)+' €/m³ · '+gfix(_cV.perT,2)+' €/t'));
   /* la ragione sotto il totale mancante: una cella che dice «non calcolabile»
      senza dire quale campo la produce manda a cercare quello sbagliato */
-  if(!_cV.calcolabile) _costRows+='<div style="font-size:10px;color:#ffca28;padding-top:3px;line-height:1.35">'+_rEsc(_cV.che)+'. '+_rEsc(_cV.come)+'</div>';
+  /* 06/12 — con la carica automatica la ragione nomina il campo da cui la carica si calcola (il diametro, il borraggio…),
+     non «la carica per foro», che non si scrive: la stessa frase della scheda dei numeri (`conCausaCarica`, nel modulo) */
+  if(!_cV.calcolabile){ const _cc=conCausaCarica(_cV.che, _cV.come, caricaAutoSenzaConto({ kgAuto:D2.kgAuto, diam:D2.diam, prof:D2.prof, stem:D2.stem, densita:(selEsplosivo()||{}).densita_gcc }));
+    _costRows+='<div style="font-size:10px;color:#ffca28;padding-top:3px;line-height:1.35">'+_rEsc(_cc.che)+'. '+_rEsc(_cc.come)+'</div>'; }
   if((D2.valMat||0)>0){ const _marg=_cV.margine; _costRows+=_crow('Margine (materiale '+gnum(D2.valMat,2)+' €/t)',_nca(_marg,_eur(_marg)+' <span style="color:var(--mut2);font-weight:400">('+_eur(_cV.ricavo)+' ricavo)</span>'),'color:'+(_marg===null?'#ffca28':(_marg>=0?'#66bb6a':'#ef5350'))); }
   const _costHtml='<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,171,0,.15);border-radius:8px;background:rgba(255,171,0,.03)"><div style="font-size:11px;font-weight:700;color:#ffd54f;margin-bottom:4px">💶 Stima economica <span style="font-weight:400;color:var(--mut2);font-size:9px">prezzi tuoi · ordine di grandezza</span></div>'+_costRows+'</div>';
   // Decking: colonna di carica divisa in più deck separati da borraggio intermedio.

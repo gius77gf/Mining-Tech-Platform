@@ -2621,6 +2621,10 @@ export function volataSenzaValori(design){
   const campi = [];
   for (const k of Object.keys(CAMPI_VOLATA)){
     if (!Object.prototype.hasOwnProperty.call(d, k)) continue;
+    /* ⏱️ 06/12 — con la carica automatica la carica per foro non si «riscrive»: si calcola dalla geometria, e i campi
+       della geometria che mancano sono già in questo elenco. Dirla qui mandava a cercare un campo che non si scrive
+       («2 valori non si leggono: diametro, carica per foro. Riscrivili»); senza il diametro è il diametro da riscrivere. */
+    if (k === 'kg' && d.kgAuto) continue;
     const v = d[k];
     if (v === undefined) continue;
     const x = (v === null || v === '') ? NaN : +v;
@@ -4755,13 +4759,46 @@ function _micSenzaRitardo(D2){
   const f = _fraseRitardi(r.manca);
   return { che: f.che + ', e senza i ritardi non si sa quali fori partono nella stessa finestra di 8 ms', come: f.come };
 }
+/* ⏱️ 06/12 — QUALE CAMPO MANCA ALLA CARICA AUTOMATICA. Con «carica automatica» accesa la carica per foro non la scrive
+   nessuno: la calcola `caricaForoDaGeometria` da diametro, profondità, borraggio e densità dell'esplosivo, e se uno
+   di questi non si legge risponde `null`. Fino al 06/12 le quattro ragioni che ne seguono (MIC, costo, pezzatura,
+   gittata) dicevano «la carica per foro non è un numero leggibile» e consigliavano «Reimposta la carica per foro»: ma
+   quel campo non si scrive, si calcola — il campo da sistemare era il diametro (misurato su una volata con
+   `diam: null`, il 28/11, voce di roadmap «la carica automatica…»). `null` quando la carica non è automatica o non
+   manca niente; altrimenti i campi mancanti, la frase e il consiglio. La densità si guarda solo se chi chiama la
+   conosce (`undefined` = non la so, quindi non la accuso). */
+export function caricaAutoSenzaConto(g){
+  if (!g || !g.kgAuto) return null;
+  const nr = (v) => (v === null || v === undefined || v === '') ? NaN : +v;
+  const manca = [];
+  if (!(nr(g.diam) > 0)) manca.push('il diametro del foro');
+  if (!(nr(g.prof) > 0)) manca.push('la profondità del foro');
+  const st = nr(g.stem); if (!(Number.isFinite(st) && st >= 0)) manca.push('il borraggio');
+  if (g.densita !== undefined && !(nr(g.densita) > 0)) manca.push('la densità dell’esplosivo');
+  if (!manca.length) return null;
+  const lista = manca.length === 1 ? manca[0] : manca.slice(0, -1).join(', ') + ' e ' + manca[manca.length - 1];
+  return { manca,
+    /* la frase FINISCE sulla carica: chi la usa ci appende «, e la carica totale è quella moltiplicata per i fori», e
+       quel «quella» deve tornare a riferirsi alla carica, non al diametro */
+    che: lista + (manca.length === 1 ? ' non è un numero leggibile, e con la carica automatica la carica per foro si calcola da lì: quindi la carica per foro non c’è'
+      : ' non sono numeri leggibili, e con la carica automatica la carica per foro si calcola da questi: quindi la carica per foro non c’è'),
+    come: 'Scrivi ' + lista + ' nei parametri della volata: la carica si ricalcola da sola.' };
+}
+const _CARICA_ILLEGGIBILE = 'la carica per foro non è un numero leggibile', _CARICA_REIMPOSTA = 'Reimposta la carica per foro nei parametri della volata.';
+/* la stessa ragione detta col campo vero: tocca SOLO la frase della carica, il resto («, e la carica totale è quella
+   moltiplicata per i fori») resta com'è */
+export function conCausaCarica(che, come, auto){
+  if (!auto || typeof che !== 'string' || che.indexOf(_CARICA_ILLEGGIBILE) < 0) return { che, come };
+  return { che: che.split(_CARICA_ILLEGGIBILE).join(auto.che), come: typeof come === 'string' && come.indexOf(_CARICA_REIMPOSTA) >= 0 ? come.split(_CARICA_REIMPOSTA).join(auto.come) : come };
+}
 export function micDaMostrareDi(progetto){
   const D2 = progetto;
   const _senzaRit=_micSenzaRitardo(D2);
   const mic=_senzaRit ? null : micFinestra(D2.holes, D2.kg), es=esitoMic(mic), perche=micSenzaConto(D2.holes, D2.kg) || _senzaRit;
   const senzaDist=ppvSenzaDistanza(D2.recDist);
+  const _pc=conCausaCarica(perche?perche.che:'', perche?perche.come:'', caricaAutoSenzaConto(D2));   // 06/12: con la carica automatica, il campo vero
   return { mic:es.calcolabile?mic:null, calcolabile:es.calcolabile, verdetto:es.verdetto,
-    classe:es.classe, che:perche?perche.che:'', come:perche?perche.come:'',
+    classe:es.classe, che:_pc.che, come:_pc.come,
     /* ⚠️ SEPARATA dalla MIC di proposito: senza fori la carica per foro è
        leggibilissima, e la carica TOTALE resta un numero vero. I due «non lo
        so» non sono lo stesso, e sommarli spegnerebbe un dato sano. */
@@ -4986,10 +5023,12 @@ export function kpiVolata(progetto, catalogo){
      bandiera dei loro lettori — il CSV, il foglio, il confronto A/B, lo
      storico e la riconciliazione — e `fragChe`/`fragCome` dicono quale campo
      sistemare, come per il costo. */
+  const _auto=caricaAutoSenzaConto({ kgAuto:D2.kgAuto, diam:D2.diam, prof:D2.prof, stem:D2.stem, densita:_e.densita_gcc }),
+    _cC=conCausaCarica(_cK.che, _cK.come, _auto), _cF=conCausaCarica(_fk.che||_ind.che, _fk.come||_ind.come, _auto), _cY=conCausaCarica(fly.che, fly.come, _auto);
   return { nf, qtot:qtot===null?null:Math.round(qtot), pf:pf===null?null:+pf.toFixed(2),
     cost:_cK.calcolabile?Math.round(_cK.tot):null, costCalcolabile:_cK.calcolabile,
-    costChe:_cK.che, costCome:_cK.come,
-    fragCalcolabile:_fk.calcolabile && _rr.calcolabile, fragChe:_fk.che||_ind.che, fragCome:_fk.come||_ind.come,
+    costChe:_cC.che, costCome:_cC.come,
+    fragCalcolabile:_fk.calcolabile && _rr.calcolabile, fragChe:_cF.che, fragCome:_cF.come,
     x20:x20===null?null:Math.round(x20), x50:x50===null?null:Math.round(x50), x80:x80===null?null:Math.round(x80),
     mic:_m.calcolabile?+mic.toFixed(1):null, micCalcolabile:_m.calcolabile,
     micChe:_m.che, micCome:_m.come, micChi:_m.chi, db:_m.db===null?null:Math.round(_m.db),
@@ -5001,7 +5040,7 @@ export function kpiVolata(progetto, catalogo){
        `flyCalcolabile` è quella che i lettori devono leggere. */
     ppv:ppv===null?null:+ppv.toFixed(1), lim:lim===null?null:+lim.toFixed(1),
     fly:fly.calcolabile?Math.round(fly.Lpred):null, flyCalcolabile:fly.calcolabile,
-    flyChe:fly.che, flyCome:fly.come,
+    flyChe:_cY.che, flyCome:_cY.come,
     flyMezzi:fly.calcolabile?Math.round(fly.Dmez):null, flyPersone:fly.calcolabile?Math.round(fly.Dper):null,
     ppvBase, norma:normaPpvLab(D2.recNorma), recFreq:D2.recFreq, recDist:D2.recDist,
     presplit:!!D2.presplit,

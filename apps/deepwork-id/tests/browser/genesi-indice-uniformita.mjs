@@ -49,7 +49,8 @@ const DIFETTI = [
   [MODULO, `H = num(o.H), d = num(o.diam), stem = num(o.stem);`, `H = num(o.H), d = +o.diam, stem = num(o.stem);`],
   [MODULO, `  if (!(d > 0)) parti.push(INDICE_SENZA_CONTO.diametro);\n`, ``],
   [MODULO, `const sub = (o.sub === undefined) ? 0 : num(o.sub);`, `const sub = +o.sub || 0;`],
-  [MODULO, `fragChe:_fk.che||_ind.che, fragCome:_fk.come||_ind.come,`, `fragChe:_fk.che, fragCome:_fk.come,`],
+  /* 06/12: la ragione passa da `conCausaCarica` (la carica automatica nomina il campo vero), il ripiego sull'indice è lo stesso */
+  [MODULO, `_cF=conCausaCarica(_fk.che||_ind.che, _fk.come||_ind.come, _auto)`, `_cF=conCausaCarica(_fk.che, _fk.come, _auto)`],
   /* le due righe dei DATI DI PROGETTO che stampavano uno zero al posto di un valore illeggibile */
   [MODULO, `gnum(_seAssenteZero(D2.sub),1)`, `gnum(D2.sub||0,1)`],
   [MODULO, `_inclFoglio(_seAssenteZero(D2.incl))`, `_inclFoglio(D2.incl||0)`],   // 02/12: la riga passa da `_inclFoglio`
