@@ -4439,7 +4439,7 @@ async function cmpScatti(){ const l=await GDB.confronti(); const per=s=>l.find(x
 async function cmpRender(){
   const {A,B}=await cmpScatti();
   const body=$('cmpBody');
-  if(!A||!B){ body.innerHTML='<div style="color:var(--mut)">Salva prima due progetti: imposta i parametri, premi "Salva come A", modifica, poi "Salva come B".</div>'; return; }
+  if(!A||!B){ body.innerHTML='<div style="color:var(--mut)">Salva prima due progetti: imposta i parametri, premi «Salva come A», modifica, poi «Salva come B».</div>'; return; }
   /* ⛔ IL VERDE SI DÀ SOLO A CHI HA VINTO DAVVERO. `A<=B` rispondeva 'A' anche
      sui PAREGGI: salvando due volte lo stesso progetto uscivano quattro celle
      verdi su quattro righe identiche, sotto la didascalia «il progetto

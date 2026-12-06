@@ -1017,7 +1017,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **30** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **75**, e **58** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 87; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **76**, e **59** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 88; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1221,6 +1221,7 @@ momento.
 | **85** | Genesi: l'indice di uniformità della pezzatura (quanto sono simili fra loro i blocchi). Confrontato il 04/12 con una fonte aperta letta: manca il fattore di maglia (1,1 nell'esempio della fonte), la formula mescola l'edizione 1987 con un pezzo di quella 2005, e il limite basso è 0,7 dove la fonte dice 0,6. Effetto sulla volata d'esempio: x80 da 46 a 44 cm, x20 da 14 a 15 cm | da decidere: aggiungere il fattore di maglia, scegliere un'edizione sola, allineare il limite (vedi la sezione 85) |
 | **86** | Genesi: il «Fronte 3D» importato da un rilievo con Z in alto. L'OBJ non dice quale asse è verticale; Genesi prende sempre Y, quindi una parete esportata con Z in alto (frequente in fotogrammetria) esce coricata e con le quote portate al limite. Dal 05/12 la frase lo dice; resta da scegliere come leggerlo bene | da decidere: indovinare l'asse dalla forma del modello, chiederlo all'utente all'import, o lasciare l'avviso (vedi la sezione 86) |
 | **87** | Genesi: nel disegno per il CAD (DXF) accanto a ogni foro c'è il suo NOME (per i fori disegnati in Genesi la sigla «f1-1», per quelli importati il nome del file), mentre la pianta, la tabella dei fori e il piano di carico lo chiamano col NUMERO dell'ordine di sparo («1», «2»…). Chi apre il DXF accanto al foglio stampato non ritrova i fori per numero (06/12) | da decidere: scrivere il numero, il numero col nome accanto («1 · f1-1»), o lasciare il nome (vedi la sezione 87) |
+| **88** | Genesi: i testi del catalogo esplosivi (finestra «Approfondimento») sono scritti attorno a un «progetto-tipo»: «fori asciutti Ø89 mm in calcare», «adatto al progetto-tipo Ø89 bagnato», «riferimento per il calcare bagnato». Se quel progetto-tipo viene dai dati di riferimento del fondatore, per la regola ferrea non deve comparire (06/12) | da confermare: se viene da lì li riscrivo generici (per diametro e condizione d'acqua, senza un progetto-tipo); se no restano (vedi la sezione 88) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -5063,4 +5064,25 @@ simboli dei nomi importati. Cambiarlo toglie qualcosa a chi importa piani con no
 - **C — lasciare il nome**, com'è.
 
 Consiglio la **B**: il numero è quello che si legge sul foglio portato in cava, e il nome resta per chi lo usa.
+
+## 88. Genesi: il «progetto-tipo» nei testi del catalogo esplosivi
+
+**Che cosa ho visto** (06/12, guardando a 320 px la finestra «Approfondimento — esplosivo»). Il campo «applicazione»
+di sei voci di `apps/genesi/esplosivi.json` è scritto attorno a un progetto preciso:
+- ANFO: «Carica di colonna in fori asciutti **Ø89 mm in calcare**; scelta base ed economica»;
+- ANFO pesante: «buon compromesso a **Ø89 mm**»;
+- emulsione: «riferimento costo/energia/acqua per il **calcare bagnato**»; «ideale per **calcare Ø89 mm** con
+  presenza d'acqua»;
+- slurry: «Adatto al **progetto-tipo Ø89 bagnato**»;
+- booster: «in fori **Ø89 mm**».
+
+**Perché non l'ho cambiato da solo.** La regola ferrea dice che i dati di riferimento che hai dato all'inizio non
+devono comparire da nessuna parte, e cita fra gli esempi il calcare come «dominio di validità». Non so se questo
+progetto-tipo venga da lì: il catalogo è nel repository dal primo giorno (19/07). Ed è un dato di partenza, che la
+regola del ciclo dice di non toccare senza la tua conferma.
+
+**La domanda.** Il «progetto-tipo Ø89 mm in calcare» viene dai tuoi dati di riferimento?
+- **Sì** → riscrivo le sei frasi senza un progetto-tipo: per diametro e per condizione d'acqua («fori asciutti di
+  medio diametro», «fori bagnati da 65 mm in su»), come fanno i cataloghi dei produttori.
+- **No** → restano come sono.
 
