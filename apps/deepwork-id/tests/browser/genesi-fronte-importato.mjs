@@ -95,11 +95,18 @@ if (!(await pg.evaluate(() => document.body.className.includes("scr-sim") && !!d
 else for (const f of ["fronte.obj", "fronte.glb"]) {
   await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
   await pg.setInputFiles("#meshIn", join(CAMPIONI, f));
-  await pg.waitForFunction(() => !!window.__genesi.fronteImportato, null, { timeout: 15000 }).catch(() => {});
-  await pg.waitForTimeout(1500);
-  const r = await pg.evaluate(() => ({ imp: window.__genesi.fronteImportato, sim: window.__genesi.SIM ? window.__genesi.SIM.fori.length : null,
+  /* ⏱️ 07/12 — SI ASPETTA LA FRASE, NON LA BANDIERA. `fronteImportato` è già vera dal primo file, quindi per il
+     secondo l'attesa finiva subito e restavano 1,5 s per la frase: nel giro completo, a macchina carica, il GLB è
+     stato dichiarato «non caricato» con la mesh già dentro (`imp` pieno, frase vuota). La frase è stata svuotata qui
+     sopra, quindi tornare a leggerla vuol dire che QUESTO file ha finito. */
+  /* e la frase si PRENDE nel momento in cui compare: riletta dopo, a volte il toast se n'era già andato */
+  const vista = await pg.waitForFunction(() => { const t = [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | ");
+    return /Fronte 3D reale importato/.test(t) ? t : false; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+  await pg.waitForTimeout(300);
+  const r0 = await pg.evaluate(() => ({ imp: window.__genesi.fronteImportato, sim: window.__genesi.SIM ? window.__genesi.SIM.fori.length : null,
     H: (window.__genesi.P.foriH || []).slice(), frase: [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | ") }));
-  if (!r.imp || !/Fronte 3D reale importato/.test(r.frase)) { nonMisurati.push(`${f}: il fronte non si è caricato (${JSON.stringify(r).slice(0, 200)})`); continue; }
+  const r = { ...r0, frase: vista || r0.frase };
+  if (!r.imp || !/Fronte 3D reale importato/.test(r.frase)) { nonMisurati.push(`${f}: il fronte non si è caricato (${JSON.stringify({ frase: r.frase, imp: r.imp, sim: r.sim }).slice(0, 300)})`); continue; }
   const nFrase = +((r.frase.match(/(\d+) for[io]/) || [])[1]);
   dice(nFrase === r.sim, `⛔ ${f}: la frase dice ${nFrase} fori e la simulazione ne usa ${r.sim} (letto «${r.frase.slice(0, 110)}»)`, r.frase);
   const scarti = V.creste_m.map((h, k) => Math.abs((r.H[k] ?? NaN) - h));
