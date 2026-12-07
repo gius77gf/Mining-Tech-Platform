@@ -426,12 +426,9 @@ const leggi = (rel) => { try { return readFileSync(join(root, rel), "utf8"); } c
    ⚠️ L'elenco si legge come TESTO, non importando `giro.mjs`: quel file tira
    dentro Playwright, e una suite `node` che gira senza rete non deve dipendere
    dal browser per sapere che cosa il browser dovrebbe guardare. */
-const FUORI_GIRO = {
-  "apps/genesi/nuvola-poc.html":
-    "banco di prova della lettura nuvola/mesh (il titolo dice «prova»): le regole "
-    + "di stile la guardano perché è pur sempre HTML, ma non è una superficie che "
-    + "un cliente apre — come `_collaudo-grafici.html`, che infatti è già fuori",
-};
+/* ⏱️ 07/12 — qui stava `apps/genesi/nuvola-poc.html`, scusata come «banco di prova che un cliente non apre». Falso
+   dal 25/07 (la Home di Genesi ha «Apri il visore nuvola»): è entrata in `SUPERFICI` di `giro.mjs`. */
+const FUORI_GIRO = {};
 /* ⛔ DUE FOGLI CONDIVISI CHE DEFINISCONO LO STESSO SELETTORE. Misurato il
    01/08 dopo che la barra dell'amministrazione e' uscita dallo schermo:
    **38 dei 43 selettori di `dw-app-shell.css` erano ridefiniti da

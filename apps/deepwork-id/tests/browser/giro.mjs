@@ -47,6 +47,10 @@ export const SUPERFICI = [
      controllo in fondo a questo file pretende che le due liste combacino. */
   ['id · non autorizzato', '/apps/deepwork-id/non-autorizzato.html'],
   ['genesi · accesso', '/apps/genesi/login.html'],
+  /* ⛔ ENTRATO IL 07/12: era fuori con la ragione «banco di prova, non è una superficie che un cliente apre»
+     (`FUORI_GIRO` di `run-stile`). Falso dal 25/07: la Home di Genesi ha il bottone «Apri il visore nuvola», e da lì
+     si caricano i rilievi del drone. Una pagina che il cliente apre la misurano tutti i banchi. */
+  ['genesi · visore nuvola', '/apps/genesi/nuvola-poc.html'],
   /* ⛔ ENTRATE il 01/08, e la ragione è che il controllo che le due liste
      combacino era **dichiarato in questo commento e non esisteva**: le regole
      di stile guardavano quindici superfici, il giro undici. Queste tre le apre
