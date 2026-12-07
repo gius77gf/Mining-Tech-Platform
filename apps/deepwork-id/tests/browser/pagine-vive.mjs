@@ -48,7 +48,10 @@ const RADICE = join(QUI, '..', '..', '..', '..');
    worktree, e — peggio — misurare un commit diverso da quello che stanno
    misurando tutti gli altri banchi. Quindi: porta nuda in arrivo = si usa
    quello che c'è già. */
-const PORTA_DA_GIRO = process.argv.slice(2).find((a) => /^\d+$/.test(a));
+/* ⛔ 07/12 — LA CONTROPROVA NON PRENDE LA PORTA DEL GIRO. `tutti.mjs` passa a ogni banco la porta della SUA copia, e
+   con quella la controprova non aveva una copia sua da rompere: usciva 2 («vuole la copia») a OGNI giro completo, un
+   rosso cronico fra i «da guardare» dal 01/08. La controprova si fa sempre la sua copia, sulla sua porta. */
+const PORTA_DA_GIRO = process.argv.includes('--controprova') ? undefined : process.argv.slice(2).find((a) => /^\d+$/.test(a));
 const PORTA = +(PORTA_DA_GIRO || process.argv.find((a) => a.startsWith('--porta='))?.slice(8) || 8861);
 const SOLO = process.argv.find((a) => a.startsWith('--solo='))?.slice(7) || '';
 const SU_DISCO = process.argv.includes('--disco');
