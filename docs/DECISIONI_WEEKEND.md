@@ -5115,7 +5115,7 @@ USBM) non le tocco in nessun caso, ma anche scegliere su quale numero si confron
 
 In tutt'e due i casi le quattro uscite dicono la stessa cosa. Dimmi quale.
 
-**Che cosa dicono le norme** (ricerca del 06/12, in `docs/RICERCA_CONTINUA_genesi.md`). Nessuna norma sulle
+**Che cosa dicono le norme** (ricerca del 06/12, in fondo a `docs/RICERCA_CONTINUA_GENESI.md`). Nessuna norma sulle
 vibrazioni che si è potuta leggere dice su quale numero si giudica. La regola generale è nella norma americana ASTM E29
 (punto 1.3, letto sulla pagina dell'ente, edizione 2013): i metodi sono due — **assoluto** (il numero pieno, cioè la
 strada consigliata qui sopra) e **di arrotondamento** (il numero mostrato) — e vale solo quello **dichiarato**.
