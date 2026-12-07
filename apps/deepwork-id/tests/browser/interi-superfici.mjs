@@ -106,8 +106,14 @@ for (const [nome, via] of SUPERFICI) {
     .map((el) => el.id));
 
   const provati = new Set();
+  /* ⛔ 07/12 — UN CAMPO RIDISEGNATO PERDE IL NOME CHE GLI AVEVA DATO IL BANCO. In Campo, digitato il primo campo
+     senza id, la pagina ridisegna la lista: i campi nuovi non hanno più `senza-id-N`, e `fill` aspettava 30 s un
+     elemento che non c'era più e faceva crollare il banco — prima di arrivare a Genesi, che viene dopo. Prima di
+     ogni campo si ridanno i nomi (stessa regola, stesso indice); se il campo sparisce lo stesso durante la prova,
+     si DICHIARA e non si conta fra i provati. */
   async function provaCampo(id) {
     if (provati.has(id)) return;
+    await censisci();
     const el = p.locator(`#${CSS_ESC(id)}`);
     /* prima si prova in fretta; solo se non riesce si concede il tempo lungo,
        che serve alle pagine pesanti (poche decine di fotogrammi in un minuto,
@@ -118,8 +124,9 @@ for (const [nome, via] of SUPERFICI) {
       catch (e) { console.log(`    ·· ${id}: non raggiungibile (${String(e.message).split('\n')[0]})`); return; }
     }
     provati.add(id);
+    try {
     await svuotaToast(p);
-    await el.fill('');
+    await el.fill('', { timeout: 5000 });
     await el.pressSequentially('1,5', { delay: 20 });
     await p.waitForTimeout(120);
     const avvisato = await leggiToast(p);
@@ -129,6 +136,13 @@ for (const [nome, via] of SUPERFICI) {
     await el.fill('');
     await el.pressSequentially('42', { delay: 20 });
     const normale = await el.inputValue();
+    var esito = { avvisato, dopoPunto, normale };
+    } catch (e) {
+      provati.delete(id);
+      console.log(`    ·· ${id}: ridisegnato durante la prova, non misurato (${String(e.message).split('\n')[0]})`);
+      return;
+    }
+    const { avvisato, dopoPunto, normale } = esito;
     prova(`${id}: la virgola viene DETTA`, /intero/i.test(avvisato), { avvisato });
     prova(`${id}: «1.500» vale 1500, non 1,5`, dopoPunto === '1500', { dopoPunto });
     prova(`${id}: un intero normale si scrive`, normale === '42', { normale });
