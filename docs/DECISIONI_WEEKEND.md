@@ -5066,6 +5066,13 @@ simboli dei nomi importati. Cambiarlo toglie qualcosa a chi importa piani con no
 
 Consiglio la **B**: il numero è quello che si legge sul foglio portato in cava, e il nome resta per chi lo usa.
 
+**Che cosa fanno gli altri** (ricerca del 07/12, in fondo a `docs/RICERCA_CONTINUA_GENESI.md`). Nel formato
+standard con cui i piani di perforazione passano alle macchine (IREDES, letto sulla pagina dell'ente) ogni foro ha un
+**codice obbligatorio** che lo identifica e un **nome facoltativo**, e **nessun numero d'ordine di sparo**: il nome è
+la chiave che viaggia fra programmi e macchine, il numero di sparo sta altrove. Come i programmi concorrenti scrivano
+l'etichetta dentro il loro DXF non l'ho trovato scritto in nessuna guida pubblica. Questo dà ragione a tenere il
+nome nel disegno (strada B o C); la B aggiunge il numero che chi è in cava legge sul foglio.
+
 ## 88. Genesi: il «progetto-tipo» nei testi del catalogo esplosivi
 
 **Che cosa ho visto** (06/12, guardando a 320 px la finestra «Approfondimento — esplosivo»). Il campo «applicazione»

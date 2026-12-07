@@ -6611,3 +6611,52 @@ Ricerca solo sul mondo (nessuna lettura del repository). Marcature: [letto] = te
 - Manuali Instantel Blastware, Nomis e Syscom: non trovati in forma leggibile. La regola dei decimali nei report non è verificata per nessun produttore.
 - Nessuna fonte ha confermato come un software di progettazione di volate stampi la PPV prevista accanto al limite.
 - Limite del mezzo: WebFetch ha risposto 403 su vari siti (ASTM news, ANSI, VDE, EDQM, IOA) e 429 su uvp-verbund. Le rimisurazioni vanno rifatte in un altro momento.
+
+## 07/12 — Come si chiama un foro nei disegni CAD dei concorrenti (per la decisione 87)
+
+Ricerca solo sul mondo, senza leggere il nostro codice. Ogni affermazione porta l'URL e la marcatura: [letto] = pagina aperta, [seconda mano] = solo snippet di ricerca o pagina non aperta per intero, [dedotto] = mia inferenza.
+
+**In cinque righe (per il fondatore):**
+1. Nei software di brillamento un foro ha quasi sempre un **nome/ID** (es. "A12", "R1-H3") che è la chiave con cui il foro vive nel database.
+2. Sul disegno stampato, accanto al foro, di solito compare il **ritardo in millisecondi** (il numero che dice quando esplode), non un numero d'ordine separato.
+3. Il **numero di sequenza** (ordine di tiro) è spesso un campo a parte, e non è garantito che coincida con il nome del foro nell'export CAD: non l'ho trovato dichiarato in nessuna guida letta.
+4. Lo standard IREDES per le perforatrici ha un campo **HoleId obbligatorio** (identificatore unico nel piano) e un **HoleName opzionale** (nome alternativo): nessun campo "numero di sequenza".
+5. Per i concorrenti principali (SHOTPlus, BlastLogic/Vulcan, DataBlast, Kirra, MinePlan) ho trovato la regola di numerazione ma **non il formato esatto del file DXF/DWG**: resta da verificare con un export di prova.
+
+| programma | etichetta del foro nel CAD/foglio | marcatura | URL |
+|---|---|---|---|
+| Maptek Vulcan (base di BlastLogic) | nome del foro; per il tiro il ritardo | [letto] per "le etichette mostrano il nome, numerazione iniziale per ordine di creazione, non adatta al plottaggio (usare Annotate)"; [seconda mano] per il resto | https://help.maptek.com/vulcan/2024.4/Content/topics/OpenPit/Blast_Design_Bench/OpenPit_21LABEL.htm |
+| Maptek Vulcan, naming automatico | prefisso max 5 caratteri + numero, riga/colonna, max 50.000 fori | [seconda mano] | https://help.maptek.com/vulcan/2024.4/Content/topics/OpenPit/Blast_Design_Bench/OpenPit_22AUTO.htm |
+| Maptek Vulcan, cambio sequenza (sotterraneo) | cambia il campo NAME, non HOLEID (chiave interna) | [seconda mano] dallo snippet; la pagina aperta ha restituito solo il titolo, il testo non è stato letto | https://help.maptek.com/vulcan/2026/topics/Underground/Ring_Design/Underground_CHANGE_SEQUENCE.htm |
+| Maptek Vulcan, export "Filter" verso database campioni | ID blast in DHID con suffissi _01, _02 per foro | [seconda mano] | https://help.maptek.com/vulcan/2024.4/Content/topics/OpenPit/Blast_Design_Bench/OpenPit_FILTER.htm |
+| Maptek BlastLogic | il disegno si fa in Vulcan; BlastLogic riceve nomi già assegnati e gestisce i tie-up (tempi per foro); la tabella fori esporta CSV/PDF | [seconda mano] | https://help.maptek.com/blastlogic/2026/topics/menus-and-tools/charging/Design/create-tie-up-design.htm ; https://help.maptek.com/blastlogic/2022/topics/menus-and-tools/home/hole.htm |
+| DataBlast (Dataminesoft) | prefisso, numero di cifre, numero iniziale per "stringa" di fori; un'etichetta per stringa | [letto] per la numerazione; [seconda mano] per l'export drill navigation (ID "site-unique", token %s e %i) | https://docs.dataminesoftware.com/DataBlast/Pro/2.13/D-Design-Module/Customise-Hole-Numbering.htm ; https://docs.dataminesoftware.com/DataBlast/Pro/2.14/D-Design-Module/Export-Hole-Design-to-a-Drill-Navigation-System.htm |
+| DataBlast, export timing CSV | non-elettrico: fori in ordine alfabetico con ritardo; elettronico: ordine del percorso di collegamento | [seconda mano] (lo snippet non attribuisce con certezza la frase a questa pagina) | https://docs.dataminesoftware.com/DataBlast/Pro/2.9/H-Initiation-Module/Export-Timing-to-a-CSV-File.htm |
+| Kirra (open source, di confronto) | CSV con entityName (pattern), holeID, fromHoleID, delay in ms, holeTime; nessuna colonna "numero di sequenza" separata | [letto] | https://brentbuffham.github.io/kirra-docs/importing/csv-formats.html |
+| Kirra, numerazione | prefisso + numero automatico (H001, H002...), sovrascrivibile a mano | [seconda mano] | https://brentbuffham.github.io/kirra-docs/blast-design/adding-holes.html |
+| Orica SHOTPlus | export DXF presente come funzione; ID foro unici richiesti per l'export al logger i-kon | [seconda mano] (snippet di release notes, pagina esatta non confermata) | https://support.blastiq.com/hc/en-us/articles/35474900024473-SHOTPlus-Release-Notes-6-9-3-6-12-1 ; https://www.orica.com/digital-solutions/blast-design-and-execution/shotplus |
+| Hexagon MinePlan Blast 4.3 | form di naming manuale: prefisso, numero iniziale, suffisso, incremento | [seconda mano] | https://blog.hexagonmining.com/two-features-not-to-be-missed-in-newest-mineplan-blast/ |
+| IREDES (standard di scambio) | HoleId obbligatorio, "per identificare univocamente ogni foro nel piano"; HoleName opzionale, "per riferirsi al foro con qualcosa di diverso dal HoleId" | [letto] | https://iredes.org/irdocs/drholetype.html |
+| Trimble Field Systems (import IREDES) | mantiene ID e nome del foro; tipo foro mappato | [seconda mano] | https://help.fieldsystems.trimble.com/tbc/12438.htm |
+| Sandvik OptiMine (via DataBlast) | impostazione di convenzione coordinate (mano sinistra/destra) su import ed export | [seconda mano] | https://docs.dataminesoftware.com/DataBlast/Pro/2.14/K-System-Administration/Site-Maintenance/Drill-Machine-Export-Settings.htm |
+| Stampa del piano di tiro (esempi esterni) | numero di foro e ritardo in ms accanto al foro; ritardo "sopra" ogni foro nel software Strayos | [seconda mano] | https://help.strayos.com/portal/en/kb/articles/timing-design ; form NCDOT, vedi nota sotto |
+
+Nota sul form NCDOT: il PDF è https://xfer.services.ncdot.gov/DSPlan/2011%20Highway%20Letting/11-15-11/Plans%20and%20Proposals/Caldwell,Watauga%20R-2237C%20C202585/Blasting%20Information/Blasting%20Document%20System%20-%20ALL%20FORMS.pdf [seconda mano] e chiede "hole numbers" e "millisecond timing" sul disegno.
+
+**Risposte alle domande poste:**
+- Etichetta: nella maggior parte dei programmi il foro ha un **nome/ID** (chiave) e il tiro ha un **ritardo in ms**. Sul foglio stampato compaiono spesso entrambi, o il solo ritardo. [dedotto da Vulcan, DataBlast, Kirra, forme del foglio]
+- Il numero del foglio coincide con l'export CAD? **Non confermato.** Per Vulcan il nome cambia con la sequenza mentre l'ID interno resta [seconda mano]. Per Kirra e DataBlast ID e ritardo sono colonne separate [letto Kirra / seconda mano DataBlast]. Quindi il numero di sequenza e l'ID possono non coincidere.
+- IREDES: nessun campo di sequenza; solo HoleId (obbligatorio) e HoleName (opzionale) [letto].
+
+**Che cosa NON ho potuto leggere:**
+- Deswik.Blast: nessuna pagina trovata nella ricerca.
+- O-Pitblast: nessun risultato con questo nome; i risultati erano Vulcan. Non so se sia lo stesso prodotto.
+- JKSimBlast: nessuna specifica di colonne CSV per ID e ritardi; solo un tutorial 2DBench su Scribd, di scarsa affidabilità.
+- MinePlan Blast: nessuna pagina su export ritardi o etichette CAD; le pagine Hexagon sono marketing.
+- Sandvik e Epiroc: nessun documento sul campo "numero foro" del loro formato di import. Una sintesi di ricerca parlava di import DXF su rig Epiroc, ma la fonte non è identificata: non la uso.
+- Formato DXF/DWG reale di SHOTPlus, BlastLogic, DataBlast, Vulcan: non aperto né trovato. Serve un export di prova da un manuale o da un file reale.
+- Pagina Vulcan "Change Sequence": aperta ma il testo non è arrivato oltre il titolo nei primi 100.000 caratteri; la affermazione NAME/HOLEID è solo da snippet.
+- Il testo primario del manuale SHOTPlus e le guide utente a pagamento: non accessibili.
+- La ricerca usa le pagine pubbliche dei fornitori; alcune versioni (2022-2026) differiscono, quindi le affermazioni valgono per la versione indicata nell'URL.
+
+Fine sezione 07/12.
