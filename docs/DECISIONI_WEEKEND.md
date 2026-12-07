@@ -8,6 +8,33 @@ Niente qui viene attivato senza una tua conferma esplicita in chat.
 Spuntare `[ ]` → `[x]` quando la decisione è presa; poi il ciclo automatico
 può procedere con l'attuazione.
 
+> ### 👉 Da dove cominciare *(07/12)* — le tre decisioni aperte che toccano la sicurezza
+>
+> Due riguardano le vibrazioni e sono legate fra loro (66 e 89), una la distanza a cui si mandano le persone (33).
+> Basta rispondermi con la lettera, per esempio «66 A, 89 A, 33 sì».
+>
+> **66 — quale limite di vibrazione si usa.** Oggi, per le abitazioni, Genesi usa **15 mm/s** a qualunque frequenza
+> fra 10 e 50 Hz. La norma tedesca che dichiara di applicare (DIN 4150-3) fa crescere il limite gradualmente: alla
+> frequenza di partenza di Genesi (25 Hz) è **8,75 mm/s**, e a 10 Hz è **5**. Quindi oggi Genesi è **meno prudente**
+> della norma, fino a tre volte.
+> - **A** *(consigliata)* — come la norma, e finché la frequenza non è misurata si usa la fascia più bassa;
+> - **B** — solo la crescita graduale; **C** — lasciare com'è.
+>
+> **89 — su quale numero si confronta.** A 14,99 mm/s contro un limite di 15, lo schermo dice «sotto soglia ma
+> vicino» e il foglio stampato dice «SUPERA»: lo schermo confronta il numero pieno, il foglio quello arrotondato.
+> - **A** *(consigliata)* — tutti sul numero pieno, con due decimali dove servono («14,99 · limite 15,0»);
+> - **B** — tutti sul numero mostrato: pari alla soglia vuol dire «supera», anche a schermo.
+>
+> **33 — su quale foro si calcola la distanza di sgombero.** Se qualche foro ha una carica o un borraggio suoi, la
+> gittata dei sassi e le distanze di sgombero (persone e mezzi) si calcolano sul «foro tipo» del progetto, e il
+> prodotto lo dice accanto al numero. Misurato: con **un solo** foro a 1,5 m di borraggio invece di 2,2 lo sgombero
+> persone resta **404 m**; con tutti i fori così sarebbe **772 m**.
+> - **sì** *(mi pare la sola prudente)* — gittata e sgombero sul **foro più sfavorevole**;
+> - **no** — resta il foro tipo, con l'avviso accanto.
+>
+> I conti, le fonti e le ragioni sono nelle sezioni **33**, **66** e **89** più giù. Le altre decisioni aperte non
+> riguardano la sicurezza e possono aspettare.
+
 ---
 
 ## 🟡 19/09 — Genesi: blocchi/simboli riusabili per pattern di fori ricorrenti
