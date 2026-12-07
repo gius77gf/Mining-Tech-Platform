@@ -5127,3 +5127,7 @@ vibrazioni che si è potuta leggere dice su quale numero si giudica. La regola g
 (punto 1.3, letto sulla pagina dell'ente, edizione 2013): i metodi sono due — **assoluto** (il numero pieno, cioè la
 strada consigliata qui sopra) e **di arrotondamento** (il numero mostrato) — e vale solo quello **dichiarato**.
 Quindi, qualunque strada tu scelga, il foglio scriverà accanto alla PPV come l'ha confrontata con la soglia.
+
+**Legata alla 66.** Il limite dell'esempio (15 mm/s per le abitazioni a 25 Hz) è quello che la decisione 66
+mette in discussione: se scegli lì la strada della norma, a 25 Hz il limite diventa 8,75 mm/s e il caso numerico
+cambia. La domanda della 89 resta la stessa con qualunque limite: su quale numero si confronta.
