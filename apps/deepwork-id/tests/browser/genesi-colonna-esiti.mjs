@@ -2,7 +2,8 @@
    ────────────────────────────────────────────────────────────────────────
    Uso:
      node genesi-colonna-esiti.mjs [--porta=9817]
-     node genesi-colonna-esiti.mjs --controprova   (toglie la colonna all'import DXF: DEVE cadere)
+     node genesi-colonna-esiti.mjs --controprova   (toglie la colonna all'import DXF e rimette l'unità nelle celle del
+                                                   confronto spalla: DEVE cadere)
 
    PERCHÉ ESISTE. Da uno scatto a 1366 px dopo un import DXF: tutta la schermata della pianta sta in una colonna da
    560 px centrata (pianta, strumenti, tabella, scheda), ma i cinque riquadri che compaiono sotto i bottoni
@@ -13,6 +14,9 @@
    il banco pretende di averne trovati cinque: un sesto che nasce entra da solo) ha gli stessi bordi della scheda
    della volata, al pixel. E poi il caso vero: si importa un DXF scritto da un CAD (campioni/dxf-da-cad), e il
    riquadro che ne esce — col suo testo — sta dentro la colonna.
+   E la tabella del CONFRONTO SPALLA (09/12, stesso giro di scatti): a 320 px tutte e 54 le celle andavano a capo,
+   «41,8» su una riga e «kg/foro» sotto. Adesso le unità stanno nell'intestazione: si chiede che la tabella stia nel
+   margine e che nessuna cella di numero abbia il suo testo su due righe (lo dice il Range, non l'altezza della riga).
    ⚠️ Se la pianta non si apre o l'import non scrive niente, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -24,7 +28,10 @@ const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const PAGINA = "apps/genesi/genesi.html";
-const DIFETTI = [[PAGINA, "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}", "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}"]];
+const DIFETTI = [[PAGINA, "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}", "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}"],
+  // l'unità di nuovo nella cella della carica, e le celle libere di andare a capo: la tabella di prima
+  [PAGINA, "gfix(r.kg,1)+(r.superaCapacitaForo?' ⚠':'')", "gfix(r.kg,1)+' kg/foro'+(r.superaCapacitaForo?' ⚠':'')"],
+  [PAGINA, ".cb-tab td{padding:2px 4px;white-space:nowrap}", ".cb-tab td{padding:2px 4px}"]];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -71,6 +78,26 @@ for (const W of [320, 768, 1366]) {
     return { ids, fuori, scheda: `${Math.round(s.left)}–${Math.round(s.right)}` };
   });
   dice(r.ids.length === 5 && r.fuori.length === 0, `⛔ ${W} px: i ${r.ids.length} riquadri di risultato hanno i bordi della scheda (${r.scheda})`, JSON.stringify(r));
+  // ── il confronto spalla: la tabella sta nel margine, e ogni numero resta su una riga
+  await pg.evaluate(() => document.getElementById("btn-confronta-burden").click());
+  const campo = await pg.waitForSelector("#modal-campo", { state: "visible", timeout: 8000 }).catch(() => null);
+  if (campo) { await campo.fill("18"); await pg.keyboard.press("Enter"); }
+  const tabella = await pg.waitForFunction(() => document.querySelectorAll("#d2-confronta-esito table tr").length >= 5, null, { timeout: 10000 }).then(() => true, () => false);
+  if (!tabella) nonMisurati.push(`${W} px: la tabella del confronto spalla non è comparsa`);
+  else {
+    const c = await pg.evaluate(() => {
+      const box = document.getElementById("d2-confronta-esito"), tb = box.querySelector("table"), cs = getComputedStyle(box);
+      const utile = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      // una cella di numero «a capo» ha il suo testo su più righe: lo dice il Range, non l'altezza (l'⚠ alza la riga)
+      const aCapo = [...tb.querySelectorAll("td:not(.cb-a)")].filter((td) => {
+        const r = document.createRange(); const n = td.firstChild && td.firstChild.nodeType === 3 ? td.firstChild : (td.querySelector("span") || td).firstChild;
+        if (!n) return false; r.selectNodeContents(td.firstElementChild && td.firstElementChild.tagName === "SPAN" ? td.firstElementChild : td);
+        const tops = new Set([...r.getClientRects()].filter((q) => q.width > 0.5 && !(q.height < 14)).map((q) => Math.round(q.top))); return tops.size > 1;
+      }).map((td) => td.textContent);
+      return { tab: Math.round(tb.getBoundingClientRect().width), utile: Math.round(utile), celle: tb.querySelectorAll("td:not(.cb-a)").length, aCapo };
+    });
+    dice(c.celle >= 30 && c.tab <= c.utile + 1 && c.aCapo.length === 0, `⛔ ${W} px: la tabella del confronto spalla sta nel margine (${c.tab} in ${c.utile} px) e nessuna delle ${c.celle} celle di numero va a capo`, JSON.stringify(c));
+  }
   await pg.setInputFiles("#dxfImportFile", CAMPIONE);
   const scritto = await pg.waitForFunction(() => (document.getElementById("d2-dxf-import-esito").textContent || "").includes("orientamento"), null, { timeout: 10000 }).then(() => true, () => false);
   if (!scritto) { nonMisurati.push(`${W} px: l'import del DXF non ha scritto il riquadro`); await ctx.close(); continue; }
@@ -87,9 +114,9 @@ for (const W of [320, 768, 1366]) {
   await ctx.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 7;
+const ATTESE = 10;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato riquadri nella colonna (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (tre larghezze × due domande, gli errori)`);
+console.log(`\nRisultato riquadri nella colonna (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (tre larghezze × tre domande, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

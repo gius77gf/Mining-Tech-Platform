@@ -4035,7 +4035,10 @@
   ⏱️ *09/12, tarda notte:* modo «Togli» nella foto (`ed5e5e91`); dallo scatto del pannello dell'import DXF a 1366
   px: i **cinque riquadri di risultato** sotto i bottoni della pianta andavano da bordo a bordo dello schermo, fuori
   dalla colonna da 560 px del resto — una regola sola li rimette in colonna (banco nuovo `genesi-colonna-esiti`, 7
-  prove, 5 cadono col difetto rimesso).
+  prove, 5 cadono col difetto rimesso). Stesso giro di scatti: la tabella del **confronto spalla** a 320 px andava a
+  capo in tutte e 54 le celle («41,8» su una riga, «kg/foro» sotto) — le unità salgono nell'intestazione come nella
+  tabella dei fori, le celle restano su una riga e la tabella sta nel margine (292 in 292); il banco ne chiede conto
+  a tre larghezze (10 prove).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

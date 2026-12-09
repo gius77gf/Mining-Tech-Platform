@@ -774,6 +774,17 @@ body.scr-sim #tl{bottom:80px}
    schermo, righe di 1.300 px, e a 320 px toccava i bordi senza margine. Visto
    nello scatto, misurato con getBoundingClientRect (banco genesi-colonna-esiti). */
 #d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}
+/* la tabella del confronto spalla: unità nell'intestazione, celle su una riga (vedi il commento nel suo onclick) */
+.cb-tab{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.cb-tab caption{caption-side:top;text-align:left;color:var(--mut);font-size:12px;padding:0 4px 4px}
+.cb-tab th{color:var(--mut);text-align:left;font-weight:600;padding:2px 4px;vertical-align:bottom;line-height:1.2}
+.cb-tab th small{display:block;font-weight:500;font-size:10.5px;color:var(--mut2)}
+.cb-tab td{padding:2px 4px;white-space:nowrap}
+.cb-tab td.cb-a{white-space:normal}
+.cb-tab tr.oggi{font-weight:700;color:var(--cu)}
+.cb-tab tr.oggi td small{display:block;font-size:10px;font-weight:600;letter-spacing:.02em}
+/* a 320 px con 4 px per lato la tabella era 302 in 292: sotto i 380 px le celle si stringono a 2 px per lato (misurato) */
+@media(max-width:380px){.cb-tab th,.cb-tab td{padding:2px 2px}}
 /* ⛔ 27/11, dagli scatti guardati: gli ultimi comandi del Progetto 2D (i due scatti A/B e il
    confronto, riconciliazione, signature-hole, legge di sito, Sentinella) erano figli diretti
    della schermata, che è una colonna flessibile: si allargavano da bordo a bordo — a 430 px
@@ -5014,16 +5025,21 @@ if($('btn-confronta-burden')) $('btn-confronta-burden').onclick=async()=>{
     { tHole:D2.ritardo, tRowRaw:D2.ritardoFila, dir:D2.dir, sequenza:D2.sequenza },
     { recDist:D2.recDist, K:st.K, beta:st.beta, limite:ppvLimit(D2.recNorma,D2.recFreq) });
   const pv=provenienzaPpv(st, null, (selRoccia()||{}).nome||D2.roccia);
-  box.innerHTML='<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px">'
-    +'<tr style="color:var(--mut);text-align:left"><th style="font-weight:600;padding:2px 4px">Spalla</th><th style="font-weight:600;padding:2px 4px">Interasse</th><th style="font-weight:600;padding:2px 4px" colspan="2">Per l’obiettivo di '+gfix(xt,0)+' cm</th><th style="font-weight:600;padding:2px 4px">MIC</th><th style="font-weight:600;padding:2px 4px">PPV stimata</th></tr>'
+  /* 09/12 — LE UNITÀ STANNO NELL'INTESTAZIONE, NELLE CELLE SOLO I NUMERI. Visto nello scatto a 320 px e misurato:
+     le sei colonne con l'unità in ogni cella chiedevano 429 px in 292, e TUTTE le 54 celle andavano a capo — il
+     numero su una riga e «kg/foro» o «mm/s» sotto, «3,00 / m / (oggi)» su tre. È la forma della tabella dei fori
+     (`.ft-h` col nome sopra e l'unità sotto): la cella resta su una riga (`nowrap`) e l'unità si legge una volta.
+     L'obiettivo esce dall'intestazione e va nella didascalia, che è il suo posto: dice di CHE COSA parla la tabella. */
+  box.innerHTML='<table class="cb-tab"><caption>Per un obiettivo x50 di '+gfix(xt,0)+' <u class="uni">cm</u></caption>'
+    +'<tr><th>Spalla<small><u class="uni">m</u></small></th><th>Interasse<small><u class="uni">m</u></small></th><th>Carica<small><u class="uni">kg/foro</u></small></th><th>Consumo<small><u class="uni">kg/m³</u></small></th><th>MIC<small><u class="uni">kg</u></small></th><th>PPV stimata<small><u class="uni">mm/s</u></small></th></tr>'
     +righe.map(r=>{
       const oggi = Math.abs(r.B-Bnom)<0.01;
       const cella = r.fuoriDominio
-        ? '<td colspan="2" style="color:#ffca28;padding:2px 4px">'+(r.troppoFine?'obiettivo troppo fine per questo burden':r.troppoGrossolano?'obiettivo troppo grossolano per questo burden':'fuori dal dominio del modello')+'</td>'
-        : '<td style="padding:2px 4px'+(r.superaCapacitaForo?';color:#ef5350':'')+'" title="'+(r.superaCapacitaForo?'Non entra fisicamente nel foro di oggi':'')+'">'+gfix(r.kg,1)+' kg/foro'+(r.superaCapacitaForo?' ⚠':'')+'</td><td style="padding:2px 4px">'+gfix(r.pf,2)+' kg/m³</td>';
-      const cellaMic='<td style="padding:2px 4px">'+(r.mic==null?'<span class="sv-warn">non calcolabile</span>':gfix(r.mic,1)+' kg')+'</td>';
-      const cellaPpv='<td style="padding:2px 4px">'+(r.ppv==null?'<span class="sv-warn">non calcolabile</span>':'<span class="'+(r.esitoV?r.esitoV.classe:'sv-info')+'">'+gfix(r.ppv,1)+' mm/s</span>')+'</td>';
-      return '<tr'+(oggi?' style="font-weight:700;color:var(--cu)"':'')+'><td style="padding:2px 4px">'+gfix(r.B,2)+' m'+(oggi?' (oggi)':'')+'</td><td style="padding:2px 4px">'+gfix(r.S,2)+' m</td>'+cella+cellaMic+cellaPpv+'</tr>';
+        ? '<td colspan="2" class="cb-a" style="color:#ffca28">'+(r.troppoFine?'obiettivo troppo fine per questo burden':r.troppoGrossolano?'obiettivo troppo grossolano per questo burden':'fuori dal dominio del modello')+'</td>'
+        : '<td'+(r.superaCapacitaForo?' style="color:#ef5350"':'')+' title="'+(r.superaCapacitaForo?'Non entra fisicamente nel foro di oggi':'')+'">'+gfix(r.kg,1)+(r.superaCapacitaForo?' ⚠':'')+'</td><td>'+gfix(r.pf,2)+'</td>';
+      const cellaMic=r.mic==null?'<td class="cb-a"><span class="sv-warn">non calcolabile</span></td>':'<td>'+gfix(r.mic,1)+'</td>';
+      const cellaPpv=r.ppv==null?'<td class="cb-a"><span class="sv-warn">non calcolabile</span></td>':'<td><span class="'+(r.esitoV?r.esitoV.classe:'sv-info')+'">'+gfix(r.ppv,1)+'</span></td>';
+      return '<tr'+(oggi?' class="oggi"':'')+'><td>'+gfix(r.B,2)+(oggi?'<small>oggi</small>':'')+'</td><td>'+gfix(r.S,2)+'</td>'+cella+cellaMic+cellaPpv+'</tr>';
     }).join('')
     +'</table><div style="margin-top:6px;color:var(--mut);font-size:11px;">Stima dal modello di Kuznetsov (Kuz-Ram) e '+_rEsc(pv.breve||'')+', a parità di pezzatura obiettivo, forma della maglia e sequenza di sparo: resta una previsione, non una garanzia.</div>'
     +(righe.some(r=>r.superaCapacitaForo)?'<div style="margin-top:6px;padding:7px 9px;border:1px solid rgba(239,83,80,.4);border-radius:8px;background:rgba(239,83,80,.08);color:#ef9a9a;font-size:12px;">⚠ Le righe segnate non entrano fisicamente nel foro di oggi (Ø'+gfix(D2.diam,0)+' mm, '+gfix(D2.prof,1)+' m, borraggio '+gfix(D2.stem,1)+' m, massimo '+gfix(_capForoB,0)+' kg/foro): per quel burden servirebbe un foro diverso, non solo più esplosivo.</div>':'');
