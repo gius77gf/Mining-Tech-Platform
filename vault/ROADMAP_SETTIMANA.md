@@ -4008,6 +4008,10 @@
   ⏱️ *09/12, dopo:* lo **zoom** (−/+ fino a ×4, il riquadro scorre) e il punto segnato **al rilascio** del dito solo se
   non si è trascinato — così la foto ingrandita si scorre senza aggiungere punti. Banco 12 → 18 (un quadrato da 50 px
   tracciato a ×2 col riquadro spostato vale 28,2 cm), controprova 12 KO su 5 difetti. Commit `66fcaa89`.
+  ⏱️ *09/12, ancora dopo:* l'x50 misurato entra nella **riconciliazione** con un bottone («Usalo come x50 reale») e la
+  riga di storico e il CSV (colonna in fondo `x50_reale_da`) dicono da dove viene — «2 blocchi tracciati sulla foto» o
+  «17 misure sul cumulo»; ritoccato a mano si salva senza provenienza. `descriviX50Da` nel modulo, banco 18 → 26.
+  Commit `00c43445`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
