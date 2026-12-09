@@ -56,6 +56,7 @@ const DIFETTI = [
   [PAGINA, "if(_nBordo) righe.push(", "if(false) righe.push("],
   [PAGINA, "if(_finestraSopraLaScena()) return;\n  if(e.code==='Space')", "if(e.code==='Space')"],
   [PAGINA, "else if(e.key==='Enter' && _foto.modo==='blocco'", "else if(false && e.key==='Enter' && _foto.modo==='blocco'"],
+  [PAGINA, "    _fotoSerie.delete(_foto.id);\n", "    _fotoSerie.clear();\n"],
 ];
 
 const colpiti = new Set();
@@ -270,7 +271,15 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await pg.waitForFunction(() => document.getElementById("ric-x50-misure"), null, { timeout: 5000 }).catch(() => {});
   const prov = await pg.evaluate(() => { const r = document.getElementById("ric-x50-misure"); return r ? r.innerText.replace(/\s+/g, " ") : ""; });
   dice(/\(5 blocchi tracciati su 2 foto\)/.test(prov), `⛔ la riconciliazione dice da dove viene: «5 blocchi tracciati su 2 foto»`, prov);
-  await pg.evaluate(() => { document.getElementById("riconClose").click(); const i = document.getElementById("meas-in"); i.value = "30 40"; i.dispatchEvent(new Event("input")); document.getElementById("fotoOpen").click(); });
+  /* ⏱️ una foto sbagliata si toglie da sola dal confronto, e le altre restano */
+  await pg.evaluate(() => { document.getElementById("riconClose").click(); document.getElementById("fotoOpen").click(); });
+  await pg.waitForTimeout(200);
+  const prima2 = await pg.evaluate(() => { const e = document.getElementById("fotoSerieTx"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
+  await premi("fotoTogliSerie"); await pg.waitForTimeout(200);
+  const dopo2 = await pg.evaluate(() => ({ campo: document.getElementById("meas-in").value, serie: (document.getElementById("fotoSerieTx") || {}).innerText || "" }));
+  dice(/Nel confronto: 2 foto, 5 blocchi \(questa foto compresa/.test(prima2) && dopo2.campo === "112,8 71,4 45,1" && /Nel confronto: 1 foto, 3 blocchi \(questa foto non ancora/.test(dopo2.serie.replace(/\s+/g, " ")),
+    `⛔ «Togli questa foto dal confronto» toglie solo le sue misure: restano «112,8 71,4 45,1» della prima foto`, JSON.stringify({ prima2, ...dopo2 }));
+  await pg.evaluate(() => { document.getElementById("fotoClose").click(); const i = document.getElementById("meas-in"); i.value = "30 40"; i.dispatchEvent(new Event("input")); document.getElementById("fotoOpen").click(); });
   await premi("fotoUsa");
   const man = await chiediRisposta(/misure che non vengono da una foto/, "Annulla");
   await pg.waitForTimeout(200);
@@ -283,9 +292,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 43;
+const ATTESE = 45;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (21 per schermo × 2, più 1 sui tasti al computer)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (22 per schermo × 2, più 1 sui tasti al computer)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

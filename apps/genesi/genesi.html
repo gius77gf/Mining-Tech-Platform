@@ -3901,7 +3901,9 @@ function _fotoAggiorna(){
   if(_fotoInviate!==null && $('meas-in') && $('meas-in').value===_fotoInviate && _fotoSerie.size){
     const nf=_fotoSerie.size, nb=[..._fotoSerie.values()].reduce((a,t)=>a+misureScritte(t).misure.length,0), dentro=_fotoSerie.has(_foto.id);
     righe.push('<div id="fotoSerieTx" style="color:var(--mut)">Nel confronto: <b>'+gnum(nf,0)+' '+plurale(nf,'foto','foto')+'</b>, '+gnum(nb,0)+' '+plurale(nb,'blocco','blocchi')
-      +(dentro?' (questa foto compresa: «Usa queste misure» la aggiorna)':' (questa foto non ancora: «Usa queste misure» la aggiunge)')+'</div>');
+      +(dentro?' (questa foto compresa: «Usa queste misure» la aggiorna)':' (questa foto non ancora: «Usa queste misure» la aggiunge)')
+      /* ⏱️ 09/12 — una foto sbagliata si toglie da sola: prima l'unica uscita era «Sostituiscile», che buttava via anche le altre */
+      +(dentro?' <button class="btn sm" id="fotoTogliSerie" style="min-height:44px;margin-top:4px">Togli questa foto dal confronto</button>':'')+'</div>');
   }
   if(!r.calcolabile){ righe.push('<div style="color:#ffca28">Nessuna misura ancora: '+_rEsc(r.che)+'. '+_rEsc(r.come)+'</div>'); }
   else {
@@ -3917,6 +3919,15 @@ function _fotoAggiorna(){
       +(r.misure.length<100?': con '+gnum(r.misure.length,0)+' '+plurale(r.misure.length,'blocco','blocchi')+' è un’indicazione':'')+'.</div>');
   }
   out.innerHTML=righe.join('');
+  if($('fotoTogliSerie')) $('fotoTogliSerie').onclick=()=>{
+    if(!_fotoSerie.has(_foto.id)) return;
+    const nb=misureScritte(_fotoSerie.get(_foto.id)).misure.length;
+    _fotoSerie.delete(_foto.id);
+    $('meas-in').value=[..._fotoSerie.values()].join(' ');
+    _fotoInviate=_fotoSerie.size ? $('meas-in').value : null;
+    _measUpdate(); _fotoAggiorna();
+    toast(plurale(nb,'Tolta','Tolte')+' dal confronto '+gnum(nb,0)+' '+plurale(nb,'misura','misure')+' di questa foto'+(_fotoSerie.size?'; restano '+gnum(_fotoSerie.size,0)+' '+plurale(_fotoSerie.size,'foto','foto'):''));
+  };
 }
 function _fotoPunto(ev){
   const c=$('fotoCan'), r=c.getBoundingClientRect();
