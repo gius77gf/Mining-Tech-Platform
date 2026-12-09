@@ -315,6 +315,10 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   `burdenVeroDaRilievo` (unità 129), pannello foro-per-foro
   progetto→burden vero. Manca solo l'overlay visivo 3D del profilo
   as-drilled accanto al simulato (estensione a sé, non fatta).
+  ⛔ *09/12: e NON va fatta prima della decisione sulla convenzione degli assi del rilievo* (`docs/DECISIONI_WEEKEND.md`,
+  sezione 6, item 7): disegnare i fori misurati accanto a quelli di progetto renderebbe più convincente un dato che,
+  con gli assi scambiati, mostra la deviazione dalla parte sbagliata. Il pannello numerico ha l'avviso rosso; un
+  disegno lo perderebbe di vista.
 
 ### P2 — Differenziante ma pesante (backend/dati)
 - **P2.1 Frammentazione da immagine del muckpile** *(client base / backend per
