@@ -16,7 +16,11 @@
      · il modo attivo si vede (`.on`) e uno solo per volta;
      · toccare vicino al primo punto chiude il blocco;
      · i due blocchi valgono 56,4 e 112,8 cm (il cerchio di area uguale: √(4·2500/π) e √(4·10000/π));
-     · «Usa queste misure» scrive «56,4 112,8» nel confronto, e il confronto dice x50 misurato 81,1 cm.
+     · «Usa queste misure» scrive «56,4 112,8» nel confronto, e il confronto dice x50 misurato 81,1 cm;
+     · ⏱️ lo ZOOM (09/12): «+» due volte porta la foto a ×2 (la tela larga il doppio del riquadro, «−» acceso);
+     · trascinare sulla foto non aggiunge un punto (sul telefono, a ×2, scorre la foto);
+     · un quadrato di 50 px (25 cm di lato) tracciato a ×2, scorrendo il riquadro per raggiungerne gli angoli, vale
+       28,2 cm (√(4·625/π)): i tocchi tornano ai pixel giusti della foto anche ingrandita e spostata.
    ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -36,6 +40,8 @@ const DIFETTI = [
   [PAGINA, "Math.hypot(p.x-c0.x,p.y-c0.y) < 14*p.scala", "false"],
   [MODULO, "Math.sqrt(4*acm/Math.PI)", "Math.sqrt(acm)"],
   [PAGINA, ".replace('.',',')).join(' ')", ").join(',')"],
+  [PAGINA, "if(Math.hypot(ev.clientX-g.x, ev.clientY-g.y) > 10) return;", ""],
+  [PAGINA, "c.style.width=(nz*100)+'%';", ""],
 ];
 
 const colpiti = new Set();
@@ -101,7 +107,7 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   const aperta = await pg.evaluate(() => { const m = document.getElementById("fotoModal"); return !!m && getComputedStyle(m).display !== "none"; });
   if (!aperta) { nonMisurati.push(`${nome}: la finestra «Misura dalla foto» non si è aperta`); await ctx.close(); continue; }
   const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 800; c.height = 600; const x = c.getContext("2d");
-    x.fillStyle = "#6b6255"; x.fillRect(0, 0, 800, 600); x.fillStyle = "#9a8f7d"; x.fillRect(100, 100, 100, 100); x.fillRect(400, 250, 200, 200);
+    x.fillStyle = "#6b6255"; x.fillRect(0, 0, 800, 600); x.fillStyle = "#9a8f7d"; x.fillRect(100, 100, 100, 100); x.fillRect(400, 250, 200, 200); x.fillRect(650, 60, 50, 50);
     x.fillStyle = "#ffab00"; x.fillRect(100, 520, 200, 6); return c.toDataURL("image/png").split(",")[1]; });
   await pg.setInputFiles("#fotoFile", { name: "cumulo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
   await pg.waitForFunction(() => document.getElementById("fotoCan").width === 800, null, { timeout: 5000 }).catch(() => {});
@@ -141,13 +147,41 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
     chiusa: getComputedStyle(document.getElementById("fotoModal")).display === "none" }));
   dice(finale.campo === "56,4 112,8" && /x50 misurato 81,1 cm/.test(finale.conf) && finale.chiusa,
     `⛔ «Usa queste misure» scrive «56,4 112,8» nel confronto, che dice x50 misurato 81,1 cm, e la finestra si chiude`, JSON.stringify(finale));
+  /* 3 · lo zoom */
+  await pg.evaluate(() => document.getElementById("fotoOpen").click()); await pg.waitForTimeout(200);
+  await pg.click("#fotoPiu"); await pg.click("#fotoPiu"); await pg.waitForTimeout(150);
+  const z = await pg.evaluate(() => { const v = document.getElementById("fotoVista"), c = document.getElementById("fotoCan");
+    return { rap: c.getBoundingClientRect().width / v.clientWidth, tx: document.getElementById("fotoZoomTx").textContent, meno: !document.getElementById("fotoMeno").disabled }; });
+  dice(Math.abs(z.rap - 2) < 0.03 && z.tx === "×2" && z.meno, `«+» due volte: la foto a ×2, larga il doppio del riquadro, e «−» si può premere`, JSON.stringify(z));
+  await pg.click("#fotoModoBlocco");
+  const vista = async (x, y) => pg.evaluate(([x, y]) => { const v = document.getElementById("fotoVista"), c = document.getElementById("fotoCan");
+    v.scrollIntoView({ block: "center" }); let q = c.getBoundingClientRect();
+    v.scrollLeft = x / c.width * q.width - v.clientWidth / 2; v.scrollTop = y / c.height * q.height - v.clientHeight / 2;
+    q = c.getBoundingClientRect(); return { px: q.left + x / c.width * q.width, py: q.top + y / c.height * q.height, sl: v.scrollLeft }; }, [x, y]);
+  /* il trascinamento: sul telefono un dito che scorre (CDP, perché Playwright non ha un trascinamento col dito), col mouse un tiro */
+  const a = await vista(300, 300);
+  if (dito) { const cdp = await ctx.newCDPSession(pg);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: a.px, y: a.py }] });
+    for (let k = 1; k <= 6; k++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: a.px - k * 12, y: a.py }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); }
+  else { await pg.mouse.move(a.px, a.py); await pg.mouse.down(); await pg.mouse.move(a.px - 70, a.py, { steps: 6 }); await pg.mouse.up(); }
+  await pg.waitForTimeout(250);
+  const trascina = await pg.evaluate(() => ({ stato: document.getElementById("fotoStato").textContent, sl: document.getElementById("fotoVista").scrollLeft }));
+  dice(!/Blocco in corso/.test(trascina.stato) && (!dito || trascina.sl > a.sl + 20),
+    dito ? `⛔ trascinare il dito sulla foto ingrandita la fa scorrere e non aggiunge un punto` : `⛔ trascinare col mouse sulla foto non aggiunge un punto`, JSON.stringify({ ...trascina, prima: a.sl }));
+  for (const [x, y] of [[650, 60], [700, 60], [700, 110], [650, 110]]) { const q = await vista(x, y);
+    if (dito) await pg.touchscreen.tap(q.px, q.py); else await pg.mouse.click(q.px, q.py); await pg.waitForTimeout(60); }
+  await pg.click("#fotoChiudiBlocco"); await pg.waitForTimeout(100);
+  const r3 = await pg.evaluate(() => document.getElementById("fotoRes").innerText.replace(/\s+/g, " "));
+  dice(/blocchi tracciati: 3/.test(r3) && /il più piccolo tracciato 28,2 cm/.test(r3),
+    `⛔ il quadrato da 50 px tracciato a ×2 e col riquadro spostato vale 28,2 cm: i tocchi tornano ai pixel giusti della foto`, r3);
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 12;
+const ATTESE = 18;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per schermo × 2)`);
+console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (9 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

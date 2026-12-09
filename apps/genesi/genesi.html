@@ -1298,9 +1298,13 @@ body.scr-sim #tl{bottom:80px}
         <button class="btn sm" id="fotoChiudiBlocco" style="min-height:44px">Chiudi il blocco</button>
         <button class="btn sm" id="fotoAnnulla" style="min-height:44px">Annulla l'ultimo punto</button>
         <button class="btn sm" id="fotoTogliScale" style="min-height:44px">Togli i riferimenti</button>
+        <span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)">ingrandisci
+          <button class="btn sm" id="fotoMeno" aria-label="Rimpicciolisci la foto" style="min-height:44px;min-width:44px;font-size:18px">−</button>
+          <b id="fotoZoomTx" style="min-width:30px;text-align:center;font-variant-numeric:tabular-nums">×1</b>
+          <button class="btn sm" id="fotoPiu" aria-label="Ingrandisci la foto" style="min-height:44px;min-width:44px;font-size:18px">+</button></span>
       </div>
       <div id="fotoStato" style="font-size:12px;color:var(--mut);margin-bottom:6px"></div>
-      <canvas id="fotoCan" style="display:block;width:100%;touch-action:none;border-radius:8px;background:#1b160c"></canvas>
+      <div id="fotoVista" style="max-height:62vh;overflow:auto;border-radius:8px;background:#1b160c"><canvas id="fotoCan" style="display:block;width:100%;touch-action:pan-x pan-y"></canvas></div>
       <div id="fotoRes" style="font-size:12.5px;margin-top:8px;line-height:1.45"></div>
     </div>
     <div class="gmodal-foot">
@@ -3833,7 +3837,7 @@ if($('meas-in')) $('meas-in').oninput = _measUpdate;  // riconciliazione previst
    quanti blocchi sono (la letteratura ne chiede centinaia per foto e una ventina di foto per volata), e che senza una
    taratura sul vaglio l'x50 da foto tende a uscire più grande del vero (fonti in `reports/Dimensione dei frammenti
    da foto.md`). */
-const _foto = { img:null, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[] };
+const _foto = { img:null, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[], zoom:1 };
 function _fotoCalcola(){ return misuraFotoFrammenti({ frammenti:_foto.blocchi, scale:_foto.scale }); }
 function _fotoDisegna(){
   const c=$('fotoCan'); if(!c) return;
@@ -3858,6 +3862,9 @@ function _fotoDisegna(){
 function _fotoAggiorna(){
   const st=$('fotoStato'), out=$('fotoRes'); if(!st||!out) return;
   /* il modo attivo si segna con `.on` (bordo e testo ambra), come le camere del 3D: il pieno ambra è dei bottoni d'azione */
+  if($('fotoZoomTx')) $('fotoZoomTx').textContent='×'+String(_foto.zoom).replace('.',',');
+  if($('fotoMeno')) $('fotoMeno').disabled=!_foto.img || _foto.zoom<=_FOTO_ZOOM[0];
+  if($('fotoPiu')) $('fotoPiu').disabled=!_foto.img || _foto.zoom>=_FOTO_ZOOM[_FOTO_ZOOM.length-1];
   ['fotoModoBlocco','fotoModoScala'].forEach(id=>{ const b=$(id); if(!b) return; const on=(id==='fotoModoBlocco')===(_foto.modo==='blocco'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
   st.textContent = !_foto.img ? 'Carica una foto per cominciare.'
     : (_foto.modo==='scala'
@@ -3886,10 +3893,24 @@ function _fotoChiudi(){
   if(_foto.corrente.length<3){ toast('Un blocco ha bisogno di almeno tre punti'); return; }
   _foto.blocchi.push(_foto.corrente.map(p=>({x:p.x,y:p.y}))); _foto.corrente=[]; _fotoDisegna();
 }
-if($('fotoCan')) $('fotoCan').addEventListener('pointerdown', ev=>{
-  if(!_foto.img) return;
-  ev.preventDefault();
-  const p=_fotoPunto(ev);
+/* ⏱️ 09/12 — LO ZOOM E IL TOCCO. Sul telefono la foto intera è larga trecento pixel e un blocco da venti centimetri
+   ne occupa cinque: non si tocca. Lo zoom allarga la tela dentro `#fotoVista`, che scorre; i punti restano in pixel
+   della FOTO perché `_fotoPunto` legge il rettangolo vero della tela. Per poter scorrere col dito la foto ingrandita,
+   il punto si registra al RILASCIO e solo se il dito non si è spostato: un trascinamento scorre (il browser manda
+   `pointercancel`) o, col mouse, non fa niente — ma non aggiunge mai un punto per sbaglio. */
+const _FOTO_ZOOM=[1,1.5,2,3,4];
+function _fotoZoom(verso){
+  const v=$('fotoVista'), c=$('fotoCan'); if(!v||!c) return;
+  const i=_FOTO_ZOOM.indexOf(_foto.zoom), nz=_FOTO_ZOOM[Math.min(_FOTO_ZOOM.length-1, Math.max(0, i+verso))];
+  if(nz===_foto.zoom) return;
+  /* il centro di quello che si vede resta al centro */
+  const cx=(v.scrollLeft+v.clientWidth/2)/_foto.zoom, cy=(v.scrollTop+v.clientHeight/2)/_foto.zoom;
+  _foto.zoom=nz; c.style.width=(nz*100)+'%';
+  v.scrollLeft=cx*nz-v.clientWidth/2; v.scrollTop=cy*nz-v.clientHeight/2;
+  _fotoAggiorna();
+}
+let _fotoGiu=null;
+function _fotoTocco(p){
   if(_foto.modo==='scala'){
     if(_foto.scale.length>=2){ toast('Ci sono già due riferimenti: «Togli i riferimenti» per rifarli'); return; }
     if(!_foto.scalaInCorso.length){
@@ -3902,14 +3923,28 @@ if($('fotoCan')) $('fotoCan').addEventListener('pointerdown', ev=>{
     _foto.corrente.push({x:p.x,y:p.y});
   }
   _fotoDisegna();
-});
+}
+if($('fotoCan')){
+  const can=$('fotoCan');
+  can.addEventListener('pointerdown', ev=>{ if(!_foto.img || (ev.pointerType==='mouse' && ev.button!==0)) return; _fotoGiu={ id:ev.pointerId, x:ev.clientX, y:ev.clientY }; });
+  can.addEventListener('pointercancel', ()=>{ _fotoGiu=null; });
+  can.addEventListener('pointerup', ev=>{
+    const g=_fotoGiu; _fotoGiu=null;
+    if(!g || g.id!==ev.pointerId || !_foto.img) return;
+    if(Math.hypot(ev.clientX-g.x, ev.clientY-g.y) > 10) return;
+    _fotoTocco(_fotoPunto(ev));
+  });
+}
+if($('fotoMeno')) $('fotoMeno').onclick=()=>_fotoZoom(-1);
+if($('fotoPiu')) $('fotoPiu').onclick=()=>_fotoZoom(1);
 if($('fotoOpen')) $('fotoOpen').onclick=()=>{ $('fotoModal').style.display='flex'; _fotoDisegna(); };
 if($('fotoClose')) $('fotoClose').onclick=()=>{ $('fotoModal').style.display='none'; };
 if($('fotoCarica')) $('fotoCarica').onclick=()=>$('fotoFile').click();
 if($('fotoFile')) $('fotoFile').onchange=e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   const url=URL.createObjectURL(f), im=new Image();
-  im.onload=()=>{ _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala'; _fotoDisegna(); };
+  im.onload=()=>{ _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala';
+    _foto.zoom=1; $('fotoCan').style.width='100%'; _fotoDisegna(); };
   im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine'); };
   im.src=url;
 };
