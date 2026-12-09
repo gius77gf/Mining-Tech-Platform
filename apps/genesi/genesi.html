@@ -5349,7 +5349,7 @@ async function riconRender(){
     /* ⏱️ 09/12 — l'x50 misurato sul cumulo (pannello del 3D, scritto o dalla foto) entra qui con un bottone invece di
        essere ricopiato a mano, e la riga salvata si porta dietro da quante misure viene (`descriviX50Da`). */
     +(_measDist&&Number.isFinite(_measDist.x50)?'<div id="ric-x50-misure" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)">'
-      +'<span>x50 misurato sul cumulo: <b style="color:#4fc3f7">'+gfix(_measDist.x50,1)+' cm</b> ('+_rEsc(descriviX50Da({n:_measDist.n, foto:!!_measDist.daFoto, nFoto:_measDist.nFoto})||'')+')</span>'
+      +'<span>x50 misurato: <b style="color:#4fc3f7">'+gfix(_measDist.x50,1)+' cm</b> ('+_rEsc(descriviX50Da({n:_measDist.n, foto:!!_measDist.daFoto, nFoto:_measDist.nFoto})||'')+')</span>'
       +'<button class="btn sm" id="ric-usa-misure" style="min-height:44px">Usalo come x50 reale</button></div>':'')
     +'<div id="ric-ppv-base" style="margin-top:8px;color:var(--mut);font-size:12px;line-height:1.4">Base della PPV prevista: '+_ppvBaseHtml(prev.ppvBase)+'</div>'
     +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:var(--mut)">'

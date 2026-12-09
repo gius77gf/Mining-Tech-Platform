@@ -184,7 +184,7 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await pg.evaluate(() => { document.getElementById("fotoClose").click(); document.getElementById("riconOpen").click(); });
   await pg.waitForFunction(() => document.getElementById("ric-x50"), null, { timeout: 5000 }).catch(() => {});
   const riga = await pg.evaluate(() => { const r = document.getElementById("ric-x50-misure"); return r ? r.innerText.replace(/\s+/g, " ") : ""; });
-  dice(/x50 misurato sul cumulo: 81,1 cm \(2 blocchi tracciati sulla foto\)/.test(riga),
+  dice(/x50 misurato: 81,1 cm \(2 blocchi tracciati sulla foto\)/.test(riga),
     `⛔ la riconciliazione mostra l'x50 misurato e da dove viene: «81,1 cm (2 blocchi tracciati sulla foto)»`, riga);
   await pg.evaluate(() => { const b = document.getElementById("ric-usa-misure"); if (b) b.click(); });
   const dopoBott = await pg.evaluate(() => ({ v: document.getElementById("ric-x50").value, d: document.getElementById("ric-d-x50").innerText }));
