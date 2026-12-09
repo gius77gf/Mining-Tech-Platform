@@ -4402,15 +4402,29 @@ export function regioneDaTocco(img, sx, sy, opz){
   const x0 = Math.floor(sx), y0 = Math.floor(sy);
   if (!_finFoto(sx) || !_finFoto(sy) || x0 < 0 || y0 < 0 || x0 >= W || y0 >= H) return no('il tocco è fuori dalla foto', 'Tocca dentro un blocco.');
   const tol = _finFoto(o.tolleranza) && o.tolleranza > 0 ? o.tolleranza : 18;
+  const rL = Number.isInteger(o.liscia) && o.liscia >= 0 && o.liscia <= 4 ? o.liscia : 1;
+  /* la luminosità LISCIATA con una media (2r+1)×(2r+1): la grana della roccia fa uscire di tolleranza un pixel su
+     sette a σ=12, e la regione nasce bucata e spezzata — misurato su un cumulo sintetico, IoU mediano 0,28 senza
+     lisciatura. Due passate separabili, lungo le righe e lungo le colonne. */
+  const lum0 = new Float32Array(W * H);
+  for (let k = 0; k < W * H; k++) lum0[k] = _lumFoto(d, k * 4);
+  let L = lum0;
+  if (rL > 0) {
+    const t = new Float32Array(W * H); L = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sm = 0, c = 0;
+      for (let dx = -rL; dx <= rL; dx++) { const xx = x + dx; if (xx >= 0 && xx < W) { sm += lum0[y * W + xx]; c++; } } t[y * W + x] = sm / c; }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sm = 0, c = 0;
+      for (let dy = -rL; dy <= rL; dy++) { const yy = y + dy; if (yy >= 0 && yy < H) { sm += t[yy * W + x]; c++; } } L[y * W + x] = sm / c; }
+  }
   const maxFr = _finFoto(o.maxFrazione) && o.maxFrazione > 0 && o.maxFrazione <= 1 ? o.maxFrazione : 0.25;
   const vals = [];
   for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y0 + 1); y++)
-    for (let x = Math.max(0, x0 - 1); x <= Math.min(W - 1, x0 + 1); x++) vals.push(_lumFoto(d, (y * W + x) * 4));
+    for (let x = Math.max(0, x0 - 1); x <= Math.min(W - 1, x0 + 1); x++) vals.push(L[y * W + x]);
   vals.sort((a, b) => a - b);
   const seme = vals[(vals.length - 1) >> 1], maxArea = Math.floor(W * H * maxFr);
   const m = new Uint8Array(W * H), pila = new Int32Array(W * H);
   let sp = 0, area = 0;
-  const dentro = (k) => Math.abs(_lumFoto(d, k * 4) - seme) <= tol;
+  const dentro = (k) => Math.abs(L[k] - seme) <= tol;
   const k0 = y0 * W + x0;
   if (!dentro(k0)) return no('il punto toccato non somiglia ai pixel intorno (bordo o riflesso)', 'Tocca più al centro del blocco.');
   m[k0] = 1; pila[sp++] = k0; area = 1;
@@ -4453,6 +4467,23 @@ export function regioneDaTocco(img, sx, sy, opz){
     if (x === 0 || y === 0 || x === W - 1 || y === H - 1) bordo = true;
     const vic = [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, y > 0 ? k - W : -1, y < H - 1 ? k + W : -1];
     for (const v of vic) { if (v < 0 || fin[v] || !ap[v]) continue; fin[v] = 1; pila[sp++] = v; n++; }
+  }
+  /* la lisciatura ha un costo: la fessura scura fra due blocchi «sbava» sul bordo del blocco, e la regione perde un
+     anello di pixel — misurato, IoU 1,00 → 0,94 su un blocco pulito, cioè una misura sistematicamente PIÙ PICCOLA.
+     Si rimette quell'anello: per `rL` passi si aggiungono i vicini la cui luminosità ORIGINALE (non lisciata) sta in
+     tolleranza dal seme. Non si va più in là di quanto la lisciatura aveva tolto. */
+  for (let passo = 0; passo < rL; passo++) {
+    const nuovi = [];
+    for (let y = Math.max(0, ymin - 1); y <= Math.min(H - 1, ymax + 1); y++) for (let x = Math.max(0, xmin - 1); x <= Math.min(W - 1, xmax + 1); x++) {
+      const k = y * W + x; if (fin[k] || Math.abs(lum0[k] - seme) > tol) continue;
+      let vicino = false;                                     // gli otto vicini: con i soli quattro gli angoli restano fuori
+      for (let dy = -1; dy <= 1 && !vicino; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && fin[yy * W + xx]) { vicino = true; break; } }
+      if (vicino) nuovi.push(k);
+    }
+    for (const k of nuovi) { fin[k] = 1; n++; const x = k % W, y = (k - x) / W;
+      if (x < xmin) xmin = x; if (x > xmax) xmax = x; if (y < ymin) ymin = y; if (y > ymax) ymax = y;
+      if (x === 0 || y === 0 || x === W - 1 || y === H - 1) bordo = true; }
   }
   return { ok:true, maschera:fin, area:n, toccaBordo:bordo, riquadro:{ x:xmin, y:ymin, w:xmax - xmin + 1, h:ymax - ymin + 1 }, che:null, come:null };
 }
