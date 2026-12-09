@@ -331,7 +331,10 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   vale il cerchio di area uguale (WipFrag, Maerz 1996), la curva è pesata per volume, e le misure entrano nel confronto
   previsto/reale già esistente. La finestra dichiara taglio dei fini, quante foto e blocchi chiede la letteratura, e
   che senza taratura sul vaglio l'x50 da foto esce più grande. Resta fuori la segmentazione automatica (watershed,
-  MobileSAM). ✅ *09/12, dopo: lo zoom della foto (−/+ fino a ×4, il punto si segna al rilascio del dito) è fatto.* Ricerca: `reports/Dimensione dei frammenti da foto.md`.
+  MobileSAM). ✅ *09/12, sera: il contorno ASSISTITO c'è — modo «🪄 Tocco», un tocco propone il blocco e l'operatore
+  lo corregge (`reports/Contorno assistito dei blocchi.md`: un tocco solo non basta a nessun metodo pubblicato). La
+  segmentazione automatica di tutta la foto e MobileSAM restano fuori: la ricerca non ha trovato tempi nel browser
+  su telefono, e i modelli pesano 9–14 MB.* ✅ *09/12, dopo: lo zoom della foto (−/+ fino a ×4, il punto si segna al rilascio del dito) è fatto.* Ricerca: `reports/Dimensione dei frammenti da foto.md`.
   Prima del 09/12: ← l'unico gap rimasto dei tre "chiudi il cerchio", ancora del tutto
   assente. Decisione pendente del fondatore: #28 in `docs/DECISIONI_WEEKEND.md`.
   Ricerca di mondo raccolta (metodi, software di riferimento, librerie

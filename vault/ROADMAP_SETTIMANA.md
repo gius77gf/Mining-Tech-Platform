@@ -4012,6 +4012,11 @@
   riga di storico e il CSV (colonna in fondo `x50_reale_da`) dicono da dove viene — «2 blocchi tracciati sulla foto» o
   «17 misure sul cumulo»; ritoccato a mano si salva senza provenienza. `descriviX50Da` nel modulo, banco 18 → 26.
   Commit `00c43445`.
+  ⏱️ *09/12, sera:* **«🪄 Tocco»** — un tocco dentro un blocco ne propone il contorno (regione di luminosità simile al
+  punto toccato, apertura 3×3 contro i ponti verso il vicino, «trabocca» dichiarato), «Più largo / Più stretto / Scarta»
+  per correggere, un tocco su un blocco già tracciato non lo conta due volte. Ricerca prima: `reports/Contorno assistito
+  dei blocchi.md` (nessun metodo pubblicato prende bene un blocco di cumulo con un tocco solo). Banco nuovo
+  `genesi-foto-tocco.mjs` 18/18, controprova 14 KO. Commit `d3fb8b9a`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
