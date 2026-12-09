@@ -1046,7 +1046,7 @@ cinque elencate qui sotto.
 >
 > ⚠️ **02/12 — che cosa conta quel numero.** Il **29** conta le caselle `[ ]` di questo file, ed è sorvegliato da un
 > controllo. Ma dalla 19 in poi le domande sono **righe di tabella** senza casella, e quel conto non le vede: le righe
-> ancora aperte nelle tabelle qui sotto sono **77**, e **60** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 89; la 36 riguarda anche le altre app).
+> ancora aperte nelle tabelle qui sotto sono **78**, e **61** di quelle sono di Genesi (dalla 29 alla 40 e dalla 42 alla 90; la 36 riguarda anche le altre app).
 >
 > **🧭 Genesi, da dove cominciare (02/12).** Le ho messe in fila per quanto pesano su chi sta vicino alla volata:
 > - **Prima — toccano la sicurezza:** la **66** (i limiti DIN a gradini col valore più alto della fascia), la **72**
@@ -1252,6 +1252,7 @@ momento.
 | **87** | Genesi: nel disegno per il CAD (DXF) accanto a ogni foro c'è il suo NOME (per i fori disegnati in Genesi la sigla «f1-1», per quelli importati il nome del file), mentre la pianta, la tabella dei fori e il piano di carico lo chiamano col NUMERO dell'ordine di sparo («1», «2»…). Chi apre il DXF accanto al foglio stampato non ritrova i fori per numero (06/12) | da decidere: scrivere il numero, il numero col nome accanto («1 · f1-1»), o lasciare il nome (vedi la sezione 87) |
 | **88** | Genesi: i testi del catalogo esplosivi (finestra «Approfondimento») sono scritti attorno a un «progetto-tipo»: «fori asciutti Ø89 mm in calcare», «adatto al progetto-tipo Ø89 bagnato», «riferimento per il calcare bagnato». Se quel progetto-tipo viene dai dati di riferimento del fondatore, per la regola ferrea non deve comparire (06/12) | da confermare: se viene da lì li riscrivo generici (per diametro e condizione d'acqua, senza un progetto-tipo); se no restano (vedi la sezione 88) |
 | **89** | Genesi: la PPV prevista si giudica sul numero pieno a schermo e su quello arrotondato a un decimale nel foglio stampato, nel CSV della scheda e nel riquadro per Sentinella. Su una PPV di 14,99 con soglia 15 lo schermo dice «sotto soglia ma vicino», il foglio «SUPERA — riduci la MIC». È un verdetto di sicurezza: le soglie non cambiano, ma va scelto su quale numero si giudica (06/12) | da scegliere: tutti sul numero pieno (consigliato), e dove l'arrotondato pareggia la soglia si scrivono due decimali («14,99 · limite 15,0»); oppure tutti sul numero mostrato, «pari alla soglia è superamento» anche a schermo (vedi la sezione 89) |
+| **90** | Genesi: nella «Misura dalla foto» i pezzi più piccoli del blocco più piccolo contornato non entrano nella curva (la finestra lo dichiara). Tutti i programmi del mestiere hanno una «zona dei fini» da segnare sulla foto, ma il suo peso nella curva viene da un fattore TARATO sul vaglio, che noi non abbiamo (09/12) | da decidere: lasciare il taglio dichiarato, oppure aggiungere la zona dei fini con un fattore scritto accanto come «non tarato» (vedi la sezione 90) |
 
 ⚠️ **Correzione, 02/08.** Qui prima c'era scritto che *dieci* di queste
 diciannove erano la stessa domanda. **Sono quattro.** Le ho contate una per una
@@ -5160,3 +5161,32 @@ Quindi, qualunque strada tu scelga, il foglio scriverà accanto alla PPV come l'
 **Legata alla 66.** Il limite dell'esempio (15 mm/s per le abitazioni a 25 Hz) è quello che la decisione 66
 mette in discussione: se scegli lì la strada della norma, a 25 Hz il limite diventa 8,75 mm/s e il caso numerico
 cambia. La domanda della 89 resta la stessa con qualunque limite: su quale numero si confronta.
+
+## 90. Genesi: la «zona dei fini» nella misura dalla foto
+
+**Che cosa succede oggi** (09/12). Nella finestra «📷 Misura dalla foto» si contornano i blocchi, a mano o col tocco, e
+ogni blocco diventa una misura. I pezzi più piccoli del blocco più piccolo contornato **non entrano nella curva**: la
+finestra lo scrive («I pezzi più piccoli di 45,1 cm non sono misurati»). La conseguenza è nota: senza i fini la curva
+parte più in alto e l'x50 da foto esce **più grande** del vero.
+
+**Che cosa fanno gli altri** (ricerca del 09/12, `reports/Contorno assistito dei blocchi.md`, testi letti):
+- in **Split** si colorano sulla foto le zone fatte solo di fine, e il programma le conta come area segnata
+  moltiplicata per un **fattore tarato sul vaglio** (in uno studio in cava, 110 %);
+- in **Fragmenter** (Rocscience) ogni zona si etichetta «particella», «bordo», «fini» o «vuoto»;
+- uno studio con due operatori mostra che le curve coincidono sopra il limite dei fini e si separano sotto: a 4 mm
+  differiscono del 45 %. Un principiante che non segna i fini sbaglia l'x50 del 16,5 %.
+
+**Perché non l'ho fatto da solo.** Il peso di una zona di fini nella curva non viene da una misura: viene da un fattore
+che gli altri tarano col vaglio sulla loro cava. Scegliere quel numero al posto tuo vorrebbe dire scrivere nella curva
+un dato inventato.
+
+**Le strade:**
+- **(consigliata) aggiungere la zona dei fini, con il fattore scritto accanto come «non tarato».** Si segna sulla foto
+  una zona di fine (stesso gesto del contorno), entra nella curva come materiale più piccolo del blocco più piccolo
+  contornato, con peso = area × fattore. Fattore iniziale 1 (cioè «tanto quanto si vede»), modificabile, e la finestra
+  scrive accanto all'x50 «con N m² di fini, fattore 1 non tarato». Corregge l'errore nel verso giusto senza
+  nasconderlo.
+- **lasciare com'è**: il taglio resta dichiarato e l'x50 da foto resta «per eccesso». È onesto, ma il numero che va nel
+  confronto previsto/reale è sistematicamente più grande.
+
+Dimmi quale.
