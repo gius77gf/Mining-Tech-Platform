@@ -29,6 +29,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, `  if(!inScena){ fpsAcc=0; fpsN=0; fpsLow=0; return; }\n`, ``],
+  [PAGINA, `document.body.classList.contains('scr-sim') && !_finestraSopraLaScena();`, `document.body.classList.contains('scr-sim');`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -128,18 +129,37 @@ const errori = [];
   }
   await cx.close();
 }
+/* 3. ⏱️ 09/12 — DENTRO il 3D, ma con una finestra sopra (la misura dalla foto): la finestra ha lo sfondo sfocato e
+   rallenta da sola; il regolatore non deve abbassare la scena né parlare sopra la finestra */
+{
+  const { cx, pg } = await apri();
+  await pg.evaluate(() => { const bt = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (bt) bt.click(); });
+  await pg.waitForFunction(() => document.body.className.includes("scr-design"), null, { timeout: 10000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
+  await pg.evaluate(() => { const n = document.querySelector('#bottomnav button[data-scr="sim"]'); if (n) n.click(); });
+  const dentro = await pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 8000 }).then(() => true).catch(() => false);
+  const aperta = dentro && await pg.evaluate(() => { const o = document.getElementById("fotoOpen"); if (o) o.click(); return getComputedStyle(document.getElementById("fotoModal")).display !== "none"; });
+  const prima = await stato(pg);
+  if (!dentro || !aperta || prima.q !== "Piena") nonMisurati.push("il 3D con la finestra della foto sopra non si è aperto a qualità piena: " + JSON.stringify({ dentro, aperta, prima }));
+  else {
+    await pg.evaluate(() => { window.__toasts.length = 0; window.__lento = true; }); await pg.waitForTimeout(LENTO);
+    const s = await stato(pg);
+    dice(s.qualita.length === 0 && s.q === "Piena", `⛔ nel 3D con la finestra della foto SOPRA, ${LENTO / 1000} secondi di disegno lento: nessuna «Qualità ridotta» sopra le frasi della finestra, e la scena resta «Piena»`, JSON.stringify(s), "finestra");
+  }
+  await cx.close();
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 5;
+const ATTESE = 6;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato regolatore della qualità solo nel 3D (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (Home, progetto, due dentro il 3D, gli errori)`);
+console.log(`\nRisultato regolatore della qualità solo nel 3D (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (Home, progetto, due dentro il 3D, il 3D sotto una finestra, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["fuori-home", "fuori-progetto"];
+  const VOLUTI = ["fuori-home", "fuori-progetto", "finestra"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

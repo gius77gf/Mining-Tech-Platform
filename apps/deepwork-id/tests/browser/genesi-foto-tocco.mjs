@@ -46,6 +46,7 @@ const DIFETTI = [
   [PAGINA, "if(_foto.img && (n || _foto.scale.length)){", "if(false){"],
   [PAGINA, "nuova = ris==='extra' ? new Map([..._fotoSerie, [_foto.id, testo]]) :", "nuova = false ? 0 :"],
   [PAGINA, "const si=await chiedi('Sostituire le misure scritte?',", "const si=true||await chiedi('Sostituire le misure scritte?',"],
+  [PAGINA, "(dentro?' (questa foto compresa", "(!dentro?' (questa foto compresa"],
 ];
 
 const colpiti = new Set();
@@ -148,8 +149,14 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   /* il fondo */
   /* la frase si aspetta nel toast (fino a 3 s) invece di leggerla a un istante fisso, e il KO stampa conto E toast:
      un'accusa intermittente deve dire da sola se è mancato il tocco o la frase */
-  const toastDice = (re) => pg.waitForFunction((src) => new RegExp(src).test((document.getElementById("toast") || {}).textContent || ""), re.source, { timeout: 3000 }).then(() => true, () => false);
-  const leggi = () => pg.evaluate(() => ({ toast: (document.getElementById("toast") || {}).textContent || "", res: document.getElementById("fotoRes").innerText.replace(/\s+/g, " ").slice(0, 60) }));
+  /* ⛔ il toast si legge da TUTTI i messaggi che ha mostrato, non dall'ultimo: il 09/12 la causa dell'accusa
+     intermittente (1 volta su 7) era «Qualità ridotta a Base per fluidità» — la scena 3D che gira dietro la finestra
+     regola la qualità e manda il suo toast, che sovrascrive quello della foto un attimo dopo. L'app la frase l'ha
+     detta; era il banco che arrivava tardi. */
+  await pg.evaluate(() => { const t = document.getElementById("toast"); window.__toast = []; if (!t) return;
+    new MutationObserver(() => window.__toast.push(t.textContent || "")).observe(t, { childList: true, characterData: true, subtree: true }); });
+  const toastDice = (re) => pg.waitForFunction((src) => (window.__toast || []).some((x) => new RegExp(src).test(x)), re.source, { timeout: 3000 }).then(() => true, () => false);
+  const leggi = () => pg.evaluate(() => ({ toast: (window.__toast || []).slice(-3).join(" | "), res: document.getElementById("fotoRes").innerText.replace(/\s+/g, " ").slice(0, 60) }));
   await tocca(300, 300);
   const fT = await toastDice(/Nessuna proposta: la regione trabocca oltre il blocco/), f = await leggi();
   dice((f.res.match(/blocchi tracciati: (\d+)/) || [])[1] === "2" && fT,
@@ -197,6 +204,8 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await pg.waitForFunction(() => /blocchi tracciati: 0/.test(document.getElementById("fotoRes").innerText), null, { timeout: 5000 }).catch(() => {});
   await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100"); await tocca(200, 1305); await tocca(600, 1305);
   await pg.click("#fotoModoTocco"); await tocca(700, 500); await tocca(1250, 850);
+  const serieTx = await pg.evaluate(() => { const e = document.getElementById("fotoSerieTx"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
+  dice(/Nel confronto: 1 foto, 3 blocchi \(questa foto non ancora/.test(serieTx), `mentre si lavora sulla seconda foto, la finestra dice che nel confronto c'è 1 foto da 3 blocchi, e questa non ancora`, serieTx);
   await pg.click("#fotoUsa");
   const agg = await chiediRisposta(/già le misure di 1 altra foto \(3 blocchi\)/, "Aggiungi");
   await pg.waitForTimeout(300);
@@ -217,9 +226,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 28;
+const ATTESE = 30;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (14 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (15 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

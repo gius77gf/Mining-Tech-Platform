@@ -3887,6 +3887,13 @@ function _fotoAggiorna(){
   const r=_fotoCalcola();
   const righe=['<div>Riferimenti: <b>'+gnum(_foto.scale.length,0)+'</b> · blocchi tracciati: <b>'+gnum(_foto.blocchi.length,0)+'</b>'
     +(r.scartati?' · '+gnum(r.scartati,0)+' '+plurale(r.scartati,'tracciato non misurabile','tracciati non misurabili'):'')+'</div>'];
+  /* quante foto di questa volata sono già nel confronto (solo se il campo è ancora quello scritto dalle foto: se
+     qualcuno l'ha ritoccato a mano, la serie non c'è più) */
+  if(_fotoInviate!==null && $('meas-in') && $('meas-in').value===_fotoInviate && _fotoSerie.size){
+    const nf=_fotoSerie.size, nb=[..._fotoSerie.values()].reduce((a,t)=>a+misureScritte(t).misure.length,0), dentro=_fotoSerie.has(_foto.id);
+    righe.push('<div id="fotoSerieTx" style="color:var(--mut)">Nel confronto: <b>'+gnum(nf,0)+' '+plurale(nf,'foto','foto')+'</b>, '+gnum(nb,0)+' '+plurale(nb,'blocco','blocchi')
+      +(dentro?' (questa foto compresa: «Usa queste misure» la aggiorna)':' (questa foto non ancora: «Usa queste misure» la aggiunge)')+'</div>');
+  }
   if(!r.calcolabile){ righe.push('<div style="color:#ffca28">Nessuna misura ancora: '+_rEsc(r.che)+'. '+_rEsc(r.come)+'</div>'); }
   else {
     const m=x50DaMisure(r.misure);
@@ -10009,6 +10016,12 @@ function fpsTick(dt, inScena){
   }
 }
 
+let _gmodali=null;
+function _finestraSopraLaScena(){
+  if(!_gmodali) _gmodali=[...document.querySelectorAll('.gmodal')];
+  const m=document.getElementById('modal');
+  return _gmodali.some(g=>g.style.display && g.style.display!=='none') || !!(m && m.classList.contains('show'));
+}
 /* ============ main loop ============ */
 function loop(now){
   requestAnimationFrame(loop);
@@ -10027,7 +10040,12 @@ function loop(now){
       cam.position.y += (Math.random()-0.5)*a*0.7;
     } else shakeT0 = -1;
   }
-  const inScena = document.body.classList.contains('scr-sim');
+  /* ⏱️ 09/12 — e il 3D non è «a schermo» quando una finestra lo copre: le finestre `.gmodal` hanno lo sfondo sfocato
+     (`backdrop-filter`), che rallenta i fotogrammi DA SOLO, e il regolatore abbassava la qualità della scena per una
+     lentezza della finestra — mandando «Qualità ridotta» sopra la frase che la finestra stava dicendo (misurato nella
+     misura dalla foto: «Questo blocco è già tracciato» coperto un attimo dopo). Stessa regola del 29/11: si misura
+     solo quello che si regola. */
+  const inScena = document.body.classList.contains('scr-sim') && !_finestraSopraLaScena();
   const aRiposo = !playing && shakeT0 <= 0 && (now - ultimoInput) > RIPOSO_DOPO_MS && (now - ultimoCambio) > RIPOSO_DOPO_MS;
   let disegnato = false;
   if(inScena){ ctrl.update(); hudUpdate(now);
