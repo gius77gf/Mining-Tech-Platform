@@ -334,7 +334,18 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   MobileSAM). ✅ *09/12, sera: il contorno ASSISTITO c'è — modo «🪄 Tocco», un tocco propone il blocco e l'operatore
   lo corregge (`reports/Contorno assistito dei blocchi.md`: un tocco solo non basta a nessun metodo pubblicato). La
   segmentazione automatica di tutta la foto e MobileSAM restano fuori: la ricerca non ha trovato tempi nel browser
-  su telefono, e i modelli pesano 9–14 MB.* ✅ *09/12, dopo: lo zoom della foto (−/+ fino a ×4, il punto si segna al rilascio del dito) è fatto.* Ricerca: `reports/Dimensione dei frammenti da foto.md`.
+  su telefono, e i modelli pesano 9–14 MB.*
+  ⏱️ *09/12, a sera — dove è arrivata la misura dalla foto, rispetto ai programmi del mestiere:*
+  - **c'è**: riferimento singolo o doppio (scala che cambia con l'altezza), contorno a mano e col Tocco (lisciatura
+    contro la grana; misurato su un cumulo sintetico con la verità per pixel: 57/58 blocchi buoni al primo tocco con
+    grana forte, 39/60 + 8 col «Più largo» nel caso peggiore — `tests/misura-tocco-cumulo.mjs`), zoom fino a ×4, più
+    foto per la stessa volata, blocchi tagliati dal bordo contati, l'x50 che entra nella riconciliazione con la sua
+    provenienza (storico, CSV) e nel report stampato;
+  - **non c'è, per scelta del fondatore da fare**: la **zona dei fini** col suo fattore (decisione **90**) e la bozza
+    salvata da sola, che proteggerebbe anche una serie di foto da un ricaricamento (decisione **78**);
+  - **non c'è, e non è una scelta**: la segmentazione automatica di tutta la foto (WipFrag, Split) e una prova su una
+    foto VERA di cumulo — nel repository non ce n'è, e quella libera trovata (discariche di Butte) ha blocchi di
+    pochi pixel. Il confronto col vaglio, che è la sola cosa che tara una misura da foto, resta della cava. ✅ *09/12, dopo: lo zoom della foto (−/+ fino a ×4, il punto si segna al rilascio del dito) è fatto.* Ricerca: `reports/Dimensione dei frammenti da foto.md`.
   Prima del 09/12: ← l'unico gap rimasto dei tre "chiudi il cerchio", ancora del tutto
   assente. Decisione pendente del fondatore: #28 in `docs/DECISIONI_WEEKEND.md`.
   Ricerca di mondo raccolta (metodi, software di riferimento, librerie
