@@ -4028,6 +4028,10 @@
   ⏱️ *09/12, sera:* il regolatore della qualità non parla sopra le finestre (`8651cf3b`); le fasce del consumo
   specifico consigliato si dichiarano scelta di Genesi (`f119cf69`); i bottoni della foto senza banco coperti
   (`7fe05aa5`); il **report stampato** porta la pezzatura misurata con la provenienza (`3b905fa2`).
+  ⏱️ *09/12, notte:* il pannello dei parametri sul computer non finisce più sotto la barra del tempo (`6ee153c5`,
+  banco nuovo `genesi-pannello-tocca`); i blocchi tagliati dal bordo della foto contati (`e2accf0a`); i tasti della
+  scena tacciono dietro una finestra e la finestra della foto ha Invio / Ctrl+Z / + − (`66b4debe`). Giro completo
+  di Genesi: 227 a posto (i 2 KO erano il banco più nuovo della copia), conferma sull'ultimo commit verde.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
