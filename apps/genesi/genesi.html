@@ -9038,14 +9038,14 @@ function renderScheda2D(){
     const _ok=pf!==null&&pf>=_t[0]&&pf<=_t[1];
     if(_Qsug===null){ rows.push(nonCalcolabile('Carica consigliata (regola)',
       'regola di caricamento dalla brillabilità: con A='+gfix(_A,1)+' ('+_cb.nome+') il PF obiettivo è '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³, e quello resta vero perché dipende dalla roccia. Quanti kg/foro siano su QUESTA maglia non si può dire: '+_geoChe
-        +' Regola indicativa: la carica resta decisa dal responsabile del tiro.',
+        +' '+_cb.fonte+' Regola indicativa: la carica resta decisa dal responsabile del tiro.',
       'PF obiettivo '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³')); return; }
     rows.push({lab:'Carica consigliata (regola)',valStr:'~'+gnum(_Qsug,0)+' <span>kg/foro (PF '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+')</span>',
       cls:(_ok?'sv-ok':'sv-warn'),
       why:'regola di caricamento dalla brillabilità: con A='+gfix(_A,1)+' ('+_cb.nome+') il PF obiettivo è '+gfix(_t[0],2)+'–'+gfix(_t[1],2)+' kg/m³ → ~'+gnum(_Qsug,0)+' kg/foro su questa maglia. '
         +(pf===null?'Il PF attuale non è calcolabile, quindi il confronto con l\'intervallo non si può fare: '+_fg.che+'. '+_fg.come
           :(_ok?'Il PF attuale ('+gfix(pf,2)+') è nell\'intervallo.':'Il PF attuale ('+gfix(pf,2)+') è '+(pf<_t[0]?'SOTTO: rischio massello grosso — più carica o maglia più stretta.':'SOPRA: energia in eccesso — meno carica o maglia più larga (costo e vibrazioni).')))
-        +' Regola indicativa: la carica resta decisa dal responsabile del tiro.'});
+        +' '+_cb.fonte+' Regola indicativa: la carica resta decisa dal responsabile del tiro.'});
   })();
   /* === impedance matching roccia <-> esplosivo: frazione d'urto trasmessa all'interfaccia === */
   const _Ze=(_e.densita_gcc||0.82)*1000*(_e.vod_ms||3800), _Zr=_rk.rho*1000*_rk.vp;

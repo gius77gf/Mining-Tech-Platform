@@ -4256,11 +4256,17 @@ export function fattoreRoccia(roccia, scelte){
    della roccia: «Brillabilità — A · BI —» con sotto «roccia dura/massiccia: serve PF alto», e «Carica consigliata
    ~71 kg/foro (PF 0,55–0,80)» dove con la roccia vera erano ~50 — un consiglio a caricare di più, nato da un campo
    rovinato. Le soglie (6 e 10) e le tre fasce di consumo specifico sono quelle di prima. */
+/* ⏱️ 09/12 — DA DOVE VENGONO LE FASCE, DETTO A CHI LE LEGGE. La ricerca del 01/12 («Modelli predittivi delle volate»,
+   `research_notes/Consumo specifico per roccia/`) ha trovato le fasce pubblicate dai produttori di esplosivo (Dyno Nobel
+   2015, letto: roccia tenera 0,25–0,35 kg/m³, media 0,4–0,5, dura 0,7–0,8) — ma NESSUNA tabella che leghi il fattore
+   roccia A di Lilly a quelle fasce. Le soglie A ≤ 6 e A ≤ 10, e le fasce contigue che coprono anche i vuoti fra quelle
+   pubblicate, sono una scelta di questo programma: si dichiara, accanto al numero che ne esce. I numeri non cambiano. */
+export const FONTE_FASCE_PF = 'Le tre fasce sono una scelta di Genesi: nessuna tabella pubblicata lega il fattore roccia A al consumo specifico. Per confronto, le guide dei produttori di esplosivo indicano circa 0,25–0,35 kg/m³ per la roccia tenera, 0,4–0,5 per la media e 0,7–0,8 per la dura.';
 export function classeBrillabilita(A){
   if (typeof A !== 'number' || !Number.isFinite(A)) return { calcolabile:false, chiave:null, nome:'', pf:null, cls:null };
-  return A <= 6 ? { calcolabile:true, chiave:'facile', nome:'roccia facile', pf:[0.25,0.40], cls:'sv-ok' }
-    : (A <= 10 ? { calcolabile:true, chiave:'media', nome:'brillabilità media', pf:[0.40,0.55], cls:'sv-warn' }
-      : { calcolabile:true, chiave:'dura', nome:'roccia dura/massiccia', pf:[0.55,0.80], cls:'sv-bad' });
+  return A <= 6 ? { calcolabile:true, chiave:'facile', nome:'roccia facile', pf:[0.25,0.40], cls:'sv-ok', fonte:FONTE_FASCE_PF }
+    : (A <= 10 ? { calcolabile:true, chiave:'media', nome:'brillabilità media', pf:[0.40,0.55], cls:'sv-warn', fonte:FONTE_FASCE_PF }
+      : { calcolabile:true, chiave:'dura', nome:'roccia dura/massiccia', pf:[0.55,0.80], cls:'sv-bad', fonte:FONTE_FASCE_PF });
 }
 /* la ragione, coi nomi dei campi, quando il fattore roccia non si calcola; `null` se si calcola */
 export function fattoreRocciaSenzaConto(roccia, scelte){

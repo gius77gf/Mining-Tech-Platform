@@ -45203,6 +45203,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([C(3).chiave, C(6).chiave, C(6.1).chiave, C(10).chiave, C(10.1).chiave, C(16).chiave], ["facile", "facile", "media", "media", "dura", "dura"], "le soglie sono 6 e 10, comprese, com'erano");
     eq([C(3).pf, C(8).pf, C(12).pf], [[0.25, 0.40], [0.40, 0.55], [0.55, 0.80]], "e le tre fasce di consumo specifico sono quelle di prima");
     eq([C(3).cls, C(8).cls, C(12).cls, C(8).nome], ["sv-ok", "sv-warn", "sv-bad", "brillabilità media"]);
+    /* ⏱️ 09/12 — le fasce si dichiarano scelta del programma, accanto ai numeri pubblicati con cui confrontarle */
+    ok([3, 8, 12].every((a) => C(a).fonte === genesi.FONTE_FASCE_PF), "⛔ ogni classe porta la dichiarazione di da dove vengono le fasce");
+    ok(/scelta di Genesi/.test(genesi.FONTE_FASCE_PF) && /0,25–0,35/.test(genesi.FONTE_FASCE_PF) && /0,7–0,8/.test(genesi.FONTE_FASCE_PF),
+      "e la dichiarazione dice che il legame A → fasce è nostro, con le fasce pubblicate per confronto");
+    eq((readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8").match(/\+' '\+_cb\.fonte\+' Regola indicativa/g) || []).length, 2, "⛔ la scheda la scrive nelle due righe che mostrano le fasce (con e senza la carica calcolabile)");
     for (const x of [NaN, null, undefined, "8", Infinity]) eq(C(x), { calcolabile: false, chiave: null, nome: "", pf: null, cls: null }, "⛔ un fattore roccia che non è un numero non ha classe (prima: «roccia dura», e 0,55–0,80)");
 
     // la parola nel campo: NaN, qualunque ramo avrebbe preso
