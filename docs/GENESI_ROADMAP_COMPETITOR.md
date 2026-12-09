@@ -120,7 +120,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      chiede di cambiare un gesto → **decisione 44**; ruotare/scalare i fori resta escluso di proposito (G57);
    - **comandi senza banco**: dei 89 bottoni con un id, 16 non comparivano in nessun banco di Genesi; i due che
      cambiano il progetto («↺ calcolato», «allinea») hanno adesso `genesi-ispettore-foro.mjs`. Lo strumento «piede»
-     è coperto per meccanismo (`activeProf`, provato in run-kpi); «Leggi da Campo» esiste solo col database vero.
+     è coperto per meccanismo (`activeProf`, provato in run-kpi); «Leggi da Campo» esiste solo col database vero. ⏱️ *09/12, ricontati: 106 bottoni con un id, 12 mai nominati da un banco. I tre della finestra «Misura dalla foto» (Annulla l'ultimo punto, Togli i riferimenti, Più stretto) sono adesso in `genesi-foto-tocco.mjs`; sei dei nove rimasti aprono soltanto un file (`$('…').click()` sul campo nascosto) e quel campo è caricato da almeno un banco (`fileIn` 4, `btnExport` 2, `sigFile` 2, `meshIn` 2, `dxfImportFile` 1, `sitoFile` 1); restano «piede» (per meccanismo) e «Leggi da Campo» (solo col database vero).*
    - **finestra «Approfondimento»** (esplosivo, innesco): stava sotto la barra in basso, e «3D» cambiava schermata
      dietro di lei → sopra la barra, banco `genesi-approfondimento.mjs` sui quattro bottoni che la aprono;
    - **testi**: accenti nel catalogo esplosivi e nei consigli del pannello KPI (prova in run-kpi); la riga in cima
