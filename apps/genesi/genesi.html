@@ -4055,7 +4055,7 @@ if($('fotoUsa')) $('fotoUsa').onclick=async ()=>{
       const nb=altre.reduce((a,k)=>a+misureScritte(_fotoSerie.get(k)).misure.length,0);
       const ris=await chiedi('Aggiungere questa foto al confronto?',
         '<p>Nel confronto ci sono già le misure di <b>'+gnum(altre.length,0)+' '+plurale(altre.length,'altra foto','altre foto')+'</b> ('+gnum(nb,0)+' '+plurale(nb,'blocco','blocchi')+'). Per una volata ne servono diverse: di solito si aggiungono.</p>',
-        'Sostituiscile', false, 'Aggiungi');
+        'Sostituiscile', true, 'Aggiungi');   // sostituire butta via le altre foto: si colora da azione che cancella
       if(!ris) return;
       nuova = ris==='extra' ? new Map([..._fotoSerie, [_foto.id, testo]]) : new Map([[_foto.id, testo]]);
     }

@@ -47,6 +47,7 @@ const DIFETTI = [
   [PAGINA, "nuova = ris==='extra' ? new Map([..._fotoSerie, [_foto.id, testo]]) :", "nuova = false ? 0 :"],
   [PAGINA, "const si=await chiedi('Sostituire le misure scritte?',", "const si=true||await chiedi('Sostituire le misure scritte?',"],
   [PAGINA, "(dentro?' (questa foto compresa", "(!dentro?' (questa foto compresa"],
+  [PAGINA, "'Sostituiscile', true, 'Aggiungi');", "'Sostituiscile', false, 'Aggiungi');"],
 ];
 
 const colpiti = new Set();
@@ -197,8 +198,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
     await pg.waitForFunction(() => document.getElementById("modal").classList.contains("show"), null, { timeout: 3000 }).catch(() => {});
     return pg.evaluate(([src, bt]) => { const testo = (document.getElementById("modal-body").textContent || "").replace(/\s+/g, " ");
       const aperta = document.getElementById("modal").classList.contains("show");
+      const tutti = [...document.querySelectorAll("#modal-foot button")].map((x) => ({ t: x.textContent.trim(), c: x.className }));
       const b = [...document.querySelectorAll("#modal-foot button")].find((x) => x.textContent.trim() === bt); if (b) b.click();
-      return { aperta, testo, giusto: new RegExp(src).test(testo), premuto: !!b }; }, [re.source, bottone]); };
+      return { aperta, testo, giusto: new RegExp(src).test(testo), premuto: !!b, bottoni: tutti }; }, [re.source, bottone]); };
   await pg.evaluate(() => document.getElementById("fotoOpen").click());
   await pg.setInputFiles("#fotoFile", { name: "cumulo-2.png", mimeType: "image/png", buffer: Buffer.from(png2, "base64") });
   await pg.waitForFunction(() => /blocchi tracciati: 0/.test(document.getElementById("fotoRes").innerText), null, { timeout: 5000 }).catch(() => {});
@@ -210,6 +212,8 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   const agg = await chiediRisposta(/già le misure di 1 altra foto \(3 blocchi\)/, "Aggiungi");
   await pg.waitForTimeout(300);
   const campo2 = await pg.evaluate(() => document.getElementById("meas-in").value);
+  const sost = (agg.bottoni || []).find((x) => x.t === "Sostituiscile"), aggB = (agg.bottoni || []).find((x) => x.t === "Aggiungi");
+  dice(!!sost && /danger/.test(sost.c) && !!aggB && !/danger/.test(aggB.c), `«Sostituiscile», che butta via le altre foto, ha il colore di un'azione che cancella; «Aggiungi» no`, JSON.stringify(agg.bottoni));
   dice(agg.aperta && agg.giusto && agg.premuto && campo2 === "112,8 71,4 45,1 56,4 28,2",
     `⛔ una seconda foto chiede «aggiungere?» (1 altra foto, 3 blocchi) e «Aggiungi» porta il confronto a «112,8 71,4 45,1 56,4 28,2»`, JSON.stringify({ ...agg, campo2 }));
   await pg.evaluate(() => document.getElementById("riconOpen").click());
@@ -226,9 +230,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 30;
+const ATTESE = 32;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (15 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (16 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
