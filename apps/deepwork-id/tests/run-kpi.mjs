@@ -17915,6 +17915,9 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq(v.descriviX50Da({ n: 1, foto: false }), "1 misura sul cumulo", "al singolare");
     eq(v.descriviX50Da({ n: 42, foto: true }), "42 blocchi tracciati sulla foto", "⛔ dalla foto lo dice: non è una vagliatura");
     eq(v.descriviX50Da({ n: 1, foto: true }), "1 blocco tracciato sulla foto", "al singolare anche lui");
+    eq(v.descriviX50Da({ n: 120, foto: true, nFoto: 3 }), "120 blocchi tracciati su 3 foto", "⛔ più foto della stessa volata: quante (09/12)");
+    eq([v.descriviX50Da({ n: 40, foto: true, nFoto: 1 }), v.descriviX50Da({ n: 40, foto: true, nFoto: 2.5 }), v.descriviX50Da({ n: 40, foto: false, nFoto: 3 })],
+       ["40 blocchi tracciati sulla foto", "40 blocchi tracciati sulla foto", "40 misure sul cumulo"], "una foto sola, un numero di foto illeggibile, misure scritte: come prima");
     for (const d of [null, undefined, {}, { n: 0 }, { n: -3 }, { n: 2.5 }, { n: "12" }, { n: NaN }, "17"])
       eq(v.descriviX50Da(d), null, "⛔ senza un numero intero di misure non si inventa la provenienza: " + JSON.stringify(d));
     const riga = shell.leggiCsv(v.csvRiconciliazione([{ ts: "2026-12-09", nome: "Est", prev: { x50: 28, ppv: 3, fly: 90 },

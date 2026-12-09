@@ -1237,8 +1237,12 @@ export function descriviX50Da(d){
   if (!d || typeof d !== 'object') return null;
   const n = d.n;
   if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) return null;
-  return d.foto ? `${n} ${plurale(n, 'blocco tracciato', 'blocchi tracciati')} sulla foto`
-                : `${n} ${plurale(n, 'misura', 'misure')} sul cumulo`;
+  if (!d.foto) return `${n} ${plurale(n, 'misura', 'misure')} sul cumulo`;
+  /* ⏱️ 09/12 — più foto della stessa volata: quante, se è più d'una (una riga salvata prima non ha `nFoto`, e resta
+     «sulla foto») */
+  const nf = d.nFoto;
+  return Number.isInteger(nf) && nf > 1 ? `${n} ${plurale(n, 'blocco tracciato', 'blocchi tracciati')} su ${nf} foto`
+                                        : `${n} ${plurale(n, 'blocco tracciato', 'blocchi tracciati')} sulla foto`;
 }
 
 export function csvRiconciliazione(st){

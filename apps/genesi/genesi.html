@@ -1286,7 +1286,7 @@ body.scr-sim #tl{bottom:80px}
   <div class="gmodal-card">
     <div class="gmodal-title">Misura della pezzatura dalla foto</div>
     <div id="fotoBody" style="font-size:13px;">
-      <div style="color:var(--mut);font-size:12px;line-height:1.45;margin-bottom:8px">Carica una foto del cumulo scattata di fronte. Segna un <b>riferimento</b> di lunghezza nota appoggiato sul cumulo (due se il cumulo è alto: uno in alto e uno in basso), poi <b>traccia i blocchi</b> toccando i loro bordi, oppure col modo <b>🪄 Tocco</b> tocca dentro un blocco e correggi il contorno proposto. Ogni blocco vale il diametro del cerchio della stessa area.</div>
+      <div style="color:var(--mut);font-size:12px;line-height:1.45;margin-bottom:8px">Carica una foto del cumulo scattata di fronte. Segna un <b>riferimento</b> di lunghezza nota appoggiato sul cumulo (due se il cumulo è alto: uno in alto e uno in basso), poi <b>traccia i blocchi</b> toccando i loro bordi, oppure col modo <b>🪄 Tocco</b> tocca dentro un blocco e correggi il contorno proposto. Ogni blocco vale il diametro del cerchio della stessa area. Una volata vuole <b>più foto</b>: dopo «Usa queste misure» carica la successiva, e le sue misure si aggiungono.</div>
       <input type="file" id="fotoFile" accept="image/*" style="display:none;">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
         <button class="btn sm cu" id="fotoCarica" style="min-height:44px">Carica foto</button>
@@ -3676,7 +3676,8 @@ function _fragCurveSVG(fr, sw, meas){
    (d³, come la base a massa della curva prevista), e la confronta col Kuz-Ram.
    È un confronto qualitativo su un campione; non è un'analisi strumentale. */
 let _measDist=null;
-let _fotoInviate=null;   // il testo che «Usa queste misure» ha scritto in #meas-in: finché resta quello, le misure vengono dalla foto
+let _fotoInviate=null;   // il testo che «Usa queste misure» ha scritto in #meas-in: finché resta quello, le misure vengono dalle foto
+let _fotoSerie=new Map(); // le foto mandate al confronto: numero della foto → il suo testo di misure (una volata vuole più foto)
 /* ⛔ l'x50 misurato sul cumulo (`_measFromSizes`) è salito in `genesi-data.js` come `x50DaMisure`
    (blocco G22, 10/09): nessuna variabile della pagina, e ora `node` lo prova. */
 /* ⏱️ 28/11 (sera): `_measUpdate` chiede la MEDIANA, che è la cosa con cui confronta. Con la sola curva mancante (borraggio,
@@ -3685,7 +3686,7 @@ function _measUpdate(){
   const inp=$('meas-in'), out=$('meas-res'); if(!inp||!out) return;
   const letto=misureScritte(inp.value), nums=letto.misure, nota=letto.nota ? ' · '+_rEsc(letto.nota) : '';
   if(nums.length<2){ _measDist=null; out.innerHTML = nums.length ? '<span style="color:var(--mut2)">servono almeno 2 misure'+(letto.unaSola ? ': «'+_rEsc(letto.unaSola)+'» lo leggo come una misura sola ('+gnum(nums[0],2)+' cm). Per scriverne due, separale con uno spazio' : '')+nota+'</span>' : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }
-  const m=x50DaMisure(nums); m.daFoto = _fotoInviate!==null && inp.value===_fotoInviate; _measDist=m;
+  const m=x50DaMisure(nums); m.daFoto = _fotoInviate!==null && inp.value===_fotoInviate; m.nFoto = m.daFoto ? _fotoSerie.size : 0; _measDist=m;
   const fr=_fragLast;
   if(!fr){ out.innerHTML='<span style="color:var(--mut2)">imposta prima una volata</span>'; return; }
   /* ⛔ UNO SCARTO CONTRO UNA PREVISIONE CHE NON C'È NON È UNO SCARTO. Con
@@ -3843,7 +3844,7 @@ if($('meas-in')) $('meas-in').oninput = _measUpdate;  // riconciliazione previst
    quanti blocchi sono (la letteratura ne chiede centinaia per foto e una ventina di foto per volata), e che senza una
    taratura sul vaglio l'x50 da foto tende a uscire più grande del vero (fonti in `reports/Dimensione dei frammenti
    da foto.md`). */
-const _foto = { img:null, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[], zoom:1, analisi:null, proposta:null };
+const _foto = { img:null, id:0, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[], zoom:1, analisi:null, proposta:null };
 function _fotoCalcola(){ return misuraFotoFrammenti({ frammenti:_foto.blocchi, scale:_foto.scale }); }
 function _fotoDisegna(){
   const c=$('fotoCan'); if(!c) return;
@@ -4011,7 +4012,7 @@ if($('fotoFile')) $('fotoFile').onchange=e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   const url=URL.createObjectURL(f), im=new Image();
   im.onload=()=>{ _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala';
-    _foto.zoom=1; _foto.analisi=null; _foto.proposta=null; $('fotoCan').style.width='100%'; _fotoDisegna(); };
+    _foto.zoom=1; _foto.analisi=null; _foto.proposta=null; _foto.id++; $('fotoCan').style.width='100%'; _fotoDisegna(); };
   im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine'); };
   im.src=url;
 };
@@ -4022,16 +4023,50 @@ if($('fotoAnnulla')) $('fotoAnnulla').onclick=()=>{
   if(_foto.corrente.length) _foto.corrente.pop(); else if(_foto.scalaInCorso.length) _foto.scalaInCorso=[]; else if(_foto.blocchi.length) _foto.blocchi.pop();
   _fotoDisegna(); };
 if($('fotoTogliScale')) $('fotoTogliScale').onclick=()=>{ _foto.scale=[]; _foto.scalaInCorso=[]; _fotoDisegna(); };
-if($('fotoUsa')) $('fotoUsa').onclick=()=>{
+/* ⏱️ 09/12 — PIÙ FOTO PER LA STESSA VOLATA. La letteratura chiede una ventina di foto per volata, e «Usa queste
+   misure» SOSTITUIVA quello che c'era nel confronto: la seconda foto cancellava la prima, e cancellava anche trenta
+   misure prese col calibro e scritte a mano, senza una parola. Adesso:
+     · campo vuoto, o la stessa foto rimandata dopo averle aggiunto blocchi → si scrive (la foto sostituisce SÉ STESSA);
+     · nel campo ci sono le misure di ALTRE foto → si chiede: aggiungere (il caso normale) o sostituire;
+     · nel campo ci sono misure che non vengono da una foto (scritte o ritoccate a mano) → si chiede se sostituirle;
+       mescolarle non si offre: un blocco misurato col calibro e uno contornato su una foto non sono la stessa misura.
+   Le foto si ricordano per numero (`_foto.id`, nuovo a ogni foto caricata), così rimandare la stessa foto non la conta
+   due volte. */
+if($('fotoUsa')) $('fotoUsa').onclick=async ()=>{
   const r=_fotoCalcola();
   if(!r.calcolabile){ toast('Ancora nessuna misura: '+r.che); return; }
   /* la virgola decimale e lo spazio fra le misure: è la forma che `misureScritte` legge senza ambiguità (niente
      punto delle migliaia, che con la virgola farebbe leggere le virgole come separatori) */
-  $('meas-in').value=r.misure.map(v=>(+v.toFixed(1)).toString().replace('.',',')).join(' ');
-  _fotoInviate=$('meas-in').value;
+  const testo=r.misure.map(v=>(+v.toFixed(1)).toString().replace('.',',')).join(' ');
+  const inp=$('meas-in'), seriaViva=_fotoInviate!==null && inp.value===_fotoInviate;
+  let nuova;
+  if(!inp.value.trim()) nuova=new Map([[_foto.id, testo]]);
+  else if(seriaViva){
+    const altre=[..._fotoSerie.keys()].filter(k=>k!==_foto.id);
+    if(!altre.length) nuova=new Map([[_foto.id, testo]]);
+    else {
+      const nb=altre.reduce((a,k)=>a+misureScritte(_fotoSerie.get(k)).misure.length,0);
+      const ris=await chiedi('Aggiungere questa foto al confronto?',
+        '<p>Nel confronto ci sono già le misure di <b>'+gnum(altre.length,0)+' '+plurale(altre.length,'altra foto','altre foto')+'</b> ('+gnum(nb,0)+' '+plurale(nb,'blocco','blocchi')+'). Per una volata ne servono diverse: di solito si aggiungono.</p>',
+        'Sostituiscile', false, 'Aggiungi');
+      if(!ris) return;
+      nuova = ris==='extra' ? new Map([..._fotoSerie, [_foto.id, testo]]) : new Map([[_foto.id, testo]]);
+    }
+  } else {
+    const si=await chiedi('Sostituire le misure scritte?',
+      '<p>Nel confronto ci sono misure che non vengono da una foto (scritte o ritoccate a mano). Le misure di questa foto le sostituiscono: un blocco misurato col calibro e uno contornato su una foto non si mescolano nella stessa curva.</p>',
+      'Sostituiscile', true);
+    if(!si) return;
+    nuova=new Map([[_foto.id, testo]]);
+  }
+  _fotoSerie=nuova;
+  inp.value=[...nuova.values()].join(' ');
+  _fotoInviate=inp.value;
   _measUpdate();
   $('fotoModal').style.display='none';
-  toast(gnum(r.misure.length,0)+' '+plurale(r.misure.length,'misura','misure')+' dalla foto nel confronto previsto/reale');
+  toast(nuova.size>1
+    ? gnum(r.misure.length,0)+' '+plurale(r.misure.length,'misura','misure')+' di questa foto nel confronto, insieme a quelle di '+gnum(nuova.size-1,0)+' '+plurale(nuova.size-1,'altra foto','altre foto')
+    : gnum(r.misure.length,0)+' '+plurale(r.misure.length,'misura','misure')+' dalla foto nel confronto previsto/reale');
 };
 /* ⛔ G20 · DUE SORELLE, DUE CONTRATTI: `liveApply` (venti righe più su) su un
    campo illeggibile tiene il valore del progetto — `gvv('pKg')||P.kg` — e
@@ -5301,7 +5336,7 @@ async function riconRender(){
     /* ⏱️ 09/12 — l'x50 misurato sul cumulo (pannello del 3D, scritto o dalla foto) entra qui con un bottone invece di
        essere ricopiato a mano, e la riga salvata si porta dietro da quante misure viene (`descriviX50Da`). */
     +(_measDist&&Number.isFinite(_measDist.x50)?'<div id="ric-x50-misure" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)">'
-      +'<span>x50 misurato sul cumulo: <b style="color:#4fc3f7">'+gfix(_measDist.x50,1)+' cm</b> ('+_rEsc(descriviX50Da({n:_measDist.n, foto:!!_measDist.daFoto})||'')+')</span>'
+      +'<span>x50 misurato sul cumulo: <b style="color:#4fc3f7">'+gfix(_measDist.x50,1)+' cm</b> ('+_rEsc(descriviX50Da({n:_measDist.n, foto:!!_measDist.daFoto, nFoto:_measDist.nFoto})||'')+')</span>'
       +'<button class="btn sm" id="ric-usa-misure" style="min-height:44px">Usalo come x50 reale</button></div>':'')
     +'<div id="ric-ppv-base" style="margin-top:8px;color:var(--mut);font-size:12px;line-height:1.4">Base della PPV prevista: '+_ppvBaseHtml(prev.ppvBase)+'</div>'
     +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:var(--mut)">'
@@ -5347,7 +5382,7 @@ async function riconRender(){
   _ricX50Da=null;
   if($('ric-usa-misure')) $('ric-usa-misure').onclick=()=>{ if(!_measDist) return;
     const testo=gfix(_measDist.x50,1); $('ric-x50').value=testo;
-    _ricX50Da={ testo, n:_measDist.n, foto:!!_measDist.daFoto }; upd(); };
+    _ricX50Da={ testo, n:_measDist.n, foto:!!_measDist.daFoto, nFoto:_measDist.nFoto||0 }; upd(); };
   // il nome scritto a mano non deve sparire al ridisegno (import, salvataggio)
   if($('ric-nome')) $('ric-nome').addEventListener('input',()=>{ _ricNome=$('ric-nome').value; });
 }
@@ -5388,7 +5423,7 @@ async function riconSave(){
     prev:{x50:k.x50, ppv:k.ppv, fly:k.fly, ppvBase:k.ppvBase},
     real:{x50:val('ric-x50'), ppv:val('ric-ppv'), fly:val('ric-fly'), ovs:val('ric-ovs'), note:($('ric-note')&&$('ric-note').value.trim())||''} };
   /* la provenienza vale solo se il numero è ancora quello entrato dal bottone: ritoccato a mano, è un numero a mano */
-  if(_ricX50Da && $('ric-x50') && String($('ric-x50').value).trim()===_ricX50Da.testo) rec.real.x50Da={ n:_ricX50Da.n, foto:_ricX50Da.foto };
+  if(_ricX50Da && $('ric-x50') && String($('ric-x50').value).trim()===_ricX50Da.testo) rec.real.x50Da={ n:_ricX50Da.n, foto:_ricX50Da.foto, nFoto:_ricX50Da.nFoto };
   // il consuntivo di Campo, se c'è, viaggia insieme al resto: senza di lui la
   // riga di storico non direbbe quanti chili sono davvero finiti nei fori
   /* ⛔ E `misurabile` VIAGGIA COL RESTO. Il modulo la alza — è la dichiarazione

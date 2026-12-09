@@ -19,7 +19,9 @@
      · il blocco D tagliato dal bordo della foto si prende e la finestra avvisa che la sua misura è per difetto;
      · un tocco sul fondo non propone niente e dice perché (trabocca);
      · «Carica foto» con dei blocchi tracciati chiede prima (e la domanda sta sopra la finestra), «Annulla» non tocca niente;
-     · «Usa queste misure» manda «112,8 71,4 45,1» al confronto.
+     · «Usa queste misure» manda «112,8 71,4 45,1» al confronto;
+     · ⏱️ una SECONDA foto chiede se aggiungersi, e «Aggiungi» porta il confronto a «112,8 71,4 45,1 56,4 28,2»; la
+       riconciliazione dice «5 blocchi tracciati su 2 foto»; misure scritte a mano non si sostituiscono senza chiedere.
    ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -42,6 +44,8 @@ const DIFETTI = [
   [PAGINA, "(_foto.proposta.toccaBordo?", "(false?"],
   [PAGINA, "if(_foto.blocchi.some(b=>puntoNelPoligono(p,b)))", "if(false)"],
   [PAGINA, "if(_foto.img && (n || _foto.scale.length)){", "if(false){"],
+  [PAGINA, "nuova = ris==='extra' ? new Map([..._fotoSerie, [_foto.id, testo]]) :", "nuova = false ? 0 :"],
+  [PAGINA, "const si=await chiedi('Sostituire le misure scritte?',", "const si=true||await chiedi('Sostituire le misure scritte?',"],
 ];
 
 const colpiti = new Set();
@@ -178,13 +182,44 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await pg.click("#fotoUsa"); await pg.waitForTimeout(300);
   const campo = await pg.evaluate(() => document.getElementById("meas-in").value);
   dice(campo === "112,8 71,4 45,1", `⛔ «Usa queste misure» manda «112,8 71,4 45,1» al confronto`, campo);
+  /* ⏱️ 09/12 — una SECONDA foto della stessa volata si AGGIUNGE (la prima non si perde) */
+  const png2 = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 2000; c.height = 1500; const x = c.getContext("2d");
+    x.fillStyle = "rgb(100,100,100)"; x.fillRect(0, 0, 2000, 1500); x.fillStyle = "rgb(200,200,200)"; x.fillRect(600, 400, 200, 200); x.fillRect(1200, 800, 100, 100);
+    x.fillStyle = "rgb(255,171,0)"; x.fillRect(200, 1300, 400, 10); return c.toDataURL("image/png").split(",")[1]; });
+  const chiediRisposta = async (re, bottone) => {
+    await pg.waitForFunction(() => document.getElementById("modal").classList.contains("show"), null, { timeout: 3000 }).catch(() => {});
+    return pg.evaluate(([src, bt]) => { const testo = (document.getElementById("modal-body").textContent || "").replace(/\s+/g, " ");
+      const aperta = document.getElementById("modal").classList.contains("show");
+      const b = [...document.querySelectorAll("#modal-foot button")].find((x) => x.textContent.trim() === bt); if (b) b.click();
+      return { aperta, testo, giusto: new RegExp(src).test(testo), premuto: !!b }; }, [re.source, bottone]); };
+  await pg.evaluate(() => document.getElementById("fotoOpen").click());
+  await pg.setInputFiles("#fotoFile", { name: "cumulo-2.png", mimeType: "image/png", buffer: Buffer.from(png2, "base64") });
+  await pg.waitForFunction(() => /blocchi tracciati: 0/.test(document.getElementById("fotoRes").innerText), null, { timeout: 5000 }).catch(() => {});
+  await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100"); await tocca(200, 1305); await tocca(600, 1305);
+  await pg.click("#fotoModoTocco"); await tocca(700, 500); await tocca(1250, 850);
+  await pg.click("#fotoUsa");
+  const agg = await chiediRisposta(/già le misure di 1 altra foto \(3 blocchi\)/, "Aggiungi");
+  await pg.waitForTimeout(300);
+  const campo2 = await pg.evaluate(() => document.getElementById("meas-in").value);
+  dice(agg.aperta && agg.giusto && agg.premuto && campo2 === "112,8 71,4 45,1 56,4 28,2",
+    `⛔ una seconda foto chiede «aggiungere?» (1 altra foto, 3 blocchi) e «Aggiungi» porta il confronto a «112,8 71,4 45,1 56,4 28,2»`, JSON.stringify({ ...agg, campo2 }));
+  await pg.evaluate(() => document.getElementById("riconOpen").click());
+  await pg.waitForFunction(() => document.getElementById("ric-x50-misure"), null, { timeout: 5000 }).catch(() => {});
+  const prov = await pg.evaluate(() => { const r = document.getElementById("ric-x50-misure"); return r ? r.innerText.replace(/\s+/g, " ") : ""; });
+  dice(/\(5 blocchi tracciati su 2 foto\)/.test(prov), `⛔ la riconciliazione dice da dove viene: «5 blocchi tracciati su 2 foto»`, prov);
+  await pg.evaluate(() => { document.getElementById("riconClose").click(); const i = document.getElementById("meas-in"); i.value = "30 40"; i.dispatchEvent(new Event("input")); document.getElementById("fotoOpen").click(); });
+  await pg.click("#fotoUsa");
+  const man = await chiediRisposta(/misure che non vengono da una foto/, "Annulla");
+  await pg.waitForTimeout(200);
+  const campo3 = await pg.evaluate(() => document.getElementById("meas-in").value);
+  dice(man.aperta && man.giusto && man.premuto && campo3 === "30 40", `⛔ misure scritte a mano nel confronto: la foto chiede prima di sostituirle, e «Annulla» le lascia («30 40»)`, JSON.stringify({ ...man, campo3 }));
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 22;
+const ATTESE = 28;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (11 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (14 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
