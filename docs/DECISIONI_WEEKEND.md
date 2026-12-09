@@ -4765,6 +4765,13 @@ modo incoerente erano proprio uno dei problemi da risolvere.
 
 Tocca Genesi **e** Campo (la regola è una sola, in `shared/`): per questo non l'ho fatto da solo.
 
+⏱️ **09/12 — c'è un secondo paio di soglie fisse, e la stessa risposta dovrebbe valere anche per lui.** Nella
+finestra «Riconciliazione» (previsto contro misurato: pezzatura, vibrazione, gittata) lo scostamento si colora verde
+sotto il **15 %**, giallo fino al **35 %**, rosso oltre (`riconDelta` in `apps/genesi/genesi-data.js`). Sono due
+numeri diversi da quelli del carico (10 / 25), scelti dal programma e senza fonte, e misurano un'altra cosa: quanto la
+previsione ha sbagliato, non quanto il fochino si è scostato dal progetto. Se scegli la strada A, dimmi se vuoi
+nell'impostazione della cava anche questi due; se scegli la B, restano fissi con la stessa avvertenza.
+
 ## 78. Genesi: l'annulla sui parametri della maglia, e il salvataggio automatico
 
 **Che cosa c'è oggi.** L'annulla del disegno 2D tiene **40 passi** e copre fori, fronte, piede e tratti, compresi i
