@@ -11,9 +11,19 @@
    Misurato il 09/12 con `liscia` 0, 1, 2: senza lisciatura la grana σ=12 porta a ZERO blocchi buoni (IoU mediano
    0,28); con la media 3×3 e l'anello rimesso, 57 su 58; la media 5×5 comincia a FONDERE i blocchi. Da lì il
    predefinito `liscia: 1`. Il caso più difficile (grana 12, gradiente 20, fessura di un pixel) resta il limite
-   dichiarato: circa due blocchi su tre al primo tocco, e una parte del resto con «Più largo». */
+   dichiarato: circa due blocchi su tre al primo tocco, e una parte del resto con «Più largo».
+   ⏱️ E LA TOLLERANZA INIZIALE, misurata il 09/12 con `--tol=` (buoni al primo tocco · spezzati · FUSI):
+                             tol 14        tol 18        tol 22        tol 26        tol 30
+     grana 12, grad 10       51 · 7 · 0    57 · 1 · 0    58 · 0 · 0    58 · 0 · 0    58 · 0 · 0
+     grana 6,  grad 20       36 · 22 · 0   44 · 14 · 0   51 · 7 · 0    55 · 3 · 0    57 · 1 · 0
+     grana 12, grad 20, f.1  31 · 28 · 1   39 · 19 · 2   40 · 8 · 6    29 · 6 · 14   24 · 1 · 10
+   Resta 18, e la ragione va detta: alzandola si guadagna dove la luce cambia sulla faccia, ma i blocchi FUSI col vicino
+   triplicano nel caso difficile — e un blocco fuso è il difetto peggiore dei due, perché sembra un blocco grande
+   plausibile e gonfia la misura senza che nessuno se ne accorga, mentre uno spezzato si vede troppo piccolo. Su un
+   cumulo sintetico non c'è abbastanza prova per spostarla: va rifatto su foto vere. */
 import * as v from "../../genesi/genesi-data.js";
 const _argL = process.argv.find((a) => a.startsWith("--liscia=")), LISCIA = _argL ? Number(_argL.split("=")[1]) : 1;   // --liscia=0|1|2
+const _argT = process.argv.find((a) => a.startsWith("--tol=")), TOL = _argT ? Number(_argT.split("=")[1]) : 18;   // la tolleranza iniziale della pagina
 let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
 const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
 function cumulo(W, H, n, rumore, gradiente, crepa) {
@@ -42,10 +52,10 @@ for (const [rumore, gradiente, crepa] of [[0, 0, 2], [6, 0, 2], [6, 10, 2], [12,
     const valuta = (tol) => { const r = v.regioneDaTocco(img, cx, cy, { tolleranza: tol, liscia: LISCIA }); if (!r.ok) return null;
       let inter = 0; for (let k = 0; k < W * H; k++) if (r.maschera[k] && lab[k] === i) inter++;
       return { iou: inter / (r.area + vera - inter), copre: inter / vera, puro: inter / r.area }; };
-    let e = valuta(18);
+    let e = valuta(TOL);
     if (!e) { res.rifiuto++; continue; }
     res.iou.push(e.iou);
-    if (e.iou >= 0.8) res.buono++; else if (e.puro < 0.8) res.fuso++; else { res.spezzato++; const e2 = valuta(18 * 1.4); if (e2 && e2.iou >= 0.8) res.conLargo++; }
+    if (e.iou >= 0.8) res.buono++; else if (e.puro < 0.8) res.fuso++; else { res.spezzato++; const e2 = valuta(TOL * 1.4); if (e2 && e2.iou >= 0.8) res.conLargo++; }
   }
   const m = res.iou.slice().sort((a, b) => a - b), med = m[m.length >> 1];
   console.log(`rumore ${rumore} grad ${gradiente} crepa ${crepa}: blocchi ${res.iou.length + res.rifiuto} · IoU≥0,8 al primo tocco ${res.buono} · spezzati ${res.spezzato} (di cui ripresi con «Più largo» ${res.conLargo}) · fusi ${res.fuso} · rifiutati ${res.rifiuto} · IoU mediano ${med.toFixed(2)}`);
