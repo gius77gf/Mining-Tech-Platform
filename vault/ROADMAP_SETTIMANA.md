@@ -4025,6 +4025,9 @@
   ⏱️ *09/12, ancora:* il Tocco non rifà la luminosità a ogni tocco (~27 ms dopo il primo; foto da 12 Mpx nel browser:
   17–47 ms, `74faeffb`); **più foto per la stessa volata** — la seconda si aggiunge, le misure a mano non si cancellano
   senza chiedere, la provenienza dice «su N foto» (`b1785c30`).
+  ⏱️ *09/12, sera:* il regolatore della qualità non parla sopra le finestre (`8651cf3b`); le fasce del consumo
+  specifico consigliato si dichiarano scelta di Genesi (`f119cf69`); i bottoni della foto senza banco coperti
+  (`7fe05aa5`); il **report stampato** porta la pezzatura misurata con la provenienza (`3b905fa2`).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
