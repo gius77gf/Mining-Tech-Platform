@@ -3997,6 +3997,14 @@
   ⚠️ Il banco alla prima stesura si è dichiarato «non misurato»: usavo
   `offsetParent`, che per un elemento `position:fixed` è sempre nullo. La
   precondizione ha fatto il suo mestiere, invece di un verde su zero soggetti.
+- [x] **Genesi — la pezzatura misurata dalla foto del cumulo (misura assistita)** *(09/12)*
+  Il fondatore in chat: «ignora le tre domande e vai avanti con lo sviluppo». La funzione più grande che mancava
+  rispetto ai concorrenti (P2.1). Ricerca prima (`reports/Dimensione dei frammenti da foto.md`, fonti primarie lette):
+  un blocco vale il cerchio di area uguale (WipFrag), la curva è pesata per volume come quella già esistente, una o
+  due scale (alto/basso, lineari come Split). Nel modulo `areaPoligono`, `misuraFotoFrammenti` (run-kpi 3353 → 3357,
+  controprova su tre difetti); nella pagina la finestra «📷 Misura dalla foto» sotto il confronto con le misure reali;
+  banco `genesi-misura-foto.mjs` col mouse e col dito (12/12, controprova 6 KO). Limiti dichiarati nella finestra
+  (fini, numero di blocchi e di foto, nessuna taratura); non fatti: segmentazione automatica, zoom sul telefono.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
@@ -11349,8 +11357,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **581 esecuzioni** che
-  aprono le pagine in un browser vero, da **268** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **583 esecuzioni** che
+  aprono le pagine in un browser vero, da **269** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

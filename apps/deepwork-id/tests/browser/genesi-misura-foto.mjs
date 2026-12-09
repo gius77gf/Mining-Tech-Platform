@@ -1,0 +1,158 @@
+/* GENESI — LA MISURA ASSISTITA DELLA PEZZATURA DALLA FOTO, USATA COME LA USA UNA PERSONA (09/12).
+   ────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-misura-foto.mjs [--porta=9786]
+     node genesi-misura-foto.mjs --controprova   (rimette i difetti: DEVE cadere)
+
+   PERCHÉ ESISTE. La finestra «📷 Misura dalla foto» (pannello Parametri del 3D, sotto il confronto con le misure
+   reali) fa tracciare all'operatore un riferimento di lunghezza nota e i blocchi del cumulo; il conto è
+   `misuraFotoFrammenti` nel modulo (provata in run-kpi), ma il passaggio dai TOCCHI ai numeri lo fa la pagina: i punti
+   portati da pixel di schermo a pixel della foto, il blocco che si chiude toccando vicino al primo punto, e le
+   misure che entrano nel campo del confronto in una forma che `misureScritte` legge senza ambiguità.
+
+   LE DOMANDE, su una foto costruita qui (800×600: un quadrato di 100 px, uno di 200 px e un riferimento di 200 px
+   dichiarato 100 cm, cioè 0,5 cm per pixel), a 1366×860 col mouse e a 320×640 col dito:
+     · senza riferimento la finestra non inventa una scala: dice che manca, e «Usa queste misure» non scrive niente;
+     · il modo attivo si vede (`.on`) e uno solo per volta;
+     · toccare vicino al primo punto chiude il blocco;
+     · i due blocchi valgono 56,4 e 112,8 cm (il cerchio di area uguale: √(4·2500/π) e √(4·10000/π));
+     · «Usa queste misure» scrive «56,4 112,8» nel confronto, e il confronto dice x50 misurato 81,1 cm.
+   ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9786;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+/* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — il blocco non si chiude più toccando vicino al primo punto; la
+   dimensione torna il lato del quadrato invece del cerchio di area uguale; le misure entrano separate da virgole,
+   che `misureScritte` legge come… virgole decimali o separatori a seconda dei casi */
+const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
+const DIFETTI = [
+  [PAGINA, "Math.hypot(p.x-c0.x,p.y-c0.y) < 14*p.scala", "false"],
+  [MODULO, "Math.sqrt(4*acm/Math.PI)", "Math.sqrt(acm)"],
+  [PAGINA, ".replace('.',',')).join(' ')", ").join(',')"],
+];
+
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    let t = null;
+    for (const [file, da, a] of DIFETTI) {
+      if (!p.endsWith(file)) continue;
+      if (t === null) t = corpo.toString("utf8");
+      if (t.includes(da)) { colpiti.add(da); t = t.split(da).join(a); }
+    }
+    if (t !== null) corpo = Buffer.from(t, "utf8");
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che riusa la porta di un altro misura la sua copia. */
+const SEGNO = join(R, "__genesi-misura-foto-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-misura-foto-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+
+let ok = 0, ko = 0;
+const nonMisurati = [];
+const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
+
+console.log(`\n════════ Genesi: la misura della pezzatura dalla foto, toccata davvero${CONTROPROVA ? " · controprova" : ""} ════════`);
+
+const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
+  roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42,
+  ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
+
+for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["telefono 320×640", 320, 640, true]]) {
+  console.log(`\n  ── ${nome} ──`);
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: dito, hasTouch: dito });
+  const pg = await ctx.newPage();
+  const errori = []; pg.on("pageerror", (e) => errori.push(e.message));
+  await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1");
+    localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, D);
+  await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pg.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]') && !document.getElementById("splash"), null, { timeout: 20000 }).catch(() => {});
+  await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+  await pg.waitForTimeout(2500);
+  await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
+  await pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
+  if (W < 760) { await pg.evaluate(() => { const x = document.getElementById("btnParams"); if (x) x.click(); }); await pg.waitForTimeout(500); }
+  await pg.evaluate(() => { const o = document.getElementById("fotoOpen"); if (o) { o.scrollIntoView(); o.click(); } });
+  await pg.waitForTimeout(300);
+  const aperta = await pg.evaluate(() => { const m = document.getElementById("fotoModal"); return !!m && getComputedStyle(m).display !== "none"; });
+  if (!aperta) { nonMisurati.push(`${nome}: la finestra «Misura dalla foto» non si è aperta`); await ctx.close(); continue; }
+  const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 800; c.height = 600; const x = c.getContext("2d");
+    x.fillStyle = "#6b6255"; x.fillRect(0, 0, 800, 600); x.fillStyle = "#9a8f7d"; x.fillRect(100, 100, 100, 100); x.fillRect(400, 250, 200, 200);
+    x.fillStyle = "#ffab00"; x.fillRect(100, 520, 200, 6); return c.toDataURL("image/png").split(",")[1]; });
+  await pg.setInputFiles("#fotoFile", { name: "cumulo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await pg.waitForFunction(() => document.getElementById("fotoCan").width === 800, null, { timeout: 5000 }).catch(() => {});
+  if (await pg.evaluate(() => document.getElementById("fotoCan").width) !== 800) { nonMisurati.push(`${nome}: la foto non si è caricata nella finestra`); await ctx.close(); continue; }
+  const tocca = async (x, y) => {
+    const r = await pg.evaluate(() => { const c = document.getElementById("fotoCan"); c.scrollIntoView({ block: "center" }); const q = c.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, cw: c.width, ch: c.height, h: q.height }; });
+    const px = r.l + x / r.cw * r.w, py = r.t + y / r.ch * r.h;
+    if (dito) await pg.touchscreen.tap(px, py); else await pg.mouse.click(px, py);
+    await pg.waitForTimeout(60);
+  };
+  const quadrati = async () => {
+    await pg.click("#fotoModoBlocco");
+    for (const [x, y] of [[100, 100], [200, 100], [200, 200], [100, 200]]) await tocca(x, y);
+    await tocca(101, 101);                                       // vicino al primo punto: chiude
+    for (const [x, y] of [[400, 250], [600, 250], [600, 450], [400, 450]]) await tocca(x, y);
+    await pg.click("#fotoChiudiBlocco");
+  };
+  /* 1 · senza riferimento */
+  await quadrati();
+  const senza = await pg.evaluate(() => ({ res: document.getElementById("fotoRes").innerText.replace(/\s+/g, " "), prima: document.getElementById("meas-in").value }));
+  await pg.click("#fotoUsa"); await pg.waitForTimeout(200);
+  const dopoSenza = await pg.evaluate(() => document.getElementById("meas-in").value);
+  dice(/manca la misura di riferimento/.test(senza.res) && dopoSenza === senza.prima,
+    `⛔ senza riferimento la finestra dice che manca, e «Usa queste misure» non scrive niente nel confronto`, senza.res);
+  const modi = await pg.evaluate(() => ["fotoModoBlocco", "fotoModoScala"].map((id) => document.getElementById(id).classList.contains("on")));
+  dice(modi[0] === true && modi[1] === false, `il modo attivo si vede, uno solo per volta (Blocco acceso, Riferimento spento)`, JSON.stringify(modi));
+  const nBlocchi = await pg.evaluate(() => (document.getElementById("fotoRes").innerText.match(/blocchi tracciati: (\d+)/) || [])[1]);
+  dice(nBlocchi === "2", `⛔ toccare vicino al primo punto chiude il blocco: 2 blocchi tracciati (letto ${nBlocchi})`, nBlocchi);
+  /* 2 · col riferimento */
+  await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100");
+  await tocca(100, 523); await tocca(300, 523);
+  const res = await pg.evaluate(() => document.getElementById("fotoRes").innerText.replace(/\s+/g, " "));
+  dice(/x50 dalla foto 81,1 cm su 2 blocchi/.test(res) && /il più piccolo tracciato 56,4 cm/.test(res) && /non vagliatura/.test(res),
+    `⛔ con 100 cm su 200 px: x50 81,1 cm su 2 blocchi, il più piccolo 56,4 cm, e la frase dice che non è una vagliatura`, res);
+  await pg.click("#fotoUsa"); await pg.waitForTimeout(300);
+  const finale = await pg.evaluate(() => ({ campo: document.getElementById("meas-in").value, conf: document.getElementById("meas-res").innerText.replace(/\s+/g, " "),
+    chiusa: getComputedStyle(document.getElementById("fotoModal")).display === "none" }));
+  dice(finale.campo === "56,4 112,8" && /x50 misurato 81,1 cm/.test(finale.conf) && finale.chiusa,
+    `⛔ «Usa queste misure» scrive «56,4 112,8» nel confronto, che dice x50 misurato 81,1 cm, e la finestra si chiude`, JSON.stringify(finale));
+  dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
+  await ctx.close();
+}
+
+const ATTESE = 12;
+if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
+console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per schermo × 2)`);
+await b.close(); srv.close();
+if (CONTROPROVA) {
+  const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
+  console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
+  process.exit(buona ? 0 : 3);
+}
+process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

@@ -1280,6 +1280,35 @@ body.scr-sim #tl{bottom:80px}
     </div>
   </div>
 </div>
+<!-- ⏱️ 09/12 — la misura ASSISTITA della pezzatura da foto: l'operatore traccia i blocchi e un riferimento di lunghezza
+     nota; il conto è `misuraFotoFrammenti` nel modulo, e le dimensioni entrano nel confronto qui sopra. -->
+<div id="fotoModal" class="gmodal" style="display:none;">
+  <div class="gmodal-card">
+    <div class="gmodal-title">Misura della pezzatura dalla foto</div>
+    <div id="fotoBody" style="font-size:13px;">
+      <div style="color:var(--mut);font-size:12px;line-height:1.45;margin-bottom:8px">Carica una foto del cumulo scattata di fronte. Segna un <b>riferimento</b> di lunghezza nota appoggiato sul cumulo (due se il cumulo è alto: uno in alto e uno in basso), poi <b>traccia i blocchi</b> toccando i loro bordi. Ogni blocco vale il diametro del cerchio della stessa area.</div>
+      <input type="file" id="fotoFile" accept="image/*" style="display:none;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <button class="btn sm cu" id="fotoCarica" style="min-height:44px">Carica foto</button>
+        <button class="btn sm" id="fotoModoBlocco" style="min-height:44px">✏️ Blocco</button>
+        <button class="btn sm" id="fotoModoScala" style="min-height:44px">📏 Riferimento</button>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)">lungo <input type="text" id="fotoCm" inputmode="decimal" min="0.1" placeholder="cm" style="width:64px;min-height:44px"> cm</label>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn sm" id="fotoChiudiBlocco" style="min-height:44px">Chiudi il blocco</button>
+        <button class="btn sm" id="fotoAnnulla" style="min-height:44px">Annulla l'ultimo punto</button>
+        <button class="btn sm" id="fotoTogliScale" style="min-height:44px">Togli i riferimenti</button>
+      </div>
+      <div id="fotoStato" style="font-size:12px;color:var(--mut);margin-bottom:6px"></div>
+      <canvas id="fotoCan" style="display:block;width:100%;touch-action:none;border-radius:8px;background:#1b160c"></canvas>
+      <div id="fotoRes" style="font-size:12.5px;margin-top:8px;line-height:1.45"></div>
+    </div>
+    <div class="gmodal-foot">
+      <button class="btn sm cu" id="fotoUsa">Usa queste misure</button>
+      <button class="btn sm" id="fotoClose">Chiudi</button>
+    </div>
+  </div>
+</div>
 
 <div id="sitoModal" class="gmodal" style="display:none;">
   <div class="gmodal-card">
@@ -1409,6 +1438,7 @@ body.scr-sim #tl{bottom:80px}
     <div style="font-size:10.5px;color:var(--mut2);margin-bottom:5px">📏 Confronto con misure reali (previsto vs reale)</div>
     <input type="text" id="meas-in" placeholder="dimensioni in cm, es. 12 18 25 30 45 60" style="width:100%;box-sizing:border-box;font-size:11px">
     <div id="meas-res" style="font-size:10.5px;color:var(--tx);margin-top:5px"></div>
+    <button class="btn sm" id="fotoOpen" style="width:100%;margin-top:6px;min-height:44px" title="Traccia i blocchi sulla foto del cumulo e un riferimento di lunghezza nota: le dimensioni entrano qui sopra">📷 Misura dalla foto</button>
   </div>
   <div class="row"><label>Numero fori</label><input type="number" id="pFori" min="6" max="24" step="1" value="12"></div>
   <div class="row"><label>Ritardo foro (ms)</label>
@@ -1613,7 +1643,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, misureScritte, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          fileDeiFori, unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
@@ -3797,6 +3827,109 @@ $('btnApply').onclick = ()=>{ if(playing) return;
   simSource='nuova'; if($('pTitle')) $('pTitle').textContent='Nuova volata'; readParams(); rebuild(); toast('\u2713 Volata generata'); };
 if($('inv-x50')) $('inv-x50').oninput = _invUpdate;   // calcolo inverso maglia da pezzatura-obiettivo
 if($('meas-in')) $('meas-in').oninput = _measUpdate;  // riconciliazione previsto-vs-reale da misure reali
+/* ⏱️ 09/12 — LA MISURA ASSISTITA DA FOTO. I punti si tengono in pixel della FOTO (non dello schermo), così lo zoom
+   della finestra non cambia le misure; il conto è `misuraFotoFrammenti` (modulo), la curva quella di `x50DaMisure`.
+   Quello che una misura così non può dire si scrive accanto al numero: i fini sotto il blocco più piccolo tracciato,
+   quanti blocchi sono (la letteratura ne chiede centinaia per foto e una ventina di foto per volata), e che senza una
+   taratura sul vaglio l'x50 da foto tende a uscire più grande del vero (fonti in `reports/Dimensione dei frammenti
+   da foto.md`). */
+const _foto = { img:null, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[] };
+function _fotoCalcola(){ return misuraFotoFrammenti({ frammenti:_foto.blocchi, scale:_foto.scale }); }
+function _fotoDisegna(){
+  const c=$('fotoCan'); if(!c) return;
+  const ctx=c.getContext('2d');
+  if(!_foto.img){ c.width=600; c.height=160; ctx.fillStyle='#1b160c'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='#a89a7a'; ctx.font='16px Barlow, sans-serif'; ctx.textAlign='center'; ctx.fillText('Nessuna foto caricata', c.width/2, c.height/2); }
+  else {
+    const W=_foto.img.naturalWidth, H=_foto.img.naturalHeight; c.width=W; c.height=H;
+    ctx.drawImage(_foto.img,0,0);
+    const lw=Math.max(2, W/400);
+    ctx.lineWidth=lw;
+    for(const b of _foto.blocchi){ ctx.beginPath(); b.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath();
+      ctx.fillStyle='rgba(79,195,247,.22)'; ctx.fill(); ctx.strokeStyle='#4fc3f7'; ctx.stroke(); }
+    if(_foto.corrente.length){ ctx.beginPath(); _foto.corrente.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+      ctx.setLineDash([lw*3,lw*2]); ctx.strokeStyle='#ffd54f'; ctx.stroke(); ctx.setLineDash([]);
+      for(const p of _foto.corrente){ ctx.beginPath(); ctx.arc(p.x,p.y,lw*2,0,Math.PI*2); ctx.fillStyle='#ffd54f'; ctx.fill(); } }
+    for(const sc of _foto.scale){ ctx.beginPath(); ctx.moveTo(sc.a.x,sc.a.y); ctx.lineTo(sc.b.x,sc.b.y); ctx.strokeStyle='#ffab00'; ctx.lineWidth=lw*1.6; ctx.stroke(); ctx.lineWidth=lw; }
+    for(const p of _foto.scalaInCorso){ ctx.beginPath(); ctx.arc(p.x,p.y,lw*2.5,0,Math.PI*2); ctx.fillStyle='#ffab00'; ctx.fill(); }
+  }
+  _fotoAggiorna();
+}
+function _fotoAggiorna(){
+  const st=$('fotoStato'), out=$('fotoRes'); if(!st||!out) return;
+  /* il modo attivo si segna con `.on` (bordo e testo ambra), come le camere del 3D: il pieno ambra è dei bottoni d'azione */
+  ['fotoModoBlocco','fotoModoScala'].forEach(id=>{ const b=$(id); if(!b) return; const on=(id==='fotoModoBlocco')===(_foto.modo==='blocco'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  st.textContent = !_foto.img ? 'Carica una foto per cominciare.'
+    : (_foto.modo==='scala'
+      ? (_foto.scalaInCorso.length ? 'Tocca l’altra estremità del riferimento.' : 'Tocca le due estremità del riferimento (scrivi prima quanti cm è lungo).')
+      : (_foto.corrente.length ? 'Blocco in corso: '+gnum(_foto.corrente.length,0)+' '+plurale(_foto.corrente.length,'punto','punti')+'. Tocca vicino al primo punto, o «Chiudi il blocco», per chiuderlo.' : 'Tocca il bordo di un blocco, punto dopo punto.'));
+  const r=_fotoCalcola();
+  const righe=['<div>Riferimenti: <b>'+gnum(_foto.scale.length,0)+'</b> · blocchi tracciati: <b>'+gnum(_foto.blocchi.length,0)+'</b>'
+    +(r.scartati?' · '+gnum(r.scartati,0)+' '+plurale(r.scartati,'tracciato non misurabile','tracciati non misurabili'):'')+'</div>'];
+  if(!r.calcolabile){ righe.push('<div style="color:#ffca28">Nessuna misura ancora: '+_rEsc(r.che)+'. '+_rEsc(r.come)+'</div>'); }
+  else {
+    const m=x50DaMisure(r.misure);
+    righe.push('<div>x50 dalla foto <b style="color:#4fc3f7">'+gfix(m.x50,1)+' cm</b> su '+gnum(r.misure.length,0)+' '+plurale(r.misure.length,'blocco','blocchi')
+      +' · il più piccolo tracciato '+gfix(r.taglioFini,1)+' cm</div>');
+    if(r.scartoScale!==null) righe.push('<div style="color:'+(r.scartoScale>25?'#ffca28':'var(--mut)')+'">I due riferimenti danno scale diverse del '+gfix(r.scartoScale,0)+'%: fra i due la scala cambia con l’altezza'
+      +(r.fuoriScale?'; '+gnum(r.fuoriScale,0)+' '+plurale(r.fuoriScale,'blocco sta','blocchi stanno')+' fuori dai due riferimenti, e lì la scala è prolungata':'')+'.</div>');
+    righe.push('<div style="font-size:11.5px;color:var(--mut2);margin-top:4px">Stima assistita da foto, <b>non vagliatura</b>. I pezzi più piccoli di '+gfix(r.taglioFini,1)+' cm non sono misurati, e la foto vede la faccia più larga dei blocchi: senza una taratura sul vaglio l’x50 da foto tende a uscire più grande del vero. La letteratura chiede qualche centinaio di blocchi per foto e una ventina di foto per volata'
+      +(r.misure.length<100?': con '+gnum(r.misure.length,0)+' '+plurale(r.misure.length,'blocco','blocchi')+' è un’indicazione':'')+'.</div>');
+  }
+  out.innerHTML=righe.join('');
+}
+function _fotoPunto(ev){
+  const c=$('fotoCan'), r=c.getBoundingClientRect();
+  return { x:(ev.clientX-r.left)/r.width*c.width, y:(ev.clientY-r.top)/r.height*c.height, scala:c.width/r.width };
+}
+function _fotoChiudi(){
+  if(_foto.corrente.length<3){ toast('Un blocco ha bisogno di almeno tre punti'); return; }
+  _foto.blocchi.push(_foto.corrente.map(p=>({x:p.x,y:p.y}))); _foto.corrente=[]; _fotoDisegna();
+}
+if($('fotoCan')) $('fotoCan').addEventListener('pointerdown', ev=>{
+  if(!_foto.img) return;
+  ev.preventDefault();
+  const p=_fotoPunto(ev);
+  if(_foto.modo==='scala'){
+    if(_foto.scale.length>=2){ toast('Ci sono già due riferimenti: «Togli i riferimenti» per rifarli'); return; }
+    if(!_foto.scalaInCorso.length){
+      const l=gLeggi('fotoCm'); if(!l.ok || !(l.valore>0)){ toast('Scrivi prima quanti cm è lungo il riferimento'); return; }
+      _foto.scalaInCorso=[{x:p.x,y:p.y,cm:l.valore}]; }
+    else { const a=_foto.scalaInCorso[0]; _foto.scale.push({ a:{x:a.x,y:a.y}, b:{x:p.x,y:p.y}, cm:a.cm }); _foto.scalaInCorso=[]; }
+  } else {
+    const c0=_foto.corrente[0];
+    if(c0 && _foto.corrente.length>=3 && Math.hypot(p.x-c0.x,p.y-c0.y) < 14*p.scala){ _fotoChiudi(); return; }
+    _foto.corrente.push({x:p.x,y:p.y});
+  }
+  _fotoDisegna();
+});
+if($('fotoOpen')) $('fotoOpen').onclick=()=>{ $('fotoModal').style.display='flex'; _fotoDisegna(); };
+if($('fotoClose')) $('fotoClose').onclick=()=>{ $('fotoModal').style.display='none'; };
+if($('fotoCarica')) $('fotoCarica').onclick=()=>$('fotoFile').click();
+if($('fotoFile')) $('fotoFile').onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  const url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{ _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala'; _fotoDisegna(); };
+  im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine'); };
+  im.src=url;
+};
+if($('fotoModoBlocco')) $('fotoModoBlocco').onclick=()=>{ _foto.modo='blocco'; _foto.scalaInCorso=[]; _fotoDisegna(); };
+if($('fotoModoScala')) $('fotoModoScala').onclick=()=>{ _foto.modo='scala'; _fotoDisegna(); };
+if($('fotoChiudiBlocco')) $('fotoChiudiBlocco').onclick=_fotoChiudi;
+if($('fotoAnnulla')) $('fotoAnnulla').onclick=()=>{
+  if(_foto.corrente.length) _foto.corrente.pop(); else if(_foto.scalaInCorso.length) _foto.scalaInCorso=[]; else if(_foto.blocchi.length) _foto.blocchi.pop();
+  _fotoDisegna(); };
+if($('fotoTogliScale')) $('fotoTogliScale').onclick=()=>{ _foto.scale=[]; _foto.scalaInCorso=[]; _fotoDisegna(); };
+if($('fotoUsa')) $('fotoUsa').onclick=()=>{
+  const r=_fotoCalcola();
+  if(!r.calcolabile){ toast('Ancora nessuna misura: '+r.che); return; }
+  /* la virgola decimale e lo spazio fra le misure: è la forma che `misureScritte` legge senza ambiguità (niente
+     punto delle migliaia, che con la virgola farebbe leggere le virgole come separatori) */
+  $('meas-in').value=r.misure.map(v=>(+v.toFixed(1)).toString().replace('.',',')).join(' ');
+  _measUpdate();
+  $('fotoModal').style.display='none';
+  toast(gnum(r.misure.length,0)+' '+plurale(r.misure.length,'misura','misure')+' dalla foto nel confronto previsto/reale');
+};
 /* ⛔ G20 · DUE SORELLE, DUE CONTRATTI: `liveApply` (venti righe più su) su un
    campo illeggibile tiene il valore del progetto — `gvv('pKg')||P.kg` — e
    `readParams` inventava una costante, `||60` e `||10`. È la regola che `gvv`

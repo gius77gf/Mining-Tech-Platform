@@ -28142,7 +28142,9 @@ console.log("\n— Campo: i file che escono —");
        che su uno solo, quindi lo stesso fattore roccia. */
     eq((pag.match(/rockFactorA\(\)/g) || []).length, 8, "sette chiamanti nella pagina più la dichiarazione del legame: A_rock, il PF, il rigonfiamento, il confronto, l'obiettivo di pezzatura, il confronto burden (⏱️ 28/11, 9→8: l'ottavo erano i KPI, saliti nel modulo come `kpiVolata`)");
     ok(/const A=fattoreRoccia\(_roc, D2\)\.A;/.test(_corpoDelModulo("kpiVolata")), "e i KPI nel modulo lo chiedono alla STESSA funzione che sta sotto il legame, con la roccia ricevuta dalla pagina");
-    eq((pag.match(/x50DaMisure\(/g) || []).length, 1, "la misura del cumulo chiama il modulo");
+    /* ⏱️ 09/12: due chiamanti, tutt'e due del modulo — il confronto con le misure scritte e la finestra «Misura dalla
+       foto», che mostra l'x50 prima di mandare le misure al confronto. Il conto resta uno solo. */
+    eq((pag.match(/x50DaMisure\(/g) || []).length, 2, "la misura del cumulo e la misura dalla foto chiamano il modulo");
     eq((pag.match(/function _measFromSizes/g) || []).length, 0, "e la vecchia funzione non c'è più");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
     ok(elenco.includes("fattoreRoccia") && elenco.includes("x50DaMisure"), "la pagina importa tutt'e due");

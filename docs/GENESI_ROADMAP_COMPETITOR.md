@@ -322,7 +322,13 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   confronto con Kuz-Ram/KCO. Versione base (watershed) nel browser; versione
   precisa (tipo WipFrag) con ML → backend/GPU. Si integra con la
   riconciliazione già fatta come "pezzatura reale" da affiancare al previsto.
-  ← **l'unico gap rimasto dei tre "chiudi il cerchio"**, ancora del tutto
+  ✅ **09/12: la misura ASSISTITA c'è** (via libera del fondatore in chat): nel pannello Parametri del 3D,
+  «📷 Misura dalla foto» — l'operatore segna uno o due riferimenti di lunghezza nota e traccia i blocchi; ogni blocco
+  vale il cerchio di area uguale (WipFrag, Maerz 1996), la curva è pesata per volume, e le misure entrano nel confronto
+  previsto/reale già esistente. La finestra dichiara taglio dei fini, quante foto e blocchi chiede la letteratura, e
+  che senza taratura sul vaglio l'x50 da foto esce più grande. Resta fuori la segmentazione automatica (watershed,
+  MobileSAM) e lo zoom della foto sul telefono. Ricerca: `reports/Dimensione dei frammenti da foto.md`.
+  Prima del 09/12: ← l'unico gap rimasto dei tre "chiudi il cerchio", ancora del tutto
   assente. Decisione pendente del fondatore: #28 in `docs/DECISIONI_WEEKEND.md`.
   Ricerca di mondo raccolta (metodi, software di riferimento, librerie
   open-source realizzabili in browser, limiti noti) in
