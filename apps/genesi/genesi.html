@@ -768,6 +768,12 @@ body.scr-sim #tl{bottom:80px}
 }
 /* Fase 0 — scheda volata (validatore di progetto) */
 #d2-scheda{width:100%;max-width:560px;margin:8px auto 0;padding:0 14px}
+/* 09/12 — i cinque riquadri di risultato sotto i bottoni della pianta stavano
+   fuori dalla colonna da 560 px che tiene tutto il resto (pianta, strumenti,
+   scheda): a 1366 px il riquadro dell'import DXF andava da bordo a bordo dello
+   schermo, righe di 1.300 px, e a 320 px toccava i bordi senza margine. Visto
+   nello scatto, misurato con getBoundingClientRect (banco genesi-colonna-esiti). */
+#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}
 /* ⛔ 27/11, dagli scatti guardati: gli ultimi comandi del Progetto 2D (i due scatti A/B e il
    confronto, riconciliazione, signature-hole, legge di sito, Sentinella) erano figli diretti
    della schermata, che è una colonna flessibile: si allargavano da bordo a bordo — a 430 px

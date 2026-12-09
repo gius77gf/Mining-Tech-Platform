@@ -545,6 +545,8 @@ const BANCHI = [
   ['contorno assistito di Genesi · controprova', 'genesi-foto-tocco.mjs', ['--controprova'], true],
   ["i campi del pannello dei parametri di Genesi si toccano tutti, anche in fondo", 'genesi-pannello-tocca.mjs', []],
   ['pannello dei parametri toccabile di Genesi · controprova', 'genesi-pannello-tocca.mjs', ['--controprova'], true],
+  ["i riquadri di risultato della pianta di Genesi stanno nella colonna", 'genesi-colonna-esiti.mjs', []],
+  ['riquadri di risultato nella colonna di Genesi · controprova', 'genesi-colonna-esiti.mjs', ['--controprova'], true],
   ["il 3D di Genesi col telefono in orizzontale: nessun comando coperto, una vista che si vede", 'genesi-schermo-basso.mjs', []],
   ['3D di Genesi col telefono in orizzontale · controprova', 'genesi-schermo-basso.mjs', ['--controprova'], true],
   ["il visore dei rilievi di Genesi scrive misure che si leggono, con le unità giuste", 'genesi-visore-rilievo.mjs', []],

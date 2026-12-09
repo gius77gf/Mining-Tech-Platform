@@ -4032,6 +4032,10 @@
   banco nuovo `genesi-pannello-tocca`); i blocchi tagliati dal bordo della foto contati (`e2accf0a`); i tasti della
   scena tacciono dietro una finestra e la finestra della foto ha Invio / Ctrl+Z / + − (`66b4debe`). Giro completo
   di Genesi: 227 a posto (i 2 KO erano il banco più nuovo della copia), conferma sull'ultimo commit verde.
+  ⏱️ *09/12, tarda notte:* modo «Togli» nella foto (`ed5e5e91`); dallo scatto del pannello dell'import DXF a 1366
+  px: i **cinque riquadri di risultato** sotto i bottoni della pianta andavano da bordo a bordo dello schermo, fuori
+  dalla colonna da 560 px del resto — una regola sola li rimette in colonna (banco nuovo `genesi-colonna-esiti`, 7
+  prove, 5 cadono col difetto rimesso).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
@@ -11384,8 +11388,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **587 esecuzioni** che
-  aprono le pagine in un browser vero, da **271** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **589 esecuzioni** che
+  aprono le pagine in un browser vero, da **272** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
