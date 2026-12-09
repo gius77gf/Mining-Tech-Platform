@@ -5092,7 +5092,8 @@ if($('btn-report')) $('btn-report').onclick=()=>{
      progetto, le tre voci di catalogo scelte, la MIC da mostrare, la legge di sito, il consuntivo di Campo importato
      in questa sessione, l'ora — e la larghezza della finestra, perché il disegno si adatta a chi lo guarda. */
   const _rLarga=Math.max(320, Math.min(680, (window.innerWidth||720)-32));
-  const doc=foglioReportVolata(D2, { k, E, I, R, mic:micDaMostrare(), sito:ppvSite(), larghezza:_rLarga, campo:_ricCampo, generato:new Date().toLocaleString('it-IT') });
+  const doc=foglioReportVolata(D2, { k, E, I, R, mic:micDaMostrare(), sito:ppvSite(), larghezza:_rLarga, campo:_ricCampo,
+    misurata:_measDist ? { x50:_measDist.x50, n:_measDist.n, foto:!!_measDist.daFoto, nFoto:_measDist.nFoto||0 } : null, generato:new Date().toLocaleString('it-IT') });
   const w=window.open('','_blank');
   if(!w){ if(typeof toast==='function') toast('Consenti i popup per aprire il report'); return; }
   w.document.write(doc); w.document.close(); w.focus();

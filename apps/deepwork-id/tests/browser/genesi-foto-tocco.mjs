@@ -20,7 +20,7 @@
      · il blocco D tagliato dal bordo della foto si prende e la finestra avvisa che la sua misura è per difetto;
      · un tocco sul fondo non propone niente e dice perché (trabocca);
      · «Carica foto» con dei blocchi tracciati chiede prima (e la domanda sta sopra la finestra), «Annulla» non tocca niente;
-     · «Usa queste misure» manda «112,8 71,4 45,1» al confronto;
+     · «Usa queste misure» manda «112,8 71,4 45,1» al confronto, e il report stampato porta la pezzatura misurata;
      · ⏱️ una SECONDA foto chiede se aggiungersi, e «Aggiungi» porta il confronto a «112,8 71,4 45,1 56,4 28,2»; la
        riconciliazione dice «5 blocchi tracciati su 2 foto»; misure scritte a mano non si sostituiscono senza chiedere.
    ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
@@ -52,6 +52,7 @@ const DIFETTI = [
   [PAGINA, "if(_foto.corrente.length) _foto.corrente.pop(); else", "if(_foto.corrente.length) _foto.corrente=[]; else"],
   [PAGINA, "$('fotoTogliScale').onclick=()=>{ _foto.scale=[];", "$('fotoTogliScale').onclick=()=>{ "],
   [PAGINA, "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol/_FOTO_TOL.passo", "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol*_FOTO_TOL.passo"],
+  [PAGINA, "misurata:_measDist ? {", "misurata:false ? {"],
 ];
 
 const colpiti = new Set();
@@ -206,6 +207,14 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await premi("fotoUsa"); await pg.waitForTimeout(300);
   const campo = await pg.evaluate(() => document.getElementById("meas-in").value);
   dice(campo === "112,8 71,4 45,1", `⛔ «Usa queste misure» manda «112,8 71,4 45,1» al confronto`, campo);
+  /* il report stampato (window.open finto: il foglio si raccoglie com'è scritto) porta la pezzatura misurata */
+  const rep = await pg.evaluate(() => { let doc = ""; const vero = window.open;
+    window.open = () => ({ document: { write: (h) => { doc += h; }, close() {} }, focus() {}, print() {} });
+    const r = document.getElementById("btn-report"); if (r) r.click(); window.open = vero;
+    const t = doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const i = t.indexOf("Pezzatura misurata sul cumulo"); return i < 0 ? "" : t.slice(i, i + 260); });
+  dice(/Pezzatura misurata sul cumulo \(dopo lo sparo\) x50 misurato 85,5 cm — da 3 blocchi tracciati sulla foto/.test(rep) && /non vagliatura/.test(rep),
+    `⛔ il report stampato porta la pezzatura misurata: «x50 misurato 85,5 cm — da 3 blocchi tracciati sulla foto», e che non è una vagliatura`, rep);
   /* ⏱️ 09/12 — una SECONDA foto della stessa volata si AGGIUNGE (la prima non si perde) */
   const png2 = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 2000; c.height = 1500; const x = c.getContext("2d");
     x.fillStyle = "rgb(100,100,100)"; x.fillRect(0, 0, 2000, 1500); x.fillStyle = "rgb(200,200,200)"; x.fillRect(600, 400, 200, 200); x.fillRect(1200, 800, 100, 100);
@@ -255,9 +264,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 38;
+const ATTESE = 40;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (19 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (20 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

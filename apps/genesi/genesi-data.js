@@ -5374,7 +5374,7 @@ const _UNITA_FOGLIO = /(?<![\w.,])(\d[\d.,]*) (mm\/s|Hz|ms|kg\/m³|kg|m³|cm|mm|
 const _legaUnita = (h) => String(h).replace(_UNITA_FOGLIO, '<span class="nu">$1 $2</span>');
 const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
 export function foglioReportVolata(progetto, daPagina){
-  const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, generato:now } = daPagina, g = measureGeom2D(D2);
+  const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, misurata:_rMis, generato:now } = daPagina, g = measureGeom2D(D2);
   /* ⛔ QUESTA ERA LA SECONDA DELLE TRE COPIE della formula del costo, e il
      foglio è la cosa che si porta in cava: `kgTot = nf*D2.kg` con una carica
      per foro illeggibile faceva zero, e la sezione «Stima economica»
@@ -5571,6 +5571,21 @@ export function foglioReportVolata(progetto, daPagina){
       : _ricCampo.nMisfire
         ? [['<b style="color:#c0392b">Misfire dichiarati</b>', '<b style="color:#c0392b">'+_ricPlur(_ricCampo.nMisfire,'foro','fori')+'</b>: '+_ricCampo.foriMisfire.map(esc).join(', ')+'. Prima di avvicinarsi, seguire la procedura di sicurezza per un colpo inesploso.']]
         : [['Misfire dichiarati', 'Nessuno (consuntivo tracciato, '+gnum(_ricCampo.foriReg,0)+'/'+gnum(_ricCampo.foriTot,0)+' fori registrati).']]);
+  /* ⏱️ 09/12 — LA PEZZATURA MISURATA SUL CUMULO, se c'è. Stessa ragione dell'esito da Campo qui sopra: è un dato già
+     in casa (il confronto con le misure del cumulo, scritte o tracciate sulle foto) e un rapporto ristampato DOPO la
+     misura non può tacerlo. Silenziosa quando non ci sono misure: è il rapporto stampato prima dello sparo. Lo scarto
+     si scrive solo se la previsione c'è (un'assenza non è uno scarto zero), e la provenienza è la stessa frase che
+     va nello storico e nel CSV della riconciliazione (`descriviX50Da`). */
+  const _misOk = !!_rMis && typeof _rMis.x50 === 'number' && Number.isFinite(_rMis.x50);
+  const _x50Prev = (k && k.fragCalcolabile !== false) ? _cmpNum(k.x50) : null;
+  const _repMis = !_misOk ? '' : sec('Pezzatura misurata sul cumulo (dopo lo sparo)', [
+    ['x50 misurato', gfix(_rMis.x50, 1) + ' cm' + (descriviX50Da(_rMis) ? ' — da ' + esc(descriviX50Da(_rMis)) : '')],
+    ['x50 previsto', _x50Prev !== null && _x50Prev > 0
+      ? gfix(_x50Prev, 1) + ' cm · scarto ' + gseg((_rMis.x50 - _x50Prev) / _x50Prev * 100, 0) + '%'
+      : '<i>non calcolabile</i>: la previsione della pezzatura non c\'è, quindi lo scarto non si calcola'],
+    ['Come si legge', _rMis.foto
+      ? 'Stima assistita da foto, non vagliatura: i pezzi più piccoli del blocco più piccolo contornato non sono misurati, e senza una taratura sul vaglio l\'x50 da foto tende a uscire più grande del vero.'
+      : 'Misure scritte sul cumulo: un campione, pesato per volume — non un\'analisi granulometrica strumentale.']]);
   /* LA FIRMA (G8, prima fetta — 14/09, da docs/RICERCA_CONTINUA_GENESI.md,
      "che cosa contiene davvero un rapporto di volata", 13/09): il modulo
      Pennsylvania ("Blaster's Report") e AS 2187-2 chiedono entrambi nome e
@@ -5624,6 +5639,7 @@ export function foglioReportVolata(progetto, daPagina){
     +'<h1>Report volata — Genesi</h1><div class="sub">Generato il '+esc(now)+' · progetto/stima, non misura di campo</div>'
     +body
     +_rTabFori
+    +_repMis
     +_repEsito
     +firma
     +'<div class="foot">Genesi è un simulatore di progettazione. Le previsioni (frammentazione, vibrazioni, flyrock) derivano da modelli empirici (Kuz-Ram/Swebrec, scaled-distance) e sono STIME, non misure certificate: vanno verificate sul campo. Per la frammentazione la letteratura indica un errore atteso dell\'ordine del ±50% per i modelli di questa famiglia senza calibrazione di sito (Sanchidrián & Ouchterlony 2017): usa la Riconciliazione per calibrare sulla tua cava. La stima economica è un ordine di grandezza (non include manodopera, ammortamenti, oneri).</div>'

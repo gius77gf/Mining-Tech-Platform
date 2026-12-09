@@ -18028,7 +18028,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
   test("⛔ Genesi · il report stampato compone la sezione sull'esito della detonazione (G55)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     /* ⏱️ 28/11: il foglio lo compone `foglioReportVolata` (genesi-data.js); `_ricCampo` è il consuntivo che la pagina gli passa (`campo:`) */
-    ok(/const _repEsito = !_ricCampo \? '' : sec\('Esito della detonazione/.test(_corpoFoglioReport()) && /campo:_ricCampo \} = daPagina|campo:_ricCampo, generato:now \} = daPagina/.test(_corpoFoglioReport()) && /campo:_ricCampo, generato:/.test(pag),
+    ok(/const _repEsito = !_ricCampo \? '' : sec\('Esito della detonazione/.test(_corpoFoglioReport()) && /campo:_ricCampo, misurata:_rMis, generato:now \} = daPagina/.test(_corpoFoglioReport()) && /campo:_ricCampo,\s+misurata:_measDist/.test(pag),
       "silenziosa se non è mai stato importato nessun consuntivo — non un'omissione, non c'è ancora niente da sapere");
     eq((_corpoFoglioReport().match(/\+_repEsito\n\s*\+firma/g) || []).length, 1, "inserita nel documento, prima della firma");
   });
@@ -44514,7 +44514,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/const _rLarga=Math\.max\(320, Math\.min\(680, \(window\.innerWidth\|\|720\)-32\)\);\n  const doc=foglioReportVolata\(D2, \{[^}]*larghezza:_rLarga,/.test(pag) && /larghezza:_rLarga, [^}]*\} = daPagina/.test(_corpoFoglioReport())
       && /  const _rPianta=piantaPerFoglio\(D2, \{ larghezza:_rLarga \}\), _rTabFori=tabellaForiPerFoglio\(D2\.holes, D2\);/.test(_corpoFoglioReport()),
       "⛔ il foglio compone pianta e tabella dal PROGETTO (`D2`), non dalla tela: né la vista né gli strati nascosti entrano; la larghezza è quella della finestra");
-    ok(/\(_rPianta \? '<h2>Pianta della volata<\/h2>'\+_rPianta : ''\)\n   \+_fuoriSez\n   \+sec\('Geometria',/.test(_corpoFoglioReport()) && /    \+body\n    \+_rTabFori\n    \+_repEsito\n    \+firma/.test(_corpoFoglioReport()), "la pianta apre il foglio, la tabella dei fori sta dopo le sezioni e prima della firma");
+    ok(/\(_rPianta \? '<h2>Pianta della volata<\/h2>'\+_rPianta : ''\)\n   \+_fuoriSez\n   \+sec\('Geometria',/.test(_corpoFoglioReport()) && /    \+body\n    \+_rTabFori\n    \+_repMis\n    \+_repEsito\n    \+firma/.test(_corpoFoglioReport()), "la pianta apre il foglio, la tabella dei fori sta dopo le sezioni e prima della firma");
     ok(/'\.tfs\{overflow-x:auto\}@media\(max-width:560px\)\{table\.tf\{font-size:10px\}/.test(_corpoFoglioReport()), "sullo schermo stretto la tabella si stringe, e dove non basta scorre nel suo riquadro invece di far scorrere la pagina");
   });
   test("⛔ Genesi · la MIC dice quali fori la formano e quando: una sola funzione conta le finestre, e la frase non dice più di quello che sa", () => {
@@ -44894,8 +44894,22 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([genesi.foglioReportVolata(d, DA(d, {})) === doc, /new Date|toLocaleString|window\.|document\.|micDaMostrare|ppvSite\(|computeKPI/.test(_tok.senzaCommenti(_corpoFoglioReport()))], [true, false], "⛔ la funzione è PURA: né orologio né finestra né pagina — lo stesso ingresso dà lo stesso foglio");
     /* la pagina: raccoglie, chiede il foglio, lo apre */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/const doc=foglioReportVolata\(D2, \{ k, E, I, R, mic:micDaMostrare\(\), sito:ppvSite\(\), larghezza:_rLarga, campo:_ricCampo, generato:new Date\(\)\.toLocaleString\('it-IT'\) \}\);\n  const w=window\.open\('','_blank'\);/.test(pag), "la pagina raccoglie quello che solo lei sa, chiede il foglio al modulo e lo apre");
+    ok(/const doc=foglioReportVolata\(D2, \{ k, E, I, R, mic:micDaMostrare\(\), sito:ppvSite\(\), larghezza:_rLarga, campo:_ricCampo,\n    misurata:_measDist \? \{ x50:_measDist\.x50, n:_measDist\.n, foto:!!_measDist\.daFoto, nFoto:_measDist\.nFoto\|\|0 \} : null, generato:new Date\(\)\.toLocaleString\('it-IT'\) \}\);\n  const w=window\.open\('','_blank'\);/.test(pag), "la pagina raccoglie quello che solo lei sa, chiede il foglio al modulo e lo apre");
     eq([/<title>Report volata Genesi<\/title>/.test(pag), /Stima economica \(ordine di grandezza\)/.test(pag), /const _fpSez=/.test(pag)], [false, false, false], "⛔ e nella pagina il foglio non c'è più: non è rimasta una seconda copia");
+    /* ⏱️ 09/12 — la pezzatura misurata sul cumulo: c'è solo se ci sono misure, e dice da dove vengono */
+    { const T = "Pezzatura misurata sul cumulo (dopo lo sparo)";
+      ok(!titoli(doc).includes(T), "senza misure la sezione non c'è: è il rapporto stampato prima dello sparo");
+      const dm = genesi.foglioReportVolata(d, DA(d, { misurata: { x50: 33.6, n: 42, foto: true, nFoto: 2 } })), Sm = sezioni(dm);
+      ok(titoli(dm).includes(T), "⛔ con le misure la sezione c'è");
+      eq(Sm[T] && Sm[T]["x50 misurato"], "33,6 cm — da 42 blocchi tracciati su 2 foto", "⛔ l'x50 misurato con la sua provenienza, la stessa frase dello storico");
+      ok(Sm[T] && /^28,0 cm · scarto \+20%$/.test(Sm[T]["x50 previsto"]), "e lo scarto contro il previsto (28 → 33,6: +20%)");
+      ok(Sm[T] && /non vagliatura/.test(Sm[T]["Come si legge"]), "e dalla foto dice che non è una vagliatura");
+      const dn = genesi.foglioReportVolata(d, DA(d, { k: K({ x50: null, fragCalcolabile: false }), misurata: { x50: 33.6, n: 6, foto: false } })), Sn = sezioni(dn);
+      ok(Sn[T] && /non calcolabile/.test(Sn[T]["x50 previsto"]) && !/scarto [+\-−]?\d/.test(Sn[T]["x50 previsto"]), "⛔ senza previsione lo scarto non si inventa: «non calcolabile»");
+      eq(Sn[T] && Sn[T]["x50 misurato"], "33,6 cm — da 6 misure sul cumulo", "e le misure scritte si chiamano così");
+      ok([NaN, null, undefined, "33"].every((x) => !titoli(genesi.foglioReportVolata(d, DA(d, { misurata: { x50: x, n: 3 } }))).includes(T)), "un x50 che non è un numero non apre la sezione");
+      const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+      ok(/misurata:_measDist \? \{ x50:_measDist\.x50, n:_measDist\.n, foto:!!_measDist\.daFoto, nFoto:_measDist\.nFoto\|\|0 \} : null/.test(pag), "la pagina passa al foglio le misure del confronto, con la provenienza"); }
   });
 
   test("⛔ Genesi · micDaMostrareDi: il punto unico in cui si decide che cosa fare di una MIC, chiamato da node", () => {
