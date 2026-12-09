@@ -55,6 +55,10 @@ const MODULI = [
    `sonda-vuoto.mjs`, una riga che scusa un caso che non si presenta più viene
    segnalata: se qualcuno collega una di queste, il conto scende e si vede. */
 const ACCETTATE = new Map([
+  ["apps/genesi/genesi-data.js|misuraFotoFrammenti",
+    "DA COLLEGARE (09/12), e subito: è la misura assistita della pezzatura da foto. La funzione è entrata col suo "
+    + "conto e le sue prove; la finestra «Misura dalla foto» che la chiama è l'unità successiva. Quando la pagina "
+    + "la usa, questa riga diventa inutile e il controllo lo dice: va tolta."],
   ["apps/conti/conti-data.js|descriviScaglione",
     "SUPERATA. Sembrava «una frase che il prodotto calcola e non mostra»: NON lo è, e la differenza l'ha "
     + "detta solo l'apertura del codice. La pagina ha `spiegaScaglioneRiga`, che dice la stessa cosa e in "

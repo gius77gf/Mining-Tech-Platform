@@ -4303,6 +4303,60 @@ export function misureScritte(testo){
   esito.nota = note.join(' · ');
   return esito;
 }
+/* ⏱️ 09/12 — LA MISURA ASSISTITA DELLA PEZZATURA DA FOTO (P2.1 della roadmap dei concorrenti; il fondatore il 09/12:
+   «vai avanti con lo sviluppo»). Non è un'analisi d'immagine automatica: l'operatore TRACCIA i blocchi sulla foto del
+   cumulo e una misura di riferimento di lunghezza nota; queste due funzioni trasformano quei tracciati in dimensioni in
+   cm, che entrano nella stessa `x50DaMisure` delle misure scritte a mano (curva pesata per volume, d³).
+   Le scelte vengono da `reports/Dimensione dei frammenti da foto.md` (09/12):
+     · la dimensione di un blocco è il diametro del cerchio di area uguale, d = √(4A/π): è quella di WipFrag (Maerz
+       1996, letto), e non suppone niente sulla forma. Il peso d³ equivale a V ∝ A^1,5, il volume che usano i sistemi
+       commerciali (in una curva in percentuale il coefficiente si cancella);
+     · la scala è un segmento di lunghezza nota; con DUE segmenti (in alto e in basso nel cumulo) la scala varia in modo
+       lineare con l'altezza nell'immagine, come le «due scale» di Split. Lo scarto fra le due si dichiara, e si
+       contano i blocchi che cadono fuori dai due segmenti (lì la scala è estrapolata);
+     · quello che una misura così NON può dire si dichiara: il blocco più piccolo tracciato è il taglio sotto il quale
+       i fini non si vedono (`taglioFini`), e un segmento illeggibile non diventa una scala qualunque.
+   Un tracciato con meno di tre punti, un punto che non è un numero o area zero non si misura: si conta in `scartati`. */
+const _finFoto = (v) => typeof v === 'number' && Number.isFinite(v);
+export function areaPoligono(pts){
+  if(!Array.isArray(pts) || pts.length < 3) return null;
+  let s = 0;
+  for(let i=0;i<pts.length;i++){ const p=pts[i], q=pts[(i+1)%pts.length];
+    if(!p || !q || !_finFoto(p.x) || !_finFoto(p.y) || !_finFoto(q.x) || !_finFoto(q.y)) return null;
+    s += p.x*q.y - q.x*p.y; }
+  return Math.abs(s)/2;
+}
+function _centroideFoto(pts){ let x=0,y=0; for(const p of pts){ x+=p.x; y+=p.y; } return { x:x/pts.length, y:y/pts.length }; }
+function _scalaFoto(s){ if(!s || !s.a || !s.b || !_finFoto(s.a.x)||!_finFoto(s.a.y)||!_finFoto(s.b.x)||!_finFoto(s.b.y)) return null;
+  const px = Math.hypot(s.b.x-s.a.x, s.b.y-s.a.y), cm = +s.cm;
+  if(!(px > 0) || !_finFoto(cm) || !(cm > 0)) return null;
+  return { cmPx: cm/px, y: (s.a.y+s.b.y)/2 }; }
+export function misuraFotoFrammenti(inp){
+  const fr = (inp && inp.frammenti) || [], sc = ((inp && inp.scale) || []).map(_scalaFoto);
+  const esito = { misure:[], frammenti:fr.length, scartati:0, scartoScale:null, taglioFini:null, fuoriScale:0, calcolabile:false, che:'', come:'' };
+  const buone = sc.filter(Boolean);
+  if(!buone.length){ esito.che = (inp && inp.scale && inp.scale.length) ? 'la misura di riferimento non si legge (lunghezza zero o centimetri mancanti)' : 'manca la misura di riferimento';
+    esito.come = 'Traccia sulla foto un oggetto di lunghezza nota e scrivi quanti centimetri è lungo.'; return esito; }
+  if(sc.length > 1 && buone.length < sc.length){ esito.che='una delle due misure di riferimento non si legge'; esito.come='Correggila o toglila.'; return esito; }
+  buone.sort((p,q)=>p.y-q.y);
+  if(buone.length === 2) esito.scartoScale = Math.abs(buone[1].cmPx-buone[0].cmPx)/Math.min(buone[0].cmPx,buone[1].cmPx)*100;
+  const cmPxA = (y) => { if(buone.length === 1) return buone[0].cmPx;
+    const [s0,s1] = buone; if(s1.y === s0.y) return (s0.cmPx+s1.cmPx)/2;
+    const t = (y - s0.y)/(s1.y - s0.y); return s0.cmPx + t*(s1.cmPx - s0.cmPx); };
+  for(const f of fr){
+    const a = areaPoligono(f);
+    if(!(a > 0)){ esito.scartati++; continue; }
+    const c = _centroideFoto(f); const k = cmPxA(c.y);
+    if(buone.length === 2 && (c.y < buone[0].y || c.y > buone[1].y)) esito.fuoriScale++;
+    if(!(k > 0)){ esito.scartati++; continue; }
+    const acm = a * k * k;
+    esito.misure.push(+Math.sqrt(4*acm/Math.PI).toFixed(3));
+  }
+  if(esito.misure.length < 2){ esito.che = esito.misure.length ? 'c’è un solo blocco misurabile' : 'nessun blocco misurabile'; esito.come='Traccia almeno due blocchi (la letteratura ne chiede centinaia).'; return esito; }
+  esito.taglioFini = Math.min(...esito.misure);
+  esito.calcolabile = true;
+  return esito;
+}
 export function x50DaMisure(misure){
   const v=(misure||[]).filter(x=>x>0).sort((a,b)=>a-b);
   if(v.length<2) return null;

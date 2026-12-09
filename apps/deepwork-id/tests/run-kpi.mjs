@@ -28088,6 +28088,48 @@ console.log("\n— Campo: i file che escono —");
     eq(v.x50DaMisure([5]), null, "un pezzo solo non è una distribuzione");
     eq(v.x50DaMisure([]), null); eq(v.x50DaMisure(null), null, "niente misure: null, non un x50 da zero pezzi");
   });
+  /* ⏱️ 09/12 — la misura ASSISTITA dalla foto: tracciati in pixel → dimensioni in cm (cerchio di area uguale) */
+  test("⛔ Genesi · areaPoligono: l'area di un tracciato, null quando non è un poligono", () => {
+    const q = (x, y, l) => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + l }, { x, y: y + l }];
+    eq(v.areaPoligono(q(0, 0, 10)), 100, "un quadrato di 10 px: 100");
+    eq(v.areaPoligono([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }]), 6, "un triangolo 4×3: 6");
+    eq(v.areaPoligono([...q(0, 0, 10)].reverse()), 100, "girato al contrario è la stessa area, non un'area negativa");
+    eq(v.areaPoligono([{ x: 0, y: 0 }, { x: 1, y: 1 }]), null, "due punti non sono un'area");
+    eq(v.areaPoligono([{ x: 0, y: 0 }, { x: NaN, y: 1 }, { x: 1, y: 1 }]), null, "un punto che non è un numero: null, non un'area falsa");
+    eq(v.areaPoligono(null), null);
+  });
+  test("⛔ Genesi · misuraFotoFrammenti: la dimensione è il cerchio di area uguale, sulla scala segnata", () => {
+    const q = (x, y, l) => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + l }, { x, y: y + l }];
+    const s1 = { a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, cm: 50 };             // 0,5 cm per pixel
+    const r = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20), q(50, 50, 40), [{ x: 0, y: 0 }, { x: 1, y: 1 }]], scale: [s1] });
+    eq(r.calcolabile, true);
+    eq(r.misure, [11.284, 22.568], "10×10 cm → √(400/π) = 11,284 cm; 20×20 → 22,568 (il doppio, non il quadruplo)");
+    eq(r.scartati, 1, "il tracciato da due punti è contato, non misurato");
+    eq(r.taglioFini, 11.284, "il blocco più piccolo tracciato è il taglio sotto il quale i fini non si vedono");
+    eq(r.scartoScale, null, "con una scala sola non c'è uno scarto fra scale");
+    eq(v.x50DaMisure(r.misure).n, 2, "le misure entrano nella stessa curva di quelle scritte a mano");
+  });
+  test("⛔ Genesi · misuraFotoFrammenti: due scale, lineari con l'altezza; fuori dai due segmenti si conta", () => {
+    const q = (x, y, l) => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + l }, { x, y: y + l }];
+    const alto = { a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, cm: 50 }, basso = { a: { x: 0, y: 200 }, b: { x: 100, y: 200 }, cm: 100 };
+    const r = v.misuraFotoFrammenti({ frammenti: [q(0, 90, 20), q(0, 290, 20)], scale: [basso, alto] });
+    eq(r.misure, [16.926, 28.209], "a metà altezza 0,75 cm/px (225 cm² → 16,926); sotto il segmento basso la scala si estrapola a 1,25");
+    eq(r.scartoScale, 100, "le due scale differiscono del 100%: si dichiara");
+    eq(r.fuoriScale, 1, "un blocco cade fuori dai due segmenti");
+  });
+  test("⛔ Genesi · misuraFotoFrammenti: senza una scala leggibile non c'è una misura", () => {
+    const q = (x, y, l) => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + l }, { x, y: y + l }];
+    const senza = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20), q(0, 0, 30)], scale: [] });
+    eq([senza.calcolabile, senza.misure.length, senza.che], [false, 0, "manca la misura di riferimento"]);
+    const zero = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20), q(0, 0, 30)], scale: [{ a: { x: 5, y: 5 }, b: { x: 5, y: 5 }, cm: 50 }] });
+    eq([zero.calcolabile, zero.misure.length], [false, 0], "un segmento lungo zero non è una scala (1 cm per pixel inventato)");
+    const senzaCm = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20), q(0, 0, 30)], scale: [{ a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, cm: null }] });
+    eq(senzaCm.calcolabile, false, "i centimetri mancanti non diventano zero né uno");
+    const unaRotta = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20), q(0, 0, 30)], scale: [{ a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, cm: 50 }, { a: { x: 0, y: 0 }, b: { x: 0, y: 0 }, cm: 50 }] });
+    eq(unaRotta.calcolabile, false, "con due scale e una illeggibile non si usa in silenzio l'altra");
+    const unBlocco = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20)], scale: [{ a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, cm: 50 }] });
+    eq([unBlocco.calcolabile, unBlocco.misure.length], [false, 1], "un blocco solo: la misura c'è, la curva no");
+  });
   test("⛔ Genesi · G22: nella pagina il conto non c'è più, e i due nomi restano come legame", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/0\.06\*\(/g) || []).length, 0, "la formula di Lilly non è più scritta nella pagina");
