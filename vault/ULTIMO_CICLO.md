@@ -1,7 +1,9 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Wed Dec  9 12:45:52 UTC 2026
-- **Commit di partenza:** cb609c44
+- **Avvio (UTC, da `date -u`):** Wed Dec  9 18:12:17 UTC 2026 (il ciclo è stato lanciato alle 15:45; la sessione era
+  ancora al lavoro sul ciclo precedente, quindi parte adesso)
+- **Commit di partenza:** 9c2b27b5
 - **Ambito:** solo Genesi.
-- **Che cosa sto per fare:** nessuna risposta del fondatore (le tre decisioni di sicurezza 33, 66, 89 sono in cima a
-  DECISIONI_WEEKEND). Controllo che il giro node resti verde; nessun lavoro di Genesi senza decisione è aperto.
+- **Che cosa sto per fare:** il giro completo dei banchi di Genesi sulla copia del committato (dopo la misura dalla
+  foto, il Tocco, più foto per volata e il regolatore della qualità), e intanto la prossima unità di Genesi che non
+  dipende da una decisione aperta (33, 66, 89, 90, 34 LAZ, assi del rilievo).
