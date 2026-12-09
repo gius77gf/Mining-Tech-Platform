@@ -81,6 +81,13 @@ const KO = /^\s*(✗|KO\b)/;
    ingannare da un registro, si chiede subito CHI ALTRO scrive in quel
    registro.** Qui la risposta mancante non era il runner: erano i banchi. */
 const CONTO_DEL_BANCO = /^\s*✗\s*\d+\s+verifiche passate,\s*\d+\s+fallite/;
+/* ⛔ 09/12 — UNA PASSATA CHE MUORE ALL'AVVIO NON HA KO E NON DICE «NON HO GUARDATO»: DICE UN ERRORE DI NODE.
+   Misurato su un giro breve: due passate del «Tocco» si sono fermate a `listen EADDRINUSE` (la porta del banco era
+   presa da un lancio a mano dello stesso banco) e il lettore rispondeva «nessuna riga: nessun banco ha dichiarato di
+   non aver guardato qualcosa» e «nessun KO nelle passate sane» — vero alla lettera, e quelle due passate NON AVEVANO
+   GUARDATO NIENTE. Il runner le contava «da guardare»; il lettore non diceva perché. Si riconosce l'errore che Node
+   stampa a colonna zero (`Error: …`, `TypeError: …`), non dentro le righe dei banchi, che sono rientrate. */
+const ERRORE_DI_NODE = /^(?:[A-Z][A-Za-z]*)?Error(?: \[[A-Z_]+\])?: /;
 /* Il commit che il giro ATTESTA: `tutti.mjs` lo scrive nella prima riga, perché
    serve una copia immobile del committato per misurare. */
 const ATTESTA = /gira(?:ndo)? su una COPIA di ([0-9a-f]{7,40})\b/;
@@ -93,7 +100,7 @@ export function leggiGiro(testo) {
   for (const r of righe) {
     const m = INTESTAZIONE.exec(r);
     if (m) {
-      corrente = { nome: m[1], controprova: dentroControprova, ripetizione: NOME_RIEPILOGO.test(m[1]), ko: [], ciechi: [] };
+      corrente = { nome: m[1], controprova: dentroControprova, ripetizione: NOME_RIEPILOGO.test(m[1]), ko: [], ciechi: [], errore: null };
       sezioni.push(corrente); continue;
     }
     /* la chiusura si legge ANCHE senza una sezione aperta: è il runner a
@@ -104,6 +111,7 @@ export function leggiGiro(testo) {
     if (DICHIARA_CONTROPROVA.test(r)) { corrente.controprova = true; dentroControprova = true; continue; }
     if (DICHIARA_RIPETIZIONE.test(r)) { corrente.ripetizione = true; continue; }
     if (CONTO_DEL_BANCO.test(r)) { (corrente.conti = corrente.conti || []).push(r.trim()); continue; }
+    if (ERRORE_DI_NODE.test(r)) { if (!corrente.errore) corrente.errore = r.trim(); continue; }
     if (KO.test(r)) corrente.ko.push(r.trim());
     else if (NON_GUARDATO.test(r)) corrente.ciechi.push(r.trim());
   }
@@ -199,6 +207,12 @@ if (process.argv.includes("--controprova")) {
   ].join("\n");
   const r = leggiGiro(finto);
   const male = [];
+  /* ⛔ la passata morta all'avvio: niente KO, niente «non ho guardato», solo l'errore di Node a colonna zero */
+  const morta = leggiGiro(["════════ il contorno assistito ════════", "node:net:1941", "Error: listen EADDRINUSE: address already in use 0.0.0.0:9788",
+    "    at Server.setupListenHandle", "════════ un altro ════════", "  ok  tutto bene", "  KO  frase con Error: dentro, ma rientrata"].join("\n"));
+  if (!morta.sezioni[0] || !/EADDRINUSE/.test(morta.sezioni[0].errore || "")) male.push("una passata morta all'avvio non viene riconosciuta: il suo errore non è stato raccolto");
+  if (morta.sezioni[1] && morta.sezioni[1].errore) male.push("un «Error:» dentro una riga RIENTRATA di un banco è stato preso per un errore di Node");
+  if (morta.sezioni[1] && morta.sezioni[1].ko.length !== 1) male.push("la riga KO rientrata che contiene «Error:» deve restare un KO");
   /* ⛔ GLI ORARI, nei TRE stati — e il terzo è quello che conta: senza le righe
      nuove il lettore deve dire «non lo so», non inventare un'ora. È il difetto
      del 09/08 (sei checkpoint con «dalle 07:55Z» invece di 06:56Z) messo sotto
@@ -337,6 +351,8 @@ if (!eta.noto) {
 console.log(`\n══ 1. QUELLO CHE IL GIRO NON HA GUARDATO — si legge PRIMA dei KO ══`);
 let ciechiTot = 0;
 for (const s of r.sane) for (const c of s.ciechi) { ciechiTot++; console.log(`  [${s.nome}] ${c}`); }
+/* le passate morte con un errore, controprove comprese: una controprova che non è partita non ha provato niente */
+for (const s of r.sezioni) if (s.errore && !s.ripetizione) { ciechiTot++; console.log(`  [${s.nome}] ⛔ si è fermata con un errore PRIMA di guardare: ${s.errore.slice(0, 160)}`); }
 if (!ciechiTot) console.log("  (nessuna riga: nessun banco ha dichiarato di non aver guardato qualcosa)");
 
 console.log(`\n══ 2. I KO VERI — fuori le controprove (rosso voluto) e il riepilogo finale (già contato) ══`);
