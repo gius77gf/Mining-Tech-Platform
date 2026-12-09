@@ -4017,6 +4017,11 @@
   per correggere, un tocco su un blocco già tracciato non lo conta due volte. Ricerca prima: `reports/Contorno assistito
   dei blocchi.md` (nessun metodo pubblicato prende bene un blocco di cumulo con un tocco solo). Banco nuovo
   `genesi-foto-tocco.mjs` 18/18, controprova 14 KO. Commit `d3fb8b9a`.
+  ⏱️ *09/12, dopo:* il Tocco regge la **grana** della roccia (lisciatura 3×3 + anello del bordo rimesso; misurato su
+  un cumulo sintetico con la verità per pixel: grana σ=12 da 0/58 a 57/58 blocchi buoni al primo tocco —
+  `tests/misura-tocco-cumulo.mjs`, commit `6b9990de`); «Carica foto» chiede prima di buttare via i blocchi tracciati
+  (`27ff932c`). La **zona dei fini** è una scelta di prodotto: decisione **90**. Giro Genesi completo su `465f9afd`:
+  227 a posto, 0 da guardare.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
