@@ -121,7 +121,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 #cams .k{color:var(--mut2);font-size:10px;margin-left:6px}
 /* ---- params panel ---- */
 #params{top:60px;left:16px;width:248px;background:rgba(16,13,7,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,171,0,.22);
-  border-radius:14px;padding:13px;max-height:calc(100vh - 200px);overflow-y:auto;box-shadow:0 0 40px rgba(255,171,0,.08),0 10px 34px rgba(0,0,0,.45)}
+  border-radius:14px;padding:13px;max-height:calc(100vh - 260px);overflow-y:auto;box-shadow:0 0 40px rgba(255,171,0,.08),0 10px 34px rgba(0,0,0,.45)}
+/* ⏱️ 09/12 — `100vh − 260px`, non più `− 200`: il pannello parte a 60 px, la barra del tempo del 3D sta a 80 px dal fondo ed
+   è alta ~105, quindi comincia a `100vh − 185`. Con `− 200` il pannello finiva a `100vh − 140` e, su ogni schermo più
+   stretto di ~1450 px (la barra è larga 920 e centrata), il suo angolo in basso a destra stava SOTTO la barra: il bordo
+   dei campi in fondo — «Vento», e quelli che ci passano scorrendo — non si toccava. Adesso finisce 15 px sopra.
+   Banco: `genesi-pannello-tocca.mjs` (1280×720: 6 campi coperti prima, 1366×860: 3). */
 #params h2{font-family:'Barlow Condensed';font-weight:600;font-size:15px;letter-spacing:.08em;
   color:var(--cu);text-transform:uppercase;margin-bottom:10px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
