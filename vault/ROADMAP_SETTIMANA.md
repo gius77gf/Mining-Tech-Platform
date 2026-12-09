@@ -4043,7 +4043,11 @@
   «oggi 58,0 / kg/foro» e «~11,0 / mm/s» nel riquadro dell'obiettivo di pezzatura — a 320 e perfino a 1366 px — e il
   banco nato da lei, alla prima passata, «Ø102 / mm» nell'avviso del confronto spalla a 390. La regola del foglio
   stampato (`legaUnita`) sale a funzione esportata, conosce `kg/foro` e `ms/m` e non tocca il testo dentro i tag;
-  banco nuovo `genesi-unita-schermo` (quattro larghezze × tre stati, 13 prove, controprova 3 KO).
+  banco nuovo `genesi-unita-schermo`. Allargato poi al confronto A/B e alle finestre del 3D: «24 · 1.392 / kg» (320
+  px) e «lim 15,0 / mm/s» (390) nella finestra A/B, curati con la stessa funzione; ogni finestra si guarda DENTRO di
+  sé, coi minimi misurati (il sismogramma resta fuori: 0 coppie da giudicare). 29 prove, controprova 6 KO. Giro
+  completo di Genesi (copia di `15445c25`): 229 a posto, i 2 KO erano «Togli», più nuovo della copia; giro mirato
+  sulla copia di `0baf9cf1`: 19/0.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

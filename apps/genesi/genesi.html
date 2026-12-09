@@ -4849,8 +4849,9 @@ async function cmpRender(){
     +'<div style="color:#ffd54f;font-weight:700">A <span style="color:var(--mut);font-weight:400;font-size:11px">'+_rEsc(gdata(A.ts))+'</span></div>'
     +'<div style="color:#ffd54f;font-weight:700">B <span style="color:var(--mut);font-weight:400;font-size:11px">'+_rEsc(gdata(B.ts))+'</span></div>'
     +rows.map(r=>'<div style="color:var(--mut)">'+r[0]+'</div>'
-      +'<div style="'+(r[3]==='A'?'color:#66bb6a;font-weight:600':'')+'">'+r[1]+'</div>'
-      +'<div style="'+(r[3]==='B'?'color:#66bb6a;font-weight:600':'')+'">'+r[2]+'</div>').join('')
+      /* 09/12 — `legaUnita`: a 320 px «24 · 1.392 / kg», a 390 «lim 15,0 / mm/s» (banco genesi-unita-schermo) */
+      +'<div style="'+(r[3]==='A'?'color:#66bb6a;font-weight:600':'')+'">'+legaUnita(r[1])+'</div>'
+      +'<div style="'+(r[3]==='B'?'color:#66bb6a;font-weight:600':'')+'">'+legaUnita(r[2])+'</div>').join('')
     +'</div>'
     /* la ragione esce SOTTO le celle vuote, come la norma esce accanto al
        limite mancante nel CSV: una cella che dice «non calcolabile» senza

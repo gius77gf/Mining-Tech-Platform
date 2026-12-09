@@ -2,16 +2,21 @@
    ────────────────────────────────────────────────────────────────────────
    Uso:
      node genesi-unita-schermo.mjs [--porta=9824]
-     node genesi-unita-schermo.mjs --controprova   (toglie `legaUnita` dai riquadri dell'obiettivo e del confronto, e la regola `.nu`)
+     node genesi-unita-schermo.mjs --controprova   (toglie `legaUnita` dai riquadri dell'obiettivo, del confronto spalla e
+                                                    del confronto A/B, e la regola `.nu`)
 
    PERCHÉ ESISTE. `genesi-unita-a-capo` fa questa domanda al FOGLIO della volata; lo schermo non lo guardava nessuno.
    Una sonda sulle righe, dopo lo scatto della tabella del confronto spalla, ha trovato nel riquadro «Carica per un
    obiettivo di pezzatura» «oggi 58,0 / kg/foro» e «~11,0 / mm/s» a 320 px, e «58,0 / kg/foro» perfino a 1366; e alla
-   prima passata di questo banco, a 390 px, «(Ø102 / mm» nell'avviso sotto la tabella del confronto spalla. La cura
+   prima passata di questo banco, a 390 px, «(Ø102 / mm» nell'avviso sotto la tabella del confronto spalla; e,
+   allargato agli altri stati, «24 · 1.392 / kg» (320 px) e «lim 15,0 / mm/s» (390) nella finestra del confronto A/B. La cura
    è la stessa regola del foglio, salita a funzione esportata (`legaUnita` in genesi-data.js).
 
-   LA DOMANDA, a 320, 360, 390 e 1366 px, in tre stati: la pianta; la pianta coi riquadri aperti (scheda di un foro,
-   obiettivo di pezzatura, confronto spalla, spalla per foro); il 3D col pannello dei parametri. Si camminano i NODI
+   LA DOMANDA, a 320, 360, 390 e 1366 px, in sette stati: la pianta; la pianta coi riquadri aperti (scheda di un foro,
+   obiettivo di pezzatura, confronto spalla, spalla per foro); la finestra del confronto A/B; il 3D col pannello dei
+   parametri; e tre finestre che si aprono dal 3D (Riconciliazione, Legge di sito, Sentinella), ognuna guardata DENTRO
+   di sé. La finestra del sismogramma resta fuori di proposito: senza dati d'esempio ha 0 coppie su 65 parole, cioè
+   un verdetto su niente. Si camminano i NODI
    DI TESTO parola per parola con un `Range` (le parole non sono elementi) e una coppia «numero · unità» dello stesso
    blocco è a capo quando l'unità comincia SOTTO il fondo del numero — il fondo, non la cima, perché a schermo
    l'unità è spesso scritta più piccola (la lezione di `genesi-unita-a-capo`).
@@ -31,6 +36,8 @@ const DIFETTI = [
   // il riquadro dell'obiettivo senza `legaUnita`, e la pagina senza la regola che tiene insieme gli span: com'era fino al 09/12
   [PAGINA, "box.innerHTML=legaUnita('<div style=\"margin-top:8px;padding:9px 11px;", "box.innerHTML=('<div style=\"margin-top:8px;padding:9px 11px;"],
   [PAGINA, "box.innerHTML=legaUnita('<table class=\"cb-tab\"><caption>", "box.innerHTML=('<table class=\"cb-tab\"><caption>"],
+  [PAGINA, "+legaUnita(r[1])+'</div>'", "+r[1]+'</div>'"],
+  [PAGINA, "+legaUnita(r[2])+'</div>'", "+r[2]+'</div>'"],
   [PAGINA, "\n.nu{white-space:nowrap}", "\n"]];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -56,10 +63,10 @@ const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { k
 console.log(`\n════════ Genesi: a schermo un numero non va a capo senza la sua unità${CONTROPROVA ? " · controprova" : ""} ════════`);
 const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
 const errori = [];
-const RIGHE = () => {
+const RIGHE = (radice) => {
   const UNITA = /^(mm\/s|Hz|ms\/m|ms|kg\/foro|kg\/m³|kg|m³|m²|cm|mm|MPa|GPa|dB\(L\)|dB|m|t|%|g\/cm³|km|m\/s)[)\.,;:·]?$/;
   const NUM = /\d[\d.,]*\)?$/, ps = [];
-  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const tw = document.createTreeWalker((radice && document.getElementById(radice)) || document.body, NodeFilter.SHOW_TEXT);
   for (let t = tw.nextNode(); t; t = tw.nextNode()) {
     if (!t.parentElement || t.parentElement.closest("svg,style,script,canvas")) continue;
     const re = /\S+/g; let m;
@@ -106,6 +113,12 @@ for (const W of [320, 360, 390, 1366]) {
   const pieni = await pg.evaluate(() => ["d2-obiettivo-esito", "d2-confronta-esito", "d2-burden-esito"].filter((x) => (document.getElementById(x).textContent || "").trim().length > 20).length);
   if (pieni < 3) nonMisurati.push(`${W} px: solo ${pieni} riquadri su 3 hanno scritto un risultato`);
   giudica("pianta coi riquadri aperti", await pg.evaluate(RIGHE), 80);
+  // il confronto A/B: si salvano due progetti uguali e si apre la finestra
+  for (const x of ["cmpSaveA", "cmpSaveB", "cmpShow"]) { await pg.evaluate((id) => document.getElementById(id).click(), x); await pg.waitForTimeout(500); }
+  const ab = await pg.waitForFunction(() => getComputedStyle(document.getElementById("cmpModal")).display !== "none" && (document.getElementById("cmpBody").textContent || "").length > 200, null, { timeout: 5000 }).then(() => true, () => false);
+  if (!ab) nonMisurati.push(`${W} px: la finestra del confronto A/B non si è aperta`);
+  else giudica("finestra del confronto A/B", await pg.evaluate(RIGHE, "cmpModal"), 12);
+  await pg.evaluate(() => document.querySelectorAll(".gmodal").forEach((m) => { m.style.display = "none"; }));
   await pg.evaluate(() => document.getElementById("d2-cta").click());
   const tre = await pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 15000 }).then(() => true, () => false);
   if (!tre) { nonMisurati.push(`${W} px: il 3D non si è aperto`); await ctx.close(); continue; }
@@ -113,12 +126,21 @@ for (const W of [320, 360, 390, 1366]) {
   await pg.evaluate(() => { const x = document.getElementById("btnParams"); if (x && getComputedStyle(document.getElementById("params")).display === "none") x.click(); });
   await pg.waitForTimeout(600);
   giudica("3D col pannello dei parametri", await pg.evaluate(RIGHE), 5);
+  // tre finestre del 3D, una alla volta (ognuna si chiude prima di aprire la successiva). I minimi sono le coppie
+  // contate DENTRO la finestra il 09/12 (3, 1, 7): la domanda guarda la finestra, non la pagina dietro di lei.
+  for (const [id, fin, nome, minimo] of [["riconOpen", "riconModal", "Riconciliazione", 3], ["sitoOpen", "sitoModal", "Legge di sito", 1], ["sentOpen", "sentModal", "Sentinella", 6]]) {
+    await pg.evaluate((x) => { const e = document.getElementById(x); if (e) e.click(); }, id);
+    const aperta = await pg.waitForFunction((f) => getComputedStyle(document.getElementById(f)).display !== "none", fin, { timeout: 5000 }).then(() => true, () => false);
+    if (!aperta) nonMisurati.push(`${W} px: la finestra «${nome}» non si è aperta`);
+    else { await pg.waitForTimeout(300); giudica(`finestra «${nome}»`, await pg.evaluate(RIGHE, fin), minimo); }
+    await pg.evaluate(() => document.querySelectorAll(".gmodal").forEach((m) => { m.style.display = "none"; }));
+  }
   await ctx.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 13;
+const ATTESE = 29;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato unità a schermo (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (quattro larghezze × tre stati, gli errori)`);
+console.log(`\nRisultato unità a schermo (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (quattro larghezze × sette stati, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
