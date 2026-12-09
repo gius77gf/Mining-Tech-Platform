@@ -53,6 +53,7 @@ const DIFETTI = [
   [PAGINA, "$('fotoTogliScale').onclick=()=>{ _foto.scale=[];", "$('fotoTogliScale').onclick=()=>{ "],
   [PAGINA, "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol/_FOTO_TOL.passo", "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol*_FOTO_TOL.passo"],
   [PAGINA, "misurata:_measDist ? {", "misurata:false ? {"],
+  [PAGINA, "if(_nBordo) righe.push(", "if(false) righe.push("],
 ];
 
 const colpiti = new Set();
@@ -177,6 +178,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await tocca(60, 1080);
   const d = await stato();
   dice(nBl(d) === "3" && /tocca il bordo della foto/.test(d.st), `⛔ il blocco tagliato dal bordo si prende, e la finestra avvisa che la sua misura è per difetto`, d.st);
+  const bordo = await pg.evaluate(() => { const e = document.getElementById("fotoBordoTx"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
+  dice(/^1 blocco è tagliato dal bordo della foto: se ne vede solo una parte, quindi la sua misura è per difetto\.$/.test(bordo),
+    `⛔ e i risultati lo contano anche dopo, fra i blocchi tenuti: «1 blocco è tagliato dal bordo della foto…»`, bordo);
   /* un tocco su un blocco già tracciato */
   await tocca(1000, 700);
   const gT = await toastDice(/Questo blocco è già tracciato/), g = await leggi();
@@ -264,9 +268,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 40;
+const ATTESE = 42;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (20 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (21 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

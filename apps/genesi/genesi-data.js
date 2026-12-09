@@ -4565,6 +4565,15 @@ export function puntoNelPoligono(p, pts){
   return dentro;
 }
 
+/* ⏱️ 09/12 — UN BLOCCO TAGLIATO DAL BORDO DELLA FOTO SI MISURA PER DIFETTO: se ne vede solo una parte. Il modo «Tocco»
+   lo diceva per la proposta in corso e lo dimenticava al blocco dopo; i blocchi contornati a mano non lo dicevano mai.
+   Si decide dalla geometria, uguale per tutti e due: un vertice a meno di `margine` pixel dal bordo della foto. */
+export function bloccoSulBordo(pts, W, H, margine){
+  if (!Array.isArray(pts) || pts.length < 3 || !_finFoto(W) || !_finFoto(H) || W <= 0 || H <= 0) return false;
+  const m = _finFoto(margine) && margine >= 0 ? margine : 2;
+  return pts.some((p) => p && _finFoto(p.x) && _finFoto(p.y) && (p.x <= m || p.y <= m || p.x >= W - m || p.y >= H - m));
+}
+
 export function semplificaPoligono(pts, eps){
   if (!Array.isArray(pts) || pts.length < 4) return Array.isArray(pts) ? pts.slice() : [];
   const e = _finFoto(eps) && eps >= 0 ? eps : 1;

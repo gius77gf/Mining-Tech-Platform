@@ -1657,7 +1657,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, bloccoSulBordo, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          fileDeiFori, unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
@@ -3904,6 +3904,9 @@ function _fotoAggiorna(){
     const m=x50DaMisure(r.misure);
     righe.push('<div>x50 dalla foto <b style="color:#4fc3f7">'+gfix(m.x50,1)+' cm</b> su '+gnum(r.misure.length,0)+' '+plurale(r.misure.length,'blocco','blocchi')
       +' · il più piccolo tracciato '+gfix(r.taglioFini,1)+' cm</div>');
+    /* i blocchi tagliati dal bordo della foto: misura per difetto, si dichiara quanti sono */
+    const _nBordo=_foto.blocchi.filter(b=>bloccoSulBordo(b, _foto.img.naturalWidth, _foto.img.naturalHeight, Math.max(2, _foto.img.naturalWidth/500))).length;
+    if(_nBordo) righe.push('<div id="fotoBordoTx" style="color:#ffca28">'+gnum(_nBordo,0)+' '+plurale(_nBordo,'blocco è tagliato','blocchi sono tagliati')+' dal bordo della foto: se ne vede solo una parte, quindi '+plurale(_nBordo,'la sua misura è','la loro misura è')+' per difetto.</div>');
     if(r.scartoScale!==null) righe.push('<div style="color:'+(r.scartoScale>25?'#ffca28':'var(--mut)')+'">I due riferimenti danno scale diverse del '+gfix(r.scartoScale,0)+'%: fra i due la scala cambia con l’altezza'
       +(r.fuoriScale?'; '+gnum(r.fuoriScale,0)+' '+plurale(r.fuoriScale,'blocco sta','blocchi stanno')+' fuori dai due riferimenti, e lì la scala è prolungata':'')+'.</div>');
     righe.push('<div style="font-size:11.5px;color:var(--mut2);margin-top:4px">Stima assistita da foto, <b>non vagliatura</b>. I pezzi più piccoli di '+gfix(r.taglioFini,1)+' cm non sono misurati, e la foto vede la faccia più larga dei blocchi: senza una taratura sul vaglio l’x50 da foto tende a uscire più grande del vero. La letteratura chiede qualche centinaio di blocchi per foto e una ventina di foto per volata'

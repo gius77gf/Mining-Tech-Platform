@@ -28219,6 +28219,14 @@ console.log("\n— Campo: i file che escono —");
     const altra = _imgFinta(100, 80, (x, y) => x >= 30 && x < 50 && y >= 25 && y < 55 ? 170 : 60);
     eq(v.regioneDaTocco(altra, 40, 40).area, 600, "⛔ una foto nuova si legge da capo: il suo blocco è 20×30, non quello della foto prima");
   });
+  test("⛔ Genesi · bloccoSulBordo: un blocco tagliato dal bordo della foto si riconosce dalla geometria (09/12)", () => {
+    const q = (x, y, l) => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + l }, { x, y: y + l }];
+    eq([v.bloccoSulBordo(q(100, 100, 50), 800, 600), v.bloccoSulBordo(q(0, 100, 50), 800, 600), v.bloccoSulBordo(q(750, 550, 50), 800, 600)],
+      [false, true, true], "⛔ dentro no; contro il bordo sinistro sì; nell'angolo in basso a destra sì");
+    eq([v.bloccoSulBordo(q(3, 100, 50), 800, 600), v.bloccoSulBordo(q(3, 100, 50), 800, 600, 4), v.bloccoSulBordo(q(1.5, 100, 50), 800, 600)], [false, true, true], "il margine predefinito è 2 px, e si può allargare");
+    for (const [pts, W, H] of [[null, 800, 600], [q(0, 0, 5).slice(0, 2), 800, 600], [q(0, 0, 5), 0, 600], [q(0, 0, 5), 800, NaN]])
+      eq(v.bloccoSulBordo(pts, W, H), false, "un dato illeggibile non accusa nessun blocco");
+  });
   test("Genesi · contornoDaMaschera e semplificaPoligono: i casi vuoti e la semplificazione", () => {
     eq(v.contornoDaMaschera(new Uint8Array(9), 3, 3), [], "maschera vuota: nessun contorno");
     eq(v.contornoDaMaschera(null, 3, 3), [], "nessuna maschera");
