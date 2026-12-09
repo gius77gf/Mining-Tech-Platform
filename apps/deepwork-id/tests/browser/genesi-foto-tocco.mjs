@@ -18,6 +18,7 @@
      · «Scarta» toglie la proposta;
      · il blocco D tagliato dal bordo della foto si prende e la finestra avvisa che la sua misura è per difetto;
      · un tocco sul fondo non propone niente e dice perché (trabocca);
+     · «Carica foto» con dei blocchi tracciati chiede prima (e la domanda sta sopra la finestra), «Annulla» non tocca niente;
      · «Usa queste misure» manda «112,8 71,4 45,1» al confronto.
    ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
@@ -40,6 +41,7 @@ const DIFETTI = [
   [MODULO, "if (++area > maxArea)", "if (++area > maxArea * 9)"],
   [PAGINA, "(_foto.proposta.toccaBordo?", "(false?"],
   [PAGINA, "if(_foto.blocchi.some(b=>puntoNelPoligono(p,b)))", "if(false)"],
+  [PAGINA, "if(_foto.img && (n || _foto.scale.length)){", "if(false){"],
 ];
 
 const colpiti = new Set();
@@ -161,6 +163,18 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await tocca(1750, 1250);
   const s1 = await stato(); await pg.click("#fotoScarta"); const s2 = await stato();
   dice(nBl(s1) === "4" && s1.prop && nBl(s2) === "3" && !s2.prop, `«Scarta» toglie la proposta del blocco E (4 → 3 blocchi) e i suoi bottoni spariscono`, JSON.stringify([nBl(s1), nBl(s2), s2.prop]));
+  /* una foto nuova con dei blocchi tracciati: si chiede, la finestra sta SOPRA quella della foto, «Annulla» non tocca niente */
+  await pg.click("#fotoCarica");
+  await pg.waitForFunction(() => document.getElementById("modal").classList.contains("show"), null, { timeout: 3000 }).catch(() => {});
+  const dom = await pg.evaluate(() => { const m = document.getElementById("modal"); const ok = [...document.querySelectorAll("#modal-foot button")].pop();
+    let sopra = false; if (ok) { const r = ok.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); sopra = !!e && (e === ok || ok.contains(e)); }
+    return { aperta: m.classList.contains("show"), testo: (document.getElementById("modal-body").textContent || "").replace(/\s+/g, " "), sopra }; });
+  dice(dom.aperta && dom.sopra && /I 3 blocchi tracciati su questa foto si perdono; non sono ancora stati mandati al confronto/.test(dom.testo),
+    `⛔ «Carica foto» con 3 blocchi tracciati chiede prima, e la domanda sta sopra la finestra della foto (il suo bottone si tocca)`, JSON.stringify(dom));
+  await pg.evaluate(() => { const b = [...document.querySelectorAll("#modal-foot button")].find((x) => /Annulla/.test(x.textContent)); if (b) b.click(); });
+  await pg.waitForTimeout(200);
+  const dopoNo = await stato();
+  dice(nBl(dopoNo) === "3" && await pg.evaluate(() => !document.getElementById("modal").classList.contains("show")), `«Annulla» chiude la domanda e i 3 blocchi restano`, JSON.stringify(dopoNo.res));
   await pg.click("#fotoUsa"); await pg.waitForTimeout(300);
   const campo = await pg.evaluate(() => document.getElementById("meas-in").value);
   dice(campo === "112,8 71,4 45,1", `⛔ «Usa queste misure» manda «112,8 71,4 45,1» al confronto`, campo);
@@ -168,9 +182,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 18;
+const ATTESE = 22;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (9 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (11 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

@@ -3992,7 +3992,21 @@ if($('fotoScarta')) $('fotoScarta').onclick=()=>{ if(_fotoPropostaViva()){ _foto
 if($('fotoPiu')) $('fotoPiu').onclick=()=>_fotoZoom(1);
 if($('fotoOpen')) $('fotoOpen').onclick=()=>{ $('fotoModal').style.display='flex'; _fotoDisegna(); };
 if($('fotoClose')) $('fotoClose').onclick=()=>{ $('fotoModal').style.display='none'; };
-if($('fotoCarica')) $('fotoCarica').onclick=()=>$('fotoFile').click();
+/* ⏱️ 09/12 — una foto nuova cancella i blocchi tracciati sulla vecchia: con il tocco si arriva a centinaia di blocchi, e
+   un tocco sbagliato su «Carica foto» li buttava via senza una parola. Si chiede, con la finestra del core (sopra alla
+   finestra della foto: `.modal-ov` sta a 300, `.gmodal` a 220). Le misure già mandate al confronto restano. */
+if($('fotoCarica')) $('fotoCarica').onclick=async ()=>{
+  const n=_foto.blocchi.length;
+  if(_foto.img && (n || _foto.scale.length)){
+    const inviate=_fotoInviate!==null && $('meas-in') && $('meas-in').value===_fotoInviate;
+    const si=await chiedi('Caricare un\'altra foto?',
+      '<p>'+(n?'I <b>'+gnum(n,0)+' '+plurale(n,'blocco tracciato','blocchi tracciati')+'</b> su questa foto si perdono':'I riferimenti segnati su questa foto si perdono')
+      +(inviate?'. Le misure già mandate al confronto restano.':'; non sono ancora stati mandati al confronto (bottone «Usa queste misure»).')+'</p>',
+      'Carica un\'altra foto', true);
+    if(!si) return;
+  }
+  $('fotoFile').click();
+};
 if($('fotoFile')) $('fotoFile').onchange=e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   const url=URL.createObjectURL(f), im=new Image();
