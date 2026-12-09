@@ -4048,6 +4048,11 @@
   sé, coi minimi misurati (il sismogramma resta fuori: 0 coppie da giudicare). 29 prove, controprova 6 KO. Giro
   completo di Genesi (copia di `15445c25`): 229 a posto, i 2 KO erano «Togli», più nuovo della copia; giro mirato
   sulla copia di `0baf9cf1`: 19/0.
+  Dallo scatto della finestra «Manda a Sentinella» a 320 px: la casella della **data** era alta 30 px accanto a
+  quella del fronte a 44 — la regola delle finestre copriva testo e numeri, non le date. Il banco dei bersagli
+  l'assolveva perché valeva l'etichetta che la avvolge; ma per un campo che apre un selettore (data, ora, colore)
+  toccare l'etichetta dà solo il fuoco, come per una tendina: adesso non vale più (`genesi-colonna-progetto`, che
+  col solo difetto rimesso cade proprio lì, a 430 e 320 px).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

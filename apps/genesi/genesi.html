@@ -1003,7 +1003,10 @@ body.scr-sim #tl{bottom:80px}
 .btn.sm{min-height:44px;min-width:44px}
 #play{width:44px;height:44px}
 .ei-h button{width:44px;height:44px;flex:none}
-.gmodal-card input[type=number],.gmodal-card input[type=text],.modal-body input{min-height:44px}
+/* 09/12 — anche la DATA: nella finestra «Manda a Sentinella» la casella della data restava a 30 px accanto a quella
+   del fronte a 44 (le due non stavano sulla stessa linea). Il banco dei bersagli l'assolveva perché l'etichetta che
+   la avvolge è alta abbastanza; ma per una data toccare l'etichetta dà solo il fuoco, il calendario si apre dal campo. */
+.gmodal-card input[type=number],.gmodal-card input[type=text],.gmodal-card input[type=date],.modal-body input{min-height:44px}
 /* E IL PANNELLO DEI PARAMETRI DELLA SCENA 3D: 22 comandi su 22 sotto i 44 px (campi 28, le
    spunte dei livelli 16, «Genera volata» 32). Sul telefono è il foglio che sale dal basso e lo
    si usa col dito; sul computer è un pannello laterale largo 248 px, fitto di proposito e

@@ -102,7 +102,7 @@ const DIFETTI = [
   [`.btn.sm{min-height:44px;min-width:44px}`, ``],
   [`#play{width:44px;height:44px}`, ``],
   [`.ei-h button{width:44px;height:44px;flex:none}`, ``],
-  [`.gmodal-card input[type=number],.gmodal-card input[type=text],.modal-body input{min-height:44px}`, ``],
+  [`.gmodal-card input[type=number],.gmodal-card input[type=text],.gmodal-card input[type=date],.modal-body input{min-height:44px}`, ``],
   /* il pannello dei parametri della scena 3D: campi e spunte tornano bassi */
   [`  #params .row input,#params .row select,#meas-in,#btnApply{min-height:44px}`, ``],
   [`  #params label.lay{display:flex;align-items:center;gap:8px;min-height:44px}`, ``],
@@ -223,9 +223,13 @@ const bersagli = () => pg.evaluate((TOCCO) => {
        tendine del Progetto 2D alte 40 px passavano per le loro etichette da 56: ma toccare l'etichetta di una TENDINA
        non la apre. Valgono: per un campo di testo l'etichetta intera (toccarla porta il cursore lì); per un bottone
        che è il primo controllo della sua etichetta (la ⓘ di «Esplosivo») il pezzo d'etichetta che lo contiene senza
-       altri controlli; per una tendina, solo lei. */
+       altri controlli; per una tendina, solo lei.
+       ⏱️ 09/12 — E PER UN CAMPO CHE APRE UN SELETTORE (data, ora, colore) vale come per la tendina: toccare l'etichetta
+       dà il fuoco, il calendario si apre dal campo. La data della finestra «Manda a Sentinella» era 30 px e passava
+       per la sua etichetta da 58. */
+    const SELETTORI = ["date", "time", "datetime-local", "month", "week", "color"];
     const lab = e.closest("label"); let rl = r;
-    if (lab && /^(INPUT|TEXTAREA)$/.test(e.tagName)) rl = lab.getBoundingClientRect();
+    if (lab && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !SELETTORI.includes(e.type)) rl = lab.getBoundingClientRect();
     else if (lab && e.tagName === "BUTTON" && lab.control === e) { let q = e; while (q.parentElement && q.parentElement !== lab.parentElement && !q.parentElement.querySelector("select, input, textarea")) q = q.parentElement; rl = q.getBoundingClientRect(); }
     const w = Math.max(r.width, rl.width), h = Math.max(r.height, rl.height);
     if (w < TOCCO - 0.5 || h < TOCCO - 0.5) piccoli.push(`${(e.id || e.className || e.tagName).toString().slice(0, 24)} ${Math.round(w)}×${Math.round(h)}`);
@@ -288,9 +292,13 @@ const dentro = (sel) => pg.evaluate(({ sel, MARGINE, TOCCO }) => {
        tendine del Progetto 2D alte 40 px passavano per le loro etichette da 56: ma toccare l'etichetta di una TENDINA
        non la apre. Valgono: per un campo di testo l'etichetta intera (toccarla porta il cursore lì); per un bottone
        che è il primo controllo della sua etichetta (la ⓘ di «Esplosivo») il pezzo d'etichetta che lo contiene senza
-       altri controlli; per una tendina, solo lei. */
+       altri controlli; per una tendina, solo lei.
+       ⏱️ 09/12 — E PER UN CAMPO CHE APRE UN SELETTORE (data, ora, colore) vale come per la tendina: toccare l'etichetta
+       dà il fuoco, il calendario si apre dal campo. La data della finestra «Manda a Sentinella» era 30 px e passava
+       per la sua etichetta da 58. */
+    const SELETTORI = ["date", "time", "datetime-local", "month", "week", "color"];
     const lab = e.closest("label"); let rl = r;
-    if (lab && /^(INPUT|TEXTAREA)$/.test(e.tagName)) rl = lab.getBoundingClientRect();
+    if (lab && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !SELETTORI.includes(e.type)) rl = lab.getBoundingClientRect();
     else if (lab && e.tagName === "BUTTON" && lab.control === e) { let q = e; while (q.parentElement && q.parentElement !== lab.parentElement && !q.parentElement.querySelector("select, input, textarea")) q = q.parentElement; rl = q.getBoundingClientRect(); }
     const w = Math.max(r.width, rl.width), h = Math.max(r.height, rl.height);
     const nome = (e.id || (e.textContent || "").trim().slice(0, 16) || e.className || e.tagName).toString().slice(0, 24);
