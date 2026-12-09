@@ -15,7 +15,8 @@
      · il blocco C ha due facce di luce diversa (160 e 185): il tocco ne prende una (50,5 cm), «Più largo» lo rifà
        intero (71,4 cm) SENZA aggiungere un blocco;
      · un tocco su un blocco già tracciato non lo conta due volte, e lo dice;
-     · «Scarta» toglie la proposta;
+     · «Più stretto» torna alla faccia, «Scarta» toglie la proposta, «Annulla l'ultimo punto» toglie i punti del
+       contorno a mano uno per volta, «Togli i riferimenti» lascia la finestra senza misure (e lo dice);
      · il blocco D tagliato dal bordo della foto si prende e la finestra avvisa che la sua misura è per difetto;
      · un tocco sul fondo non propone niente e dice perché (trabocca);
      · «Carica foto» con dei blocchi tracciati chiede prima (e la domanda sta sopra la finestra), «Annulla» non tocca niente;
@@ -48,6 +49,9 @@ const DIFETTI = [
   [PAGINA, "const si=await chiedi('Sostituire le misure scritte?',", "const si=true||await chiedi('Sostituire le misure scritte?',"],
   [PAGINA, "(dentro?' (questa foto compresa", "(!dentro?' (questa foto compresa"],
   [PAGINA, "'Sostituiscile', true, 'Aggiungi');", "'Sostituiscile', false, 'Aggiungi');"],
+  [PAGINA, "if(_foto.corrente.length) _foto.corrente.pop(); else", "if(_foto.corrente.length) _foto.corrente=[]; else"],
+  [PAGINA, "$('fotoTogliScale').onclick=()=>{ _foto.scale=[];", "$('fotoTogliScale').onclick=()=>{ "],
+  [PAGINA, "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol/_FOTO_TOL.passo", "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol*_FOTO_TOL.passo"],
 ];
 
 const colpiti = new Set();
@@ -132,11 +136,14 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   };
   const stato = () => pg.evaluate(() => ({ st: document.getElementById("fotoStato").textContent, res: document.getElementById("fotoRes").innerText.replace(/\s+/g, " "),
     prop: getComputedStyle(document.getElementById("fotoProposta")).display !== "none" }));
+  /* i bottoni della proposta si premono senza aspettare che siano visibili: con un difetto rimesso possono restare
+     nascosti, e `pg.click` aspetterebbe trenta secondi e farebbe crollare il banco invece di far cadere la riga */
+  const premi = (id) => pg.evaluate((x) => { const e = document.getElementById(x); if (e) e.click(); }, id);
   const nBl = (t) => (t.res.match(/blocchi tracciati: (\d+)/) || [])[1];
   /* il riferimento */
-  await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100"); await tocca(200, 1305); await tocca(600, 1305);
+  await premi("fotoModoScala"); await pg.fill("#fotoCm", "100", { timeout: 2000 }).catch(() => {}); await tocca(200, 1305); await tocca(600, 1305);
   /* A */
-  await pg.click("#fotoModoTocco"); await tocca(1000, 700);
+  await premi("fotoModoTocco"); await tocca(1000, 700);
   const a = await stato();
   dice(nBl(a) === "1" && a.prop && /x50 dalla foto/.test(a.res) === false && /Proposta in verde/.test(a.st),
     `⛔ un tocco nel blocco A propone un blocco, segnato come proposta con i suoi tre bottoni`, JSON.stringify(a));
@@ -144,9 +151,12 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await tocca(1450, 200);
   const c1 = await stato();
   dice(nBl(c1) === "2" && /il più piccolo tracciato 50,5 cm/.test(c1.res), `il tocco sulla faccia in ombra di C prende solo quella: 50,5 cm (il tocco ha tenuto A)`, c1.res);
-  await pg.click("#fotoPiuLargo");
+  await premi("fotoPiuLargo");
   const c2 = await stato();
   dice(nBl(c2) === "2" && /il più piccolo tracciato 71,4 cm/.test(c2.res), `⛔ «Più largo» rifà la proposta intera — 71,4 cm — e NON aggiunge un blocco`, c2.res);
+  await premi("fotoPiuStretto"); const c3 = await stato(); await premi("fotoPiuLargo"); const c4 = await stato();
+  dice(nBl(c3) === "2" && /il più piccolo tracciato 50,5 cm/.test(c3.res) && /il più piccolo tracciato 71,4 cm/.test(c4.res),
+    `«Più stretto» torna alla sola faccia (50,5 cm) e «Più largo» di nuovo al blocco intero (71,4 cm), sempre due blocchi`, JSON.stringify([c3.res.slice(0, 120), c4.res.slice(0, 120)]));
   /* il fondo */
   /* la frase si aspetta nel toast (fino a 3 s) invece di leggerla a un istante fisso, e il KO stampa conto E toast:
      un'accusa intermittente deve dire da sola se è mancato il tocco o la frase */
@@ -173,10 +183,16 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
     `⛔ un tocco sul blocco A, già tracciato, non lo conta due volte e lo dice`, JSON.stringify(g));
   /* «Scarta» */
   await tocca(1750, 1250);
-  const s1 = await stato(); await pg.click("#fotoScarta"); const s2 = await stato();
+  const s1 = await stato(); await premi("fotoScarta"); const s2 = await stato();
   dice(nBl(s1) === "4" && s1.prop && nBl(s2) === "3" && !s2.prop, `«Scarta» toglie la proposta del blocco E (4 → 3 blocchi) e i suoi bottoni spariscono`, JSON.stringify([nBl(s1), nBl(s2), s2.prop]));
+  /* «Annulla l'ultimo punto» mentre si contorna a mano: toglie i punti uno per volta, e i blocchi restano */
+  await premi("fotoModoBlocco"); await tocca(1300, 1100); await tocca(1400, 1100);
+  const u0 = await stato(); await premi("fotoAnnulla"); const u1 = await stato(); await premi("fotoAnnulla"); const u2 = await stato();
+  dice(/Blocco in corso: 2 punti/.test(u0.st) && /Blocco in corso: 1 punto\b/.test(u1.st) && !/Blocco in corso/.test(u2.st) && nBl(u2) === "3",
+    `«Annulla l'ultimo punto» toglie i punti del contorno in corso uno alla volta (2 → 1 → nessuno) e i 3 blocchi restano`, JSON.stringify([u0.st, u1.st, u2.st, nBl(u2)]));
+  await premi("fotoModoTocco");
   /* una foto nuova con dei blocchi tracciati: si chiede, la finestra sta SOPRA quella della foto, «Annulla» non tocca niente */
-  await pg.click("#fotoCarica");
+  await premi("fotoCarica");
   await pg.waitForFunction(() => document.getElementById("modal").classList.contains("show"), null, { timeout: 3000 }).catch(() => {});
   const dom = await pg.evaluate(() => { const m = document.getElementById("modal"); const ok = [...document.querySelectorAll("#modal-foot button")].pop();
     let sopra = false; if (ok) { const r = ok.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); sopra = !!e && (e === ok || ok.contains(e)); }
@@ -187,7 +203,7 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await pg.waitForTimeout(200);
   const dopoNo = await stato();
   dice(nBl(dopoNo) === "3" && await pg.evaluate(() => !document.getElementById("modal").classList.contains("show")), `«Annulla» chiude la domanda e i 3 blocchi restano`, JSON.stringify(dopoNo.res));
-  await pg.click("#fotoUsa"); await pg.waitForTimeout(300);
+  await premi("fotoUsa"); await pg.waitForTimeout(300);
   const campo = await pg.evaluate(() => document.getElementById("meas-in").value);
   dice(campo === "112,8 71,4 45,1", `⛔ «Usa queste misure» manda «112,8 71,4 45,1» al confronto`, campo);
   /* ⏱️ 09/12 — una SECONDA foto della stessa volata si AGGIUNGE (la prima non si perde) */
@@ -204,35 +220,44 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await pg.evaluate(() => document.getElementById("fotoOpen").click());
   await pg.setInputFiles("#fotoFile", { name: "cumulo-2.png", mimeType: "image/png", buffer: Buffer.from(png2, "base64") });
   await pg.waitForFunction(() => /blocchi tracciati: 0/.test(document.getElementById("fotoRes").innerText), null, { timeout: 5000 }).catch(() => {});
-  await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100"); await tocca(200, 1305); await tocca(600, 1305);
-  await pg.click("#fotoModoTocco"); await tocca(700, 500); await tocca(1250, 850);
+  await premi("fotoModoScala"); await pg.fill("#fotoCm", "100", { timeout: 2000 }).catch(() => {}); await tocca(200, 1305); await tocca(600, 1305);
+  await premi("fotoModoTocco"); await tocca(700, 500); await tocca(1250, 850);
   const serieTx = await pg.evaluate(() => { const e = document.getElementById("fotoSerieTx"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
   dice(/Nel confronto: 1 foto, 3 blocchi \(questa foto non ancora/.test(serieTx), `mentre si lavora sulla seconda foto, la finestra dice che nel confronto c'è 1 foto da 3 blocchi, e questa non ancora`, serieTx);
-  await pg.click("#fotoUsa");
+  const primaUsa = await pg.evaluate(() => document.getElementById("fotoRes").innerText.replace(/\s+/g, " ").slice(0, 90));
+  await premi("fotoUsa");
   const agg = await chiediRisposta(/già le misure di 1 altra foto \(3 blocchi\)/, "Aggiungi");
   await pg.waitForTimeout(300);
   const campo2 = await pg.evaluate(() => document.getElementById("meas-in").value);
   const sost = (agg.bottoni || []).find((x) => x.t === "Sostituiscile"), aggB = (agg.bottoni || []).find((x) => x.t === "Aggiungi");
   dice(!!sost && /danger/.test(sost.c) && !!aggB && !/danger/.test(aggB.c), `«Sostituiscile», che butta via le altre foto, ha il colore di un'azione che cancella; «Aggiungi» no`, JSON.stringify(agg.bottoni));
-  dice(agg.aperta && agg.giusto && agg.premuto && campo2 === "112,8 71,4 45,1 56,4 28,2",
-    `⛔ una seconda foto chiede «aggiungere?» (1 altra foto, 3 blocchi) e «Aggiungi» porta il confronto a «112,8 71,4 45,1 56,4 28,2»`, JSON.stringify({ ...agg, campo2 }));
+  /* le tre misure della prima foto si confrontano alla cifra (sono già nel campo); le due nuove con l'1,5 %: a 320 px
+     un pixel dello schermo copre ~7 pixel della foto, e i due tocchi del riferimento sbagliano di qualche pixel su 400
+     (misurato: 56,5–56,7 al posto di 56,4 su tre giri). È la risoluzione del dito, non un difetto del conto. */
+  const nuove = campo2.startsWith("112,8 71,4 45,1 ") ? campo2.slice(16).split(" ").map((x) => +x.replace(",", ".")) : [];
+  const vicine = nuove.length === 2 && Math.abs(nuove[0] / 56.4 - 1) <= 0.015 && Math.abs(nuove[1] / 28.2 - 1) <= 0.015;
+  dice(agg.aperta && agg.giusto && agg.premuto && vicine,
+    `⛔ una seconda foto chiede «aggiungere?» (1 altra foto, 3 blocchi) e «Aggiungi» porta il confronto a «112,8 71,4 45,1» più ~56,4 e ~28,2 (±1,5 %)`, JSON.stringify({ campo2, aperta: agg.aperta, giusto: agg.giusto, premuto: agg.premuto, prima: primaUsa }));
   await pg.evaluate(() => document.getElementById("riconOpen").click());
   await pg.waitForFunction(() => document.getElementById("ric-x50-misure"), null, { timeout: 5000 }).catch(() => {});
   const prov = await pg.evaluate(() => { const r = document.getElementById("ric-x50-misure"); return r ? r.innerText.replace(/\s+/g, " ") : ""; });
   dice(/\(5 blocchi tracciati su 2 foto\)/.test(prov), `⛔ la riconciliazione dice da dove viene: «5 blocchi tracciati su 2 foto»`, prov);
   await pg.evaluate(() => { document.getElementById("riconClose").click(); const i = document.getElementById("meas-in"); i.value = "30 40"; i.dispatchEvent(new Event("input")); document.getElementById("fotoOpen").click(); });
-  await pg.click("#fotoUsa");
+  await premi("fotoUsa");
   const man = await chiediRisposta(/misure che non vengono da una foto/, "Annulla");
   await pg.waitForTimeout(200);
   const campo3 = await pg.evaluate(() => document.getElementById("meas-in").value);
+  await premi("fotoTogliScale"); const ts = await stato();
+  dice(/Riferimenti: 0/.test(ts.res) && /Nessuna misura ancora: manca la misura di riferimento/.test(ts.res),
+    `«Togli i riferimenti» li toglie, e senza riferimento la finestra non dà misure (lo dice)`, ts.res.slice(0, 160));
   dice(man.aperta && man.giusto && man.premuto && campo3 === "30 40", `⛔ misure scritte a mano nel confronto: la foto chiede prima di sostituirle, e «Annulla» le lascia («30 40»)`, JSON.stringify({ ...man, campo3 }));
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 32;
+const ATTESE = 38;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (16 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (19 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
