@@ -4800,6 +4800,12 @@ visibile dei passi di annulla c'è in QGIS, in nessun programma di volata trovat
 
 Cambia come si lavora su ogni volata: per questo non l'ho fatto da solo.
 
+⏱️ **09/12 — un motivo in più per la B, nato con la misura dalla foto.** Una volata vuole più foto del cumulo, e sul
+telefono la foto si scatta uscendo da Genesi verso la fotocamera: se nel frattempo il browser ricarica la pagina (sui
+telefoni con poca memoria succede), si perdono anche le misure già mandate al confronto — non solo il progetto. Se
+scegli la bozza salvata da sola, dentro ci andrebbero anche quelle (il testo del confronto e quante foto lo fanno),
+così una serie di foto non si perde a metà.
+
 ## 79. Genesi: da dove vengono i numeri della sovrappressione d'aria
 
 **Che cosa c'è oggi.** Genesi stima il «rumore d'aria» della volata al ricettore con una sola formula,
