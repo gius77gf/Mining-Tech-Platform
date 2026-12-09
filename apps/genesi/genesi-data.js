@@ -5379,8 +5379,19 @@ const _normaUnita = normaSenzaACapo;
    speciale, perché il testo resta identico per chi lo legge, lo copia o lo cerca. Il numero comincia dove non c'è
    una lettera, una cifra o un separatore prima (così «x50» o «1.906» non vengono spezzati), e l'unità finisce
    dove finisce la parola (così «2 mezzi» non diventa «2 m»). */
-const _UNITA_FOGLIO = /(?<![\w.,])(\d[\d.,]*) (mm\/s|Hz|ms|kg\/m³|kg|m³|cm|mm|MPa|dB\(L\)|dB|m|t|%)(?=[\s).,;:<]|$)/g;
-const _legaUnita = (h) => String(h).replace(_UNITA_FOGLIO, '<span class="nu">$1 $2</span>');
+/* NUMERO E UNITÀ NON SI SEPARANO A CAPO. Nato per il foglio della volata (02/12), è salito a funzione esportata il
+   09/12 perché la stessa domanda c'era a schermo: nel riquadro «Carica per un obiettivo di pezzatura» la sonda delle
+   righe ha trovato «oggi 58,0 / kg/foro» e «~11,0 / mm/s» a 320 px, e «58,0 / kg/foro» perfino a 1366. Una regola
+   sola, usata dal foglio e dalla pagina (la pagina dà `.nu{white-space:nowrap}` come il foglio).
+   Due cose in più rispetto alla prima forma, provate in run-kpi:
+   · non tocca il testo DENTRO un tag — `title="carica 58 kg"` resterebbe un attributo rotto con uno span dentro;
+   · conosce le unità composte che lo schermo usa (`kg/foro`, `ms/m`), messe PRIMA delle loro radici (`kg`, `ms`),
+     se no «58 kg/foro» si legava come «58 kg» e «/foro» restava libero di andare a capo. */
+const _UNITA_FOGLIO = /(?<![\w.,])(\d[\d.,]*) (mm\/s|Hz|ms\/m|ms|kg\/foro|kg\/m³|kg|m³|cm|mm|MPa|dB\(L\)|dB|m|t|%)(?=[\s).,;:<·—]|$)/g;
+export function legaUnita(h) {
+  return String(h).split(/(<[^>]*>)/).map((p, i) => (i % 2 ? p : p.replace(_UNITA_FOGLIO, '<span class="nu">$1 $2</span>'))).join('');
+}
+const _legaUnita = legaUnita;
 const _kgPerDeck = (kg, decks) => (kg === null || kg === undefined || kg === '' || !(+decks > 0)) ? null : kg / decks;
 export function foglioReportVolata(progetto, daPagina){
   const D2 = progetto, { k, E, I, R, mic:_rM, sito:_rSt, larghezza:_rLarga, campo:_ricCampo, misurata:_rMis, generato:now } = daPagina, g = measureGeom2D(D2);

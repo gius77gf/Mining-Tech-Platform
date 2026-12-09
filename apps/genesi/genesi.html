@@ -783,6 +783,8 @@ body.scr-sim #tl{bottom:80px}
 .cb-tab td.cb-a{white-space:normal}
 .cb-tab tr.oggi{font-weight:700;color:var(--cu)}
 .cb-tab tr.oggi td small{display:block;font-size:10px;font-weight:600;letter-spacing:.02em}
+/* numero e unità legati da `legaUnita` (genesi-data.js): non vanno a capo separati, come nel foglio della volata */
+.nu{white-space:nowrap}
 /* a 320 px con 4 px per lato la tabella era 302 in 292: sotto i 380 px le celle si stringono a 2 px per lato (misurato) */
 @media(max-width:380px){.cb-tab th,.cb-tab td{padding:2px 2px}}
 /* ⛔ 27/11, dagli scatti guardati: gli ultimi comandi del Progetto 2D (i due scatti A/B e il
@@ -1684,7 +1686,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -4972,12 +4974,13 @@ if($('btn-obiettivo-x50')) $('btn-obiettivo-x50').onclick=async()=>{
     :(r.superaCapacitaForo===false && r.capacitaForo!=null
       ?'<div style="margin-top:6px;color:var(--mut);font-size:11px;">Entra nel foro di oggi (capacità massima '+gfix(r.capacitaForo,0)+' kg/foro).</div>'
       :'');
-  box.innerHTML='<div style="margin-top:8px;padding:9px 11px;border:1px solid rgba(255,255,255,.12);border-radius:8px;font-size:13px;">'
+  /* 09/12 — `legaUnita` (genesi-data.js): numero e unità restano sulla stessa riga («oggi 58,0 / kg/foro» a 320 px) */
+  box.innerHTML=legaUnita('<div style="margin-top:8px;padding:9px 11px;border:1px solid rgba(255,255,255,.12);border-radius:8px;font-size:13px;">'
     +'Per un x50 di <b>'+gfix(xt,0)+' cm</b>: carica <b>~'+gfix(r.kg,1)+' kg/foro</b> (consumo specifico '+gfix(r.pf,2)+' kg/m³)'
     +(kgAttuale>0?' — oggi '+gfix(kgAttuale,1)+' kg/foro, '+(differenza>=0?'+':'')+gfix(differenza,1)+' kg ('+(differenzaPct==null?'—':(differenzaPct>=0?'+':'')+gfix(differenzaPct,0)+'%'+')'):'')
     +'.'+vibrazioni+capForoAvviso
     +'<div style="margin-top:6px;color:var(--mut);font-size:11px;">Stima dal modello di Kuznetsov (Kuz-Ram): resta una previsione, non una garanzia — va verificata sul campo.</div>'
-    +'</div>';
+    +'</div>');
 };
 /* CONFRONTA BURDEN (14/09, G38 — prima fetta scomposta di G7, l'ottimizzatore
    di volata: vedi vault/ROADMAP_SETTIMANA.md). La domanda che l'obiettivo di
@@ -5030,7 +5033,7 @@ if($('btn-confronta-burden')) $('btn-confronta-burden').onclick=async()=>{
      numero su una riga e «kg/foro» o «mm/s» sotto, «3,00 / m / (oggi)» su tre. È la forma della tabella dei fori
      (`.ft-h` col nome sopra e l'unità sotto): la cella resta su una riga (`nowrap`) e l'unità si legge una volta.
      L'obiettivo esce dall'intestazione e va nella didascalia, che è il suo posto: dice di CHE COSA parla la tabella. */
-  box.innerHTML='<table class="cb-tab"><caption>Per un obiettivo x50 di '+gfix(xt,0)+' <u class="uni">cm</u></caption>'
+  box.innerHTML=legaUnita('<table class="cb-tab"><caption>Per un obiettivo x50 di '+gfix(xt,0)+' <u class="uni">cm</u></caption>'
     +'<tr><th>Spalla<small><u class="uni">m</u></small></th><th>Interasse<small><u class="uni">m</u></small></th><th>Carica<small><u class="uni">kg/foro</u></small></th><th>Consumo<small><u class="uni">kg/m³</u></small></th><th>MIC<small><u class="uni">kg</u></small></th><th>PPV stimata<small><u class="uni">mm/s</u></small></th></tr>'
     +righe.map(r=>{
       const oggi = Math.abs(r.B-Bnom)<0.01;
@@ -5042,7 +5045,7 @@ if($('btn-confronta-burden')) $('btn-confronta-burden').onclick=async()=>{
       return '<tr'+(oggi?' class="oggi"':'')+'><td>'+gfix(r.B,2)+(oggi?'<small>oggi</small>':'')+'</td><td>'+gfix(r.S,2)+'</td>'+cella+cellaMic+cellaPpv+'</tr>';
     }).join('')
     +'</table><div style="margin-top:6px;color:var(--mut);font-size:11px;">Stima dal modello di Kuznetsov (Kuz-Ram) e '+_rEsc(pv.breve||'')+', a parità di pezzatura obiettivo, forma della maglia e sequenza di sparo: resta una previsione, non una garanzia.</div>'
-    +(righe.some(r=>r.superaCapacitaForo)?'<div style="margin-top:6px;padding:7px 9px;border:1px solid rgba(239,83,80,.4);border-radius:8px;background:rgba(239,83,80,.08);color:#ef9a9a;font-size:12px;">⚠ Le righe segnate non entrano fisicamente nel foro di oggi (Ø'+gfix(D2.diam,0)+' mm, '+gfix(D2.prof,1)+' m, borraggio '+gfix(D2.stem,1)+' m, massimo '+gfix(_capForoB,0)+' kg/foro): per quel burden servirebbe un foro diverso, non solo più esplosivo.</div>':'');
+    +(righe.some(r=>r.superaCapacitaForo)?'<div style="margin-top:6px;padding:7px 9px;border:1px solid rgba(239,83,80,.4);border-radius:8px;background:rgba(239,83,80,.08);color:#ef9a9a;font-size:12px;">⚠ Le righe segnate non entrano fisicamente nel foro di oggi (Ø'+gfix(D2.diam,0)+' mm, '+gfix(D2.prof,1)+' m, borraggio '+gfix(D2.stem,1)+' m, massimo '+gfix(_capForoB,0)+' kg/foro): per quel burden servirebbe un foro diverso, non solo più esplosivo.</div>':''));
 };
 /* ⏱️ 12/09 (unità 129) — IL BURDEN VERO SUL RILIEVO MISURATO (boretrack), non
    sulla banda d'incertezza simulata. `simulaPerforazione`, qui sopra, dice

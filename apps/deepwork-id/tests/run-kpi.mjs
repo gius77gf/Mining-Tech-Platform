@@ -44808,6 +44808,17 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/Scheda volata esportata: '\+_ricPlur\(righeDiDatoCsv\(csv\),'parametro','parametri'\)/.test(pag) && !/Scheda volata esportata: '\+_ricPlur\(rows\.length/.test(pag), "⛔ il messaggio di conferma conta le righe del FILE uscito: `rows` è salita nel modulo, e nella pagina sarebbe un nome libero");
   });
 
+  test("⛔ Genesi · legaUnita: numero e unità restano su una riga, anche le unità composte e mai dentro un tag", () => {
+    /* ⏱️ 09/12 — `legaUnita` è salita a funzione esportata perché la usa anche la pagina (il riquadro dell'obiettivo di
+       pezzatura: «oggi 58,0 / kg/foro» a 320 px). Le due cose nuove, ognuna col caso che la rompe senza di lei. */
+    const lu = (h) => [...genesi.legaUnita(h).matchAll(/<span class="nu">([^<]*)<\/span>/g)].map((m) => m[1]);
+    eq([lu("oggi 58,0 kg/foro, +58,5 kg (+101%)"), lu("PPV ~11,0 mm/s — sotto soglia"), lu("relief 12,0 ms/m · 42 ms")],
+      [["58,0 kg/foro", "58,5 kg"], ["11,0 mm/s"], ["12,0 ms/m", "42 ms"]],
+      "⛔ le unità composte si legano intere: «58,0 kg/foro» e non «58,0 kg» con «/foro» libero di andare a capo, «12,0 ms/m» e non «12,0 ms»");
+    eq(genesi.legaUnita('<div title="carica 58 kg" style="padding:8px 10px">58 kg</div>'),
+      '<div title="carica 58 kg" style="padding:8px 10px"><span class="nu">58 kg</span></div>',
+      "⛔ dentro un tag non tocca niente: uno span nell'attributo «title» romperebbe il riquadro (la pagina passa HTML intero)");
+  });
   test("⛔ Genesi · foglioReportVolata: il foglio stampabile lo compone il modulo, sezione per sezione quello che apriva la pagina", () => {
     const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
       roccia: "calcare", frat: "media", bagnato: false, ucs: 100, recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, valMat: 0 };
