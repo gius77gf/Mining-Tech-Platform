@@ -4374,6 +4374,155 @@ export function misuraFotoFrammenti(inp){
   esito.calcolabile = true;
   return esito;
 }
+/* ⏱️ 09/12 — IL CONTORNO ASSISTITO: UN TOCCO PROPONE, L'OPERATORE DECIDE.
+   Contornare un blocco punto per punto costa decine di tocchi, e la letteratura chiede qualche centinaio di blocchi per
+   foto. Qui un tocco dentro il blocco fa crescere una regione di pixel di luminosità simile e ne restituisce il
+   contorno. Ricerca: `reports/Contorno assistito dei blocchi.md` — e la cosa più importante che dice è un LIMITE:
+   nessun metodo pubblicato delimita bene un blocco di cumulo con un tocco solo (le facce hanno luci diverse, i vicini
+   lo stesso grigio), e si sbaglia nei due versi, spezzando il blocco o fondendolo coi vicini. Quindi il tocco PROPONE
+   e la pagina lascia allargare, stringere o scartare; non decide niente da sola.
+   Le scelte, con le fonti del rapporto:
+     · la tolleranza si misura dal valore del PUNTO TOCCATO (mediana 3×3), non da una media che si aggiorna mentre la
+       regione cresce — è la scelta della selezione fuzzy di GIMP, e una media mobile scivola lentamente nel vicino;
+     · sulla luminosità e non sul colore: su roccia grigia il resto della distanza di colore pesa poco;
+     · un'APERTURA col quadrato 3×3 (erosione e dilatazione) taglia i ponti larghi uno o due pixel con cui la regione
+       passa nel blocco accanto — un rettangolo resta identico — e poi si tiene solo il pezzo che contiene il tocco;
+     · se la regione cresce oltre `maxFrazione` dell'immagine si ferma e lo DICE: è quasi sempre il travaso nel fondo
+       o nei vicini, e una proposta enorme accettata per distrazione sposterebbe tutta la curva;
+     · il contorno segue gli SPIGOLI dei pixel, quindi l'area del poligono è esattamente il numero di pixel della
+       regione (buchi interni compresi: un'ombra dentro un blocco è ancora il blocco).
+   L'immagine è `{ data, width, height }` come `ImageData`; la pagina la passa già ridotta (lato lungo ~1000 px). */
+function _lumFoto(d, i){ return 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]; }
+export function regioneDaTocco(img, sx, sy, opz){
+  const o = opz || {};
+  const no = (che, come) => ({ ok:false, maschera:null, area:0, che, come });
+  if (!img || !img.data || !Number.isInteger(img.width) || !Number.isInteger(img.height) || img.width < 3 || img.height < 3
+      || img.data.length < img.width * img.height * 4) return no('l’immagine non si legge', 'Ricarica la foto.');
+  const W = img.width, H = img.height, d = img.data;
+  const x0 = Math.floor(sx), y0 = Math.floor(sy);
+  if (!_finFoto(sx) || !_finFoto(sy) || x0 < 0 || y0 < 0 || x0 >= W || y0 >= H) return no('il tocco è fuori dalla foto', 'Tocca dentro un blocco.');
+  const tol = _finFoto(o.tolleranza) && o.tolleranza > 0 ? o.tolleranza : 18;
+  const maxFr = _finFoto(o.maxFrazione) && o.maxFrazione > 0 && o.maxFrazione <= 1 ? o.maxFrazione : 0.25;
+  const vals = [];
+  for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y0 + 1); y++)
+    for (let x = Math.max(0, x0 - 1); x <= Math.min(W - 1, x0 + 1); x++) vals.push(_lumFoto(d, (y * W + x) * 4));
+  vals.sort((a, b) => a - b);
+  const seme = vals[(vals.length - 1) >> 1], maxArea = Math.floor(W * H * maxFr);
+  const m = new Uint8Array(W * H), pila = new Int32Array(W * H);
+  let sp = 0, area = 0;
+  const dentro = (k) => Math.abs(_lumFoto(d, k * 4) - seme) <= tol;
+  const k0 = y0 * W + x0;
+  if (!dentro(k0)) return no('il punto toccato non somiglia ai pixel intorno (bordo o riflesso)', 'Tocca più al centro del blocco.');
+  m[k0] = 1; pila[sp++] = k0; area = 1;
+  while (sp) {
+    const k = pila[--sp], x = k % W, y = (k - x) / W;
+    const vic = [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, y > 0 ? k - W : -1, y < H - 1 ? k + W : -1];
+    for (const v of vic) {
+      if (v < 0 || m[v] || !dentro(v)) continue;
+      m[v] = 1; pila[sp++] = v;
+      if (++area > maxArea) return no('la regione trabocca oltre il blocco', 'Stringi la tolleranza, o contorna questo blocco a mano.');
+    }
+  }
+  /* apertura con un quadrato 3×3: un rettangolo (lato ≥ 3) resta identico, un ponte largo uno o due pixel sparisce.
+     Fuori dalla foto conta come «dentro», se no un blocco tagliato dal bordo perderebbe la sua riga di confine. */
+  const pienoM = (x, y) => x < 0 || y < 0 || x >= W || y >= H || m[y * W + x] === 1;
+  const er = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!m[y * W + x]) continue;
+    let tutti = true;
+    for (let dy = -1; dy <= 1 && tutti; dy++) for (let dx = -1; dx <= 1; dx++) if (!pienoM(x + dx, y + dy)) { tutti = false; break; }
+    if (tutti) er[y * W + x] = 1;
+  }
+  const ap = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!er[y * W + x]) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H) ap[yy * W + xx] = 1; }
+  }
+  /* il pezzo che contiene il tocco (o il pixel aperto più vicino, se il tocco cadeva su una lingua sottile) */
+  let kS = ap[k0] ? k0 : -1;
+  if (kS < 0) { let best = Infinity;
+    for (let y = Math.max(0, y0 - 3); y <= Math.min(H - 1, y0 + 3); y++) for (let x = Math.max(0, x0 - 3); x <= Math.min(W - 1, x0 + 3); x++) {
+      const k = y * W + x, dd = (x - x0) ** 2 + (y - y0) ** 2; if (ap[k] && dd < best) { best = dd; kS = k; } } }
+  if (kS < 0) return no('la regione è troppo sottile per essere un blocco', 'Ingrandisci la foto, o contorna questo blocco a mano.');
+  const fin = new Uint8Array(W * H); fin[kS] = 1; sp = 0; pila[sp++] = kS; let n = 1, bordo = false;
+  let xmin = W, ymin = H, xmax = -1, ymax = -1;
+  while (sp) {
+    const k = pila[--sp], x = k % W, y = (k - x) / W;
+    if (x < xmin) xmin = x; if (x > xmax) xmax = x; if (y < ymin) ymin = y; if (y > ymax) ymax = y;
+    if (x === 0 || y === 0 || x === W - 1 || y === H - 1) bordo = true;
+    const vic = [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, y > 0 ? k - W : -1, y < H - 1 ? k + W : -1];
+    for (const v of vic) { if (v < 0 || fin[v] || !ap[v]) continue; fin[v] = 1; pila[sp++] = v; n++; }
+  }
+  return { ok:true, maschera:fin, area:n, toccaBordo:bordo, riquadro:{ x:xmin, y:ymin, w:xmax - xmin + 1, h:ymax - ymin + 1 }, che:null, come:null };
+}
+
+/* Il contorno ESTERNO di una maschera (una regione connessa per lati), sugli spigoli dei pixel, in senso orario a
+   schermo: si parte dallo spigolo in alto a sinistra del primo pixel in ordine di lettura e si cammina tenendo la
+   regione a destra; agli incroci diagonali si gira prima a destra (connessione per lati, come la regione). Si tengono
+   solo i vertici dove la direzione cambia. */
+export function contornoDaMaschera(m, W, H){
+  if (!m || !Number.isInteger(W) || !Number.isInteger(H) || W < 1 || H < 1 || m.length < W * H) return [];
+  let k0 = -1; for (let k = 0; k < W * H; k++) if (m[k]) { k0 = k; break; }
+  if (k0 < 0) return [];
+  const pieno = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x] ? 1 : 0;
+  const D = [[1, 0], [0, 1], [-1, 0], [0, -1]];               // destra, giù, sinistra, su
+  const cella = (vx, vy, dx, dy, nx, ny) => [vx + (dx < 0 ? -1 : 0) + (nx < 0 ? -1 : 0), vy + (dy < 0 ? -1 : 0) + (ny < 0 ? -1 : 0)];
+  const valida = (vx, vy, di) => { const [dx, dy] = D[di];
+    const [rx, ry] = cella(vx, vy, dx, dy, -dy, dx), [lx, ly] = cella(vx, vy, dx, dy, dy, -dx);
+    return pieno(rx, ry) && !pieno(lx, ly); };
+  const sx = k0 % W, sy = (k0 - sx) / W;
+  let vx = sx + 1, vy = sy, dir = 0;
+  const pts = [{ x:sx, y:sy }];
+  for (let passi = 0; passi < 4 * (W + 1) * (H + 1); passi++) {
+    if (vx === sx && vy === sy) break;
+    let nd = -1;
+    for (const giro of [1, 0, 3, 2]) { const c = (dir + giro) % 4; if (valida(vx, vy, c)) { nd = c; break; } }
+    if (nd < 0) break;
+    if (nd !== dir) pts.push({ x:vx, y:vy });
+    dir = nd; vx += D[dir][0]; vy += D[dir][1];
+  }
+  return pts;
+}
+
+/* Ramer–Douglas–Peucker su un anello chiuso: si ancora al primo punto e al punto più lontano da lui (che resteranno
+   vertici), e si semplificano le due catene. `eps` nelle unità delle coordinate. */
+function _rdpCatena(p, a, b, eps, tieni){
+  let dmax = -1, imax = -1;
+  const ax = p[a].x, ay = p[a].y, bx = p[b].x, by = p[b].y, L = Math.hypot(bx - ax, by - ay);
+  for (let i = a + 1; i < b; i++) {
+    const dd = L > 0 ? Math.abs((bx - ax) * (ay - p[i].y) - (ax - p[i].x) * (by - ay)) / L : Math.hypot(p[i].x - ax, p[i].y - ay);
+    if (dd > dmax) { dmax = dd; imax = i; }
+  }
+  if (dmax > eps) { tieni[imax] = 1; _rdpCatena(p, a, imax, eps, tieni); _rdpCatena(p, imax, b, eps, tieni); }
+}
+/* Il punto sta dentro il poligono? (regola pari-dispari: si contano i lati che una semiretta verso destra attraversa.)
+   Serve al modo «Tocco»: un tocco dentro un blocco GIÀ tracciato non deve proporlo una seconda volta, perché la stessa
+   pietra contata due volte sposta la curva. Sul bordo esatto la risposta può essere l'una o l'altra; un poligono con
+   meno di tre punti, o un punto non finito, risponde `false`. */
+export function puntoNelPoligono(p, pts){
+  if (!p || !_finFoto(p.x) || !_finFoto(p.y) || !Array.isArray(pts) || pts.length < 3) return false;
+  let dentro = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if (!a || !b || !_finFoto(a.x) || !_finFoto(a.y) || !_finFoto(b.x) || !_finFoto(b.y)) return false;
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) dentro = !dentro;
+  }
+  return dentro;
+}
+
+export function semplificaPoligono(pts, eps){
+  if (!Array.isArray(pts) || pts.length < 4) return Array.isArray(pts) ? pts.slice() : [];
+  const e = _finFoto(eps) && eps >= 0 ? eps : 1;
+  let far = 0, dm = -1;
+  for (let i = 1; i < pts.length; i++) { const dd = Math.hypot(pts[i].x - pts[0].x, pts[i].y - pts[0].y); if (dd > dm) { dm = dd; far = i; } }
+  const anello = pts.concat([pts[0]]), tieni = new Uint8Array(anello.length);
+  tieni[0] = 1; tieni[far] = 1;
+  _rdpCatena(anello, 0, far, e, tieni); _rdpCatena(anello, far, anello.length - 1, e, tieni);
+  const out = []; for (let i = 0; i < pts.length; i++) if (tieni[i]) out.push({ x:pts[i].x, y:pts[i].y });
+  return out;
+}
+
 export function x50DaMisure(misure){
   const v=(misure||[]).filter(x=>x>0).sort((a,b)=>a-b);
   if(v.length<2) return null;

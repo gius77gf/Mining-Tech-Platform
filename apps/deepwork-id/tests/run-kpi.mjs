@@ -28145,6 +28145,66 @@ console.log("\n— Campo: i file che escono —");
     const unBlocco = v.misuraFotoFrammenti({ frammenti: [q(0, 0, 20)], scale: [{ a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, cm: 50 }] });
     eq([unBlocco.calcolabile, unBlocco.misure.length], [false, 1], "un blocco solo: la misura c'è, la curva no");
   });
+  /* ⏱️ 09/12 — il contorno assistito. Immagini finte in grigio: fondo 100, blocchi 200. */
+  const _imgFinta = (W, H, f) => { const d = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, g = f(x, y); d[k] = d[k + 1] = d[k + 2] = g; d[k + 3] = 255; }
+    return { data: d, width: W, height: H }; };
+  test("⛔ Genesi · regioneDaTocco + contornoDaMaschera: un tocco nel blocco dà il blocco, e il contorno ha la sua area esatta", () => {
+    const im = _imgFinta(10, 10, (x, y) => x >= 2 && x < 6 && y >= 2 && y < 5 ? 200 : 100);
+    const r = v.regioneDaTocco(im, 3, 3);
+    eq([r.ok, r.area, r.toccaBordo], [true, 12, false], "il blocco 4×3: dodici pixel, lontano dal bordo");
+    eq(r.riquadro, { x: 2, y: 2, w: 4, h: 3 }, "e il suo riquadro");
+    const c = v.contornoDaMaschera(r.maschera, 10, 10);
+    eq(c, [{ x: 2, y: 2 }, { x: 6, y: 2 }, { x: 6, y: 5 }, { x: 2, y: 5 }], "⛔ il contorno sugli spigoli dei pixel: quattro vertici, in senso orario");
+    eq(v.areaPoligono(c), 12, "⛔ e l'area del poligono è esattamente il numero di pixel — è quella che diventa centimetri");
+    const L = _imgFinta(12, 12, (x, y) => (x >= 2 && x < 9 && y >= 2 && y < 5) || (x >= 2 && x < 5 && y >= 2 && y < 10) ? 200 : 100);
+    const rl = v.regioneDaTocco(L, 3, 3), cl = v.contornoDaMaschera(rl.maschera, 12, 12);
+    eq([rl.area, cl.length, v.areaPoligono(cl)], [36, 6, 36], "una L: sei vertici, area 36");
+    eq(v.regioneDaTocco(im, 3.7, 3.2).area, 12, "un tocco fra due pixel cade nel pixel che lo contiene");
+  });
+  test("⛔ Genesi · regioneDaTocco: il ponte sottile verso il vicino si taglia, il bordo della foto si dichiara", () => {
+    const ponte = _imgFinta(20, 10, (x, y) => (((x >= 2 && x < 6) || (x >= 12 && x < 16)) && y >= 3 && y < 7) || (y === 4 && x >= 6 && x < 12) ? 200 : 100);
+    eq(v.regioneDaTocco(ponte, 3, 4).area, 16, "⛔ due blocchi 4×4 uniti da un filo di un pixel: il tocco prende solo il suo");
+    const tagliato = _imgFinta(10, 10, (x, y) => x < 4 && y >= 3 && y < 7 ? 200 : 100);
+    const t = v.regioneDaTocco(tagliato, 1, 4);
+    eq([t.ok, t.area, t.toccaBordo], [true, 16, true], "⛔ un blocco tagliato dal bordo della foto si prende intero (16) e lo si dichiara: la sua misura è per difetto");
+  });
+  test("⛔ Genesi · regioneDaTocco: quando non sa, lo dice — trabocco, tocco sul bordo, tocco fuori, immagine illeggibile", () => {
+    const im = _imgFinta(10, 10, (x, y) => x >= 2 && x < 6 && y >= 2 && y < 5 ? 200 : 100);
+    const fondo = v.regioneDaTocco(im, 0, 0);
+    eq([fondo.ok, fondo.area, fondo.che], [false, 0, "la regione trabocca oltre il blocco"], "⛔ il fondo supera un quarto della foto: niente proposta, e la ragione");
+    ok(/Stringi la tolleranza/.test(fondo.come), "e che cosa fare");
+    const largo = v.regioneDaTocco(im, 0, 0, { maxFrazione: 1 });
+    eq([largo.ok, largo.area], [true, 88], "con il tetto alzato il fondo è 88 pixel (100 − 12)");
+    const scacchi = _imgFinta(10, 10, (x, y) => (x + y) % 2 ? 40 : 220);
+    eq(v.regioneDaTocco(scacchi, 5, 5).ok, false, "⛔ un punto che non somiglia ai vicini (bordo, riflesso) non propone niente");
+    for (const [x, y] of [[-1, 3], [10, 3], [3, 10], [NaN, 3], [3, Infinity]])
+      eq(v.regioneDaTocco(im, x, y).che, "il tocco è fuori dalla foto", "fuori dalla foto: " + x + "," + y);
+    for (const cattiva of [null, {}, { data: new Uint8ClampedArray(4), width: 10, height: 10 }, { data: im.data, width: 2.5, height: 10 }])
+      eq(v.regioneDaTocco(cattiva, 3, 3).che, "l’immagine non si legge", "immagine illeggibile");
+    const sottile = _imgFinta(10, 10, (x, y) => (y === 4 || y === 5) && x >= 1 && x < 9 ? 200 : 100);
+    eq(v.regioneDaTocco(sottile, 4, 4).che, "la regione è troppo sottile per essere un blocco", "⛔ una striscia larga due pixel non è un blocco");
+    const filo = _imgFinta(10, 10, (x, y) => y === 4 && x >= 1 && x < 9 ? 200 : 100);
+    eq(v.regioneDaTocco(filo, 4, 4).ok, false, "e un filo di un pixel nemmeno (il punto toccato somiglia più al fondo che a lui)");
+    eq(v.regioneDaTocco(im, 3, 3, { tolleranza: 120 }).ok, false, "⛔ con la tolleranza larghissima il blocco si fonde col fondo, e trabocca");
+  });
+  test("⛔ Genesi · puntoNelPoligono: un tocco dentro un blocco già tracciato si riconosce", () => {
+    const q = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }];
+    eq([v.puntoNelPoligono({ x: 5, y: 5 }, q), v.puntoNelPoligono({ x: 15, y: 5 }, q), v.puntoNelPoligono({ x: 5, y: -1 }, q)], [true, false, false], "dentro, a destra, sopra");
+    const L = [{ x: 0, y: 0 }, { x: 7, y: 0 }, { x: 7, y: 3 }, { x: 3, y: 3 }, { x: 3, y: 8 }, { x: 0, y: 8 }];
+    eq([v.puntoNelPoligono({ x: 1, y: 6 }, L), v.puntoNelPoligono({ x: 5, y: 6 }, L)], [true, false], "⛔ nella L: dentro il braccio sì, nell'angolo vuoto no");
+    for (const [p, pts] of [[null, q], [{ x: NaN, y: 1 }, q], [{ x: 1, y: 1 }, q.slice(0, 2)], [{ x: 1, y: 1 }, null], [{ x: 1, y: 1 }, [{ x: 0, y: 0 }, { x: 5, y: NaN }, { x: 0, y: 5 }]]])
+      eq(v.puntoNelPoligono(p, pts), false, "un dato illeggibile risponde false: " + JSON.stringify([p, pts && pts.length]));
+  });
+  test("Genesi · contornoDaMaschera e semplificaPoligono: i casi vuoti e la semplificazione", () => {
+    eq(v.contornoDaMaschera(new Uint8Array(9), 3, 3), [], "maschera vuota: nessun contorno");
+    eq(v.contornoDaMaschera(null, 3, 3), [], "nessuna maschera");
+    eq(v.contornoDaMaschera(Uint8Array.of(0, 0, 0, 0, 1, 0, 0, 0, 0), 3, 3), [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 2 }, { x: 1, y: 2 }], "un pixel solo: il suo quadratino");
+    const q = [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }, { x: 10, y: 10 }, { x: 5, y: 10.3 }, { x: 0, y: 10 }, { x: 0, y: 5 }];
+    eq(v.semplificaPoligono(q, 0.5), [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }], "⛔ i punti sui lati spariscono, gli angoli restano");
+    eq(v.semplificaPoligono(q, 0.2).length, 5, "⛔ una tacca più grande dell'epsilon resta");
+    eq(v.semplificaPoligono(q.slice(0, 3), 1).length, 3, "meno di quattro punti: si restituiscono com'erano");
+  });
   test("⛔ Genesi · G22: nella pagina il conto non c'è più, e i due nomi restano come legame", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/0\.06\*\(/g) || []).length, 0, "la formula di Lilly non è più scritta nella pagina");

@@ -1,0 +1,181 @@
+/* GENESI — IL CONTORNO ASSISTITO DEI BLOCCHI NELLA FOTO DEL CUMULO («🪄 Tocco»), USATO COME LO USA UNA PERSONA (09/12).
+   ────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-foto-tocco.mjs [--porta=9788]
+     node genesi-foto-tocco.mjs --controprova   (rimette i difetti: DEVE cadere)
+
+   PERCHÉ ESISTE. Nella finestra «📷 Misura dalla foto» il modo «🪄 Tocco» propone il contorno di un blocco da un tocco
+   solo; il conto è nel modulo (`regioneDaTocco`, `contornoDaMaschera`, `semplificaPoligono`, provati in run-kpi), ma la
+   pagina riduce la foto per l'analisi, riporta il contorno ai pixel della foto e lascia correggere la proposta.
+
+   LE DOMANDE, su una foto costruita qui (2000×1500, ridotta a metà per l'analisi; fondo grigio 100; riferimento di
+   400 px dichiarato 100 cm, cioè 0,25 cm per pixel), a 1366×860 col mouse e a 320×640 col dito:
+     · un tocco nel blocco A (400×400 px) propone un blocco da 112,8 cm, segnato in verde con «Più largo / Più
+       stretto / Scarta»;
+     · il blocco C ha due facce di luce diversa (160 e 185): il tocco ne prende una (50,5 cm), «Più largo» lo rifà
+       intero (71,4 cm) SENZA aggiungere un blocco;
+     · un tocco su un blocco già tracciato non lo conta due volte, e lo dice;
+     · «Scarta» toglie la proposta;
+     · il blocco D tagliato dal bordo della foto si prende e la finestra avvisa che la sua misura è per difetto;
+     · un tocco sul fondo non propone niente e dice perché (trabocca);
+     · «Usa queste misure» manda «112,8 71,4 45,1» al confronto.
+   ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9788;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+/* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — «Più largo» aggiunge un blocco invece di rifare la proposta; il
+   contorno non torna ai pixel della foto (la foto è ridotta a metà per l'analisi, quindi le misure si dimezzano); un
+   tocco sul fondo propone il fondo intero invece di dire che trabocca; l'avviso sul blocco tagliato dal bordo sparisce. */
+const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
+const DIFETTI = [
+  [PAGINA, "if(sostituisci && _fotoPropostaViva()) _foto.blocchi[_foto.blocchi.length-1]=blocco; else _foto.blocchi.push(blocco);", "_foto.blocchi.push(blocco);"],
+  [PAGINA, "{ x:q.x*a.fx, y:q.y*a.fy }", "{ x:q.x, y:q.y }"],
+  [MODULO, "if (++area > maxArea)", "if (++area > maxArea * 9)"],
+  [PAGINA, "(_foto.proposta.toccaBordo?", "(false?"],
+  [PAGINA, "if(_foto.blocchi.some(b=>puntoNelPoligono(p,b)))", "if(false)"],
+];
+
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    let t = null;
+    for (const [file, da, a] of DIFETTI) {
+      if (!p.endsWith(file)) continue;
+      if (t === null) t = corpo.toString("utf8");
+      if (t.includes(da)) { colpiti.add(da); t = t.split(da).join(a); }
+    }
+    if (t !== null) corpo = Buffer.from(t, "utf8");
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che riusa la porta di un altro misura la sua copia. */
+const SEGNO = join(R, "__genesi-foto-tocco-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-foto-tocco-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+
+let ok = 0, ko = 0;
+const nonMisurati = [];
+const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
+
+console.log(`\n════════ Genesi: il contorno assistito dei blocchi («🪄 Tocco»)${CONTROPROVA ? " · controprova" : ""} ════════`);
+
+const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel",
+  roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42,
+  ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
+
+for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["telefono 320×640", 320, 640, true]]) {
+  console.log(`\n  ── ${nome} ──`);
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: dito, hasTouch: dito });
+  const pg = await ctx.newPage();
+  const errori = []; pg.on("pageerror", (e) => errori.push(e.message));
+  await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1");
+    localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, D);
+  await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pg.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]') && !document.getElementById("splash"), null, { timeout: 20000 }).catch(() => {});
+  await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+  await pg.waitForTimeout(2500);
+  await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
+  await pg.waitForFunction(() => document.body.className.includes("scr-sim"), null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
+  if (W < 760) { await pg.evaluate(() => { const x = document.getElementById("btnParams"); if (x) x.click(); }); await pg.waitForTimeout(500); }
+  await pg.evaluate(() => { const o = document.getElementById("fotoOpen"); if (o) { o.scrollIntoView(); o.click(); } });
+  await pg.waitForTimeout(300);
+  const aperta = await pg.evaluate(() => { const m = document.getElementById("fotoModal"); return !!m && getComputedStyle(m).display !== "none"; });
+  if (!aperta) { nonMisurati.push(`${nome}: la finestra «Misura dalla foto» non si è aperta`); await ctx.close(); continue; }
+  const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 2000; c.height = 1500; const x = c.getContext("2d");
+    x.fillStyle = "rgb(100,100,100)"; x.fillRect(0, 0, 2000, 1500);
+    x.fillStyle = "rgb(200,200,200)"; x.fillRect(800, 500, 400, 400);                         // A
+    x.fillStyle = "rgb(160,160,160)"; x.fillRect(1400, 100, 160, 200);                        // C, faccia in ombra
+    x.fillStyle = "rgb(185,185,185)"; x.fillRect(1560, 100, 160, 200);                        // C, faccia in luce
+    x.fillStyle = "rgb(210,210,210)"; x.fillRect(0, 1000, 160, 160);                          // D, tagliato dal bordo
+    x.fillStyle = "rgb(220,220,220)"; x.fillRect(1700, 1200, 100, 100);                       // E, da scartare
+    x.fillStyle = "rgb(255,171,0)"; x.fillRect(200, 1300, 400, 10);                           // il riferimento
+    return c.toDataURL("image/png").split(",")[1]; });
+  await pg.setInputFiles("#fotoFile", { name: "cumulo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await pg.waitForFunction(() => document.getElementById("fotoCan").width === 2000, null, { timeout: 8000 }).catch(() => {});
+  if (await pg.evaluate(() => document.getElementById("fotoCan").width) !== 2000) { nonMisurati.push(`${nome}: la foto non si è caricata nella finestra`); await ctx.close(); continue; }
+  const tocca = async (x, y) => {
+    const r = await pg.evaluate(() => { const c = document.getElementById("fotoCan"); c.scrollIntoView({ block: "center" }); const q = c.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, cw: c.width, ch: c.height, h: q.height }; });
+    const px = r.l + x / r.cw * r.w, py = r.t + y / r.ch * r.h;
+    if (dito) await pg.touchscreen.tap(px, py); else await pg.mouse.click(px, py);
+    await pg.waitForTimeout(120);
+  };
+  const stato = () => pg.evaluate(() => ({ st: document.getElementById("fotoStato").textContent, res: document.getElementById("fotoRes").innerText.replace(/\s+/g, " "),
+    prop: getComputedStyle(document.getElementById("fotoProposta")).display !== "none" }));
+  const nBl = (t) => (t.res.match(/blocchi tracciati: (\d+)/) || [])[1];
+  /* il riferimento */
+  await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100"); await tocca(200, 1305); await tocca(600, 1305);
+  /* A */
+  await pg.click("#fotoModoTocco"); await tocca(1000, 700);
+  const a = await stato();
+  dice(nBl(a) === "1" && a.prop && /x50 dalla foto/.test(a.res) === false && /Proposta in verde/.test(a.st),
+    `⛔ un tocco nel blocco A propone un blocco, segnato come proposta con i suoi tre bottoni`, JSON.stringify(a));
+  /* C: una faccia, poi «Più largo» */
+  await tocca(1450, 200);
+  const c1 = await stato();
+  dice(nBl(c1) === "2" && /il più piccolo tracciato 50,5 cm/.test(c1.res), `il tocco sulla faccia in ombra di C prende solo quella: 50,5 cm (il tocco ha tenuto A)`, c1.res);
+  await pg.click("#fotoPiuLargo");
+  const c2 = await stato();
+  dice(nBl(c2) === "2" && /il più piccolo tracciato 71,4 cm/.test(c2.res), `⛔ «Più largo» rifà la proposta intera — 71,4 cm — e NON aggiunge un blocco`, c2.res);
+  /* il fondo */
+  /* la frase si aspetta nel toast (fino a 3 s) invece di leggerla a un istante fisso, e il KO stampa conto E toast:
+     un'accusa intermittente deve dire da sola se è mancato il tocco o la frase */
+  const toastDice = (re) => pg.waitForFunction((src) => new RegExp(src).test((document.getElementById("toast") || {}).textContent || ""), re.source, { timeout: 3000 }).then(() => true, () => false);
+  const leggi = () => pg.evaluate(() => ({ toast: (document.getElementById("toast") || {}).textContent || "", res: document.getElementById("fotoRes").innerText.replace(/\s+/g, " ").slice(0, 60) }));
+  await tocca(300, 300);
+  const fT = await toastDice(/Nessuna proposta: la regione trabocca oltre il blocco/), f = await leggi();
+  dice((f.res.match(/blocchi tracciati: (\d+)/) || [])[1] === "2" && fT,
+    `⛔ un tocco sul fondo non propone niente e dice perché («la regione trabocca oltre il blocco»)`, JSON.stringify(f));
+  /* D, tagliato dal bordo */
+  await tocca(60, 1080);
+  const d = await stato();
+  dice(nBl(d) === "3" && /tocca il bordo della foto/.test(d.st), `⛔ il blocco tagliato dal bordo si prende, e la finestra avvisa che la sua misura è per difetto`, d.st);
+  /* un tocco su un blocco già tracciato */
+  await tocca(1000, 700);
+  const gT = await toastDice(/Questo blocco è già tracciato/), g = await leggi();
+  dice((g.res.match(/blocchi tracciati: (\d+)/) || [])[1] === "3" && gT,
+    `⛔ un tocco sul blocco A, già tracciato, non lo conta due volte e lo dice`, JSON.stringify(g));
+  /* «Scarta» */
+  await tocca(1750, 1250);
+  const s1 = await stato(); await pg.click("#fotoScarta"); const s2 = await stato();
+  dice(nBl(s1) === "4" && s1.prop && nBl(s2) === "3" && !s2.prop, `«Scarta» toglie la proposta del blocco E (4 → 3 blocchi) e i suoi bottoni spariscono`, JSON.stringify([nBl(s1), nBl(s2), s2.prop]));
+  await pg.click("#fotoUsa"); await pg.waitForTimeout(300);
+  const campo = await pg.evaluate(() => document.getElementById("meas-in").value);
+  dice(campo === "112,8 71,4 45,1", `⛔ «Usa queste misure» manda «112,8 71,4 45,1» al confronto`, campo);
+  dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
+  await ctx.close();
+}
+
+const ATTESE = 18;
+if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (9 per schermo × 2)`);
+await b.close(); srv.close();
+if (CONTROPROVA) {
+  const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
+  console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
+  process.exit(buona ? 0 : 3);
+}
+process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

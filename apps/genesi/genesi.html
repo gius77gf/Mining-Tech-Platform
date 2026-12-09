@@ -1286,18 +1286,23 @@ body.scr-sim #tl{bottom:80px}
   <div class="gmodal-card">
     <div class="gmodal-title">Misura della pezzatura dalla foto</div>
     <div id="fotoBody" style="font-size:13px;">
-      <div style="color:var(--mut);font-size:12px;line-height:1.45;margin-bottom:8px">Carica una foto del cumulo scattata di fronte. Segna un <b>riferimento</b> di lunghezza nota appoggiato sul cumulo (due se il cumulo è alto: uno in alto e uno in basso), poi <b>traccia i blocchi</b> toccando i loro bordi. Ogni blocco vale il diametro del cerchio della stessa area.</div>
+      <div style="color:var(--mut);font-size:12px;line-height:1.45;margin-bottom:8px">Carica una foto del cumulo scattata di fronte. Segna un <b>riferimento</b> di lunghezza nota appoggiato sul cumulo (due se il cumulo è alto: uno in alto e uno in basso), poi <b>traccia i blocchi</b> toccando i loro bordi, oppure col modo <b>🪄 Tocco</b> tocca dentro un blocco e correggi il contorno proposto. Ogni blocco vale il diametro del cerchio della stessa area.</div>
       <input type="file" id="fotoFile" accept="image/*" style="display:none;">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
         <button class="btn sm cu" id="fotoCarica" style="min-height:44px">Carica foto</button>
         <button class="btn sm" id="fotoModoBlocco" style="min-height:44px">✏️ Blocco</button>
         <button class="btn sm" id="fotoModoScala" style="min-height:44px">📏 Riferimento</button>
+        <button class="btn sm" id="fotoModoTocco" style="min-height:44px">🪄 Tocco</button>
         <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)">lungo <input type="text" id="fotoCm" inputmode="decimal" min="0.1" placeholder="cm" style="width:64px;min-height:44px"> cm</label>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
         <button class="btn sm" id="fotoChiudiBlocco" style="min-height:44px">Chiudi il blocco</button>
         <button class="btn sm" id="fotoAnnulla" style="min-height:44px">Annulla l'ultimo punto</button>
         <button class="btn sm" id="fotoTogliScale" style="min-height:44px">Togli i riferimenti</button>
+        <span id="fotoProposta" style="display:none;gap:6px;flex-wrap:wrap">
+          <button class="btn sm" id="fotoPiuLargo" style="min-height:44px">Più largo</button>
+          <button class="btn sm" id="fotoPiuStretto" style="min-height:44px">Più stretto</button>
+          <button class="btn sm" id="fotoScarta" style="min-height:44px">Scarta</button></span>
         <span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)">ingrandisci
           <button class="btn sm" id="fotoMeno" aria-label="Rimpicciolisci la foto" style="min-height:44px;min-width:44px;font-size:18px">−</button>
           <b id="fotoZoomTx" style="min-width:30px;text-align:center;font-variant-numeric:tabular-nums">×1</b>
@@ -1647,7 +1652,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          fileDeiFori, unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
@@ -3838,7 +3843,7 @@ if($('meas-in')) $('meas-in').oninput = _measUpdate;  // riconciliazione previst
    quanti blocchi sono (la letteratura ne chiede centinaia per foto e una ventina di foto per volata), e che senza una
    taratura sul vaglio l'x50 da foto tende a uscire più grande del vero (fonti in `reports/Dimensione dei frammenti
    da foto.md`). */
-const _foto = { img:null, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[], zoom:1 };
+const _foto = { img:null, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[], zoom:1, analisi:null, proposta:null };
 function _fotoCalcola(){ return misuraFotoFrammenti({ frammenti:_foto.blocchi, scale:_foto.scale }); }
 function _fotoDisegna(){
   const c=$('fotoCan'); if(!c) return;
@@ -3850,8 +3855,10 @@ function _fotoDisegna(){
     ctx.drawImage(_foto.img,0,0);
     const lw=Math.max(2, W/400);
     ctx.lineWidth=lw;
-    for(const b of _foto.blocchi){ ctx.beginPath(); b.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath();
-      ctx.fillStyle='rgba(79,195,247,.22)'; ctx.fill(); ctx.strokeStyle='#4fc3f7'; ctx.stroke(); }
+    const _iProp=_fotoPropostaViva() ? _foto.blocchi.length-1 : -1;
+    _foto.blocchi.forEach((b,ib)=>{ ctx.beginPath(); b.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath();
+      const prop=ib===_iProp; ctx.fillStyle=prop?'rgba(129,199,132,.28)':'rgba(79,195,247,.22)'; ctx.fill();
+      if(prop) ctx.setLineDash([lw*3,lw*2]); ctx.strokeStyle=prop?'#81c784':'#4fc3f7'; ctx.stroke(); ctx.setLineDash([]); });
     if(_foto.corrente.length){ ctx.beginPath(); _foto.corrente.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
       ctx.setLineDash([lw*3,lw*2]); ctx.strokeStyle='#ffd54f'; ctx.stroke(); ctx.setLineDash([]);
       for(const p of _foto.corrente){ ctx.beginPath(); ctx.arc(p.x,p.y,lw*2,0,Math.PI*2); ctx.fillStyle='#ffd54f'; ctx.fill(); } }
@@ -3866,8 +3873,13 @@ function _fotoAggiorna(){
   if($('fotoZoomTx')) $('fotoZoomTx').textContent='×'+String(_foto.zoom).replace('.',',');
   if($('fotoMeno')) $('fotoMeno').disabled=!_foto.img || _foto.zoom<=_FOTO_ZOOM[0];
   if($('fotoPiu')) $('fotoPiu').disabled=!_foto.img || _foto.zoom>=_FOTO_ZOOM[_FOTO_ZOOM.length-1];
-  ['fotoModoBlocco','fotoModoScala'].forEach(id=>{ const b=$(id); if(!b) return; const on=(id==='fotoModoBlocco')===(_foto.modo==='blocco'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  [['fotoModoBlocco','blocco'],['fotoModoScala','scala'],['fotoModoTocco','tocco']].forEach(([id,modo])=>{ const b=$(id); if(!b) return; const on=_foto.modo===modo; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  const _pv=_fotoPropostaViva(); if($('fotoProposta')) $('fotoProposta').style.display=_pv?'flex':'none';
   st.textContent = !_foto.img ? 'Carica una foto per cominciare.'
+    : _foto.modo==='tocco'
+      ? (_pv ? 'Proposta in verde'+(_foto.proposta.toccaBordo?' — ⚠️ tocca il bordo della foto: il blocco è tagliato e la sua misura è per difetto':'')
+          +'. «Più largo» o «Più stretto» se ha preso troppo poco o troppo, «Scarta» se ha sbagliato; tocca il blocco successivo per tenerla.'
+        : 'Tocca dentro un blocco: la finestra ne propone il contorno. Una proposta resta finché non la scarti.')
     : (_foto.modo==='scala'
       ? (_foto.scalaInCorso.length ? 'Tocca l’altra estremità del riferimento.' : 'Tocca le due estremità del riferimento (scrivi prima quanti cm è lungo).')
       : (_foto.corrente.length ? 'Blocco in corso: '+gnum(_foto.corrente.length,0)+' '+plurale(_foto.corrente.length,'punto','punti')+'. Tocca vicino al primo punto, o «Chiudi il blocco», per chiuderlo.' : 'Tocca il bordo di un blocco, punto dopo punto.'));
@@ -3911,7 +3923,43 @@ function _fotoZoom(verso){
   _fotoAggiorna();
 }
 let _fotoGiu=null;
+/* ⏱️ 09/12 — IL MODO «TOCCO». Il conto è nel modulo (`regioneDaTocco`, `contornoDaMaschera`, `semplificaPoligono`,
+   ricerca in `reports/Contorno assistito dei blocchi.md`); qui la pagina riduce la foto per l'analisi (lato lungo
+   ≤ 1000 px: una foto da 12 megapixel sono 48 MB per copia, e su iOS una tela ha un tetto d'area), riporta il
+   contorno ai pixel della foto, e lascia CORREGGERE la proposta: la ricerca dice che nessun metodo prende bene un
+   blocco di cumulo con un tocco solo, e sbaglia nei due versi. La proposta è subito un blocco (si tiene toccando il
+   successivo) e resta segnata in verde finché è l'ultima: «Più largo»/«Più stretto» la rifanno dallo stesso punto con
+   la tolleranza moltiplicata o divisa per 1,4, «Scarta» la toglie. */
+const _FOTO_TOL={ inizio:18, min:4, max:80, passo:1.4 };
+function _fotoPropostaViva(){ const q=_foto.proposta; return !!(q && q.indice===_foto.blocchi.length-1 && _foto.blocchi[q.indice]===q.blocco); }
+function _fotoAnalisi(){
+  if(_foto.analisi) return _foto.analisi;
+  const W=_foto.img.naturalWidth, H=_foto.img.naturalHeight, f=Math.max(1, Math.max(W,H)/1000);
+  const w=Math.max(3,Math.round(W/f)), h=Math.max(3,Math.round(H/f));
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d',{ willReadFrequently:true }); x.drawImage(_foto.img,0,0,w,h);
+  const id=x.getImageData(0,0,w,h);
+  return (_foto.analisi={ data:id.data, width:w, height:h, fx:W/w, fy:H/h });
+}
+function _fotoProponi(px, py, tol, sostituisci){
+  const a=_fotoAnalisi();
+  const r=regioneDaTocco(a, px/a.fx, py/a.fy, { tolleranza:tol });
+  if(!r.ok){ toast('Nessuna proposta: '+r.che+'. '+r.come); return false; }
+  const blocco=semplificaPoligono(contornoDaMaschera(r.maschera, a.width, a.height), 1).map(q=>({ x:q.x*a.fx, y:q.y*a.fy }));
+  if(sostituisci && _fotoPropostaViva()) _foto.blocchi[_foto.blocchi.length-1]=blocco; else _foto.blocchi.push(blocco);
+  _foto.proposta={ seme:{ x:px, y:py }, tol, toccaBordo:r.toccaBordo, indice:_foto.blocchi.length-1, blocco };
+  return true;
+}
+function _fotoRifai(verso){
+  if(!_fotoPropostaViva()) return;
+  const q=_foto.proposta, nt=Math.min(_FOTO_TOL.max, Math.max(_FOTO_TOL.min, verso>0 ? q.tol*_FOTO_TOL.passo : q.tol/_FOTO_TOL.passo));
+  if(nt===q.tol){ toast(verso>0?'La tolleranza è già al massimo':'La tolleranza è già al minimo'); return; }
+  _fotoProponi(q.seme.x, q.seme.y, nt, true); _fotoDisegna();
+}
 function _fotoTocco(p){
+  if(_foto.modo==='tocco'){
+    if(_foto.blocchi.some(b=>puntoNelPoligono(p,b))){ toast('Questo blocco è già tracciato: per rifarlo, «Scarta» o «Annulla l’ultimo punto»'); return; }
+    _fotoProponi(p.x, p.y, _FOTO_TOL.inizio, false); _fotoDisegna(); return; }
   if(_foto.modo==='scala'){
     if(_foto.scale.length>=2){ toast('Ci sono già due riferimenti: «Togli i riferimenti» per rifarli'); return; }
     if(!_foto.scalaInCorso.length){
@@ -3937,6 +3985,10 @@ if($('fotoCan')){
   });
 }
 if($('fotoMeno')) $('fotoMeno').onclick=()=>_fotoZoom(-1);
+if($('fotoModoTocco')) $('fotoModoTocco').onclick=()=>{ _foto.modo='tocco'; _foto.scalaInCorso=[]; _fotoDisegna(); };
+if($('fotoPiuLargo')) $('fotoPiuLargo').onclick=()=>_fotoRifai(1);
+if($('fotoPiuStretto')) $('fotoPiuStretto').onclick=()=>_fotoRifai(-1);
+if($('fotoScarta')) $('fotoScarta').onclick=()=>{ if(_fotoPropostaViva()){ _foto.blocchi.pop(); _foto.proposta=null; _fotoDisegna(); } };
 if($('fotoPiu')) $('fotoPiu').onclick=()=>_fotoZoom(1);
 if($('fotoOpen')) $('fotoOpen').onclick=()=>{ $('fotoModal').style.display='flex'; _fotoDisegna(); };
 if($('fotoClose')) $('fotoClose').onclick=()=>{ $('fotoModal').style.display='none'; };
@@ -3945,7 +3997,7 @@ if($('fotoFile')) $('fotoFile').onchange=e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   const url=URL.createObjectURL(f), im=new Image();
   im.onload=()=>{ _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala';
-    _foto.zoom=1; $('fotoCan').style.width='100%'; _fotoDisegna(); };
+    _foto.zoom=1; _foto.analisi=null; _foto.proposta=null; $('fotoCan').style.width='100%'; _fotoDisegna(); };
   im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine'); };
   im.src=url;
 };

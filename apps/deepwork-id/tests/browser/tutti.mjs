@@ -541,6 +541,8 @@ const BANCHI = [
   ['pagine del report di Genesi · controprova', 'genesi-foglio-pagine.mjs', ['--controprova'], true],
   ["la misura della pezzatura dalla foto di Genesi, toccata davvero", 'genesi-misura-foto.mjs', []],
   ['misura dalla foto di Genesi · controprova', 'genesi-misura-foto.mjs', ['--controprova'], true],
+  ["il contorno assistito dei blocchi di Genesi («🪄 Tocco»)", 'genesi-foto-tocco.mjs', []],
+  ['contorno assistito di Genesi · controprova', 'genesi-foto-tocco.mjs', ['--controprova'], true],
   ["il 3D di Genesi col telefono in orizzontale: nessun comando coperto, una vista che si vede", 'genesi-schermo-basso.mjs', []],
   ['3D di Genesi col telefono in orizzontale · controprova', 'genesi-schermo-basso.mjs', ['--controprova'], true],
   ["il visore dei rilievi di Genesi scrive misure che si leggono, con le unità giuste", 'genesi-visore-rilievo.mjs', []],

@@ -102,7 +102,7 @@ const GLOBALI = new Set(`Object Array String Number Boolean Math JSON Date RegEx
   location history localStorage sessionStorage indexedDB screen performance crypto URL URLSearchParams
   Blob File FileReader FormData Headers Request Response AbortController Image Audio Option
   Event CustomEvent MutationObserver ResizeObserver IntersectionObserver DOMParser XMLHttpRequest
-  TextEncoder TextDecoder Uint8Array Int8Array Uint16Array Int16Array Uint32Array Int32Array
+  TextEncoder TextDecoder Uint8Array Uint8ClampedArray Int8Array Uint16Array Int16Array Uint32Array Int32Array
   Float32Array Float64Array ArrayBuffer DataView atob btoa print open close matchMedia getComputedStyle
   scrollTo scrollBy requestIdleCallback CSS Notification WebSocket Worker addEventListener
   removeEventListener dispatchEvent postMessage getSelection
