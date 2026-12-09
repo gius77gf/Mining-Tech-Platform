@@ -54,6 +54,8 @@ const DIFETTI = [
   [PAGINA, "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol/_FOTO_TOL.passo", "verso>0 ? q.tol*_FOTO_TOL.passo : q.tol*_FOTO_TOL.passo"],
   [PAGINA, "misurata:_measDist ? {", "misurata:false ? {"],
   [PAGINA, "if(_nBordo) righe.push(", "if(false) righe.push("],
+  [PAGINA, "if(_finestraSopraLaScena()) return;\n  if(e.code==='Space')", "if(e.code==='Space')"],
+  [PAGINA, "else if(e.key==='Enter' && _foto.modo==='blocco'", "else if(false && e.key==='Enter' && _foto.modo==='blocco'"],
 ];
 
 const colpiti = new Set();
@@ -195,6 +197,19 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   const u0 = await stato(); await premi("fotoAnnulla"); const u1 = await stato(); await premi("fotoAnnulla"); const u2 = await stato();
   dice(/Blocco in corso: 2 punti/.test(u0.st) && /Blocco in corso: 1 punto\b/.test(u1.st) && !/Blocco in corso/.test(u2.st) && nBl(u2) === "3",
     `«Annulla l'ultimo punto» toglie i punti del contorno in corso uno alla volta (2 → 1 → nessuno) e i 3 blocchi restano`, JSON.stringify([u0.st, u1.st, u2.st, nBl(u2)]));
+  /* ⌨️ i tasti della finestra, solo al computer: Ctrl+Z, Invio, «+», e lo spazio che NON deve far partire lo sparo dietro */
+  if (!dito) {
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+    await tocca(1300, 1100); await tocca(1400, 1100); await tocca(1400, 1180);
+    const k0 = await stato(); await pg.keyboard.press("Control+z"); const k1 = await stato();
+    await tocca(1400, 1180); await pg.keyboard.press("Enter"); const k2 = await stato();
+    await pg.keyboard.press("Control+z"); const k3 = await stato();
+    await pg.keyboard.press("+"); const z = await pg.evaluate(() => document.getElementById("fotoZoomTx").textContent); await pg.keyboard.press("-");
+    await pg.keyboard.press("Space"); await pg.waitForTimeout(300); const play = await pg.evaluate(() => document.getElementById("play").textContent.trim());
+    dice(/3 punti/.test(k0.st) && /2 punti/.test(k1.st) && nBl(k2) === "4" && nBl(k3) === "3" && z === "×1,5" && play === "▶",
+      `⌨️ Ctrl+Z toglie un punto, Invio chiude il blocco, Ctrl+Z lo toglie di nuovo, «+» ingrandisce — e lo spazio NON fa partire lo sparo dietro la finestra`,
+      JSON.stringify({ k0: k0.st.slice(0, 40), k1: k1.st.slice(0, 40), k2: nBl(k2), k3: nBl(k3), z, play }));
+  }
   await premi("fotoModoTocco");
   /* una foto nuova con dei blocchi tracciati: si chiede, la finestra sta SOPRA quella della foto, «Annulla» non tocca niente */
   await premi("fotoCarica");
@@ -268,9 +283,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 42;
+const ATTESE = 43;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (21 per schermo × 2)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (21 per schermo × 2, più 1 sui tasti al computer)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

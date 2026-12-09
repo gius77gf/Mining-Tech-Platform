@@ -25,8 +25,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] */
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
+  /* ⏱️ 09/12 riancorata: fra la guardia sui campi e lo spazio è entrata quella sulle finestre sopra la scena; il
+     difetto resta lo stesso — togliere la guardia sui campi, così scrivere uno spazio in un campo fa partire lo sparo */
   [PAGINA, `  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
-  if(e.code==='Space'){`, `  if(e.code==='Space'){`],
+  /* ⏱️ 09/12 — con una finestra sopra la scena`, `  /* ⏱️ 09/12 — con una finestra sopra la scena`],
   [PAGINA, `else if(e.key==='ArrowRight'){ setPlaying(false); setSimT(simT+P.ritardo, true); }`, `else if(e.key==='ArrowRight'){ setPlaying(false); setSimT(simT+1, true); }`],
 ];
 
