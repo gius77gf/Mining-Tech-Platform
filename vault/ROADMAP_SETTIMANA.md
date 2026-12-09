@@ -4022,6 +4022,9 @@
   `tests/misura-tocco-cumulo.mjs`, commit `6b9990de`); «Carica foto» chiede prima di buttare via i blocchi tracciati
   (`27ff932c`). La **zona dei fini** è una scelta di prodotto: decisione **90**. Giro Genesi completo su `465f9afd`:
   227 a posto, 0 da guardare.
+  ⏱️ *09/12, ancora:* il Tocco non rifà la luminosità a ogni tocco (~27 ms dopo il primo; foto da 12 Mpx nel browser:
+  17–47 ms, `74faeffb`); **più foto per la stessa volata** — la seconda si aggiunge, le misure a mano non si cancellano
+  senza chiedere, la provenienza dice «su N foto» (`b1785c30`).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
