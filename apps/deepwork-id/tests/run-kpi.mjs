@@ -17868,7 +17868,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
                            foriReg: 12, foriTot: 12, kgReale: 690, kgProgReg: 696, scostPct: -0.86 } }];
     const testo = v.csvRiconciliazione(st);
     const capo = testo.split("\n")[0].split(";");
-    eq(capo.length, 20, "venti colonne");
+    eq(capo.length, 21, "ventuno colonne (la ventunesima, `x50_reale_da`, dal 09/12)");
     eq(capo.slice(0, 10).join(";"), "data;nome;x50_prev_cm;x50_reale_cm;ppv_prev_mms;ppv_reale_mms;flyrock_prev_m;flyrock_reale_m;oversize_reale_pct;note",
        "⛔ le prime dieci sono quelle di sempre: chi rilegge un export vecchio le trova nello stesso ordine");
     eq(capo[10], "campo_data", "e le otto del carico reale cominciano dall'undicesima");
@@ -17877,7 +17877,8 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
        referti, scrive 2.8 dove prima scriveva 6.4 — e le due righe finiscono
        nello stesso file, confrontabili solo per sbaglio. */
     eq(capo[18], "ppv_prev_base", "e la base della PPV prevista è la penultima, aggiunta in fondo");
-    eq(capo[19], "campo_misfire", "e il misfire (G52, 19/09) è l'ultima, aggiunta in fondo dopo di lei");
+    eq(capo[19], "campo_misfire", "e il misfire (G52, 19/09) è la ventesima, aggiunta in fondo dopo di lei");
+    eq(capo[20], "x50_reale_da", "e da dove viene l'x50 reale (09/12) è l'ultima, aggiunta in fondo");
     /* ⛔ È UN FILE DI SCAMBIO: il decimale resta il PUNTO, non la virgola —
        se no chi lo apre con un altro programma non capisce più i numeri.
        È l'asserzione sul TESTO che una prova di andata e ritorno non darebbe:
@@ -17906,6 +17907,20 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq(conBase[1][18], "legge di sito · 3 referti · provvisoria",
        "⛔ e quando c'è, il file dice su che cosa è tarata la previsione — «provvisoria» compresa");
     eq(v.csvRiconciliazione([]).split("\n")[0], testo.split("\n")[0], "storico vuoto: resta l'intestazione, uguale");
+    eq(rilette[1][20], "", "⛔ un x50 scritto a mano (o salvato prima del 09/12) lascia vuota la provenienza: nessun campione inventato");
+  });
+
+  test("Genesi · descriviX50Da: da dove viene l'x50 reale, una frase sola per lo storico e per il CSV (09/12)", () => {
+    eq(v.descriviX50Da({ n: 17, foto: false }), "17 misure sul cumulo", "misure scritte nel confronto del 3D");
+    eq(v.descriviX50Da({ n: 1, foto: false }), "1 misura sul cumulo", "al singolare");
+    eq(v.descriviX50Da({ n: 42, foto: true }), "42 blocchi tracciati sulla foto", "⛔ dalla foto lo dice: non è una vagliatura");
+    eq(v.descriviX50Da({ n: 1, foto: true }), "1 blocco tracciato sulla foto", "al singolare anche lui");
+    for (const d of [null, undefined, {}, { n: 0 }, { n: -3 }, { n: 2.5 }, { n: "12" }, { n: NaN }, "17"])
+      eq(v.descriviX50Da(d), null, "⛔ senza un numero intero di misure non si inventa la provenienza: " + JSON.stringify(d));
+    const riga = shell.leggiCsv(v.csvRiconciliazione([{ ts: "2026-12-09", nome: "Est", prev: { x50: 28, ppv: 3, fly: 90 },
+      real: { x50: 81.1, ppv: null, fly: null, ovs: null, note: "", x50Da: { n: 42, foto: true } } }])).righe[1];
+    eq(riga[3], "81.1", "l'x50 reale col punto");
+    eq(riga[20], "42 blocchi tracciati sulla foto", "⛔ e il file dice da dove viene, con la stessa frase dello schermo");
   });
 
   /* ═══ G52 (19/09) — L'ESITO DELLA DETONAZIONE, dal delta verificato di

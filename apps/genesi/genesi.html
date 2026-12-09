@@ -1647,7 +1647,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, distanzaDaSpezzata, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          fileDeiFori, unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
@@ -3671,6 +3671,7 @@ function _fragCurveSVG(fr, sw, meas){
    (d³, come la base a massa della curva prevista), e la confronta col Kuz-Ram.
    È un confronto qualitativo su un campione; non è un'analisi strumentale. */
 let _measDist=null;
+let _fotoInviate=null;   // il testo che «Usa queste misure» ha scritto in #meas-in: finché resta quello, le misure vengono dalla foto
 /* ⛔ l'x50 misurato sul cumulo (`_measFromSizes`) è salito in `genesi-data.js` come `x50DaMisure`
    (blocco G22, 10/09): nessuna variabile della pagina, e ora `node` lo prova. */
 /* ⏱️ 28/11 (sera): `_measUpdate` chiede la MEDIANA, che è la cosa con cui confronta. Con la sola curva mancante (borraggio,
@@ -3679,7 +3680,7 @@ function _measUpdate(){
   const inp=$('meas-in'), out=$('meas-res'); if(!inp||!out) return;
   const letto=misureScritte(inp.value), nums=letto.misure, nota=letto.nota ? ' · '+_rEsc(letto.nota) : '';
   if(nums.length<2){ _measDist=null; out.innerHTML = nums.length ? '<span style="color:var(--mut2)">servono almeno 2 misure'+(letto.unaSola ? ': «'+_rEsc(letto.unaSola)+'» lo leggo come una misura sola ('+gnum(nums[0],2)+' cm). Per scriverne due, separale con uno spazio' : '')+nota+'</span>' : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }
-  const m=x50DaMisure(nums); _measDist=m;
+  const m=x50DaMisure(nums); m.daFoto = _fotoInviate!==null && inp.value===_fotoInviate; _measDist=m;
   const fr=_fragLast;
   if(!fr){ out.innerHTML='<span style="color:var(--mut2)">imposta prima una volata</span>'; return; }
   /* ⛔ UNO SCARTO CONTRO UNA PREVISIONE CHE NON C'È NON È UNO SCARTO. Con
@@ -3961,6 +3962,7 @@ if($('fotoUsa')) $('fotoUsa').onclick=()=>{
   /* la virgola decimale e lo spazio fra le misure: è la forma che `misureScritte` legge senza ambiguità (niente
      punto delle migliaia, che con la virgola farebbe leggere le virgole come separatori) */
   $('meas-in').value=r.misure.map(v=>(+v.toFixed(1)).toString().replace('.',',')).join(' ');
+  _fotoInviate=$('meas-in').value;
   _measUpdate();
   $('fotoModal').style.display='none';
   toast(gnum(r.misure.length,0)+' '+plurale(r.misure.length,'misura','misure')+' dalla foto nel confronto previsto/reale');
@@ -5015,6 +5017,7 @@ async function riconStorico(){ return GDB.riconciliazioni(); }   // sotto: la ch
 
 let _ricCampo=null;      // consuntivo importato in questa sessione (null = nessuno)
 let _ricRighe=null;      // le sue righe, foro per foro (05/09): servono al confronto col progetto aperto
+let _ricX50Da=null;      // l'x50 entrato dal bottone «Usa l'x50 misurato sul cumulo»: {testo, n, foto}
 let _ricNome='';         // nome della volata scritto a mano, per non perderlo al ridisegno
 // Il blocco disegnato in cima alla riconciliazione. Con o senza file, dice
 // sempre cosa manca e come si ottiene.
@@ -5229,6 +5232,11 @@ async function riconRender(){
     +(prev.x50===null?'<div id="ric-x50-manca" style="margin-top:8px;color:#ffca28;font-size:12px;line-height:1.4">'
       +'<b>La pezzatura prevista non c’è</b>: '+_rEsc(k.fragChe||'')+'. '+_rEsc(k.fragCome||'')
       +' Il valore misurato si può registrare lo stesso, ma lo scostamento non si calcola e nel CSV la cella del previsto resta vuota.</div>':'')
+    /* ⏱️ 09/12 — l'x50 misurato sul cumulo (pannello del 3D, scritto o dalla foto) entra qui con un bottone invece di
+       essere ricopiato a mano, e la riga salvata si porta dietro da quante misure viene (`descriviX50Da`). */
+    +(_measDist&&Number.isFinite(_measDist.x50)?'<div id="ric-x50-misure" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)">'
+      +'<span>x50 misurato sul cumulo: <b style="color:#4fc3f7">'+gfix(_measDist.x50,1)+' cm</b> ('+_rEsc(descriviX50Da({n:_measDist.n, foto:!!_measDist.daFoto})||'')+')</span>'
+      +'<button class="btn sm" id="ric-usa-misure" style="min-height:44px">Usalo come x50 reale</button></div>':'')
     +'<div id="ric-ppv-base" style="margin-top:8px;color:var(--mut);font-size:12px;line-height:1.4">Base della PPV prevista: '+_ppvBaseHtml(prev.ppvBase)+'</div>'
     +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:var(--mut)">'
     +'<label>Oversize reale <input id="ric-ovs" type="text" inputmode="decimal" style="width:58px"> %</label>'
@@ -5237,7 +5245,7 @@ async function riconRender(){
     +'<label style="display:block;margin-top:8px;color:var(--mut);font-size:13px;">Note <input id="ric-note" type="text" style="width:100%" placeholder="oversize sul lato destro; PPV oltre soglia al recettore B..."></label>'
     +(st.length?('<div style="margin-top:14px;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Storico ('+st.length+')</div>'
       +'<div style="max-height:150px;overflow:auto;font-size:12px;margin-top:4px;">'
-      +st.slice().reverse().map(r=>'<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 0"><b style="color:#ffd54f">'+_rEsc(r.nome||r.ts)+'</b> — X50 '+gnum(r.prev.x50,1)+'→'+(r.real.x50==null?'—':gnum(r.real.x50,1))+' cm · PPV '+gnum(r.prev.ppv,1)+'→'+(r.real.ppv==null?'—':gnum(r.real.ppv,1))+' mm/s · fly '+gnum(r.prev.fly,0)+'→'+(r.real.fly==null?'—':gnum(r.real.fly,0))+' m'+(r.real.ovs!=null&&r.real.ovs!==''?' · oversize '+gnum(r.real.ovs,1)+'%':'')
+      +st.slice().reverse().map(r=>'<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 0"><b style="color:#ffd54f">'+_rEsc(r.nome||r.ts)+'</b> — X50 '+gnum(r.prev.x50,1)+'→'+(r.real.x50==null?'—':gnum(r.real.x50,1))+' cm'+(descriviX50Da(r.real.x50Da)?' <span style="color:var(--mut2)">(da '+_rEsc(descriviX50Da(r.real.x50Da))+')</span>':'')+' · PPV '+gnum(r.prev.ppv,1)+'→'+(r.real.ppv==null?'—':gnum(r.real.ppv,1))+' mm/s · fly '+gnum(r.prev.fly,0)+'→'+(r.real.fly==null?'—':gnum(r.real.fly,0))+' m'+(r.real.ovs!=null&&r.real.ovs!==''?' · oversize '+gnum(r.real.ovs,1)+'%':'')
         // le riconciliazioni salvate prima del ponte con Campo non hanno r.campo: restano come prima
         /* ⛔ `+r.campo.scostPct||0` scriveva «+0,0% sul progetto» su una
            riconciliazione in cui nessun foro aveva la carica reale: lo stesso
@@ -5270,6 +5278,10 @@ async function riconRender(){
       +'</div>'):'<div style="margin-top:12px;color:var(--mut);font-size:12px;">Nessuna riconciliazione salvata: inserisci i valori reali e premi “Salva”.</div>');
   const upd=()=>{ $('ric-d-x50').innerHTML=riconDelta(prev.x50,$('ric-x50').value,'cm'); $('ric-d-ppv').innerHTML=riconDelta(prev.ppv,$('ric-ppv').value,'mm/s'); $('ric-d-fly').innerHTML=riconDelta(prev.fly,$('ric-fly').value,'m'); };
   ['ric-x50','ric-ppv','ric-fly'].forEach(id=>{ if($(id)) $(id).addEventListener('input',upd); });
+  _ricX50Da=null;
+  if($('ric-usa-misure')) $('ric-usa-misure').onclick=()=>{ if(!_measDist) return;
+    const testo=gfix(_measDist.x50,1); $('ric-x50').value=testo;
+    _ricX50Da={ testo, n:_measDist.n, foto:!!_measDist.daFoto }; upd(); };
   // il nome scritto a mano non deve sparire al ridisegno (import, salvataggio)
   if($('ric-nome')) $('ric-nome').addEventListener('input',()=>{ _ricNome=$('ric-nome').value; });
 }
@@ -5309,6 +5321,8 @@ async function riconSave(){
   const rec={ ts:timbroLocale(), nome:($('ric-nome')&&$('ric-nome').value.trim())||'',
     prev:{x50:k.x50, ppv:k.ppv, fly:k.fly, ppvBase:k.ppvBase},
     real:{x50:val('ric-x50'), ppv:val('ric-ppv'), fly:val('ric-fly'), ovs:val('ric-ovs'), note:($('ric-note')&&$('ric-note').value.trim())||''} };
+  /* la provenienza vale solo se il numero è ancora quello entrato dal bottone: ritoccato a mano, è un numero a mano */
+  if(_ricX50Da && $('ric-x50') && String($('ric-x50').value).trim()===_ricX50Da.testo) rec.real.x50Da={ n:_ricX50Da.n, foto:_ricX50Da.foto };
   // il consuntivo di Campo, se c'è, viaggia insieme al resto: senza di lui la
   // riga di storico non direbbe quanti chili sono davvero finiti nei fori
   /* ⛔ E `misurabile` VIAGGIA COL RESTO. Il modulo la alza — è la dichiarazione

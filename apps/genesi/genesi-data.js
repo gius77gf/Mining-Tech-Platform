@@ -1227,6 +1227,20 @@ export function riconDelta(prev, real, unit){
    intorno una funzione: la pagina adesso la chiama e scarica quello che
    torna. Il separatore è il PUNTO E VIRGOLA e i numeri restano col punto —
    è un file di scambio, non un numero da leggere (vedi `genesi-formato.js`). */
+/* ⏱️ 09/12 — DA DOVE VIENE L'X50 REALE. Nella riconciliazione l'x50 «reale» era un numero scritto a mano, e chi
+   lo rilegge fra un mese non sa se è una stima a occhio o la mediana di trenta blocchi misurati. Quando entra dal
+   bottone «Usa l'x50 misurato sul cumulo», la riga si porta dietro quante misure lo fanno e se vengono dai blocchi
+   tracciati sulla foto: questa funzione compone la frase, e la usano TUTT'E DUE i posti dove la riga si legge — lo
+   storico a schermo e il CSV — così non possono scostarsi. Un x50 scritto a mano (o salvato prima di questa riga)
+   non ha `x50Da` e risponde `null`: non gli si attribuisce un campione che nessuno ha registrato. */
+export function descriviX50Da(d){
+  if (!d || typeof d !== 'object') return null;
+  const n = d.n;
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) return null;
+  return d.foto ? `${n} ${plurale(n, 'blocco tracciato', 'blocchi tracciati')} sulla foto`
+                : `${n} ${plurale(n, 'misura', 'misure')} sul cumulo`;
+}
+
 export function csvRiconciliazione(st){
   // le colonne del carico reale si AGGIUNGONO in fondo: chi rilegge un export
   // vecchio (dieci colonne) continua a trovarle nello stesso ordine
@@ -1248,7 +1262,9 @@ export function csvRiconciliazione(st){
               dato più pericoloso invece che a un chilo. Ultima colonna, come
               tutte le altre aggiunte qui: un export vecchio resta leggibile
               con le colonne precedenti nello stesso ordine. */
-           'campo_misfire'];
+           'campo_misfire',
+           /* ⏱️ 09/12 — da dove viene l'x50 reale (`descriviX50Da`): vuota se scritto a mano o salvato prima. */
+           'x50_reale_da'];
   /* ⛔ QUI C'ERA UNA `cell` DI CASA, ED ERA UNA COPIA PIÙ DEBOLE DI `csvCell`.
      Metteva le virgolette su `; " \n` e basta: quindi `@SUM(1+1)` scritto nel
      nome di una volata usciva **nudo** — e questo è il file che l'azienda
@@ -1274,7 +1290,8 @@ export function csvRiconciliazione(st){
       (r.prev&&r.prev.ppvBase&&r.prev.ppvBase.breve)||'',
       // G52 — vuota se la riconciliazione è di prima di questa colonna, o il
       // consuntivo non tracciava l'esito: non «zero misfire», «non lo so».
-      (c&&c.colonnaEsito)?c.nMisfire:''].map(csvCell).join(';');
+      (c&&c.colonnaEsito)?c.nMisfire:'',
+      descriviX50Da(r.real&&r.real.x50Da)||''].map(csvCell).join(';');
   }).join('\n')+'\n';
   return csv;
 }

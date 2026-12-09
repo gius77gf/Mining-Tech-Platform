@@ -20,7 +20,10 @@
      · ⏱️ lo ZOOM (09/12): «+» due volte porta la foto a ×2 (la tela larga il doppio del riquadro, «−» acceso);
      · trascinare sulla foto non aggiunge un punto (sul telefono, a ×2, scorre la foto);
      · un quadrato di 50 px (25 cm di lato) tracciato a ×2, scorrendo il riquadro per raggiungerne gli angoli, vale
-       28,2 cm (√(4·625/π)): i tocchi tornano ai pixel giusti della foto anche ingrandita e spostata.
+       28,2 cm (√(4·625/π)): i tocchi tornano ai pixel giusti della foto anche ingrandita e spostata;
+     · ⏱️ la RICONCILIAZIONE (09/12): la finestra mostra l'x50 misurato e da dove viene («2 blocchi tracciati sulla
+       foto»), il bottone lo scrive nel campo reale, la riga salvata se lo porta dietro — e un numero ritoccato a mano
+       dopo il bottone si salva SENZA provenienza, perché è diventato un numero a mano.
    ⚠️ Se la finestra non si apre o la foto non si carica, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -42,6 +45,8 @@ const DIFETTI = [
   [PAGINA, ".replace('.',',')).join(' ')", ").join(',')"],
   [PAGINA, "if(Math.hypot(ev.clientX-g.x, ev.clientY-g.y) > 10) return;", ""],
   [PAGINA, "c.style.width=(nz*100)+'%';", ""],
+  [PAGINA, "m.daFoto = _fotoInviate!==null && inp.value===_fotoInviate;", "m.daFoto = false;"],
+  [PAGINA, "String($('ric-x50').value).trim()===_ricX50Da.testo", "true"],
 ];
 
 const colpiti = new Set();
@@ -175,13 +180,34 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   const r3 = await pg.evaluate(() => document.getElementById("fotoRes").innerText.replace(/\s+/g, " "));
   dice(/blocchi tracciati: 3/.test(r3) && /il più piccolo tracciato 28,2 cm/.test(r3),
     `⛔ il quadrato da 50 px tracciato a ×2 e col riquadro spostato vale 28,2 cm: i tocchi tornano ai pixel giusti della foto`, r3);
+  /* 4 · la riconciliazione */
+  await pg.evaluate(() => { document.getElementById("fotoClose").click(); document.getElementById("riconOpen").click(); });
+  await pg.waitForFunction(() => document.getElementById("ric-x50"), null, { timeout: 5000 }).catch(() => {});
+  const riga = await pg.evaluate(() => { const r = document.getElementById("ric-x50-misure"); return r ? r.innerText.replace(/\s+/g, " ") : ""; });
+  dice(/x50 misurato sul cumulo: 81,1 cm \(2 blocchi tracciati sulla foto\)/.test(riga),
+    `⛔ la riconciliazione mostra l'x50 misurato e da dove viene: «81,1 cm (2 blocchi tracciati sulla foto)»`, riga);
+  await pg.evaluate(() => { const b = document.getElementById("ric-usa-misure"); if (b) b.click(); });
+  const dopoBott = await pg.evaluate(() => ({ v: document.getElementById("ric-x50").value, d: document.getElementById("ric-d-x50").innerText }));
+  dice(dopoBott.v === "81,1" && dopoBott.d.trim() !== "—", `il bottone scrive 81,1 nel campo reale, e lo scostamento si calcola`, JSON.stringify(dopoBott));
+  const storico = async () => pg.evaluate(() => document.getElementById("riconBody").innerText.replace(/\s+/g, " "));
+  await pg.evaluate(() => { const n = document.getElementById("ric-nome"); if (n) n.value = "Prova foto"; const v = document.getElementById("riconSave"); if (v) v.click(); });
+  await pg.waitForFunction(() => /Storico \(1\)/.test(document.getElementById("riconBody").innerText), null, { timeout: 5000 }).catch(() => {});
+  const st1 = await storico();
+  dice(/Prova foto — X50 [^→]+→81,1 cm \(da 2 blocchi tracciati sulla foto\)/.test(st1), `⛔ la riga salvata dice «81,1 cm (da 2 blocchi tracciati sulla foto)»`, st1.slice(st1.indexOf("Storico"), st1.indexOf("Storico") + 200));
+  /* col difetto rimesso il bottone può mancare: il passo non deve morire, deve far cadere la sua asserzione */
+  await pg.evaluate(() => { const b = document.getElementById("ric-usa-misure"); if (b) b.click(); const x = document.getElementById("ric-x50"); if (!x) return;
+    x.value = "80,5"; x.dispatchEvent(new Event("input")); document.getElementById("ric-nome").value = "Prova ritoccata"; document.getElementById("riconSave").click(); });
+  await pg.waitForFunction(() => /Storico \(2\)/.test(document.getElementById("riconBody").innerText), null, { timeout: 5000 }).catch(() => {});
+  const st2 = await storico();
+  const r2 = (st2.match(/Prova ritoccata — X50 [^·]+·/) || [""])[0];
+  dice(/→80,5 cm ·/.test(r2) && !/\(da /.test(r2), `⛔ ritoccato a mano dopo il bottone, si salva senza provenienza: «80,5 cm» e basta`, r2 || st2.slice(0, 200));
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 18;
+const ATTESE = 26;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (9 per schermo × 2)`);
+console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (13 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
