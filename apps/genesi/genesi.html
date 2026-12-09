@@ -1296,10 +1296,12 @@ body.scr-sim #tl{bottom:80px}
       <input type="file" id="fotoFile" accept="image/*" style="display:none;">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
         <button class="btn sm cu" id="fotoCarica" style="min-height:44px">Carica foto</button>
+        <!-- 09/12: nell'ordine in cui si lavora — la foto, il riferimento coi suoi centimetri accanto, poi i blocchi -->
+        <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><button class="btn sm" id="fotoModoScala" style="min-height:44px">📏 Riferimento</button>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)">lungo <input type="text" id="fotoCm" inputmode="decimal" min="0.1" placeholder="cm" style="width:64px;min-height:44px"> cm</label></span>
         <button class="btn sm" id="fotoModoBlocco" style="min-height:44px">✏️ Blocco</button>
-        <button class="btn sm" id="fotoModoScala" style="min-height:44px">📏 Riferimento</button>
         <button class="btn sm" id="fotoModoTocco" style="min-height:44px">🪄 Tocco</button>
-        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)">lungo <input type="text" id="fotoCm" inputmode="decimal" min="0.1" placeholder="cm" style="width:64px;min-height:44px"> cm</label>
+        <button class="btn sm" id="fotoModoTogli" style="min-height:44px">🗑 Togli</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
         <button class="btn sm" id="fotoChiudiBlocco" style="min-height:44px">Chiudi il blocco</button>
@@ -3883,9 +3885,11 @@ function _fotoAggiorna(){
   if($('fotoZoomTx')) $('fotoZoomTx').textContent='×'+String(_foto.zoom).replace('.',',');
   if($('fotoMeno')) $('fotoMeno').disabled=!_foto.img || _foto.zoom<=_FOTO_ZOOM[0];
   if($('fotoPiu')) $('fotoPiu').disabled=!_foto.img || _foto.zoom>=_FOTO_ZOOM[_FOTO_ZOOM.length-1];
-  [['fotoModoBlocco','blocco'],['fotoModoScala','scala'],['fotoModoTocco','tocco']].forEach(([id,modo])=>{ const b=$(id); if(!b) return; const on=_foto.modo===modo; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  [['fotoModoBlocco','blocco'],['fotoModoScala','scala'],['fotoModoTocco','tocco'],['fotoModoTogli','togli']].forEach(([id,modo])=>{ const b=$(id); if(!b) return; const on=_foto.modo===modo; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
   const _pv=_fotoPropostaViva(); if($('fotoProposta')) $('fotoProposta').style.display=_pv?'flex':'none';
   st.textContent = !_foto.img ? 'Carica una foto per cominciare.'
+    : _foto.modo==='togli'
+      ? 'Tocca dentro un blocco per toglierlo (un blocco sbagliato, o una cosa che non è roccia). «Annulla l’ultimo punto» non lo rimette.'
     : _foto.modo==='tocco'
       ? (_pv ? 'Proposta in verde'+(_foto.proposta.toccaBordo?' — ⚠️ tocca il bordo della foto: il blocco è tagliato e la sua misura è per difetto':'')
           +'. «Più largo» o «Più stretto» se ha preso troppo poco o troppo, «Scarta» se ha sbagliato; tocca il blocco successivo per tenerla.'
@@ -3988,6 +3992,14 @@ function _fotoRifai(verso){
   _fotoProponi(q.seme.x, q.seme.y, nt, true); _fotoDisegna();
 }
 function _fotoTocco(p){
+  /* ⏱️ 09/12 — TOGLIERE UN BLOCCO QUALUNQUE. «Annulla» toglie solo l'ultimo; con cento blocchi uno sbagliato nel mezzo
+     restava. Tutti i programmi del mestiere hanno «elimina» (ricerca del 09/12): un tocco dentro il blocco lo toglie —
+     se i blocchi si sovrappongono, quello disegnato per ultimo, che è anche quello che si vede sopra. */
+  if(_foto.modo==='togli'){
+    let i=-1; for(let k=_foto.blocchi.length-1;k>=0;k--) if(puntoNelPoligono(p,_foto.blocchi[k])){ i=k; break; }
+    if(i<0){ toast('Qui non c’è un blocco da togliere'); return; }
+    _foto.blocchi.splice(i,1); if(_foto.proposta && _foto.proposta.indice>=i) _foto.proposta=null;
+    _fotoDisegna(); toast('Blocco tolto: ne '+plurale(_foto.blocchi.length,'resta','restano')+' '+gnum(_foto.blocchi.length,0)); return; }
   if(_foto.modo==='tocco'){
     if(_foto.blocchi.some(b=>puntoNelPoligono(p,b))){ toast('Questo blocco è già tracciato: per rifarlo, «Scarta» o «Annulla l’ultimo punto»'); return; }
     _fotoProponi(p.x, p.y, _FOTO_TOL.inizio, false); _fotoDisegna(); return; }
@@ -4028,6 +4040,7 @@ addEventListener('keydown', e=>{
   else if(e.key==='-'){ e.preventDefault(); _fotoZoom(-1); }
 });
 if($('fotoModoTocco')) $('fotoModoTocco').onclick=()=>{ _foto.modo='tocco'; _foto.scalaInCorso=[]; _fotoDisegna(); };
+if($('fotoModoTogli')) $('fotoModoTogli').onclick=()=>{ _foto.modo='togli'; _foto.scalaInCorso=[]; _foto.corrente=[]; _fotoDisegna(); };
 if($('fotoPiuLargo')) $('fotoPiuLargo').onclick=()=>_fotoRifai(1);
 if($('fotoPiuStretto')) $('fotoPiuStretto').onclick=()=>_fotoRifai(-1);
 if($('fotoScarta')) $('fotoScarta').onclick=()=>{ if(_fotoPropostaViva()){ _foto.blocchi.pop(); _foto.proposta=null; _fotoDisegna(); } };

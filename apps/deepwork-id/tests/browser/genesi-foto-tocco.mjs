@@ -57,6 +57,7 @@ const DIFETTI = [
   [PAGINA, "if(_finestraSopraLaScena()) return;\n  if(e.code==='Space')", "if(e.code==='Space')"],
   [PAGINA, "else if(e.key==='Enter' && _foto.modo==='blocco'", "else if(false && e.key==='Enter' && _foto.modo==='blocco'"],
   [PAGINA, "    _fotoSerie.delete(_foto.id);\n", "    _fotoSerie.clear();\n"],
+  [PAGINA, "for(let k=_foto.blocchi.length-1;k>=0;k--) if(puntoNelPoligono(p,_foto.blocchi[k])){ i=k; break; }", "if(_foto.blocchi.length && puntoNelPoligono(p,_foto.blocchi[_foto.blocchi.length-1])) i=_foto.blocchi.length-1;"],
 ];
 
 const colpiti = new Set();
@@ -287,14 +288,22 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await premi("fotoTogliScale"); const ts = await stato();
   dice(/Riferimenti: 0/.test(ts.res) && /Nessuna misura ancora: manca la misura di riferimento/.test(ts.res),
     `«Togli i riferimenti» li toglie, e senza riferimento la finestra non dà misure (lo dice)`, ts.res.slice(0, 160));
+  /* 🗑 togliere un blocco qualunque, non solo l'ultimo: sulla seconda foto ce ne sono due */
+  const leggiToast = () => pg.evaluate(() => (window.__toast || []).slice(-1)[0] || "");
+  await premi("fotoModoTogli"); const t0 = await stato();
+  await tocca(700, 500); const t1 = await stato(); const m1 = await leggiToast();
+  await tocca(700, 500); const m2 = await leggiToast();
+  await tocca(1250, 850); const t3 = await stato();
+  dice(nBl(t0) === "2" && nBl(t1) === "1" && /Blocco tolto: ne resta 1/.test(m1) && /Qui non c’è un blocco da togliere/.test(m2) && nBl(t3) === "0",
+    `⛔ «🗑 Togli»: un tocco dentro il PRIMO dei due blocchi lo toglie (2 → 1), un tocco dove non c'è niente lo dice, l'altro tocco svuota la foto`, JSON.stringify([nBl(t0), nBl(t1), m1, m2, nBl(t3)]));
   dice(man.aperta && man.giusto && man.premuto && campo3 === "30 40", `⛔ misure scritte a mano nel confronto: la foto chiede prima di sostituirle, e «Annulla» le lascia («30 40»)`, JSON.stringify({ ...man, campo3 }));
   dice(errori.length === 0, `nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 45;
+const ATTESE = 47;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (22 per schermo × 2, più 1 sui tasti al computer)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (23 per schermo × 2, più 1 sui tasti al computer)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
