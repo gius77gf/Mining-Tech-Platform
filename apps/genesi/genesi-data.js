@@ -4393,6 +4393,26 @@ export function misuraFotoFrammenti(inp){
        regione (buchi interni compresi: un'ombra dentro un blocco è ancora il blocco).
    L'immagine è `{ data, width, height }` come `ImageData`; la pagina la passa già ridotta (lato lungo ~1000 px). */
 function _lumFoto(d, i){ return 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]; }
+/* La luminosità della foto, e quella lisciata con una media (2r+1)×(2r+1), si calcolano UNA volta per foto: un tocco
+   dopo l'altro sulla stessa immagine non le rifà (misurato: 75–100 ms a tocco su 1000×750 px in node, e un telefono
+   è più lento di qualche volta). La chiave è l'array dei pixel: una foto nuova è un array nuovo. */
+const _lumCache = new WeakMap();
+function _lumLisciata(d, W, H, rL){
+  let per = _lumCache.get(d);
+  if (!per || per.W !== W || per.H !== H) { per = { W, H, lum0:null, L:new Map() }; _lumCache.set(d, per); }
+  if (!per.lum0) { const a = new Float32Array(W * H); for (let k = 0; k < W * H; k++) a[k] = _lumFoto(d, k * 4); per.lum0 = a; }
+  const lum0 = per.lum0;
+  if (rL === 0) return { lum0, L:lum0 };
+  if (!per.L.has(rL)) {
+    const t = new Float32Array(W * H), L = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sm = 0, c = 0;
+      for (let dx = -rL; dx <= rL; dx++) { const xx = x + dx; if (xx >= 0 && xx < W) { sm += lum0[y * W + xx]; c++; } } t[y * W + x] = sm / c; }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sm = 0, c = 0;
+      for (let dy = -rL; dy <= rL; dy++) { const yy = y + dy; if (yy >= 0 && yy < H) { sm += t[yy * W + x]; c++; } } L[y * W + x] = sm / c; }
+    per.L.set(rL, L);
+  }
+  return { lum0, L:per.L.get(rL) };
+}
 export function regioneDaTocco(img, sx, sy, opz){
   const o = opz || {};
   const no = (che, come) => ({ ok:false, maschera:null, area:0, che, come });
@@ -4406,16 +4426,7 @@ export function regioneDaTocco(img, sx, sy, opz){
   /* la luminosità LISCIATA con una media (2r+1)×(2r+1): la grana della roccia fa uscire di tolleranza un pixel su
      sette a σ=12, e la regione nasce bucata e spezzata — misurato su un cumulo sintetico, IoU mediano 0,28 senza
      lisciatura. Due passate separabili, lungo le righe e lungo le colonne. */
-  const lum0 = new Float32Array(W * H);
-  for (let k = 0; k < W * H; k++) lum0[k] = _lumFoto(d, k * 4);
-  let L = lum0;
-  if (rL > 0) {
-    const t = new Float32Array(W * H); L = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sm = 0, c = 0;
-      for (let dx = -rL; dx <= rL; dx++) { const xx = x + dx; if (xx >= 0 && xx < W) { sm += lum0[y * W + xx]; c++; } } t[y * W + x] = sm / c; }
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sm = 0, c = 0;
-      for (let dy = -rL; dy <= rL; dy++) { const yy = y + dy; if (yy >= 0 && yy < H) { sm += t[yy * W + x]; c++; } } L[y * W + x] = sm / c; }
-  }
+  const { lum0, L } = _lumLisciata(d, W, H, rL);
   const maxFr = _finFoto(o.maxFrazione) && o.maxFrazione > 0 && o.maxFrazione <= 1 ? o.maxFrazione : 0.25;
   const vals = [];
   for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y0 + 1); y++)
@@ -4428,8 +4439,10 @@ export function regioneDaTocco(img, sx, sy, opz){
   const k0 = y0 * W + x0;
   if (!dentro(k0)) return no('il punto toccato non somiglia ai pixel intorno (bordo o riflesso)', 'Tocca più al centro del blocco.');
   m[k0] = 1; pila[sp++] = k0; area = 1;
+  let bx0 = x0, bx1 = x0, by0 = y0, by1 = y0;               // il riquadro della regione: la morfologia lavora solo lì
   while (sp) {
     const k = pila[--sp], x = k % W, y = (k - x) / W;
+    if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
     const vic = [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, y > 0 ? k - W : -1, y < H - 1 ? k + W : -1];
     for (const v of vic) {
       if (v < 0 || m[v] || !dentro(v)) continue;
@@ -4441,14 +4454,14 @@ export function regioneDaTocco(img, sx, sy, opz){
      Fuori dalla foto conta come «dentro», se no un blocco tagliato dal bordo perderebbe la sua riga di confine. */
   const pienoM = (x, y) => x < 0 || y < 0 || x >= W || y >= H || m[y * W + x] === 1;
   const er = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
     if (!m[y * W + x]) continue;
     let tutti = true;
     for (let dy = -1; dy <= 1 && tutti; dy++) for (let dx = -1; dx <= 1; dx++) if (!pienoM(x + dx, y + dy)) { tutti = false; break; }
     if (tutti) er[y * W + x] = 1;
   }
   const ap = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
     if (!er[y * W + x]) continue;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H) ap[yy * W + xx] = 1; }

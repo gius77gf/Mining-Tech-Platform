@@ -28210,6 +28210,11 @@ console.log("\n— Campo: i file che escono —");
     const pulito = _imgFinta(100, 80, (x, y) => x >= 30 && x < 70 && y >= 25 && y < 55 ? 170 : 60);
     eq(v.regioneDaTocco(pulito, 50, 40).area, 1200, "⛔ su un blocco pulito la lisciatura non toglie niente: l'anello che sbava sul bordo viene rimesso");
     eq(v.regioneDaTocco(pulito, 50, 40, { liscia: 9 }).area, 1200, "un raggio di lisciatura fuori misura ricade sul predefinito");
+    /* la luminosità si calcola una volta per foto (cache sull'array dei pixel): la seconda risposta è la stessa, e una
+       foto NUOVA non eredita la luminosità di quella prima */
+    eq([v.regioneDaTocco(gr, 50, 40).area, v.regioneDaTocco(gr, 50, 40).area], [con.area, con.area], "⛔ due tocchi sulla stessa foto, la stessa risposta");
+    const altra = _imgFinta(100, 80, (x, y) => x >= 30 && x < 50 && y >= 25 && y < 55 ? 170 : 60);
+    eq(v.regioneDaTocco(altra, 40, 40).area, 600, "⛔ una foto nuova si legge da capo: il suo blocco è 20×30, non quello della foto prima");
   });
   test("Genesi · contornoDaMaschera e semplificaPoligono: i casi vuoti e la semplificazione", () => {
     eq(v.contornoDaMaschera(new Uint8Array(9), 3, 3), [], "maschera vuota: nessun contorno");
