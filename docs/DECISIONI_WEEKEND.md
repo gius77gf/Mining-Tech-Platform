@@ -5197,3 +5197,16 @@ un dato inventato.
   confronto previsto/reale è sistematicamente più grande.
 
 Dimmi quale.
+
+**Altri fatti, per decidere** (ricerca del 09/12, `research_notes/Fini nella misura da foto/fini.md`; dove non c'è
+scritto altrimenti, testi letti):
+- **come si tara quel fattore**: nello studio in cava le misure da foto sono state confrontate con **481 t** di
+  materiale vagliato e pesato, provando fattori del 100, 110, 120 e 130 %: il 110 % dava lo scarto più piccolo.
+  Senza taratura, la curva da foto stava «molto sotto» quella del vaglio;
+- **un fattore fisso non basta sempre**: gli stessi autori hanno visto che dove i fini naturali della roccia sono
+  tanti il fattore va alzato, e l'hanno scritto come una retta (circa 83 % + 2,8 volte la percentuale di fini);
+- **che cosa mostrano gli altri sotto la soglia**: un programma del 1999 lasciava **vuote** le caselle sotto i 10 mm
+  invece di inventarle; uno studio del 2024 prolunga la curva solo fino al 5–10 % di passante, e dichiara da che
+  misura in su la curva è misurata. È la strada che Genesi segue oggi.
+Quindi, se scegli la zona dei fini: il fattore 1 «non tarato» è il punto di partenza, e la finestra dovrebbe
+lasciare scrivere quello tarato quando la cava lo avrà misurato col vaglio.
