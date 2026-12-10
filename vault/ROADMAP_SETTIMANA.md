@@ -4309,6 +4309,14 @@
   maglia-assente 40 — zero KO.
   E la terza guardia ora è provata anche lei: una foto finta, tre tocchi in modo «blocco», Esc → la finestra resta;
   Invio chiude il blocco, Esc chiude la finestra (11 prove; senza le guardie cadono tutte e tre le loro).
+  **E la tastiera dentro le stesse finestre**: aperta una finestra, Tab portava sulla pagina SOTTO lo sfondo sfocato —
+  misurato, 40 Tab su 40 fuori dalla riconciliazione, 32 su 40 fuori dalla legge di sito. Ora, come la finestra
+  condivisa: all'apertura il fuoco entra (sulla finestra, non in un campo: sul telefono farebbe salire la tastiera),
+  Tab e Maiuscolo+Tab girano dentro, e alla chiusura il fuoco torna sul bottone che l'aveva aperta. `inert` no: la
+  conferma condivisa, chiudendosi, lo toglie da tutti i figli della pagina. Banco: 13 prove, quarta esecuzione
+  `--controprova=tastiera` (cadono le 2 sulla tastiera). ⚠️ Due falsi rossi del banco stesso, corretti prima di
+  committare: due finestre lasciate aperte insieme (nel prodotto non capita) e l'apertura con `click()` da codice, che
+  non dà il fuoco al bottone — si apre col fuoco sul bottone e Invio, come fa chi usa la tastiera.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11670,7 +11678,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **619 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **620 esecuzioni** che
   aprono le pagine in un browser vero, da **286** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

@@ -4841,6 +4841,32 @@ dwUiAggancia({ alone: '.hg-item' });
   let partito=null;
   document.addEventListener('pointerdown',e=>{ partito=e.target; }, true);
   for(const m of document.querySelectorAll('.gmodal')) m.addEventListener('click',e=>{ if(e.target===m && partito===m) chiudi(m); });
+  /* E LA TASTIERA DENTRO (10/12): aperta una finestra, Tab portava sulla pagina SOTTO — misurato, 40 Tab su 40 fuori
+     dalla riconciliazione, 32 su 40 fuori dalla legge di sito, su bottoni invisibili dietro lo sfondo sfocato. Come la
+     finestra condivisa: all'apertura il fuoco entra (sulla finestra stessa, non in un campo — sul telefono un campo
+     farebbe salire la tastiera davanti a tutto), Tab gira dentro, e alla chiusura il fuoco torna da dove era partito.
+     `inert` no: la conferma condivisa, chiudendosi, lo toglie da TUTTI i figli della pagina, e qui servirebbe tenerlo. */
+  const focusabili=m=>[...m.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
+    .filter(el=>!el.disabled && el.tabIndex>=0 && el.offsetParent!==null);
+  for(const m of document.querySelectorAll('.gmodal')){
+    let era=false, prima=null;
+    new MutationObserver(()=>{
+      const ora=getComputedStyle(m).display!=='none'; if(ora===era) return; era=ora;
+      if(ora){ prima=document.activeElement; const card=m.firstElementChild||m; if(card.tabIndex<0) card.tabIndex=-1;
+        setTimeout(()=>{ if(!m.contains(document.activeElement)) try{ card.focus({preventScroll:true}); }catch(e){} }, 0); }
+      else { if(prima && prima.isConnected && prima.focus) try{ prima.focus({preventScroll:true}); }catch(e){} prima=null; }
+    }).observe(m,{ attributes:true, attributeFilter:['style','class'] });
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Tab') return;
+    const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;
+    const m=aperta(); if(!m) return;
+    const f=focusabili(m); if(!f.length) return;
+    const a=document.activeElement, i=f.indexOf(a);
+    if(!m.contains(a) || i<0 && a!==m.firstElementChild){ e.preventDefault(); (e.shiftKey?f[f.length-1]:f[0]).focus(); return; }
+    if(e.shiftKey && (i===0 || a===m.firstElementChild)){ e.preventDefault(); f[f.length-1].focus(); }
+    else if(!e.shiftKey && i===f.length-1){ e.preventDefault(); f[0].focus(); }
+  }, true);
 })();
 
 /* ===== Confronto A/B tra progetti (A10): snapshot KPI in localStorage ===== */

@@ -3,7 +3,8 @@
    Uso:
      node genesi-finestre-esc.mjs [--porta=9905]
      node genesi-finestre-esc.mjs --controprova            (toglie il meccanismo: DEVE cadere)
-     node genesi-finestre-esc.mjs --controprova=guardie    (toglie le due guardie: DEVE cadere)
+     node genesi-finestre-esc.mjs --controprova=guardie    (toglie le tre guardie: DEVE cadere)
+     node genesi-finestre-esc.mjs --controprova=tastiera   (toglie il giro del Tab e il ritorno del fuoco: DEVE cadere)
 
    PERCHÉ ESISTE. Il condiviso chiude `#modal` con Esc e col tocco fuori, come il core; ma le finestre di Genesi sono
    `.gmodal` — confronto A/B, riconciliazione, Signature-hole, misura dalla foto, legge di sito, volata per Sentinella —
@@ -14,6 +15,8 @@
      · un trascinamento cominciato DENTRO la finestra e finito sullo sfondo NON la chiude;
      · con la conferma condivisa aperta SOPRA una finestra di Genesi, Esc chiude solo la conferma;
      · nessun errore di pagina.
+     · aperta la riconciliazione, 30 Tab e 30 Maiuscolo+Tab restano DENTRO la finestra (prima: 40 su 40 finivano
+       sulla pagina sotto lo sfondo sfocato), e chiusa con Esc il fuoco torna sul bottone che l'aveva aperta;
      · nella misura dalla foto, con un blocco tracciato a metà (tre tocchi in modo «blocco»), Esc NON chiude la
        finestra; chiuso il blocco con Invio, Esc la chiude. */
 import { createServer } from "node:http";
@@ -34,6 +37,8 @@ const TUTTI = {
   guardie: [[PAGINA, "const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;\n    const m=aperta();", "const m=aperta();"],
             [PAGINA, "if(e.target===m && partito===m) chiudi(m);", "if(e.target===m) chiudi(m);"],
             [PAGINA, "    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length) return;\n", ""]],
+  tastiera: [[PAGINA, "    if(e.key!=='Tab') return;\n    const md=", "    return;\n    const md="],
+             [PAGINA, "else { if(prima && prima.isConnected && prima.focus)", "else { if(false && prima)"]],
 };
 const DIFETTI = MODO ? (TUTTI[MODO] || []) : [];
 if (MODO && !TUTTI[MODO]) { console.error(`✗ controprova sconosciuta: ${MODO}`); process.exit(2); }
@@ -120,8 +125,23 @@ if (await apri("sitoOpen", "sitoModal")) {
     dice(!r2.conferma && r2.finestra, "⛔ con la conferma condivisa aperta sopra, Esc chiude solo la conferma e la finestra resta", JSON.stringify(r2));
   }
 } else nonMisurati.push("la legge di sito non si è aperta per le prove sulle guardie");
-/* la misura dalla foto con un blocco a metà */
+/* la tastiera dentro la finestra — prima si chiude la legge di sito rimasta aperta dalla prova sopra: con due finestre
+   aperte la trappola lavora su quella in cima, e nel prodotto due insieme non capitano (una copre i bottoni dell'altra) */
 await pg.evaluate(() => { const c = document.getElementById("sitoClose"); if (c) c.click(); });
+if (await visibile("sitoModal")) nonMisurati.push("la legge di sito non si è chiusa prima della prova della tastiera");
+/* si apre come la apre chi usa la tastiera: fuoco sul bottone e Invio (un `click()` da codice non dà il fuoco al bottone) */
+await pg.evaluate(() => { const b = document.getElementById("riconOpen"); if (b) { b.scrollIntoView({ block: "center" }); b.focus(); } });
+await pg.keyboard.press("Enter"); await pg.waitForTimeout(300);
+if (await visibile("riconModal")) {
+  const giro = async (tasto) => { let fuori = 0; for (let k = 0; k < 30; k++) { await pg.keyboard.press(tasto);
+    if (!(await pg.evaluate(() => document.getElementById("riconModal").contains(document.activeElement)))) fuori++; } return fuori; };
+  const fTab = await giro("Tab"), fSu = await giro("Shift+Tab");
+  dice(fTab === 0 && fSu === 0, "⛔ 30 Tab e 30 Maiuscolo+Tab restano dentro la riconciliazione", JSON.stringify({ fuoriTab: fTab, fuoriMaiuscoloTab: fSu }));
+  await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+  const chi = await pg.evaluate(() => (document.activeElement || {}).id || null);
+  dice(chi === "riconOpen", "⛔ chiusa con Esc, il fuoco torna sul bottone che l'aveva aperta", chi);
+} else nonMisurati.push("la riconciliazione non si è aperta per la prova della tastiera");
+/* la misura dalla foto con un blocco a metà */
 if (await apri("fotoOpen", "fotoModal")) {
   const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 800; c.height = 600; const x = c.getContext("2d");
     x.fillStyle = "rgb(100,100,100)"; x.fillRect(0, 0, 800, 600); x.fillStyle = "rgb(200,200,200)"; x.fillRect(300, 200, 200, 200);
@@ -144,15 +164,15 @@ if (await apri("fotoOpen", "fotoModal")) {
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 11;
+const ATTESE = 13;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato finestre di Genesi con Esc e tocco fuori: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
-  const minimo = MODO === "tutto" ? 6 : 3;
+  const minimo = MODO === "tutto" ? 6 : MODO === "tastiera" ? 2 : 3;
   const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= minimo && ok + ko === ATTESE;
-  console.log(buona ? `✔ CONTROPROVA OK: senza ${MODO === "tutto" ? "il meccanismo" : "le guardie"} il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
+  console.log(buona ? `✔ CONTROPROVA OK: senza ${MODO === "tutto" ? "il meccanismo" : MODO === "tastiera" ? "la tastiera" : "le guardie"} il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
