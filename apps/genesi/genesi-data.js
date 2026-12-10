@@ -3169,6 +3169,17 @@ export function spallaLungoIlForo({ B, H, L, incl } = {}){
    l'inclinazione che valgono per lui (`valoreDiForo`), più la sottoperforazione del progetto; l'altezza del gradone è
    la profondità di progetto. Un foro di cui lunghezza o inclinazione non si leggono non entra in nessuno dei due
    elenchi (non è «sano»: non è giudicabile) e si conta in `nonGiudicabili`. */
+/* ⏱️ 10/12 — L'ELENCO DEI NUMERI DEI FORI IN UN AVVISO. Il report scriveva «Piede non raggiunto (n. 5, 26, 61, 97, 133,
+   12, 40, …) e altri 18»: i fori nell'ordine interno, ma col loro numero di SEQUENZA, quindi numeri sparsi — e con
+   «e altri 18» in fondo non si capiva quali restassero fuori. Ed era scritto due volte (12 numeri nel report, 6 nella
+   scheda), con lo stesso difetto. Ora i numeri si ordinano prima di tagliare, e «e altri N» sono i seguenti. Un foro
+   senza `seq` prende la sua posizione, come prima. */
+export function elencoNumeriFori(holes, indici, quanti){
+  const H = Array.isArray(holes) ? holes : [], I = Array.isArray(indici) ? indici : [], q = Math.max(1, quanti | 0);
+  const n = I.map((i) => { const o = H[i]; return (o && o.seq != null && Number.isFinite(+o.seq) ? +o.seq : i) + 1; })
+    .filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  return n.slice(0, q).join(', ') + (n.length > q ? ' e altri ' + (n.length - q) : '');
+}
 export function foriFuoriParete(holes, progetto){
   const P = progetto || {}, H = +P.prof, B = +P.B, esce = [], corti = [];
   let primoEsce = null, primoCorto = null, nonGiudicabili = 0;
@@ -5665,8 +5676,8 @@ export function foglioReportVolata(progetto, daPagina){
   /* 04/12 — I FORI CHE ESCONO DALLA PARETE, SUL FOGLIO. La scheda lo diceva in rosso, il foglio che si porta in cava no:
      la decisione è `foriFuoriParete`, la stessa della scheda. Sta in cima, prima della geometria, perché è la cosa che
      chi carica deve sapere prima di tutte le altre. */
-  const _ffp=foriFuoriParete(D2.holes, D2), _nFf=(i)=>{ const o=(D2.holes||[])[i]; return (o&&o.seq!=null?o.seq:i)+1; };
-  const _elFf=(l)=>l.slice(0,12).map(_nFf).join(', ')+(l.length>12?' e altri '+(l.length-12):'');
+  const _ffp=foriFuoriParete(D2.holes, D2);
+  const _elFf=(l)=>elencoNumeriFori(D2.holes, l, 12);
   const _fuoriSez=(_ffp.esce.length ? '<p class="avv"><b>⚠ '+_ricPlur(_ffp.esce.length,'foro esce','fori escono')+' dalla parete</b> (n. '+_elFf(_ffp.esce)+'): con '+gnum(_ffp.primoEsce.incl,0)+'° di inclinazione verso la faccia e '+gfix(+D2.B,1)+' m di spalla il foro attraversa la parete dopo '+gfix(_ffp.primoEsce.s.lungoUscita,1)+' m di foro, a '+gfix(_ffp.primoEsce.s.profUscita,1)+' m di profondità. Il gas sfoga dalla faccia (rischio di proiezioni) e sotto restano '+gfix(_ffp.primoEsce.s.piedeNonRotto,1)+' m di gradone non rotti. Si riduce l\'inclinazione o si arretra il foro.</p>' : '')
     +(_ffp.corti.length ? '<p class="avv avv-g"><b>Piede non raggiunto</b> (n. '+_elFf(_ffp.corti)+'): il fondo del foro scende a '+gfix(_ffp.primoCorto.s.fondoVerticale,1)+' m su un gradone di '+gfix(+D2.prof,1)+' m; restano '+gfix(_ffp.primoCorto.s.piedeNonRotto,1)+' m che nessuna carica raggiunge.</p>' : '');
   const _fpSez=!_fp.conPropri ? '' : '<h2>Fori con valori propri</h2>'

@@ -33532,6 +33532,17 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/fr\.profilo\.filter\(p=>p&&p\.x!=null&&p\.x!==''&&Number\.isFinite\(\+p\.x\)&&p\.y!=null&&p\.y!==''&&Number\.isFinite\(\+p\.y\)\)/.test(srcG15), true, "un punto senza x o senza quota leggibile si lascia fuori");
   });
 
+  test("Genesi · elencoNumeriFori: i numeri dei fori in un avviso sono in ordine, e «e altri N» sono i seguenti (10/12)", () => {
+    /* il report scriveva «Piede non raggiunto (n. 5, 26, 61, 97, 133, 12, 40, …) e altri 18»: ordine interno, numeri di
+       sequenza — e due copie della stessa riga (12 nel report, 6 nella scheda) */
+    const E = gz15.elencoNumeriFori, H = Array.from({ length: 10 }, (_, i) => ({ seq: [4, 9, 0, 7, 2, 8, 1, 6, 3, 5][i] }));
+    eq(E(H, [0, 1, 2, 3, 4], 3), "1, 3, 5 e altri 2", "⛔ i numeri (seq + 1) in ordine prima di tagliare: «e altri 2» sono l'8 e il 10");
+    eq(E(H, [0, 1], 6), "5, 10", "sotto il tetto: tutti, in ordine");
+    eq(E([{}, { seq: null }], [0, 1], 6), "1, 2", "un foro senza sequenza prende la sua posizione, come prima");
+    eq([E([], [], 6), E(null, null, 0)], ["", ""], "niente fori: niente testo, non un errore");
+    eq(/const _el=\(l\)=>elencoNumeriFori\(D2\.holes, l, 6\);/.test(srcG15), true, "la scheda la usa (6 numeri)");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */
