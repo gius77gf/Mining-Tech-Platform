@@ -3465,8 +3465,13 @@ export function capienzaFori(holes, progetto){
 export function _borraggioTroppoLungo(indici, corti){
   return 'Così '+(indici.length>1?(corti+' '+plurale(corti,'foro avrebbe','fori avrebbero')):'il foro avrebbe')+' il borraggio più lungo del foro stesso: non ho cambiato niente';
 }
+/* ⛔ 10/12 sera — la carica si dice COI DECIMALI CHE HA (fino a due, come la cella della tabella), non arrotondata:
+   scritta «70,5» nella scheda del foro, il messaggio diceva «carica 70,5 kg — non entra: 71 kg in un foro…», cioè
+   due numeri diversi per la stessa carica nella stessa frase. E vicino alla soglia lo zero decimali faceva dire
+   «58 kg in un foro che ne tiene circa 58» a una carica di 58,4 «al limite». La capienza resta «circa», intera:
+   è una stima, e la frase lo dice. */
 export function capienzaFrase(q, soggetto){
-  return gnum(q.kg,0)+' kg in '+(soggetto||'un foro')+' che ne tiene circa '+gnum(q.capienza,0)
+  return gnum(q.kg,2)+' kg in '+(soggetto||'un foro')+' che ne tiene circa '+gnum(q.capienza,0)
     +' ('+gfix(q.prof,1)+' m di foro, '+gfix(q.stem,1)+' m di borraggio, Ø'+gnum(q.diam,0)+' mm)';
 }
 

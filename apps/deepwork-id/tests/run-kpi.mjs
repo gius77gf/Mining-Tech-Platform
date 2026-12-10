@@ -45617,6 +45617,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.capienzaFrase(riga, "questo foro"), "74 kg in questo foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "col soggetto, quello");
     eq(genesi.capienzaFrase({ kg: 1250, capienza: 1100.6, prof: 12.25, stem: 0, diam: 165 }, "un foro"), "1.250 kg in un foro che ne tiene circa 1.101 (12,3 m di foro, 0,0 m di borraggio, Ø165 mm)", "le migliaia col punto, i decimali con la virgola, il borraggio zero resta zero");
     ok(!/null|undefined|NaN/.test(genesi.capienzaFrase({ kg: null, capienza: undefined, prof: "abc", stem: null, diam: null })), "un valore che manca esce come lo scrive il formattatore di Genesi, non come una parola del codice", genesi.capienzaFrase({ kg: null, capienza: undefined, prof: "abc", stem: null, diam: null }));
+    // ⛔ 10/12 sera: la carica coi decimali che ha — scritta 70,5 non diventa 71 accanto a «carica 70,5 kg»
+    eq(genesi.capienzaFrase({ kg: 70.5, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 }), "70,5 kg in un foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "una carica con un decimale si dice col suo decimale");
+    eq(genesi.capienzaFrase({ kg: 58.4, capienza: 58.2, prof: 10, stem: 2.2, diam: 102 }).slice(0, 37), "58,4 kg in un foro che ne tiene circa", "al limite: 58,4 contro «circa 58», non «58 kg in un foro che ne tiene circa 58»");
+    eq(genesi.capienzaFrase({ kg: 61.257, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 }).slice(0, 8), "61,26 kg", "al massimo due decimali, come la cella della tabella");
     // dal conto vero: la riga che `capienzaFori` calcola è quella che la frase dice
     const q = genesi.capienzaFori([{ id: "f1" }], { diam: 102, prof: 10, sub: 0.9, stem: 2.2, kg: 90, densita: 0.82 });
     eq(q.nonEntra.length, 1, "un foro da 90 kg in una colonna che ne tiene 58: non entra");

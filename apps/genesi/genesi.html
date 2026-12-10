@@ -727,15 +727,18 @@ body.scr-sim #tl{bottom:80px}
      (che non scorre in verticale) e non alla schermata. Misurato a sedici larghezze da 320 a 1366 px: la
      tabella non scorre di lato a NESSUNA (le colonne si tolgono con le soglie qui sotto), quindi la scatola
      torna `visible`; il bordo arrotondato lo tengono la testata e l'ultima riga;
-   · la schermata ha `padding-top:64px` (lo spazio del marchio), e `top` si misura da lì: −8 px mette la
-     testata subito sotto il marchio sul telefono (56 px dall'alto), −56 la mette a 8 px su uno schermo largo,
-     dove il marchio sta a sinistra della colonna e non la copre.
+   · la schermata ha `padding-top:64px`, e `top` si misura da lì: −64 px mette la testata a filo del bordo alto,
+     a ogni larghezza.
+   ⛔ E QUI C'ERA SCRITTO «LO SPAZIO DEL MARCHIO», CHE ERA UNA DEDUZIONE (10/12, sera, misurato): la testata stava a
+     56 px dall'alto sul telefono e a 8 su uno schermo largo, per lasciare libero il marchio. Ma il marchio è un
+     `.hud` a `z-index:10` e la schermata del progetto sta a 30: lì sopra il marchio NON SI VEDE, a nessuna
+     larghezza (`elementFromPoint` sul marchio risponde la schermata). Nella fascia sopra la testata scorrevano
+     le righe della tabella — due righe e mezza di numeri SOPRA i titoli che dovrebbero spiegarli.
    E una cella che riceve il fuoco (Tab, Maiusc+Tab) si ferma SOTTO la testata, non dietro (`scroll-margin`). */
 .ft-scorri{overflow:visible}
-.ft-h{position:sticky;top:-8px;z-index:3;border-radius:9px 9px 0 0;box-shadow:0 6px 10px -6px rgba(0,0,0,.7)}
+.ft-h{position:sticky;top:-64px;z-index:3;border-radius:9px 9px 0 0;box-shadow:0 6px 10px -6px rgba(0,0,0,.7)}
 .ft-r:last-child{border-radius:0 0 9px 9px}
-.ft-r input,.ft-num{scroll-margin-top:112px}
-@media(min-width:561px){ .ft-h{top:-56px} .ft-r input,.ft-num{scroll-margin-top:64px} }
+.ft-r input,.ft-num{scroll-margin-top:64px}
 /* le colonne sono misurate perché a 430 px la tabella ci stia INTERA (356 px
    utili: 326 di colonne + 24 di spazi; la prima è larga 40 perché deve
    tenere «12» più i due segni, rombo e avviso, senza toccare la colonna dopo); sotto, scorre nel suo riquadro e il

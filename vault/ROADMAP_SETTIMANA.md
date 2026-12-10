@@ -4418,6 +4418,19 @@
   Allineate. Le colonne dei FILE restano «Powder factor»: altri programmi le leggono, e una colonna è un contratto.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
+  **La pianta con 180 fori sul telefono, col dito** (30 per fila × 6 file, 390 px): 36 tocchi su 12 fori — al centro
+  e a 3 px — scelgono tutti il foro giusto, nessuno ne crea uno nuovo; la carica scritta nella scheda del foro arriva
+  nella sua cella della tabella. Due difetti, tutti e due trovati GUARDANDO lo scatto:
+  · la **riga dei titoli della tabella** si fermava a 56 px dall'alto, «sotto il marchio» — ma sulla schermata del
+    progetto il marchio non c'è (sta a `z-index:10`, la schermata a 30), e nella fascia scorrevano due righe e mezza di
+    numeri SOPRA i titoli. Il banco chiedeva «in alto», cioè fra 0 e 130 px, e lo dava per buono. Ora a filo del bordo,
+    a ogni larghezza; il banco della testata chiede che cosa c'è nella fascia (3 prove nuove, controprova «fascia»:
+    con la forma di prima cadono tutte e tre);
+  · il messaggio diceva «carica 70,5 kg — non entra: **71** kg in un foro che ne tiene circa 58»: due numeri per la
+    stessa carica nella stessa frase. `capienzaFrase` dice la carica coi decimali che ha (fino a due, come la cella);
+    3 asserzioni nuove, e su copia con lo zero decimali cade.
+  Vicini: tabella-celle 12, tabella-selezione 8, scheda-al-foro 13, scheda-foro-numeri 12, foro-per-foro 214,
+  documenti-che-escono 109.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
@@ -11770,7 +11783,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **632 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **633 esecuzioni** che
   aprono le pagine in un browser vero, da **292** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
