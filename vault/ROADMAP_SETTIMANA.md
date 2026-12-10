@@ -4247,8 +4247,9 @@
   **Il pannello dei parametri del 3D sul telefono** (390 px, due scatti guardati): si legge, niente esce dallo schermo.
   Una parola sola stonava: il livello si chiamava «Muckpile», in inglese, mentre tutta Genesi dice «cumulo» («Forma
   cumulo», «Direzione cumulo»); e due spiegazioni della scheda dicevano «muckpile disteso / compatto», «lanciare il
-  muckpile». Ora «Cumulo» ovunque si legge. (Il banco `genesi-livelli-3d` usa quel nome solo nei suoi messaggi: si
-  aggiorna a giro finito.) Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
+  muckpile». Ora «Cumulo» ovunque si legge. (Il banco `genesi-livelli-3d` usa quel nome solo nei suoi messaggi:
+  aggiornato a giro finito — 12/12, controprova 6 cadute.) **Il giro completo di Genesi su `78200fc1`** (256 banchi,
+  2h06, anche in ora italiana il giro `node` 94/0): **0 KO veri, 0 righe «non ho guardato»**. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
   lunghi vanno a capo, «50 salvate» — a posto.
   **E «Powder factor» dove la scheda dice «Consumo specifico (powder factor)»**: il nome era stato deciso il 17/09
   (G40, banco `genesi-vocabolario-voladura`), ma la riga del confronto A/B e quella del report erano rimaste indietro.

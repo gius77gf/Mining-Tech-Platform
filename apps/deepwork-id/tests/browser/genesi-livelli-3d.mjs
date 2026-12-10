@@ -5,7 +5,7 @@
      node genesi-livelli-3d.mjs --controprova   (rimette il difetto: DEVE cadere)
 
    PERCHÉ ESISTE. Nel pannello «Parametri» della simulazione 3D sei spunte decidono che cosa si vede dello sparo:
-   «Getti dai colletti», «Frammenti roccia», «Gonna di polvere basale», «Nuvola avvolgente», «Muckpile» e «Zona
+   «Getti dai colletti», «Frammenti roccia», «Gonna di polvere basale», «Nuvola avvolgente», «Cumulo» e «Zona
    flyrock (stima)». Il 06/12, censendo i comandi di Genesi che nessun banco nomina, erano tutte e sei lì: nessuno le
    aveva mai premute. Una spunta che non spegne niente non dà nessun errore — la pagina resta pulita, e chi la toglie
    per guardare il cumulo senza polvere crede di vederlo.
@@ -99,7 +99,7 @@ await pg.waitForTimeout(1500);
 
 /* [spunta, chiave del conto, istante in ms, etichetta] */
 const LIVELLI = [["lGetti", "getti", 800, "Getti dai colletti"], ["lChunk", "frammenti", 2500, "Frammenti roccia"],
-  ["lGonna", "gonna", 2500, "Gonna di polvere basale"], ["lNuvola", "nuvola", 5000, "Nuvola avvolgente"], ["lMuck", "cumulo", 2500, "Muckpile"]];
+  ["lGonna", "gonna", 2500, "Gonna di polvere basale"], ["lNuvola", "nuvola", 5000, "Nuvola avvolgente"], ["lMuck", "cumulo", 2500, "Cumulo"]];
 const vale = (v) => (typeof v === "boolean" ? (v ? 1 : 0) : v);
 const leggi = (t) => pg.evaluate((t) => { window.__genesi.seek(t); return window.__genesi.livelli; }, t);
 /* il clic VERO sulla spunta, come la tocca chi usa l'app: portata in vista dentro il pannello che scorre */
