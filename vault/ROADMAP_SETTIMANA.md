@@ -4394,6 +4394,9 @@
   una fixture resa realistica (lo slot B della prova della porta aveva solo `ts`: la pagina salva sempre il `kpi`).
   Banchi: `genesi-dati-rovinati` 7 prove (controprova 7, 6 iniezioni), `genesi-nomi-ostili` 6 (controprova 5, 4
   iniezioni); vicini confronto-ppv 5, confronto-impostazione 8, foglio-in-cava 57, unita-schermo 41 — zero KO.
+  **Il giro completo di Genesi su `eac0884f`** (264 passate, 2h09): **0 KO veri, 0 righe «non ho guardato»**. I banchi
+  nati dopo quel commit (dati-rovinati, visore-telefono, movimento-ridotto, indietro, approfondimento-esc, nomi-ostili,
+  e finestre-esc cambiato) sono stati lanciati uno per uno sulla copia del committato, con tutte le loro controprove.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
