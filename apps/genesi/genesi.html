@@ -102,6 +102,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
 #screen-login .lg-link{font-size:11px;color:#ffd54f;text-align:center;margin-top:16px;cursor:pointer;display:block;text-decoration:underline;text-underline-offset:3px;text-shadow:0 0 12px rgba(255,160,45,.45)}
 #screen-login .lg-foot{margin-top:20px;font-size:10px;letter-spacing:.1em;color:#7e6e42}
 #brand .tag{font-size:11px;color:var(--mut);letter-spacing:.04em}
+/* 10/12 — NELLA SCENA 3D IL NOME HA UN FONDO SUO, come ogni altro comando sopra la scena (bottoni, camere, pannelli:
+   tutti `var(--panel)`). Senza, «DEEPWORK» stava sul cielo chiaro a contrasto 1,84–2,28 e «simulatore di volate» a
+   1,02–1,19, cioè invisibile: misurato sui pixel veri della scena (il testo nascosto, lo sfondo letto da uno scatto),
+   perché i banchi del contrasto risalgono i contenitori e dietro il 3D non trovano niente. Solo dove il nome si vede
+   (sopra i 630 px); il segno da solo resta com'è. Il marchio non cambia: cambia il fondo dietro di lui. */
+/* Il segno, lì dentro, prende i 32 px che usa già sotto i 760: a 40 il fondo scendeva a 68 px e copriva di 8 il
+   pannello dei parametri, che parte a 60 (misurato). Si cambia la misura, non il segno. */
+@media(min-width:631px){ body.scr-sim #brand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 14px 2px 6px} body.scr-sim #brand .mark svg{width:32px} }
 /* ---- top-right ---- */
 #topright{top:14px;right:16px;display:flex;gap:8px;align-items:center}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;

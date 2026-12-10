@@ -4058,6 +4058,11 @@
   `minmax(min-content,…)` ci sta (59,6 px) e la griglia smette anche di scorrere di lato (era 242 in 238). Il banco
   delle unità a schermo guarda la finestra compilata e chiede che gli scarti stiano nella colonna (33 prove; i due
   difetti tolti uno alla volta cadono ognuno sulla sua prova).
+  ⏱️ *10/12, notte:* dallo scatto della scena 3D a fine sparo a 1366 px, il **nome in alto a sinistra** stava sul cielo
+  chiaro senza un fondo suo: «DEEPWORK» a contrasto 1,84–2,28, «simulatore di volate» 1,02–1,19 — misurato sui
+  pixel veri (testo nascosto, sfondo letto da uno scatto), perché i banchi del contrasto dietro il 3D non trovano
+  niente. Adesso ha il fondo `var(--panel)` di tutti gli altri comandi della scena (13,7 e 5,4), col segno a 32 px
+  perché il blocco non copra il pannello dei parametri; banco nuovo `genesi-nome-sulla-scena` (9 prove).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
@@ -11410,8 +11415,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **591 esecuzioni** che
-  aprono le pagine in un browser vero, da **273** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **593 esecuzioni** che
+  aprono le pagine in un browser vero, da **274** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
