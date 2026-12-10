@@ -1228,8 +1228,8 @@ body.scr-sim #tl{bottom:80px}
       <option value="20">20 ms</option><option value="25">25 ms</option><option value="50">50 ms</option>
       <option value="100">100 ms</option><option value="200">200 ms</option></select></label>
     <label class="dl-f" id="dlRelWinF"><span>finestra <u class="uni">ms/m</u></span>
-      <input type="text" inputmode="decimal" id="dlRelLo" step="0.5" min="0.5" max="60" value="5" title="Sotto questo valore il foro spara senza spazio libero sufficiente">
-      <input type="text" inputmode="decimal" id="dlRelHi" step="0.5" min="1" max="99" value="15" title="Sopra questo valore il relief è eccessivo"></label>
+      <input type="text" inputmode="decimal" id="dlRelLo" data-nome="limite basso della finestra del relief" step="0.5" min="0.5" max="60" value="5" title="Sotto questo valore il foro spara senza spazio libero sufficiente">
+      <input type="text" inputmode="decimal" id="dlRelHi" data-nome="limite alto della finestra del relief" step="0.5" min="1" max="99" value="15" title="Sopra questo valore il relief è eccessivo"></label>
   </div>
   <div id="d2-wrap"><canvas id="d2-canvas" width="960" height="600"></canvas></div>
   <div id="d2-vista" role="group" aria-label="Ingrandimento della pianta">
@@ -9762,6 +9762,8 @@ const D2_DECIMALI = ['dB','dS','dH','dKg','dKgTot','dStem','dSub','dAcquaCol','d
 /* il nome del campo come lo legge chi guarda lo schermo: sta qui perché lo
    usano due guardie, e due copie di una frase prima o poi dicono due nomi */
 function nomeCampoD2(el){
+  /* due caselle sotto la stessa etichetta (la finestra del relief) si chiamano col nome che dichiarano */
+  if(el.dataset && el.dataset.nome) return el.dataset.nome;
   const prima = el.previousElementSibling;
   const et = el.closest('label') || (prima && prima.tagName === 'LABEL' ? prima : null);
   return et ? (et.querySelector('span')||et).textContent.trim().toLowerCase() : 'questo valore';
@@ -9857,9 +9859,22 @@ if($('dlSnapPasso')) $('dlSnapPasso').addEventListener('change', ()=>{ D2.snapPa
      sceglie chi progetta. Svuotando un campo si ripiegava su 5 e 15 — cioè i
      fori venivano giudicati contro una finestra che l'utente non aveva scritto
      e diversa da quella che aveva scelto. `valoreCampo` tiene la sua. */
+  /* ⛔ 10/12 — E CORREGGEVA IN SILENZIO. Misurato digitando: «20» nel limite basso con l'alto a 15 spostava l'alto a
+     20,5 senza una parola; «3» nell'alto restava 20,5; «abc», il vuoto e «0» (sotto il minimo) tornavano indietro
+     muti. Le caselle del progetto in questi casi parlano: qui passano dalle stesse due guardie, e quando un limite
+     sposta l'altro — o un limite alto sotto il basso viene rifiutato — si dice. Banco: `genesi-finestra-relief.mjs`. */
+  const rimettiRel=()=>{ gsv('dlRelLo',D2.relLo,1); gsv('dlRelHi',D2.relHi,1); };
+  if(!guardiaVuoto(el, rimettiRel) || !guardiaDecimale(el, rimettiRel)) return;
+  const altoPrima=D2.relHi, scritto=gvv(id);
+  if(id==='dlRelHi' && Number.isFinite(scritto) && Number.isFinite(D2.relLo) && scritto < D2.relLo+0.5){
+    toast('Il limite alto della finestra ('+fmtMs(scritto)+' ms/m) deve stare almeno 0,5 sopra il basso ('+fmtMs(D2.relLo)+'): resta '+fmtMs(D2.relHi)+' ms/m.');
+    rimettiRel(); return;
+  }
   D2.relLo=valoreCampo(gvv('dlRelLo'), D2.relLo, 0.5, 60);
   D2.relHi=valoreCampo(gvv('dlRelHi'), D2.relHi, D2.relLo+0.5, 99);
-  gsv('dlRelLo',D2.relLo,1); gsv('dlRelHi',D2.relHi,1);
+  rimettiRel();
+  if(id==='dlRelLo' && Number.isFinite(altoPrima) && D2.relHi!==altoPrima)
+    toast('Il limite basso ('+fmtMs(D2.relLo)+' ms/m) superava l’alto: l’alto deve stare almeno 0,5 sopra, e l’ho portato da '+fmtMs(altoPrima)+' a '+fmtMs(D2.relHi)+' ms/m.');
   drawDesign2D(); renderScheda2D(); renderInspector(); }); });
 syncLayerUI();
 document.querySelectorAll('.dc-sec-h').forEach(b=>{ b.addEventListener('click', ()=>b.parentElement.classList.toggle('closed')); });

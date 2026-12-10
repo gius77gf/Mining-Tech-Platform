@@ -226,6 +226,9 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        diciotto (`genesi-campi-assenti`, ora diciotto campi);
      · nel 3D, carica per foro o banco ASSENTI diventavano **10 kg o 6 m** al primo tocco del vento, e la scheda passava
        da «PF non calcolabile» a «PF 0,09» → lo stesso contratto di `readParams` (`genesi-3d-valori-assenti`).
+     · la finestra del relief del 2D correggeva in silenzio (un limite che sposta l'altro, «abc», vuoto, fuori limite)
+       → le due guardie delle caselle del progetto e un messaggio quando un limite sposta l'altro
+       (`genesi-finestra-relief`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

@@ -574,6 +574,8 @@ const BANCHI = [
   ['valori fuori limite nel pannello 3D di Genesi · controprova', 'genesi-pannello-3d-limiti.mjs', ['--controprova'], true],
   ['nel 3D di Genesi una carica o un banco assenti restano assenti', 'genesi-3d-valori-assenti.mjs', []],
   ['valori assenti nel 3D di Genesi · controprova', 'genesi-3d-valori-assenti.mjs', ['--controprova'], true],
+  ['la finestra del relief di Genesi non corregge in silenzio', 'genesi-finestra-relief.mjs', []],
+  ['finestra del relief di Genesi · controprova', 'genesi-finestra-relief.mjs', ['--controprova'], true],
   ["nella Legge di sito di Genesi un referto scritto a mano non cambia numero entrando", 'genesi-legge-sito-referto.mjs', []],
   ['referti a mano nella Legge di sito di Genesi · controprova', 'genesi-legge-sito-referto.mjs', ['--controprova'], true],
   ["nella scheda del foro di Genesi ritardo, posizione e spalla scritti a mano non cambiano numero entrando", 'genesi-scheda-foro-numeri.mjs', []],

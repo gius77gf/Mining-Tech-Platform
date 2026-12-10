@@ -4103,8 +4103,11 @@
   · nel 3D, **carica per foro o banco** assenti diventavano 10 kg o 6 m toccando il vento: «PF non calcolabile» →
     «PF 0,09» o «0,86». Il ramo «progetto» di `liveApply` ora ha il contratto di `readParams`; banco nuovo
     `genesi-3d-valori-assenti` (8 prove, controprova sui due casi).
-  Prossimo: la **finestra del relief** del 2D corregge in silenzio (un limite basso sopra l'alto sposta l'alto senza
-  dirlo; «abc», il vuoto e un valore fuori limite tornano indietro senza una parola).
+  Poi la **finestra del relief** del 2D, che correggeva in silenzio: un limite basso sopra l'alto spostava l'alto senza
+  dirlo, un alto sotto il basso veniva stretto, e «abc», il vuoto e «0» tornavano indietro muti. Ora passa dalle due
+  guardie delle caselle del progetto (che la nominano: «limite basso della finestra del relief»), l'alto sotto il
+  basso è rifiutato col perché, e lo spostamento dell'alto si dice. Banco nuovo `genesi-finestra-relief` (8 prove;
+  la controprova ne fa cadere 6).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
@@ -11457,8 +11460,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **595 esecuzioni** che
-  aprono le pagine in un browser vero, da **275** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **597 esecuzioni** che
+  aprono le pagine in un browser vero, da **276** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
