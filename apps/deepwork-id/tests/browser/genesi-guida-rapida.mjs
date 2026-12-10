@@ -29,6 +29,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* IL DIFETTO DA RIMETTERE: [file, cerca, sostituisci] — la guida senza limite d'altezza, come prima del 04/12 */
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
+  /* 10/12 — la riga del modellatore mostrata anche dove il bottone non c'è */
+  [PAGINA, `@media (max-width:760px){ #helpcard .h-modella{display:none} }`, ``],
   [PAGINA, `#helpcard{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain}`, ``],
 ];
 
@@ -105,6 +107,10 @@ else for (const [w, h] of [[320, 640], [430, 900], [1366, 860]]) {
   if (!m.aperta || !m.chiudi || m.barra === null) { nonMisurati.push(`${w}×${h}: la guida non si apre, o manca il bottone o la barra (${JSON.stringify(m)})`); continue; }
   dice(m.fondo <= m.barra, `${w}×${h}: la guida finisce sopra la barra in basso (fondo ${m.fondo}, barra a ${m.barra})`, JSON.stringify(m));
   dice(m.suo, `⛔ ${w}×${h}: il centro del bottone «Chiudi» è del bottone, non di chi gli sta sopra (lì risponde ${m.chi})`, JSON.stringify(m));
+  /* 10/12 — la guida non spiega un comando che su questo schermo non c'è: a 320 px descriveva «✋ Modella fronte», il
+     cui bottone sotto i 760 px è nascosto di proposito. La riga e il bottone si vedono insieme o spariscono insieme. */
+  const mo = await pg.evaluate(() => { const v = (e) => !!e && getComputedStyle(e).display !== "none"; return { bottone: v(document.getElementById("btnModella")), riga: v(document.querySelector("#helpcard .h-modella")) }; });
+  dice(mo.bottone === mo.riga, `⛔ ${w}×${h}: la riga «✋ Modella fronte» della guida e il suo bottone ci sono o mancano insieme (riga ${mo.riga ? "sì" : "no"}, bottone ${mo.bottone ? "sì" : "no"})`, JSON.stringify(mo));
   await pg.evaluate(() => { const c = document.getElementById("btnHelpClose"); const r = c.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e) e.click(); });
   await pg.waitForTimeout(300);
   const chiusa = await pg.evaluate(() => getComputedStyle(document.getElementById("helpcard")).display === "none");
@@ -112,9 +118,9 @@ else for (const [w, h] of [[320, 640], [430, 900], [1366, 860]]) {
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 10;
+const ATTESE = 13;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato guida rapida di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per larghezza × 3, più gli errori)`);
+console.log(`\nRisultato guida rapida di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 per larghezza × 3, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

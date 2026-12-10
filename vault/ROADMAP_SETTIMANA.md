@@ -4089,6 +4089,9 @@
   (stessa base). Ora sale sopra le legende che tocca in orizzontale, con un tetto: mai sotto i bottoni in alto (su
   un telefono basso, salendo, finiva sopra la riga delle camere — lì resta dov'era, identico a prima).
   `genesi-hud-legende` 24 prove; il tetto e la salita provati ognuno a difetto singolo.
+  La **guida rapida «?»** a 320 px spiegava «✋ Modella fronte», un comando che sotto i 760 px è nascosto apposta:
+  la riga ora segue il suo bottone (stesse due condizioni; verificato al pixel, 760 no e 761 sì).
+  `genesi-guida-rapida` 13 prove. Giro mirato `genesi-hud,nome,selezione,timing` su `43d6bbb7`: 14/0.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

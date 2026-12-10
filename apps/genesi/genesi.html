@@ -494,6 +494,10 @@ body.scr-design #scr-design{display:flex}
 body:not(.scr-sim) #view,body:not(.scr-sim) #cams,body:not(.scr-sim) #params,body:not(.scr-sim) #topright,body:not(.scr-sim) #tl,body:not(.scr-sim) #helpcard{display:none!important}
 /* ⏱️ 01/12 — la guida rapida del 3D dice i gesti di chi la legge: col mouse sul computer, col dito sul telefono (la stessa forma del visore del rilievo) */
 #helpcard .h-tocco{display:none}
+/* 10/12 — la riga sul modellatore del fronte sparisce dove sparisce il suo bottone (sotto i 760 px, e su un telefono
+   basso): a 320 px la guida spiegava un comando che lì non c'è. Le due condizioni sono quelle di `#btnModella`. */
+@media (max-width:760px){ #helpcard .h-modella{display:none} }
+@media (max-height:500px) and (pointer:coarse){ #helpcard .h-modella{display:none} }
 /* ⏱️ 04/12 — LA GUIDA RAPIDA NON FINISCE SOTTO LA BARRA IN BASSO. È alta 531 px e parte a 60: a 320×640 finiva a 593,
    e la barra in basso parte a 551 (sempre 89 px sopra il fondo) — misurato: l'ultima frase e il bottone «Chiudi»
    coperti, `elementFromPoint` al centro del bottone dava la barra. Qui la guida si ferma 10 px sopra la barra e
@@ -1467,7 +1471,7 @@ body.scr-sim #tl{bottom:80px}
   <div><b style="color:var(--cu)">▶ / Spazio</b> — avvia la volata · <b style="color:var(--cu)">slow ×10/×40</b> — rallenta · trascina la <b style="color:var(--cu)">barra del tempo</b> per andare avanti e indietro</div>
   <div style="margin-top:6px"><b style="color:var(--cu)">Camere 1–4</b> — Da terra / Drone / Laterale / Libera (<span class="h-mouse">mouse: ruota · rotella: zoom · tasto destro: sposta</span><span class="h-tocco">un dito: ruota · due dita: zoom e sposta</span>)</div>
   <div style="margin-top:6px"><b style="color:var(--cu)">👁 Raggi-X progetto</b> (pannello ⚙, in basso) — il fronte diventa trasparente e vedi <b>fori, cariche (ambra) e borraggio (grigio)</b> dentro la roccia; regola con il cursore <b>Trasparenza fronte</b></div>
-  <div style="margin-top:6px"><b style="color:var(--cu)">✋ Modella fronte</b> — compaiono le sfere sulla cresta: <b>trascinane una</b> avanti/indietro e le vicine seguono; al rilascio il fronte si ricostruisce e si sincronizza col Progetto 2D</div>
+  <div class="h-modella" style="margin-top:6px"><b style="color:var(--cu)">✋ Modella fronte</b> — compaiono le sfere sulla cresta: <b>trascinane una</b> avanti/indietro e le vicine seguono; al rilascio il fronte si ricostruisce e si sincronizza col Progetto 2D</div>
   <div style="margin-top:6px"><b style="color:var(--cu)">Inclinazione fori (°)</b> — nel pannello ⚙: inclina i fori, col piede verso il fronte libero; il fronte resta com’è</div>
   <div style="margin-top:6px;color:var(--mut)">Maglia, roccia, esplosivo, sequenza e vibrazioni si impostano in <b>Progetto 2D</b> → "Simula questa volata".</div>
   <button class="btn sm" id="btnHelpClose" style="margin-top:10px;width:100%">Chiudi</button>
