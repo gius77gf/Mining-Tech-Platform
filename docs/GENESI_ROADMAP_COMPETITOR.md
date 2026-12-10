@@ -256,6 +256,27 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 
+8. **Seconde passate del 10/12, sera** — confronti col core e dati che arrivano da fuori:
+     · la legge di sito: le scritte «limite» e «questa volata» stavano sotto referti e rette → scelgono il posto meno
+       affollato (`postoMenoAffollato`, `genesi-legge-sito-etichetta`);
+     · un file del sismografo all'inglese (virgole, decimali col punto, dodici colonne) entrava fatto a pezzi → entra con
+       tutte le sue colonne, e «Distance» / «Event Date» si riconoscono;
+     · il tracciato del composito della Signature-hole saltava i picchi (un campione ogni 21) → minimo e massimo per
+       fetta (`puntiMinMax`);
+     · lo storico e il CSV della riconciliazione: date all'italiana, timbri vecchi in ora di Greenwich, «boh» nascosto
+       da «—» → `nomeRiconciliazione`, `realeScritto`, `timbroRiconciliazione`;
+     · struttura del core che mancava: Esc e tocco fuori sulle sette finestre, tastiera che resta dentro e fuoco che
+       torna, movimento ridotto, alone solo col mouse, il tasto «Indietro» di Android (`genesi-finestre-esc`,
+       `genesi-approfondimento-esc`, `genesi-movimento-ridotto`, `genesi-indietro`); per le altre cinque app «Indietro»
+       è un cantiere di `shared/`, scritto in roadmap;
+     · dati del browser rovinati: la Home e due finestre si fermavano, e il primo salvataggio cancellava per sempre un
+       contenuto illeggibile → si salta ciò che non è un dato, e prima di riscrivere si tiene la copia
+       (`genesi-dati-rovinati`); che cosa DIRE all'utente è la **decisione 94**;
+     · nomi con dentro del codice: tutti testo, tranne le due celle del confronto (corrette) → `genesi-nomi-ostili`;
+     · il visore del rilievo sul telefono non promette più il trascinamento di un file (`genesi-visore-telefono`).
+     Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
+     Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
+
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
   privato che rilegge solo Genesi. Non è interoperabilità con le
