@@ -4397,6 +4397,12 @@
   **Il giro completo di Genesi su `eac0884f`** (264 passate, 2h09): **0 KO veri, 0 righe «non ho guardato»**. I banchi
   nati dopo quel commit (dati-rovinati, visore-telefono, movimento-ridotto, indietro, approfondimento-esc, nomi-ostili,
   e finestre-esc cambiato) sono stati lanciati uno per uno sulla copia del committato, con tutte le loro controprove.
+  **La scheda volata CSV con una volata grande e valori per foro** (180 fori, metà con carica e profondità loro, 390 px
+  col tocco): il file regge — niente «undefined», nessuno zero tranquillo, le ragioni scritte. Una cosa si legge
+  storta: «PPV 15 · limite 15 · SUPERA». Il motivo è a monte: la PPV si arrotonda a un decimale PRIMA del confronto,
+  e il confronto è «uguale = supera»; quindi con la PPV vera fra 14,95 e 15,00 il verdetto dice SUPERA dove sul valore
+  pieno direbbe «sotto soglia ma vicino». Verso prudente, ma è il verdetto sulla soglia di sicurezza: **decisione 95**,
+  non toccato.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
