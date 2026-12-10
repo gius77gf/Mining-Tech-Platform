@@ -1,12 +1,9 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Thu Dec 10 13:33:12 UTC 2026
-- **Commit di partenza:** aa0cc409
+- **Avvio (UTC, da `date -u`):** Thu Dec 10 17:01:20 UTC 2026
+- **Commit di partenza:** 6d1c08d7
 - **Ambito:** solo Genesi.
-- **Nota:** gli avvisi dei cicli delle 09:45 e delle 12:45 sono arrivati in ritardo, alle 13:33, mentre il ciclo delle
-  06:45 lavorava ancora: questo canarino li copre tutti e due.
-- **Che cosa sto per fare:** chiudere l'unità sul passo fra i fori di una volata importata (`passoDellaScena`, già
-  scritta e provata, non ancora committata): appena finisce il giro mirato del browser su dbd70d44, riancorare
-  l'iniezione di `genesi-import-esplosivo-innesco` e aggiungere a `genesi-import-fuori-limite` i casi 42/65 ms e
-  35 ms; giro node, commit, checkpoint. Poi seconde passate su Genesi. Decisioni aperte non toccate: 33, 34 LAZ,
-  66, 76, 77, 78, 89, 90, 91, 92.
+- **Nota:** l'avviso del ciclo delle 15:45 è arrivato alle 17:01, mentre il lavoro del pomeriggio era ancora in corso.
+- **Che cosa sto per fare:** leggere il giro completo del browser su Genesi (`registro5.log`, su 78200fc1) appena
+  finisce; poi aggiornare il nome «Cumulo» nei messaggi di `genesi-livelli-3d.mjs` e proseguire con le seconde
+  passate. Decisioni aperte non toccate: 33, 34 LAZ, 66, 76, 77, 78, 89, 90, 91, 92, 93.
