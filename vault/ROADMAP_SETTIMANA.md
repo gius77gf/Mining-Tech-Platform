@@ -4085,6 +4085,10 @@
   Col **modellatore del fronte** aperto (solo sopra i 760 px), legenda, «Raggio d'influenza» e il suo valore stavano
   sul cielo a 2,1 / 1,3 / 1,1:1: il contenitore prende il fondo dei bottoni sopra di lui (11,4 / 10,4 / 8,8).
   `genesi-nome-sulla-scena` ora apre il modellatore e li misura sui pixel (16 prove).
+  Col **popup del foro** aperto insieme alla legenda delle quote, a 320 e 390 px il popup ne copriva il 27% e il 9%
+  (stessa base). Ora sale sopra le legende che tocca in orizzontale, con un tetto: mai sotto i bottoni in alto (su
+  un telefono basso, salendo, finiva sopra la riga delle camere — lì resta dov'era, identico a prima).
+  `genesi-hud-legende` 24 prove; il tetto e la salita provati ognuno a difetto singolo.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

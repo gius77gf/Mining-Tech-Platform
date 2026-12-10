@@ -51,6 +51,8 @@ const DIFETTI = [
    metterebbe mai alla prova. */
 const DIFETTI_TETTO = [
   [PAGINA, "#xrayLeg,#quotaLeg{z-index:9}\n", "\n"],
+  /* 10/12 — il popup che non sale sopra le legende */
+  [PAGINA, "if(altoL < altoS && altoL - 8 - hi.offsetHeight >= tettoS + 6) altoS=altoL;", ""],
   [PAGINA, "      if(vH-b-rq.height >= tettoQ+4) ql.style.bottom=b+'px'; else if(bMax>=bMin) ql.style.bottom=bMax+'px'; } } }\n", "      ql.style.bottom=b+'px'; } } }\n"],
 ];
 /* la terza, `--controprova=varco` (06/12): la legenda delle quote si alza solo col respiro pieno di 8 px, come prima
@@ -165,14 +167,30 @@ for (const [nome, opz, telefono] of SCHERMI) {
     return out; }, [CHI, SOTTO]);
   dice(q.quotaLeg === "suo" && q.toccaQuote.length === 0, `⛔ ${nome}: con le quote accese, la loro legenda ha il centro suo e non sta sotto le barre in basso (lì risponde ${q.quotaLeg}${q.toccaQuote.length ? " · tocca " + q.toccaQuote.join(", ") : ""})`, JSON.stringify(q));
   dice(q.xrayLeg === "suo", `${nome}: e quello della legenda dei raggi-X pure (lì risponde ${q.xrayLeg})`, JSON.stringify(q));
+  /* 10/12 — IL POPUP APERTO CON LE QUOTE ACCESE. A 320 e 390 px copriva il 27% e il 9% della legenda delle quote (stessa
+     base). Adesso sale sopra le legende che tocca in orizzontale, ma con un TETTO: non va mai sotto i bottoni in alto
+     (su un telefono basso, salendo, finiva 23 px sotto la riga delle camere). Due domande: il tetto su ogni schermo; e
+     sul Pixel 5, alto abbastanza, la legenda delle quote non coperta. Sul telefono basso non c'è posto per tutti e tre,
+     e lì il popup resta dov'era — sopra le legende, come vuole la riga qui sopra. */
+  await pg.evaluate(() => { const g = window.__genesi; let o = g.xrayCyls[5]; while (o && !(o.userData && o.userData.f)) o = o.parent; g.holeInfoShow(o || g.xrayCyls[5]); });
+  await pg.waitForTimeout(500);
+  const pq = await pg.evaluate(() => { const a = document.getElementById("holeInfo").getBoundingClientRect(), qg = document.getElementById("quotaLeg").getBoundingClientRect();
+    const sov = (p, q) => Math.max(0, Math.min(p.right, q.right) - Math.max(p.left, q.left)) * Math.max(0, Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top));
+    const barre = ["cams", "topright"].map((id) => document.getElementById(id)).filter((e) => e && getComputedStyle(e).display !== "none").map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0 && b.left < a.right);
+    return { aperto: getComputedStyle(document.getElementById("holeInfo")).display !== "none", sottoBarre: barre.every((b) => sov(a, b) === 0), coperta: Math.round(100 * sov(a, qg) / (qg.width * qg.height || 1)) }; });
+  if (!pq.aperto) nonMisurati.push(`${nome}: il popup del foro non si è riaperto con le quote accese`);
+  else {
+    dice(pq.sottoBarre, `⛔ ${nome}: col popup aperto e le quote accese, il popup non copre i bottoni in alto`, JSON.stringify(pq));
+    if (nome === "Pixel 5") dice(pq.coperta === 0, `⛔ ${nome}: e c'è posto, quindi la legenda delle quote non è coperta (${pq.coperta}% coperta; prima 9%)`, JSON.stringify(pq));
+  }
   dice(errori.length === 0, `${nome}: nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
-const ATTESE = 20;
+const ATTESE = 24;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log(CONTROPROVA ? "   (controprova: il verdetto lo decide il rosso qui sopra)" : "   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato popup e legende del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per schermo × 3, più 2 col telefono in orizzontale)`);
+console.log(`\nRisultato popup e legende del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per schermo × 3, più 2 col telefono in orizzontale, più il popup con le quote: 1 per schermo × 3 — il telefono in orizzontale fa solo le sue due — e 1 sul Pixel 5)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === INIEZIONI.length && ko > 0 && !nonMisurati.length;

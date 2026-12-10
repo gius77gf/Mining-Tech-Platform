@@ -2138,9 +2138,20 @@ function hudUpdate(now){
   /* e il popup del foro, che stava a 128 px dal fondo nell'angolo a SINISTRA: sul telefono la barra del tempo parte
      a ~220 px, e misurato il popup era tutto sotto di lei (quattro punti su quattro rispondevano `tl`). Stessa
      domanda dell'angolo destro, sull'angolo sinistro. */
+  /* 10/12 — E LE LEGENDE DELLE QUOTE E DEI RAGGI-X, quando stanno nella stessa fascia del popup: a 320 px il popup
+     copriva il 27% della legenda delle quote (a 390 il 9%), con la stessa base tutti e due. Si sale sopra la legenda
+     solo se la tocca in orizzontale: dai 430 px in su non succede, e lì niente si muove. */
   { const hi=document.getElementById('holeInfo'); if(hi && hi.style.display==='block'){ let altoS=vH; const destraHi=hi.getBoundingClientRect().right;
     for(const id of ['tl','bottomnav']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
       const r=e.getBoundingClientRect(); if(r.width>0 && r.left < destraHi && r.top < vH) altoS=Math.min(altoS, r.top); }
+    /* ⚠️ con un TETTO: su un telefono basso (640 px) salire sopra le legende portava il popup 23 px sotto la riga delle
+       camere, cioè sopra dei bottoni — peggio che coprire un angolo di legenda. Se non c'è posto, resta dov'era. */
+    let altoL=altoS, tettoS=0;
+    for(const id of ['quotaLeg','xrayLeg']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
+      const r=e.getBoundingClientRect(); if(r.width>0 && r.left < destraHi && r.top < vH) altoL=Math.min(altoL, r.top); }
+    for(const id of ['cams','topright']){ const e=document.getElementById(id); if(!e || getComputedStyle(e).display==='none') continue;
+      const r=e.getBoundingClientRect(); if(r.height>0 && r.left < destraHi) tettoS=Math.max(tettoS, r.bottom); }
+    if(altoL < altoS && altoL - 8 - hi.offsetHeight >= tettoS + 6) altoS=altoL;
     hi.style.bottom = altoS<vH ? Math.max(128, Math.round(vH-altoS+8))+'px' : ''; } }
   /* e sul telefono la riga delle camere sta subito sotto la barra in alto, che va su una o due righe */
   const cams=document.getElementById('cams'), tr=document.getElementById('topright');
