@@ -17,7 +17,11 @@
    → zero file. Il fix del 07/08 era stato verificato a mano, non con una
    prova che resta. Questo banco lo ripete come banco vero: esporta con
    ELETTRONICO, cambia innesco a mano (per non leggere per caso lo stato
-   giusto), reimporta lo stesso file, e pretende ELETTRONICO di nuovo. */
+   giusto), reimporta lo stesso file, e pretende ELETTRONICO di nuovo.
+   ⏱️ 10/12 — E I TEMPI DEI FORI. Il lettore usava i `<Delay>` del file solo per la direzione e rigenerava la
+   sequenza: un foro a 500 ms nel file rientrava al tempo della sequenza, in silenzio. Qui si porta a 500 ms il
+   ritardo di un foro dentro il file appena esportato, lo si reimporta, e si pretende che quel foro (alla stessa
+   posizione) sia a mano a 500 ms, l'unico, e che il messaggio lo dica. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -37,6 +41,8 @@ const DIFETTI = [
   /* ⏱️ 30/11 — il foro senza posizione tornava (0, 0) */
   [`x:p?_num1(p.getAttribute('x')):null, y:p?_num1(p.getAttribute('y')):null`, `x:p?parseFloat(p.getAttribute('x')||'0'):0, y:p?parseFloat(p.getAttribute('y')||'0'):0`],
   [`.filter(o=>o.x!==null && o.y!==null);`, `;`],
+  /* ⏱️ 10/12 — i tempi del file calcolati e non messi sui fori */
+  [`    if(_rm.aMano){ D2.holes=_rm.fori; computeSeq2D(); }\n`, ``],
 ];
 const colpite = new Set();   /* la pagina si serve più volte: si contano le iniezioni DIVERSE, non i passaggi */
 
@@ -115,6 +121,25 @@ await pg.waitForTimeout(400);
 const dopoReimport = await pg.evaluate(() => window.__genesi.D2.innesco);
 dice(dopoReimport === "elettronico",
   `⛔ dopo il reimport l'innesco torna ELETTRONICO, non resta nonel (letto: ${dopoReimport})`, dopoReimport);
+
+/* ⏱️ 10/12 — un foro del file con un tempo suo (500 ms): torna a mano, alla sua posizione, e il messaggio lo dice */
+{
+  const blocchi = [...xml.matchAll(/<Hole\b[\s\S]*?<\/Hole>/g)].map((m) => m[0]);
+  const scelto = blocchi[3] || "";
+  const pos = /<Position x="([^"]+)" y="([^"]+)"/.exec(scelto);
+  const mod = scelto ? xml.replace(scelto, scelto.replace(/<Delay unit="ms">[^<]*<\/Delay>/, '<Delay unit="ms">500.0</Delay>')) : "";
+  const conTempo = join("/tmp", "genesi-xml-tempo-" + process.pid + ".xml");
+  writeFileSync(conTempo, mod);
+  await pg.evaluate(() => { document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }); window.__mx = []; if (!window.__mxAvvolto) { const o = window.toast; window.__mxAvvolto = true; window.toast = function (m) { window.__mx.push(String(m)); return o.apply(this, arguments); }; } });
+  await pg.setInputFiles("#fileXmlIn", conTempo); await pg.waitForTimeout(600);
+  const r = await pg.evaluate(() => ({ msg: (window.__mx || []).join(" | "), aMano: window.__genesi.D2.holes.filter((h) => h.tMano != null).map((h) => [+(+h.mx).toFixed(2), +(+h.my).toFixed(2), h.tMano, h.tDet]) }));
+  const atteso = pos ? [+(+pos[1]).toFixed(2), +(+pos[2]).toFixed(2), 500, 500] : null;
+  dice(!!pos && mod !== xml && r.aMano.length === 1 && JSON.stringify(r.aMano[0]) === JSON.stringify(atteso),
+    "⛔ un foro a 500 ms nel file torna A MANO a 500 ms, alla sua posizione, e solo lui (prima: il tempo della sequenza)", { atteso, letto: r.aMano });
+  dice(/1 foro col suo tempo del file, diverso dalla sequenza: tenuto come ritardo a mano/.test(r.msg) && !/senza il (suo|loro) foro/.test(r.msg),
+    "e il messaggio lo dice, senza tempi persi", r.msg);
+  try { unlinkSync(conTempo); } catch (e) {}
+}
 
 /* ⏱️ 30/11 — un piano coi fori SENZA posizione: prima diventavano tutti (0, 0) e il messaggio diceva «importato» */
 const toast = async () => pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));

@@ -3306,6 +3306,34 @@ export function valoriPerForoDaPiano(foriFile, holes, progetto){
   }
   return { fori: riportati ? fori : H, riportati, nonRiportati, scartati };
 }
+/* ⛔ 10/12 — E I TEMPI DEL PIANO, CHE IL LETTORE USAVA SOLO PER LA DIREZIONE. Il piano d'innesco scrive per ogni foro
+   il suo `<Delay>`, compresi i ritardi messi a mano (`tMano`); il lettore rigenera la sequenza da passo, file e tipo,
+   e i tempi del file li guardava solo per capire da che parte si spara. Misurato su un piano scritto apposta: il foro
+   5 a 500 ms nel file rientrava a 100 (quello della sequenza), e il messaggio non diceva niente. È la famiglia di G21:
+   un dato che il file porta e che nessuno rilegge.
+   Stesso aggancio di `valoriPerForoDaPiano` qui sopra, la POSIZIONE a due decimali. Un tempo uguale a quello della
+   sequenza (entro `tolleranza`) non è un ritardo a mano; uno diverso lo diventa, come lo era quando il file è stato
+   scritto. Un tempo che non trova il suo foro si CONTA (`nonTrovati`) e non si mette su un altro; un tempo assente o
+   illeggibile non entra — non è zero. I fori devono avere già il tempo della sequenza (`tCalc`). */
+export function ritardiAManoDaPiano(foriFile, holes, tolleranza = 0.05){
+  const H = Array.isArray(holes) ? holes : [];
+  const F = Array.isArray(foriFile) ? foriFile : [];
+  const chiave = (x, y) => (+x).toFixed(2) + '|' + (+y).toFixed(2);
+  const posto = new Map();
+  H.forEach((h, i) => { if (h && Number.isFinite(+h.mx) && Number.isFinite(+h.my)) posto.set(chiave(h.mx, h.my), i); });
+  const fori = H.slice();
+  let aMano = 0, nonTrovati = 0;
+  for (const f of F){
+    const t = f && f.t !== null && f.t !== undefined && f.t !== '' ? +f.t : NaN;
+    if (!Number.isFinite(t) || t < 0) continue;
+    const i = (Number.isFinite(+f.x) && Number.isFinite(+f.y)) ? posto.get(chiave(f.x, f.y)) : undefined;
+    if (i === undefined){ nonTrovati++; continue; }
+    const calc = fori[i] && fori[i].tCalc !== null && fori[i].tCalc !== undefined ? +fori[i].tCalc : NaN;
+    if (Number.isFinite(calc) && Math.abs(calc - t) <= tolleranza) continue;
+    fori[i] = { ...fori[i], tMano: +t.toFixed(1) }; aMano++;
+  }
+  return { fori: aMano ? fori : H, aMano, nonTrovati };
+}
 /* quanti fori hanno un valore loro, in tutto e campo per campo: lo chiedono
    l'avviso accanto alle previsioni e quello della maglia rigenerata */
 export function contaValoriPropri(holes){

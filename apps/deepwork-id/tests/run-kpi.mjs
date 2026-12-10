@@ -33461,6 +33461,25 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(/ragioneMagliaDaPiano\(rows\.length, pos\.length\)/.test(srcG15), "e chiede la ragione al modulo, con le file e i fori trovati nel file");
   });
 
+  test("⛔ Genesi · ritardiAManoDaPiano: un tempo del piano XML diverso dalla sequenza resta come ritardo a mano (10/12)", () => {
+    const R = gz15.ritardiAManoDaPiano;
+    const H = [0, 1, 2, 3].map((i) => ({ id: "f" + i, mx: i * 3.5, my: 3, tCalc: i * 25 }));
+    const r = R([{ x: 0, y: 3, t: 0 }, { x: 3.5, y: 3, t: 25 }, { x: 7, y: 3, t: 500 }, { x: 99, y: 3, t: 5 }, { x: 10.5, y: 3, t: null }], H);
+    eq([r.aMano, r.nonTrovati], [1, 1], "⛔ il foro a 500 ms (la sequenza dice 50) diventa a mano; quello in una posizione che la pianta non ha si conta");
+    eq(r.fori[2].tMano, 500, "col tempo del file");
+    eq([r.fori[0].tMano, r.fori[1].tMano, r.fori[3].tMano], [undefined, undefined, undefined], "i tempi uguali alla sequenza non diventano a mano, e un tempo assente non è zero");
+    eq(H[2].tMano, undefined, "i fori di partenza non si toccano: esce una copia");
+    eq(R([{ x: 0, y: 3, t: 0.04 }], H).aMano, 0, "una differenza dentro la tolleranza (0,05 ms) non è un ritardo a mano");
+    eq(R([{ x: 0, y: 3, t: 12.345 }], H).fori[0].tMano, 12.3, "il ritardo a mano ha un decimale, come quando lo si scrive nella scheda");
+    eq(R([{ x: 0, y: 3, t: -5 }, { x: 0, y: 3, t: "boh" }], H).aMano, 0, "un tempo negativo o illeggibile non entra");
+    const senzaCalc = [{ mx: 0, my: 3, tCalc: null }];
+    eq(R([{ x: 0, y: 3, t: 30 }], senzaCalc).fori[0].tMano, 30, "un foro senza tempo di sequenza prende quello del file");
+    eq(R([], H).fori, H, "niente da riportare: si restituiscono gli stessi fori");
+    /* e la pagina lo usa nell'import, e lo dice */
+    ok(/ritardiAManoDaPiano\(holes\.map/.test(srcG15), "l'import del piano XML passa i tempi del file al modulo");
+    ok(/tenuti come ritardi a mano/.test(srcG15) && /tempi del file senza il loro foro/.test(srcG15), "e il messaggio dice quanti sono rimasti a mano e quanti non hanno trovato il foro");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

@@ -249,6 +249,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · e il passo fra i fori si mescolava fra le file (42/65 → 25 ms) → letto dalla fila della scena (`passoDellaScena`);
        un passo che la scena non sa disegnare (35 ms) ora si dice invece di diventare 25 in silenzio.
      · l'import XML nel 2D dava sempre la ragione «almeno 3 per fila», anche quando tagliava ai massimi → `ragioneMagliaDaPiano`.
+     · e i tempi dei fori del piano XML si perdevano (un ritardo a mano rientrava al tempo della sequenza) → `ritardiAManoDaPiano`.
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 
