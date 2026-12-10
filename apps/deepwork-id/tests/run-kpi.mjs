@@ -33305,6 +33305,12 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(visti >= 24, `caselle confrontate: ${visti} su 24 misurate il 10/12 (se scende, il righello non trova più le righe di valoreCampo)`);
   });
 
+  test("Genesi · il messaggio della griglia scrive il passo come la sua tendina, «0,25» e non «0.25» (10/12)", () => {
+    /* visto premendo «Griglia»: la tendina mostra «0,25» e il messaggio diceva «passo 0.25 m» */
+    eq(/'Griglia attiva — passo '\+D2\.snapPasso\+/.test(srcG15), false, "il passo non si stampa più col punto");
+    eq(/'Griglia attiva — passo '\+gfix\(D2\.snapPasso,2\)\+' m/.test(srcG15), true, "si stampa con gfix, due decimali come la tendina");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

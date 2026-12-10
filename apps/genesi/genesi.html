@@ -9852,7 +9852,7 @@ if($('dlMic')) $('dlMic').addEventListener('click', ()=>{ D2.micCerchi=!D2.micCe
     : (_quanti ? ('MIC '+gnum(_mm.mic,1)+' kg — cerchiati '+_ricPlur(_quanti,'foro','fori')+'. '+_mm.chi) : ('MIC '+gnum(_mm.mic,1)+' kg — niente da cerchiare. '+_mm.chi))); });
 if($('dlIsoStep')) $('dlIsoStep').addEventListener('change', ()=>{ D2.isoStep=Math.max(0,+$('dlIsoStep').value||0); drawDesign2D(); });
 if($('dlSnap')) $('dlSnap').addEventListener('click', ()=>{ D2.snap=!D2.snap; syncLayerUI(); drawDesign2D();
-  if(typeof toast==='function') toast(D2.snap?('Griglia attiva — passo '+D2.snapPasso+' m: il posizionamento a mano si aggancia, i fori già piazzati restano dove sono'):'Griglia disattivata'); });
+  if(typeof toast==='function') toast(D2.snap?('Griglia attiva — passo '+gfix(D2.snapPasso,2)+' m: il posizionamento a mano si aggancia, i fori già piazzati restano dove sono'):'Griglia disattivata'); });
 if($('dlOrto')) $('dlOrto').addEventListener('click', ()=>{ D2.ortho=!D2.ortho; d2HoverOrto=null; syncLayerUI(); drawDesign2D();
   if(typeof toast==='function') toast(D2.ortho?'Ortogonale attivo: il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente':'Ortogonale disattivato'); });
 if($('dlSnapPasso')) $('dlSnapPasso').addEventListener('change', ()=>{ D2.snapPasso=Math.max(0.01,+$('dlSnapPasso').value||0.25); if(D2.snap) drawDesign2D(); });
