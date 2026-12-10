@@ -4438,6 +4438,15 @@
   sul messaggio vero (con il solo spazio rimesso, su copia, cade lei e nessun'altra); cinque espressioni del banco
   che cercavano lo spazio normale ora accettano qualunque spazio. Vicini a 0 KO: campi-fuori-limite, foglio-pianta,
   scheda-al-foro, tabella-celle, scheda-foro-numeri, frasi-limite, causa-effetto, unita-schermo, documenti-che-escono.
+  ⚠️ **Da fare fuori da Genesi (cantiere di `shared/`)**: tutti i messaggi, non solo questi due. Genesi chiama il
+  messaggio condiviso in **150** punti, e **18 righe** con un `toast(` compongono un numero e la sua unità con uno
+  spazio normale («Foro spostato a x 12,50 m», «… ms/m», «kg/m³»: `grep -n "toast(" | grep -cE "\+' (kg|m|ms|mm|m³|t|Hz|mm/s|dB|cm)\b"`
+  → 18; conta le righe, non i messaggi: una riga può comporne più d'uno, e un messaggio composto prima in una
+  variabile non lo vede). Il messaggio di
+  `shared/dw-app-ui.js` scrive `textContent`: il posto per legare numero e unità è LÌ, una volta per tutte le app
+  (la regola di Genesi è `legaUnita` con `_UNITA_FOGLIO`, che per un testo diventa la stessa sostituzione con
+  U+00A0). Non fatto da qui: 150 righe di Genesi riscritte per una regola che serve a sei app sarebbero la copia.
+
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
