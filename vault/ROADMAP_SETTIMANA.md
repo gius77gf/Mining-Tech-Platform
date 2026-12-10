@@ -4307,6 +4307,8 @@
   `genesi-finestre-esc` (9 prove; due controprove: senza il meccanismo cadono 6, senza le guardie cadono le 2 sulle
   guardie). Vicini: struttura 18, colonna-progetto 74, finestre-piede 36, frase-sopra-le-finestre 6, tasti-3d 9,
   maglia-assente 40 — zero KO.
+  E la terza guardia ora è provata anche lei: una foto finta, tre tocchi in modo «blocco», Esc → la finestra resta;
+  Invio chiude il blocco, Esc chiude la finestra (11 prove; senza le guardie cadono tutte e tre le loro).
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi

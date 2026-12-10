@@ -14,8 +14,8 @@
      · un trascinamento cominciato DENTRO la finestra e finito sullo sfondo NON la chiude;
      · con la conferma condivisa aperta SOPRA una finestra di Genesi, Esc chiude solo la conferma;
      · nessun errore di pagina.
-   ⚠️ FUORI PERIMETRO, DICHIARATO: «con un blocco a metà nella misura dalla foto Esc non chiude» non è provato qui (il
-   disegno di un blocco vuole una foto e i tocchi sulla tela). */
+     · nella misura dalla foto, con un blocco tracciato a metà (tre tocchi in modo «blocco»), Esc NON chiude la
+       finestra; chiuso il blocco con Invio, Esc la chiude. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -32,7 +32,8 @@ const PAGINA = "apps/genesi/genesi.html";
 const TUTTI = {
   tutto: [[PAGINA, "(function(){\n  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')]", "(function(){ return;\n  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')]"]],
   guardie: [[PAGINA, "const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;\n    const m=aperta();", "const m=aperta();"],
-            [PAGINA, "if(e.target===m && partito===m) chiudi(m);", "if(e.target===m) chiudi(m);"]],
+            [PAGINA, "if(e.target===m && partito===m) chiudi(m);", "if(e.target===m) chiudi(m);"],
+            [PAGINA, "    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length) return;\n", ""]],
 };
 const DIFETTI = MODO ? (TUTTI[MODO] || []) : [];
 if (MODO && !TUTTI[MODO]) { console.error(`✗ controprova sconosciuta: ${MODO}`); process.exit(2); }
@@ -119,16 +120,37 @@ if (await apri("sitoOpen", "sitoModal")) {
     dice(!r2.conferma && r2.finestra, "⛔ con la conferma condivisa aperta sopra, Esc chiude solo la conferma e la finestra resta", JSON.stringify(r2));
   }
 } else nonMisurati.push("la legge di sito non si è aperta per le prove sulle guardie");
+/* la misura dalla foto con un blocco a metà */
+await pg.evaluate(() => { const c = document.getElementById("sitoClose"); if (c) c.click(); });
+if (await apri("fotoOpen", "fotoModal")) {
+  const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 800; c.height = 600; const x = c.getContext("2d");
+    x.fillStyle = "rgb(100,100,100)"; x.fillRect(0, 0, 800, 600); x.fillStyle = "rgb(200,200,200)"; x.fillRect(300, 200, 200, 200);
+    return c.toDataURL("image/png").split(",")[1]; });
+  await pg.setInputFiles("#fotoFile", { name: "cumulo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await pg.waitForFunction(() => document.getElementById("fotoCan").width === 800, null, { timeout: 8000 }).catch(() => {});
+  if (await pg.evaluate(() => document.getElementById("fotoCan").width) !== 800) nonMisurati.push("la foto non si è caricata nella finestra");
+  else {
+    await pg.evaluate(() => document.getElementById("fotoModoBlocco").click());
+    const tocca = async (x, y) => { const r = await pg.evaluate(() => { const c = document.getElementById("fotoCan"); c.scrollIntoView({ block: "center" }); const q = c.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, h: q.height, cw: c.width, ch: c.height }; });
+      await pg.mouse.click(r.l + x / r.cw * r.w, r.t + y / r.ch * r.h); await pg.waitForTimeout(120); };
+    await tocca(300, 200); await tocca(500, 200); await tocca(500, 400);
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+    dice(await visibile("fotoModal"), "⛔ con un blocco tracciato a metà nella misura dalla foto, Esc NON chiude la finestra");
+    await pg.keyboard.press("Enter"); await pg.waitForTimeout(200);
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+    dice(!(await visibile("fotoModal")), "chiuso il blocco con Invio, Esc chiude la finestra");
+  }
+} else nonMisurati.push("la misura dalla foto non si è aperta per la prova del blocco a metà");
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 9;
+const ATTESE = 11;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato finestre di Genesi con Esc e tocco fuori: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
-  const minimo = MODO === "tutto" ? 6 : 2;
+  const minimo = MODO === "tutto" ? 6 : 3;
   const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= minimo && ok + ko === ATTESE;
   console.log(buona ? `✔ CONTROPROVA OK: senza ${MODO === "tutto" ? "il meccanismo" : "le guardie"} il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
   process.exit(buona ? 0 : 1);
