@@ -1057,13 +1057,14 @@ cinque elencate qui sotto.
 >   di legge dopo lo sparo — sono la stessa famiglia, conviene deciderle insieme), la **68** (la carica del presplit), la **73** (la carica automatica foro per foro).
 > - **Poi — le formule di previsione:** **59** (fattore di roccia), **64** (quota d'urto), **67** (curva dei fini),
 >   **70** (precisione di perforazione), **62** (le regole della scheda che non possono essere tutte verdi), **58** (quale
->   velocità entra nella legge di sito), **57**, **63**.
+>   velocità entra nella legge di sito), **57**, **63**, e la **93** (10/12: le previsioni calcolate su una carica che
+>   non entra nei fori — la scheda lo segna in rosso e poi calcola tutto su quella carica).
 > - **Poi — la simulazione che risponde ai comandi** (aggiunte il 03–04/12, dopo la tua richiesta di causa ed effetto):
 >   **80** (la velocità della roccia: più carica oggi non la fa andare più lontano), **81** (il ritardo fra le file va
 >   nel verso sbagliato), **83** (la terza fila non è trattenuta da quelle davanti), **85** (l'indice di uniformità della
 >   pezzatura), e la **84**, che è una domanda sul mestiere: com'è il cumulo al piede della parete dopo la volata.
 > - **Infine — come si usa:** tutte le altre (schermi, comandi, 3D, file; per esempio la **82**, il piano di carico).
->   Nessuna di queste cambia un numero.
+>   Nessuna di queste cambia un numero. ⏱️ *10/12: anche la **92** (quanto resta a schermo un messaggio lungo).*
 >
 > Per ognuna, la sezione numerata più in basso dice che cosa c'è oggi, che cosa dice la ricerca e la strada che
 > consiglierei.
