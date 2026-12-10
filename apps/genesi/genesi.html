@@ -7817,7 +7817,7 @@ function drawDesign2D(){
   if(stretta) ctx.fillText(_vs.scritta, ax1+sign*8, yFr+4); else ctx.fillText(_vs.scritta, sign>0?padX:W-padX, 52);
   }
   ctx.fillStyle='#f0e8d8'; ctx.textAlign='right'; ctx.font="600 12px 'Barlow Condensed',sans-serif";
-  ctx.fillText(_ricPlur(H.length,'foro','fori')+' · '+D2.file+(D2.file>1?' file':' fila')+' · '+(selInnesco()?selInnesco().short:'Nonel')+' '+D2.ritardo+' ms', W-padX, yRiep);
+  ctx.fillText(_ricPlur(H.length,'foro','fori')+' · '+D2.file+(D2.file>1?' file':' fila')+' · '+(selInnesco()?selInnesco().short:'Nonel')+' '+gnum(D2.ritardo,1)+' ms', W-padX, yRiep);   // 10/12: un ritardo letto da un file può avere i decimali, e «17.5 ms» col punto stona sulla pianta all'italiana
   if(isoInfo){ ctx.fillStyle=isoColore(.35); ctx.textAlign='right'; ctx.font="600 11px 'Barlow Condensed',sans-serif";
     /* con le frecce, la loro spiegazione sulla stessa riga; se non ci sta, cede prima «ultimo foro a…» (che la linea
        del tempo dice già), e solo dopo la spiegazione */

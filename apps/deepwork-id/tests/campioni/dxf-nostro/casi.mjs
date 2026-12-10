@@ -39,4 +39,8 @@ export const CASI = {
     fori: [{ id: "solo", mx: 0, my: 3 }], diam: 102, profilo: [{ x: 0, y: 0 }], progetto: undefined },
   vuoto: { nota: "nessun foro e nessun fronte: un disegno vuoto, ma un disegno",
     fori: [], diam: 102, profilo: null, progetto: undefined },
+  /* ⏱️ 10/12 — il livello TEMPI: un tempo per ogni foro che ne ha uno, all'italiana; «non lo so» non è «0 ms» */
+  tempi: { nota: "il tempo di progetto di ogni foro (livello TEMPI): zero, decimali, migliaia; un foro senza tempo e uno illeggibile non ne hanno",
+    fori: con(maglia(1, 6, 3, 3.5), (H) => { H[0].tDet = 0; H[1].tDet = 42; H[2].tDet = 17.5; H[3].tDet = null; H[4].tDet = "abc"; H[5].tDet = 1234; }),
+    diam: 102, profilo: FRONTE, progetto: { prof: 10, incl: 0, diam: 102 } },
 };

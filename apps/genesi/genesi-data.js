@@ -7468,6 +7468,21 @@ export function dxfPianoFori(fori, diamMm, profilo, progetto){
     const rad = a * Math.PI / 180;
     ent += _dxfPolilinea3D('FORI_3D', [{x:+h.mx, y:+h.my, z:0}, {x:+h.mx, y:+h.my - L*Math.sin(rad), z:-L*Math.cos(rad)}]);
   }
+  /* ⏱️ 10/12 — IL TEMPO DI OGNI FORO, su un livello suo (`TEMPI`), sotto il numero: la pianta lo mostra (isocrone,
+     scheda del foro), il file che va in CAD no, e chi prepara il piano di tiro lo ridisegnava a mano. È il tempo di
+     PROGETTO (`tDet` dei fori del 2D, quelli che riceve questa funzione: lo scatter vive solo nelle copie della
+     simulazione), scritto all'italiana come sullo schermo. Un foro senza un tempo leggibile non ha testo: «non lo so»
+     non è «0 ms». Come `FORI_3D`, esce solo con `progetto`: senza, il file è quello di prima.
+     ⚠️ È il tempo di ACCENSIONE dal primo foro (quello delle isocrone), non il ritardo del collegamento fra due fori.
+     Ed è un'annotazione per chi LEGGE il disegno, non un formato di scambio: la ricerca del 10/12
+     (`research_notes/Tempi dei fori nel DXF/mondo.md`) non trova nessun DXF di produttore con i tempi dei fori — fra
+     programmi il tempo viaggia in CSV o XML, e Genesi lo scrive già lì (`Delay` nell'XML, la colonna del piano CSV). */
+  if(progetto) for(const h of H){
+    const t = (h.tDet===null || h.tDet===undefined || h.tDet==='') ? NaN : +h.tDet;
+    if(!Number.isFinite(t) || t < 0) continue;
+    const suo = valoreProprioDiForo(h, 'diam'), r = suo === null ? raggio : suo/2000, alt = Math.max(0.15, r*0.9);
+    ent += _dxfTesto('TEMPI', h.mx+r*1.3, h.my-alt*1.5, alt, gnum(t,1)+' ms');
+  }
   const P = Array.isArray(profilo) ? profilo.filter(p=>p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) : [];
   ent += _dxfPolilinea('FRONTE', P.map(p=>({x:p.x, y:p.y})));
   return '0\nSECTION\n2\nENTITIES\n'+ent+'0\nENDSEC\n0\nEOF\n';

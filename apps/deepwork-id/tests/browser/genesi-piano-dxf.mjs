@@ -50,6 +50,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    tocca niente e la controprova lo dichiara. */
 const DIFETTI = [
   [`(+diamMm/2000) : 0.05`, `(+diamMm/1000) : 0.05`],
+  /* ⏱️ 10/12: il livello TEMPI spento (qui i tempi sono tutti interi e presenti: un difetto sul formato o sul tempo
+     assente non cambierebbe niente, e un'iniezione che non cambia niente non prova niente) */
+  [`if(progetto) for(const h of H){\n    const t =`, `if(false) for(const h of H){\n    const t =`],
 ];
 
 const colpiti = new Set();
@@ -183,9 +186,19 @@ if (dxf) {
 
   const entita = leggiDxf(dxf);
   const cerchi = entita.filter((e) => e.tipo === "CIRCLE");
-  const testi = entita.filter((e) => e.tipo === "TEXT");
+  /* ⏱️ 10/12: i TEXT sono due famiglie — il numero del foro (livello FORI) e il suo tempo (livello TEMPI) */
+  const testi = entita.filter((e) => e.tipo === "TEXT" && e.campi["8"] === "FORI");
+  const tempi = entita.filter((e) => e.tipo === "TEXT" && e.campi["8"] === "TEMPI");
   dice(cerchi.length === nFori, `un CIRCLE per foro (${cerchi.length} su ${nFori} fori veri)`, cerchi.length);
   dice(testi.length === nFori, `un TEXT (etichetta) per foro (${testi.length})`, testi.length);
+  /* il tempo di ogni foro, letto dallo stato VIVO della pagina e scritto qui all'italiana con un conto suo */
+  const tempiVeri = await pg.evaluate(() => window.__genesi.D2.holes.map((h) => h.tDet));
+  const attesi = tempiVeri.filter((t) => t !== null && t !== undefined && t !== "" && Number.isFinite(+t) && +t >= 0)
+    .map((t) => (+t).toLocaleString("it-IT", { maximumFractionDigits: 1, useGrouping: true }) + " ms");
+  const visti = tempi.map((e) => e.campi["1"]);
+  dice(attesi.length > 0 && JSON.stringify(visti) === JSON.stringify(attesi),
+    `⛔ il tempo di progetto di ogni foro esce sul livello TEMPI, all'italiana (${visti.length} su ${attesi.length}: ${visti.slice(0, 3).join(", ")}…)`,
+    JSON.stringify({ visti: visti.slice(0, 5), attesi: attesi.slice(0, 5) }));
 
   /* il raggio, calcolato QUI in modo indipendente dal modulo: mm -> m, /2 */
   const raggioAtteso = DESIGN.diam / 1000 / 2;
@@ -238,8 +251,8 @@ if (dxf) {
      a mano, sbagliato, uscirebbe silenzioso: qui non trattato come stringa
      libera, si spacchetta davvero */
   const layers = new Set(entita.map((e) => e.campi["8"]).filter(Boolean));
-  dice([...layers].every((l) => l === "FORI" || l === "FORI_3D" || l === "FRONTE"),
-    `nessun layer fuori da FORI/FORI_3D/FRONTE (${[...layers].join(", ")})`, [...layers]);
+  dice([...layers].every((l) => l === "FORI" || l === "FORI_3D" || l === "FRONTE" || l === "TEMPI"),
+    `nessun layer fuori da FORI/FORI_3D/FRONTE/TEMPI (${[...layers].join(", ")})`, [...layers]);
 }
 
 if (CONTROPROVA) {

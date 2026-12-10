@@ -33312,6 +33312,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* visto premendo «Griglia»: la tendina mostra «0,25» e il messaggio diceva «passo 0.25 m» */
     eq(/'Griglia attiva — passo '\+D2\.snapPasso\+/.test(srcG15), false, "il passo non si stampa più col punto");
     eq(/'Griglia attiva — passo '\+gfix\(D2\.snapPasso,2\)\+' m/.test(srcG15), true, "si stampa con gfix, due decimali come la tendina");
+    /* e la riga in alto a destra della pianta: un ritardo letto da un file può avere i decimali */
+    eq(/'\+D2\.ritardo\+' ms', W-padX, yRiep\)/.test(srcG15), false, "il ritardo sulla pianta non si stampa più grezzo («17.5 ms»)");
+    eq(/'\+gnum\(D2\.ritardo,1\)\+' ms', W-padX, yRiep\)/.test(srcG15), true, "si stampa con gnum, all'italiana");
   });
 
   test("⛔ Genesi · rettangoloRuotato e poligonoSovrapposto: le etichette delle isocrone non si posano sui fori (10/12)", () => {
@@ -44357,6 +44360,21 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(dxf.replace(/0\nPOLYLINE\n8\nPIEDI[\s\S]*?0\nSEQEND\n/g, ""), prima, "⛔ tolte le linee dei piedi, il resto del file è IDENTICO a quello senza: niente altro è cambiato");
     eq(letto.tratti.length, 4 + 3, "riaperto col nostro lettore: i quattro cerchi dei fori (contorni) e le tre linee dei piedi, come tratti");
   });
+  test("⛔ Genesi · dxfPianoFori: il tempo di progetto di ogni foro esce su un livello suo (TEMPI), «non lo so» non è «0 ms» (10/12)", () => {
+    const fori = [{ id: "a", mx: 0, my: 3, tDet: 0 }, { id: "b", mx: 3.5, my: 3, tDet: 42 }, { id: "c", mx: 7, my: 3, tDet: 17.5 },
+      { id: "d", mx: 10.5, my: 3, tDet: null }, { id: "e", mx: 14, my: 3, tDet: "abc" }, { id: "f", mx: 17.5, my: 3, tDet: 1234 }];
+    const P = { prof: 10, incl: 0 };
+    const dxf = genesi.dxfPianoFori(fori, 102, [], P);
+    const tempi = [...dxf.matchAll(/0\nTEXT\n8\nTEMPI\n(?:[^\n]*\n){8}1\n([^\n]*)\n/g)].map((m) => m[1]);
+    eq(tempi, ["0 ms", "42 ms", "17,5 ms", "1.234 ms"], "⛔ un testo per ogni foro che ha un tempo, scritto all'italiana come sullo schermo; il foro senza tempo e quello illeggibile non ne hanno");
+    eq(genesi.dxfPianoFori(fori, 102, []).includes("TEMPI"), false, "senza `progetto` il livello non esiste: il file di chi chiamava senza è quello di prima");
+    const senzaTempi = (t) => t.replace(/0\nTEXT\n8\nTEMPI\n(?:[^\n]*\n){10}/g, "");
+    eq(senzaTempi(dxf), genesi.dxfPianoFori(fori.map(({ tDet, ...h }) => h), 102, [], P), "⛔ tolti i testi dei tempi, il resto del file è IDENTICO a quello senza tempi");
+    /* il testo sta SOTTO il numero del foro, non sopra: stessa x, y più piccola */
+    const yDi = (liv, i) => +[...dxf.matchAll(new RegExp(`0\\nTEXT\\n8\\n${liv}\\n10\\n([^\\n]*)\\n20\\n([^\\n]*)\\n`, "g"))][i][2];
+    ok(yDi("TEMPI", 1) < yDi("FORI", 1), "il tempo di «b» sta sotto il suo numero");
+  });
+
   test("⛔ Genesi · dxfPianoFori: l'asse di ogni foro esce in 3D (livello FORI_3D), dalla bocca a quota 0 al fondo", () => {
     /* delta 5·2 di «Genesi come migliorare ogni aspetto»: fino al 01/12 il DXF era solo una pianta, ogni
        quota a 0. Un foro è un SEGMENTO 3D: POLYLINE con 70 = 8, VERTEX con 70 = 32. */

@@ -92,7 +92,12 @@ function atteso(c) {
     assi.push([[+h.mx, +h.my, 0], [+h.mx, +h.my - L * Math.sin(g), -L * Math.cos(g)]]);
   }
   const fr = (Array.isArray(c.profilo) ? c.profilo : []).filter((p) => p && num(p.x) !== null && num(p.y) !== null).map((p) => [+p.x, +p.y]);
-  return { cerchi, nomi, piedi, assi, fronte: fr.length >= 2 ? fr : null };
+  /* ⏱️ 10/12 — il tempo di progetto di ogni foro (livello TEMPI), solo col progetto: un testo per ogni foro con un tempo
+     che è un numero non negativo, scritto all'italiana (virgola decimale, punto delle migliaia, al più un decimale) */
+  const tempi = [];
+  if (P) fori.forEach((h, i) => { const t = num(h.tDet); if (t !== null && t >= 0)
+    tempi.push({ i, testo: t.toLocaleString("it-IT", { maximumFractionDigits: 1, useGrouping: true }) + " ms" }); });
+  return { cerchi, nomi, piedi, assi, tempi, fronte: fr.length >= 2 ? fr : null };
 }
 
 /* ───────── il giudizio su UNA lettura di ezdxf ───────── */
@@ -103,9 +108,11 @@ function giudicaLettura(nome, r) {
   if ((r.verifica_errori || []).length) guai.push("la verifica di ezdxf trova errori: " + r.verifica_errori.join(" · "));
   if ((r.verifica_correzioni || []).length) guai.push("la verifica di ezdxf ha dovuto correggere: " + r.verifica_correzioni.join(" · "));
   const E = r.entita || [];
-  const altri = E.filter((e) => !["FORI", "PIEDI", "FRONTE", "FORI_3D"].includes(e.livello));
-  if (altri.length) guai.push(`${altri.length} entità su un livello che non è FORI, PIEDI, FRONTE o FORI_3D: ${altri.map((e) => e.t + "@" + e.livello).join(", ")}`);
-  const cerchi = E.filter((e) => e.t === "CIRCLE"), testi = E.filter((e) => e.t === "TEXT"), poli = E.filter((e) => e.t === "POLYLINE");
+  const altri = E.filter((e) => !["FORI", "PIEDI", "FRONTE", "FORI_3D", "TEMPI"].includes(e.livello));
+  if (altri.length) guai.push(`${altri.length} entità su un livello che non è FORI, PIEDI, FRONTE, FORI_3D o TEMPI: ${altri.map((e) => e.t + "@" + e.livello).join(", ")}`);
+  const cerchi = E.filter((e) => e.t === "CIRCLE"), tuttiTesti = E.filter((e) => e.t === "TEXT"), poli = E.filter((e) => e.t === "POLYLINE");
+  /* i nomi stanno sul livello FORI, i tempi su TEMPI: un testo altrove lo conta il controllo dei livelli qui sopra */
+  const testi = tuttiTesti.filter((t) => t.livello !== "TEMPI"), tempi = tuttiTesti.filter((t) => t.livello === "TEMPI");
   const resto = E.filter((e) => !["CIRCLE", "TEXT", "POLYLINE"].includes(e.t));
   if (resto.length) guai.push("entità di un tipo non previsto: " + resto.map((e) => e.t).join(", "));
 
@@ -118,7 +125,7 @@ function giudicaLettura(nome, r) {
     if (!vicino(e.r, a.r)) guai.push(`il cerchio ${i + 1} ha raggio ${e.r} m, il foro ${a.r} m`);
   });
   /* i nomi: quello che un CAD mette a schermo è il nome del foro; nessun testo vuoto */
-  if (testi.some((t) => String(t.mostrato).trim() === "")) guai.push(`${testi.filter((t) => String(t.mostrato).trim() === "").length} testi VUOTI nel disegno`);
+  if (tuttiTesti.some((t) => String(t.mostrato).trim() === "")) guai.push(`${tuttiTesti.filter((t) => String(t.mostrato).trim() === "").length} testi VUOTI nel disegno`);
   if (testi.length !== A.nomi.length) guai.push(`testi: ${testi.length} letti, ${A.nomi.length} fori con un nome`);
   A.nomi.forEach((a, k) => {
     const t = testi[k]; if (!t) return;
@@ -129,6 +136,15 @@ function giudicaLettura(nome, r) {
     if (t.livello !== "FORI") guai.push(`il nome del foro ${a.i + 1} sta sul livello ${t.livello}`);
     if (!vicino(t.p[1], cer.c[1]) || !(t.p[0] > cer.c[0] + cer.r - TOL)) guai.push(`il nome del foro ${a.i + 1} non sta a destra del suo cerchio (testo in ${t.p}, cerchio in ${cer.c} raggio ${cer.r})`);
     if (!(t.h >= 0.15 - TOL)) guai.push(`il nome del foro ${a.i + 1} è alto ${t.h} m: sotto i 15 cm non si legge`);
+  });
+  /* i tempi: uno per foro con un tempo, il testo giusto, a destra del cerchio e SOTTO il nome */
+  if (tempi.length !== A.tempi.length) guai.push(`tempi: ${tempi.length} letti, ${A.tempi.length} fori con un tempo`);
+  A.tempi.forEach((a, k) => {
+    const t = tempi[k]; if (!t) return;
+    const cer = A.cerchi[a.i];
+    if (t.mostrato !== a.testo) guai.push(`il tempo del foro ${a.i + 1} si legge «${t.mostrato}» invece di «${a.testo}»`);
+    if (!(t.p[0] > cer.c[0] + cer.r - TOL) || !(t.p[1] < cer.c[1] - TOL)) guai.push(`il tempo del foro ${a.i + 1} non sta a destra e sotto il suo cerchio (testo in ${t.p}, cerchio in ${cer.c})`);
+    if (!(t.h >= 0.15 - TOL)) guai.push(`il tempo del foro ${a.i + 1} è alto ${t.h} m: sotto i 15 cm non si legge`);
   });
   /* i piedi: uno per foro inclinato, dal boccaforo verso la faccia */
   const piedi = poli.filter((p) => p.livello === "PIEDI"), fronti = poli.filter((p) => p.livello === "FRONTE");
@@ -159,7 +175,7 @@ function giudicaLettura(nome, r) {
       if (f.v.length !== A.fronte.length || f.v.some((v, i) => !vicino(v[0], A.fronte[i][0]) || !vicino(v[1], A.fronte[i][1]))) guai.push(`il fronte ha i punti ${JSON.stringify(f.v)} invece di ${JSON.stringify(A.fronte)}`);
     }
   } else if (fronti.length) guai.push("c'è un fronte nel disegno, ma il caso non ne ha uno");
-  const previste = A.cerchi.length + A.nomi.length + A.piedi.length + A.assi.length + (A.fronte ? 1 : 0);
+  const previste = A.cerchi.length + A.nomi.length + A.tempi.length + A.piedi.length + A.assi.length + (A.fronte ? 1 : 0);
   if (E.length !== previste) guai.push(`${E.length} entità lette in tutto, ${previste} previste dagli ingressi`);
   return guai;
 }
@@ -180,6 +196,11 @@ function giudicaFile(genesi, nome) {
 
 /* ───────── la controprova ───────── */
 const DIFETTI = [
+  /* ⏱️ 10/12 — il livello TEMPI: un tempo assente scritto «0 ms», e il tempo scritto col punto decimale */
+  ["un foro senza tempo esce con «0 ms»",
+   "const t = (h.tDet===null || h.tDet===undefined || h.tDet==='') ? NaN : +h.tDet;", "const t = +h.tDet||0;"],
+  ["il tempo esce col punto decimale invece della virgola",
+   "gnum(t,1)+' ms'", "String(t)+' ms'"],
   ["i nomi escono in UTF-8 nudo (un accento arriva storpiato)",
    ".replace(/[^\\x20-\\x7e]/g, (c)=>'\\\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'))", ""],
   ["un foro senza nome lascia un testo vuoto",
@@ -215,6 +236,9 @@ const GUASTI = [
   ["un asse 3D in meno", "inclinata", (r) => { r.entita.splice(r.entita.findIndex((e) => e.livello === "FORI_3D"), 1); }],
   ["il fondo di un asse alla quota della bocca", "mista", (r) => { r.entita.filter((e) => e.livello === "FORI_3D")[7].v[1][2] = 0; }],
   ["un asse letto piano", "liscia", (r) => { const p = primo(r, (e) => e.livello === "FORI_3D"); delete p.tre_d; p.v = p.v.map((q) => q.slice(0, 2)); }],
+  ["un tempo «0 ms» per il foro che non ne ha", "tempi", (r) => { r.entita.push({ t: "TEXT", livello: "TEMPI", grezzo: "0 ms", mostrato: "0 ms", recupero: "0 ms", p: [10.5 + 0.066, 2.9], h: 0.15 }); }],
+  ["un tempo scritto col punto decimale", "tempi", (r) => { r.entita.filter((e) => e.livello === "TEMPI")[2].mostrato = "17.5 ms"; }],
+  ["un tempo sopra il numero invece che sotto", "tempi", (r) => { const t = r.entita.filter((e) => e.livello === "TEMPI")[1]; t.p[1] = 3.2; }],
   ["il fronte chiuso", "liscia", (r) => { primo(r, (e) => e.livello === "FRONTE").chiusa = true; }],
   ["un punto del fronte spostato", "liscia", (r) => { primo(r, (e) => e.livello === "FRONTE").v[1][1] += 0.01; }],
   ["un fronte dove il caso non ne ha", "senza_fronte", (r) => { r.entita.push({ t: "POLYLINE", livello: "FRONTE", chiusa: false, v: [[0, 0], [1, 0]] }); }],
