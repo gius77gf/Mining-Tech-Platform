@@ -242,6 +242,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · l'import di una volata stringeva ai limiti in silenzio → il messaggio lo dice (`genesi-import-fuori-limite`).
      · la scheda del foro scriveva «0 ms» per un tempo che non si sa, e «vcut» per la sequenza → vuota e «non calcolabile»;
        `nomeSequenza` (`genesi-tempo-foro-assente`).
+     · con 180 fori la tabella perdeva la riga dei titoli scorrendo → resta ferma in cima (`genesi-tabella-testata`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

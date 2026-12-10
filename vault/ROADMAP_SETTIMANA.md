@@ -4170,6 +4170,13 @@
   (Genesi) e `perCampo` (condivisa — la gemella `perLettura` lo faceva già dal 14/08) ora lo tengono da parte: la
   loro parte del profilo scende da ~140 a ~10 ms ogni cinque celle, uscita identica alla lettera (provata in run-kpi
   contro la forma vecchia, con controprove). Resta il ridisegno della pagina, non toccato.
+  **La riga dei titoli della tabella dei fori resta in vista** scorrendo: con 180 fori la tabella è alta 9.500 px
+  e sul telefono, al foro 120, si leggeva «671,5» senza sapere se fosse la x o il ritardo. Il `sticky` da solo non
+  bastava — la tabella stava in una scatola `overflow-x:auto` che faceva da contenitore e lo spegneva in silenzio;
+  misurato a sedici larghezze che la tabella non scorre mai di lato, la scatola torna `visible`. E una cella che
+  prende il fuoco tornando su con Maiusc+Tab si ferma sotto la testata (`scroll-margin`). Banco nuovo
+  `genesi-tabella-testata` (10 prove a 390/480/1366 px; due controprove, la testata e il fuoco, più la scatola che
+  scorre provata da sola su una copia).
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
@@ -11524,8 +11531,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **603 esecuzioni** che
-  aprono le pagine in un browser vero, da **279** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **606 esecuzioni** che
+  aprono le pagine in un browser vero, da **280** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

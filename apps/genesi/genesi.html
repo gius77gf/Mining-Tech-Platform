@@ -711,6 +711,23 @@ body.scr-sim #tl{bottom:80px}
 #d2-tabella .dc-sec.closed .ft-corpo{display:none}
 .ft-corpo{padding:0 0 12px}
 .ft-scorri{overflow-x:auto;border:1px solid rgba(255,228,180,.14);border-radius:10px;background:#17120a}
+/* ⛔ 10/12 — CON MOLTI FORI LA RIGA DEI TITOLI SPARIVA. Misurato con 180 fori (30 per fila × 6 file, il
+   massimo): la tabella è alta 9.500 px, e scorrendo fino al foro 120 sul telefono si leggeva «671,5» senza
+   sapere se fosse la x o il ritardo. La riga dei titoli resta ferma in cima mentre si scorre (`sticky`).
+   Due cose che la rendono possibile, misurate e non dedotte:
+   · `overflow-x:auto` qui sopra faceva della tabella una scatola che scorre: il `sticky` si attaccava a LEI
+     (che non scorre in verticale) e non alla schermata. Misurato a sedici larghezze da 320 a 1366 px: la
+     tabella non scorre di lato a NESSUNA (le colonne si tolgono con le soglie qui sotto), quindi la scatola
+     torna `visible`; il bordo arrotondato lo tengono la testata e l'ultima riga;
+   · la schermata ha `padding-top:64px` (lo spazio del marchio), e `top` si misura da lì: −8 px mette la
+     testata subito sotto il marchio sul telefono (56 px dall'alto), −56 la mette a 8 px su uno schermo largo,
+     dove il marchio sta a sinistra della colonna e non la copre.
+   E una cella che riceve il fuoco (Tab, Maiusc+Tab) si ferma SOTTO la testata, non dietro (`scroll-margin`). */
+.ft-scorri{overflow:visible}
+.ft-h{position:sticky;top:-8px;z-index:3;border-radius:9px 9px 0 0;box-shadow:0 6px 10px -6px rgba(0,0,0,.7)}
+.ft-r:last-child{border-radius:0 0 9px 9px}
+.ft-r input,.ft-num{scroll-margin-top:112px}
+@media(min-width:561px){ .ft-h{top:-56px} .ft-r input,.ft-num{scroll-margin-top:64px} }
 /* le colonne sono misurate perché a 430 px la tabella ci stia INTERA (356 px
    utili: 326 di colonne + 24 di spazi; la prima è larga 40 perché deve
    tenere «12» più i due segni, rombo e avviso, senza toccare la colonna dopo); sotto, scorre nel suo riquadro e il
