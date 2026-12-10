@@ -33518,6 +33518,13 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(/L[0-9.]+ 4\.0/.test(gz15._sigSpark(comp, 2400)), "⛔ e _sigSpark lo disegna in cima (y = 4,0), non lo salta");
   });
 
+  test("Genesi · il nome del file del composito non scrive «0ms» per un ritardo che non c'è (10/12)", () => {
+    /* `(D2.ritardo||0)+'ms'`: con il ritardo illeggibile il file si chiamava «…_0ms», un ritardo di zero mai scritto */
+    eq(/\(D2\.ritardo\|\|0\)\+'ms'/.test(srcG15), false, "la forma che inventava lo zero non c'è più");
+    eq(/const _rit=\(D2\.ritardo===null\|\|D2\.ritardo===undefined\|\|D2\.ritardo===''\|\|!Number\.isFinite\(\+D2\.ritardo\)\) \? 'ritardo-ignoto'/.test(srcG15), true, "un ritardo che non si legge si chiama «ritardo-ignoto»");
+    eq(/\(tempiDetonazione\(D2\)\|\|\[\]\)\.length\+'fori', _rit\]/.test(srcG15), true, "ed è quello che entra nel nome del file");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */

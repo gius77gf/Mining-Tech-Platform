@@ -5847,7 +5847,10 @@ if($('sigExport')) $('sigExport').onclick=()=>{
      bottone esce sopra se `_sigComp` non c'è, e `_sigComp` esiste solo se i
      tempi si erano letti. Il `|| []` è la guardia che lo rende vero anche
      domani, invece di lasciare un `.length` su un `null`. */
-  const _pezzo=[(_sigNome||'onda'), (tempiDetonazione(D2)||[]).length+'fori', (D2.ritardo||0)+'ms'].join('_');
+  /* ⛔ 10/12: con il ritardo della volata illeggibile (succede con un piano importato i cui fori portano tempi loro)
+     il nome diceva «_0ms», cioè un ritardo di zero che nessuno ha scritto. Un ritardo che non c'è lo dice il nome. */
+  const _rit=(D2.ritardo===null||D2.ritardo===undefined||D2.ritardo===''||!Number.isFinite(+D2.ritardo)) ? 'ritardo-ignoto' : (+D2.ritardo)+'ms';
+  const _pezzo=[(_sigNome||'onda'), (tempiDetonazione(D2)||[]).length+'fori', _rit].join('_');
   a.download='genesi_composito_'+_pezzo+'.csv'; a.click();
   toast('✓ Onda composita esportata: '+_ricPlur(c.steps,'campione','campioni'));
 };
