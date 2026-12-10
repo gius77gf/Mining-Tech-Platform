@@ -33395,6 +33395,31 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(P([A], { cerchi: [null, [50, 20, 4]], poligoni: [null, [[0, 0]]] }), { indice: 0, tocchi: 1 }, "ostacoli rotti si saltano, quelli buoni si contano");
   });
 
+  test("⛔ Genesi · nomeRiconciliazione e realeScritto: la riga dello storico dice la data all'italiana e non nasconde ciò che è stato scritto (10/12)", () => {
+    /* aperta la finestra con venti riconciliazioni: una senza nome mostrava «2026-08-20 10:19» (l'ordine del computer),
+       e quelle salvate prima del 31/07 hanno il timbro di toISOString, in ora di Greenwich; un «boh» scritto nella
+       gittata reale si mostrava «—», come un valore mai inserito. */
+    const N = gz15.nomeRiconciliazione, V = gz15.realeScritto;
+    eq(N({ nome: "Volata 3", ts: "2026-08-20 10:19" }), "Volata 3", "col nome: il nome");
+    eq(N({ nome: "   ", ts: "2026-08-20 10:19" }), "20/08/2026 alle 10:19", "senza nome: il timbro all'italiana, non «2026-08-20 10:19»");
+    eq(N({ ts: "2026-08-20" }), "20/08/2026", "un giorno senza ora: il giorno");
+    /* il timbro vecchio è un istante in ora di Greenwich: si legge nell'ora di CHI GUARDA. L'oracolo è l'orologio
+       stesso (i getter locali di Date), non una funzione del prodotto — così la prova regge in UTC e in ora italiana */
+    const ts = "2026-07-20T22:45:12.345Z", d = new Date(ts), p2 = (x) => String(x).padStart(2, "0");
+    eq(N({ ts }), p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() + " alle " + p2(d.getHours()) + ":" + p2(d.getMinutes()),
+      "un timbro vecchio con la Z si scrive nell'ora locale (in Italia: 21/07/2026 alle 00:45, non il 20)");
+    ok(!/T|Z/.test(N({ ts })), "e non si ripete com'è scritto");
+    eq(N({ ts: "boh" }), "senza nome né data", "un timbro che non è una data non si ripete");
+    eq(N({ ts: "2026-02-30 10:00" }), "senza nome né data", "il 30 febbraio non è una data");
+    eq(N(null), "senza nome né data", "niente: lo dice");
+    eq(V(null, 1), "—", "mai inserito: il trattino");
+    eq(V("  ", 1), "—", "spazi: il trattino");
+    eq(V(41, 1), "41", "un numero: col formato di Genesi");
+    eq(V(12.34, 1), "12,3", "con la virgola italiana");
+    eq(V(0, 1), "0", "uno zero misurato resta zero, non il trattino");
+    eq(V("boh", 0), "«boh»", "⛔ un testo scritto e non capito si mostra com'è, fra virgolette basse — non «—»");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */

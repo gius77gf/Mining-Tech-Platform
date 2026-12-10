@@ -49,7 +49,7 @@ import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
    Due volte la risposta era già in casa. */
 /* ⛔ E DAL 06/08 ANCHE `conta`: `_ricPlur` era la sua copia più debole — vedi
    la sua riga, più in giù. */
-import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale } from '../../shared/deepwork-id-client/dw-shell.js';
+import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1232,6 +1232,30 @@ export function riconDelta(prev, real, unit){
    intorno una funzione: la pagina adesso la chiama e scarica quello che
    torna. Il separatore è il PUNTO E VIRGOLA e i numeri restano col punto —
    è un file di scambio, non un numero da leggere (vedi `genesi-formato.js`). */
+
+/* ⛔ 10/12 — LA RIGA DELLO STORICO DELLA RICONCILIAZIONE. Due cose viste aprendo la finestra con venti
+   riconciliazioni salvate:
+   · una riconciliazione salvata senza nome mostrava il suo timbro COM'È SCRITTO: «2026-08-20 10:19», l'ordine del
+     computer, dove tutta Genesi scrive «20/08/2026». E quelle salvate prima del 31/07 (commit bb8b8815) hanno ancora
+     il timbro di `toISOString()`, «2026-07-20T22:45:12.345Z», cioè l'ora di Greenwich: una volata delle 00:45 di
+     notte stava scritta del giorno PRIMA. `nomeRiconciliazione` porta un istante col fuso all'ora locale
+     (`timbroLocale`) e lo scrive con `gdata`; un timbro che non è una data vera non si ripete: «senza nome né data».
+   · un valore reale scritto e non capito come numero («boh») resta testo di proposito — non si butta via quello che
+     qualcuno ha scritto — ma la riga lo mostrava «—», la stessa faccia di un valore mai inserito. `realeScritto` lo
+     mostra fra virgolette basse, com'è stato scritto. */
+export function nomeRiconciliazione(r){
+  const n = r && typeof r.nome === "string" ? r.nome.trim() : "";
+  if (n) return n;
+  let ts = r && r.ts != null ? String(r.ts).trim() : "";
+  if (/T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(ts)) ts = timbroLocale(new Date(ts));
+  if (!dataISOEsiste(ts.slice(0, 10))) return "senza nome né data";
+  return gdata(ts);
+}
+export function realeScritto(v, dec){
+  if (v === null || v === undefined || (typeof v === "string" && v.trim() === "")) return "—";
+  return Number.isFinite(+v) && typeof v !== "boolean" ? gnum(v, dec) : "«" + String(v).trim() + "»";
+}
+
 /* ⏱️ 09/12 — DA DOVE VIENE L'X50 REALE. Nella riconciliazione l'x50 «reale» era un numero scritto a mano, e chi
    lo rilegge fra un mese non sa se è una stima a occhio o la mediana di trenta blocchi misurati. Quando entra dal
    bottone «Usa l'x50 misurato sul cumulo», la riga si porta dietro quante misure lo fanno e se vengono dai blocchi
