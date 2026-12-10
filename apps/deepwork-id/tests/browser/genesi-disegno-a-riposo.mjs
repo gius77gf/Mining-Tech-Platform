@@ -11,8 +11,14 @@
    DISEGNI fatti davvero. In un browser senza scheda grafica un disegno a piena qualità dura un terzo di secondo, e
    allora giri e disegni coincidono comunque: la misura si fa in qualità Base su una finestra piccola, dove il browser
    offre ~60 giri al secondo come un telefono vero.
-   ⚠️ LA PRECONDIZIONE: se da fermo i giri non arrivano a 30 al secondo la macchina è troppo lenta per distinguere, e
-   il banco lo dichiara (NON MISURATO) invece di uscire zero. Quattro stati, perché un punto solo non distingue: fermo,
+   ⚠️ LA PRECONDIZIONE: se da fermo i giri non arrivano a 20 al secondo la macchina è troppo lenta per distinguere, e
+   il banco lo dichiara (NON MISURATO) invece di uscire zero.
+   ⏱️ 10/12 — ERA 30, E SCATTAVA PER COLPA DEL DIFETTO STESSO. La precondizione si misura nello stato «fermo», e col
+   difetto rimesso la scena da ferma ridisegna a ogni giro: ogni giro costa un disegno 3D, e i giri SCENDONO (misurato:
+   55,4 da sano, 30,6 col difetto, e in un giro completo 27,8). Così la controprova si dichiarava non misurata proprio
+   quando il difetto c'era, e usciva 3. La domanda vera è un'altra: i giri devono essere abbastanza da far superare il
+   limite di 10 disegni al secondo a una scena che disegna sempre — e il doppio del limite basta. Con 20, la controprova
+   cade dove deve («30,6 disegni su 30,6 giri, al massimo 10»), e la passata sana resta 5/5. Quattro stati, perché un punto solo non distingue: fermo,
    toccato, di nuovo fermo, in riproduzione — una «cura» che non disegnasse mai passerebbe il primo e cadrebbe sugli altri. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -81,7 +87,7 @@ else {
   const misura = async (fn) => { const a = await D(), t0 = Date.now(); await fn(); const z = await D(), s = (Date.now() - t0) / 1000;
     return { giri: +((z.giri - a.giri) / s).toFixed(1), disegni: +((z.disegni - a.disegni) / s).toFixed(1), aRiposo: z.aRiposo }; };
   const fermo = await misura(() => pg.waitForTimeout(3000));
-  if (fermo.giri < 30) nonMisurati.push(`da fermo il browser offre ${fermo.giri} giri al secondo: troppo pochi per distinguere il riposo`);
+  if (fermo.giri < 20) nonMisurati.push(`da fermo il browser offre ${fermo.giri} giri al secondo: troppo pochi per distinguere il riposo`);
   else {
     dice(fermo.aRiposo && fermo.disegni <= 10, `⛔ fermo e intoccato: ${fermo.disegni} disegni al secondo su ${fermo.giri} giri (al massimo 10)`, JSON.stringify(fermo), "riposo");
     const toccato = await misura(async () => { for (let i = 0; i < 20; i++) { await pg.mouse.move(120 + i * 4, 150); await pg.waitForTimeout(100); } });

@@ -4072,6 +4072,11 @@
   solo testo senza fondo è il nome, su sfondo scuro (14,6 / 9,4 / 5,9). Giri mirati su `genesi-nome,genesi-hud`: 8/0.
   Passata a larghezze intermedie (480, 600, 820, 1024) con la sonda delle unità: a 480 il riquadro riassuntivo del 3D
   mandava a capo «PF 0,55 / kg/m³» → `legaUnita` anche lì. Nessuna pagina scorre di lato a quelle larghezze.
+  Giro completo di Genesi sulla copia di `66856e07` (2h06): **236 a posto, 0 KO veri**, nessuna riga «non ho
+  guardato». L'unica passata da guardare era la controprova di `genesi-disegno-a-riposo`, che si dichiarava non
+  misurata per colpa del difetto stesso: la precondizione (30 giri al secondo da fermo) si misura col difetto rimesso,
+  che ridisegna a ogni giro e fa scendere i giri a ~28–31. Soglia a 20 (il doppio del limite di 10 disegni):
+  controprova OK, sana 5/5.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
