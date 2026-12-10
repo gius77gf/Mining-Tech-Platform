@@ -601,6 +601,8 @@ const BANCHI = [
   ['visore del rilievo sul telefono · controprova', 'genesi-visore-telefono.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
   ['movimento ridotto di Genesi · controprova', 'genesi-movimento-ridotto.mjs', ['--controprova'], true],
+  ['il tasto «Indietro» di Android in Genesi, come nel core', 'genesi-indietro.mjs', []],
+  ['tasto Indietro di Genesi · controprova', 'genesi-indietro.mjs', ['--controprova'], true],
   ['«Qualità ridotta» di Genesi non copre un messaggio che si sta leggendo', 'genesi-qualita-non-copre.mjs', []],
   ['qualità che non copre di Genesi · controprova', 'genesi-qualita-non-copre.mjs', ['--controprova'], true],
   ['nel confronto A/B di Genesi una PPV oltre il limite dice «SUPERA» e non va in verde', 'genesi-confronto-ppv.mjs', []],

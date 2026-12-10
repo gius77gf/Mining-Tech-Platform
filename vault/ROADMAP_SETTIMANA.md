@@ -4350,6 +4350,16 @@
   controprova 3). Le domande «cercate i testi che parlano solo di mouse o tastiera» e «i gesti sul telefono» non
   hanno trovato altro: i suggerimenti di tastiera sono nei `title`, o dichiarati «Al computer», o in strumenti che sul
   telefono non si aprono (la selezione multipla con Maiuscolo, che col dito è la decisione 44).
+  **Il tasto «Indietro» di Android**: il core lo intercetta (chiude la finestra, torna alla schermata di prima, nella
+  Home chiede due pressioni per uscire); Genesi usciva dall'app — e in Genesi il progetto che si sta disegnando vive
+  SOLO in memoria (nessun salvataggio da sé, nessun avviso all'uscita), quindi un gesto di troppo nel 2D buttava via
+  il lavoro. Ora la stessa trappola del core: conferma → la chiude; finestra di Genesi o approfondimento → li chiude;
+  schermata interna → quella di prima; Home → «Premi di nuovo Indietro per uscire». Banco nuovo `genesi-indietro`
+  (5 prove; controprova: senza chi ascolta, «Indietro» esce dalla pagina e cadono tutte e 5, dichiarate invece di un
+  crollo del banco). Dodici banchi vicini che cambiano schermata: zero KO.
+  ⚠️ **Da fare fuori da Genesi (cantiere di `shared/`, non della routine «solo Genesi»)**: le altre cinque app non
+  intercettano «Indietro» nemmeno loro — la struttura condivisa non lo fa. Misurato il 10/12 col `grep` di
+  `popstate`: solo il core.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11711,8 +11721,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **626 esecuzioni** che
-  aprono le pagine in un browser vero, da **289** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **628 esecuzioni** che
+  aprono le pagine in un browser vero, da **290** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

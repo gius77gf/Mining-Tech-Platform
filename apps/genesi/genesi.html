@@ -6443,7 +6443,18 @@ $('loginBtn').onclick = doLogin;
 $('lp').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
 
 /* ============ APP SHELL: schermate + navigazione ============ */
-function setScreen(name){
+/* ⛔ 10/12 — IL TASTO «INDIETRO» DI ANDROID, COME NEL CORE. Il core lo intercetta (v3.4.1.1): chiude la finestra
+   aperta, torna alla schermata di prima, e nella Home chiede di premerlo due volte per uscire. Genesi no: «Indietro»
+   usciva dall'app — e in Genesi il progetto che si sta disegnando vive SOLO in memoria (nessun salvataggio da sé,
+   nessun avviso all'uscita), quindi un gesto di troppo nel 2D buttava via il lavoro. Stessa trappola del core: ogni
+   cambio di schermata in avanti aggiunge uno stato alla cronologia del browser, e `popstate` lo consuma qui dentro.
+   ⚠️ Vale per TUTTE le app che non sono il core (la struttura condivisa non lo fa): qui è fatto per Genesi, che è la sola
+   che tiene il lavoro in memoria; per le altre è un cantiere di `shared/`, scritto in roadmap. */
+const _storiaScr=[]; let _scrOra='home', _uscitaArmata=0;
+function _riarmaIndietro(){ try{ history.pushState({gScr:_scrOra}, ''); }catch(e){} }
+function setScreen(name, daIndietro){
+  if(!daIndietro && name!==_scrOra){ _storiaScr.push(_scrOra); if(_storiaScr.length>30) _storiaScr.shift(); _scrOra=name; _riarmaIndietro(); }
+  else _scrOra=name;
   if(name!=='sim') setPlaying(false);
   document.body.classList.remove('scr-home','scr-design','scr-sim','show-params');
   document.body.classList.add('scr-'+name);
@@ -6458,6 +6469,22 @@ function setScreen(name){
      && window.matchMedia('(min-width: 900px)').matches) document.body.classList.add('show-params');
 }
 document.querySelectorAll('#bottomnav button').forEach(b=> b.onclick=()=>setScreen(b.dataset.scr));
+try{ history.replaceState({gScr:'home'}, ''); history.pushState({gScr:'home'}, ''); }catch(e){}
+addEventListener('popstate', ()=>{
+  /* 0) la porta d'ingresso: comportamento naturale, come il core sulla schermata di accesso */
+  const lg=$('screen-login'); if(lg && lg.style.display!=='none' && lg.classList.contains('show')) return;
+  /* 1) una conferma condivisa aperta: Indietro preme il PRIMO bottone del piede (per convenzione quello che annulla) */
+  const md=$('modal'); if(md && md.classList.contains('show')){ const b=md.querySelector('#modal-foot .mbtn'); if(b) b.click(); _riarmaIndietro(); return; }
+  /* 2) una finestra di Genesi aperta: la chiude il suo «Chiudi»; e così l'approfondimento */
+  const gm=[...document.querySelectorAll('.gmodal')].filter(m=>getComputedStyle(m).display!=='none').pop();
+  if(gm){ const c=$(gm.id.replace(/Modal$/,'Close')); if(c) c.click(); else gm.style.display='none'; _riarmaIndietro(); return; }
+  const ei=$('esplInfo'); if(ei && getComputedStyle(ei).display!=='none'){ ei.style.display='none'; _riarmaIndietro(); return; }
+  /* 3) una schermata interna: si torna a quella di prima (il pop ha già consumato uno stato, quindi niente push) */
+  if(_scrOra!=='home'){ setScreen(_storiaScr.pop()||'home', true); return; }
+  /* 4) la Home: due volte entro 2 secondi per uscire, come Android e come il core */
+  if(Date.now()-_uscitaArmata<2000){ history.back(); return; }
+  _uscitaArmata=Date.now(); toast('Premi di nuovo Indietro per uscire'); _riarmaIndietro();
+});
 /* ============ esplosivo & innesco DENTRO la progettazione (fondatore 25/07):
    nei form compare SOLO la dicitura; l'approfondimento (scheda completa) si apre
    su richiesta col bottone ⓘ. La vecchia schermata «Indice» è stata eliminata. */
