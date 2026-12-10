@@ -6861,9 +6861,16 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
     const holes=[...root.getElementsByTagName('Hole')];
     if(!holes.length) throw new Error('nessun foro nel file');
     const B=numOf(plan,'MeshBurden'), S=numOf(plan,'MeshSpacing');
-    if(B) D2.B=Math.max(1.5,Math.min(8,B));
-    if(S) D2.S=Math.max(1.5,Math.min(8,S));
-    const diam=numOf(plan,'HoleDiameter'); if(diam) D2.diam=Math.max(50,Math.min(160,Math.round(diam)));
+    /* ⏱️ 10/12 — I VALORI DEL PIANO FUORI DAI LIMITI SI STRINGEVANO IN SILENZIO (lo stesso dell'import del 3D): una spalla
+       di 12 m rientrava come 8 senza una parola. Il limite resta, quello dei campi del progetto; `_stringi` lo applica e
+       annota che cosa del file non è entrato, e il messaggio finale lo dice. Un intero arrotondato non è «fuori». */
+    const _strettiXml=[];
+    const _stringi=(nome,v,mn,mx,un,dec,intero)=>{ const t=intero?Math.round(v):v, u=Math.max(mn,Math.min(mx,t));
+      if(Math.abs(u-t)>1e-9){ const sp=un==='°'?'':' '; _strettiXml.push(nome+' del file ('+gnum(v,dec)+sp+un+') è fuori dai limiti: uso '+gnum(u,dec)+sp+un); }
+      return u; };
+    if(B) D2.B=_stringi('la spalla',B,1.5,8,'m',2);
+    if(S) D2.S=_stringi("l'interasse",S,1.5,8,'m',2);
+    const diam=numOf(plan,'HoleDiameter'); if(diam) D2.diam=_stringi('il diametro',diam,50,160,'mm',0,true);
     // valida i valori testuali contro il vocabolario dell'app (difesa in profondità:
     // non conservare testo arbitrario da un file esterno; se ignoto, tieni il default)
     const esp=txtOf(plan,'Explosive'); if(esp && ESPL.some(e=>e.id===esp)) D2.esplosivo=esp;
@@ -6882,8 +6889,8 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
     if(innId && INNESCHI.some(x=>x.id===innId)) D2.innesco=innId;
     const SEQ_OK=['riga','diagonale','vcut','box'];
     const seq=txtOf(plan,'Sequence'); if(seq && SEQ_OK.includes(seq)) D2.sequenza=seq;
-    const hd=numOf(plan,'HoleDelay'); if(hd) D2.ritardo=Math.max(1,hd);
-    const rd=numOf(plan,'RowDelay'); if(rd) D2.ritardoFila=Math.max(8,Math.min(300,rd));
+    const hd=numOf(plan,'HoleDelay'); if(hd) D2.ritardo=_stringi('il ritardo fra i fori',hd,1,Infinity,'ms',1);
+    const rd=numOf(plan,'RowDelay'); if(rd) D2.ritardoFila=_stringi('il ritardo fra le file',rd,8,300,'ms',1);
     /* F5 (26/11) — I VALORI DEL PROGETTO. Un piano uniforme li porta ripetuti
        su ogni foro, e si leggono dal primo, com'è sempre stato. Un piano che
        ha fori con valori LORO li dichiara a parte (DesignDepth / DesignCharge
@@ -6893,15 +6900,15 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
        vuoto («non calcolabile»), NON si ripiega sul primo foro: si tiene il
        valore che c'è. */
     const _conDesign=['DesignDepth','DesignCharge','DesignStemming'].some(t=>!!first(plan,t));
-    const depth=_conDesign ? numOf(plan,'DesignDepth') : numOf(holes[0],'Depth'); if(depth!=null) D2.prof=Math.max(6,Math.min(18,depth));
-    const charge=_conDesign ? numOf(plan,'DesignCharge') : numOf(holes[0],'Charge'); if(charge!=null){ D2.kg=Math.max(5,Math.min(200,charge)); D2.kgAuto=false; if($('dKgAuto')) $('dKgAuto').checked=false; }
-    const stem=_conDesign ? numOf(plan,'DesignStemming') : numOf(holes[0],'Stemming'); if(stem!=null) D2.stem=Math.max(0.5,Math.min(6,stem));
+    const depth=_conDesign ? numOf(plan,'DesignDepth') : numOf(holes[0],'Depth'); if(depth!=null) D2.prof=_stringi('la profondità',depth,6,18,'m',1);
+    const charge=_conDesign ? numOf(plan,'DesignCharge') : numOf(holes[0],'Charge'); if(charge!=null){ D2.kg=_stringi('la carica',charge,5,200,'kg',1); D2.kgAuto=false; if($('dKgAuto')) $('dKgAuto').checked=false; }
+    const stem=_conDesign ? numOf(plan,'DesignStemming') : numOf(holes[0],'Stemming'); if(stem!=null) D2.stem=_stringi('il borraggio',stem,0.5,6,'m',1);
     /* l'inclinazione del progetto: `HoleInclination`, accanto al diametro. Un piano
        scritto prima del 26/11 non la porta, e allora resta quella che c'è (non
        uno zero inventato); `DesignInclination` è il nome con cui l'hanno
        scritta, per poche ore, i piani del 26/11 con inclinazioni per foro. */
     const _inclPiano=numOf(plan,'HoleInclination')!=null ? numOf(plan,'HoleInclination') : numOf(plan,'DesignInclination');
-    if(_inclPiano!=null) D2.incl=Math.max(0,Math.min(30,_inclPiano));
+    if(_inclPiano!=null) D2.incl=_stringi("l'inclinazione",_inclPiano,0,30,'°',1);
     // file/perRow dalle posizioni; direzione da chi detona per primo (Delay minore)
     /* ⏱️ 30/11 — UN FORO SENZA POSIZIONE NON STA IN (0, 0). Prima `x` e `y` mancanti valevano zero: un piano con due
        fori senza `<Position>` diventava una fila di fori tutti nello stesso punto, e il messaggio diceva «importato».
@@ -6941,7 +6948,8 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
       +((_pf && _pf.riportati) ? ' · '+_pf.riportati+' '+plurale(_pf.riportati,'foro con valori suoi','fori con valori loro') : '')
       +(_pfPersi ? ' — ⚠ '+_pfPersi+' '+plurale(_pfPersi,'valore per foro NON riportato','valori per foro NON riportati')+': la maglia rigenerata non ha un foro in quella posizione, o il valore non è ammesso' : '')
       +(_senzaPos ? ' — ⚠ '+_ricPlur(_senzaPos,'foro','fori')+' senza una posizione leggibile, '+(_senzaPos>1?'lasciati':'lasciato')+' fuori' : '')
-      +(D2.holes.length!==pos.length ? ' — la pianta ha '+_ricPlur(D2.holes.length,'foro','fori')+': la maglia si rigenera con '+_ricPlur(D2.file,'fila','file')+' da '+D2.perRow+' (almeno 3 per fila)' : ''),
+      +(D2.holes.length!==pos.length ? ' — la pianta ha '+_ricPlur(D2.holes.length,'foro','fori')+': la maglia si rigenera con '+_ricPlur(D2.file,'fila','file')+' da '+D2.perRow+' (almeno 3 per fila)' : '')
+      +(_strettiXml.length ? ' — ⚠️ '+_strettiXml.join('; ') : ''),
       (_pfPersi||_senzaPos) ? 'err' : undefined);
   }catch(err){ if(typeof toast==='function') toast('Import XML fallito: '+err.message); }
   e.target.value='';

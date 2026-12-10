@@ -32,6 +32,8 @@ const DIFETTI = [
   [PAGINA, "+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));", ");"],
   /* il diametro arrotondato accusato di essere fuori dai limiti */
   [PAGINA, "Math.abs((intero?Math.round(v):v)-u)>1e-9", "Math.abs(v-u)>1e-9"],
+  /* l'import del piano XML nel 2D: la frase dei valori stretti tolta */
+  [PAGINA, "      +(_strettiXml.length ? ' — ⚠️ '+_strettiXml.join('; ') : ''),", "      +'',"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -90,7 +92,10 @@ await pg.evaluate(() => { const x = [...document.querySelectorAll("#bottomnav bu
 await pg.waitForTimeout(1500);
 const importa = async (f) => {
   await pg.evaluate(() => document.querySelectorAll(".toast,#toast").forEach((t) => { t.textContent = ""; }));
-  await pg.setInputFiles("#fileIn", f); await pg.waitForTimeout(1800);
+  /* non un'attesa fissa: sotto carico 1,8 s non bastavano sempre, e la controprova cadeva una volta su due — si aspetta
+     il messaggio dell'import (riuscito o fallito), fino a 10 s */
+  await pg.setInputFiles("#fileIn", f);
+  await pg.waitForFunction(() => /Volata importata|Import fallito/.test([...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
   return pg.evaluate(() => ({ msg: [...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent).join(" "),
     kg: (document.getElementById("pKg") || {}).value, prof: (document.getElementById("pProf") || {}).value }));
 };
@@ -116,8 +121,47 @@ else {
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
 
+/* ⏱️ 10/12 — IL PIANO XML NEL 2D, stesso stringere muto: il piano lo scrive Genesi stessa (il bottone di export), poi
+   gli si cambiano tre valori — ritardo fra le file 400 ms, inclinazione 45°, diametro 102,4 mm — e lo si rilegge */
+{
+  const ctx2 = await b.newContext({ viewport: { width: 1366, height: 860 } });
+  const pg2 = await ctx2.newPage();
+  const errori2 = []; pg2.on("pageerror", (e) => errori2.push(e.message));
+  await pg2.addInitScript(() => { localStorage.setItem("genesiDisclaimerV1", "1");
+    localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: { B: 3, S: 3.5, diam: 102,
+      prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", incl: 12,
+      sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 } }]));
+    window.__usciti = []; const vero = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__usciti.push({ nome: this.download, href: this.href }); return; } return vero.call(this); }; });
+  await pg2.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pg2.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pg2.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]') && !document.getElementById("splash"), null, { timeout: 20000 }).catch(() => {});
+  await pg2.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+  await pg2.waitForTimeout(2500);
+  await pg2.evaluate(() => { window.__usciti.length = 0; const x = document.getElementById("btn-innesco-xml"); if (x) x.click(); });
+  await pg2.waitForFunction(() => window.__usciti.some((x) => /\.xml$/.test(x.nome)), null, { timeout: 10000 }).catch(() => {});
+  const u = await pg2.evaluate(() => window.__usciti.find((x) => /\.xml$/.test(x.nome)));
+  const xml = decodeURIComponent(((u && u.href) || "").split(",").slice(1).join(","));
+  const mod = xml.replace(/(<HoleInclination[^>]*>)[^<]*/, "$145").replace(/(<HoleDiameter[^>]*>)[^<]*/, "$1102.4").replace(/(<RowDelay[^>]*>)[^<]*/, "$1400");
+  if (!xml || mod === xml) nonMisurati.push("il piano XML non è uscito dal bottone, o non porta i tre valori da cambiare");
+  else {
+    await pg2.evaluate(() => document.querySelectorAll(".toast,#toast").forEach((t) => { t.textContent = ""; }));
+    await pg2.setInputFiles("#fileXmlIn", { name: "piano.xml", mimeType: "application/xml", buffer: Buffer.from(mod, "utf8") });
+    await pg2.waitForFunction(() => /Piano XML importato|Import XML fallito/.test([...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
+    const m = await pg2.evaluate(() => [...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent).join(" "));
+    if (!/Piano XML importato/.test(m)) nonMisurati.push(`il piano XML non è stato importato («${m.slice(0, 120)}»)`);
+    else {
+      dice(/ritardo fra le file del file \(400 ms\) è fuori dai limiti: uso 300 ms/.test(m) && /inclinazione del file \(45°\) è fuori dai limiti: uso 30°/.test(m),
+        "⛔ piano XML nel 2D: ritardo fra le file 400 ms e inclinazione 45° detti, coi valori usati", m);
+      dice(!/diametro del file/.test(m), "piano XML: il diametro di 102,4 mm arrotondato a 102 non è accusato", m);
+    }
+  }
+  dice(errori2.length === 0, "piano XML: nessun errore di pagina", errori2[0]);
+  await ctx2.close();
+}
+
 await b.close(); srv.close();
-const ATTESE = 6;
+const ATTESE = 9;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {

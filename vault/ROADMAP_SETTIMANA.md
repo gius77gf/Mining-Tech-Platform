@@ -4156,7 +4156,11 @@
   rientravano come 200 e 18 con «✓ Volata importata: 12 fori». Il limite resta; il messaggio dice quale valore non è
   entrato e che cosa si usa — e lo stesso per spalla, interasse, diametro, borraggio e inclinazione, che passavano dallo
   stesso stringere muto (un diametro di 102,4 mm arrotondato a 102 non è accusato). Banco nuovo
-  `genesi-import-fuori-limite` (6 prove, controprova a due difetti). Guardata anche la
+  `genesi-import-fuori-limite`. Poi il **piano XML** importato nel 2D, stesso stringere muto su otto valori (spalla,
+  interasse, diametro, ritardi, profondità, carica, borraggio, inclinazione): stessa frase, con un `_stringi` locale;
+  il banco legge il piano scritto da Genesi stessa e ne cambia tre valori (9 prove, controprova a tre difetti; le
+  attese fisse sono diventate attese sul messaggio, perché sotto carico la controprova cadeva una volta su due).
+  Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
