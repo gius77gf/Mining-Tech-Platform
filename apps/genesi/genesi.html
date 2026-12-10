@@ -3600,7 +3600,8 @@ function updateInfochip(){
   const _tf=$('tfori');
   if(_tf){ _tf.hidden=!_nSuoiScena;
     _tf.onclick=()=>toast('Scena simulata sul FORO TIPO del progetto: '+_nSuoiScena+' '+plurale(_nSuoiScena,'foro ha','fori hanno')+' carica, profondità o borraggio propri, e la simulazione non li usa ancora. I conti del progetto 2D e i file che escono sì.'); }
-  $('infochip').innerHTML = `<b>${gnum(SIM.fori.length,0)} ${plurale(SIM.fori.length,'foro','fori')}</b> · maglia ${gfix(SPALLA,1)}×${gfix(INTERASSE,1)} · ${_inL} <b>${gnum(P.ritardo,1)} ms</b> · ${_sqL} · ${_rkL} · sequenza <b>${gnum(seq,0)} ms</b> · ${_pfTx}${_suoiTx}`;
+  /* 10/12 — `legaUnita`: a 480 px «PF 0,55 / kg/m³» andava a capo (sonda a larghezze intermedie) */
+  $('infochip').innerHTML = legaUnita(`<b>${gnum(SIM.fori.length,0)} ${plurale(SIM.fori.length,'foro','fori')}</b> · maglia ${gfix(SPALLA,1)}×${gfix(INTERASSE,1)} · ${_inL} <b>${gnum(P.ritardo,1)} ms</b> · ${_sqL} · ${_rkL} · sequenza <b>${gnum(seq,0)} ms</b> · ${_pfTx}${_suoiTx}`);
   /* ⛔ IL RIQUADRO DELLA GRANULOMETRIA DICE «NON CALCOLABILE» INVECE DI
      DISEGNARE TRE BARRE. Con la carica per foro illeggibile qui uscivano
      «x20 50 · x50 97 · x80 160 cm» e «Fini <2,5 cm: 0%», cioè una volata che

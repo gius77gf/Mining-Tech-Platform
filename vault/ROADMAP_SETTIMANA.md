@@ -4070,6 +4070,8 @@
   Scatti delle finestre «Approfondimento» (esplosivo, innesco) a 320: leggibili; la densità era scritta «g/cc», la
   sola notazione anglosassone sullo schermo di Genesi — ora «g/cm³» (prove in run-kpi aggiornate). Pianta 2D: il
   solo testo senza fondo è il nome, su sfondo scuro (14,6 / 9,4 / 5,9). Giri mirati su `genesi-nome,genesi-hud`: 8/0.
+  Passata a larghezze intermedie (480, 600, 820, 1024) con la sonda delle unità: a 480 il riquadro riassuntivo del 3D
+  mandava a capo «PF 0,55 / kg/m³» → `legaUnita` anche lì. Nessuna pagina scorre di lato a quelle larghezze.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
