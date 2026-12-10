@@ -4215,6 +4215,12 @@
   **Il messaggio dell'import a più file, guardato sul telefono** (390 px, scatto): leggibile, ma quattro righe che
   ripetevano «la scena» due volte. Riscritto in una frase sola — 146 → 104 caratteri per il caso a 180 fori — senza
   togliere niente (la fila, il taglio, i fori aggiunti). Prove e banco aggiornati al testo nuovo.
+  **Il rilievo di deviazione dei fori importato** («📡 Importa rilievo deviazione fori»), che nessun banco premeva:
+  con un file da quattro fori, uno dei quali (99) il progetto non ha, il riepilogo diceva «massima 0,71 m su 4 fori» —
+  la massima era del foro che non c'è. Ora media e massima si fanno sulle righe che hanno trovato il loro foro
+  (`burdenVeroDaRilievo` restituisce `usate`), la riga di testa lo dice («lasciato fuori dalla media»), e «1 righe
+  scartate» è diventato «1 riga scartata». La prova di run-kpi che pretendeva `deviazioneStatistiche(csv.righe)`
+  scriveva il difetto dentro la prova: resa più giusta. Banco nuovo `genesi-rilievo-deviazione` (5 prove, controprova).
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
@@ -11569,8 +11575,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **606 esecuzioni** che
-  aprono le pagine in un browser vero, da **280** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **608 esecuzioni** che
+  aprono le pagine in un browser vero, da **281** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

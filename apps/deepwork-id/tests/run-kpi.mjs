@@ -44112,7 +44112,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
     ok(elenco.includes("deviazioneStatistiche"), "la pagina importa la funzione dal modulo");
     const corpo = pag.match(/\$\('rilievoDevFile'\)\.onchange=async\(e\)=>\{[\s\S]*?\n\};/)[0];
-    ok(/deviazioneStatistiche\(csv\.righe\)/.test(corpo), "legge dalle righe già validate da deviazioneForiDaCsv, non dal testo grezzo del file");
+    /* 10/12: dalle righe validate CHE HANNO TROVATO IL LORO FORO (`r.usate`) — non da tutte: una riga senza foro nel
+       progetto entrava nella media della volata (misurato: «massima 0,71 m» data da un foro 99 che non c'è) */
+    ok(/deviazioneStatistiche\(r\.usate\)/.test(corpo) && !/deviazioneStatistiche\(csv\.righe\)/.test(corpo), "legge dalle righe validate che hanno trovato il loro foro, non da tutte le righe del file");
     ok(/dstat\.media/.test(corpo) && /dstat\.massima/.test(corpo), "media e massima arrivano entrambe a schermo");
   });
   test("⛔ Genesi · burdenVeroDaRilievo: il burden vero sulle posizioni MISURATE, non su quelle di progetto", () => {
@@ -44139,6 +44141,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     /* round trip con confrontoPerForo: stesso abbinamento, stessa dichiarazione dell'orfana */
     const r3 = genesi.burdenVeroDaRilievo(H, [], faccia, [{ idForo: "a", dx: 0, dy: 0 }, { idForo: "zzz", dx: 1, dy: 1 }]);
     eq(r3.orfane.map((o) => o.idForo), ["zzz"], "una riga senza foro nel progetto è orfana, come in confrontoPerForo");
+    /* ⛔ 10/12 — `usate`: le righe che hanno trovato il loro foro, le sole su cui si fa il riepilogo della deviazione */
+    eq(r3.usate.map((o) => o.idForo), ["a"], "⛔ la riga orfana NON è fra le usate");
+    eq(genesi.deviazioneStatistiche(r3.usate), { n: 1, media: 0, massima: 0 }, "e la massima della volata non la prende dal foro che non c'è (sarebbe 1,414)");
+    eq(r.usate.length, 3, "con tre righe per tre fori, tutte e tre usate");
+    eq(r2.usate.length, 2, "un foro senza riga non aggiunge niente");
   });
   test("⛔ Genesi · burdenPerForo (15/09): legge burdenVero/burdenLoc già scritti su ogni foro, nessun calcolo nuovo", () => {
     const H = [

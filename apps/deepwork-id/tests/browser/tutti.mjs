@@ -585,6 +585,8 @@ const BANCHI = [
   ['con 180 fori la riga dei titoli della tabella di Genesi resta in vista', 'genesi-tabella-testata.mjs', []],
   ['testata della tabella dei fori di Genesi · controprova (la testata)', 'genesi-tabella-testata.mjs', ['--controprova'], true],
   ['testata della tabella dei fori di Genesi · controprova (il fuoco)', 'genesi-tabella-testata.mjs', ['--controprova=fuoco'], true],
+  ['il rilievo di deviazione dei fori di Genesi: il riepilogo è della volata, non del file', 'genesi-rilievo-deviazione.mjs', []],
+  ['rilievo di deviazione di Genesi · controprova', 'genesi-rilievo-deviazione.mjs', ['--controprova'], true],
   ["nella Legge di sito di Genesi un referto scritto a mano non cambia numero entrando", 'genesi-legge-sito-referto.mjs', []],
   ['referti a mano nella Legge di sito di Genesi · controprova', 'genesi-legge-sito-referto.mjs', ['--controprova'], true],
   ["nella scheda del foro di Genesi ritardo, posizione e spalla scritti a mano non cambiano numero entrando", 'genesi-scheda-foro-numeri.mjs', []],

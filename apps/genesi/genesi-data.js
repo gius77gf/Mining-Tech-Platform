@@ -1025,7 +1025,12 @@ export function burdenVeroDaRilievo(holes, profilo, faccia, righe){
       out[i] = { id: h.id||null, numero, misurato: true, burdenVero: d!=null?+d.toFixed(2):null, burdenProgetto };
     }
   }
-  return { chiave, righe: out, orfane, doppie, misurabile: out.some(x=>x.misurato) };
+  /* ⛔ 10/12 — `usate`: le righe del rilievo che hanno trovato il loro foro. La media e la massima della deviazione si
+     fanno su QUESTE: la pagina le faceva su tutte le righe lette, e una riga «senza foro nel progetto» (un numero
+     sbagliato, un foro di un'altra volata) entrava nel riepilogo della volata — misurato: «massima 0,71 m» data da
+     un foro 99 che il progetto non ha. */
+  const usate = H.map((_, i) => abbinati[i] && abbinati[i].riga).filter(Boolean);
+  return { chiave, righe: out, orfane, doppie, usate, misurabile: out.some(x=>x.misurato) };
 }
 
 /* Il numero d'ordine di un foro: la sequenza di sparo se c'è, altrimenti la
