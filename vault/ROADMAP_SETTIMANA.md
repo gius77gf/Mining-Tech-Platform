@@ -4077,6 +4077,8 @@
   misurata per colpa del difetto stesso: la precondizione (30 giri al secondo da fermo) si misura col difetto rimesso,
   che ridisegna a ogni giro e fa scendere i giri a ~28–31. Soglia a 20 (il doppio del limite di 10 disegni):
   controprova OK, sana 5/5.
+  Guardati poi senza difetti: la scena col pannello a 480 e 600 px; il visore nuvola con una LAS di laspy a 320 e
+  1366 (nessuna unità a capo, nessuno scorrimento laterale; su schermo touch l'aiuto parla di dita, non di mouse).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
