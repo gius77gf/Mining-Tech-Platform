@@ -605,15 +605,29 @@ export function _sitoFonteDaTesto(v){
    la regola «una funzione che serve a due app» qui non si applica.
    ⛔ Quello che resta valido e non va toccato: il **taglio delle righe e delle
    virgolette** passa da `leggiCsv`, e solo il ripiego sulle virgole è di casa. */
+/* ⛔ 10/12 — IL FILE A VIRGOLE CHE NON È AMBIGUO ENTRAVA FATTO A PEZZI. Un export «all'inglese» (intestazione in
+   inglese, virgole come separatore, decimali col PUNTO, dodici colonne — «Event ID,Event Date,…,Distance (m),Charge
+   per delay (kg),Tran PPV (mm/s),…») passava dal ripiego qui sotto, che spezza su una virgola solo se NON la segue una
+   cifra: «1000,2026-05-01,10:00» restava una cella sola, e le dodici colonne diventavano tre-cinque pezzi incollati.
+   Non veniva rifiutato — veniva accettato storpiato: le tendine della mappatura offrivano «colonna 1 — Event ID,
+   colonna 2 — Event Date, colonna 3 — Event Time» e basta, cioè chi importava non poteva nemmeno scegliere a mano la
+   colonna della distanza. Quel file porta da sé la prova che toglie l'ambiguità: scrive i decimali col PUNTO (un file
+   non mescola le due convenzioni, quindi le sue virgole non sono decimali), ha un'intestazione, e ogni riga ha tante
+   celle quante lei. Solo allora si prendono le celle di `leggiCsv` così come sono. Ogni altro file a virgole resta
+   sulla strada di prima — misurato: i dieci casi già scritti nelle prove danno la stessa identica risposta. */
 export function _sitoParseCsv(testo){
   const L=leggiCsv(testo);
-  const righe = (L.delim !== ',')
-    ? L.righe.map(r=>r.map(c=>String(c==null?'':c).trim())).filter(r=>r.length>=3)
+  const pulite=L.righe.map(r=>r.map(c=>String(c==null?'':c).trim()));
+  const numerica=r=>r.filter(c=>isFinite(parseFloat(String(c).replace(',','.')))).length>=3;
+  const virgoleSicure = L.delim===',' && pulite.length>=2 && pulite[0].length>=3 && !numerica(pulite[0])
+    && pulite.slice(1).every(r=>r.length===pulite[0].length)
+    && pulite.slice(1).some(r=>r.some(c=>/^[-+]?\d+\.\d+$/.test(c)));
+  const righe = (L.delim !== ',' || virgoleSicure)
+    ? pulite.filter(r=>r.length>=3)
     : String(testo||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
         .map(s=>s.split(/[;\t]|,(?=\s*[^\d\s])/).map(c=>c.trim().replace(/^"|"$/g,'')))
         .filter(r=>r.length>=3);
   if(!righe.length) return null;
-  const numerica=r=>r.filter(c=>isFinite(parseFloat(String(c).replace(',','.')))).length>=3;
   let intest=null;
   if(!numerica(righe[0])){ intest=righe[0]; righe.shift(); }
   return righe.length?{ righe, intest }:null;
@@ -663,12 +677,14 @@ export function _sitoMappaColonne(intest){
      legge sé stessa. */
   const NON_VEL=/previst|limit|norma|fonte|punto|\bora\b|ppvora|freq|\bhz\b|distanz|caric/;
   const pScelte=H.map((h,i)=>i).filter(i=>/ppv|pvs|vibraz|velocit|mm ?\/? ?s/.test(H[i]) && !NON_VEL.test(H[i]));
-  const d=trova(/distanz|dist\b/,/scalat|\bsd\b/), w=trova(/caric|\bkg\b/,/total/),
+  const d=trova(/distanz|distance|dist\b/,/scalat|scaled|\bsd\b/), w=trova(/caric|\bkg\b/,/total/),
         p=pScelte.length ? pScelte[0] : -1;
   if(d>=0&&w>=0&&p>=0&&d!==w&&w!==p&&d!==p){ out.d=d; out.w=w; out.p=p; }
   if(pScelte.length>1) out.pScelte=pScelte;
   out.rif=trova(/riferiment|volata|descriz|nota|evento|nome/,null);
-  out.data=trova(/^data|giorno/,null);
+  /* «date» per gli export in inglese («Event Date»): la colonna della data NON ha una tendina nella finestra, quindi
+     una data che non si riconosce qui va persa per tutti i referti (10/12: «200 senza una data leggibile») */
+  out.data=trova(/^data|giorno|\bdate\b/,null);
   out.org=trova(/origine|fonte|provenienz|sorgente/,null);
   return out;
 }

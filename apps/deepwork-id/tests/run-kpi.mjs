@@ -28357,6 +28357,28 @@ console.log("\n— Campo: i file che escono —");
     eq(v._sitoParseCsv("﻿distanza;carica;ppv\n120;5;50\n").intest, ["distanza", "carica", "ppv"],
       "il BOM di Excel non finisce dentro il nome della prima colonna");
   });
+  test("⛔ Genesi · _sitoParseCsv: un export a virgole che NON è ambiguo entra con tutte le sue colonne (10/12)", () => {
+    /* un file «all'inglese» a dodici colonne, coi decimali col punto, passava dal ripiego che spezza su una virgola
+       solo se non la segue una cifra: «1000,2026-05-01,10:00» restava una cella, e la mappatura offriva tre colonne
+       incollate — chi importava non poteva nemmeno scegliere la distanza a mano */
+    const H = "Event ID,Event Date,Event Time,Serial Number,Location,Distance (m),Charge per delay (kg),Tran PPV (mm/s),Vert PPV (mm/s),Long PPV (mm/s),PVS (mm/s),Tran Freq (Hz)";
+    const f = v._sitoParseCsv(H + "\n1000,2026-05-01,10:00,BE12340,Recettore 0,100,59.5,10.28,7.71,11.56,12.84,10\n1001,2026-05-02,10:01,BE12341,Recettore 1,489,37.6,0.67,0.51,0.76,0.84,11\n");
+    ok(f !== null, "il file entra");
+    eq(f.intest.length, 12, "⛔ le dodici colonne dell'intestazione restano dodici");
+    eq(f.righe.map((r) => r.length), [12, 12], "⛔ e ogni riga ha dodici celle, non tre-cinque pezzi incollati");
+    eq(f.righe[0].slice(5, 8), ["100", "59.5", "10.28"], "distanza, carica e la prima velocità sono celle loro");
+    const m = v._sitoMappaColonne(f.intest);
+    eq([m.d, m.w, m.p], [5, 6, 7], "la mappatura propone «Distance (m)» e «Charge per delay (kg)», e la prima velocità");
+    eq(m.pScelte, [7, 8, 9, 10], "e dichiara che il file ha quattro velocità da scegliere (la frequenza non è una velocità)");
+    eq(m.data, 1, "⛔ e riconosce «Event Date»: la data non ha una tendina, e non riconosciuta andava persa per tutti i referti");
+    eq(v._sitoMappaColonne(["Distanza", "Carica", "PPV", "Aggiornato"]).data, -1, "«date» come parola intera: «Aggiornato» non è una data");
+    /* ⛔ e la regola non apre la porta ai file ambigui: senza decimali col punto, o con righe di lunghezza diversa,
+       o senza intestazione, si resta sulla strada di prima */
+    eq(v._sitoParseCsv("distanza,carica,ppv\n120,5,50\n80,3,22\n"), null, "interi a virgole: ancora rifiutato");
+    eq(v._sitoParseCsv('"Volata A, fronte est",120.5,50,9.2\n'), null, "senza intestazione: ancora rifiutato");
+    eq(v._sitoParseCsv("distanza,carica,ppv\n120,5,50.5\n80,3\n"), null, "righe di lunghezza diversa: non si fida");
+  });
+
   test("⛔ Genesi · _sitoParseCsv è USCITA dalla pagina, non copiata", () => {
     const pag = senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
     ok(!/function\s+_sitoParseCsv\s*\(/.test(pag), "nella pagina non c'è più una seconda _sitoParseCsv");
