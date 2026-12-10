@@ -11,14 +11,14 @@ claude/scheduled-tasks-remote-control-bk4ap6
 
 ## Completato
 1. **Scheda del foro, tempo che non si sa**: con il ritardo del progetto illeggibile la casella del ritardo
-   scriveva «0 ms» e «dallo schema «diagonale»». Ora è vuota con «non calcolabile» (), anche nel ramo
+   scriveva «0 ms» e «dallo schema «diagonale»». Ora è vuota con «non calcolabile» (`_tempoCampo`), anche nel ramo
    «a mano» e nei due punti che rimettevano il valore. Su una volata a V scriveva la chiave «vcut»: i nomi delle
-   sequenze stanno in  (modulo, forma breve/lunga), usata da computeKPI, dalla scheda e dal
-   messaggio dell'import XML. Banco nuovo  (5 prove, controprova 3/3), registrato in
-   tutti.mjs (603 passate). Due iniezioni di  riancorate (12/12, controprova 7/7).
+   sequenze stanno in `nomeSequenza` (modulo, forma breve/lunga), usata da computeKPI, dalla scheda e dal
+   messaggio dell'import XML. Banco nuovo `genesi-tempo-foro-assente` (5 prove, controprova 3/3), registrato in
+   tutti.mjs (603 passate). Due iniezioni di `genesi-scheda-foro-numeri` riancorate (12/12, controprova 7/7).
 2. **Tabella dei fori con 180 fori** (il massimo), misurata col profilo CDP: ogni cella scritta formattava 900
-   numeri con un Intl.NumberFormat nuovo per numero. / (genesi-formato.js) e  (dw-shell.js;
-    prende ora il raggruppamento come terzo argomento) tengono il formattatore da parte. Profilo:
+   numeri con un Intl.NumberFormat nuovo per numero. `gfix`/`gnum` (genesi-formato.js) e `perCampo` (dw-shell.js;
+   `formattatore` prende ora il raggruppamento come terzo argomento) tengono il formattatore da parte. Profilo:
    cella 76→4 ms, gfix 63→3 ms su cinque celle. Uscita identica provata in run-kpi contro la forma vecchia;
    due controprove (raggruppamento, chiave di cache) cadono. Resta il costo del ridisegno (1.835 nodi + focus):
    non toccato, e i tempi a parete sono rumorosi perché la macchina era carica (giro del browser in corso).
