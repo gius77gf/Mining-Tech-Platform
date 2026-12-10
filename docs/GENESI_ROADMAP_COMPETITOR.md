@@ -206,6 +206,20 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      pagine, intestazione ripetuta); la tastiera nelle tre schermate (ogni comando col fuoco ha un segno); la simulazione
      con 180 fori a 750×340 e 320×640; il visore nuvola in orizzontale (iPhone 12, Pixel 5): il pannello scorre e ogni
      comando si raggiunge.
+   - **09–10/12, secondo passaggio sugli scatti, con le misure accanto**:
+     · i cinque riquadri di risultato sotto la pianta andavano da bordo a bordo a 1366 px → nella colonna
+       (`genesi-colonna-esiti`); la tabella del confronto spalla a 320 px andava a capo in 54 celle su 54 → unità
+       nell'intestazione;
+     · numeri staccati dalla loro unità a schermo («58,0 / kg/foro», «Ø102 / mm», «lim 15,0 / mm/s», «+0,8 / mm/s»)
+       → `legaUnita` esportata e usata dalla pagina (`genesi-unita-schermo`, sette stati a quattro larghezze);
+     · la data della finestra Sentinella a 30 px accanto a un campo da 44 → 44, e il banco dei bersagli non assolve
+       più per l'etichetta un campo che apre un selettore;
+     · sopra la scena 3D il nome a contrasto 1,84 («simulatore di volate» 1,02) e la scala 1,2–1,6, misurati sui
+       pixel veri → un fondo `var(--panel)` come ogni altro comando della scena (`genesi-nome-sulla-scena`);
+     · «g/cc» → «g/cm³» nella scheda dell'esplosivo.
+     Guardati senza difetti: scheda del foro, rientro dell'XML, Home, Legge di sito con referti, confronto A/B,
+     Riconciliazione e Sentinella dopo le cure, la scena durante e dopo lo sparo; nei 65 documenti di Genesi le celle
+     a zero sono tutte conti veri.
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
