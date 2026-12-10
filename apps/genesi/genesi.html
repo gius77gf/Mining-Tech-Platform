@@ -4685,7 +4685,9 @@ $('fileIn').onchange = async e=>{
     const srcLen = (+fr.lunghezza_m) || (foriSorted.length?foriSorted[foriSorted.length-1].x:LmImp) || LmImp;
     const xs = LmImp / (srcLen||1);
     P.profilo = Array.isArray(fr.profilo)
-      ? fr.profilo.filter(p=>p&&p.x!=null).map(p=>({ x:(+p.x)*xs, z:Math.max(-8,Math.min(12,+(p.y||0))) })).sort((a,b)=>a.x-b.x)
+      /* 10/12: un punto della cresta senza quota (`y` assente o illeggibile) entrava a quota 0 — un punto che il file
+         non ha. Come quello senza `x`, si lascia fuori. */
+      ? fr.profilo.filter(p=>p&&p.x!=null&&p.x!==''&&Number.isFinite(+p.x)&&p.y!=null&&p.y!==''&&Number.isFinite(+p.y)).map(p=>({ x:(+p.x)*xs, z:Math.max(-8,Math.min(12,+p.y)) })).sort((a,b)=>a.x-b.x)
       : [];
     /* ⛔ `Math.round(P.kg)` CON LA CARICA ASSENTE FA **0**, e `gsv` quello zero
        lo scriveva nel campo — uno zero inventato dentro un input, che si legge

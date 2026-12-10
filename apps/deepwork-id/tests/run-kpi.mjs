@@ -33525,6 +33525,11 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/\(tempiDetonazione\(D2\)\|\|\[\]\)\.length\+'fori', _rit\]/.test(srcG15), true, "ed è quello che entra nel nome del file");
   });
 
+  test("Genesi · un punto della cresta importato senza quota non entra a quota zero (10/12)", () => {
+    eq(/z:Math\.max\(-8,Math\.min\(12,\+\(p\.y\|\|0\)\)\)/.test(srcG15), false, "la forma che metteva a zero la quota mancante non c'è più");
+    eq(/fr\.profilo\.filter\(p=>p&&p\.x!=null&&p\.x!==''&&Number\.isFinite\(\+p\.x\)&&p\.y!=null&&p\.y!==''&&Number\.isFinite\(\+p\.y\)\)/.test(srcG15), true, "un punto senza x o senza quota leggibile si lascia fuori");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */
