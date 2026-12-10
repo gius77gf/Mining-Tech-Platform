@@ -33375,6 +33375,26 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(S(r, { cerchi: [null], poligoni: [null, [[0, 0]]] }), false, "ostacoli rotti si saltano, non fanno cadere niente");
   });
 
+  test("⛔ Genesi · postoMenoAffollato: l'etichetta del limite nella legge di sito non finisce sotto i referti (10/12)", () => {
+    /* il diagramma metteva «limite 15 mm/s» sempre in alto a sinistra, dove la legge scende e i referti con la PPV più
+       alta si ammucchiano: con 40 referti la scritta stava sotto i pallini e sotto la retta al 95°. Banco del browser:
+       `genesi-legge-sito-etichetta.mjs`. */
+    const R = gz15.rettangoloRuotato, P = gz15.postoMenoAffollato;
+    const A = R(50, 20, 60, 10, 0), B = R(250, 20, 60, 10, 0), C = R(250, 60, 60, 10, 0);
+    eq(P([A, B], { cerchi: [[50, 20, 4], [60, 22, 4]] }), { indice: 1, tocchi: 0 }, "due referti sul primo posto: vince il secondo, libero");
+    eq(P([A, B], {}), { indice: 0, tocchi: 0 }, "niente ostacoli: resta il primo, così un disegno libero non cambia");
+    eq(P([A, B], { cerchi: [[250, 20, 4]] }), { indice: 0, tocchi: 0 }, "l'ostacolo sul secondo non sposta il primo");
+    eq(P([A, B, C], { cerchi: [[50, 20, 4], [60, 22, 4], [250, 20, 4]] }), { indice: 2, tocchi: 0 }, "conta gli ostacoli, non si ferma al primo posto libero da UNO");
+    eq(P([A, B], { cerchi: [[50, 20, 4], [60, 22, 4], [250, 20, 4]] }), { indice: 1, tocchi: 1 }, "se nessuno è libero vince il meno affollato (1 contro 2)");
+    /* la retta al 95° è un poligono sottile: attraversa l'etichetta anche senza referti */
+    const retta = R(150, 20, 400, 1.5, 0);
+    eq(P([A, C], { poligoni: [retta] }), { indice: 1, tocchi: 0 }, "una retta che attraversa il primo posto lo fa scartare");
+    eq(P([null, B], {}), { indice: 1, tocchi: 0 }, "un candidato che non è un poligono si salta");
+    eq(P([], {}), null, "nessun candidato: null, chi chiama non piazza a caso");
+    eq(P("x"), null, "candidati che non sono un elenco: null");
+    eq(P([A], { cerchi: [null, [50, 20, 4]], poligoni: [null, [[0, 0]]] }), { indice: 0, tocchi: 1 }, "ostacoli rotti si saltano, quelli buoni si contano");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */

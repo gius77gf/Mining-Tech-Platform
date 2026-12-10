@@ -6684,6 +6684,27 @@ export function poligonoSovrapposto(poly, { cerchi = [], poligoni = [] } = {}){
   return false;
 }
 
+/* ⛔ 10/12 — L'ETICHETTA DEL LIMITE NELLA LEGGE DI SITO STAVA DOVE I REFERTI SI AMMUCCHIANO. Il diagramma metteva
+   «limite 15 mm/s» sempre in alto a SINISTRA: ma la legge scende, quindi a sinistra (distanze scalate corte) stanno i
+   referti con la PPV più alta — proprio quelli vicini o sopra il limite, e la retta al 95° che ci passa in mezzo. Con
+   40 referti la scritta del numero più importante del disegno finiva sotto i pallini. Questa funzione non indovina
+   l'angolo «giusto»: fra più posti possibili (poligoni, di solito `rettangoloRuotato`) sceglie quello che tocca MENO
+   ostacoli (cerchi `[x, y, r]` e poligoni), contandoli uno per uno con `poligonoSovrapposto`. A parità vince il primo,
+   così un disegno senza ingombri resta com'era. Un candidato che non è un poligono si salta; nessun candidato valido
+   dà `null` — chi chiama non piazza a caso. */
+export function postoMenoAffollato(candidati, { cerchi = [], poligoni = [] } = {}){
+  if (!Array.isArray(candidati)) return null;
+  let migliore = null;
+  candidati.forEach((c, i) => {
+    if (!Array.isArray(c) || c.length < 3) return;
+    let tocchi = 0;
+    for (const k of cerchi) if (k && poligonoSovrapposto(c, { cerchi: [k] })) tocchi++;
+    for (const q of poligoni) if (Array.isArray(q) && q.length >= 3 && poligonoSovrapposto(c, { poligoni: [q] })) tocchi++;
+    if (migliore === null || tocchi < migliore.tocchi) migliore = { indice: i, tocchi };
+  });
+  return migliore;
+}
+
 /* ⏱️ 10/12 — I PEZZI ISOLATI DELLE ISOCRONE. Il campo dei tempi si campiona su una griglia di 8 px e si maschera
    lontano dai fori: su una pianta stretta (390 px) il confine della maschera diventa una scala, e una curva che la
    sfiora lascia pezzetti staccati — misurati intercettando la tela, 25 pezzi sotto i 12 px a 10 ms (186 px su 7.975),

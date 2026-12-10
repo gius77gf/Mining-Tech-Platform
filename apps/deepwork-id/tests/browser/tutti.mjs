@@ -587,6 +587,8 @@ const BANCHI = [
   ['testata della tabella dei fori di Genesi · controprova (il fuoco)', 'genesi-tabella-testata.mjs', ['--controprova=fuoco'], true],
   ['il rilievo di deviazione dei fori di Genesi: il riepilogo è della volata, non del file', 'genesi-rilievo-deviazione.mjs', []],
   ['rilievo di deviazione di Genesi · controprova', 'genesi-rilievo-deviazione.mjs', ['--controprova'], true],
+  ['l\'etichetta del limite nella legge di sito di Genesi non finisce sotto i referti', 'genesi-legge-sito-etichetta.mjs', []],
+  ['etichetta del limite nella legge di sito di Genesi · controprova', 'genesi-legge-sito-etichetta.mjs', ['--controprova'], true],
   ['«Qualità ridotta» di Genesi non copre un messaggio che si sta leggendo', 'genesi-qualita-non-copre.mjs', []],
   ['qualità che non copre di Genesi · controprova', 'genesi-qualita-non-copre.mjs', ['--controprova'], true],
   ['nel confronto A/B di Genesi una PPV oltre il limite dice «SUPERA» e non va in verde', 'genesi-confronto-ppv.mjs', []],
