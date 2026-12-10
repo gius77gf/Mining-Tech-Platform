@@ -33449,6 +33449,18 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(/_passo\.fuori\?' — ⚠️ il passo fra i fori del file/.test(srcG15), "e il messaggio dice il passo che non è entrato");
   });
 
+  test("⛔ Genesi · ragioneMagliaDaPiano: il messaggio dell'import XML dice QUALE regola ha cambiato il numero dei fori (10/12)", () => {
+    const M = gz15.ragioneMagliaDaPiano;
+    eq(M(8, 320), "al massimo 6 file: il file ne ha 8; al massimo 30 fori per fila", "⛔ 8 file × 40: il taglio viene dai MASSIMI (prima diceva «almeno 3 per fila»)");
+    eq(M(1, 50), "al massimo 30 fori per fila", "una fila da 50");
+    eq(M(7, 70), "al massimo 6 file: il file ne ha 7", "sette file da dieci");
+    eq(M(2, 4), "almeno 3 fori per fila", "due file da due: il minimo, ed è l'unico caso in cui la vecchia frase era giusta");
+    eq(M(3, 35), "ogni fila ha lo stesso numero di fori", "file disuguali: la maglia le pareggia");
+    eq([M(3, 36), M(6, 180), M(1, 3)], [null, null, null], "quando la maglia ha gli stessi fori del file non c'è niente da dire");
+    eq(/\(almeno 3 per fila\)' : ''\)/.test(srcG15), false, "la pagina non scrive più la ragione fissa");
+    ok(/ragioneMagliaDaPiano\(rows\.length, pos\.length\)/.test(srcG15), "e chiede la ragione al modulo, con le file e i fori trovati nel file");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

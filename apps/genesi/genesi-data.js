@@ -3610,6 +3610,23 @@ export function passoDellaScena(ritardi, ammessi = [17, 25, 42, 65], ripiego = 2
   const ok = letto !== null && ammessi.includes(letto);
   return { letto, passo: ok ? letto : ripiego, fuori: letto !== null && !ok };
 }
+/* ⛔ 10/12 — PERCHÉ LA MAGLIA DI UN PIANO IMPORTATO HA UN ALTRO NUMERO DI FORI. Il messaggio dell'import XML diceva
+   sempre «(almeno 3 per fila)», anche quando il taglio veniva dal MASSIMO: misurato con un piano da 8 file × 40
+   fori, rigenerato in 6 file da 30 — 180 fori su 320, e la ragione scritta era quella sbagliata. La maglia del 2D
+   ha da 1 a 6 file e da 3 a 30 fori per fila, tutte con lo stesso numero di fori: qui si dice QUALE di queste
+   regole ha cambiato il numero. `nFile` sono le file trovate nel file, `nFori` i fori con una posizione. `null`
+   quando la maglia ha gli stessi fori del file. */
+export function ragioneMagliaDaPiano(nFile, nFori){
+  const nf = Math.max(1, Math.round(+nFile) || 1), n = Math.max(0, Math.round(+nFori) || 0);
+  const file = Math.max(1, Math.min(6, nf)), grezzo = Math.round(n / file), perFila = Math.max(3, Math.min(30, grezzo));
+  if (file * perFila === n) return null;
+  const r = [];
+  if (nf > 6) r.push(`al massimo 6 file: il file ne ha ${nf}`);
+  if (grezzo > 30) r.push(`al massimo 30 fori per fila`);
+  else if (grezzo < 3) r.push(`almeno 3 fori per fila`);
+  if (!r.length) r.push(`ogni fila ha lo stesso numero di fori`);
+  return r.join('; ');
+}
 export function valoreProgettoDaFile(dichiarato, valoriDeiFori){
   const n = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
   const V = (Array.isArray(valoriDeiFori) ? valoriDeiFori : []).map(n);
