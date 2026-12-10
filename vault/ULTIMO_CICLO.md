@@ -1,8 +1,9 @@
 # Ultimo ciclo automatico
 
-- **Avvio (UTC, da `date -u`):** Wed Dec  9 21:45:38 UTC 2026
-- **Commit di partenza:** 15445c25
+- **Avvio (UTC, da `date -u`):** Thu Dec 10 04:06:56 UTC 2026
+- **Commit di partenza:** ac0171f0
 - **Ambito:** solo Genesi.
-- **Che cosa sto per fare:** leggere il giro completo dei banchi di Genesi in corso (copia di 15445c25, partito alle
-  21:2x) quando finisce; intanto unità di Genesi libere da decisioni (le aperte: 33, 66, 78, 89, 90, 34 LAZ, 76, 77,
-  assi del rilievo), senza lanciare a mano i banchi che il giro sta usando.
+- **Che cosa sto per fare:** giro mirato `genesi-disegno,genesi-unita` sulla copia dell'ultimo commit (le due
+  passate cambiate dopo il giro completo, che su 66856e07 ha dato 236 a posto e 0 KO veri); poi secondi passaggi di
+  Genesi liberi da decisioni (le aperte: 33, 34 LAZ, 66, 76, 77, 78, 89, 90, 91), senza lanciare a mano i banchi che
+  un giro sta usando.
