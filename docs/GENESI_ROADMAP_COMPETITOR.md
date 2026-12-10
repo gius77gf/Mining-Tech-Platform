@@ -220,6 +220,14 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      Guardati senza difetti: scheda del foro, rientro dell'XML, Home, Legge di sito con referti, confronto A/B,
      Riconciliazione e Sentinella dopo le cure, la scena durante e dopo lo sparo; nei 65 documenti di Genesi le celle
      a zero sono tutte conti veri.
+   - **10/12, i comandi che nessun banco premeva** (censimento: 205 id della pagina contro i banchi, 34 mai citati):
+     · inclinazione e colonna d'acqua ASSENTI diventavano **0° e 0 m** al primo tocco di un altro campo del 2D, e così
+       venivano salvate — l'apertura le nominava fra i valori «che non si leggono» → `valoreCampo`, come gli altri
+       diciotto (`genesi-campi-assenti`, ora diciotto campi);
+     · nel 3D, carica per foro o banco ASSENTI diventavano **10 kg o 6 m** al primo tocco del vento, e la scheda passava
+       da «PF non calcolabile» a «PF 0,09» → lo stesso contratto di `readParams` (`genesi-3d-valori-assenti`).
+     Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
+     (nessuna unità staccata, nessun testo fuori, zero errori).
 
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato

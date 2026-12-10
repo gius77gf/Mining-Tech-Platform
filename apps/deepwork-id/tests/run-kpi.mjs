@@ -33259,6 +33259,33 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
       "lo chiede a `volumeForo`, in genesi-data.js — che sa rispondere «non lo so»");
   });
 
+  test("⛔ Genesi · inclinazione e colonna d'acqua assenti non diventano ZERO al primo tocco di un altro campo (10/12)", () => {
+    /* Misurato nel browser il 10/12: volata salvata con `incl:null, acquaCol:null` (l'apertura li NOMINA fra «i
+       valori che non si leggono»), poi si corregge la spalla e si salva — e la volata usciva con `incl:0,
+       acquaCol:0`, perché `applyDesign` leggeva quei due campi con `x||0`. È la forma che G13–G20 avevano tolto
+       da diciotto campi; il commento di G20 si chiamava «l'ultimo campo» e non lo era. Il banco del browser è
+       `genesi-campi-assenti.mjs` (le due righe nuove di SORVEGLIATI). */
+    for (const [id, chiave, mn, mx] of [["dIncl", "incl", "0", "30"], ["dAcquaCol", "acquaCol", "0", "40"]]) {
+      eq(new RegExp(`D2\\.${chiave} = valoreCampo\\(gvv\\('${id}'\\), D2\\.${chiave}, ${mn}, ${mx}\\)`).test(srcG15), true,
+        `${id}: passa da valoreCampo coi limiti di sempre, ${mn}–${mx}`);
+      /* ⚠️ la domanda nomina il CAMPO: `pIncl` (il pannello del 3D) scrive `+e.target.value||0` dopo le due guardie
+         sul vuoto e sull'illeggibile, quindi lì uno zero è scritto davvero */
+      eq(new RegExp(`D2\\.${chiave} = Math\\.max\\(0, Math\\.min\\(${mx}, [^;]*'${id}'[^;]*\\|\\|0\\)\\)`).test(srcG15), false,
+        `${id}: la forma che di un campo vuoto faceva zero non c'è più`);
+      eq(gz15.valoreCampo(NaN, null, +mn, +mx), null, `${id}: assente e mai scritto resta «non lo so»`);
+      eq(gz15.valoreCampo(0, 12, +mn, +mx), 0, `${id}: uno zero SCRITTO resta zero (foro verticale, foro asciutto)`);
+    }
+    eq(Math.max(0, Math.min(30, NaN || 0)), 0, "promemoria: la forma vecchia, su un campo vuoto, dava 0°");
+    /* e la sorella del 3D, `liveApply` (ramo «progetto»): con la carica o il banco ASSENTI il suo `gvv(..)||P.x` dentro
+       il clamp tirava su 10 kg e 6 m al primo tocco del vento — «PF non calcolabile» diventava «PF 0,09». Banco:
+       `genesi-3d-valori-assenti.mjs`. */
+    eq(/P\.kg=valoreCampo\(gvv\('pKg'\), P\.kg, 10, 120\)/.test(srcG15), true, "liveApply · la carica passa da valoreCampo");
+    eq(/P\.prof=valoreCampo\(gvv\('pProf'\), P\.prof, 6, 18\)/.test(srcG15), true, "liveApply · il banco passa da valoreCampo");
+    eq(/Math\.max\((10|6),\s*Math\.min\((120|18),\s*gvv\('p(Kg|Prof)'\)\|\|P\.(kg|prof)\)\)/.test(srcG15), false,
+      "liveApply · la forma che di un valore assente faceva 10 kg o 6 m non c'è più");
+    eq(Math.max(10, Math.min(120, NaN || null)), 10, "promemoria: la forma vecchia, con la carica assente, dava 10 kg");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

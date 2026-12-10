@@ -46,7 +46,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".glb": "model/gltf-binary", ".obj": "text/plain", ".wasm": "application/wasm",
   ".webmanifest": "application/manifest+json" };
 
-/* I SEDICI CAMPI SORVEGLIATI: id nel DOM, chiave in `D2`, il numero che la
+/* I DICIOTTO CAMPI SORVEGLIATI (sedici fino al 10/12): id nel DOM, chiave in `D2`, il numero che la
    forma vecchia inventava — misurato uno per uno nel browser il 09/08 — e
    quello che va aggiunto al progetto salvato perché il caso sia quello giusto.
    ⛔ ERANO DODICI, E I TRE «ESCLUSI PER DECISIONE PRESA» NON ESISTEVANO PIÙ.
@@ -78,6 +78,14 @@ const SORVEGLIATI = [
      con `kgAuto:false` resta vuoto. */
   ["dKg", "kg", "5", { kgAuto: false }],
   ["dPsCharge", "psCharge", "0,1"], ["dRecDist", "recDist", "20"], ["dRecFreq", "recFreq", "2"],
+  /* ⛔ 10/12 — I DUE CHE QUESTO ELENCO NON AVEVA, e il commento di G20 in `applyDesign` diceva «l'ultimo campo che
+     non passava da `valoreCampo`»: inclinazione e colonna d'acqua si leggevano ancora con `x||0`. Misurato nel browser
+     su una volata salvata con i due valori assenti — e l'apertura lo DICE: «2 valori non si leggono: inclinazione,
+     colonna d'acqua … restano "non calcolabile"» —: corretta la spalla e salvata, la volata usciva con `incl:0` e
+     `acquaCol:0`. Un foro verticale e un foro asciutto che nessuno ha scritto, e con l'acqua a zero sparisce in
+     silenzio l'avviso sulla desensibilizzazione dell'emulsione oltre i 10 m. La colonna d'acqua vuole il foro
+     BAGNATO: da asciutto il campo non conta, e il caso non sarebbe quello che interessa. */
+  ["dIncl", "incl", "0"], ["dAcquaCol", "acquaCol", "0", { bagnato: true }],
 ];
 
 /* LA CONTROPROVA: ogni riga torna alla forma che stringeva al minimo un valore
@@ -130,6 +138,11 @@ const DIFETTI = [
    "  if($('dRecDist')) D2.recDist = Math.max(20, Math.min(3000, gvv('dRecDist')||D2.recDist));"],
   ["  if($('dRecFreq')) D2.recFreq = valoreCampo(gvv('dRecFreq'), D2.recFreq, 2, 120);",
    "  if($('dRecFreq')) D2.recFreq = Math.max(2, Math.min(120, +$('dRecFreq').value||D2.recFreq));"],
+  /* i due del 10/12: la forma che c'era, che di un campo vuoto faceva zero */
+  ["  if($('dIncl')) D2.incl = valoreCampo(gvv('dIncl'), D2.incl, 0, 30);",
+   "  D2.incl = Math.max(0, Math.min(30, +($('dIncl')?$('dIncl').value:D2.incl)||0));"],
+  ["  if($('dAcquaCol')) D2.acquaCol = valoreCampo(gvv('dAcquaCol'), D2.acquaCol, 0, 40);",
+   "  if($('dAcquaCol')) D2.acquaCol = Math.max(0, Math.min(40, gvv('dAcquaCol')||0));"],
 ];
 /* ⛔ E LA SECONDA DOMANDA VUOLE UN'INIEZIONE NEL MODULO, non nella pagina: il
    difetto dell'SDOB (blocco G17) non stava in un campo, stava nel numero che

@@ -3884,9 +3884,14 @@ function liveApply(ev){ if(playing) return;
   if(_el && _el.tagName === 'INPUT' && (!guardiaVuoto(_el, rimettiParametri3D) || !guardiaDecimale(_el, rimettiParametri3D))){ liveApply.rifiuto = Date.now(); return; }
   if(simSource==='progetto'){
     P.ritardo=+$('pRit').value||P.ritardo; P.dir=$('pDir').value;
-    P.kg=Math.max(10,Math.min(120,gvv('pKg')||P.kg));
+    /* ⛔ 10/12 — LA SORELLA «BUONA» DI G20 NON LO ERA SUL CASO CHE CONTA: `gvv('pKg')||P.kg` tiene il valore del
+       progetto finché c'è, ma con la carica o il banco ASSENTI (`P.kg=D2.kg`, `P.prof=D2.prof`, null) il clamp basso
+       tirava su 10 kg e 6 m — e bastava toccare il vento perché la scheda passasse da «PF non calcolabile» a «PF 0,09»
+       (o «0,86»), coi campi che restavano vuoti. `readParams`, venti righe più giù, usa già `valoreCampo`: ora le due
+       sorelle hanno lo stesso contratto. Banco: `genesi-3d-valori-assenti.mjs`. */
+    P.kg=valoreCampo(gvv('pKg'), P.kg, 10, 120);
     P.vento=Math.max(-4,Math.min(4,gvv('pVento')||0));
-    P.prof=Math.max(6,Math.min(18,gvv('pProf')||P.prof));
+    P.prof=valoreCampo(gvv('pProf'), P.prof, 6, 18);
     const nf=Math.max(6,Math.min(24,+$('pFori').value||P.fori));
     if(nf!==P.fori){ P.fori=nf; P.foriH=null; P.holes=null; }
     rebuild();
@@ -9601,7 +9606,12 @@ function applyDesign(){
      prima e morde come prima sui dati veri ed estremi. */
   D2.kg = valoreCampo(gvv('dKg'), D2.kg, 5, 200); deriveCharge();
   D2.ritardo = +$('dRit').value||D2.ritardo;
-  D2.incl = Math.max(0, Math.min(30, +($('dIncl')?$('dIncl').value:D2.incl)||0));
+  /* ⛔ 10/12 — L'INCLINAZIONE E LA COLONNA D'ACQUA ERANO RIMASTE FUORI DA G13–G20: si leggevano con `x||0`, quindi su
+     una volata salvata senza i due valori (che l'apertura NOMINA fra quelli che «non si leggono») bastava correggere
+     la spalla perché diventassero 0° e 0 m — un foro verticale e un foro asciutto che nessuno ha scritto, e con
+     l'acqua a zero spariva l'avviso sulla desensibilizzazione oltre i 10 m. `valoreCampo` tiene il valore di prima
+     e uno zero SCRITTO resta zero. Banco: `genesi-campi-assenti.mjs`. */
+  if($('dIncl')) D2.incl = valoreCampo(gvv('dIncl'), D2.incl, 0, 30);
   if($('dStem')) D2.stem = valoreCampo(gvv('dStem'), D2.stem, 0.5, 6);
   /* ⚠️ LA SOTTOPERFORAZIONE È IL CASO CHE INSEGNA LA DIFFERENZA: il suo minimo
      è **zero**, quindi il vecchio `Math.max(0, Math.min(4, null))` non tirava
@@ -9620,7 +9630,7 @@ function applyDesign(){
   if($('dEmod')) D2.eMod = valoreCampo(gvv('dEmod'), D2.eMod, 2, 150);
   if($('dFrat')) D2.frat=$('dFrat').value||D2.frat;
   if($('dBagnato')) D2.bagnato = $('dBagnato').value==='1';
-  if($('dAcquaCol')) D2.acquaCol = Math.max(0, Math.min(40, gvv('dAcquaCol')||0));
+  if($('dAcquaCol')) D2.acquaCol = valoreCampo(gvv('dAcquaCol'), D2.acquaCol, 0, 40);
   if($('dPresplit')) D2.presplit = $('dPresplit').value==='1';
   if($('dPsSpacing')) D2.psSpacing = valoreCampo(gvv('dPsSpacing'), D2.psSpacing, 0.3, 2);
   /* ⛔ GLI ULTIMI TRE DEL CLAMP, BLOCCO G16 — e tutt'e tre le ragioni per cui
