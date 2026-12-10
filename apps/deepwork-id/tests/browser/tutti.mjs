@@ -578,6 +578,8 @@ const BANCHI = [
   ['finestra del relief di Genesi · controprova', 'genesi-finestra-relief.mjs', ['--controprova'], true],
   ['le etichette delle isocrone di Genesi non coprono i fori', 'genesi-isocrone-etichette.mjs', []],
   ['etichette delle isocrone di Genesi · controprova', 'genesi-isocrone-etichette.mjs', ['--controprova'], true],
+  ["l'import di una volata di Genesi fuori dai limiti lo dice", 'genesi-import-fuori-limite.mjs', []],
+  ['import fuori dai limiti di Genesi · controprova', 'genesi-import-fuori-limite.mjs', ['--controprova'], true],
   ["nella Legge di sito di Genesi un referto scritto a mano non cambia numero entrando", 'genesi-legge-sito-referto.mjs', []],
   ['referti a mano nella Legge di sito di Genesi · controprova', 'genesi-legge-sito-referto.mjs', ['--controprova'], true],
   ["nella scheda del foro di Genesi ritardo, posizione e spalla scritti a mano non cambiano numero entrando", 'genesi-scheda-foro-numeri.mjs', []],

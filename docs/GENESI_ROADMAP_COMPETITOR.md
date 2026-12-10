@@ -239,6 +239,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · Signature-hole: a 1366 px l'onda composita occupava 498 px su 634 → riempie il riquadro.
      · Signature-hole: la stima di Devine sopra il limite stava in bianco → il verdetto della scheda (`esitoPpv`).
      · il DXF del piano fori non portava il tempo dei fori → livello `TEMPI`, provato da ezdxf su un campione nuovo.
+     · l'import di una volata stringeva ai limiti in silenzio → il messaggio lo dice (`genesi-import-fuori-limite`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

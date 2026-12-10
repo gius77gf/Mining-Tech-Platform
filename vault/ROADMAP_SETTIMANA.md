@@ -4152,6 +4152,10 @@
   tempi dei fori — fra programmi viaggiano in CSV/XML (dove Genesi li scrive già). Quindi `TEMPI` resta quello che è:
   un'annotazione per chi legge il disegno, su un livello che si spegne; il testo è il tempo di ACCENSIONE dal primo
   foro, non il ritardo del collegamento, e il commento lo dice.
+  L'**import di un `.volata.json`** nel 3D stringeva carica e profondità ai limiti in silenzio: 250 kg e 22 m
+  rientravano come 200 e 18 con «✓ Volata importata: 12 fori». Il limite resta; il messaggio dice quale valore non è
+  entrato e che cosa si usa. Banco nuovo `genesi-import-fuori-limite` (4 prove, controprova). Guardata anche la
+  tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
@@ -11504,8 +11508,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **599 esecuzioni** che
-  aprono le pagine in un browser vero, da **277** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **601 esecuzioni** che
+  aprono le pagine in un browser vero, da **278** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
