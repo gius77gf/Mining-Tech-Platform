@@ -6221,7 +6221,9 @@ const CSV_SENT_HEAD='data;fronte;nFori;kgTotali;kgMaxRitardo;distanzaRicettore;e
   +'stato;ppvPrevista;ppvPrevLimite;ppvPrevNorma;ppvPrevFonte;airblastPrevisto;codiceVolata;'
   +'ppvPrevProvvisoria;ppvPrevReferti';
 let _sentFatto=null;                        /* ultimo file mandato, per dirlo a schermo */
-function _sentStore(){ try{ return JSON.parse(localStorage.getItem('genesiSent')||'{}')||{}; }catch(e){ return {}; } }
+/* 10/12: un contenuto che non è un oggetto (`5`, `true`, un elenco) passava di qui com'era, e `o.data=…` su un numero
+   ferma il gestore a ogni tasto nel campo: si accetta solo un oggetto, il resto vale «niente di ricordato». */
+function _sentStore(){ try{ const v=JSON.parse(localStorage.getItem('genesiSent')||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }catch(e){ return {}; } }
 function _sentSave(o){ try{ localStorage.setItem('genesiSent',JSON.stringify(o)); }catch(e){} }
 function _sentOggi(){ return oggiISO(); }   // stessa regola di shared/, un posto solo
 /* numero per il file: punto decimale (è un file per un'altra macchina) */

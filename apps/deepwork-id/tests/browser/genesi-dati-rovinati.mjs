@@ -14,7 +14,9 @@
      · righe rotte (null, 5, "x" e una volata buona): la Home conta UNA volata e ne disegna una; la riconciliazione
        con una riga senza `prev` si apre e mostra le sue righe; nessun errore di pagina;
      · testo troncato: premuto «Salva la volata attuale», il testo di prima è in `genesiVolate.illeggibile`;
-     · nessun errore di pagina in tutti e due i casi. */
+     · `genesiSent` (i valori ricordati della finestra per Sentinella) che vale `5`: scrivendo il fronte la pagina non
+       si ferma;
+     · nessun errore di pagina in tutti i casi. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -32,6 +34,7 @@ const DIFETTI = [
   [MODULO, "return Array.isArray(v) ? v.filter(oggetto) : []; };", "return Array.isArray(v) ? v : []; };"],
   [MODULO, '  if (typeof leggibile === "function") _copiaIlleggibile(st, chiave, leggibile);\n', ""],
   [PAGINA, "async function riconStorico(){ return (await GDB.riconciliazioni()).map(r=>({ ...r, prev:(r.prev&&typeof r.prev==='object')?r.prev:{}, real:(r.real&&typeof r.real==='object')?r.real:{} })); }", "async function riconStorico(){ return GDB.riconciliazioni(); }"],
+  [PAGINA, "return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }catch(e){ return {}; } }", "return v||{}; }catch(e){ return {}; } }"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -111,10 +114,25 @@ const apriCon = async (ls) => {
   }
   await ctx.close();
 }
+/* 3 · i valori ricordati della finestra per Sentinella non sono un oggetto */
+{
+  const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media",
+    bagnato: false, presplit: false, ucs: 100, eMod: 55, incl: 0, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
+  const { ctx, pg } = await apriCon({ genesiSent: "5", genesiVolate: JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: D }]) });
+  await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+  await pg.waitForFunction(() => window.__genesi && window.__genesi.D2 && window.__genesi.D2.holes.length === 24, null, { timeout: 15000 }).catch(() => {});
+  await pg.evaluate(() => { const x = document.getElementById("sentOpen"); if (x) x.click(); }); await pg.waitForTimeout(400);
+  const prima = errori.length;
+  const f = await pg.$("#sent-fronte");
+  if (!f) nonMisurati.push("la finestra per Sentinella non si è aperta");
+  else { await f.fill("Fronte Est"); await f.dispatchEvent("change"); await pg.waitForTimeout(300);
+    dice(errori.length === prima, "⛔ con «genesiSent» che vale 5, scrivere il fronte non ferma la pagina", errori.slice(prima)[0]); }
+  await ctx.close();
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 4;
+const ATTESE = 5;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato dati salvati rovinati in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {

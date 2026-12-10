@@ -4329,7 +4329,10 @@
   di scrivere sopra qualcosa che non si legge, il testo grezzo va in `<chiave>.illeggibile`. La lettura «rovinato →
   vuoto» resta quella di sempre (scelta scritta, non toccata). Che cosa la Home debba DIRE in quel caso è la **decisione
   94**. Prove: un blocco asincrono in run-kpi (tre difetti rimessi su copia, cadono tutti) + 1 prova sull'export
-  monco; banco nuovo `genesi-dati-rovinati` (4 prove, controprova 4).
+  monco; banco nuovo `genesi-dati-rovinati` (5 prove, controprova 5). E la sola chiave scritta fuori dalla porta,
+  `genesiSent` (i valori ricordati della finestra per Sentinella): con un contenuto che non è un oggetto (`5`) ogni
+  tasto nel campo «Fronte» fermava il gestore — ora vale «niente di ricordato». Vicini che usano quella finestra:
+  otto banchi, zero KO.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
