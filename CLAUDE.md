@@ -1611,6 +1611,13 @@ Perché serva davvero e non produca elenchi generici, cinque vincoli:
   copia`, e alla fine `cp copia file` + `diff -q`. La regola generale è la
   stessa dello script che non fallisce: **si guarda il risultato**, e qui il
   risultato è `grep -c` sulla funzione che doveva esserci ancora.
+  ⛔ **E IL 09/12 LA COPIA HA SALVATO IL FILE SOLO PERCHÉ QUALCUNO SE NE È RICORDATO.** Il worker della sessione si è
+  riavviato a metà di una verifica a difetto singolo: `genesi.html` è rimasta **col difetto iniettato**, e il `cp`
+  di ripristino non è mai partito. Niente lo segnalava — un `git status` mostra «modificato», che era vero anche
+  prima. Il file è tornato a posto solo perché la ripresa ha confrontato il disco con la copia (`diff`: una riga,
+  l'iniezione). La forma che non dipende dalla memoria: **non si inietta sul file vivo**. Si crea una worktree
+  (`git worktree add --detach W HEAD && git diff | git -C W apply`), si inietta lì e si lancia il banco con
+  `DW_RADICE=W`: se il processo muore, il file vivo non è mai stato toccato.
 - ⚠️ **UNO SCRIPT CHE «NON FALLISCE» NON HA PER FORZA FATTO QUALCOSA.** Il
   01/08 una controprova è stata **dichiarata riuscita in un messaggio di commit
   senza essere mai partita**: l'`assert` sul testo da sostituire cercava
