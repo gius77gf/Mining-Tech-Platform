@@ -4154,7 +4154,9 @@
   foro, non il ritardo del collegamento, e il commento lo dice.
   L'**import di un `.volata.json`** nel 3D stringeva carica e profondità ai limiti in silenzio: 250 kg e 22 m
   rientravano come 200 e 18 con «✓ Volata importata: 12 fori». Il limite resta; il messaggio dice quale valore non è
-  entrato e che cosa si usa. Banco nuovo `genesi-import-fuori-limite` (4 prove, controprova). Guardata anche la
+  entrato e che cosa si usa — e lo stesso per spalla, interasse, diametro, borraggio e inclinazione, che passavano dallo
+  stesso stringere muto (un diametro di 102,4 mm arrotondato a 102 non è accusato). Banco nuovo
+  `genesi-import-fuori-limite` (6 prove, controprova a due difetti). Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi

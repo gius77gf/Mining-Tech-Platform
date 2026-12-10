@@ -4679,9 +4679,13 @@ $('fileIn').onchange = async e=>{
           : 'il file non dichiara la carica del progetto e i fori non sono tutti uguali: uso la media ('+_kgTx+'), che non è la carica di nessun foro');
     /* ⏱️ 10/12 — UN VALORE DEL FILE FUORI DAI LIMITI SI STRINGEVA IN SILENZIO: 250 kg per foro rientravano come 200 e
        22 m di banco come 18, senza una parola. Il limite resta (lo stesso del progetto 2D); quello che mancava è dirlo. */
-    const _stretti=[['la carica',_dKg.valore,P.kg,'kg',1],['la profondità',_dProf.valore,P.prof,'m',1]]
-      .filter(([,v,u])=>Number.isFinite(v) && Number.isFinite(u) && Math.abs(v-u)>1e-9)
-      .map(([n,v,u,un,d])=>n+' del file ('+gnum(v,d)+' '+un+') è fuori dai limiti: uso '+gnum(u,d)+' '+un);
+    const _fNum=(x)=>{ const n=parseFloat(x); return Number.isFinite(n)?n:null; };
+    const _stretti=[['la carica',_dKg.valore,P.kg,'kg',1],['la profondità',_dProf.valore,P.prof,'m',1],
+      ['la spalla',_fNum(geom.spalla_m),SPALLA,'m',2],["l'interasse",_fNum(geom.interasse_m),INTERASSE,'m',2],
+      ['il diametro',_fNum(def.diametro_mm),P.diam,'mm',0,true],['il borraggio',_fNum(geom.borraggio_m),D2.stem,'m',1],
+      ["l'inclinazione",_fNum(geom.inclinazione_gradi),D2.incl,'°',1]]
+      .filter(([,v,u,,,intero])=>Number.isFinite(v) && Number.isFinite(u) && Math.abs((intero?Math.round(v):v)-u)>1e-9)   // un intero arrotondato non è «fuori dai limiti»
+      .map(([n,v,u,un,d])=>{ const sp=un==='°'?'':' '; return n+' del file ('+gnum(v,d)+sp+un+') è fuori dai limiti: uso '+gnum(u,d)+sp+un; });
     toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
   }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }
   e.target.value='';

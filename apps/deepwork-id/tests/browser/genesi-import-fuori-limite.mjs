@@ -13,6 +13,8 @@
      · un file con 250 kg e 22 m: il messaggio nomina tutt'e due («250 kg» → «200 kg», «22 m» → «18 m») e i campi
        del pannello dicono 200 e 18;
      · un file con 58 kg e 10 m: nessun avviso di limiti (un avviso che scatta sempre non avvisa);
+     · un file con spalla 12 m, borraggio 0,2 m e inclinazione 45°: detti tutti e tre; e un diametro di 102,4 mm, che
+       diventa 102 perché è un intero, non viene accusato;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -28,6 +30,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));", ");"],
+  /* il diametro arrotondato accusato di essere fuori dai limiti */
+  [PAGINA, "Math.abs((intero?Math.round(v):v)-u)>1e-9", "Math.abs(v-u)>1e-9"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -70,9 +74,10 @@ console.log(`\n════════ Genesi: l'import di una volata fuori dai
 const { writeFileSync: scrivi, mkdtempSync } = await import("node:fs");
 const { tmpdir } = await import("node:os");
 const TMP = mkdtempSync(join(tmpdir(), "genesi-import-limite-"));
-const fileVolata = (kg, prof) => { const fori = []; for (let i = 0; i < 12; i++) fori.push({ id: "f1-" + (i + 1), x: i * 3.5, y: 3, kg, prof, ritardo: i * 42 });
-  const f = join(TMP, `v-${kg}-${prof}.volata.json`);
-  scrivi(f, JSON.stringify({ schemaV: 2, volata: { fori, default: { carica_kg: kg, profondita_m: prof, diametro_mm: 102, ritardo_ms: 42 }, geometria: { spalla_m: 3, interasse_m: 3.5, file: 1 } } }));
+const fileVolata = (kg, prof, geo, diam) => { const fori = []; for (let i = 0; i < 12; i++) fori.push({ id: "f1-" + (i + 1), x: i * 3.5, y: 3, kg, prof, ritardo: i * 42 });
+  const f = join(TMP, `v-${kg}-${prof}-${geo ? "geo" : "base"}.volata.json`);
+  scrivi(f, JSON.stringify({ schemaV: 2, volata: { fori, default: { carica_kg: kg, profondita_m: prof, diametro_mm: diam || 102, ritardo_ms: 42 },
+    geometria: { spalla_m: 3, interasse_m: 3.5, file: 1, ...(geo || {}) } } }));
   return f; };
 const ctx = await b.newContext({ viewport: { width: 1366, height: 860 } });
 const pg = await ctx.newPage();
@@ -99,11 +104,20 @@ else {
 const a2 = await importa(fileVolata(58, 10));
 if (!/Volata importata/.test(a2.msg)) nonMisurati.push(`il file da 58 kg non è stato importato («${a2.msg.slice(0, 120)}»)`);
 else dice(!/fuori dai limiti/.test(a2.msg), "58 kg e 10 m: nessun avviso di limiti", a2.msg);
+/* e la geometria: spalla, borraggio e inclinazione fuori dai limiti si dicono; un diametro di 102,4 mm, che diventa 102
+   perché il diametro è un intero, NON è «fuori dai limiti» */
+const a3 = await importa(fileVolata(58, 10, { spalla_m: 12, borraggio_m: 0.2, inclinazione_gradi: 45 }, 102.4));
+if (!/Volata importata/.test(a3.msg)) nonMisurati.push(`il file con la geometria fuori dai limiti non è stato importato («${a3.msg.slice(0, 120)}»)`);
+else {
+  dice(/spalla del file \(12 m\) è fuori dai limiti: uso 8 m/.test(a3.msg) && /borraggio del file \(0,2 m\) è fuori dai limiti: uso 0,5 m/.test(a3.msg)
+    && /inclinazione del file \(45°\) è fuori dai limiti: uso 30°/.test(a3.msg), "⛔ spalla 12 m, borraggio 0,2 m e inclinazione 45°: detti, coi valori usati", a3.msg);
+  dice(!/diametro del file/.test(a3.msg), "un diametro di 102,4 mm arrotondato a 102 non è «fuori dai limiti»", a3.msg);
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
 
 await b.close(); srv.close();
-const ATTESE = 4;
+const ATTESE = 6;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
