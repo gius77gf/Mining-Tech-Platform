@@ -150,7 +150,7 @@ const a4 = await importa(fileSeiFile);
 if (!/Volata importata/.test(a4.msg)) nonMisurati.push(`il file a sei file non è stato importato («${a4.msg.slice(0, 120)}»)`);
 else {
   const fori3d = await pg.evaluate(() => (document.getElementById("pFori") || {}).value);
-  dice(/180 fori/.test(a4.msg) && /una fila sola: mostra la prima delle 6 file \(30 fori\)/.test(a4.msg) && /al massimo 24: i primi 24 lungo il fronte su 30/.test(a4.msg),
+  dice(/180 fori/.test(a4.msg) && /la scena 3D è a una fila sola e ne disegna al massimo 24: mostra i primi 24 dei 30 della prima delle 6 file/.test(a4.msg),
     "⛔ 180 fori su 6 file: il messaggio dice che la scena mostra la prima fila, e 24 fori dei suoi 30", a4.msg);
   dice(fori3d === "24", "e il pannello del 3D ha 24 fori", fori3d);
 }

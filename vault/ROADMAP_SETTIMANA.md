@@ -4212,6 +4212,9 @@
   run-kpi +1 (due controprove su copia); `genesi-innesco-xml-roundtrip` 10/10 (+2), controprova, e il difetto «la
   pagina non li mette sui fori» provato da solo su copia. Vicini: foro-per-foro 214, frasi-limite 42,
   import-fuori-limite 14, piano-innesco 17, tutti a zero KO.
+  **Il messaggio dell'import a più file, guardato sul telefono** (390 px, scatto): leggibile, ma quattro righe che
+  ripetevano «la scena» due volte. Riscritto in una frase sola — 146 → 104 caratteri per il caso a 180 fori — senza
+  togliere niente (la fila, il taglio, i fori aggiunti). Prove e banco aggiornati al testo nuovo.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*

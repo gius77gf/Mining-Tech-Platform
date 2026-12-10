@@ -3613,11 +3613,15 @@ export function rigaDellaScena(fori, minimo = 6, massimo = 24){
   const file = [...new Set(elenco.map((f) => +f.fila).filter((x) => Number.isInteger(x) && x >= 1))].sort((a, b) => a - b);
   const riga = file.length > 1 ? elenco.filter((f) => +f.fila === file[0]) : elenco;
   const n = Math.max(minimo, Math.min(massimo, riga.length));
-  const parti = [];
-  if (file.length > 1) parti.push(`la scena 3D è a una fila sola: mostra la prima delle ${file.length} file (${riga.length} ${plurale(riga.length, 'foro', 'fori')})`);
-  if (n < riga.length) parti.push(`la scena ne disegna al massimo ${massimo}: i primi ${n} lungo il fronte su ${riga.length}`);
-  else if (n > riga.length) parti.push(`la scena ne disegna almeno ${minimo}: ${riga.length === 1 ? "all'unico del file" : `ai ${riga.length} del file`} ne aggiunge ${n - riga.length}`);
-  return { riga, n, file: Math.max(1, file.length), nota: parti.length ? parti.join('; ') : null };
+  /* una frase sola, non due che ripetono «la scena» (10/12, guardando il messaggio sul telefono: quattro righe) */
+  const nFori = (k) => `${k} ${plurale(k, 'foro', 'fori')}`;
+  let nota = null;
+  if (file.length > 1 && n < riga.length) nota = `la scena 3D è a una fila sola e ne disegna al massimo ${massimo}: mostra i primi ${n} dei ${riga.length} della prima delle ${file.length} file`;
+  else if (file.length > 1 && n > riga.length) nota = `la scena 3D è a una fila sola: mostra la prima delle ${file.length} file (${nFori(riga.length)}) e ne aggiunge ${n - riga.length}, perché ne disegna almeno ${minimo}`;
+  else if (file.length > 1) nota = `la scena 3D è a una fila sola: mostra la prima delle ${file.length} file (${nFori(riga.length)})`;
+  else if (n < riga.length) nota = `la scena 3D ne disegna al massimo ${massimo}: mostra i primi ${n} lungo il fronte su ${riga.length}`;
+  else if (n > riga.length) nota = `la scena 3D ne disegna almeno ${minimo}: ${riga.length === 1 ? "all'unico del file" : `ai ${riga.length} del file`} ne aggiunge ${n - riga.length}`;
+  return { riga, n, file: Math.max(1, file.length), nota };
 }
 /* ⛔ 10/12 — IL PASSO FRA I FORI DI UNA VOLATA IMPORTATA, letto dalla fila che la scena mostra. Prima si ricavava
    dalla mediana delle differenze fra i ritardi di TUTTI i fori: su una volata a più file i tempi delle file si
