@@ -33279,7 +33279,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* e la sorella del 3D, `liveApply` (ramo «progetto»): con la carica o il banco ASSENTI il suo `gvv(..)||P.x` dentro
        il clamp tirava su 10 kg e 6 m al primo tocco del vento — «PF non calcolabile» diventava «PF 0,09». Banco:
        `genesi-3d-valori-assenti.mjs`. */
-    eq(/P\.kg=valoreCampo\(gvv\('pKg'\), P\.kg, 10, 120\)/.test(srcG15), true, "liveApply · la carica passa da valoreCampo");
+    eq(/P\.kg=valoreCampo\(gvv\('pKg'\), P\.kg, 5, 200\)/.test(srcG15), true, "liveApply · la carica passa da valoreCampo");
     eq(/P\.prof=valoreCampo\(gvv\('pProf'\), P\.prof, 6, 18\)/.test(srcG15), true, "liveApply · il banco passa da valoreCampo");
     eq(/Math\.max\((10|6),\s*Math\.min\((120|18),\s*gvv\('p(Kg|Prof)'\)\|\|P\.(kg|prof)\)\)/.test(srcG15), false,
       "liveApply · la forma che di un valore assente faceva 10 kg o 6 m non c'è più");
@@ -33292,7 +33292,8 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
        `valoreCampo(gvv('dKg'), D2.kg, 5, 200)` (e la tabella foro per foro accetta già 200). Lo stesso per il ritardo
        fra le file (200 contro 300). La guardia legge i limiti dalla CASELLA, il progetto da `valoreCampo`: quando i due
        non coincidono la pagina rifiuta un valore che sta usando. Si confrontano tutti, non i due trovati. */
-    const re = /valoreCampo\(gvv\('(d[A-Z]\w*)'\),\s*D2\.\w+,\s*([\d.]+),\s*([\d.]+)/g;
+    /* ⏱️ e il pannello del 3D (`pKg`, `pProf`, `pFori`), dove lo stesso difetto contava 120 kg su una volata da 150 */
+    const re = /valoreCampo\(gvv\('([dp][A-Z]\w*)'\),\s*(?:D2|P)\.\w+,\s*([\d.]+),\s*([\d.]+)/g;
     let m, visti = 0;
     while ((m = re.exec(srcG15))) {
       const tag = (srcG15.match(new RegExp(`<input[^>]*id="${m[1]}"[^>]*>`)) || [])[0];
@@ -33301,7 +33302,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
       const mn = (tag.match(/\bmin="([^"]*)"/) || [])[1], mx = (tag.match(/\bmax="([^"]*)"/) || [])[1];
       eq([+mn, +mx], [+m[2], +m[3]], `${m[1]}: la casella dichiara ${mn}–${mx}, il codice applica ${m[2]}–${m[3]}`);
     }
-    ok(visti >= 19, `caselle confrontate: ${visti} su 19 misurate il 10/12 (se scende, il righello non trova più le righe di valoreCampo)`);
+    ok(visti >= 24, `caselle confrontate: ${visti} su 24 misurate il 10/12 (se scende, il righello non trova più le righe di valoreCampo)`);
   });
 
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
@@ -38550,9 +38551,9 @@ test("⛔ shared · avanzamentoDaUltimoRilievo non va più in RangeError su un r
     ]) eq(re.test(CODICE_G20), false, `il ripiego di ${che} non c'è più`);
     for (const re of [
       /P\.prof = valoreCampo\(gvv\('pProf'\), P\.prof, 6, 18\)/,
-      /P\.kg = valoreCampo\(gvv\('pKg'\), P\.kg, 10, 120\)/,
+      /P\.kg = valoreCampo\(gvv\('pKg'\), P\.kg, 5, 200\)/,
       /P\.prof = valoreCampo\(_dProf\.valore, P\.prof, 6, 18\)/,
-      /P\.kg = valoreCampo\(_dKg\.valore, P\.kg, 10, 120\)/,
+      /P\.kg = valoreCampo\(_dKg\.valore, P\.kg, 5, 200\)/,
       /D2\.deckStem = valoreCampo\(gvv\('dDeckStem'\), D2\.deckStem, 0\.3, 4\)/,
       /D2\.relLo=valoreCampo\(gvv\('dlRelLo'\), D2\.relLo, 0\.5, 60\)/,
       /D2\.relHi=valoreCampo\(gvv\('dlRelHi'\), D2\.relHi, D2\.relLo\+0\.5, 99\)/,

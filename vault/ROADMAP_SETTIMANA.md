@@ -4113,6 +4113,10 @@
   riscrivendo lo stesso 150 nella casella la pagina diceva «il massimo è 120»; il ritardo fra le file, 200 contro 300.
   Allineate le caselle al codice (5–200 kg, 8–300 ms; la tabella foro per foro accettava già 200), non il contrario,
   che avrebbe cambiato volate salvate. Prova in run-kpi su tutte e diciannove (sa cadere col vecchio `max="120"`).
+  E il 3D aveva lo stesso difetto, più nascosto: una volata dal 2D con 150 kg/foro mostrava «PF 1,34» e al primo
+  tocco del vento «PF 1,07» — contava 120 kg, con la casella che diceva ancora 150 (c'era già prima di oggi). La carica
+  ha ora un intervallo solo in tutta la pagina, 5–200 kg (pannello, `liveApply`, `readParams`, import del file); la
+  prova dei limiti guarda anche le caselle del 3D (24 in tutto), e `genesi-3d-valori-assenti` il caso dei 150 kg.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

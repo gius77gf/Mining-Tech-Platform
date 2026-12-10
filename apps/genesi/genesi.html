@@ -1499,7 +1499,7 @@ body.scr-sim #tl{bottom:80px}
   <div class="row"><label>Direzione innesco</label>
     <select id="pDir"><option value="sx" selected>sx → dx</option><option value="dx">dx → sx</option></select></div>
   <div class="row"><label>Profondità fori (m)</label><input type="text" inputmode="decimal" id="pProf" min="6" max="18" step="0.5" value="10"></div>
-  <div class="row"><label>Carica per foro (kg)</label><input type="text" inputmode="decimal" id="pKg" min="10" max="120" step="5" value="60"></div>
+  <div class="row"><label>Carica per foro (kg)</label><input type="text" inputmode="decimal" id="pKg" min="5" max="200" step="5" value="60"></div>
   <div class="row"><label>Vento (m/s)</label><input type="text" inputmode="decimal" id="pVento" min="-4" max="4" step="0.2" value="0,8"></div>
   <div class="row"><label>Inclinazione fori (°)</label><input type="number" id="pIncl" min="0" max="30" step="1" value="0"></div>
   <button class="btn cu" id="btnApply" style="width:100%;margin-top:4px">Genera volata</button>
@@ -3889,7 +3889,7 @@ function liveApply(ev){ if(playing) return;
        tirava su 10 kg e 6 m — e bastava toccare il vento perché la scheda passasse da «PF non calcolabile» a «PF 0,09»
        (o «0,86»), coi campi che restavano vuoti. `readParams`, venti righe più giù, usa già `valoreCampo`: ora le due
        sorelle hanno lo stesso contratto. Banco: `genesi-3d-valori-assenti.mjs`. */
-    P.kg=valoreCampo(gvv('pKg'), P.kg, 10, 120);
+    P.kg=valoreCampo(gvv('pKg'), P.kg, 5, 200);
     P.vento=Math.max(-4,Math.min(4,gvv('pVento')||0));
     P.prof=valoreCampo(gvv('pProf'), P.prof, 6, 18);
     const nf=Math.max(6,Math.min(24,+$('pFori').value||P.fori));
@@ -4211,7 +4211,10 @@ function readParams(){
   P.ritardo = +$('pRit').value||42;
   P.dir = $('pDir').value;
   P.prof = valoreCampo(gvv('pProf'), P.prof, 6, 18);
-  P.kg = valoreCampo(gvv('pKg'), P.kg, 10, 120);
+  /* ⏱️ 10/12 — LA CARICA HA UN INTERVALLO SOLO IN TUTTA LA PAGINA, 5–200 kg, quello del 2D e della tabella foro per foro.
+     Qui (e in `liveApply` e nell'import del file) era 10–120: una volata dal 2D con 150 kg/foro mostrava «PF 1,34» e al
+     primo tocco del vento «PF 1,07», cioè contava 120 kg, con la casella che diceva ancora 150. */
+  P.kg = valoreCampo(gvv('pKg'), P.kg, 5, 200);
   P.vento = Math.max(-4, Math.min(4, gvv('pVento')||0));
   P.profilo = []; P.foriH = null; P.holes = null; // demo manuale = fronte dritto, una fila, griglia regolare
   clearFrontMesh();                               // rimuove l'eventuale fronte 3D reale caricato
@@ -4632,7 +4635,7 @@ $('fileIn').onchange = async e=>{
     /* `valoreCampo` è il contratto di casa: il dato se c'è, il valore che il
        progetto sta usando se non c'è, `null` se non c'è nessuno dei due. */
     P.prof = valoreCampo(_dProf.valore, P.prof, 6, 18);
-    P.kg = valoreCampo(_dKg.valore, P.kg, 10, 120);
+    P.kg = valoreCampo(_dKg.valore, P.kg, 5, 200);
     /* FRONTE SAGOMATO da Deepwork: altezza per-foro (skyline) + profilo cresta (forma in pianta) */
     const fr = v.fronte || {};
     const LmImp = P.fori * INTERASSE;

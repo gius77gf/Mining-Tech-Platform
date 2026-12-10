@@ -94,7 +94,7 @@ else {
     await pg.locator("#" + id).scrollIntoViewIfNeeded(); await pg.locator("#" + id).click({ clickCount: 3 }); await pg.keyboard.press("Control+A"); await pg.keyboard.type(v, { delay: 35 }); };
   const parte = await leggi("pFori");
   /* [campo, chiave, come lo mostra il campo, valore digitato, che cosa deve dire la frase] */
-  for (const [id, chiave, mostrato, v, frase] of [["pFori", "fori", String(parte.fori), "50", "il massimo è 24:"], ["pProf", "prof", "10", "40", "il massimo è 18:"], ["pKg", "kg", "60", "900", "il massimo è 120:"],
+  for (const [id, chiave, mostrato, v, frase] of [["pFori", "fori", String(parte.fori), "50", "il massimo è 24:"], ["pProf", "prof", "10", "40", "il massimo è 18:"], ["pKg", "kg", "60", "900", "il massimo è 200:"],
     ["pVento", "vento", "0,8", "9", "il massimo è 4:"], ["pVento", "vento", "0,8", "abc", "non è un numero"], ["pIncl", "incl", String(parte.incl), "60", "il massimo è 30:"]]) {
     await scrivi(id, v); await pg.locator("#meas-in").click(); await pg.waitForTimeout(500);
     const r = await leggi(id);

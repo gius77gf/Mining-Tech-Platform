@@ -18,6 +18,7 @@
      · ⛔ dopo un tocco sul vento la scheda dice ANCORA «PF non calcolabile» — la forma vecchia ci scriveva un numero;
      · il campo assente resta vuoto (non si riempie con il ripiego);
      · nessun errore di pagina.
+   ⏱️ E una carica VERA oltre il vecchio massimo del 3D: 150 kg/foro dal 2D, il PF non cambia al tocco del vento.
    E un caso di controllo, perché la correzione non tolga il calcolo vero: con carica e banco presenti, il tocco sul
    vento lascia un PF che è un numero. */
 import { createServer } from "node:http";
@@ -33,8 +34,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — la forma che c'era prima del 10/12. */
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
-  [PAGINA, "    P.kg=valoreCampo(gvv('pKg'), P.kg, 10, 120);", "    P.kg=Math.max(10,Math.min(120,gvv('pKg')||P.kg));"],
+  [PAGINA, "    P.kg=valoreCampo(gvv('pKg'), P.kg, 5, 200);", "    P.kg=Math.max(10,Math.min(120,gvv('pKg')||P.kg));"],
   [PAGINA, "    P.prof=valoreCampo(gvv('pProf'), P.prof, 6, 18);", "    P.prof=Math.max(6,Math.min(18,gvv('pProf')||P.prof));"],
+  /* il massimo della carica del 3D torna a 120 (la forma vecchia, sopra, porta già il 120 per `liveApply`; qui la casella) */
+  [PAGINA, 'id="pKg" min="5" max="200"', 'id="pKg" min="10" max="120"'],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -123,6 +126,21 @@ for (const c of CASI) {
   await ctx.close();
 }
 
+/* ⏱️ 10/12 — E UNA CARICA VERA OLTRE IL VECCHIO MASSIMO DEL 3D (120 kg): la volata dal 2D con 150 kg/foro mostrava
+   «PF 1,34» e al tocco del vento «PF 1,07», cioè contava 120 con la casella che diceva 150. Il PF non deve cambiare. */
+console.log(`\n  ── carica da 150 kg/foro, oltre il vecchio massimo del 3D ──`);
+{
+  const { ctx, pg, errori } = await apri({ ...BASE, kg: 150, diam: 160 });
+  const prima = await chip(pg);
+  await tocca(pg);
+  const dopo = await chip(pg);
+  const pf = (t) => (t.match(/PF (\d+,\d+) kg/) || [])[1];
+  if (!pf(prima)) nonMisurati.push(`150 kg: prima del tocco la scheda non dice un PF (${prima.slice(0, 120) || "scheda assente"})`);
+  else dice(pf(dopo) === pf(prima), `⛔ 150 kg/foro: il PF resta ${pf(prima)} dopo il tocco sul vento (la forma vecchia contava 120 kg)`, `${prima} → ${dopo}`);
+  dice(errori.length === 0, `150 kg: nessun errore di pagina`, errori[0]);
+  await ctx.close();
+}
+
 /* il caso di controllo: con i due valori presenti il calcolo resta un numero */
 console.log(`\n  ── controllo: carica e banco presenti ──`);
 {
@@ -136,13 +154,13 @@ console.log(`\n  ── controllo: carica e banco presenti ──`);
 }
 
 await b.close(); srv.close();
-const ATTESE = 8;
+const ATTESE = 10;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
-console.log(`\nRisultato valori assenti nel 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per ognuno dei 2 casi, 2 sul controllo)`);
+console.log(`\nRisultato valori assenti nel 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per ognuno dei 2 casi assenti, 2 sui 150 kg, 2 sul controllo)`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
-  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= 2 && ok + ko === ATTESE;
+  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= 3 && ok + ko === ATTESE;
   console.log(buona ? `✔ CONTROPROVA OK: con la forma vecchia rimessa il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
   process.exit(buona ? 0 : 1);
 }
