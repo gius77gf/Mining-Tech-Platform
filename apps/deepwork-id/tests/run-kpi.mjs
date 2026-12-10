@@ -33408,6 +33408,29 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/dallo schema «'\+\(D2\.sequenza\|\|'diagonale'\)\+'»/.test(srcG15), false, "e nemmeno la scheda del foro («dallo schema «vcut»»)");
   });
 
+  test("⛔ Genesi · rigaDellaScena: l'import dice quanti fori la scena 3D mostra davvero, e di quale fila (10/12)", () => {
+    const R = gz15.rigaDellaScena;
+    const mk = (n, nf) => { const a = []; for (let r = 0; r < nf; r++) for (let i = 0; i < n / nf; i++) a.push({ fila: r + 1, x: i * 3.5 }); return a; };
+    const r180 = R(mk(180, 6));
+    eq([r180.n, r180.file, r180.riga.length, r180.riga.every((f) => f.fila === 1)], [24, 6, 30, true], "⛔ 180 fori su 6 file: la scena prende la PRIMA fila (30 fori) e ne disegna 24, non i primi 24 delle sei file mescolate");
+    ok(/una fila sola: mostra la prima delle 6 file \(30 fori\)/.test(r180.nota) && /al massimo 24: i primi 24 lungo il fronte su 30/.test(r180.nota), "e lo dice: la fila e il taglio", r180.nota);
+    eq(R(mk(12, 1)).nota, null, "un file a una fila da 12: la scena è il file, niente da dire");
+    eq(R(mk(12, 1)).n, 12, "e i fori sono 12");
+    const r3 = R(mk(3, 1));
+    eq([r3.n, r3.nota], [6, "la scena ne disegna almeno 6: ai 3 del file ne aggiunge 3"], "⛔ un file da 3 fori: la scena ne mostra 6 e lo DICE (prima: tre fori inventati in silenzio)");
+    eq(R(mk(1, 1)).nota, "la scena ne disegna almeno 6: all'unico del file ne aggiunge 5", "col singolare giusto");
+    const r12x3 = R(mk(12, 3));
+    eq([r12x3.n, r12x3.riga.length], [6, 4], "12 fori su 3 file: la prima fila ne ha 4, la scena 6");
+    ok(/prima delle 3 file \(4 fori\); la scena ne disegna almeno 6: ai 4 del file ne aggiunge 2/.test(r12x3.nota), "e le due cose si dicono insieme", r12x3.nota);
+    /* i file di ieri non portano la fila: restano una fila sola, com'erano */
+    const ieri = [1, 2, 3, 4, 5, 6, 7].map((x) => ({ x }));
+    eq([R(ieri).n, R(ieri).file, R(ieri).nota], [7, 1, null], "un file senza `fila` è una fila sola, e non c'è niente da dire");
+    eq([R(null).n, R([]).n, R([null, 3, { x: 1 }]).riga.length], [6, 6, 1], "un elenco assente o sporco non fa cadere niente: le voci che non sono fori non contano");
+    /* e la pagina la usa davvero, al posto del vecchio clamp sul numero totale */
+    eq(/P\.fori = Math\.max\(6, Math\.min\(24, fori\.length\)\);/.test(srcG15), false, "il clamp sul numero totale dei fori nell'import non c'è più");
+    ok(/_scena\.nota\?' — '\+_scena\.nota:''/.test(srcG15), "il messaggio dell'import scrive la nota della scena");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

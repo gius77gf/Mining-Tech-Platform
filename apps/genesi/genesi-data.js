@@ -3572,6 +3572,25 @@ export function sintesiVolata(k){
       uno diverso dal valore scelto. Sono le due cose che chi importa deve
       sentirsi dire: la prima c'era già, la seconda mancava;
     · nessun dato da nessuna parte: `valore: null`, non zero. */
+/* ⛔ 10/12 — L'IMPORT DI UNA VOLATA DICEVA «180 FORI» E LA SCENA NE DISEGNAVA 24. La scena 3D è a una fila sola, ed è
+   una decisione già presa (vedi l'export del .volata.json nella pagina); quello che mancava era DIRLO, e scegliere la
+   fila con un criterio. Misurato importando un file a 6 file da 30 fori: `P.fori = clamp(fori.length, 6, 24)` dava
+   24, e il profilo dei fori prendeva i primi 24 ordinati per x mescolando le sei file (ogni x compariva sei volte).
+   Un file da 3 fori, all'opposto, diventava una scena da 6 senza una parola.
+   Qui: la fila della scena è la PRIMA (quella sul fronte) quando il file ne dichiara più d'una; il numero è quello
+   della fila, stretto fra `minimo` e `massimo`; `nota` dice in italiano che cosa la scena mostra di diverso dal file,
+   `null` se mostra proprio quello. Un file senza `fila` (quelli di ieri) resta una fila sola, com'era. */
+export function rigaDellaScena(fori, minimo = 6, massimo = 24){
+  const elenco = Array.isArray(fori) ? fori.filter((f) => f && typeof f === 'object') : [];
+  const file = [...new Set(elenco.map((f) => +f.fila).filter((x) => Number.isInteger(x) && x >= 1))].sort((a, b) => a - b);
+  const riga = file.length > 1 ? elenco.filter((f) => +f.fila === file[0]) : elenco;
+  const n = Math.max(minimo, Math.min(massimo, riga.length));
+  const parti = [];
+  if (file.length > 1) parti.push(`la scena 3D è a una fila sola: mostra la prima delle ${file.length} file (${riga.length} ${plurale(riga.length, 'foro', 'fori')})`);
+  if (n < riga.length) parti.push(`la scena ne disegna al massimo ${massimo}: i primi ${n} lungo il fronte su ${riga.length}`);
+  else if (n > riga.length) parti.push(`la scena ne disegna almeno ${minimo}: ${riga.length === 1 ? "all'unico del file" : `ai ${riga.length} del file`} ne aggiunge ${n - riga.length}`);
+  return { riga, n, file: Math.max(1, file.length), nota: parti.length ? parti.join('; ') : null };
+}
 export function valoreProgettoDaFile(dichiarato, valoriDeiFori){
   const n = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
   const V = (Array.isArray(valoriDeiFori) ? valoriDeiFori : []).map(n);

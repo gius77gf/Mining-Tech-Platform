@@ -245,6 +245,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · con 180 fori la tabella perdeva la riga dei titoli scorrendo → resta ferma in cima (`genesi-tabella-testata`).
      · i sei file premuti con 180 fori: tutti portano 180 fori; il `.volata.json` dichiarava le file del progetto aperto
        invece di quelle della scena che porta → contate sui fori che escono, e il messaggio dice che cosa è uscito.
+     · e l'import nel 3D diceva «180 fori» con la scena a 24 su una fila → prende la prima fila e lo dice (`rigaDellaScena`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

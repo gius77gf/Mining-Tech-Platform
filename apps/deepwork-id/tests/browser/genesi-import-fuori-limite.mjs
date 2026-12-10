@@ -15,6 +15,9 @@
      · un file con 58 kg e 10 m: nessun avviso di limiti (un avviso che scatta sempre non avvisa);
      · un file con spalla 12 m, borraggio 0,2 m e inclinazione 45°: detti tutti e tre; e un diametro di 102,4 mm, che
        diventa 102 perché è un intero, non viene accusato;
+     · (10/12, sera) un file con 180 fori su 6 file: la scena 3D è a una fila sola e ne disegna al massimo 24 — il
+       messaggio diceva «180 fori» e basta. Ora dice quale fila mostra e quanti fori, e il pannello ne ha 24; sul
+       file da 12 fori a una fila non dice niente in più;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -34,6 +37,8 @@ const DIFETTI = [
   [PAGINA, "Math.abs((intero?Math.round(v):v)-u)>1e-9", "Math.abs(v-u)>1e-9"],
   /* l'import del piano XML nel 2D: la frase dei valori stretti tolta */
   [PAGINA, "      +(_strettiXml.length ? ' — ⚠️ '+_strettiXml.join('; ') : ''),", "      +'',"],
+  /* (10/12) la nota della scena tolta: «180 fori» e la scena ne mostra 24 senza una parola */
+  [PAGINA, "+(_scena.nota?' — '+_scena.nota:'')", ""],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -108,7 +113,10 @@ else {
 }
 const a2 = await importa(fileVolata(58, 10));
 if (!/Volata importata/.test(a2.msg)) nonMisurati.push(`il file da 58 kg non è stato importato («${a2.msg.slice(0, 120)}»)`);
-else dice(!/fuori dai limiti/.test(a2.msg), "58 kg e 10 m: nessun avviso di limiti", a2.msg);
+else {
+  dice(!/fuori dai limiti/.test(a2.msg), "58 kg e 10 m: nessun avviso di limiti", a2.msg);
+  dice(!/la scena/.test(a2.msg), "12 fori su una fila: la scena è il file, il messaggio non aggiunge niente", a2.msg);
+}
 /* e la geometria: spalla, borraggio e inclinazione fuori dai limiti si dicono; un diametro di 102,4 mm, che diventa 102
    perché il diametro è un intero, NON è «fuori dai limiti» */
 const a3 = await importa(fileVolata(58, 10, { spalla_m: 12, borraggio_m: 0.2, inclinazione_gradi: 45 }, 102.4));
@@ -117,6 +125,19 @@ else {
   dice(/spalla del file \(12 m\) è fuori dai limiti: uso 8 m/.test(a3.msg) && /borraggio del file \(0,2 m\) è fuori dai limiti: uso 0,5 m/.test(a3.msg)
     && /inclinazione del file \(45°\) è fuori dai limiti: uso 30°/.test(a3.msg), "⛔ spalla 12 m, borraggio 0,2 m e inclinazione 45°: detti, coi valori usati", a3.msg);
   dice(!/diametro del file/.test(a3.msg), "un diametro di 102,4 mm arrotondato a 102 non è «fuori dai limiti»", a3.msg);
+}
+/* (10/12) un file a sei file da trenta fori: la scena 3D è a una fila sola, e mostra al massimo 24 fori */
+const fileSeiFile = (() => { const fori = []; for (let r = 0; r < 6; r++) for (let i = 0; i < 30; i++) fori.push({ id: `f${r + 1}-${i + 1}`, x: i * 3.5, y: 3 + r * 3, kg: 58, prof: 10, ritardo: (i + r) * 42, fila: r + 1 });
+  const f = join(TMP, "sei-file.volata.json");
+  scrivi(f, JSON.stringify({ schemaV: 1, volata: { fori, default: { carica_kg: 58, profondita_m: 10, diametro_mm: 102, ritardo_ms: 42 }, geometria: { spalla_m: 3, interasse_m: 3.5, file: 6 } } }));
+  return f; })();
+const a4 = await importa(fileSeiFile);
+if (!/Volata importata/.test(a4.msg)) nonMisurati.push(`il file a sei file non è stato importato («${a4.msg.slice(0, 120)}»)`);
+else {
+  const fori3d = await pg.evaluate(() => (document.getElementById("pFori") || {}).value);
+  dice(/180 fori/.test(a4.msg) && /una fila sola: mostra la prima delle 6 file \(30 fori\)/.test(a4.msg) && /al massimo 24: i primi 24 lungo il fronte su 30/.test(a4.msg),
+    "⛔ 180 fori su 6 file: il messaggio dice che la scena mostra la prima fila, e 24 fori dei suoi 30", a4.msg);
+  dice(fori3d === "24", "e il pannello del 3D ha 24 fori", fori3d);
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
@@ -161,7 +182,7 @@ await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 9;
+const ATTESE = 12;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
