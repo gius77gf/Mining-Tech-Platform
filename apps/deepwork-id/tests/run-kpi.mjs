@@ -22662,11 +22662,13 @@ console.log("\n— Scudo: il ciclo di vita del DSS (D.Lgs 624/96 art. 6) —");
     eq((await db.aggiungi("confronti", { slot: "a", ts: "t1", kpi: { ppv: 2 } })).id, "A", "lo slot si normalizza in maiuscolo");
     eq(JSON.parse(m.get("genesiCmpA")), { ts: "t1", kpi: { ppv: 2 } }, "sotto la chiave genesiCmpA, SENZA il campo slot (forma di cmpSave)");
     eq(await db.confronti(), [{ ts: "t1", kpi: { ppv: 2 }, slot: "A" }], "riletto con lo slot addosso");
-    await db.aggiorna("confronti", "B", { ts: "t2" }); eq((await db.confronti()).length, 2);
+    await db.aggiorna("confronti", "B", { ts: "t2", kpi: {} }); eq((await db.confronti()).length, 2);   // 10/12: uno scatto ha sempre il suo `kpi` (la pagina lo salva così)
     eq(await db.rimuovi("confronti", "A"), true); eq(await db.rimuovi("confronti", "A"), false); eq(await db.rimuovi("confronti", "C"), false);
     let err = null; try { await db.aggiungi("confronti", { ts: 1 }); } catch (e) { err = e.message; }
     ok(/slot A o B/.test(err || ""), "senza slot si rifiuta, non si inventa uno slot");
     m.set("genesiCmpB", "{rotto"); eq(await db.confronti(), [], "uno scatto corrotto è null, come _cmpLoad: sparisce dall'elenco");
+    /* ⛔ 10/12: uno scatto che è un oggetto ma senza `kpi` faceva morire la finestra su `A.kpi.ppvBase`: è uno slot vuoto */
+    m.set("genesiCmpA", '{"ts":"2026-08-01"}'); eq(await db.confronti(), [], "uno scatto senza kpi è uno slot vuoto, non uno scatto");
   })());
   inVolo.push((async () => {
     const { m, st } = mappa(); const db = await porta(st);

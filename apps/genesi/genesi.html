@@ -4941,11 +4941,14 @@ async function cmpRender(){
         ? _rEsc(S.kpi.ppvBase.breve).replace('provvisoria','<b style="color:#ffca28">provvisoria</b>')
         : _rEsc(S.kpi.ppvBase.breve))
     : '<i style="color:var(--mut)">base non registrata</i>';
+  const _cmpTesto=(t)=> (t===null||t===undefined||String(t).trim()==='') ? '—' : _rEsc(String(t));
   const _cmpSupera=(k)=>esitoPpv(k.ppv,k.lim).stato==='supera' ? ' <b style="color:#ef5350;white-space:nowrap">· SUPERA</b>' : '';
   const _cmpVerdeSotto=(v)=>(v && esitoPpv((v==='A'?A:B).kpi.ppv,(v==='A'?A:B).kpi.lim).stato==='supera') ? null : v;
   const rows=[
-    ['Impostazione', A.kpi.maglia, B.kpi.maglia, null],
-    ['Esplosivo', A.kpi.setup, B.kpi.setup, null],
+    /* ⛔ 10/12 — testo, quindi passa da `_rEsc` (il nome dell'esplosivo può arrivare com'è da un file importato), e un
+       valore che manca è «—»: uno scatto incompleto scriveva «undefined undefined» */
+    ['Impostazione', _cmpTesto(A.kpi.maglia), _cmpTesto(B.kpi.maglia), null],
+    ['Esplosivo', _cmpTesto(A.kpi.setup), _cmpTesto(B.kpi.setup), null],
     /* ⛔ «— kg» e «€—» NON dicono «non calcolabile»: dicono «manca qualcosa»,
        e chi legge crede a una dimenticanza. La carica totale e il costo hanno
        la loro bandiera (`costCalcolabile`) e qui la si legge, come già fa la

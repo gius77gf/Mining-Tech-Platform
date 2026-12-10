@@ -16,6 +16,8 @@
      · testo troncato: premuto «Salva la volata attuale», il testo di prima è in `genesiVolate.illeggibile`;
      · `genesiSent` (i valori ricordati della finestra per Sentinella) che vale `5`: scrivendo il fronte la pagina non
        si ferma;
+     · il confronto A/B con uno scatto senza `kpi` (A) si apre come slot vuoto, e con uno scatto incompleto non scrive
+       «undefined»;
      · nessun errore di pagina in tutti i casi. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -35,6 +37,8 @@ const DIFETTI = [
   [MODULO, '  if (typeof leggibile === "function") _copiaIlleggibile(st, chiave, leggibile);\n', ""],
   [PAGINA, "async function riconStorico(){ return (await GDB.riconciliazioni()).map(r=>({ ...r, prev:(r.prev&&typeof r.prev==='object')?r.prev:{}, real:(r.real&&typeof r.real==='object')?r.real:{} })); }", "async function riconStorico(){ return GDB.riconciliazioni(); }"],
   [PAGINA, "return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }catch(e){ return {}; } }", "return v||{}; }catch(e){ return {}; } }"],
+  [MODULO, "return scattoSano(v) ? { ...v, slot } : null; };", "return v && typeof v === \"object\" ? { ...v, slot } : null; };"],
+  [PAGINA, "['Impostazione', _cmpTesto(A.kpi.maglia), _cmpTesto(B.kpi.maglia), null],", "['Impostazione', A.kpi.maglia, B.kpi.maglia, null],"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -129,10 +133,24 @@ const apriCon = async (ls) => {
     dice(errori.length === prima, "⛔ con «genesiSent» che vale 5, scrivere il fronte non ferma la pagina", errori.slice(prima)[0]); }
   await ctx.close();
 }
+/* 4 · il confronto A/B con scatti rovinati */
+{
+  const { ctx, pg } = await apriCon({ genesiCmpA: '{"ts":"2026-08-01"}', genesiCmpB: '{"ts":"2026-08-02","kpi":{"ppv":3}}' });
+  const prima = errori.length;
+  await pg.evaluate(() => { const x = document.getElementById("cmpShow"); if (x) x.click(); }); await pg.waitForTimeout(400);
+  const t1 = await pg.evaluate(() => document.getElementById("cmpModal").innerText.replace(/\s+/g, " "));
+  dice(errori.length === prima && /Salva prima due progetti/.test(t1), "⛔ uno scatto senza `kpi` è uno slot vuoto: il confronto si apre e chiede di salvare i due progetti", errori.slice(prima)[0] || t1.slice(0, 120));
+  await ctx.close();
+  const c2 = await apriCon({ genesiCmpA: '{"ts":"2026-08-01","kpi":{"ppv":"boh"}}', genesiCmpB: '{"ts":"2026-08-02","kpi":{"ppv":3}}' });
+  await c2.pg.evaluate(() => { const x = document.getElementById("cmpShow"); if (x) x.click(); }); await c2.pg.waitForTimeout(400);
+  const t2 = await c2.pg.evaluate(() => document.getElementById("cmpModal").innerText.replace(/\s+/g, " "));
+  dice(!/undefined|NaN/.test(t2) && /Impostazione — —/.test(t2), "⛔ uno scatto incompleto non scrive «undefined»: le celle che mancano sono «—»", t2.slice(0, 200));
+  await c2.ctx.close();
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 5;
+const ATTESE = 7;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato dati salvati rovinati in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {

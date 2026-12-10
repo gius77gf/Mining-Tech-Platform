@@ -4159,7 +4159,10 @@ export async function genesiData(opzioni) {
     if (t > 0) while (a.length > t) a.shift();
     _scriviJson(st, GENESI_CHIAVI[nome].chiave, a, elencoSano); return a;
   };
-  const scatto = (slot) => { const v = _leggiJson(st, "genesiCmp" + slot, null); return v && typeof v === "object" ? { ...v, slot } : null; };
+  /* 10/12: uno scatto senza `kpi` (un oggetto qualunque) faceva morire la finestra del confronto su `A.kpi.ppvBase`:
+     non è uno scatto, è uno slot vuoto — e prima della prossima scrittura il suo testo va nella copia `.illeggibile` */
+  const scattoSano = (v) => !!v && typeof v === "object" && !Array.isArray(v) && !!v.kpi && typeof v.kpi === "object";
+  const scatto = (slot) => { const v = _leggiJson(st, "genesiCmp" + slot, null); return scattoSano(v) ? { ...v, slot } : null; };
   const sito = () => { const s = _leggiJson(st, "genesiSito", null); return s && Array.isArray(s.punti) ? { punti: s.punti, usa: !!s.usa } : GENESI_SITO_VUOTO(); };
   const slotDi = (x) => { const s = String((x && x.slot) || x || "").toUpperCase(); return GENESI_SLOT.includes(s) ? s : null; };
   const db = {
@@ -4178,7 +4181,7 @@ export async function genesiData(opzioni) {
       if (nome === "confronti") {
         const slot = slotDi(doc); if (!slot) throw new Error("uno scatto di confronto vuole lo slot A o B");
         const { slot: _s, ...resto } = doc || {};
-        _scriviJson(st, "genesiCmp" + slot, resto, (v) => !!v && typeof v === "object"); return { id: slot };
+        _scriviJson(st, "genesiCmp" + slot, resto, scattoSano); return { id: slot };
       }
       if (nome === "sito") {
         const s = doc && Array.isArray(doc.punti) ? { punti: doc.punti, usa: !!doc.usa } : GENESI_SITO_VUOTO();

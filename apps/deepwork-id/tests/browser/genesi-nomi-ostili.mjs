@@ -7,7 +7,8 @@
    PERCHÉ ESISTE. I nomi che Genesi mostra arrivano da fuori: una volata importata da un file, un CSV di referti, un
    nome scritto a mano. Se uno contiene `<img onerror=…>`, la pagina deve mostrarlo come TESTO. Provato il 10/12 su
    tutti i posti dove i nomi salvati compaiono — Home (volate e rilievi), riconciliazione (nome, nota, valore scritto),
-   legge di sito (nome e provenienza di un referto), confronto, e il messaggio all'apertura di una volata: nessuno
+   legge di sito (nome e provenienza di un referto), confronto (il nome dell'esplosivo, che può arrivare com'è da un file
+   importato, entrava SENZA escape — corretto il 10/12), e il messaggio all'apertura di una volata: nessuno
    eseguiva niente. Non c'era nessun banco a dirlo, e una regressione qui sarebbe un difetto di sicurezza.
 
    LE DOMANDE, a 1366×860, con un nome ostile in ogni elenco salvato:
@@ -30,6 +31,7 @@ const DIFETTI = [
   [PAGINA, `">'+_rEsc(_rv.nome)+'</b><small>'`, `">'+_rv.nome+'</b><small>'`],
   [PAGINA, `'+_rEsc(nomeRiconciliazione(r))+'</b>`, `'+nomeRiconciliazione(r)+'</b>`],
   [PAGINA, `'+_rEsc(p.nome||('referto '+(i+1)))+'</b> '`, `'+(p.nome||('referto '+(i+1)))+'</b> '`],
+  [PAGINA, "const _cmpTesto=(t)=> (t===null||t===undefined||String(t).trim()==='') ? '—' : _rEsc(String(t));", "const _cmpTesto=(t)=> t;"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -75,6 +77,8 @@ const LS = {
   genesiVolate: JSON.stringify([{ id: "v1", nome: V("volata"), data: "2026-07-12", sintesi: V("sintesi"), design: D }]),
   genesiRicon: JSON.stringify([{ ts: "2026-08-20 10:19", nome: V("ricon"), prev: { x50: 30 }, real: { x50: 28, fly: V("fly"), note: V("nota") } }]),
   genesiSito: JSON.stringify({ usa: true, punti: [{ d: 120, w: 50, ppv: 9, fonte: "mano", ts: "2026-06-02", nome: V("referto") }, { d: 260, w: 55, ppv: 3, fonte: V("fonte"), ts: "2026-06-14", nome: "B" }, { d: 430, w: 48, ppv: 1.4, fonte: "csv", ts: "2026-06-30", nome: "C" }] }),
+  genesiCmpA: JSON.stringify({ ts: "2026-08-01", kpi: { setup: V("esplosivo"), maglia: "Rettangolare", ppv: 3 } }),
+  genesiCmpB: JSON.stringify({ ts: "2026-08-02", kpi: { setup: "ANFO", maglia: "Rettangolare", ppv: 4 } }),
   genesiNuvole: JSON.stringify([{ id: "n1", nome: V("nuvola"), data: "2026-05-01", punti: 1000, volume: V("volume") }]),
 };
 const errori = [];
@@ -90,7 +94,7 @@ const leggi = (sel) => pg.evaluate((s) => { const el = document.querySelector(s)
 const giudica = (dove, r, parola) => dice(r.eseguiti.length === 0 && r.elementi === 0 && r.testo.includes(`<b class="xssB">${parola}</b>`),
   `⛔ ${dove}: niente eseguito, nessun elemento nato dal testo, il nome si legge com'è scritto`, JSON.stringify({ eseguiti: r.eseguiti, elementi: r.elementi, testo: r.testo.slice(0, 120) }));
 giudica("Home", await leggi("#hgVolate"), "volata");
-for (const [ap, md, dove, parola] of [["riconOpen", "#riconModal", "riconciliazione", "ricon"], ["sitoOpen", "#sitoModal", "legge di sito", "referto"]]) {
+for (const [ap, md, dove, parola] of [["riconOpen", "#riconModal", "riconciliazione", "ricon"], ["sitoOpen", "#sitoModal", "legge di sito", "referto"], ["cmpShow", "#cmpModal", "confronto A/B (il nome dell'esplosivo)", "esplosivo"]]) {
   await pg.evaluate((i) => { const x = document.getElementById(i); if (x) x.click(); }, ap); await pg.waitForTimeout(500);
   giudica(dove, await leggi(md), parola);
   await pg.evaluate(() => { for (const m of document.querySelectorAll(".gmodal")) m.style.display = "none"; });
@@ -100,7 +104,7 @@ giudica("la volata aperta (il suo messaggio)", await leggi("#toast"), "volata");
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 5;
+const ATTESE = 6;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato nomi ostili in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {

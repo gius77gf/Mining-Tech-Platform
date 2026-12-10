@@ -4386,6 +4386,14 @@
   punto che il file non ha. Ora si lascia fuori, come quello senza `x`. 1 prova sul sorgente (controprova su copia
   cade); i banchi che riaprono una volata da file: documenti-che-escono 109, foro-per-foro 214, frasi-limite 42,
   import-esplosivo-innesco 12, import-fuori-limite 14, modella-fronte-3d 14 — zero KO.
+  **Il confronto A/B con scatti rovinati**: uno scatto che è un oggetto ma senza `kpi` faceva morire la finestra
+  (`A.kpi.ppvBase`); uno incompleto scriveva «Impostazione undefined undefined» e «Esplosivo undefined undefined». Ora
+  uno scatto senza `kpi` è uno slot vuoto (lettore del modulo, con la copia `.illeggibile` prima di riscriverlo), e le
+  due celle di testo dicono «—». E le stesse due celle entravano nella pagina SENZA escape: il nome dell'esplosivo può
+  arrivare com'è da un file importato — adesso passa da `_rEsc`. Una prova nuova in run-kpi (lo scatto senza `kpi`) e
+  una fixture resa realistica (lo slot B della prova della porta aveva solo `ts`: la pagina salva sempre il `kpi`).
+  Banchi: `genesi-dati-rovinati` 7 prove (controprova 7, 6 iniezioni), `genesi-nomi-ostili` 6 (controprova 5, 4
+  iniezioni); vicini confronto-ppv 5, confronto-impostazione 8, foglio-in-cava 57, unita-schermo 41 — zero KO.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
