@@ -5216,3 +5216,39 @@ scritto altrimenti, testi letti):
   misura in su la curva è misurata. È la strada che Genesi segue oggi.
 Quindi, se scegli la zona dei fini: il fattore 1 «non tarato» è il punto di partenza, e la finestra dovrebbe
 lasciare scrivere quello tarato quando la cava lo avrà misurato col vaglio.
+
+## 91. Genesi: con quante misure la legge di sito smette di essere «provvisoria»
+
+**Che cosa succede oggi** (10/12). Nella finestra «Legge di sito» ogni referto (distanza, carica per ritardo, PPV
+misurata) entra in una retta. Con meno di 3 referti la retta non si calcola. Da 3 a 7 la retta c'è, ma la PPV prevista
+porta scritto «legge provvisoria: sotto gli 8 referti la pendenza si muove ancora». Da 8 in su l'avviso sparisce. La
+bontà della retta (R²) è scritta accanto ai referti, ma nessun avviso dipende da lei: un R² di 0,30 con 8 referti non
+fa scattare niente.
+
+**Che cosa fanno gli altri** (ricerca del 10/12, `research_notes/Incertezza delle previsioni di volata/mondo.md`):
+- il foglio ufficiale USA per le volate in cava e miniera (OSMRE, «BIVDEP», letto) usa la retta per progettare solo
+  con **almeno 30 volate** e **R² ≥ 0,70**;
+- la guida scozzese PAN 50 (letta) chiede **100 volate** per giudicare se una cava rispetta il limite;
+- un programma diffuso di sismografi (Instantel Blastware) non traccia la retta sotto i 4 punti (di seconda mano).
+
+**Perché non l'ho fatto da solo.** Il numero che decide quando la PPV prevista smette di dirsi «provvisoria» è una
+soglia di sicurezza: quella frase è l'unico avviso che chi progetta vede prima di fidarsi della previsione. Alzarla
+o aggiungere un limite sull'R² cambia che cosa l'app dice sicuro.
+
+**Le strade:**
+- **(consigliata) aggiungere l'R² all'avviso, e lasciare 8 referti.** «Provvisoria» anche quando l'R² è sotto 0,70,
+  con la ragione scritta («la retta spiega poco le misure»). Usa una soglia scritta nel foglio USA. Non rende
+  provvisorie per anni le cave che hanno poche volate all'anno.
+- **portare la soglia a 30 volate** come il foglio USA: più prudente, ma una cava piccola resterebbe «provvisoria»
+  per molto tempo e l'avviso diventerebbe rumore.
+- **lasciare com'è.**
+
+Dimmi quale.
+
+**Già allineato con la prassi, verificato sul codice il 10/12** (non serve decidere niente):
+- la PPV di progetto si legge sulla retta al **95° percentile** (media + 1,645 × scarto), e il grafico disegna anche
+  la retta media: è la pratica del regolamento USA, di PAN 50 e dei limiti australiani e britannici;
+- la distanza di sgombero da proiezioni è la gittata calcolata **× 2 per i mezzi e × 4 per le persone**, gli stessi
+  fattori di Terrock;
+- per la pezzatura nessun programma trovato mostra bande sulla curva; Genesi scrive che è «una previsione, non una
+  garanzia». Gli errori tipici di Kuz-Ram trovati in letteratura sono di seconda mano e restano fuori dallo schermo.
