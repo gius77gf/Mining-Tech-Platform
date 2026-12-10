@@ -4368,6 +4368,13 @@
   finestre-esc 13, indietro 5. Lo scorrimento delle schermate (il core torna in cima a ogni schermata nuova) è stato
   misurato e lasciato: in Genesi ogni schermata ha il suo contenitore, quindi tornando si ritrova il punto di prima —
   quello che il core fa con «Indietro».
+  **I nomi che arrivano da fuori con dentro del codice** (`<img onerror=…>` in una volata importata, in un referto, in
+  una riconciliazione, in un rilievo): provati in tutti i posti dove compaiono — Home, riconciliazione, legge di sito,
+  confronto, il messaggio all'apertura di una volata — e NESSUNO esegue niente: tutto esce come testo. Niente da
+  correggere; ma non c'era nessun banco a dirlo, e una regressione qui sarebbe un difetto di sicurezza: banco nuovo
+  `genesi-nomi-ostili` (5 prove; controprova: tolto l'escape in tre elenchi, cadono 4). Misurati anche: la lingua della
+  pagina (`it`, come il core), nessun bottone senza nome sulle tre schermate, e le ⓘ da 16 px del Progetto 2D (si
+  toccano dall'etichetta intera da 44 px — decisione già misurata il 01/12).
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11729,8 +11736,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **630 esecuzioni** che
-  aprono le pagine in un browser vero, da **291** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **632 esecuzioni** che
+  aprono le pagine in un browser vero, da **292** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
