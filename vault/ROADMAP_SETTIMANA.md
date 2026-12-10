@@ -4231,6 +4231,11 @@
   anche lanciando i due insieme.
   Guardato anche il **report con 180 fori** stampato in PDF: 5 pagine, testata della tabella ripetuta su ognuna,
   firme e chiusura in fondo — niente da correggere.
+  **La scheda della volata ai limiti delle caselle** (5 e 200 kg, banco 6 e 18 m): nessuna parola rotta (NaN,
+  undefined, null). Ma con 200 kg — in fori che, dice la pagina stessa, ne tengono circa 58 — la scheda segna in rosso
+  «24 fori in cui non entra» e poi calcola TUTTE le previsioni su quei 200 kg (PF 1,90, MIC 400 kg, PPV 28,7 mm/s,
+  4.800 kg nei costi). Non è un conto sbagliato: è il significato di una previsione, e tocca la vibrazione → candidata
+  **93** in DECISIONI_WEEKEND, non toccata.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
