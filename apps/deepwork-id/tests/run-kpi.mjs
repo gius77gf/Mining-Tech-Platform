@@ -22718,6 +22718,45 @@ console.log("\n— Scudo: il ciclo di vita del DSS (D.Lgs 624/96 art. 6) —");
     eq(locale.utente, null, "da solo non c'è nessuno da firmare");
   })());
 }
+/* ═══ 10/12: un contenuto che non si legge NON si perde al primo salvataggio ═══ */
+{
+  const mappa = (iniz) => { const m = new Map(Object.entries(iniz || {})); return { m, st: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) } }; };
+  inVolo.push((async () => {
+    /* ⛔ il caso misurato: `genesiVolate` troncato, «Salva la volata» lo sovrascriveva e il testo spariva */
+    const tronco = '[{"id":"v1","nome":"Prova"';
+    const A = mappa({ genesiVolate: tronco }), dbA = await genesi.genesiData({ storage: A.st, live: false });
+    eq(await dbA.volate(), [], "la lettura di un JSON corrotto resta vuota, come sempre (non si tocca)");
+    await dbA.aggiungi("volate", { id: "n1", nome: "Nuova" });
+    eq(A.m.get("genesiVolate.illeggibile"), tronco, "⛔ prima di scriverci sopra, il testo che non si legge è copiato intatto");
+    eq(JSON.parse(A.m.get("genesiVolate")).map((v) => v.id), ["n1"], "e la scrittura avviene come prima");
+    await dbA.aggiungi("volate", { id: "n2" });
+    eq([...A.m.keys()].filter((k) => /illeggibile/.test(k)).length, 1, "una chiave che ora si legge non fa altre copie");
+    /* una forma che il lettore non accetta è la stessa cosa: un oggetto dove vuole un elenco */
+    const B = mappa({ genesiRicon: '{"a":1}', "genesiRicon.illeggibile": "vecchia copia" }), dbB = await genesi.genesiData({ storage: B.st, live: false });
+    await dbB.aggiungi("riconciliazioni", { ts: 1 });
+    const copie = [...B.m.keys()].filter((k) => k.startsWith("genesiRicon.illeggibile"));
+    eq(copie.length, 2, "una copia già presente non si sovrascrive: la nuova prende l'ora in coda");
+    eq(B.m.get("genesiRicon.illeggibile"), "vecchia copia", "e quella vecchia resta com'era");
+    ok(copie.some((k) => B.m.get(k) === '{"a":1}'), "la forma sbagliata è salvata anche lei");
+    /* il sito e gli scatti del confronto hanno il loro lettore */
+    const C = mappa({ genesiSito: '{"punti":5}', genesiCmpA: "[[" }), dbC = await genesi.genesiData({ storage: C.st, live: false });
+    await dbC.aggiungi("sito", { punti: [], usa: false }); await dbC.aggiungi("confronti", { slot: "A", kpi: {} });
+    eq(C.m.get("genesiSito.illeggibile"), '{"punti":5}', "il sito senza un elenco di punti è copiato prima");
+    eq(C.m.get("genesiCmpA.illeggibile"), "[[", "lo scatto illeggibile del confronto è copiato prima");
+    /* righe che non sono oggetti: la Home diceva «4 salvate» e ne disegnava zero, e la pagina si fermava */
+    const sporco = '[null,5,"x",{"id":"v2","nome":"Buona"}]';
+    const E = mappa({ genesiVolate: sporco, genesiRicon: '[null,{"ts":5}]' }), dbE = await genesi.genesiData({ storage: E.st, live: false });
+    eq((await dbE.volate()).map((v) => v.id), ["v2"], "⛔ si leggono solo le righe che sono oggetti: una volata, non quattro");
+    eq((await dbE.riconciliazioni()).length, 1, "e lo stesso per le riconciliazioni");
+    await dbE.aggiungi("volate", { id: "v3" });
+    eq(E.m.get("genesiVolate.illeggibile"), sporco, "un elenco con righe così non è sano: il suo testo è copiato prima di riscriverlo");
+    eq(JSON.parse(E.m.get("genesiVolate")).map((v) => v.id), ["v2", "v3"], "e la volata buona resta");
+    /* e un contenuto buono non produce copie */
+    const D = mappa(), dbD = await genesi.genesiData({ storage: D.st, live: false });
+    await dbD.aggiungi("volate", { id: "a" }); await dbD.aggiungi("volate", { id: "b" }); await dbD.aggiungi("sito", { punti: [{ d: 1, w: 1, ppv: 1 }], usa: true });
+    eq([...D.m.keys()].filter((k) => /illeggibile/.test(k)), [], "su dati sani nessuna copia");
+  })());
+}
 /* ===== fine Genesi · i dati dietro una porta sola ===== */
 
 if (inVolo.length) await Promise.all(inVolo);   // si aspetta PRIMA di contare
@@ -33457,6 +33496,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     const righe = shell.leggiCsv(gz15.csvRiconciliazione(st)).righe;
     eq(righe.slice(1).map((r) => r[0]), [atteso, "2026-08-20 10:19"], "⛔ nel file: una forma sola nella colonna «data», nessuna Z");
     eq(righe[2][7], "boh", "e il «boh» della gittata esce come testo, non come cella vuota né come zero");
+    /* una riga senza le due metà (dato vecchio o rovinato) non ferma il file */
+    const monca = shell.leggiCsv(gz15.csvRiconciliazione([{ ts: "2026-08-20 10:19", nome: "Monca" }])).righe;
+    eq(monca[1].slice(0, 9), ["2026-08-20 10:19", "Monca", "", "", "", "", "", "", ""], "⛔ una riconciliazione senza prev né real esce con le celle vuote, non fa morire l'export");
   });
 
   test("⛔ Genesi · puntiMinMax: il tracciato del composito non salta i picchi e non inventa un'onda più lenta (10/12)", () => {

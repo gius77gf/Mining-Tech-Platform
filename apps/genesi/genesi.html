@@ -5325,7 +5325,9 @@ if($('cmpExport')) $('cmpExport').onclick=async ()=>{
 /* ===== Riconciliazione previsto-vs-reale (P0.1): chiude il cerchio col dato
    reale della volata (come Maptek BlastLogic). Il PREVISTO viene da computeKPI();
    il REALE lo inserisce il fochino dopo lo sparo. Storico in localStorage. ===== */
-async function riconStorico(){ return GDB.riconciliazioni(); }   // sotto: la chiave genesiRicon di sempre
+/* ⛔ 10/12: una riconciliazione salvata senza `prev` o `real` (un dato vecchio o rovinato) fermava la finestra su
+   `r.prev.x50`. Si legge da qui sola, quindi qui le due metà mancanti diventano vuote: le celle dicono «—». */
+async function riconStorico(){ return (await GDB.riconciliazioni()).map(r=>({ ...r, prev:(r.prev&&typeof r.prev==='object')?r.prev:{}, real:(r.real&&typeof r.real==='object')?r.real:{} })); }   // sotto: la chiave genesiRicon di sempre
 
 let _ricCampo=null;      // consuntivo importato in questa sessione (null = nessuno)
 let _ricRighe=null;      // le sue righe, foro per foro (05/09): servono al confronto col progetto aperto

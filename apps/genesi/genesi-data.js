@@ -1338,7 +1338,10 @@ export function csvRiconciliazione(st){
        consuntivo, scriveva «—». La cella vuota è la stessa che il file usa già
        per lo scostamento nella riga accanto. */
     const cm=campoMisurato(c);
-    return [timbroRiconciliazione(r.ts),r.nome,r.prev.x50,r.real.x50,r.prev.ppv,r.real.ppv,r.prev.fly,r.real.fly,r.real.ovs,r.real.note,
+    /* 10/12: una riga senza `prev` o `real` (dato vecchio o rovinato) faceva morire l'export: le due metà mancanti
+       sono vuote, e le celle escono vuote invece di fermare il file */
+    const P=(r.prev&&typeof r.prev==='object')?r.prev:{}, Q=(r.real&&typeof r.real==='object')?r.real:{};
+    return [timbroRiconciliazione(r.ts),r.nome,P.x50,Q.x50,P.ppv,Q.ppv,P.fly,Q.fly,Q.ovs,Q.note,
       c?(c.date||[]).join(' '):'', c?(c.turni||[]).join(' '):'', c?(c.chi||[]).join(' '):'',
       c?c.foriReg:'', c?c.foriTot:'', cm?c.kgReale:'', cm?c.kgProgReg:'', c?c.scostPct:'',
       /* una riconciliazione salvata prima che questa colonna esistesse resta
@@ -4027,7 +4030,24 @@ function _memoriaStorage() {
 function _leggiJson(st, chiave, vuoto) {
   try { const v = st.getItem(chiave); return v == null || v === "" ? vuoto : JSON.parse(v); } catch (e) { return vuoto; }
 }
-function _scriviJson(st, chiave, valore) {
+/* ⛔ 10/12 — UN CONTENUTO CHE NON SI LEGGE SI PERDEVA AL PRIMO SALVATAGGIO. La lettura di un JSON corrotto risponde
+   vuoto (scelta di sempre, sotto prova, NON toccata qui) — ma poi la scrittura partiva da quel vuoto e ci scriveva
+   sopra: misurato con `genesiVolate` troncato, «Salva la volata» lasciava `[{"id":"n1",…}]` e il testo di prima
+   spariva per sempre. Lo stesso con una forma che il lettore non accetta (un oggetto dove vuole un elenco). Adesso,
+   PRIMA di scrivere, se la chiave contiene qualcosa che il lettore di quella chiave non accetta (`leggibile`), il testo
+   grezzo va in `<chiave>.illeggibile` (con l'ora in coda se una copia c'è già). Per chi usa Genesi non cambia niente
+   di visibile; cambia che quel testo esiste ancora. Che cosa la pagina debba DIRE quando i dati salvati non si leggono
+   è una scelta di prodotto: decisione 94. */
+function _copiaIlleggibile(st, chiave, leggibile) {
+  let grezzo; try { grezzo = st.getItem(chiave); } catch (e) { return null; }
+  if (grezzo == null || grezzo === "") return null;
+  let v, letto = true; try { v = JSON.parse(grezzo); } catch (e) { letto = false; }
+  if (letto && leggibile(v)) return null;
+  let dove = chiave + ".illeggibile";
+  try { if (st.getItem(dove) != null) dove += "." + Date.now(); st.setItem(dove, grezzo); return dove; } catch (e) { return null; }
+}
+function _scriviJson(st, chiave, valore, leggibile) {
+  if (typeof leggibile === "function") _copiaIlleggibile(st, chiave, leggibile);
   try { st.setItem(chiave, JSON.stringify(valore)); return true; } catch (e) { return false; }
 }
 function _nuovoId(prefisso) { return prefisso + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -4126,11 +4146,18 @@ export async function genesiData(opzioni) {
     } catch (e) { /* SDK assente, senza rete, o nessun membro: si resta locale */ }
   }
   const st = o.storage || (typeof globalThis !== "undefined" && globalThis.localStorage) || _memoriaStorage();
-  const elenco = (nome) => { const v = _leggiJson(st, GENESI_CHIAVI[nome].chiave, []); return Array.isArray(v) ? v : []; };
+  /* ⛔ 10/12 — una riga che non è un oggetto (`null`, un numero, una stringa) non è una volata né una riconciliazione:
+     la Home diceva «4 salvate», ne disegnava ZERO e la pagina si fermava su `v.data` di un `null`; la finestra della
+     riconciliazione moriva su `r.prev.x50`. Si lasciano fuori qui, in un posto solo, per tutti i lettori. E siccome
+     un elenco con righe così non è sano, prima della prossima scrittura il suo testo grezzo va nella copia
+     `.illeggibile` (sotto): non si butta via niente, nemmeno la spazzatura. */
+  const oggetto = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  const elencoSano = (v) => Array.isArray(v) && v.every(oggetto);
+  const elenco = (nome) => { const v = _leggiJson(st, GENESI_CHIAVI[nome].chiave, []); return Array.isArray(v) ? v.filter(oggetto) : []; };
   const scriviElenco = (nome, arr) => {
     const t = GENESI_CHIAVI[nome].tetto; const a = arr.slice();
     if (t > 0) while (a.length > t) a.shift();
-    _scriviJson(st, GENESI_CHIAVI[nome].chiave, a); return a;
+    _scriviJson(st, GENESI_CHIAVI[nome].chiave, a, elencoSano); return a;
   };
   const scatto = (slot) => { const v = _leggiJson(st, "genesiCmp" + slot, null); return v && typeof v === "object" ? { ...v, slot } : null; };
   const sito = () => { const s = _leggiJson(st, "genesiSito", null); return s && Array.isArray(s.punti) ? { punti: s.punti, usa: !!s.usa } : GENESI_SITO_VUOTO(); };
@@ -4151,11 +4178,11 @@ export async function genesiData(opzioni) {
       if (nome === "confronti") {
         const slot = slotDi(doc); if (!slot) throw new Error("uno scatto di confronto vuole lo slot A o B");
         const { slot: _s, ...resto } = doc || {};
-        _scriviJson(st, "genesiCmp" + slot, resto); return { id: slot };
+        _scriviJson(st, "genesiCmp" + slot, resto, (v) => !!v && typeof v === "object"); return { id: slot };
       }
       if (nome === "sito") {
         const s = doc && Array.isArray(doc.punti) ? { punti: doc.punti, usa: !!doc.usa } : GENESI_SITO_VUOTO();
-        _scriviJson(st, "genesiSito", s); return { id: "sito" };
+        _scriviJson(st, "genesiSito", s, (v) => !!v && Array.isArray(v.punti)); return { id: "sito" };
       }
       if (!GENESI_CHIAVI[nome]) throw new Error("collezione sconosciuta: " + nome);
       const d = { ...(doc || {}) }; if (d.id == null || d.id === "") d.id = _nuovoId(nome === "volate" ? "v" : "g");

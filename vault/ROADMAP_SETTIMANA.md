@@ -4317,6 +4317,19 @@
   `--controprova=tastiera` (cadono le 2 sulla tastiera). ⚠️ Due falsi rossi del banco stesso, corretti prima di
   committare: due finestre lasciate aperte insieme (nel prodotto non capita) e l'apertura con `click()` da codice, che
   non dà il fuoco al bottone — si apre col fuoco sul bottone e Invio, come fa chi usa la tastiera.
+  **I comandi senza banco, ricontati**: 108 bottoni con un id, 9 mai nominati da un banco — e nessuno è scoperto davvero:
+  quattro aprono solo il selettore di file (i banchi mettono il file nell'input), due sono scorciatoie di altri bottoni
+  coperti («Importa volata» → `fileIn`, «Invia a Deepwork» → `btnExport`), lo strumento «piede» è coperto per meccanismo,
+  «Leggi da Campo» vuole il database vero.
+  **I dati salvati nel browser rovinati** (misurati con un testo troncato, una forma sbagliata, righe che non sono
+  oggetti): (1) con righe `null` la Home diceva «4 salvate», ne disegnava zero e la pagina si fermava; (2) una
+  riconciliazione senza `prev` fermava la sua finestra (e l'export); (3) con un testo che non si legge il primo «Salva
+  la volata» ci scriveva sopra e il testo di prima SPARIVA PER SEMPRE. Ora: le righe che non sono oggetti si lasciano
+  fuori in un posto solo (il lettore del modulo); le due metà mancanti di una riconciliazione sono vuote («—»); e prima
+  di scrivere sopra qualcosa che non si legge, il testo grezzo va in `<chiave>.illeggibile`. La lettura «rovinato →
+  vuoto» resta quella di sempre (scelta scritta, non toccata). Che cosa la Home debba DIRE in quel caso è la **decisione
+  94**. Prove: un blocco asincrono in run-kpi (tre difetti rimessi su copia, cadono tutti) + 1 prova sull'export
+  monco; banco nuovo `genesi-dati-rovinati` (4 prove, controprova 4).
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11678,8 +11691,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **620 esecuzioni** che
-  aprono le pagine in un browser vero, da **286** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **622 esecuzioni** che
+  aprono le pagine in un browser vero, da **287** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

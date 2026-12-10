@@ -595,6 +595,8 @@ const BANCHI = [
   ['finestre di Genesi con Esc · controprova', 'genesi-finestre-esc.mjs', ['--controprova'], true],
   ['finestre di Genesi con Esc · controprova delle guardie', 'genesi-finestre-esc.mjs', ['--controprova=guardie'], true],
   ['finestre di Genesi con Esc · controprova della tastiera', 'genesi-finestre-esc.mjs', ['--controprova=tastiera'], true],
+  ['i dati salvati rovinati non fermano Genesi e non si perdono al primo salvataggio', 'genesi-dati-rovinati.mjs', []],
+  ['dati salvati rovinati di Genesi · controprova', 'genesi-dati-rovinati.mjs', ['--controprova'], true],
   ['«Qualità ridotta» di Genesi non copre un messaggio che si sta leggendo', 'genesi-qualita-non-copre.mjs', []],
   ['qualità che non copre di Genesi · controprova', 'genesi-qualita-non-copre.mjs', ['--controprova'], true],
   ['nel confronto A/B di Genesi una PPV oltre il limite dice «SUPERA» e non va in verde', 'genesi-confronto-ppv.mjs', []],
