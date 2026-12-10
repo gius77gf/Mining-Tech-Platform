@@ -11,10 +11,11 @@
    prima passata di questo banco, a 390 px, «(Ø102 / mm» nell'avviso sotto la tabella del confronto spalla; e,
    allargato agli altri stati, «24 · 1.392 / kg» (320 px) e «lim 15,0 / mm/s» (390) nella finestra del confronto A/B;
    e dallo scatto della Riconciliazione COMPILATA, «+0,8 / mm/s» nello scarto della PPV — che, legato, usciva dalla sua
-   colonna tagliato: per questo lì si chiede anche che lo scarto stia nella colonna. La cura
+   colonna tagliato: per questo lì si chiede anche che lo scarto stia nella colonna. E a 480 px (10/12, da una passata
+   a larghezze intermedie) «PF 0,55 / kg/m³» nel riquadro riassuntivo del 3D: da allora 480 è fra le larghezze. La cura
    è la stessa regola del foglio, salita a funzione esportata (`legaUnita` in genesi-data.js).
 
-   LA DOMANDA, a 320, 360, 390 e 1366 px, in sette stati: la pianta; la pianta coi riquadri aperti (scheda di un foro,
+   LA DOMANDA, a 320, 360, 390, 480 e 1366 px, in sette stati: la pianta; la pianta coi riquadri aperti (scheda di un foro,
    obiettivo di pezzatura, confronto spalla, spalla per foro); la finestra del confronto A/B; il 3D col pannello dei
    parametri; e tre finestre che si aprono dal 3D (Riconciliazione, Legge di sito, Sentinella), ognuna guardata DENTRO
    di sé. La finestra del sismogramma resta fuori di proposito: senza dati d'esempio ha 0 coppie su 65 parole, cioè
@@ -43,6 +44,8 @@ const DIFETTI = [
   // gli scarti della Riconciliazione senza `legaUnita` e la loro colonna che può scendere a zero: «+0,8 / mm/s»
   [PAGINA, "$('ric-d-ppv').innerHTML=legaUnita(riconDelta(prev.ppv,$('ric-ppv').value,'mm/s'));", "$('ric-d-ppv').innerHTML=riconDelta(prev.ppv,$('ric-ppv').value,'mm/s');"],
   [PAGINA, "minmax(0,1fr) minmax(min-content,1.1fr)", "minmax(0,1fr) minmax(0,1.1fr)"],
+  // il riquadro riassuntivo del 3D senza `legaUnita`: a 480 px «PF 0,55 / kg/m³»
+  [PAGINA, "$('infochip').innerHTML = legaUnita(`", "$('infochip').innerHTML = (`"],
   [PAGINA, "\n.nu{white-space:nowrap}", "\n"]];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -90,7 +93,7 @@ const RIGHE = (radice) => {
   }
   return { parole: ps.length, coppie, aCapo };
 };
-for (const W of [320, 360, 390, 1366]) {
+for (const W of [320, 360, 390, 480, 1366]) {
   const ctx = await b.newContext({ viewport: { width: W, height: 860 } });
   const pg = await ctx.newPage(); pg.on("pageerror", (e) => errori.push(e.message));
   await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1"); localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, D);
@@ -157,9 +160,9 @@ for (const W of [320, 360, 390, 1366]) {
   await ctx.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 33;
+const ATTESE = 41;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato unità a schermo (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (quattro larghezze × sette stati, gli scarti della Riconciliazione, gli errori)`);
+console.log(`\nRisultato unità a schermo (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (cinque larghezze × sette stati, gli scarti della Riconciliazione, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
