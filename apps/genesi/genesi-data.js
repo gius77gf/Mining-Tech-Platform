@@ -6586,6 +6586,28 @@ export function poligonoSovrapposto(poly, { cerchi = [], poligoni = [] } = {}){
   return false;
 }
 
+/* ⏱️ 10/12 — I PEZZI ISOLATI DELLE ISOCRONE. Il campo dei tempi si campiona su una griglia di 8 px e si maschera
+   lontano dai fori: su una pianta stretta (390 px) il confine della maschera diventa una scala, e una curva che la
+   sfiora lascia pezzetti staccati — misurati intercettando la tela, 25 pezzi sotto i 12 px a 10 ms (186 px su 7.975),
+   2 al passo automatico; a 1366 px nessuno. `senzaFrammenti` toglie i pezzi CONNESSI (estremi che combaciano entro
+   mezzo pixel) più corti di `minLung`: un pezzo di 3 px non dice niente del tempo, dice solo dove finisce la maschera.
+   Un segmento con un estremo che non è un numero si scarta; una soglia non positiva non scarta niente. */
+export function senzaFrammenti(segs, minLung){
+  if (!Array.isArray(segs)) return [];
+  const m = +minLung;
+  const buoni = segs.filter((s) => Array.isArray(s) && s.length >= 4 && s.slice(0, 4).every((v) => Number.isFinite(+v)));
+  if (!(m > 0)) return buoni;
+  const n = buoni.length, par = Array.from({ length: n }, (_, i) => i);
+  const radice = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  const chiave = (x, y) => Math.round(x * 2) + ',' + Math.round(y * 2);
+  const visto = new Map();
+  buoni.forEach((s, i) => { for (const k of [chiave(s[0], s[1]), chiave(s[2], s[3])]) {
+    if (visto.has(k)) { const a = radice(i), b = radice(visto.get(k)); if (a !== b) par[a] = b; } else visto.set(k, i); } });
+  const lung = new Map();
+  buoni.forEach((s, i) => { const r = radice(i); lung.set(r, (lung.get(r) || 0) + Math.hypot(s[2] - s[0], s[3] - s[1])); });
+  return buoni.filter((s, i) => lung.get(radice(i)) >= m);
+}
+
 /* Il raggio entro cui un tocco PRENDE un foro invece di crearne uno nuovo,
    in px di schermo. Col dito 22 (un bersaglio da 44 px), col mouse o la
    penna 14; ma mai più di metà del passo fra i fori — se no fra due fori

@@ -33336,6 +33336,19 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(S(r, { cerchi: [null], poligoni: [null, [[0, 0]]] }), false, "ostacoli rotti si saltano, non fanno cadere niente");
   });
 
+  test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
+    /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
+       pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */
+    const F = gz15.senzaFrammenti;
+    const linea = [[0, 0, 10, 0], [10, 0, 20, 0], [20, 0, 30, 0]], pezzo = [[50, 50, 53, 50]], pezzo2 = [[60, 60, 64, 61], [64, 61, 68, 62]];
+    eq(F([...linea, ...pezzo, ...pezzo2], 12), linea, "restano i tre segmenti della curva, i due pezzetti (3 e 8,2 px) se ne vanno");
+    eq(F([...linea, ...pezzo], 0).length, 4, "una soglia non positiva non scarta niente");
+    eq(F([[0, 0, 13, 0]], 12).length, 1, "un segmento solo, più lungo della soglia, resta");
+    eq(F([[0, 0, 6, 0], [6.1, 0, 13, 0]], 12).length, 2, "due segmenti i cui estremi combaciano entro mezzo pixel sono un pezzo solo (12,9 px): restano");
+    eq(F([[0, 0, NaN, 0], [0, 0, 20, 0]], 12).length, 1, "un segmento con un estremo che non è un numero si scarta");
+    eq(F(null, 12), [], "niente segmenti: un elenco vuoto, non un errore");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

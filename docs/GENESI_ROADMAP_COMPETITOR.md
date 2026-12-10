@@ -235,6 +235,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        intervallo solo in tutta la pagina, 5–200 kg.
      · le etichette delle isocrone si posavano sui fori (12 su 24 a 10 ms) → rettangolo ruotato contro il cerchio del
        foro, e dove dentro non c'è posto il numero va dove la curva tocca il fronte (`genesi-isocrone-etichette`).
+     · a 390 px le isocrone lasciavano pezzetti staccati (25 a 10 ms) → `senzaFrammenti`, stesso banco.
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

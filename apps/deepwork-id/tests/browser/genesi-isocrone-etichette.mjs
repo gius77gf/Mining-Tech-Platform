@@ -17,7 +17,9 @@
      · nessuna etichetta tocca un foro, un'altra etichetta o le scritte del fronte, e nessuna esce dalla tela;
      · almeno un'etichetta c'è (un banco che non ne trova nessuna non ha guardato niente).
    ⚠️ Le frecce di primo movimento NON sono un ostacolo: fra due file di fori occupano tutto lo spazio, e l'etichetta
-   (fondo pieno, scritta dopo di loro) sopra una freccia si legge; sopra un foro no. */
+   (fondo pieno, scritta dopo di loro) sopra una freccia si legge; sopra un foro no.
+   ⏱️ E una terza domanda, stesso giorno: nessun pezzo di isocrona staccato sotto i 12 px. A 390 px il confine della
+   maschera del campo diventava una scala e lasciava 25 pezzetti a 10 ms (`senzaFrammenti`); a 1366 nessuno. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -35,6 +37,7 @@ const DIFETTI = [
   [PAGINA, "      if(!pr || !dentroTela(pr) || poligonoSovrapposto(pr, { cerchi:cerchiFori, poligoni:messe })) continue;",
            "      if(pos.some(p=>Math.abs(p[0]-c.cx)<38 && Math.abs(p[1]-c.cy)<15)) continue;"],
   [PAGINA, "      if(g.bassa){ ctx.save();", "      if(false){ ctx.save();"],
+  [PAGINA, "  for(let k=0;k<segs.length;k++) segs[k]=senzaFrammenti(segs[k], 12);\n", ""],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -87,6 +90,11 @@ const INTERCETTA = () => {
   const ar = P.arc;
   P.arc = function (x, y, r) { if (tela(this) && r >= 4 && r <= 12) { const m = this.getTransform(); const [cx, cy] = T(m, x, y);
       window.__fori.push([cx, cy, r * Math.hypot(m.a, m.b)]); } return ar.apply(this, arguments); };
+  window.__curve = []; const bp = P.beginPath, mt = P.moveTo, lt = P.lineTo, st = P.stroke;
+  P.beginPath = function () { this.__path = []; return bp.apply(this, arguments); };
+  P.moveTo = function (x, y) { this.__last = [x, y]; return mt.apply(this, arguments); };
+  P.lineTo = function (x, y) { if (this.__path && this.__last) this.__path.push([this.__last[0], this.__last[1], x, y]); this.__last = [x, y]; return lt.apply(this, arguments); };
+  P.stroke = function () { if (tela(this) && Math.abs(this.lineWidth - 1.5) < 0.01 && this.shadowBlur === 5 && this.__path) window.__curve.push(this.__path.slice()); return st.apply(this, arguments); };
   const ft = P.fillText;
   P.fillText = function (t, x, y) { if (tela(this) && (t === "FRONTE — faccia libera" || /^S .* · B /.test(t))) { const m = this.getTransform(), w = this.measureText(t).width;
       const x0 = this.textAlign === "right" ? x - w : this.textAlign === "center" ? x - w / 2 : x;
@@ -111,7 +119,14 @@ const CONTA = () => {
     if (window.__testi.some((Q) => sat(E, Q))) male.push(txt + " su una scritta del fronte");
     if (E.some(([x, y]) => x < 0 || y < 0 || x > cv.width || y > cv.height)) male.push(txt + " fuori dalla tela");
   });
-  return { etichette: et.length, fori: fori.length, testi: window.__testi.length, male };
+  // i pezzi CONNESSI di ogni curva (estremi che combaciano entro mezzo pixel) e quanti sono sotto i 12 px
+  let pezziCorti = 0, curve = 0;
+  for (const sg of window.__curve) { curve++; const nn = sg.length, par = [...Array(nn).keys()]; const rd = (i) => par[i] === i ? i : (par[i] = rd(par[i]));
+    const k = (x, y) => Math.round(x * 2) + "," + Math.round(y * 2), m = new Map();
+    sg.forEach((q, i) => { for (const kk of [k(q[0], q[1]), k(q[2], q[3])]) { if (m.has(kk)) par[rd(i)] = rd(m.get(kk)); else m.set(kk, i); } });
+    const L = new Map(); sg.forEach((q, i) => { const r = rd(i); L.set(r, (L.get(r) || 0) + Math.hypot(q[2] - q[0], q[3] - q[1])); });
+    for (const v of L.values()) if (v < 12) pezziCorti++; }
+  return { etichette: et.length, fori: fori.length, testi: window.__testi.length, male, pezziCorti, curve };
 };
 
 for (const [W, H] of [[1366, 860], [390, 844]]) {
@@ -130,7 +145,7 @@ for (const [W, H] of [[1366, 860], [390, 844]]) {
   await pg.evaluate(() => { const r = document.getElementById("dlIso"); if (r) r.click(); });
   await pg.waitForTimeout(400);
   for (const v of ["0", "10", "20", "50"]) {
-    await pg.evaluate(() => { window.__et = []; window.__fori = []; window.__testi = []; });
+    await pg.evaluate(() => { window.__et = []; window.__fori = []; window.__testi = []; window.__curve = []; });
     await pg.selectOption("#dlIsoStep", v).catch(() => {});
     await pg.waitForTimeout(500);
     const r = await pg.evaluate(CONTA);
@@ -138,15 +153,16 @@ for (const [W, H] of [[1366, 860], [390, 844]]) {
     if (!r.fori) { nonMisurati.push(`${W} px, passo ${passo}: nessun foro intercettato sulla tela`); continue; }
     dice(r.male.length === 0, `⛔ ${W} px, passo ${passo}: nessuna delle ${r.etichette} etichette copre un foro, un'altra etichetta o le scritte del fronte, né esce dalla tela`, r.male.slice(0, 4).join(" · "));
     dice(r.etichette >= 1, `${W} px, passo ${passo}: almeno un'etichetta c'è (${r.etichette})`, JSON.stringify(r));
+    dice(r.curve >= 1 && r.pezziCorti === 0, `${W} px, passo ${passo}: nessun pezzo di isocrona staccato sotto i 12 px (${r.curve} curve)`, `${r.pezziCorti} pezzi corti`);
   }
   dice(errori.length === 0, `${W} px: nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 18;
+const ATTESE = 26;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
-console.log(`\nRisultato etichette delle isocrone di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 larghezze × 4 passi × 2, più gli errori)`);
+console.log(`\nRisultato etichette delle isocrone di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 larghezze × 4 passi × 3, più gli errori)`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
