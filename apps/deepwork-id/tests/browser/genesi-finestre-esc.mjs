@@ -1,0 +1,136 @@
+/* GENESI — LE SEI FINESTRE SI CHIUDONO CON ESC E COL TOCCO FUORI, COME QUELLA DEL CORE (10/12).
+   ─────────────────────────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-finestre-esc.mjs [--porta=9905]
+     node genesi-finestre-esc.mjs --controprova            (toglie il meccanismo: DEVE cadere)
+     node genesi-finestre-esc.mjs --controprova=guardie    (toglie le due guardie: DEVE cadere)
+
+   PERCHÉ ESISTE. Il condiviso chiude `#modal` con Esc e col tocco fuori, come il core; ma le finestre di Genesi sono
+   `.gmodal` — confronto A/B, riconciliazione, Signature-hole, misura dalla foto, legge di sito, volata per Sentinella —
+   e misurate tutte e sei non si chiudevano né con Esc né col tocco fuori: solo col loro «Chiudi».
+
+   LE DOMANDE, a 1366×860, su una volata da 24 fori:
+     · per ognuna delle sei: Esc la chiude; riaperta, un tocco sullo sfondo la chiude;
+     · un trascinamento cominciato DENTRO la finestra e finito sullo sfondo NON la chiude;
+     · con la conferma condivisa aperta SOPRA una finestra di Genesi, Esc chiude solo la conferma;
+     · nessun errore di pagina.
+   ⚠️ FUORI PERIMETRO, DICHIARATO: «con un blocco a metà nella misura dalla foto Esc non chiude» non è provato qui (il
+   disegno di un blocco vuole una foto e i tocchi sulla tela). */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const MODO = (process.argv.find((a) => a.startsWith("--controprova")) || "").split("=")[1] || (process.argv.includes("--controprova") ? "tutto" : null);
+const CONTROPROVA = !!MODO;
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9905;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+/* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci], due controprove — senza il meccanismo, e senza le due guardie */
+const PAGINA = "apps/genesi/genesi.html";
+const TUTTI = {
+  tutto: [[PAGINA, "(function(){\n  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')]", "(function(){ return;\n  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')]"]],
+  guardie: [[PAGINA, "const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;\n    const m=aperta();", "const m=aperta();"],
+            [PAGINA, "if(e.target===m && partito===m) chiudi(m);", "if(e.target===m) chiudi(m);"]],
+};
+const DIFETTI = MODO ? (TUTTI[MODO] || []) : [];
+if (MODO && !TUTTI[MODO]) { console.error(`✗ controprova sconosciuta: ${MODO}`); process.exit(2); }
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    let t = null;
+    for (const [file, da, a] of DIFETTI) {
+      if (!p.endsWith(file)) continue;
+      if (t === null) t = corpo.toString("utf8");
+      if (t.includes(da)) { colpiti.add(da); t = t.split(da).join(a); }
+    }
+    if (t !== null) corpo = Buffer.from(t, "utf8");
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che riusa la porta di un altro misura la sua copia. */
+const SEGNO = join(R, "__genesi-finestre-esc-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-finestre-esc-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+
+let ok = 0, ko = 0;
+const nonMisurati = [];
+const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
+
+console.log(`\n════════ Genesi: le finestre si chiudono con Esc e col tocco fuori${CONTROPROVA ? " · controprova " + MODO : ""} ════════`);
+
+const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard",
+  innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, incl: 0,
+  sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
+const errori = [];
+const ctx = await b.newContext({ viewport: { width: 1366, height: 860 } });
+const pg = await ctx.newPage();
+pg.on("pageerror", (e) => errori.push(e.message));
+await pg.addInitScript((dd) => { localStorage.setItem("genesiDisclaimerV1", "1");
+  localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, D);
+await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+await pg.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]') && !document.getElementById("splash"), null, { timeout: 20000 }).catch(() => {});
+await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+await pg.waitForFunction(() => window.__genesi && window.__genesi.D2 && window.__genesi.D2.holes.length === 24, null, { timeout: 15000 }).catch(() => {});
+const visibile = (m) => pg.evaluate((id) => { const x = document.getElementById(id); return !!x && getComputedStyle(x).display !== "none"; }, m);
+const apri = async (ap, m) => { await pg.evaluate((a) => { const x = document.getElementById(a); if (x) x.click(); }, ap); await pg.waitForTimeout(250); return visibile(m); };
+const FINESTRE = [["cmpShow", "cmpModal", "confronto A/B"], ["riconOpen", "riconModal", "riconciliazione"], ["sigOpen", "sigModal", "Signature-hole"],
+  ["fotoOpen", "fotoModal", "misura dalla foto"], ["sitoOpen", "sitoModal", "legge di sito"], ["sentOpen", "sentModal", "volata per Sentinella"]];
+for (const [ap, m, nome] of FINESTRE) {
+  if (!(await apri(ap, m))) { nonMisurati.push(`«${nome}» non si è aperta`); continue; }
+  await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+  const dopoEsc = await visibile(m);
+  if (dopoEsc) await pg.evaluate((id) => { document.getElementById(id).style.display = "none"; }, m);
+  if (!(await apri(ap, m))) { nonMisurati.push(`«${nome}» non si è riaperta`); continue; }
+  await pg.mouse.click(6, 6); await pg.waitForTimeout(200);
+  const dopoFuori = await visibile(m);
+  if (dopoFuori) await pg.evaluate((id) => { document.getElementById(id).style.display = "none"; }, m);
+  dice(!dopoEsc && !dopoFuori, `⛔ «${nome}»: si chiude con Esc e col tocco sullo sfondo`, JSON.stringify({ dopoEsc, dopoFuori }));
+}
+/* il trascinamento: comincia sul titolo della finestra e finisce sullo sfondo */
+if (await apri("sitoOpen", "sitoModal")) {
+  const r = await pg.evaluate(() => { const c = document.querySelector("#sitoModal h3, #sitoModal .gmodal-card") || document.querySelector("#sitoModal").firstElementChild; const q = c.getBoundingClientRect(); return { x: q.x + 30, y: q.y + 20 }; });
+  await pg.mouse.move(r.x, r.y); await pg.mouse.down(); await pg.mouse.move(6, 6, { steps: 5 }); await pg.mouse.up(); await pg.waitForTimeout(200);
+  dice(await visibile("sitoModal"), "⛔ un trascinamento cominciato dentro e finito sullo sfondo NON chiude la finestra");
+  /* la conferma condivisa sopra: Esc chiude solo lei */
+  await pg.evaluate(() => { if (typeof window.chiedi === "function") window.chiedi("Prova del banco?", () => {}); });
+  await pg.waitForTimeout(300);
+  const conferma = await pg.evaluate(() => { const x = document.getElementById("modal"); return !!x && x.classList.contains("show"); });
+  if (!conferma) nonMisurati.push("la conferma condivisa non si è aperta sopra la finestra");
+  else {
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(250);
+    const r2 = await pg.evaluate(() => ({ conferma: document.getElementById("modal").classList.contains("show"), finestra: getComputedStyle(document.getElementById("sitoModal")).display !== "none" }));
+    dice(!r2.conferma && r2.finestra, "⛔ con la conferma condivisa aperta sopra, Esc chiude solo la conferma e la finestra resta", JSON.stringify(r2));
+  }
+} else nonMisurati.push("la legge di sito non si è aperta per le prove sulle guardie");
+dice(errori.length === 0, "nessun errore di pagina", errori[0]);
+
+await b.close(); srv.close();
+const ATTESE = 9;
+if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
+console.log(`\nRisultato finestre di Genesi con Esc e tocco fuori: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
+if (CONTROPROVA) {
+  const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
+  console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
+  const minimo = MODO === "tutto" ? 6 : 2;
+  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= minimo && ok + ko === ATTESE;
+  console.log(buona ? `✔ CONTROPROVA OK: senza ${MODO === "tutto" ? "il meccanismo" : "le guardie"} il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
+  process.exit(buona ? 0 : 1);
+}
+process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

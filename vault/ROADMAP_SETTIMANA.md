@@ -4297,7 +4297,19 @@
   riconosce «Distance» e «Event Date» — la data non ha una tendina, e non riconosciuta faceva dire «200 senza una data
   leggibile». Premuto «Importa le righe»: 200 referti, periodo dal 01/05 al 28/05. 1 prova (+2 asserzioni sulla data);
   tre difetti rimessi su copia, cadono uno per uno. Vicini: frasi-limite 42, legge-sito-referto 8,
-  legge-sito-etichetta 13 — zero KO. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
+  legge-sito-etichetta 13 — zero KO.
+  **Le sei finestre di Genesi non si chiudevano con Esc né col tocco fuori** (confronto A/B, riconciliazione,
+  Signature-hole, misura dalla foto, legge di sito, volata per Sentinella): misurate tutte e sei, si chiudevano solo
+  col loro «Chiudi». Il condiviso guarda solo la finestra `#modal`, mentre quelle di Genesi sono `.gmodal`; il core chiude
+  la sua con tutt'e due — e la struttura va identica al core. Ora Esc e il tocco sullo sfondo premono il «Chiudi»
+  della finestra, con tre cautele: con la conferma condivisa sopra, Esc chiude solo lei; un trascinamento cominciato
+  dentro e finito fuori non chiude; con un blocco a metà nella misura dalla foto, Esc non chiude. Banco nuovo
+  `genesi-finestre-esc` (9 prove; due controprove: senza il meccanismo cadono 6, senza le guardie cadono le 2 sulle
+  guardie). Vicini: struttura 18, colonna-progetto 74, finestre-piede 36, frase-sopra-le-finestre 6, tasti-3d 9,
+  maglia-assente 40 — zero KO.
+  Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
+  disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
+  niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
   lunghi vanno a capo, «50 salvate» — a posto.
   **E «Powder factor» dove la scheda dice «Consumo specifico (powder factor)»**: il nome era stato deciso il 17/09
   (G40, banco `genesi-vocabolario-voladura`), ma la riga del confronto A/B e quella del report erano rimaste indietro.
@@ -11656,8 +11668,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **616 esecuzioni** che
-  aprono le pagine in un browser vero, da **285** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **619 esecuzioni** che
+  aprono le pagine in un browser vero, da **286** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

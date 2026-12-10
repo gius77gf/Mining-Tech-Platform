@@ -4819,6 +4819,29 @@ $('meshIn').onchange = e=>{ if(e.target.files[0]) loadFrontMeshFile(e.target.fil
    diverse per lo stesso puntatore. Quale delle due tenere è una domanda di
    colore, e sta nell'unità B. */
 dwUiAggancia({ alone: '.hg-item' });
+/* ⛔ 10/12 — LE SEI FINESTRE DI GENESI NON SI CHIUDEVANO NÉ CON ESC NÉ COL TOCCO FUORI. Il condiviso (`dwUiAggancia`)
+   guarda solo `#modal`; le finestre di Genesi sono `.gmodal` (confronto A/B, riconciliazione, Signature-hole, misura
+   dalla foto, legge di sito, volata per Sentinella) e ognuna si chiudeva SOLO col suo «Chiudi». Misurato su tutte e
+   sei: Esc niente, tocco fuori niente. Il core chiude la sua con tutt'e due, e la struttura va identica al core.
+   Si preme il «Chiudi» della finestra (`<nome>Close`), così ogni pulizia che fa quel bottone avviene uguale. Tre
+   cautele: con la conferma condivisa (`#modal`) aperta sopra, Esc chiude SOLO lei (questo ascoltatore gira in
+   cattura, prima di quello condiviso, e si fa da parte); un trascinamento cominciato DENTRO la finestra e finito
+   fuori non è un tocco fuori (si guarda dove è partito il dito); e nella misura dalla foto, con un blocco a metà,
+   Esc non chiude la finestra. */
+(function(){
+  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')].filter(m=>getComputedStyle(m).display!=='none'); return v.length?v[v.length-1]:null; };
+  const chiudi=m=>{ const b=document.getElementById(m.id.replace(/Modal$/,'Close')); if(b) b.click(); else m.style.display='none'; };
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape') return;
+    const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;
+    const m=aperta(); if(!m) return;
+    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length) return;
+    e.preventDefault(); chiudi(m);
+  }, true);
+  let partito=null;
+  document.addEventListener('pointerdown',e=>{ partito=e.target; }, true);
+  for(const m of document.querySelectorAll('.gmodal')) m.addEventListener('click',e=>{ if(e.target===m && partito===m) chiudi(m); });
+})();
 
 /* ===== Confronto A/B tra progetti (A10): snapshot KPI in localStorage ===== */
 /* ⏱️ 28/11 (B3): il corpo è salito nel modulo come `kpiVolata`. Qui resta la raccolta di ciò che solo la pagina sa:
