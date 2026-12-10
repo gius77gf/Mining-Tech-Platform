@@ -1,4 +1,4 @@
-/* GENESI — L'ETICHETTA DEL LIMITE NELLA LEGGE DI SITO NON FINISCE SOTTO I REFERTI (10/12).
+/* GENESI — LE DUE SCRITTE DELLA LEGGE DI SITO («limite», «questa volata») NON FINISCONO SOTTO REFERTI E RETTE (10/12).
    ─────────────────────────────────────────────────────────────────────────────────────────
    Uso:
      node genesi-legge-sito-etichetta.mjs [--porta=9885]
@@ -15,6 +15,11 @@
      · la scritta del limite non tocca nessun pallino;
      · non la attraversa né la retta al 95° né quella media (solo il tratto dentro il riquadro, il resto è ritagliato);
      · resta accanto alla SUA riga (entro 14 px) e dentro il riquadro del diagramma;
+   e con una volata salvata a 40 m dal recettore (la sua distanza scalata cade a sinistra di tutti i referti, dove le
+   rette della legge salgono fino in cima — misurato: 2 rette sopra «questa volata» a 390 e a 1366 px):
+     · la scritta «questa volata» non tocca pallini né rette;
+     · resta accanto alla SUA linea verticale (entro 8 px) e dentro il riquadro;
+     · non si sovrappone alla scritta del limite;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -30,6 +35,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "const [lx,la,ly]=scelto?posti[scelto.indice]:", "const [lx,la,ly]=scelto?posti[0]:"],
+  [PAGINA, "ora=sc?postiOra[sc.indice]:", "ora=sc?postiOra[0]:"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -118,10 +124,59 @@ for (const L of [390, 1366]) {
   dice(m.distRiga !== null && m.distRiga <= 14 && m.nelRiquadro === true, `${L} px: la scritta resta accanto alla sua riga rossa (${m.distRiga === null ? "?" : m.distRiga.toFixed(1)} px) e dentro il riquadro`, JSON.stringify(m));
   await ctx.close();
 }
+const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard",
+  innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, incl: 0,
+  sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 40, perRow: 12, file: 2 };
+for (const L of [390, 1366]) {
+  console.log(`\n· ${L} px, 40 referti e una volata a 40 m dal recettore`);
+  const ctx = await b.newContext({ viewport: { width: L, height: L < 600 ? 844 : 900 } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errori.push(L + ": " + e.message));
+  await pg.addInitScript(([p, dd]) => { localStorage.setItem("genesiDisclaimerV1", "1");
+    localStorage.setItem("genesiSito", JSON.stringify({ usa: true, punti: p }));
+    localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Prova", data: "2026-07-12", sintesi: "24 fori", design: dd }])); }, [PUNTI, D]);
+  await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pg.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]') && !document.getElementById("splash"), null, { timeout: 20000 }).catch(() => {});
+  await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
+  await pg.waitForFunction(() => window.__genesi && window.__genesi.D2 && window.__genesi.D2.holes.length === 24, null, { timeout: 15000 }).catch(() => {});
+  await pg.evaluate(() => { const x = document.getElementById("sitoOpen"); if (x) x.click(); });
+  await pg.waitForFunction(() => [...document.querySelectorAll("#sitoModal svg text")].some((t) => t.textContent === "questa volata"), null, { timeout: 8000 }).catch(() => {});
+  const m = await pg.evaluate(() => {
+    const svg = document.querySelector("#sitoModal svg"); if (!svg) return null;
+    const T = [...svg.querySelectorAll("text")], ora = T.find((t) => t.textContent === "questa volata");
+    const lim = T.find((t) => t.getAttribute("fill") === "#ef5350" && /^limite /.test(t.textContent));
+    if (!ora) return null;
+    const bb = ora.getBBox(), bl = lim ? lim.getBBox() : null;
+    const cerchi = [...svg.querySelectorAll("circle")].map((c) => [+c.getAttribute("cx"), +c.getAttribute("cy"), +c.getAttribute("r")]);
+    const tocca = cerchi.filter(([x, y, r]) => { const nx = Math.max(bb.x, Math.min(x, bb.x + bb.width)), ny = Math.max(bb.y, Math.min(y, bb.y + bb.height));
+      return Math.hypot(x - nx, y - ny) < r; }).length;
+    const clip = svg.querySelector("clipPath rect"), cr = clip ? { x: +clip.getAttribute("x"), y: +clip.getAttribute("y"), w: +clip.getAttribute("width"), h: +clip.getAttribute("height") } : null;
+    const rette = [...svg.querySelectorAll("path")].filter((p) => /#ffab00|255,213,79/.test(p.getAttribute("stroke") || ""));
+    let attraversa = 0;
+    for (const p of rette) { const n = p.getTotalLength();
+      for (let s = 0; s <= n; s += 1) { const q = p.getPointAtLength(s);
+        if (cr && (q.x < cr.x || q.x > cr.x + cr.w || q.y < cr.y || q.y > cr.y + cr.h)) continue;
+        if (q.x >= bb.x - 1 && q.x <= bb.x + bb.width + 1 && q.y >= bb.y - 1 && q.y <= bb.y + bb.height + 1) { attraversa++; break; } } }
+    const linea = [...svg.querySelectorAll("line")].find((l) => /134,176,216/.test(l.getAttribute("stroke") || ""));
+    const xOra = linea ? +linea.getAttribute("x1") : null;
+    const distLinea = xOra === null ? null : Math.min(Math.abs(bb.x - xOra), Math.abs(bb.x + bb.width - xOra));
+    const nelRiquadro = cr ? bb.x >= cr.x - 1 && bb.x + bb.width <= cr.x + cr.w + 1 && bb.y >= cr.y - 1 && bb.y + bb.height <= cr.y + cr.h + 1 : null;
+    const sovrapposte = bl ? !(bb.x + bb.width <= bl.x || bl.x + bl.width <= bb.x || bb.y + bb.height <= bl.y || bl.y + bl.height <= bb.y) : false;
+    return { tocca, attraversa, rette: rette.length, cerchi: cerchi.length, distLinea, nelRiquadro, sovrapposte, bb: [bb.x, bb.y, bb.width].map((v) => Math.round(v)) };
+  });
+  if (!m) { nonMisurati.push(`${L} px: con la volata a 40 m la scritta «questa volata» non è comparsa (la MIC non si è calcolata?)`); await ctx.close(); continue; }
+  if (m.cerchi < 40 || m.rette < 2) { nonMisurati.push(`${L} px: ${m.cerchi} pallini e ${m.rette} rette — la scena non è quella costruita`); await ctx.close(); continue; }
+  console.log(`  («questa volata» a ${JSON.stringify(m.bb)})`);
+  dice(m.tocca === 0 && m.attraversa === 0, `⛔ ${L} px: «questa volata» non tocca pallini né rette della legge`, `${m.tocca} pallini, ${m.attraversa} rette`);
+  dice(m.distLinea !== null && m.distLinea <= 8 && m.nelRiquadro === true, `${L} px: «questa volata» resta accanto alla sua linea (${m.distLinea === null ? "?" : m.distLinea.toFixed(1)} px) e dentro il riquadro`, JSON.stringify(m));
+  dice(m.sovrapposte === false, `${L} px: «questa volata» e la scritta del limite non si sovrappongono`, JSON.stringify(m));
+  await ctx.close();
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 7;
+const ATTESE = 13;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato etichetta del limite nella legge di sito: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {

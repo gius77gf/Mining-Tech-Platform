@@ -5842,32 +5842,39 @@ function sitoGrafico(P,f){
     g+='<line x1="'+ml+'" y1="'+y.toFixed(1)+'" x2="'+(W-mr)+'" y2="'+y.toFixed(1)+'" stroke="rgba(255,255,255,.07)"/>'
       +'<text x="'+(ml-6)+'" y="'+(y+3.2).toFixed(1)+'" fill="rgba(255,255,255,.45)" font-size="'+fsT+'" text-anchor="end">'+_sitoNum(v)+'</text>'; }
   /* limite di norma e distanza scalata del progetto in corso */
-  /* la scritta della volata in corso sta in alto accanto alla sua linea (o, se la volata non si colloca, in basso a
-     sinistra); quella del limite non ha più un posto fisso: lo sceglie `postoMenoAffollato` qui sotto, contando
-     anche queste due fra gli ostacoli (10/12) */
+  /* ⛔ 10/12 — LE DUE SCRITTE DEL DIAGRAMMA NON HANNO PIÙ UN POSTO FISSO. Il limite stava sempre in alto a sinistra,
+     dove la legge scende e si ammucchiano i referti con la PPV più alta (misurato con 40 referti: 2 pallini e 2 rette
+     sulla scritta a 390 px); «questa volata» stava sempre in alto accanto alla sua linea, e con la volata vicina al
+     recettore (40–75 m) ci passavano sopra le rette della legge. Per ognuna quattro posti, e vince quello che tocca
+     meno pallini, rette e scritte (`postoMenoAffollato`, nel modulo); a parità resta il primo, cioè il posto di
+     sempre. Prima si colloca la volata (accanto alla SUA linea), poi il limite, che conta anche lei fra gli ostacoli.
+     La larghezza del testo è una stima (0,56 em per lettera), con un pixel di margine per parte. */
   const xOra=sdOra===null?null:X(Math.log10(sdOra)), oraDx = (xOra!==null && xOra > W*.72) ? -6 : 5;
+  const yLim=lim===null?null:Y(Math.log10(lim)), hEt=fsL+2;
+  const _seg=(x1,y1,x2,y2)=>rettangoloRuotato((x1+x2)/2,(y1+y2)/2,Math.hypot(x2-x1,y2-y1),2,Math.atan2(y2-y1,x2-x1));
+  const _rett=(x,a,y,w)=>rettangoloRuotato(a==='end'?x-w/2:x+w/2, y-fsL*.3, w, hEt, 0);
+  const pallini=P.map(p=>[X(Math.log10(p.d/Math.sqrt(p.w))), Y(Math.log10(p.ppv)), 5]), rette=[];
+  if(f && !f.errore) for(const int of [f.lnK, f.lnK+1.645*f.s]){ const y1=int/Math.LN10+f.pend*xlo, y2=int/Math.LN10+f.pend*xhi;
+    rette.push(_seg(X(xlo),Y(y1),X(xhi),Y(y2))); }
+  let ora=null, ingombroOra=[];
+  if(xOra!==null){
+    const wOra=13*fsL*.56+2, lati=oraDx<0?['end','start']:['start','end'];
+    const postiOra=[[lati[0],mt+11],[lati[1],mt+11],[lati[0],H-mb-6],[lati[1],H-mb-6]]
+      .map(([a,y])=>[xOra+(a==='end'?-6:5),a,y]).filter(([x,a])=>a==='end'?x-wOra>=ml:x+wOra<=W-mr);
+    const sc=postoMenoAffollato(postiOra.map(([x,a,y])=>_rett(x,a,y,wOra)),
+      { cerchi:pallini, poligoni:yLim===null?rette:rette.concat([_seg(ml,yLim,W-mr,yLim)]) });
+    ora=sc?postiOra[sc.indice]:[xOra+oraDx, oraDx<0?'end':'start', mt+11];
+    ingombroOra=[_rett(ora[0],ora[1],ora[2],wOra), _seg(xOra,mt,xOra,H-mb)];
+  } else ingombroOra=[_rett(ml+4,'start',H-mb-6,56*fsL*.56+2)];
   /* la riga rossa del limite si disegna solo se il limite esiste; se manca lo
      dice una scritta, invece di lasciare il diagramma senza spiegazione */
   if(lim===null){
     g+='<text x="'+(ml+4)+'" y="'+(mt+11)+'" fill="#ef5350" font-size="'+fsL+'">soglia non calcolabile: frequenza del recettore illeggibile</text>';
   } else {
-    const yLim=Y(Math.log10(lim)), tLim='limite '+_sitoNum(lim)+' mm/s';
-    /* ⛔ 10/12 — il posto della scritta non è più fisso in alto a sinistra: lì la legge scende e si ammucchiano i
-       referti con la PPV più alta (e la retta al 95° ci passa in mezzo). Quattro posti — sopra o sotto la riga, a
-       sinistra o a destra — e vince quello che tocca meno pallini, rette e scritte (`postoMenoAffollato`, nel
-       modulo); a parità resta il primo, cioè il posto di sempre. La larghezza del testo è una stima (0,56 em per
-       lettera), con un pixel di margine per parte. */
-    const wLim=tLim.length*fsL*.56+2, hLim=fsL+2, ostacoli={ cerchi:[], poligoni:[] };
-    for(const p of P) ostacoli.cerchi.push([X(Math.log10(p.d/Math.sqrt(p.w))), Y(Math.log10(p.ppv)), 5]);
-    const _seg=(x1,y1,x2,y2)=>rettangoloRuotato((x1+x2)/2,(y1+y2)/2,Math.hypot(x2-x1,y2-y1),2,Math.atan2(y2-y1,x2-x1));
-    if(f && !f.errore) for(const int of [f.lnK, f.lnK+1.645*f.s]){ const y1=int/Math.LN10+f.pend*xlo, y2=int/Math.LN10+f.pend*xhi;
-      ostacoli.poligoni.push(_seg(X(xlo),Y(y1),X(xhi),Y(y2))); }
-    if(xOra===null){ const wNo=56*fsL*.56+2; ostacoli.poligoni.push(rettangoloRuotato(ml+4+wNo/2,H-mb-6-fsL*.3,wNo,hLim,0)); }
-    else { ostacoli.poligoni.push(_seg(xOra,mt,xOra,H-mb));
-      const wOra=13*fsL*.56+2; ostacoli.poligoni.push(rettangoloRuotato(xOra+oraDx+(oraDx<0?-wOra/2:wOra/2),mt+11-fsL*.3,wOra,hLim,0)); }
+    const tLim='limite '+_sitoNum(lim)+' mm/s', wLim=tLim.length*fsL*.56+2;
     const posti=[[ml+4,'start',yLim-5],[ml+4,'start',yLim+12],[W-mr-4,'end',yLim-5],[W-mr-4,'end',yLim+12]]
       .filter(([,,y])=>y-fsL>=mt && y<=H-mb-2);
-    const scelto=postoMenoAffollato(posti.map(([x,a,y])=>rettangoloRuotato(a==='end'?x-wLim/2:x+wLim/2, y-fsL*.3, wLim, hLim, 0)), ostacoli);
+    const scelto=postoMenoAffollato(posti.map(([x,a,y])=>_rett(x,a,y,wLim)), { cerchi:pallini, poligoni:rette.concat(ingombroOra) });
     const [lx,la,ly]=scelto?posti[scelto.indice]:[ml+4,'start',yLim>mt+16?yLim-5:yLim+12];
     g+='<line x1="'+ml+'" y1="'+yLim.toFixed(1)+'" x2="'+(W-mr)+'" y2="'+yLim.toFixed(1)+'" stroke="#ef5350" stroke-width="1.2" stroke-dasharray="6 4"/>'
       +'<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" fill="#ef5350" font-size="'+fsL+'" text-anchor="'+la+'">'+tLim+'</text>';
@@ -5879,7 +5886,7 @@ function sitoGrafico(P,f){
     g+='<text x="'+(ml+4)+'" y="'+(H-mb-6)+'" fill="#86b0d8" font-size="'+fsL+'">questa volata non è collocabile: la MIC non è calcolabile</text>';
   } else {
     g+='<line x1="'+xOra.toFixed(1)+'" y1="'+mt+'" x2="'+xOra.toFixed(1)+'" y2="'+(H-mb)+'" stroke="rgba(134,176,216,.7)" stroke-width="1.1" stroke-dasharray="3 4"/>'
-      +'<text x="'+(xOra+oraDx).toFixed(1)+'" y="'+(mt+11)+'" fill="#86b0d8" font-size="'+fsL+'" text-anchor="'+(oraDx<0?'end':'start')+'">questa volata</text>';
+      +'<text x="'+ora[0].toFixed(1)+'" y="'+ora[2]+'" fill="#86b0d8" font-size="'+fsL+'" text-anchor="'+ora[1]+'">questa volata</text>';
   }
   /* le due rette: media (tratteggiata) e progetto al 95° (piena). Ritagliate
      sul riquadro, altrimenti su pendenze forti finiscono sopra le etichette

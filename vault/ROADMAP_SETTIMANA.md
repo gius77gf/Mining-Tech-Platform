@@ -4257,7 +4257,13 @@
   sinistra/destra) contando gli ostacoli: `postoMenoAffollato` nel modulo, costruita sulle due funzioni già scritte
   per le isocrone; a parità resta il posto di sempre. Banco nuovo `genesi-legge-sito-etichetta` (7 prove, con
   `getBBox` dell'SVG; controprova: col posto fisso cadono 4). Vicini: legge-sito-referto 8, numeri-tranquilli 40,
-  foglio-in-cava 57 — zero KO. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
+  foglio-in-cava 57 — zero KO.
+  **E la seconda scritta dello stesso diagramma, «questa volata»**: con la volata vicina al recettore (40–75 m) la sua
+  distanza scalata cade a sinistra di tutti i referti, dove le rette della legge salgono fino in cima — misurato su sei
+  distanze: a 40 m 2 rette sopra la scritta (390 e 1366 px), a 60 m 1, a 75 m 1 a 1366. Pallini mai. Adesso anche lei
+  sceglie fra quattro posti accanto alla SUA linea (in alto o in basso, di qua o di là) e il limite la conta fra gli
+  ostacoli. Tutte e sei le distanze a zero; scatto a 40 m guardato. Il banco ha una seconda scena (13 prove,
+  controprova 6 cadute con due difetti rimessi). Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
   lunghi vanno a capo, «50 salvate» — a posto.
   **E «Powder factor» dove la scheda dice «Consumo specifico (powder factor)»**: il nome era stato deciso il 17/09
   (G40, banco `genesi-vocabolario-voladura`), ma la riga del confronto A/B e quella del report erano rimaste indietro.
