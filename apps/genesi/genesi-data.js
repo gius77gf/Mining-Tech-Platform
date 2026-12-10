@@ -6420,7 +6420,9 @@ export function scegliDaCatalogo(catalogo, id, indiceRipiego){
    mano sono pure: prendono un oggetto di catalogo `e` e tornano solo HTML,
    nessuno stato del progetto. */
 export function esplCardHtml(e){ const specs=[];
-  if(e.densita_gcc!=null) specs.push(gfix(e.densita_gcc,2)+' g/cc');   // 03/09: «0.82 g/cc» accanto a «3,8k m/s» — la virgola la scrive gfix, come per la VOD
+  /* 10/12 — «g/cm³», l'unità del sistema internazionale che si scrive in italiano: «g/cc» era la sola notazione
+     anglosassone sullo schermo di Genesi (03/09: la virgola la scrive gfix, come per la VOD). */
+  if(e.densita_gcc!=null) specs.push(gfix(e.densita_gcc,2)+' g/cm³');
   if(e.vod_ms!=null) specs.push(gfix(e.vod_ms/1000,1)+'k m/s VOD');
   if(e.rws_pct!=null) specs.push('RWS '+e.rws_pct);
   if(e.rbs_pct!=null) specs.push('RBS '+e.rbs_pct);

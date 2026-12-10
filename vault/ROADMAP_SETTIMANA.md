@@ -4067,6 +4067,9 @@
   destra, 1,2–1,6:1 anche contando la sua ombra (un alone più forte arrivava a 1,7). Ha avuto lo stesso fondo
   (11,6:1). Il banco l'ha presa per prima come un falso: nascondeva l'elemento intero, fondo compreso, e misurava
   la scatola coi suoi angoli arrotondati — adesso spegne solo le lettere e misura il rettangolo del testo (13 prove).
+  Scatti delle finestre «Approfondimento» (esplosivo, innesco) a 320: leggibili; la densità era scritta «g/cc», la
+  sola notazione anglosassone sullo schermo di Genesi — ora «g/cm³» (prove in run-kpi aggiornate). Pianta 2D: il
+  solo testo senza fondo è il nome, su sfondo scuro (14,6 / 9,4 / 5,9). Giri mirati su `genesi-nome,genesi-hud`: 8/0.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

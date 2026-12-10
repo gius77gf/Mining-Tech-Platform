@@ -29103,13 +29103,13 @@ console.log("\n— Campo: i file che escono —");
       rws_pct: 100, rbs_pct: 100, acqua: "Nulla", applicazione: "Carica di colonna",
       pro: "Costo minimo", contro: "Zero resistenza", costo: "Base (1,0x)" };
     const html = v.esplCardHtml(e);
-    ok(html.includes('<span>0,82 g/cc</span>'), "la densità con la virgola italiana");
+    ok(html.includes('<span>0,82 g/cm³</span>'), "la densità con la virgola italiana e l'unità del sistema internazionale (g/cm³, non «g/cc»)");
     ok(html.includes('<span>3,8k m/s VOD</span>'), "la VOD in km/s, un decimale");
     ok(html.includes('<span>RWS 100</span>') && html.includes('<span>RBS 100</span>'), "RWS e RBS");
     ok(html.includes('<div class="es-app">Carica di colonna</div>'), "l'applicazione");
     ok(html.includes('<span class="es-costo">Base (1,0x)</span>'), "il costo in coda");
     const minimo = v.esplCardHtml({ nome: "X", tipo: "Y", acqua: "Buona", pro: "P", contro: "C" });
-    ok(!minimo.includes("g/cc") && !minimo.includes("VOD") && !minimo.includes("RWS") && !minimo.includes("RBS"),
+    ok(!minimo.includes("g/cm³") && !minimo.includes("VOD") && !minimo.includes("RWS") && !minimo.includes("RBS"),
       "⛔ senza densità/VOD/RWS/RBS non si inventa uno zero: le righe spariscono, non restano a 0");
     ok(minimo.includes('<div class="es-app"></div>') && minimo.includes('<span class="es-costo"></span>'),
       "applicazione e costo assenti restano vuoti, non «undefined»");
