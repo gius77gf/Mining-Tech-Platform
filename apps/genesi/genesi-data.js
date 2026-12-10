@@ -6336,7 +6336,10 @@ export function _sigSpark(comp,steps){
   let mx=1e-9; for(let i=0;i<steps;i++){ const v=Math.abs(comp[i]); if(v>mx) mx=v; }
   let d='',j=0;
   for(let i=0;i<steps;i+=st){ const x=(i/steps)*W, y=Hh/2-(comp[i]/mx)*(Hh/2-4); d+=(j++?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
-  return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:80px;background:rgba(0,0,0,.25);border-radius:8px"><line x1="0" y1="'+(Hh/2)+'" x2="'+W+'" y2="'+(Hh/2)+'" stroke="rgba(255,255,255,.15)"/><path d="'+d+'" fill="none" stroke="#ffd54f" stroke-width="1.2"/></svg>';
+  /* ⏱️ 10/12 — `preserveAspectRatio="none"`: col rapporto fisso 560×90 dentro un riquadro alto 80 px, a 1366 px il
+     tracciato occupava 498 px su 634 e lasciava due fasce vuote ai lati (a 390 px no). Allungato in orizzontale, e
+     `vector-effect` tiene lo spessore della linea uguale in tutte e due le direzioni. */
+  return '<svg viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" style="width:100%;height:80px;background:rgba(0,0,0,.25);border-radius:8px"><line x1="0" y1="'+(Hh/2)+'" x2="'+W+'" y2="'+(Hh/2)+'" stroke="rgba(255,255,255,.15)" vector-effect="non-scaling-stroke"/><path d="'+d+'" fill="none" stroke="#ffd54f" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>';
 }
 export function _ppvBaseHtml(pv){
   return _rEsc(pv.testo) + (pv.avvisi.length

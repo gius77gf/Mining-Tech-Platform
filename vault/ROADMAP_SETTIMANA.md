@@ -4134,6 +4134,11 @@
   Ricerca di fianco (`research_notes/Etichette delle isocrone in pianta/mondo.md`): le convenzioni lette (USGS, Esri)
   sono etichetta sulla linea o al suo capo, con un alone, nella posizione libera più vicina — quello che fa adesso la
   pianta; come i concorrenti evitino i fori non lo dice nessuna fonte aperta (lacuna dichiarata). Niente da cambiare.
+  Gli altri strati della pianta (relief, energia, rete d'innesco, MIC) a 390 e 1366, intercettando ogni scritta della
+  tela: nessuna copre un foro; scatti guardati, legende leggibili. Censimento statico dei campi letti con `||`: tutti
+  difesi a monte (le guardie, o un cursore che non scende a zero). La finestra **Signature-hole** con un'onda caricata:
+  a 1366 il tracciato stava in 498 px su 634, centrato con due fasce vuote (rapporto fisso dell'SVG dentro un riquadro
+  alto 80 px) → `preserveAspectRatio="none"` e la linea che non si ingrossa; prova in run-kpi. A 390 già pieno.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

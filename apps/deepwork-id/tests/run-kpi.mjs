@@ -29020,6 +29020,9 @@ console.log("\n— Campo: i file che escono —");
     ok(/<path d="M0.0 45.0L112.0 24.5L224.0 86.0L336.0 24.5L448.0 45.0"/.test(svg), "il tracciato: il picco −4 tocca il fondo (86), +2 sta a metà strada (24,5)");
     ok(/<path d="M0.0 45.0L112.0 45.0L224.0 45.0L336.0 45.0L448.0 45.0"/.test(v._sigSpark(new Float64Array(5), 5)), "un composito tutto a zero è una riga piatta, non un NaN (il picco parte da 1e-9)");
     eq((v._sigSpark(new Float64Array(2400).fill(1), 2400).match(/[ML]/g) || []).length, 240, "sopra i 240 campioni si campiona: 2.400 passi → 240 punti");
+    /* ⏱️ 10/12: a 1366 px il tracciato occupava 498 px su 634 (rapporto fisso dentro un riquadro alto 80) */
+    ok(/preserveAspectRatio="none"/.test(svg), "la miniatura riempie la larghezza del riquadro, non resta centrata con due fasce vuote");
+    eq((svg.match(/vector-effect="non-scaling-stroke"/g) || []).length, 2, "e la linea dello zero e il tracciato non si ingrossano allungandola");
   });
   test("⛔ Genesi · _ppvBaseHtml: il testo della provenienza e gli avvisi col grassetto sul CAPO, tutto sfuggito", () => {
     eq(v._ppvBaseHtml({ testo: "legge di sito", avvisi: [] }), "legge di sito", "senza avvisi solo il testo");
