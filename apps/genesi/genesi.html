@@ -2067,7 +2067,10 @@ view.appendChild(hudNord);
 const hudScala=document.createElement('div');
 hudScala.id='hudScala';
 hudScala.style.cssText='position:absolute;bottom:14px;right:16px;color:#ffd54f;font:600 11px/1.2 sans-serif;text-align:center;pointer-events:none;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,.8)';
-hudScala.innerHTML='<div style="height:5px;border:1px solid #ffab00;border-top:none"></div><span style="display:block;margin-top:2px"></span>';
+/* 10/12 — la scritta della scala ha un fondo suo, come il nome in alto a sinistra: sul terreno chiaro, anche contando
+   l'ombra, i pixel intorno alle lettere davano 1,2–1,6:1 (banco genesi-nome-sulla-scena). Un alone più forte non
+   bastava (1,3–1,7): l'ombra lascia scoperto il bordo delle lettere. La stanghetta resta sul terreno: è un disegno. */
+hudScala.innerHTML='<div style="height:5px;border:1px solid #ffab00;border-top:none"></div><span style="display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);text-shadow:none"></span>';
 view.appendChild(hudScala);
 const _hudBar=hudScala.children[0], _hudTxt=hudScala.children[1];
 let _hudLast=0;

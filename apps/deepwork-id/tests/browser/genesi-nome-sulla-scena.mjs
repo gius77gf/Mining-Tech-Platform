@@ -2,7 +2,7 @@
    ────────────────────────────────────────────────────────────────────────
    Uso:
      node genesi-nome-sulla-scena.mjs [--porta=9846]
-     node genesi-nome-sulla-scena.mjs --controprova   (toglie il fondo del nome nella scena: DEVE cadere)
+     node genesi-nome-sulla-scena.mjs --controprova   (toglie il fondo del nome e quello della scala: DEVE cadere)
 
    PERCHÉ ESISTE. Da uno scatto della scena a fine sparo a 1366 px: «DEEPWORK» stava sul cielo chiaro a contrasto
    1,84–2,28 e «simulatore di volate · v0.1» a 1,02–1,19, cioè invisibile. Era l'unico elemento sopra la scena senza
@@ -15,6 +15,10 @@
    rettangolo — la direzione prudente. A 700 e 1366 px (sotto i 631 il nome sparisce e resta il segno), prima e dopo
    lo sparo (il cielo cambia con la polvere). E una domanda di geometria: col suo fondo il blocco non deve coprire il
    pannello dei parametri, che parte poco sotto (la prima stesura lo copriva di 8 px).
+   E LA SCALA (stesso giorno, dal censimento dei testi senza fondo sopra la scena: era l'unico altro). La sua ombra
+   di 2 px non bastava: misurato con un righello che la conta — testo trasparente con l'ombra ancora disegnata, i
+   pixel entro 2 px dalle lettere — dava 1,2–1,6:1, e un alone più forte 1,3–1,7. Quel righello è severo e non so
+   quanto sbagli, quindi la cura è un fondo pieno, che questo banco misura senza ambiguità.
    ⚠️ Se la scena non si apre, il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -28,7 +32,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   // il nome senza il suo fondo nella scena: com'era fino al 10/12
-  [PAGINA, "body.scr-sim #brand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 14px 2px 6px}", ""]];
+  [PAGINA, "body.scr-sim #brand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 14px 2px 6px}", ""],
+  // e la scritta della scala senza il suo fondo
+  [PAGINA, "padding:1px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);text-shadow:none", "padding:1px 6px"]];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -68,10 +74,19 @@ for (const W of [700, 1366]) {
   if (!scena) { nonMisurati.push(`${W} px: la scena 3D col nome non si è aperta`); await ctx.close(); continue; }
   await pg.waitForTimeout(2500);
   const misura = async (sel) => {
-    const info = await pg.evaluate((s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); const c = getComputedStyle(e).color; e.style.visibility = "hidden"; return { r: { x: r.left, y: r.top, width: r.width, height: r.height }, c }; }, sel);
+    /* si spengono SOLO le lettere (colore trasparente, ombra spenta, anche nei figli): il fondo dell'elemento resta. La
+       prima stesura usava visibility:hidden, che nasconde anche un fondo messo sullo stesso elemento — e accusava la
+       scala, il cui fondo sta proprio lì, di stare sul terreno nudo. */
+    const info = await pg.evaluate((s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); const c = getComputedStyle(e).color;
+      const st = document.createElement("style"); st.id = "__spegni"; st.textContent = `${s}, ${s} * { color: transparent !important; text-shadow: none !important; }`; document.head.appendChild(st);
+      /* il rettangolo del TESTO, non della scatola: bordo e margine interno fuori. Se il fondo sta sull'elemento
+         stesso (la scala), i suoi angoli arrotondati lascerebbero dentro la misura pixel di terreno nudo. */
+      const cs = getComputedStyle(e), px = (k) => parseFloat(cs[k]) || 0;
+      const x = r.left + px("borderLeftWidth") + px("paddingLeft"), y = r.top + px("borderTopWidth") + px("paddingTop");
+      return { r: { x, y, width: r.right - px("borderRightWidth") - px("paddingRight") - x, height: r.bottom - px("borderBottomWidth") - px("paddingBottom") - y }, c }; }, sel);
     if (!info.r.width) return null;
     const png = (await pg.screenshot({ clip: info.r })).toString("base64");
-    await pg.evaluate((s) => { document.querySelector(s).style.visibility = ""; }, sel);
+    await pg.evaluate(() => document.getElementById("__spegni").remove());
     return pg.evaluate(async ({ png, c }) => {
       const im = new Image(); im.src = "data:image/png;base64," + png; await im.decode();
       const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height; const x = cv.getContext("2d"); x.drawImage(im, 0, 0);
@@ -84,7 +99,7 @@ for (const W of [700, 1366]) {
   };
   for (const momento of ["prima dello sparo", "dopo lo sparo"]) {
     if (momento === "dopo lo sparo") { await pg.evaluate(() => document.getElementById("play").click()); await pg.waitForTimeout(6000); }
-    for (const [sel, nome] of [["#brand h1", "«DEEPWORK GENESI»"], ["#brand .tag", "«simulatore di volate»"]]) {
+    for (const [sel, nome] of [["#brand h1", "«DEEPWORK GENESI»"], ["#brand .tag", "«simulatore di volate»"], ["#hudScala span", "la scritta della scala"]]) {
       const m = await misura(sel);
       if (!m) { if (sel === "#brand .tag" && W <= 760) continue; nonMisurati.push(`${W} px · ${momento}: ${nome} non ha un rettangolo da misurare`); continue; }
       dice(m.pixel > 200 && m.peggiore >= SOGLIA, `⛔ ${W} px · ${momento}: ${nome} contro i pixel veri dietro di sé, nel caso peggiore ${String(m.peggiore).replace(".", ",")}:1 (soglia ${String(SOGLIA).replace(".", ",")}, ${m.pixel} pixel letti)`, JSON.stringify(m));
@@ -98,9 +113,9 @@ for (const W of [700, 1366]) {
   await ctx.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 9;
+const ATTESE = 13;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nome sulla scena (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (a 700 il titolo due volte, a 1366 titolo e riga due volte, il pannello a due larghezze, gli errori)`);
+console.log(`\nRisultato nome sulla scena (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (a 700 titolo e scala due volte, a 1366 titolo, riga e scala due volte, il pannello a due larghezze, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

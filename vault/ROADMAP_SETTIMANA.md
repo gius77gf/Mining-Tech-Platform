@@ -4063,6 +4063,10 @@
   pixel veri (testo nascosto, sfondo letto da uno scatto), perché i banchi del contrasto dietro il 3D non trovano
   niente. Adesso ha il fondo `var(--panel)` di tutti gli altri comandi della scena (13,7 e 5,4), col segno a 32 px
   perché il blocco non copra il pannello dei parametri; banco nuovo `genesi-nome-sulla-scena` (9 prove).
+  Censiti poi tutti i testi senza fondo sopra la scena (390 e 1366): l'unico altro era la **scala** in basso a
+  destra, 1,2–1,6:1 anche contando la sua ombra (un alone più forte arrivava a 1,7). Ha avuto lo stesso fondo
+  (11,6:1). Il banco l'ha presa per prima come un falso: nascondeva l'elemento intero, fondo compreso, e misurava
+  la scatola coi suoi angoli arrotondati — adesso spegne solo le lettere e misura il rettangolo del testo (13 prove).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
