@@ -6458,11 +6458,32 @@ export function vibrazionePerBurden(righe, geom, seqOpz, sito){
    Tutte e tre entrate identiche (vecchie estratte da HEAD accanto alle
    nuove, 20.000 casi ciascuna → 0 divergenze). `fmtT`, il quarto pezzo di
    questa fetta, è salito in `genesi-formato.js` perché scrive un numero. */
+/* ⛔ 10/12 — IL TRACCIATO DEL COMPOSITO PRENDEVA UN CAMPIONE OGNI `st` E BUTTAVA GLI ALTRI. Con un'onda vera (4.000
+   campioni a 0,5 ms sommati su 24 fori: 5.136 campioni) il passo era 21, cioè un punto ogni 10,5 ms — sotto la
+   frequenza di Nyquist di un'onda a 40 Hz (periodo 25 ms). Il disegno mostrava un'onda più lenta che non c'è, saltava
+   i picchi (misurato: picco disegnato 90% del vero a 40 Hz, 85% a 80 Hz) e trasformava un rumore minuscolo e periodico
+   in una deriva che saliva in fondo al tracciato. `puntiMinMax` è la decimazione dei visori d'onda: per ogni fetta
+   tiene il campione più basso e quello più alto, nell'ordine in cui vengono — il picco si disegna sempre, e la forma
+   non inventa frequenze. Fino a due punti per fetta si tengono tutti; un valore che non è un numero si salta. */
+export function puntiMinMax(valori, n, secchi){
+  const N = Math.max(0, Math.min(n | 0, valori ? valori.length : 0)), B = Math.max(1, secchi | 0), out = [];
+  if (!N) return out;
+  if (N <= 2 * B) { for (let i = 0; i < N; i++) if (Number.isFinite(valori[i])) out.push(i); return out; }
+  for (let b = 0; b < B; b++) {
+    const a = Math.floor(b * N / B), z = Math.floor((b + 1) * N / B);
+    let iMin = -1, iMax = -1;
+    for (let i = a; i < z; i++) { const v = valori[i]; if (!Number.isFinite(v)) continue;
+      if (iMin < 0 || v < valori[iMin]) iMin = i; if (iMax < 0 || v > valori[iMax]) iMax = i; }
+    if (iMin < 0) continue;
+    if (iMin === iMax) out.push(iMin); else if (iMin < iMax) out.push(iMin, iMax); else out.push(iMax, iMin);
+  }
+  return out;
+}
 export function _sigSpark(comp,steps){
-  const W=560,Hh=90,st=Math.max(1,Math.floor(steps/240));
+  const W=560,Hh=90;
   let mx=1e-9; for(let i=0;i<steps;i++){ const v=Math.abs(comp[i]); if(v>mx) mx=v; }
   let d='',j=0;
-  for(let i=0;i<steps;i+=st){ const x=(i/steps)*W, y=Hh/2-(comp[i]/mx)*(Hh/2-4); d+=(j++?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+  for(const i of puntiMinMax(comp,steps,240)){ const x=(i/steps)*W, y=Hh/2-(comp[i]/mx)*(Hh/2-4); d+=(j++?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
   /* ⏱️ 10/12 — `preserveAspectRatio="none"`: col rapporto fisso 560×90 dentro un riquadro alto 80 px, a 1366 px il
      tracciato occupava 498 px su 634 e lasciava due fasce vuote ai lati (a 390 px no). Allungato in orizzontale, e
      `vector-effect` tiene lo spessore della linea uguale in tutte e due le direzioni. */

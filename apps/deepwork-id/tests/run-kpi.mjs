@@ -33437,6 +33437,23 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(righe[2][7], "boh", "e il «boh» della gittata esce come testo, non come cella vuota né come zero");
   });
 
+  test("⛔ Genesi · puntiMinMax: il tracciato del composito non salta i picchi e non inventa un'onda più lenta (10/12)", () => {
+    /* _sigSpark prendeva un campione ogni `st` (21 per un'onda vera di 4.000 campioni sommata su 24 fori): un punto ogni
+       10,5 ms, sotto Nyquist per un'onda a 40 Hz — picco disegnato al 90% del vero, 85% a 80 Hz, e una deriva finta in
+       fondo. Ora per ogni fetta il minimo e il massimo, nell'ordine in cui vengono. */
+    const M = gz15.puntiMinMax;
+    eq(M([1, 5, -2, 3, 0, 9, -9, 2, 4, 1], 10, 2), [1, 2, 5, 6], "due fette: (max 5, min -2) e (max 9, min -9), in ordine di tempo");
+    eq(M([1, 2, 3], 3, 240), [0, 1, 2], "pochi campioni: si tengono tutti");
+    eq(M([], 0, 10), [], "niente campioni: niente punti");
+    eq(M(null, 5, 10), [], "niente elenco: niente punti, non un errore");
+    eq(M([1, NaN, 3, NaN, NaN, NaN], 6, 2), [0, 2], "un valore che non è un numero si salta, e una fetta tutta illeggibile non dà punti");
+    eq(M(new Float64Array(2400).fill(1), 2400, 240).length, 240, "una fetta piatta dà un punto solo");
+    /* il caso del difetto: un picco isolato a un indice che il passo fisso saltava (2.400 campioni, passo 10, picco al 1001) */
+    const comp = new Float64Array(2400); comp[1001] = 5;
+    ok(M(comp, 2400, 240).includes(1001), "il picco isolato è fra i punti");
+    ok(/L[0-9.]+ 4\.0/.test(gz15._sigSpark(comp, 2400)), "⛔ e _sigSpark lo disegna in cima (y = 4,0), non lo salta");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */
