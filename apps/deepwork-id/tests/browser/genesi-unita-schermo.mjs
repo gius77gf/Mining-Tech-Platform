@@ -9,7 +9,9 @@
    Una sonda sulle righe, dopo lo scatto della tabella del confronto spalla, ha trovato nel riquadro «Carica per un
    obiettivo di pezzatura» «oggi 58,0 / kg/foro» e «~11,0 / mm/s» a 320 px, e «58,0 / kg/foro» perfino a 1366; e alla
    prima passata di questo banco, a 390 px, «(Ø102 / mm» nell'avviso sotto la tabella del confronto spalla; e,
-   allargato agli altri stati, «24 · 1.392 / kg» (320 px) e «lim 15,0 / mm/s» (390) nella finestra del confronto A/B. La cura
+   allargato agli altri stati, «24 · 1.392 / kg» (320 px) e «lim 15,0 / mm/s» (390) nella finestra del confronto A/B;
+   e dallo scatto della Riconciliazione COMPILATA, «+0,8 / mm/s» nello scarto della PPV — che, legato, usciva dalla sua
+   colonna tagliato: per questo lì si chiede anche che lo scarto stia nella colonna. La cura
    è la stessa regola del foglio, salita a funzione esportata (`legaUnita` in genesi-data.js).
 
    LA DOMANDA, a 320, 360, 390 e 1366 px, in sette stati: la pianta; la pianta coi riquadri aperti (scheda di un foro,
@@ -38,6 +40,9 @@ const DIFETTI = [
   [PAGINA, "box.innerHTML=legaUnita('<table class=\"cb-tab\"><caption>", "box.innerHTML=('<table class=\"cb-tab\"><caption>"],
   [PAGINA, "+legaUnita(r[1])+'</div>'", "+r[1]+'</div>'"],
   [PAGINA, "+legaUnita(r[2])+'</div>'", "+r[2]+'</div>'"],
+  // gli scarti della Riconciliazione senza `legaUnita` e la loro colonna che può scendere a zero: «+0,8 / mm/s»
+  [PAGINA, "$('ric-d-ppv').innerHTML=legaUnita(riconDelta(prev.ppv,$('ric-ppv').value,'mm/s'));", "$('ric-d-ppv').innerHTML=riconDelta(prev.ppv,$('ric-ppv').value,'mm/s');"],
+  [PAGINA, "minmax(0,1fr) minmax(min-content,1.1fr)", "minmax(0,1fr) minmax(0,1.1fr)"],
   [PAGINA, "\n.nu{white-space:nowrap}", "\n"]];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -128,19 +133,28 @@ for (const W of [320, 360, 390, 1366]) {
   giudica("3D col pannello dei parametri", await pg.evaluate(RIGHE), 5);
   // tre finestre del 3D, una alla volta (ognuna si chiude prima di aprire la successiva). I minimi sono le coppie
   // contate DENTRO la finestra il 09/12 (3, 1, 7): la domanda guarda la finestra, non la pagina dietro di lei.
-  for (const [id, fin, nome, minimo] of [["riconOpen", "riconModal", "Riconciliazione", 3], ["sitoOpen", "sitoModal", "Legge di sito", 1], ["sentOpen", "sentModal", "Sentinella", 6]]) {
+  for (const [id, fin, nome, minimo] of [["riconOpen", "riconModal", "Riconciliazione", 6], ["sitoOpen", "sitoModal", "Legge di sito", 1], ["sentOpen", "sentModal", "Sentinella", 6]]) {
     await pg.evaluate((x) => { const e = document.getElementById(x); if (e) e.click(); }, id);
     const aperta = await pg.waitForFunction((f) => getComputedStyle(document.getElementById(f)).display !== "none", fin, { timeout: 5000 }).then(() => true, () => false);
     if (!aperta) nonMisurati.push(`${W} px: la finestra «${nome}» non si è aperta`);
-    else { await pg.waitForTimeout(300); giudica(`finestra «${nome}»`, await pg.evaluate(RIGHE, fin), minimo); }
+    else {
+      // la Riconciliazione si guarda COMPILATA: gli scarti nascono solo quando c'è un valore reale da confrontare
+      if (fin === "riconModal") {
+        for (const [c, v] of [["ric-x50", "31,5"], ["ric-ppv", "7,2"], ["ric-fly", "85"]]) { await pg.fill("#" + c, v); await pg.locator("#" + c).dispatchEvent("input"); await pg.locator("#" + c).blur(); }
+        await pg.waitForTimeout(300);
+        const sc = await pg.evaluate(() => ["ric-d-x50", "ric-d-ppv", "ric-d-fly"].map((id) => { const e = document.getElementById(id), s = e && e.querySelector("span"); if (!s) return id + ": vuoto"; const fuori = s.getBoundingClientRect().right - e.getBoundingClientRect().right; const ng = e.closest("div[style*=grid-template-columns]"); return fuori > 0.5 ? `${id}: esce di ${Math.round(fuori)} px` : (ng && ng.scrollWidth > ng.clientWidth + 0.5 ? `griglia ${ng.scrollWidth} in ${ng.clientWidth}` : ""); }).filter(Boolean));
+        dice(sc.length === 0, `⛔ ${W} px · Riconciliazione compilata: i tre scarti stanno nella loro colonna e la griglia non scorre di lato`, sc.join(" · "));
+      }
+      await pg.waitForTimeout(300); giudica(`finestra «${nome}»${fin === "riconModal" ? " compilata" : ""}`, await pg.evaluate(RIGHE, fin), minimo);
+    }
     await pg.evaluate(() => document.querySelectorAll(".gmodal").forEach((m) => { m.style.display = "none"; }));
   }
   await ctx.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 29;
+const ATTESE = 33;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato unità a schermo (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (quattro larghezze × sette stati, gli errori)`);
+console.log(`\nRisultato unità a schermo (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (quattro larghezze × sette stati, gli scarti della Riconciliazione, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

@@ -5383,7 +5383,10 @@ async function riconRender(){
   body.innerHTML=
     _riconCampoHtml()
     +'<div style="color:var(--mut);font-size:12px;margin-bottom:10px;">Dopo lo sparo inserisci i valori <b>misurati</b> per confrontarli con la previsione della volata corrente (dalla Scheda validatori). Verde = scostamento &lt;15%, giallo &lt;35%, rosso oltre.</div>'
-    +'<div style="display:grid;grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(0,1.1fr);gap:6px 8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto;">'
+    /* 09/12 — la colonna dello scarto non scende sotto il suo contenuto più stretto (`min-content`): legato
+       «+0,8 mm/s» non va più a capo, e a 320 px con `minmax(0,…)` usciva dalla colonna tagliato. Misurato: 59,6 px
+       e niente fuori, e la griglia smette di scorrere di lato (era 242 in 238). */
+    +'<div style="display:grid;grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(min-content,1.1fr);gap:6px 8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto;">'
     +'<div style="color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Metrica</div><div style="color:#ffd54f;font-weight:700" title="Previsto">Prev.</div><div style="color:#ffd54f;font-weight:700">Reale</div><div style="color:#ffd54f;font-weight:700">Scarto</div>'
     +'<div style="color:var(--mut)">X50 pezzatura</div><div>'+gnum(prev.x50,1)+' cm</div><div><input id="ric-x50" class="ric-in" type="text" inputmode="decimal" min="0"><span class="ric-u">cm</span></div><div id="ric-d-x50">—</div>'
     +'<div style="color:var(--mut)">PPV vibrazione</div><div>'+gnum(prev.ppv,1)+' mm/s</div><div><input id="ric-ppv" class="ric-in" type="text" inputmode="decimal" min="0" step="0.1"><span class="ric-u">mm/s</span></div><div id="ric-d-ppv">—</div>'
@@ -5461,7 +5464,8 @@ async function riconRender(){
           +(r.campo.colonnaEsito&&r.campo.nMisfire?' · <b style="color:#ef5350">⚠️ '+_ricPlur(r.campo.nMisfire,'misfire','misfire')+'</b>':'')+'</span>':'')
         +(r.real.note?' · '+_rEsc(r.real.note):'')+'</div>').join('')
       +'</div>'):'<div style="margin-top:12px;color:var(--mut);font-size:12px;">Nessuna riconciliazione salvata: inserisci i valori reali e premi “Salva”.</div>');
-  const upd=()=>{ $('ric-d-x50').innerHTML=riconDelta(prev.x50,$('ric-x50').value,'cm'); $('ric-d-ppv').innerHTML=riconDelta(prev.ppv,$('ric-ppv').value,'mm/s'); $('ric-d-fly').innerHTML=riconDelta(prev.fly,$('ric-fly').value,'m'); };
+  /* 09/12 — `legaUnita`: a 320 px lo scarto della PPV usciva «+0,8 / mm/s» (scatto della finestra compilata) */
+  const upd=()=>{ $('ric-d-x50').innerHTML=legaUnita(riconDelta(prev.x50,$('ric-x50').value,'cm')); $('ric-d-ppv').innerHTML=legaUnita(riconDelta(prev.ppv,$('ric-ppv').value,'mm/s')); $('ric-d-fly').innerHTML=legaUnita(riconDelta(prev.fly,$('ric-fly').value,'m')); };
   ['ric-x50','ric-ppv','ric-fly'].forEach(id=>{ if($(id)) $(id).addEventListener('input',upd); });
   _ricX50Da=null;
   if($('ric-usa-misure')) $('ric-usa-misure').onclick=()=>{ if(!_measDist) return;

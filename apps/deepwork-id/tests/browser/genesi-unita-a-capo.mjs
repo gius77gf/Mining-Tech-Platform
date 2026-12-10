@@ -40,8 +40,8 @@ const DIFETTI = [
   ["'<tr><td>'+_legaUnita(esc(r[0]))+'</td><td>'+_legaUnita(r[1])+'</td></tr>'",
    "'<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td></tr>'"],
   /* e nella finestra della Riconciliazione la colonna «Prev.» com'era fino al 02/12: a 320 px «6,4 / mm/s» */
-  ["grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(0,1.1fr)",
-   "grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr)"],
+  ["grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(min-content,1.1fr)",
+   "grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) minmax(min-content,1.1fr)"],
 ];
 
 const colpiti = new Set();

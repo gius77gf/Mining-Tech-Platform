@@ -4053,6 +4053,11 @@
   l'assolveva perché valeva l'etichetta che la avvolge; ma per un campo che apre un selettore (data, ora, colore)
   toccare l'etichetta dà solo il fuoco, come per una tendina: adesso non vale più (`genesi-colonna-progetto`, che
   col solo difetto rimesso cade proprio lì, a 430 e 320 px).
+  Dallo scatto della **Riconciliazione compilata** a 320 px: lo scarto della PPV «+0,8 / mm/s» andava a capo; legato
+  con `legaUnita` usciva dalla sua colonna tagliato, perché la colonna poteva scendere a zero (`minmax(0,…)`). Con
+  `minmax(min-content,…)` ci sta (59,6 px) e la griglia smette anche di scorrere di lato (era 242 in 238). Il banco
+  delle unità a schermo guarda la finestra compilata e chiede che gli scarti stiano nella colonna (33 prove; i due
+  difetti tolti uno alla volta cadono ognuno sulla sua prova).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
