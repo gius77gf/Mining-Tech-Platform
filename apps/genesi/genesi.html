@@ -1702,7 +1702,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, senzaFrammenti, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, senzaFrammenti, nomeSequenza, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -3593,7 +3593,7 @@ function updateInfochip(){
      «—», che accanto a «kg/m³» si legge «non lo so» e non «zero». */
   const pfVal = fr ? fr.pf : fragKuzRam({ kg:P.kg, vol:SPALLA*INTERASSE*P.prof,
     A:rockFactorA().A, RWS:Math.max(8,((selEsplosivo()&&selEsplosivo().rws_pct)||100)) }).pf;
-  const _sqL={riga:'riga per riga',diagonale:'diagonale',vcut:'V-cut',box:'box'}[D2.sequenza]||'diagonale';
+  const _sqL=nomeSequenza(D2.sequenza)||'diagonale';
   const _inL=(typeof selInnesco==='function'&&selInnesco())?selInnesco().short:'Nonel';
   const _rkL=(typeof selRoccia==='function'&&selRoccia())?selRoccia().nome.split(' ')[0]:'';
   /* ⚠️ «PF — kg/m³» si legge come un refuso, non come una non-misurabilità:
@@ -6944,7 +6944,7 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
     /* `_ricPlur` (cioè `conta` di `shared/`) e non più `gnum + plurale`: dal
        09/08 il raggruppamento lo fa la funzione condivisa, quindi la copia a
        mano che stava qui non serve più. */
-    if(typeof toast==='function') toast('✓ Piano XML importato: '+_ricPlur(pos.length,'foro','fori')+' · B '+gfix(D2.B,2)+'×S '+gfix(D2.S,2)+' · '+D2.sequenza+' · '+((selInnesco()||{}).short||D2.innesco)
+    if(typeof toast==='function') toast('✓ Piano XML importato: '+_ricPlur(pos.length,'foro','fori')+' · B '+gfix(D2.B,2)+'×S '+gfix(D2.S,2)+' · '+(nomeSequenza(D2.sequenza)||D2.sequenza)+' · '+((selInnesco()||{}).short||D2.innesco)
       +((_pf && _pf.riportati) ? ' · '+_pf.riportati+' '+plurale(_pf.riportati,'foro con valori suoi','fori con valori loro') : '')
       +(_pfPersi ? ' — ⚠ '+_pfPersi+' '+plurale(_pfPersi,'valore per foro NON riportato','valori per foro NON riportati')+': la maglia rigenerata non ha un foro in quella posizione, o il valore non è ammesso' : '')
       +(_senzaPos ? ' — ⚠ '+_ricPlur(_senzaPos,'foro','fori')+' senza una posizione leggibile, '+(_senzaPos>1?'lasciati':'lasciato')+' fuori' : '')
@@ -8387,13 +8387,19 @@ function renderInspector(){
   /* G4 — il ritardo di questo foro si può mettere a mano: capita di doverlo
      spostare nella sequenza per una frattura, un vuoto, un edificio vicino. */
   const aMano = h.tMano!=null;
+  const _tempoCampo=(t)=>(t===null||t===undefined||t===''||!Number.isFinite(+t)) ? '' : perCampo(+t,1);
   const ritTx='<div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
     +'<span style="color:var(--mut2);font-size:12px">ritardo</span>'
-    +'<input id="diRit" type="text" inputmode="decimal" step="1" min="0" max="20000" value="'+perCampo(h.tDet||0,1)+'" style="width:78px" title="Millisecondi dall\'innesco del primo foro">'
+    /* ⏱️ 10/12 — UN TEMPO CHE NON SI SA NON È «0». Con il ritardo del progetto illeggibile `tDet` è null (l'apertura lo
+       dice: «un valore non si legge: ritardo tra fori»), e qui la casella scriveva 0 ms con accanto «dallo schema
+       «diagonale»», come se lo schema l'avesse calcolato: il primo foro della volata, a vederlo. Vuota, e lo dice. */
+    +'<input id="diRit" type="text" inputmode="decimal" step="1" min="0" max="20000" value="'+_tempoCampo(h.tDet)+'" placeholder="non calcolabile" style="width:78px" title="Millisecondi dall\'innesco del primo foro">'
     +'<span style="color:var(--mut2);font-size:12px">ms</span>'
     +(aMano
-      ? '<span style="color:#ffd54f;font-size:11.5px">a mano · calcolato '+fmtMs(h.tCalc||0)+' ms</span><button class="btn sm" id="diRitAuto" style="padding:2px 8px">↺ calcolato</button>'
-      : '<span style="color:var(--mut2);font-size:11.5px">dallo schema «'+(D2.sequenza||'diagonale')+'»</span>')
+      ? '<span style="color:#ffd54f;font-size:11.5px">a mano · calcolato '+(_tempoCampo(h.tCalc)===''?'non calcolabile':fmtMs(h.tCalc)+' ms')+'</span><button class="btn sm" id="diRitAuto" style="padding:2px 8px">↺ calcolato</button>'
+      : (_tempoCampo(h.tDet)===''
+        ? '<span style="color:#ffca28;font-size:11.5px">non calcolabile: manca un ritardo del progetto</span>'
+        : '<span style="color:var(--mut2);font-size:11.5px">dallo schema «'+(nomeSequenza(D2.sequenza)||D2.sequenza||'diagonale')+'»</span>'))
     +'</div>';
   /* G34bis (13/09) — la coordinata x del foro, in chiaro: prima si leggeva
      solo "spalla" (my, la distanza dal fronte) e "vicino" (la distanza dal
@@ -8477,9 +8483,9 @@ function renderInspector(){
      il massimo dichiarato non lo faceva rispettare nessuno. */
   const ri=$('diRit');
   if(ri) ri.onchange=()=>{
-    if(foriBloccati()){ ri.value=perCampo(h.tDet||0,1); return; }
+    if(foriBloccati()){ ri.value=_tempoCampo(h.tDet); return; }
     const _lr={ min:+ri.min, max:+ri.max, unita:'ms' }, _rr=gEsito(ri.value, _lr);
-    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr)); ri.value=perCampo(h.tDet||0,1); return; }
+    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr)); ri.value=_tempoCampo(h.tDet); return; }
     const v=_rr.valore;
     d2PushUndo(); h.tMano=+v.toFixed(1);
     computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();

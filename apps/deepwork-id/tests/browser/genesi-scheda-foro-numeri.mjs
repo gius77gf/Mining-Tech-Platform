@@ -29,9 +29,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] */
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
-  [PAGINA, `    const _lr={ min:+ri.min, max:+ri.max, unita:'ms' }, _rr=gEsito(ri.value, _lr);\n    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr)); ri.value=perCampo(h.tDet||0,1); return; }\n    const v=_rr.valore;`,
+  [PAGINA, `    const _lr={ min:+ri.min, max:+ri.max, unita:'ms' }, _rr=gEsito(ri.value, _lr);\n    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr)); ri.value=_tempoCampo(h.tDet); return; }\n    const v=_rr.valore;`,
     `    const v=+String(ri.value).replace(',','.');\n    if(!isFinite(v)||v<0){ toast('Il ritardo è un numero di millisecondi, da zero in su'); ri.value=h.tDet||0; return; }`],
-  [PAGINA, `min="0" max="20000" value="'+perCampo(h.tDet||0,1)+'" style="width:78px"`, `min="0" max="20000" value="'+(h.tDet||0)+'" style="width:78px"`],
+  [PAGINA, `min="0" max="20000" value="'+_tempoCampo(h.tDet)+'" placeholder="non calcolabile" style="width:78px"`, `min="0" max="20000" value="'+(h.tDet||0)+'" placeholder="non calcolabile" style="width:78px"`],
   [PAGINA, `    const _rx=gEsito(dx.value, { migliaia:false });\n    if(!_rx.ok){ toast(messaggioNumero(_rx, 'la posizione lungo la fila', { unita:'m' })); dx.value=gfix(h.mx,2); return; }\n    const v=_rx.valore;`,
     `    const v=+String(dx.value).replace(',','.');\n    if(!isFinite(v)){ toast('La posizione lungo la fila è un numero, in metri'); dx.value=gfix(h.mx,2); return; }`],
   [PAGINA, `    const _ly={ migliaia:false, min:0.3, unita:'m' }, _ry=gEsito(dy.value, _ly);\n    if(!_ry.ok){ toast(_ry.motivo==='sotto-minimo' ? 'La spalla è la distanza dal fronte: un numero da 0,3 m in su' : messaggioNumero(_ry, 'la spalla del foro', _ly)); dy.value=gfix(h.my,2); return; }\n    const v=_ry.valore;`,

@@ -5428,7 +5428,7 @@ export function foglioReportVolata(progetto, daPagina){
      campo dimenticato, non come «non si può contare». Su un foglio che si
      porta in cava la differenza è tutta: `nc` lo scrive a parole. */
   const nc=(x,suf)=>x===null||x===undefined?'non calcolabile':(suf||'');
-  const seqL={riga:'Riga per riga',diagonale:'Diagonale (echelon)',vcut:'V-cut',box:'Box cut'}[D2.sequenza]||D2.sequenza;
+  const seqL=nomeSequenza(D2.sequenza,'lungo')||D2.sequenza;
   /* ⏱️ 02/12 — LA TERZA USCITA SENZA LA FREQUENZA. Il CSV della scheda e il file per Sentinella scrivono
      «DIN residenziale @ 25 Hz» con `normaConFrequenza`, la scheda a schermo «… mm/s @ 25 Hz»; il foglio
      che si porta in cava scriveva soltanto «limite 15,0, DIN residenziale». Ma quel 15 È la soglia a 25 Hz:
@@ -6611,6 +6611,17 @@ export function senzaFrammenti(segs, minLung){
   return buoni.filter((s, i) => lung.get(radice(i)) >= m);
 }
 
+/* ⏱️ 10/12 — IL NOME DI UNA SEQUENZA DI SPARO, UNO SOLO. La tabella stava scritta due volte (la scheda di
+   `computeKPI` qui, in forma lunga; il riquadro del 3D nella pagina, in forma breve) e un terzo posto — il messaggio
+   dell'import del piano XML — non la usava, e a chi importava una volata a V scriveva la chiave «vcut». `forma`:
+   'breve' (minuscola, per una riga di riepilogo) o 'lungo' (con la maiuscola e l'echelon). Una chiave che non conosce
+   dà `null`: chi chiama decide il suo ripiego, invece di ricevere una chiave del codice spacciata per un nome. */
+export function nomeSequenza(seq, forma){
+  const breve = { riga:'riga per riga', diagonale:'diagonale', vcut:'V-cut', box:'box' };
+  const lungo = { riga:'Riga per riga', diagonale:'Diagonale (echelon)', vcut:'V-cut', box:'Box cut' };
+  const t = forma === 'lungo' ? lungo : breve;
+  return Object.prototype.hasOwnProperty.call(t, seq) ? t[seq] : null;
+}
 /* Il raggio entro cui un tocco PRENDE un foro invece di crearne uno nuovo,
    in px di schermo. Col dito 22 (un bersaglio da 44 px), col mouse o la
    penna 14; ma mai più di metà del passo fra i fori — se no fra due fori

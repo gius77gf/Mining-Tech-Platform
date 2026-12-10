@@ -39,12 +39,28 @@
 
 import { numeroScritto } from '../../shared/deepwork-id-client/dw-shell.js';
 
+/* 10/12 — UN FORMATTATORE PER FORMA, NON UNO PER NUMERO. `toLocaleString`
+   con le opzioni costruisce un `Intl.NumberFormat` nuovo a OGNI chiamata:
+   misurato in Node, 2000 numeri costano 48 ms contro 1 ms col formattatore
+   tenuto da parte, e l'uscita è la stessa alla lettera (la specifica fa
+   delegare l'uno all'altro; provato su 40.000 coppie valore×decimali, zero
+   differenze). Pesava nella tabella dei fori: con 180 fori ogni cella
+   scritta ridisegna 180 righe, e `gfix` era la seconda voce del profilo.
+   Le forme possibili sono quattordici (due funzioni × sette decimali). */
+const _FMT = new Map();
+function _formattatore(min, max){
+  const k = min + '/' + max;
+  let f = _FMT.get(k);
+  if(!f){ f = new Intl.NumberFormat('it-IT', min===null ? { maximumFractionDigits:max, useGrouping:true } : { minimumFractionDigits:min, maximumFractionDigits:max, useGrouping:true }); _FMT.set(k, f); }
+  return f;
+}
+
 export function gnum(v, dec){
   if(v===null || v==='' || v===undefined) return '—';
   const n = +v;
   if(!isFinite(n)) return '—';
   const d = Math.max(0, Math.min(6, dec==null?2:dec|0));
-  return n.toLocaleString('it-IT', { maximumFractionDigits:d, useGrouping:true });
+  return _formattatore(null, d).format(n);
 }
 
 export function gseg(v, dec){
@@ -59,7 +75,7 @@ export function gfix(v, dec){
   const n = +v;
   if(!isFinite(n)) return '—';
   const d = Math.max(0, Math.min(6, dec==null?1:dec|0));
-  return n.toLocaleString('it-IT', { minimumFractionDigits:d, maximumFractionDigits:d, useGrouping:true });
+  return _formattatore(d, d).format(n);
 }
 
 export function gdata(s){

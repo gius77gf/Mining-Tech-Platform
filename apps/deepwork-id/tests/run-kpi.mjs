@@ -14601,6 +14601,19 @@ test("statoVuoto: la struttura è quella del core, invariata", () => {
   eq(shell.perCampo(12.345, 1), "12,3", "i decimali si tagliano a quelli chiesti");
   eq(shell.perCampo(null), "", "un numero che manca lascia il campo vuoto, non «0»");
   eq(shell.perCampo(""), "", "e nemmeno una stringa vuota diventa zero");
+  {
+    /* 10/12 — `perCampo` passa dal formattatore tenuto da parte: l'uscita
+       deve restare quella di `toLocaleString` alla lettera, migliaia SENZA
+       punto comprese (è il motivo per cui la funzione esiste) */
+    const vecchia = (v, d) => (+v).toLocaleString("it-IT", { useGrouping: false, maximumFractionDigits: Math.max(0, d) });
+    let n = 0;
+    for (const v of [0, -0, 0.5, 2.5, -2.5, 0.005, 1234.5, -1234.5678, 6375, 1250000.125, 1e-7, 42.332516881726825])
+      for (const d of [0, 1, 2, 3, 6, -1]) { eq(shell.perCampo(v, d), vecchia(v, d), `perCampo(${v}, ${d})`); n++; }
+    eq(n, 72, "dodici valori per sei decimali, compreso il negativo che vale zero");
+    eq(shell.perCampo(1234.5), "1234,5", "e dopo una chiamata con raggruppamento (perLettura) non si confonde la forma");
+    eq(shell.perLettura(1234.5), "1.234,5", "né la gemella perde il suo punto delle migliaia");
+    eq(shell.perCampo(1234.5), "1234,5", "rileggendo ancora la prima");
+  }
 });
 test("⛔ perLettura: la gemella di perCampo, per i numeri che si LEGGONO", () => {
   /* Le due si spiegano a vicenda e vanno provate insieme, se no fra un mese
@@ -16817,6 +16830,26 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     eq(g.gnum(1.23456789, 99), "1,234568", "al massimo sei: oltre è rumore, non precisione");
     eq(g.gnum(1.5, -3), "2", "un numero di decimali negativo non esiste: si legge zero");
     eq(g.gfix(1.23456789, 99), "1,234568", "stesso tetto");
+  });
+
+  test("Genesi: il formattatore tenuto da parte scrive LA STESSA cosa di `toLocaleString` (10/12)", () => {
+    /* `gnum`/`gfix` tengono un `Intl.NumberFormat` per forma invece di
+       costruirne uno a ogni numero (50 volte più veloce: la tabella dei fori
+       con 180 fori ne scrive più di mille a ogni cella cambiata). Il patto è
+       che l'uscita non cambi di un carattere: qui la si confronta con la forma
+       vecchia, scritta per esteso, su valori che toccano il segno, lo zero
+       negativo, l'arrotondamento a metà, le migliaia e i decimali lunghi. */
+    const vecchiaNum = (n, d) => n.toLocaleString("it-IT", { maximumFractionDigits: d, useGrouping: true });
+    const vecchiaFix = (n, d) => n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true });
+    const valori = [0, -0, 0.5, 1.5, 2.5, -2.5, 0.005, 0.015, 1234.5, -1234.5678, 6375, 1e6 + 0.125, 123456789.987654, 1e-7, 42.332516881726825];
+    let confronti = 0;
+    for (const v of valori) for (let d = 0; d <= 6; d++) {
+      eq(g.gnum(v, d), vecchiaNum(v, d), `gnum(${v}, ${d})`);
+      eq(g.gfix(v, d), vecchiaFix(v, d), `gfix(${v}, ${d})`);
+      confronti += 2;
+    }
+    eq(confronti, valori.length * 14, "tutte e quattordici le forme guardate su ogni valore");
+    eq(g.gfix(-0, 1), vecchiaFix(-0, 1), "lo zero negativo resta quello che era");
   });
 
   test("Genesi: il segno davanti, per gli scarti", () => {
@@ -33362,6 +33395,17 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/'<div style="color:var\(--mut\)">Confronto stima Devine<\/div><div>'\+gfix\(dev,1\)\+' mm\/s<\/div>'/.test(srcG15), false, "la forma muta non c'è più");
     eq(gz15.esitoPpv(29.3, 15).stato, "supera", "promemoria: 29,3 contro 15 per esitoPpv è «supera»");
     eq(gz15.esitoPpv(null, 15).confrontabile, false, "e senza stima non si colora niente: «non confrontabile»");
+  });
+
+  test("Genesi · nomeSequenza: un nome per sequenza, in un posto solo, e mai la chiave del codice a schermo (10/12)", () => {
+    const N = gz15.nomeSequenza;
+    eq(["riga", "diagonale", "vcut", "box"].map((k) => N(k)), ["riga per riga", "diagonale", "V-cut", "box"], "la forma breve, per le righe di riepilogo");
+    eq(["riga", "diagonale", "vcut", "box"].map((k) => N(k, "lungo")), ["Riga per riga", "Diagonale (echelon)", "V-cut", "Box cut"], "la forma lunga, per la scheda");
+    eq([N("boh"), N(null), N("toString"), N("constructor", "lungo")], [null, null, null, null], "una chiave che non conosce (anche un nome di Object) dà null, non una chiave del codice");
+    /* i tre posti che scrivevano la chiave o tenevano la loro copia della tabella */
+    eq(/\{riga:'riga per riga',diagonale:'diagonale',vcut:'V-cut',box:'box'\}/.test(srcG15), false, "la copia breve nella pagina non c'è più");
+    eq(/' · '\+D2\.sequenza\+' · '/.test(srcG15), false, "il messaggio dell'import XML non scrive più la chiave («vcut»)");
+    eq(/dallo schema «'\+\(D2\.sequenza\|\|'diagonale'\)\+'»/.test(srcG15), false, "e nemmeno la scheda del foro («dallo schema «vcut»»)");
   });
 
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {

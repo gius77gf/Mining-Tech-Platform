@@ -1102,9 +1102,15 @@ export function interoScritto(testo, opts = {}) {
 // MAI col punto delle migliaia. Non è un vezzo — il punto delle migliaia
 // rientrerebbe da `numeroScritto` come ambiguo, e l'app finirebbe per rifiutare
 // un valore che ha proposto lei.
+// ⛔ 10/12 — passa dal formattatore tenuto da parte, come la sua gemella
+// `perLettura` (vedi `formattatore` qui sotto). Era rimasta a `toLocaleString`
+// con le opzioni, cioè un `Intl.NumberFormat` nuovo per ogni numero: misurato
+// nella tabella dei fori di Genesi con 180 fori, ogni cella scritta ne
+// formatta 900 e `perCampo` era la prima voce del profilo. L'uscita è la
+// stessa alla lettera (provato in run-kpi contro la forma vecchia).
 export function perCampo(v, decimali = 2) {
   if (v == null || v === "" || !Number.isFinite(+v)) return "";
-  return (+v).toLocaleString("it-IT", { useGrouping: false, maximumFractionDigits: Math.max(0, decimali) });
+  return formattatore(Math.max(0, decimali), false, false).format(+v);
 }
 
 // Come si scrive un numero DA LEGGERE — la gemella di `perCampo`, e le due si
@@ -1157,17 +1163,20 @@ export function perCampo(v, decimali = 2) {
    `shared/dw-grafici.js`. `perLettura` era l'unica che non lo faceva — la copia
    più debole, nella sua veste che non sbaglia il risultato ma lo paga.
    ⚠️ La cache è limitata per costruzione: le chiavi possibili sono i decimali
-   (0-20, in pratica 0-3) per due, non cresce con i dati.
+   (0-20, in pratica 0-3) per quattro, non cresce con i dati.
+   ⚠️ Il terzo argomento (10/12) è il raggruppamento: `perCampo` scrive
+   DENTRO un campo, dove il punto delle migliaia rientrerebbe ambiguo. Prima
+   la firma lo dava per vero, e `perCampo` se n'era tenuta una copia più lenta.
    ⚠️ `useGrouping: true` resta scritto ANCHE se è il default: è la regola 16 di
    `run-stile`, che pretende che il raggruppamento sia dichiarato perché Node e
    Chromium non lo fanno allo stesso modo sui numeri di quattro cifre. */
 const FORMATTATORI = new Map();
-function formattatore(d, fisse) {
-  const k = d + (fisse ? "f" : "");
+function formattatore(d, fisse, raggruppa = true) {
+  const k = d + (fisse ? "f" : "") + (raggruppa ? "" : "s");
   let f = FORMATTATORI.get(k);
   if (!f) {
     f = new Intl.NumberFormat("it-IT", {
-      useGrouping: true,
+      useGrouping: raggruppa,
       maximumFractionDigits: d,
       ...(fisse ? { minimumFractionDigits: d } : {}),
     });
