@@ -147,7 +147,8 @@ const DIFETTI = [
   // 4 · il .volata.json con lo scatter al posto del ritardo di progetto
   [`    ritardo:+((f.tNom!=null?f.tNom:f.tDet)||0).toFixed(1),`, `    ritardo:f.tDet,`],
   // 5 · il numero all'inglese nella modale del composito
-  [`+gfix(dev,1)+' mm/s</div>'`, `+dev+' mm/s</div>'`],
+  /* ⏱️ 10/12: la riga di Devine ha guadagnato il verdetto (`esitoPpv`), quindi il pezzo cercato è il numero e basta */
+  [`'>'+gfix(dev,1)+' mm/s'`, `'>'+dev+' mm/s'`],
   /* 6 · LA FRASE CHE CONTA UNA COSA E IL FILE CHE NE SCRIVE UN'ALTRA. È la
      forma esatta in cui questa famiglia si presenta — la frase conta l'array
      sorgente mentre il ciclo che scrive filtra — e qui la si rimette nel modo

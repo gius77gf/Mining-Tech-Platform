@@ -33352,6 +33352,15 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(F(null, 12), [], "niente segmenti: un elenco vuoto, non un errore");
   });
 
+  test("⛔ Genesi · la Signature-hole giudica la stima di Devine come la scheda, con la stessa funzione (10/12)", () => {
+    /* con l'onda caricata la finestra scriveva «Limite norma 15,0 mm/s» e «Confronto stima Devine 29,3 mm/s» in bianco,
+       mentre la scheda della volata dà quel numero in rosso con «SUPERA» */
+    eq(/const _ed=esitoPpv\(dev, lim\)/.test(srcG15), true, "la riga di Devine chiede il verdetto a esitoPpv, col numero pieno e il limite della finestra");
+    eq(/'<div style="color:var\(--mut\)">Confronto stima Devine<\/div><div>'\+gfix\(dev,1\)\+' mm\/s<\/div>'/.test(srcG15), false, "la forma muta non c'è più");
+    eq(gz15.esitoPpv(29.3, 15).stato, "supera", "promemoria: 29,3 contro 15 per esitoPpv è «supera»");
+    eq(gz15.esitoPpv(null, 15).confrontabile, false, "e senza stima non si colora niente: «non confrontabile»");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

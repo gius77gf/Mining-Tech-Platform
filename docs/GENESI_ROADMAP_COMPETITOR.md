@@ -237,6 +237,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        foro, e dove dentro non c'è posto il numero va dove la curva tocca il fronte (`genesi-isocrone-etichette`).
      · a 390 px le isocrone lasciavano pezzetti staccati (25 a 10 ms) → `senzaFrammenti`, stesso banco.
      · Signature-hole: a 1366 px l'onda composita occupava 498 px su 634 → riempie il riquadro.
+     · Signature-hole: la stima di Devine sopra il limite stava in bianco → il verdetto della scheda (`esitoPpv`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

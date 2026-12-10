@@ -5718,7 +5718,13 @@ function sigRender(){
        tutto italiano. Misurato il 07/08 leggendo le cifre della modale:
        ["0,50","3,48","3,48","1,00","8,0","77.7"]. `gfix` è il formattatore che
        scrive le altre. */
-    +'<div style="color:var(--mut)">Confronto stima Devine</div><div>'+gfix(dev,1)+' mm/s</div>'
+    /* ⏱️ 10/12 — LA STIMA DI DEVINE SOTTO UN LIMITE, SENZA SEGNO. Con l'onda caricata la finestra scriveva «Limite norma
+       15,0 mm/s» e due righe sotto «Confronto stima Devine 29,3 mm/s», in bianco: il composito accanto era verde, e il
+       numero che la scheda della volata dà in ROSSO con «SUPERA» qui non diceva niente. Stesso giudizio della scheda,
+       dalla stessa funzione (`esitoPpv`, numero pieno contro limite): nessuna soglia nuova, nessuna toccata. */
+    +(()=>{ const _ed=esitoPpv(dev, lim), _cd={'sv-bad':'#ef5350','sv-warn':'#ffca28','sv-ok':'#66bb6a'}[_ed.classe];
+      return '<div style="color:var(--mut)">Confronto stima Devine</div><div'+(_ed.confrontabile?' style="color:'+_cd+'"':'')+'>'+gfix(dev,1)+' mm/s'
+        +(_ed.stato==='supera'?' <b style="color:#ef5350">SUPERA</b>':'')+'</div>'; })()
     +'</div>'
     +'<div style="margin-top:8px;color:var(--mut);font-size:12px;">Il composito dipende dai <b>ritardi</b>: se supera il limite, scegli ritardi che spezzino la somma d&rsquo;onda (evita che fori vicini cadano nella stessa finestra). Assunzione: ogni foro contribuisce con la <b>stessa firma</b> (stessa distanza/carica del foro registrato); per fori molto più lontani il composito è cautelativo. Stima da confermare col sismografo.</div>';
 }
