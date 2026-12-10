@@ -5955,6 +5955,9 @@ export function csvConfrontoAB(A, B){
     ['X20 (cm)',A.kpi.x20,B.kpi.x20],['X50 (cm)',A.kpi.x50,B.kpi.x50],['X80 (cm)',A.kpi.x80,B.kpi.x80],
     ['Fori fuori dal foro tipo (pezzatura)',_fpA.fuoriPezzatura,_fpB.fuoriPezzatura],
     ['PPV (mm/s)',A.kpi.ppv,B.kpi.ppv],['Limite PPV (mm/s)',A.kpi.lim,B.kpi.lim],
+    /* 10/12 — il verdetto contro il limite, con la regola di casa (`esitoPpv`): il file diceva 16,7 e 15 senza dire che
+       il primo supera il secondo, e lo schermo dipingeva di verde l'ALTRA colonna come «migliore» */
+    ['Esito PPV',esitoPpv(A.kpi.ppv,A.kpi.lim).verdetto,esitoPpv(B.kpi.ppv,B.kpi.lim).verdetto],
     ['Norma PPV',A.kpi.norma,B.kpi.norma],
     ['Base della previsione PPV',_base(A),_base(B)],
     ['Stessa legge per le due PPV',stessaBasePpv(A.kpi.ppvBase,B.kpi.ppvBase)?'si':'no — le due PPV non sono confrontabili',''],

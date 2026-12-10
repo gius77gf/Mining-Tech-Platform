@@ -4236,6 +4236,14 @@
   «24 fori in cui non entra» e poi calcola TUTTE le previsioni su quei 200 kg (PF 1,90, MIC 400 kg, PPV 28,7 mm/s,
   4.800 kg nei costi). Non è un conto sbagliato: è il significato di una previsione, e tocca la vibrazione → candidata
   **93** in DECISIONI_WEEKEND, non toccata.
+  **Il confronto A/B con una PPV oltre il limite** (5 kg contro 200 kg, scatto a 390 px guardato): «16,7 / lim
+  15,0 mm/s» scritto in bianco come un valore qualunque, e l'ALTRA colonna in verde «migliore»; il CSV dava i due
+  numeri senza verdetto. Ora la colonna oltre il limite dice «SUPERA» (la regola di casa, `esitoPpv`), il verde non
+  va mai a una PPV oltre il limite (con 180 contro 200 kg, tutt'e due oltre: nessun verde), e il CSV ha la riga
+  «Esito PPV». Le soglie non si toccano. run-kpi: testo esatto del CSV aggiornato (+ i casi «supera» e «non si
+  può dire»); banco nuovo `genesi-confronto-ppv` (5 prove, controprova); riancorata un'iniezione di
+  `genesi-foglio-in-cava` (57/57, controprova 14/14). Vicini: confronto-impostazione 8, unita-schermo 41,
+  maglia-assente 40, finestre-piede 36, locale 32 — zero KO.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
@@ -11590,8 +11598,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **610 esecuzioni** che
-  aprono le pagine in un browser vero, da **282** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **612 esecuzioni** che
+  aprono le pagine in un browser vero, da **283** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

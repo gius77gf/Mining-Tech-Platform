@@ -4879,6 +4879,8 @@ async function cmpRender(){
         ? _rEsc(S.kpi.ppvBase.breve).replace('provvisoria','<b style="color:#ffca28">provvisoria</b>')
         : _rEsc(S.kpi.ppvBase.breve))
     : '<i style="color:var(--mut)">base non registrata</i>';
+  const _cmpSupera=(k)=>esitoPpv(k.ppv,k.lim).stato==='supera' ? ' <b style="color:#ef5350;white-space:nowrap">· SUPERA</b>' : '';
+  const _cmpVerdeSotto=(v)=>(v && esitoPpv((v==='A'?A:B).kpi.ppv,(v==='A'?A:B).kpi.lim).stato==='supera') ? null : v;
   const rows=[
     ['Impostazione', A.kpi.maglia, B.kpi.maglia, null],
     ['Esplosivo', A.kpi.setup, B.kpi.setup, null],
@@ -4899,8 +4901,11 @@ async function cmpRender(){
     /* ⛔ e la PPV si confronta solo se le due previsioni vengono dalla stessa
        legge: se no un cambio di CALIBRAZIONE si legge come un miglioramento
        del PROGETTO — misurato, 6,4 → 2,8 senza toccare un parametro. */
-    ['PPV al recettore', gfix(A.kpi.ppv,1)+' / lim '+gfix(A.kpi.lim,1)+' mm/s', gfix(B.kpi.ppv,1)+' / lim '+gfix(B.kpi.lim,1)+' mm/s',
-      _stessaBase ? vincitoreKpi(A.kpi.ppv,B.kpi.ppv) : null],
+    /* ⛔ 10/12 — E UNA PPV CHE SUPERA IL LIMITE LO DICE, e non va mai in verde. Misurato: «16,7 / lim 15,0 mm/s» scritto
+       in bianco come un valore qualunque, mentre l'altra colonna era verde «migliore». Il verdetto è quello di casa
+       (`esitoPpv`, lo stesso della scheda e della riga Devine); il verde va solo a chi sta sotto il limite. */
+    ['PPV al recettore', gfix(A.kpi.ppv,1)+' / lim '+gfix(A.kpi.lim,1)+' mm/s'+_cmpSupera(A.kpi), gfix(B.kpi.ppv,1)+' / lim '+gfix(B.kpi.lim,1)+' mm/s'+_cmpSupera(B.kpi),
+      _stessaBase ? _cmpVerdeSotto(vincitoreKpi(A.kpi.ppv,B.kpi.ppv)) : null],
     ['↳ base della previsione', _baseTx(A), _baseTx(B), null],
     /* ⛔ IL VERDE SULLA GITTATA SOLO SE VALE PER TUTTI I FORI DI TUTT'E DUE. Se in uno dei
        due progetti c'è un foro col borraggio suo, la sua gittata NON è quella scritta qui

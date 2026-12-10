@@ -100,7 +100,8 @@ const DIFETTI = [
      confrontabile. Meno codice citato, meno superficie che può marcire. */
   ["vincitoreKpi(A.kpi.x50,B.kpi.x50)",
    "(A.kpi.x50<=B.kpi.x50?'A':'B')"],
-  ["      _stessaBase ? vincitoreKpi(A.kpi.ppv,B.kpi.ppv) : null],",
+  /* (10/12: il vincitore della PPV passa ora da `_cmpVerdeSotto`, che non dà il verde oltre il limite) */
+  ["      _stessaBase ? _cmpVerdeSotto(vincitoreKpi(A.kpi.ppv,B.kpi.ppv)) : null],",
    "      A.kpi.ppv<=B.kpi.ppv?'A':'B'],"],
   // 5b · e la riga che dichiara la base nel confronto
   ["    ['↳ base della previsione', _baseTx(A), _baseTx(B), null],\n", ""],

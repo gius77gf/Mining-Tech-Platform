@@ -44957,11 +44957,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     /* A non ha né il costo né la carica; B è intero */
     const csv = genesi.csvConfrontoAB({ ts: "a", kpi: K({ cost: null, costChe: "manca il prezzo dell'esplosivo", qtot: null, pf: null, fragChe: "la carica per foro non è leggibile", x20: null, x50: null, x80: null }) }, { ts: "b", kpi: K({}) });
     eq(csv, ["KPI;A (a);B (b)", "Maglia;3,0 × 3,5 m;3,0 × 3,5 m", "Esplosivo;ANFO standard · Nonel;ANFO standard · Nonel", "Fori;16;16", "Fori con valori propri;0;0", "Fori con valori propri registrati nello scatto;si;si",
-      "Carica totale (kg);;928", "Powder factor;;0.55", "X20 (cm);;13", "X50 (cm);;28", "X80 (cm);;50", "Fori fuori dal foro tipo (pezzatura);0;0", "PPV (mm/s);6.4;6.4", "Limite PPV (mm/s);15;15",
+      "Carica totale (kg);;928", "Powder factor;;0.55", "X20 (cm);;13", "X50 (cm);;28", "X80 (cm);;50", "Fori fuori dal foro tipo (pezzatura);0;0", "PPV (mm/s);6.4;6.4", "Limite PPV (mm/s);15;15", "Esito PPV;ampiamente sotto soglia;ampiamente sotto soglia",
       "Norma PPV;DIN residenziale @ 25 Hz;DIN residenziale @ 25 Hz", "Base della previsione PPV;K≈1.906/β≈1,55 stimati da Calcare;K≈1.906/β≈1,55 stimati da Calcare", "Stessa legge per le due PPV;si;",
       "Gittata flyrock (m);101;101", "Fori fuori dal foro tipo (gittata);0;0", "Presplit;no;no", "Costo totale stima (EUR);;2234", "Esito costo;non calcolabile: manca il prezzo dell'esplosivo;contato",
       "Carica totale non calcolabile;si;no", "Esito frammentazione;non calcolabile: la carica per foro non è leggibile;calcolata", ""].join("\n"),
-      "⛔ il testo esatto, ventiquattro righe: quello che non si conta è una cella VUOTA (mai uno zero), e accanto c'è la riga che dice perché");
+      "⛔ il testo esatto, venticinque righe (10/12: + l'esito della PPV): quello che non si conta è una cella VUOTA (mai uno zero), e accanto c'è la riga che dice perché");
     /* la legge cambiata fra i due scatti, e i fori con valori loro */
     const r2 = righe(genesi.csvConfrontoAB({ ts: "a", kpi: K({}) }, { ts: "b", kpi: K({ ppv: 2.8, ppvBase: { fonte: "sito", K: 800, beta: 1.4, referti: 3, testo: "legge di sito su 3 referti", provvisoria: true }, foriPropri: 2, flyTipo: 1, fragTipo: 2, presplit: true }) }));
     eq([r2["Stessa legge per le due PPV"], r2["Base della previsione PPV"][1], r2["Fori con valori propri"], r2["Fori fuori dal foro tipo (gittata)"], r2["Presplit"]],
@@ -44977,7 +44977,15 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/if\(!A\|\|!B\)\{ toast\('Salva prima i progetti A e B'\); return; \}\n[^]{0,260}const csv=csvConfrontoAB\(A, B\);/.test(pag), "la pagina controlla che gli scatti ci siano, poi chiede il file al modulo");
     eq(/Stessa legge per le due PPV/.test(pag), false, "⛔ e nella pagina quelle righe non ci sono più: non è rimasta una seconda copia");
-    eq(genesi.righeDiDatoCsv(csv), 23, "ventitré righe di dato, più l'intestazione");
+    eq(genesi.righeDiDatoCsv(csv), 24, "ventiquattro righe di dato, più l'intestazione");
+    /* ⛔ 10/12 — la PPV che supera il limite: il file lo dice con la parola della scheda, e lo schermo non la dipinge di
+       verde come «migliore» (misurato: «16,7 / lim 15,0 mm/s» in bianco accanto a un verde) */
+    const sup = righe(genesi.csvConfrontoAB({ ts: "a", kpi: K({ ppv: 1 }) }, { ts: "b", kpi: K({ ppv: 16.7 }) }));
+    eq(sup["Esito PPV"], ["ampiamente sotto soglia", "SUPERA"], "⛔ 16,7 contro un limite di 15: «SUPERA», e l'altra colonna il suo verdetto");
+    eq(righe(genesi.csvConfrontoAB({ ts: "a", kpi: K({ ppv: null }) }, { ts: "b", kpi: K({ ppv: 15 }) }))["Esito PPV"], ["non si può dire se è sotto soglia", "SUPERA"],
+      "una PPV che non si calcola non è «sotto soglia», e una PPV PARI al limite lo supera (la regola di casa: dal 100 % in su)");
+    ok(/_cmpSupera\(A\.kpi\)/.test(pag) && /_cmpSupera\(B\.kpi\)/.test(pag) && /_cmpVerdeSotto\(vincitoreKpi\(A\.kpi\.ppv,B\.kpi\.ppv\)\)/.test(pag),
+      "e lo schermo del confronto scrive «SUPERA» sulle due colonne e non dà il verde a una PPV oltre il limite");
     ok(/toast\('✓ Confronto A\/B esportato: '\+_ricPlur\(righeDiDatoCsv\(csv\),'riga di confronto','righe di confronto'\)\);/.test(pag), "⛔ il messaggio di conferma le conta sul file uscito: `R` nella pagina non c'è più");
   });
   test("⛔ Genesi · righePianoDiCarico: le righe del piano di carico le prepara il modulo, e il numero del foro è quello della pianta", () => {

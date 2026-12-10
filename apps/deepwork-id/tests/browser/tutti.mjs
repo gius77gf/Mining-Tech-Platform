@@ -589,6 +589,8 @@ const BANCHI = [
   ['rilievo di deviazione di Genesi · controprova', 'genesi-rilievo-deviazione.mjs', ['--controprova'], true],
   ['«Qualità ridotta» di Genesi non copre un messaggio che si sta leggendo', 'genesi-qualita-non-copre.mjs', []],
   ['qualità che non copre di Genesi · controprova', 'genesi-qualita-non-copre.mjs', ['--controprova'], true],
+  ['nel confronto A/B di Genesi una PPV oltre il limite dice «SUPERA» e non va in verde', 'genesi-confronto-ppv.mjs', []],
+  ['PPV nel confronto A/B di Genesi · controprova', 'genesi-confronto-ppv.mjs', ['--controprova'], true],
   ["nella Legge di sito di Genesi un referto scritto a mano non cambia numero entrando", 'genesi-legge-sito-referto.mjs', []],
   ['referti a mano nella Legge di sito di Genesi · controprova', 'genesi-legge-sito-referto.mjs', ['--controprova'], true],
   ["nella scheda del foro di Genesi ritardo, posizione e spalla scritti a mano non cambiano numero entrando", 'genesi-scheda-foro-numeri.mjs', []],

@@ -252,6 +252,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · e i tempi dei fori del piano XML si perdevano (un ritardo a mano rientrava al tempo della sequenza) → `ritardiAManoDaPiano`.
      · il rilievo di deviazione contava nella media un foro che il progetto non ha → solo le righe abbinate (`genesi-rilievo-deviazione`).
      · «Qualità ridotta» copriva il messaggio dell'import → la frase aspetta (`genesi-qualita-non-copre`).
+     · nel confronto A/B una PPV oltre il limite era bianca e l'altra verde → «SUPERA», mai verde (`genesi-confronto-ppv`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 
