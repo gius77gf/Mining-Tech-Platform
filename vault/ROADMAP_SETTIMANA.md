@@ -4244,6 +4244,12 @@
   può dire»); banco nuovo `genesi-confronto-ppv` (5 prove, controprova); riancorata un'iniezione di
   `genesi-foglio-in-cava` (57/57, controprova 14/14). Vicini: confronto-impostazione 8, unita-schermo 41,
   maglia-assente 40, finestre-piede 36, locale 32 — zero KO.
+  **Il pannello dei parametri del 3D sul telefono** (390 px, due scatti guardati): si legge, niente esce dallo schermo.
+  Una parola sola stonava: il livello si chiamava «Muckpile», in inglese, mentre tutta Genesi dice «cumulo» («Forma
+  cumulo», «Direzione cumulo»); e due spiegazioni della scheda dicevano «muckpile disteso / compatto», «lanciare il
+  muckpile». Ora «Cumulo» ovunque si legge. (Il banco `genesi-livelli-3d` usa quel nome solo nei suoi messaggi: si
+  aggiorna a giro finito.) Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
+  lunghi vanno a capo, «50 salvate» — a posto.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
