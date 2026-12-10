@@ -334,6 +334,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
   box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 46px rgba(255,171,0,.07),inset 0 1px 0 rgba(255,224,138,.10);
   animation:gmUp .32s var(--ease) both}
 @keyframes gmUp{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+/* ⛔ 10/12 — IL MOVIMENTO RIDOTTO, COME NEL CORE. Il core lo rispetta in cinque punti (niente transizioni, niente
+   entrate, niente alone che segue il mouse); Genesi in NESSUNO, perché non carica i fogli condivisi dove le altre app
+   lo prendono. Qui le stesse regole: niente transizioni, niente entrate di finestre e schede, niente respiro del
+   bagliore della Home. Resta `spfill` (la barra del caricamento): è un'informazione, non una decorazione. */
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .modal-ov.show,.modal-box,.gmodal,.gmodal-card,#screen-login .lg-box,#scr-home .logo-stage .bloom{animation:none!important}
+}
 .gmodal-card::before{content:'';position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,171,0,.6),transparent)}
 .gmodal-title{font-family:'Barlow Condensed';font-weight:800;font-size:19px;letter-spacing:.08em;text-transform:uppercase;
   background:linear-gradient(180deg,#ffe08a,#ffab00 55%,#ff6d00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin-bottom:12px}
@@ -6784,6 +6792,9 @@ if($('hgImporta')) $('hgImporta').onclick=()=>$('fileIn').click();
 if($('hgEsporta')) $('hgEsporta').onclick=()=>$('btnExport').click();
 renderHome();
 /* ombra/luce che segue il cursore sulle card e sulle icone (come Deepwork) */
+/* ⛔ 10/12 — e come nel core SOLO col mouse vero e senza movimento ridotto: su un telefono `pointermove` scatta a
+   ogni tocco e a ogni scorrimento, e ogni volta chiede la geometria della scheda (un ricalcolo per fotogramma). */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches)
 document.querySelectorAll('#scr-home .card').forEach(card=>{
   const ic=card.querySelector('.ci');
   card.addEventListener('pointermove', e=>{

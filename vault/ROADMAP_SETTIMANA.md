@@ -4341,6 +4341,15 @@
   non si mostra, sul tablet sì (con lo schermo diviso il trascinamento funziona). Banco nuovo
   `genesi-visore-telefono` (3 prove, controprova 1). Vicini del visore: home-rilievi 12, visore-inquadra 15,
   visore-las 37, visore-rilievo 19 — zero KO.
+  **Il movimento ridotto** (l'impostazione del sistema per chi le animazioni le spegne): il core lo rispetta in cinque
+  punti, Genesi in nessuno — non carica i fogli condivisi da cui le altre app lo prendono. Ora le stesse regole del core
+  (niente transizioni, niente entrate di finestre e schede, niente respiro del bagliore della Home; resta la barra del
+  caricamento, che è un'informazione). E l'alone della Home si monta come nel core SOLO col mouse vero: seguiva anche
+  il dito sul telefono, dove `pointermove` scatta a ogni tocco e scorrimento e chiede ogni volta la geometria della
+  scheda. Banco nuovo `genesi-movimento-ridotto` (5 prove, con la condizione di partenza: col mouse l'alone si muove;
+  controprova 3). Le domande «cercate i testi che parlano solo di mouse o tastiera» e «i gesti sul telefono» non
+  hanno trovato altro: i suggerimenti di tastiera sono nei `title`, o dichiarati «Al computer», o in strumenti che sul
+  telefono non si aprono (la selezione multipla con Maiuscolo, che col dito è la decisione 44).
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11702,8 +11711,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **624 esecuzioni** che
-  aprono le pagine in un browser vero, da **288** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **626 esecuzioni** che
+  aprono le pagine in un browser vero, da **289** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
