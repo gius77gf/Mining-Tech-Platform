@@ -4082,6 +4082,9 @@
   Col **ritaglio stretto** sotto i 30 punti il volume spariva dalla riga senza una parola, e un errore di calcolo
   finiva in un `catch` vuoto: ora la riga dice «volume non calcolato: servono almeno 30 punti nel ritaglio» (o che il
   calcolo si è fermato su un errore). `genesi-visore-las` lo prova nei due versi (37 prove).
+  Col **modellatore del fronte** aperto (solo sopra i 760 px), legenda, «Raggio d'influenza» e il suo valore stavano
+  sul cielo a 2,1 / 1,3 / 1,1:1: il contenitore prende il fondo dei bottoni sopra di lui (11,4 / 10,4 / 8,8).
+  `genesi-nome-sulla-scena` ora apre il modellatore e li misura sui pixel (16 prove).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

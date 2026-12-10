@@ -34,7 +34,9 @@ const DIFETTI = [
   // il nome senza il suo fondo nella scena: com'era fino al 10/12
   [PAGINA, "body.scr-sim #brand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 14px 2px 6px}", ""],
   // e la scritta della scala senza il suo fondo
-  [PAGINA, "padding:1px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);text-shadow:none", "padding:1px 6px"]];
+  [PAGINA, "padding:1px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);text-shadow:none", "padding:1px 6px"],
+  // e gli strumenti del modellatore del fronte senza il loro fondo
+  [PAGINA, `<div id="mdlTools" style="display:none;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px">`, `<div id="mdlTools" style="display:none;margin-top:8px">`]];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -105,6 +107,22 @@ for (const W of [700, 1366]) {
       dice(m.pixel > 200 && m.peggiore >= SOGLIA, `⛔ ${W} px · ${momento}: ${nome} contro i pixel veri dietro di sé, nel caso peggiore ${String(m.peggiore).replace(".", ",")}:1 (soglia ${String(SOGLIA).replace(".", ",")}, ${m.pixel} pixel letti)`, JSON.stringify(m));
     }
   }
+  /* 10/12 — IL MODELLATORE DEL FRONTE (solo sopra i 760 px: sul telefono è nascosto di proposito). Legenda,
+     «Raggio d'influenza» e il suo valore stavano sul cielo a 2,1 / 1,3 / 1,1:1 — trovati aprendo il modellatore,
+     che il censimento a scena chiusa non poteva vedere. */
+  if (W > 760) {
+    await pg.evaluate(() => document.getElementById("btnModella").click());
+    const aperto = await pg.waitForFunction(() => getComputedStyle(document.getElementById("mdlTools")).display !== "none", null, { timeout: 5000 }).then(() => true, () => false);
+    if (!aperto) nonMisurati.push(`${W} px: il modellatore del fronte non si è aperto`);
+    else { await pg.waitForTimeout(400);
+      for (const [sel, nome] of [["#mdlTools > div:first-child", "la legenda del modellatore"], ["#mdlTools > label", "«Raggio d'influenza»"], ["#mdlRLab", "il valore del raggio"]]) {
+        const m = await misura(sel);
+        if (!m) { nonMisurati.push(`${W} px: ${nome} non ha un rettangolo da misurare`); continue; }
+        dice(m.pixel > 50 && m.peggiore >= SOGLIA, `⛔ ${W} px · modellatore aperto: ${nome} contro i pixel veri dietro di sé, nel caso peggiore ${String(m.peggiore).replace(".", ",")}:1 (soglia ${String(SOGLIA).replace(".", ",")}, ${m.pixel} pixel letti)`, JSON.stringify(m));
+      }
+      await pg.evaluate(() => document.getElementById("btnModella").click()); await pg.waitForTimeout(300);
+    }
+  }
   const g = await pg.evaluate(() => { const br = document.getElementById("brand").getBoundingClientRect(); document.getElementById("btnParams")?.click(); return br.bottom; });
   await pg.waitForTimeout(500);
   const p = await pg.evaluate(() => { const e = document.getElementById("params"); return getComputedStyle(e).display === "none" ? null : e.getBoundingClientRect().top; });
@@ -113,9 +131,9 @@ for (const W of [700, 1366]) {
   await ctx.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
-const ATTESE = 13;
+const ATTESE = 16;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nome sulla scena (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (a 700 titolo e scala due volte, a 1366 titolo, riga e scala due volte, il pannello a due larghezze, gli errori)`);
+console.log(`\nRisultato nome sulla scena (Genesi): ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (a 700 titolo e scala due volte, a 1366 titolo, riga e scala due volte e tre testi del modellatore, il pannello a due larghezze, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
