@@ -33420,6 +33420,23 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(V("boh", 0), "«boh»", "⛔ un testo scritto e non capito si mostra com'è, fra virgolette basse — non «—»");
   });
 
+  test("⛔ Genesi · timbroRiconciliazione: la colonna «data» del CSV della riconciliazione ha una forma sola, nell'ora locale (10/12)", () => {
+    /* il file scriveva r.ts com'era: uno storico a cavallo del 31/07 usciva con «2026-07-20T22:45:12.345Z» (ora di
+       Greenwich, che un foglio di calcolo legge come testo) accanto a «2026-08-20 10:19» */
+    const T = gz15.timbroRiconciliazione, d = new Date("2026-07-20T22:45:12.345Z"), p2 = (x) => String(x).padStart(2, "0");
+    const atteso = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+    eq(T("2026-07-20T22:45:12.345Z"), atteso, "un istante con la Z: aaaa-mm-gg hh:mm nell'ora di chi esporta (l'oracolo è l'orologio)");
+    eq(T("2026-07-20T13:45:00+02:00").length, 16, "anche col fuso scritto per esteso");
+    eq(T("2026-08-20 10:19"), "2026-08-20 10:19", "il timbro nuovo resta com'è");
+    eq(T("a\rb"), "a\rb", "qualunque altra cosa esce identica (la protezione delle celle la fa csvCell, dopo)");
+    eq(T(null), "", "niente: vuoto");
+    const st = [{ ts: "2026-07-20T22:45:12.345Z", nome: "", prev: { x50: 30, ppv: 8, fly: 120 }, real: { x50: 28, ppv: 7.5, fly: null, ovs: null, note: "" } },
+      { ts: "2026-08-20 10:19", nome: "Sud", prev: { x50: 31, ppv: 8.2, fly: 121 }, real: { x50: 29, ppv: null, fly: "boh", ovs: null, note: "" } }];
+    const righe = shell.leggiCsv(gz15.csvRiconciliazione(st)).righe;
+    eq(righe.slice(1).map((r) => r[0]), [atteso, "2026-08-20 10:19"], "⛔ nel file: una forma sola nella colonna «data», nessuna Z");
+    eq(righe[2][7], "boh", "e il «boh» della gittata esce come testo, non come cella vuota né come zero");
+  });
+
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
     /* a 390 px il confine della maschera del campo dei tempi diventa una scala, e una curva che la sfiora lasciava 25
        pezzi sotto i 12 px a 10 ms. Banco del browser: `genesi-isocrone-etichette.mjs` (la domanda sui pezzi corti). */

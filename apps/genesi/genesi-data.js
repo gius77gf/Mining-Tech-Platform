@@ -1243,11 +1243,19 @@ export function riconDelta(prev, real, unit){
    · un valore reale scritto e non capito come numero («boh») resta testo di proposito — non si butta via quello che
      qualcuno ha scritto — ma la riga lo mostrava «—», la stessa faccia di un valore mai inserito. `realeScritto` lo
      mostra fra virgolette basse, com'è stato scritto. */
+/* E LO STESSO TIMBRO NEL FILE: la colonna «data» del CSV scriveva `r.ts` com'era, quindi uno storico che attraversa
+   il 31/07 usciva con due forme nella stessa colonna — «2026-07-20T22:45:12.345Z» (che un foglio di calcolo legge come
+   testo, e in ora di Greenwich) accanto a «2026-08-20 10:19». `timbroRiconciliazione` porta all'ora locale SOLO un
+   istante ISO completo col fuso; qualunque altra cosa esce identica, byte per byte (anche le celle che la prova sulla
+   protezione del CSV costruisce apposta). */
+export function timbroRiconciliazione(ts){
+  const s = ts == null ? "" : String(ts);
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(s.trim()) ? timbroLocale(new Date(s.trim())) : s;
+}
 export function nomeRiconciliazione(r){
   const n = r && typeof r.nome === "string" ? r.nome.trim() : "";
   if (n) return n;
-  let ts = r && r.ts != null ? String(r.ts).trim() : "";
-  if (/T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(ts)) ts = timbroLocale(new Date(ts));
+  const ts = String(timbroRiconciliazione(r && r.ts)).trim();
   if (!dataISOEsiste(ts.slice(0, 10))) return "senza nome né data";
   return gdata(ts);
 }
@@ -1314,7 +1322,7 @@ export function csvRiconciliazione(st){
        consuntivo, scriveva «—». La cella vuota è la stessa che il file usa già
        per lo scostamento nella riga accanto. */
     const cm=campoMisurato(c);
-    return [r.ts,r.nome,r.prev.x50,r.real.x50,r.prev.ppv,r.real.ppv,r.prev.fly,r.real.fly,r.real.ovs,r.real.note,
+    return [timbroRiconciliazione(r.ts),r.nome,r.prev.x50,r.real.x50,r.prev.ppv,r.real.ppv,r.prev.fly,r.real.fly,r.real.ovs,r.real.note,
       c?(c.date||[]).join(' '):'', c?(c.turni||[]).join(' '):'', c?(c.chi||[]).join(' '):'',
       c?c.foriReg:'', c?c.foriTot:'', cm?c.kgReale:'', cm?c.kgProgReg:'', c?c.scostPct:'',
       /* una riconciliazione salvata prima che questa colonna esistesse resta

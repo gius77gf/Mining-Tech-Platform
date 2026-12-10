@@ -14,6 +14,8 @@
      · quella senza nome col timbro nuovo si chiama «20/08/2026 alle 10:19»;
      · quella senza nome col timbro vecchio (con la Z) ha un giorno all'italiana e nessun «T…Z» a schermo;
      · la gittata reale «boh» si legge ««boh»», e quella mai inserita resta «—»;
+     · premendo «Esporta», la colonna «data» del CSV ha una forma sola (aaaa-mm-gg hh:mm, nell'ora locale) e il «boh»
+       esce come testo;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -30,6 +32,7 @@ const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "_rEsc(nomeRiconciliazione(r))+'</b>", "_rEsc(r.nome||r.ts)+'</b>"],
   [PAGINA, "_rEsc(realeScritto(r.real.fly,0))+' m'", "(r.real.fly==null?'—':gnum(r.real.fly,0))+' m'"],
+  ["apps/genesi/genesi-data.js", "    return [timbroRiconciliazione(r.ts),r.nome,", "    return [r.ts,r.nome,"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -98,16 +101,30 @@ else {
   dice(!!nuova && /fly 121→«boh» m/.test(nuova), "⛔ la gittata reale scritta «boh» si legge com'è stata scritta, non «—»", nuova);
   dice(!!vecchia && /fly 120→— m/.test(vecchia) && !!nominata && nominata.startsWith("Fronte Sud — "), "la gittata mai inserita resta «—», e una riconciliazione col nome si chiama col nome", JSON.stringify([vecchia, nominata]));
 }
+/* il file: si preme «Esporta» e si legge quello che esce davvero */
+const scarico = await Promise.all([pg.waitForEvent("download", { timeout: 8000 }).catch(() => null),
+  pg.evaluate(() => { const x = document.getElementById("riconExport"); if (x) x.click(); })]).then(([d]) => d);
+const testo = scarico ? await scarico.path().then((f) => (f ? readFileSync(f, "utf8") : null)).catch(() => null) : null;
+if (!testo) nonMisurati.push("«Esporta» della riconciliazione non ha prodotto nessun file");
+else {
+  const righeCsv = testo.trim().split(/\r?\n/).slice(1).map((r) => r.split(";"));
+  const date = righeCsv.map((r) => r[0]);
+  const d = new Date("2026-07-20T22:45:12.345Z"), p2 = (x) => String(x).padStart(2, "0");
+  const atteso = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  console.log("  (colonna data del CSV: " + JSON.stringify(date) + ")");
+  dice(date.length === 3 && date.every((x) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(x)) && date.includes(atteso) && righeCsv.some((r) => r[7] === "boh"),
+    `⛔ nel CSV la colonna «data» ha una forma sola (il timbro vecchio è ${atteso}, nessuna Z) e il «boh» esce come testo`, JSON.stringify(date));
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 5;
+const ATTESE = 6;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato storico della riconciliazione in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
-  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= 3 && ok + ko === ATTESE;
+  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= 4 && ok + ko === ATTESE;
   console.log(buona ? `✔ CONTROPROVA OK: con la riga vecchia il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
   process.exit(buona ? 0 : 1);
 }
