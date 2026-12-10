@@ -3591,6 +3591,25 @@ export function rigaDellaScena(fori, minimo = 6, massimo = 24){
   else if (n > riga.length) parti.push(`la scena ne disegna almeno ${minimo}: ${riga.length === 1 ? "all'unico del file" : `ai ${riga.length} del file`} ne aggiunge ${n - riga.length}`);
   return { riga, n, file: Math.max(1, file.length), nota: parti.length ? parti.join('; ') : null };
 }
+/* ⛔ 10/12 — IL PASSO FRA I FORI DI UNA VOLATA IMPORTATA, letto dalla fila che la scena mostra. Prima si ricavava
+   dalla mediana delle differenze fra i ritardi di TUTTI i fori: su una volata a più file i tempi delle file si
+   intrecciano, e misurato su 3 file da 10 fori con 42 ms fra i fori e 65 fra le file la mediana faceva 19 —
+   fuori dai quattro passi della scena, quindi 25 ms. Con 17/65 su due file, idem: 14 → 25. Dalla sola prima
+   fila: 42 e 17, giusti. E un passo che il file DICE ma che la scena non sa disegnare (35 ms) diventava 25 senza
+   una parola: `fuori` lo segnala, perché il messaggio lo dica.
+   `letto` è la mediana delle differenze fra i ritardi distinti, `null` se il file non ne dà almeno due; `passo` è
+   quello che la scena usa (`letto` se è fra gli `ammessi`, se no il `ripiego`). */
+export function passoDellaScena(ritardi, ammessi = [17, 25, 42, 65], ripiego = 25){
+  const rset = [...new Set((Array.isArray(ritardi) ? ritardi : []).filter((r) => Number.isFinite(r)))].sort((a, b) => a - b);
+  let letto = null;
+  if (rset.length > 1) {
+    const difs = []; for (let i = 1; i < rset.length; i++) difs.push(rset[i] - rset[i - 1]);
+    difs.sort((a, b) => a - b);
+    letto = difs[Math.floor(difs.length / 2)];
+  }
+  const ok = letto !== null && ammessi.includes(letto);
+  return { letto, passo: ok ? letto : ripiego, fuori: letto !== null && !ok };
+}
 export function valoreProgettoDaFile(dichiarato, valoriDeiFori){
   const n = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
   const V = (Array.isArray(valoriDeiFori) ? valoriDeiFori : []).map(n);

@@ -32,11 +32,13 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /* IL DIFETTO DA RIMETTERE, parola per parola come stava prima del 18/09. */
+/* (10/12: fra queste due righe e `const ritardi` è entrata la scelta della fila della scena — l'ancora finisce sulla
+   seconda riga, che è il difetto per intero) */
 const DIFETTO = [
   `    if(def.esplosivo){ const m=ESPL.find(e=>e.nome===def.esplosivo); if(m) D2.esplosivo=m.id; }
     if(def.innesco){ const m=INNESCHI.find(x=>x.short===def.innesco); if(m) D2.innesco=m.id; }
-    const ritardi`,
-  `    const ritardi`,
+`,
+  ``,
 ];
 /* ⏱️ 30/11 — il secondo difetto: un file rovinato faceva dire il messaggio del browser, in inglese */
 const DIFETTO_MESH = [

@@ -1719,7 +1719,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, senzaFrammenti, nomeSequenza, rigaDellaScena, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -4623,16 +4623,15 @@ $('fileIn').onchange = async e=>{
        progetto stava già usando. */
     if(def.esplosivo){ const m=ESPL.find(e=>e.nome===def.esplosivo); if(m) D2.esplosivo=m.id; }
     if(def.innesco){ const m=INNESCHI.find(x=>x.short===def.innesco); if(m) D2.innesco=m.id; }
-    const ritardi = fori.map(x=>parseFloat(String(x.ritardo??'').replace(/[^\d.]/g,''))||0);
-    const rset = [...new Set(ritardi)].sort((a,b)=>a-b);
-    let step = 25;
-    if(rset.length>1){ const difs=[]; for(let i=1;i<rset.length;i++)difs.push(rset[i]-rset[i-1]); difs.sort((a,b)=>a-b); step = difs[Math.floor(difs.length/2)]||25; }
-    const byX = fori.map((x,i)=>({ x:+x.x||i, r:ritardi[i] })).sort((a,b)=>a.x-b.x);
-    const dir = (byX[0].r <= byX[byX.length-1].r) ? 'sx' : 'dx';
-    /* 10/12 — la fila della scena e quanti fori, decisi in un posto solo (`rigaDellaScena`), e detti nel messaggio */
+    /* 10/12 — la fila della scena e quanti fori, decisi in un posto solo (`rigaDellaScena`), e detti nel messaggio;
+       il passo e la direzione si leggono da QUELLA fila (`passoDellaScena`): su più file i tempi si intrecciano */
     const _scena = rigaDellaScena(fori);
+    const ritardi = _scena.riga.map(x=>parseFloat(String(x.ritardo??'').replace(/[^\d.]/g,''))||0);
+    const _passo = passoDellaScena(ritardi), step = _passo.passo;
+    const byX = _scena.riga.map((x,i)=>({ x:+x.x||i, r:ritardi[i] })).sort((a,b)=>a.x-b.x);
+    const dir = (byX[0].r <= byX[byX.length-1].r) ? 'sx' : 'dx';
     P.fori = _scena.n;
-    P.ritardo = [17,25,42,65].includes(step) ? step : 25;
+    P.ritardo = step;
     P.dir = dir;
     /* ⛔ G20 · IL GIRO DI ANDATA E RITORNO PERDEVA PROPRIO L'ONESTÀ DEL FILE.
        L'esportatore, quattrocento righe più su, scrive `prof: null` e
@@ -4714,7 +4713,7 @@ $('fileIn').onchange = async e=>{
       ["l'inclinazione",_fNum(geom.inclinazione_gradi),D2.incl,'°',1]]
       .filter(([,v,u,,,intero])=>Number.isFinite(v) && Number.isFinite(u) && Math.abs((intero?Math.round(v):v)-u)>1e-9)   // un intero arrotondato non è «fuori dai limiti»
       .map(([n,v,u,un,d])=>{ const sp=un==='°'?'':' '; return n+' del file ('+gnum(v,d)+sp+un+') è fuori dai limiti: uso '+gnum(u,d)+sp+un; });
-    toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_scena.nota?' — '+_scena.nota:'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
+    toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_scena.nota?' — '+_scena.nota:'')+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
   }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }
   e.target.value='';
 };

@@ -33431,6 +33431,24 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(/_scena\.nota\?' — '\+_scena\.nota:''/.test(srcG15), "il messaggio dell'import scrive la nota della scena");
   });
 
+  test("⛔ Genesi · passoDellaScena: il passo fra i fori si legge dalla fila che la scena mostra, e un passo che non sa disegnare si dice (10/12)", () => {
+    const P = gz15.passoDellaScena, R = gz15.rigaDellaScena;
+    /* il caso misurato: 3 file da 10 fori, 42 ms fra i fori, 65 fra le file */
+    const tre = []; for (let r = 0; r < 3; r++) for (let i = 0; i < 10; i++) tre.push({ fila: r + 1, x: i * 3.5, ritardo: i * 42 + r * 65 });
+    eq(P(tre.map((f) => f.ritardo)).passo, 25, "con TUTTI i fori i tempi delle file si intrecciano: la mediana fa 19, e la scena ripiega su 25 (il difetto di prima, qui per memoria)");
+    eq(P(R(tre).riga.map((f) => f.ritardo)), { letto: 42, passo: 42, fuori: false }, "⛔ dalla fila che la scena mostra: 42, giusto");
+    const due = []; for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) due.push({ fila: r + 1, ritardo: i * 17 + r * 65 });
+    eq(P(R(due).riga.map((f) => f.ritardo)).passo, 17, "17 fra i fori e 65 fra le file: 17 (con tutti i fori sarebbe 25)");
+    eq(P([0, 35, 70, 105]), { letto: 35, passo: 25, fuori: true }, "⛔ un passo che il file dichiara ma la scena non sa disegnare: si usa 25 e `fuori` lo dice");
+    eq(P([0, 0, 0]), { letto: null, passo: 25, fuori: false }, "tutti i fori allo stesso tempo: il file non dice un passo, e non c'è niente da segnalare");
+    eq(P([]).letto, null, "nessun ritardo: nessun passo letto");
+    eq(P([0, NaN, 42, 84]).passo, 42, "un ritardo illeggibile non entra nel conto");
+    /* e la pagina li usa: niente più ritardi presi da TUTTI i fori nell'import */
+    eq(/const ritardi = fori\.map\(x=>parseFloat/.test(srcG15), false, "l'import non ricava più i ritardi da tutti i fori");
+    ok(/const ritardi = _scena\.riga\.map/.test(srcG15) && /passoDellaScena\(ritardi\)/.test(srcG15), "li ricava dalla fila della scena, col passo del modulo");
+    ok(/_passo\.fuori\?' — ⚠️ il passo fra i fori del file/.test(srcG15), "e il messaggio dice il passo che non è entrato");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

@@ -246,6 +246,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · i sei file premuti con 180 fori: tutti portano 180 fori; il `.volata.json` dichiarava le file del progetto aperto
        invece di quelle della scena che porta → contate sui fori che escono, e il messaggio dice che cosa è uscito.
      · e l'import nel 3D diceva «180 fori» con la scena a 24 su una fila → prende la prima fila e lo dice (`rigaDellaScena`).
+     · e il passo fra i fori si mescolava fra le file (42/65 → 25 ms) → letto dalla fila della scena (`passoDellaScena`);
+       un passo che la scena non sa disegnare (35 ms) ora si dice invece di diventare 25 in silenzio.
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 

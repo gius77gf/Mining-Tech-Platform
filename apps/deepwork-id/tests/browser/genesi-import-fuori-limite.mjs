@@ -18,6 +18,9 @@
      · (10/12, sera) un file con 180 fori su 6 file: la scena 3D è a una fila sola e ne disegna al massimo 24 — il
        messaggio diceva «180 fori» e basta. Ora dice quale fila mostra e quanti fori, e il pannello ne ha 24; sul
        file da 12 fori a una fila non dice niente in più;
+     · (10/12, sera) un file a 3 file con 42 ms fra i fori e 65 fra le file: la scena usa 42 (prima la mediana su tutti
+       i fori faceva 19 → 25); e un file con 35 ms fra i fori, che la scena non sa disegnare: il messaggio lo dice
+       («uso 25 ms») invece di cambiarlo in silenzio;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -39,6 +42,9 @@ const DIFETTI = [
   [PAGINA, "      +(_strettiXml.length ? ' — ⚠️ '+_strettiXml.join('; ') : ''),", "      +'',"],
   /* (10/12) la nota della scena tolta: «180 fori» e la scena ne mostra 24 senza una parola */
   [PAGINA, "+(_scena.nota?' — '+_scena.nota:'')", ""],
+  /* (10/12) il passo letto da TUTTI i fori, e il passo fuori catalogo taciuto */
+  [PAGINA, "    const ritardi = _scena.riga.map(", "    const ritardi = fori.map("],
+  [PAGINA, "+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')", ""],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -96,12 +102,21 @@ await pg.waitForFunction(() => !document.getElementById("splash"), null, { timeo
 await pg.evaluate(() => { const x = [...document.querySelectorAll("#bottomnav button")].find((y) => y.dataset.scr === "sim"); if (x) x.click(); });
 await pg.waitForTimeout(1500);
 const importa = async (f) => {
-  await pg.evaluate(() => document.querySelectorAll(".toast,#toast").forEach((t) => { t.textContent = ""; }));
+  /* (10/12) ogni messaggio si registra mentre esce: un messaggio che arriva subito dopo (la «qualità ridotta» sotto
+     carico) prendeva il posto di quello dell'import prima che il banco lo leggesse, e il caso risultava non misurato */
+  await pg.evaluate(() => {
+    document.querySelectorAll(".toast,#toast").forEach((t) => { t.textContent = ""; });
+    window.__messaggi = [];
+    if (!window.__toastAvvolto && typeof window.toast === "function") {
+      const orig = window.toast; window.__toastAvvolto = true;
+      window.toast = function (m) { try { window.__messaggi.push(String(m)); } catch (e) {} return orig.apply(this, arguments); };
+    }
+  });
   /* non un'attesa fissa: sotto carico 1,8 s non bastavano sempre, e la controprova cadeva una volta su due — si aspetta
      il messaggio dell'import (riuscito o fallito), fino a 10 s */
   await pg.setInputFiles("#fileIn", f);
-  await pg.waitForFunction(() => /Volata importata|Import fallito/.test([...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
-  return pg.evaluate(() => ({ msg: [...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent).join(" "),
+  await pg.waitForFunction(() => /Volata importata|Import fallito/.test([...(window.__messaggi || []), ...[...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent)].join(" ")), null, { timeout: 10000 }).catch(() => {});
+  return pg.evaluate(() => ({ msg: [...(window.__messaggi || []).filter((m) => /Volata importata|Import fallito/.test(m)), ...[...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent)].join(" "),
     kg: (document.getElementById("pKg") || {}).value, prof: (document.getElementById("pProf") || {}).value }));
 };
 const a1 = await importa(fileVolata(250, 22));
@@ -139,6 +154,21 @@ else {
     "⛔ 180 fori su 6 file: il messaggio dice che la scena mostra la prima fila, e 24 fori dei suoi 30", a4.msg);
   dice(fori3d === "24", "e il pannello del 3D ha 24 fori", fori3d);
 }
+/* (10/12) il passo fra i fori: dalla fila che la scena mostra, e detto quando la scena non lo sa disegnare */
+const filePassi = (h, f, nf) => { const fori = []; for (let r = 0; r < nf; r++) for (let i = 0; i < 10; i++) fori.push({ id: `f${r + 1}-${i + 1}`, x: i * 3.5, kg: 58, prof: 10, ritardo: i * h + r * f, ...(nf > 1 ? { fila: r + 1 } : {}) });
+  const fl = join(TMP, `passi-${h}-${f}-${nf}.volata.json`);
+  scrivi(fl, JSON.stringify({ schemaV: 1, volata: { fori, default: { carica_kg: 58, profondita_m: 10, diametro_mm: 102 }, geometria: { spalla_m: 3, interasse_m: 3.5, file: nf } } }));
+  return fl; };
+const a5 = await importa(filePassi(42, 65, 3));
+if (!/Volata importata/.test(a5.msg)) nonMisurati.push(`il file a tre file 42/65 ms non è stato importato («${a5.msg.slice(0, 120)}»)`);
+else {
+  const rit = await pg.evaluate(() => (document.getElementById("pRit") || {}).value);
+  dice(rit === "42" && !/il passo fra i fori/.test(a5.msg), "⛔ 3 file, 42 ms fra i fori e 65 fra le file: la scena usa 42 (prima: 25, la mediana mescolava le file)", `${rit} · ${a5.msg}`);
+}
+const a6 = await importa(filePassi(35, 0, 1));
+if (!/Volata importata/.test(a6.msg)) nonMisurati.push(`il file a 35 ms non è stato importato («${a6.msg.slice(0, 120)}»)`);
+else dice(/il passo fra i fori del file \(35 ms\) non è fra quelli della scena \(17, 25, 42, 65 ms\): uso 25 ms/.test(a6.msg),
+  "⛔ un passo di 35 ms, che la scena non sa disegnare: il messaggio lo dice e dice che cosa usa", a6.msg);
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
 
@@ -182,7 +212,7 @@ await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 12;
+const ATTESE = 14;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
