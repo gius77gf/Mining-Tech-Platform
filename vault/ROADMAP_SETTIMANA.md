@@ -4360,6 +4360,14 @@
   ⚠️ **Da fare fuori da Genesi (cantiere di `shared/`, non della routine «solo Genesi»)**: le altre cinque app non
   intercettano «Indietro» nemmeno loro — la struttura condivisa non lo fa. Misurato il 10/12 col `grep` di
   `popstate`: solo il core.
+  **L'«Approfondimento» di esplosivo e innesco** è una finestra anche lei ma non una `.gmodal`: si chiudeva col tocco
+  fuori (senza la guardia sul trascinamento) e non con Esc, e Tab ne usciva. Ora entra nello stesso aggancio delle sei
+  finestre (Esc, tocco fuori con la guardia, tastiera dentro, fuoco che torna). Banco nuovo separato
+  `genesi-approfondimento-esc` (4 prove, controprova 3) — separato perché `genesi-finestre-esc` era nell'elenco del giro
+  del browser in corso, e un banco non si tocca mentre il giro lo deve ancora lanciare. Vicini: approfondimento 23,
+  finestre-esc 13, indietro 5. Lo scorrimento delle schermate (il core torna in cima a ogni schermata nuova) è stato
+  misurato e lasciato: in Genesi ogni schermata ha il suo contenitore, quindi tornando si ritrova il punto di prima —
+  quello che il core fa con «Indietro».
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11721,8 +11729,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **628 esecuzioni** che
-  aprono le pagine in un browser vero, da **290** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **630 esecuzioni** che
+  aprono le pagine in un browser vero, da **291** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -603,6 +603,8 @@ const BANCHI = [
   ['movimento ridotto di Genesi · controprova', 'genesi-movimento-ridotto.mjs', ['--controprova'], true],
   ['il tasto «Indietro» di Android in Genesi, come nel core', 'genesi-indietro.mjs', []],
   ['tasto Indietro di Genesi · controprova', 'genesi-indietro.mjs', ['--controprova'], true],
+  ['l\'Approfondimento di Genesi si comporta come le altre finestre (Esc, tastiera dentro, fuoco che torna)', 'genesi-approfondimento-esc.mjs', []],
+  ['Approfondimento come le altre finestre · controprova', 'genesi-approfondimento-esc.mjs', ['--controprova'], true],
   ['«Qualità ridotta» di Genesi non copre un messaggio che si sta leggendo', 'genesi-qualita-non-copre.mjs', []],
   ['qualità che non copre di Genesi · controprova', 'genesi-qualita-non-copre.mjs', ['--controprova'], true],
   ['nel confronto A/B di Genesi una PPV oltre il limite dice «SUPERA» e non va in verde', 'genesi-confronto-ppv.mjs', []],

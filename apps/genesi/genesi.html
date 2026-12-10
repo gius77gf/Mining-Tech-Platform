@@ -4837,8 +4837,11 @@ dwUiAggancia({ alone: '.hg-item' });
    fuori non è un tocco fuori (si guarda dove è partito il dito); e nella misura dalla foto, con un blocco a metà,
    Esc non chiude la finestra. */
 (function(){
-  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')].filter(m=>getComputedStyle(m).display!=='none'); return v.length?v[v.length-1]:null; };
-  const chiudi=m=>{ const b=document.getElementById(m.id.replace(/Modal$/,'Close')); if(b) b.click(); else m.style.display='none'; };
+  /* `#esplInfo` (l'«Approfondimento» di esplosivo e innesco) è una finestra anche lei, col suo ✕ (`ei-close`): stesso
+     trattamento (10/12 — si chiudeva col tocco fuori ma non con Esc, e Tab ne usciva) */
+  const FINESTRE='.gmodal, #esplInfo';
+  const aperta=()=>{ const v=[...document.querySelectorAll(FINESTRE)].filter(m=>getComputedStyle(m).display!=='none'); return v.length?v[v.length-1]:null; };
+  const chiudi=m=>{ const b=document.getElementById(m.id==='esplInfo'?'ei-close':m.id.replace(/Modal$/,'Close')); if(b) b.click(); else m.style.display='none'; };
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape') return;
     const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;
@@ -4848,7 +4851,7 @@ dwUiAggancia({ alone: '.hg-item' });
   }, true);
   let partito=null;
   document.addEventListener('pointerdown',e=>{ partito=e.target; }, true);
-  for(const m of document.querySelectorAll('.gmodal')) m.addEventListener('click',e=>{ if(e.target===m && partito===m) chiudi(m); });
+  for(const m of document.querySelectorAll(FINESTRE)) m.addEventListener('click',e=>{ if(e.target===m && partito===m) chiudi(m); });
   /* E LA TASTIERA DENTRO (10/12): aperta una finestra, Tab portava sulla pagina SOTTO — misurato, 40 Tab su 40 fuori
      dalla riconciliazione, 32 su 40 fuori dalla legge di sito, su bottoni invisibili dietro lo sfondo sfocato. Come la
      finestra condivisa: all'apertura il fuoco entra (sulla finestra stessa, non in un campo — sul telefono un campo
@@ -4856,7 +4859,7 @@ dwUiAggancia({ alone: '.hg-item' });
      `inert` no: la conferma condivisa, chiudendosi, lo toglie da TUTTI i figli della pagina, e qui servirebbe tenerlo. */
   const focusabili=m=>[...m.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
     .filter(el=>!el.disabled && el.tabIndex>=0 && el.offsetParent!==null);
-  for(const m of document.querySelectorAll('.gmodal')){
+  for(const m of document.querySelectorAll(FINESTRE)){
     let era=false, prima=null;
     new MutationObserver(()=>{
       const ora=getComputedStyle(m).display!=='none'; if(ora===era) return; era=ora;
@@ -6501,7 +6504,8 @@ function showEsplInfo(kind){
   box.style.display='flex';
 }
 if($('ei-close')) $('ei-close').onclick=()=>{ $('esplInfo').style.display='none'; };
-if($('esplInfo')) $('esplInfo').addEventListener('click',e=>{ if(e.target.id==='esplInfo') $('esplInfo').style.display='none'; });
+/* il tocco fuori dall'«Approfondimento» lo gestisce l'aggancio delle finestre (`FINESTRE`), con la guardia sul
+   trascinamento cominciato dentro: qui c'era un secondo ascoltatore che quella guardia non l'aveva (10/12) */
 function fillEsplSelects(){
   /* ⏱️ 02/12 — nella TENDINA il nome senza la parentesi (i nomi commerciali): «Emulsione incartucciata (Powermite Pro /
      Senatel Powerfrag)» chiedeva 438 px dove la tendina ne ha 302 a 360 e si leggeva tagliato. Il nome intero resta nel
