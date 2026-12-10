@@ -4079,6 +4079,9 @@
   controprova OK, sana 5/5.
   Guardati poi senza difetti: la scena col pannello a 480 e 600 px; il visore nuvola con una LAS di laspy a 320 e
   1366 (nessuna unità a capo, nessuno scorrimento laterale; su schermo touch l'aiuto parla di dita, non di mouse).
+  Col **ritaglio stretto** sotto i 30 punti il volume spariva dalla riga senza una parola, e un errore di calcolo
+  finiva in un `catch` vuoto: ora la riga dice «volume non calcolato: servono almeno 30 punti nel ritaglio» (o che il
+  calcolo si è fermato su un errore). `genesi-visore-las` lo prova nei due versi (37 prove).
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

@@ -34,6 +34,8 @@ const DIFETTI = [
   [PAGINA, `gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }`, `gltf=>{ placeMesh(gltf.scene, f.name); }`],
   /* 05/12 — la mesh contata in vertici del buffer (10.080 in OBJ, 1.785 in GLB) invece che in triangoli */
   [PAGINA, `nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3;`, `nv+=o.geometry.attributes.position.count;`],
+  /* 10/12 — il volume che sotto i 30 punti spariva senza dirlo */
+  [PAGINA, `    else volTxt=' · <span style="color:var(--mut)">volume non calcolato: servono almeno 30 punti nel ritaglio</span>';`, ``],
 ];
 /* 05/12 — anche i PLY scritti da plyfile (`../campioni/ply-da-plyfile`): stesse domande, un elenco solo */
 const CARTELLE = [["las-da-laspy", /\.las$/], ["ply-da-plyfile", /\.ply$/]];
@@ -101,6 +103,18 @@ for (const { dir, f, ver } of FILE) {
   if (el === undefined || atteso === undefined) { nonMisurati.push(`${f}: il visore non ha scritto «Elementi» (o manca la verità)`); await pg.close(); continue; }
   dice(num(el) === atteso && num(rit) === atteso, `⛔ ${f}: «Elementi» ${el} e ritaglio aperto su tutto ${rit} — il generatore ne ha scritti ${atteso}`, JSON.stringify([el, rit]));
   if (f === "v14_pf7.las") {
+    /* 10/12 — IL VOLUME CHE NON SI CALCOLA SI DICHIARA. Sotto i 30 punti nel ritaglio il volume spariva dalla riga senza
+       una parola. Due versi: aperto su tutto (120 punti) il volume c'è; stretto sotto i 30, la riga dice perché manca. */
+    const aperta = await pg.evaluate(() => (document.getElementById("cropdim") || {}).textContent || "");
+    await pg.evaluate(() => { for (const [id, v] of [["xmin", 20], ["xmax", 60], ["ymin", 10], ["ymax", 70]]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+    await pg.waitForTimeout(500);
+    const stretta = (await pg.evaluate(() => (document.getElementById("cropdim") || {}).textContent || "")).replace(/\s+/g, " ");
+    const pochi = num((stretta.match(/([\d.]+) punt[oi]/) || [])[1]);
+    dice(/volume ≈/.test(aperta), `⛔ ${f}: col ritaglio aperto su tutti i punti la riga porta il volume`, aperta.slice(0, 200));
+    dice(pochi > 0 && pochi < 30 && /volume non calcolato: servono almeno 30 punti/.test(stretta) && !/volume ≈/.test(stretta),
+      `⛔ ${f}: col ritaglio stretto a ${pochi} punti la riga dice che il volume non è calcolato e perché (prima spariva in silenzio)`, stretta.slice(0, 240));
+    await pg.evaluate(() => { for (const [id, v] of [["xmin", 0], ["xmax", 100], ["ymin", 0], ["ymax", 100]]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+    await pg.waitForTimeout(500);
     const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 10000 }).catch(() => null), pg.click("#export").catch(() => {})]);
     if (!dl) { nonMisurati.push(`${f}: «Esporta ritaglio» non ha prodotto un file`); }
     else {
@@ -127,9 +141,9 @@ for (const { dir, f, ver } of FILE) {
   dice(triGlb === "3.360" && triObj === "3.360", `⛔ la stessa parete in GLB e in OBJ conta gli stessi triangoli, 3.360 (letti ${triGlb} e ${triObj}; prima «Elementi» 1.785 e 10.080, i vertici del buffer)`, JSON.stringify([triGlb, triObj])); }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = FILE.length + 5;
+const ATTESE = FILE.length + 7;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, più gli errori)`);
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 2 sul volume (aperto e sotto i 30 punti), 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

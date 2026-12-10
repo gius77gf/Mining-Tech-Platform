@@ -410,7 +410,11 @@ function updateCrop(){
                         z0: _q(c.z0, offset.z), z1: _q(c.z1, offset.z) },
           };
           localStorage.setItem(k, JSON.stringify(a)); } }catch(e){}
-    }catch(e){} }
+    }catch(e){ volTxt=' · <b style="color:#ff9a70">volume non calcolato: il calcolo si è fermato su un errore</b>'; } }
+    /* 10/12 — SOTTO I 30 PUNTI IL VOLUME SPARIVA SENZA UNA PAROLA, e così anche quando il calcolo falliva (`catch`
+       vuoto): chi stringeva il ritaglio vedeva sparire il numero e non poteva sapere se era zero, se mancava o se
+       c'era stato un errore. L'assenza di un dato si dichiara, con la ragione. */
+    else volTxt=' · <span style="color:var(--mut)">volume non calcolato: servono almeno 30 punti nel ritaglio</span>';
   }
   $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')'+cntTxt+volTxt;
 }
