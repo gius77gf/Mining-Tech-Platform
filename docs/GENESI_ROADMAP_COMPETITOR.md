@@ -276,7 +276,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · il visore del rilievo sul telefono non promette più il trascinamento di un file (`genesi-visore-telefono`).
      · la pianta con 180 fori col dito: si sceglie il foro giusto; ma la riga dei titoli della tabella si fermava a 56 px
        lasciando scorrere le righe sopra (ora a filo, `genesi-tabella-testata` con la controprova «fascia»), e il
-       messaggio di una carica che non entra arrotondava «70,5» a «71» (`capienzaFrase` coi decimali).
+       messaggio di una carica che non entra arrotondava «70,5» a «71» (`capienzaFrase` coi decimali) e andava a capo
+       fra «58» e «kg» (ora lo spazio che non spezza vero, il messaggio è testo).
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

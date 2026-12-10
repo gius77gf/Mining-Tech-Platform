@@ -3470,9 +3470,12 @@ export function _borraggioTroppoLungo(indici, corti){
    due numeri diversi per la stessa carica nella stessa frase. E vicino alla soglia lo zero decimali faceva dire
    «58 kg in un foro che ne tiene circa 58» a una carica di 58,4 «al limite». La capienza resta «circa», intera:
    è una stima, e la frase lo dice. */
+/* ⛔ e il numero non si separa dalla sua unità (10/12, sera): la frase finisce anche in un messaggio, che è TESTO
+   (`textContent`) — lì `&nbsp;` si leggerebbe a lettere, quindi lo spazio che non spezza è il carattere vero. A 390
+   px il messaggio andava a capo fra «58» e «kg». */
 export function capienzaFrase(q, soggetto){
-  return gnum(q.kg,2)+' kg in '+(soggetto||'un foro')+' che ne tiene circa '+gnum(q.capienza,0)
-    +' ('+gfix(q.prof,1)+' m di foro, '+gfix(q.stem,1)+' m di borraggio, Ø'+gnum(q.diam,0)+' mm)';
+  return gnum(q.kg,2)+'\u00a0kg in '+(soggetto||'un foro')+' che ne tiene circa\u00a0'+gnum(q.capienza,0)
+    +' ('+gfix(q.prof,1)+'\u00a0m di foro, '+gfix(q.stem,1)+'\u00a0m di borraggio, Ø'+gnum(q.diam,0)+'\u00a0mm)';
 }
 
 /* ══════════════════════════════════════════════════════════════════════

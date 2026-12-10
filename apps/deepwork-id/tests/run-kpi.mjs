@@ -45613,18 +45613,19 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
 
   test("Genesi · capienzaFrase (B3): la frase della capienza vive nel modulo, una sola per i suoi quattro posti (28/11)", () => {
     const riga = { kg: 74, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 };
-    eq(genesi.capienzaFrase(riga), "74 kg in un foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "senza soggetto dice «un foro»");
-    eq(genesi.capienzaFrase(riga, "questo foro"), "74 kg in questo foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "col soggetto, quello");
-    eq(genesi.capienzaFrase({ kg: 1250, capienza: 1100.6, prof: 12.25, stem: 0, diam: 165 }, "un foro"), "1.250 kg in un foro che ne tiene circa 1.101 (12,3 m di foro, 0,0 m di borraggio, Ø165 mm)", "le migliaia col punto, i decimali con la virgola, il borraggio zero resta zero");
+    eq(genesi.capienzaFrase(riga), "74\u00a0kg in un foro che ne tiene circa\u00a058 (10,0\u00a0m di foro, 2,2\u00a0m di borraggio, Ø102\u00a0mm)", "senza soggetto dice «un foro»");
+    eq(genesi.capienzaFrase(riga, "questo foro"), "74\u00a0kg in questo foro che ne tiene circa\u00a058 (10,0\u00a0m di foro, 2,2\u00a0m di borraggio, Ø102\u00a0mm)", "col soggetto, quello");
+    eq(genesi.capienzaFrase({ kg: 1250, capienza: 1100.6, prof: 12.25, stem: 0, diam: 165 }, "un foro"), "1.250\u00a0kg in un foro che ne tiene circa\u00a01.101 (12,3\u00a0m di foro, 0,0\u00a0m di borraggio, Ø165\u00a0mm)", "le migliaia col punto, i decimali con la virgola, il borraggio zero resta zero");
     ok(!/null|undefined|NaN/.test(genesi.capienzaFrase({ kg: null, capienza: undefined, prof: "abc", stem: null, diam: null })), "un valore che manca esce come lo scrive il formattatore di Genesi, non come una parola del codice", genesi.capienzaFrase({ kg: null, capienza: undefined, prof: "abc", stem: null, diam: null }));
     // ⛔ 10/12 sera: la carica coi decimali che ha — scritta 70,5 non diventa 71 accanto a «carica 70,5 kg»
-    eq(genesi.capienzaFrase({ kg: 70.5, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 }), "70,5 kg in un foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "una carica con un decimale si dice col suo decimale");
-    eq(genesi.capienzaFrase({ kg: 58.4, capienza: 58.2, prof: 10, stem: 2.2, diam: 102 }).slice(0, 37), "58,4 kg in un foro che ne tiene circa", "al limite: 58,4 contro «circa 58», non «58 kg in un foro che ne tiene circa 58»");
-    eq(genesi.capienzaFrase({ kg: 61.257, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 }).slice(0, 8), "61,26 kg", "al massimo due decimali, come la cella della tabella");
+    eq(genesi.capienzaFrase({ kg: 70.5, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 }), "70,5\u00a0kg in un foro che ne tiene circa\u00a058 (10,0\u00a0m di foro, 2,2\u00a0m di borraggio, Ø102\u00a0mm)", "una carica con un decimale si dice col suo decimale");
+    eq(genesi.capienzaFrase({ kg: 58.4, capienza: 58.2, prof: 10, stem: 2.2, diam: 102 }).slice(0, 37), "58,4\u00a0kg in un foro che ne tiene circa", "al limite: 58,4 contro «circa\u00a058», non «58\u00a0kg in un foro che ne tiene circa\u00a058»");
+    eq(genesi.capienzaFrase({ kg: 61.257, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 }).slice(0, 8), "61,26\u00a0kg", "al massimo due decimali, come la cella della tabella");
+    ok(!/\d (kg|m|mm)\b/.test(genesi.capienzaFrase({ kg: 70.5, capienza: 58.4, prof: 10, stem: 2.2, diam: 102 })), "⛔ nessun numero separato dalla sua unità da uno spazio che spezza: la frase finisce in un messaggio di solo testo (10/12)");
     // dal conto vero: la riga che `capienzaFori` calcola è quella che la frase dice
     const q = genesi.capienzaFori([{ id: "f1" }], { diam: 102, prof: 10, sub: 0.9, stem: 2.2, kg: 90, densita: 0.82 });
-    eq(q.nonEntra.length, 1, "un foro da 90 kg in una colonna che ne tiene 58: non entra");
-    eq(genesi.capienzaFrase(q.nonEntra[0], "questo foro"), "90 kg in questo foro che ne tiene circa 58 (10,0 m di foro, 2,2 m di borraggio, Ø102 mm)", "e la frase si compone sulla riga che `capienzaFori` ha calcolato");
+    eq(q.nonEntra.length, 1, "un foro da 90\u00a0kg in una colonna che ne tiene 58: non entra");
+    eq(genesi.capienzaFrase(q.nonEntra[0], "questo foro"), "90\u00a0kg in questo foro che ne tiene circa\u00a058 (10,0\u00a0m di foro, 2,2\u00a0m di borraggio, Ø102\u00a0mm)", "e la frase si compone sulla riga che `capienzaFori` ha calcolato");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq([(pag.match(/function capienzaFrase/g) || []).length, (pag.match(/capienzaFrase\(/g) || []).length], [0, 5], "nella pagina non c'è più la funzione, e i suoi cinque punti chiamano quella del modulo");
   });
@@ -48927,6 +48928,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(riga.length > 0, "la riga dell'intestazione si trova");
     for (const pezzo of ["x&nbsp;", "&nbsp;m · spalla&nbsp;", "vicino&nbsp;", " · t&nbsp;", "&nbsp;ms"]) ok(riga.includes(pezzo), `l'intestazione tiene insieme «${pezzo}»`);
     ok(!/tDet\s*\|\|\s*0/.test(riga), "il tempo non calcolato non diventa 0 prima di gnum");
+    const j = pag.indexOf("const distPrevTx"), dist = j < 0 ? "" : pag.slice(j, pag.indexOf("\n    : '';", j));
+    ok(dist.length > 0 && dist.includes("' · dal&nbsp;foro&nbsp;'") && dist.includes(":&nbsp;") && dist.includes("&nbsp;m'"), "e la distanza dal foro scelto prima va a capo solo al « · »: «dal foro 36: 3,50 m» resta intero (10/12)", dist.slice(0, 120));
     eq(genesi.gnum ? genesi.gnum(null, 1) : "—", "—", "e gnum di un tempo che manca scrive «—»");
   });
   test("⛔ Genesi · con una fila sola «Timing inter-fila» non giudica: riga informativa, fuori dal conto (30/11)", () => {

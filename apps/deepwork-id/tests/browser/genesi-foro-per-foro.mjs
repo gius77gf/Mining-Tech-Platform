@@ -58,6 +58,8 @@ const DIFETTI = [
   [MODULO, `const suo = valoreProprioDiForo(h, 'kg'); return suo === null ? 0 : suo - kg; });`,
    `return 0; });`],
   [MODULO, `if (suo !== null) s += suo - q; }`, `}`],
+  /* 10/12 sera: la frase della capienza torna a separare numero e unità con uno spazio che va a capo */
+  [MODULO, `+'\\u00a0kg in '+(soggetto||'un foro')`, `+' kg in '+(soggetto||'un foro')`],
   [MODULO, `return { kg: (T - somma) / liberi, propri, liberi, sommaProprie: somma };`, `return { kg: T / N, propri, liberi, sommaProprie: somma };`],
   [PAGINA, `if(_stessiFori) computeSeq2D(); else genMaglia2D();`, `genMaglia2D();`],
   /* ⏱️ 28/11: dalla PAGINA al MODULO — i KPI sono saliti in `kpiVolata` e questa riga con loro (l'ha detta `iniezioni-fresche`) */
@@ -511,7 +513,7 @@ if (prima && prima.colonneTrovate) {
   await campo("diKg", "35");
   s = await stato();
   dice(s.fori[2].kg === 35 && s.fori.filter((h) => h.kg != null).length === 1, "⛔ scritto 35 nella carica: il foro ha 35 kg suoi, e solo lui", s.fori[2]);
-  dice(/Foro \d+: carica 35 kg/.test(s.toast) && /non più quella del progetto/.test(s.toast), "lo dice, col valore del progetto accanto", s.toast);
+  dice(/Foro \d+: carica 35\skg/.test(s.toast) && /non più quella del progetto/.test(s.toast), "lo dice, col valore del progetto accanto", s.toast);
   dice(/carica sua/.test(s.nota) && s.torna, "la scheda lo segna («carica sua») e offre di tornare ai valori del progetto", s.nota);
   dice(await rombo(2), "⛔ e sulla pianta il foro ha il suo ROMBO: si riconosce senza aprirlo", "");
   dice(!(await rombo(3)), "il foro accanto, che non ha valori suoi, no", "");
@@ -560,7 +562,7 @@ if (prima && prima.colonneTrovate) {
   s = await stato();
   dice(s.fori[0].kg === 40 && s.fori[1].kg === 40 && s.fori[3].kg === 40 && s.fori.filter((h) => h.kg != null).length === 3,
     "⛔ scritto 40: tutti e tre i fori scelti hanno 40 kg, e nessun altro", s.fori.map((h) => h.kg));
-  dice(/3 fori: carica 40 kg/.test(s.toast), "e lo dice contandoli", s.toast);
+  dice(/3 fori: carica 40\skg/.test(s.toast), "e lo dice contandoli", s.toast);
   dice(num(s.totale) === Math.round(P.n * P.kg + 3 * (40 - P.kg)), `l'esplosivo totale: ${Math.round(P.n * P.kg + 3 * (40 - P.kg))} kg (letto ${s.totale})`, s.totale);
   /* fori bloccati */
   await pg.evaluate(() => { window.__genesi.D2.strati.fori.bloccato = true; });
@@ -623,7 +625,7 @@ if (prima && prima.colonneTrovate) {
   t = await tab();
   dice(t.fori[2].kg === 35 && t.fori.filter((h) => h.kg != null).length === 1, "⛔ scritto 35 nella cella della carica del terzo foro: quel foro ha 35 kg, e solo lui", t.fori[2]);
   dice(t.fuoco === "ft-prof-2", `⛔ e dopo Tab il fuoco è sulla cella accanto (profondità dello stesso foro) — letto «${t.fuoco}»`, t.fuoco);
-  dice(/Foro \d+: carica 35 kg — non più quella del progetto/.test(t.toast), "la frase è la STESSA della scheda del foro: una regola, due posti da cui si scrive", t.toast);
+  dice(/Foro \d+: carica 35\skg — non più quella del progetto/.test(t.toast), "la frase è la STESSA della scheda del foro: una regola, due posti da cui si scrive", t.toast);
   await pg.keyboard.type("8,5"); await pg.keyboard.press("Tab"); await pg.waitForTimeout(250);
   t = await tab();
   dice(t.fori[2].prof === 8.5 && t.fuoco === "ft-stem-2", "e il numero battuto subito dopo arriva (profondità 8,5 m), col fuoco già sul borraggio", [t.fori[2], t.fuoco]);
@@ -867,9 +869,12 @@ if (prima && prima.colonneTrovate) {
     await pg.click("#ft-prof-1", { clickCount: 3 }); await pg.keyboard.type("3"); await pg.keyboard.press("Tab"); await pg.waitForTimeout(400);
     s = await stato();
     dice(s.fori[1].prof === 3 && s.fori[1].kg === undefined, "accorciato il secondo foro a 3 m dalla tabella (la sua carica resta quella del progetto: nessuno l'ha toccata)", s.fori[1]);
-    dice(/non entra: \d+ kg in un foro che ne tiene circa \d+/.test(s.toast), "⛔ e chi l'ha appena scritto lo sa SUBITO: il messaggio dice che la carica non entra, coi due numeri", s.toast);
+    dice(/non entra: \d+\skg in un foro che ne tiene circa\s\d+/.test(s.toast), "⛔ e chi l'ha appena scritto lo sa SUBITO: il messaggio dice che la carica non entra, coi due numeri", s.toast);
+    /* ⛔ 10/12 sera: il messaggio è TESTO, e a 390 px andava a capo fra «58» e «kg»: fra un numero e la sua unità
+       ci vuole lo spazio che non spezza vero (U+00A0), non uno spazio normale */
+    dice(s.toast.length > 0 && !/\d (kg|m|mm)\b/.test(s.toast), "⛔ e nel messaggio nessun numero è separato dalla sua unità da uno spazio che va a capo", s.toast);
     dice(s.riga.cls === "sv-bad" && /^1 foro in cui non entra/.test(s.riga.val), `⛔ la riga della scheda volata diventa ROSSA: «${s.riga.val}»`, s.riga);
-    dice(/ACCORCIANDO un foro/.test(s.riga.why) && /foro \d+: \d+ kg in un foro che ne tiene circa \d+ \(3,0 m di foro/.test(s.riga.why), "e la spiegazione nomina il foro, i due numeri e i suoi 3 m", s.riga.why.slice(0, 420));
+    dice(/ACCORCIANDO un foro/.test(s.riga.why) && /foro \d+: \d+\skg in un foro che ne tiene circa\s\d+ \(3,0\sm di foro/.test(s.riga.why), "e la spiegazione nomina il foro, i due numeri e i suoi 3 m", s.riga.why.slice(0, 420));
     dice(s.gravi === prima.gravi + 1, `⛔ e conta fra gli indicatori gravi della volata (${prima.gravi} → ${s.gravi}): è lo stesso conto che finisce nei file che escono`, [prima.gravi, s.gravi]);
     dice(JSON.stringify(s.oltre) === JSON.stringify(["ft-kg-1"]) && s.segni === 1 && /In 1 foro la carica non entra/.test(s.nota), "⛔ in tabella la cella della carica di QUEL foro è segnata, la riga ha il suo ⚠ e la nota li conta", [s.oltre, s.segni, s.nota]);
     /* ⛔ visto nello scatto a 320 px: con rombo E avviso sulla stessa riga i due segni uscivano
@@ -886,7 +891,7 @@ if (prima && prima.colonneTrovate) {
     await pg.setViewportSize({ width: 430, height: 900 }); await pg.waitForTimeout(250);
     await pg.click('.ft-num[data-sel="1"]'); await pg.waitForTimeout(350);
     s = await stato();
-    dice(/Non entra: \d+ kg in questo foro che ne tiene circa \d+/.test(s.scheda), "⛔ e la scheda del foro lo dice: «Non entra: … kg in questo foro che ne tiene circa …»", s.scheda);
+    dice(/Non entra: \d+\skg in questo foro che ne tiene circa\s\d+/.test(s.scheda), "⛔ e la scheda del foro lo dice: «Non entra: … kg in questo foro che ne tiene circa …»", s.scheda);
     /* si riduce la carica: torna tutto a posto */
     await pg.evaluate(() => { window.__toasts.length = 0; });
     await pg.click("#ft-kg-1", { clickCount: 3 }); await pg.keyboard.type("5"); await pg.keyboard.press("Tab"); await pg.waitForTimeout(400);
@@ -930,9 +935,9 @@ if (prima && prima.colonneTrovate) {
   await pg.evaluate(() => { window.__toasts.length = 0; });
   await pg.click("#diDiam", { clickCount: 3 }); await pg.keyboard.type("76"); await pg.keyboard.press("Tab"); await pg.waitForTimeout(400);
   st = await pg.evaluate(() => ({ diam: window.__genesi.D2.holes[3].diam, toast: window.__toasts.join(" | "), nota: (document.getElementById("diValNota") || {}).innerText || "", cap: (document.getElementById("diCap") || {}).innerText || "" }));
-  dice(st.diam === 76 && /diametro 76 mm — non più quello del progetto/.test(st.toast), "⛔ scritto 76: il foro ha 76 mm suoi, e lo dice col diametro del progetto accanto", st.toast);
+  dice(st.diam === 76 && /diametro 76\smm — non più quello del progetto/.test(st.toast), "⛔ scritto 76: il foro ha 76 mm suoi, e lo dice col diametro del progetto accanto", st.toast);
   dice(/diametro suo/.test(st.nota), "la scheda lo segna («diametro suo»)", st.nota);
-  dice(st.cap === "" || /Ø76 mm/.test(st.cap), `se la carica non entra più nel foro ristretto, l'avviso parla del diametro di QUEL foro${st.cap ? " («…" + st.cap.slice(st.cap.indexOf("Ø"), st.cap.indexOf("Ø") + 7) + "»)" : " (qui entra ancora)"}`, st.cap);
+  dice(st.cap === "" || /Ø76\smm/.test(st.cap), `se la carica non entra più nel foro ristretto, l'avviso parla del diametro di QUEL foro${st.cap ? " («…" + st.cap.slice(st.cap.indexOf("Ø"), st.cap.indexOf("Ø") + 7) + "»)" : " (qui entra ancora)"}`, st.cap);
 
   /* i file */
   const pos = await pg.evaluate(() => { const h = window.__genesi.D2.holes[3]; return { x: h.mx, y: h.my, id: h.id }; });

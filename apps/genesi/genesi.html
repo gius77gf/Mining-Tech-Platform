@@ -8364,7 +8364,8 @@ const _VAL_FORO=[['kg','diKg','carica',true],['prof','diProf','profondità',true
    scatto, non nel codice). Lo usano anche x e spalla, che avevano lo stesso difetto. */
 const _DI_GRUPPO='display:inline-flex;align-items:center;gap:6px;white-space:nowrap';
 /* i gradi si scrivono attaccati al numero («20°»), le altre unità staccate («58 kg») */
-const _valForoTx=(campo,v)=>{ const L=LIMITI_PER_FORO[campo]; return (v===null||v===undefined)?'—':(perCampo(v,2)+(L.unita==='°'?'':' ')+L.unita); };
+/* il valore e la sua unità con lo spazio che non spezza VERO: finisce nei messaggi, che sono testo (10/12, sera) */
+const _valForoTx=(campo,v)=>{ const L=LIMITI_PER_FORO[campo]; return (v===null||v===undefined)?'—':(perCampo(v,2)+(L.unita==='°'?'':'\u00a0')+L.unita); };
 /* LA CARICA ENTRA NEL FORO? (26/11) — la domanda la fa il modulo
    (`capienzaFori`), coi valori che valgono per ogni foro; qui c'è il progetto
    da passargli e la frase. La usano la scheda del foro, la tabella dei fori,
@@ -8584,9 +8585,11 @@ function renderInspector(){
   /* ⏱️ 30/11 — NUMERO E UNITÀ NON SI SEPARANO A CAPO. A 320 px la riga in cima alla scheda del foro andava a capo
      fra «t 126» e «ms», e l'unità restava sola sulla riga sotto: fra etichetta, numero e unità c'è uno spazio che
      non spezza (`&nbsp;`), la riga va a capo solo ai « · ». E il tempo NON CALCOLATO si scrive «—», non «0 ms»
-     (`h.tDet||0` lo faceva diventare zero prima di arrivare a `gnum`, che il «—» lo sa già dire). */
+     (`h.tDet||0` lo faceva diventare zero prima di arrivare a `gnum`, che il «—» lo sa già dire).
+     E (10/12, sera, visto in uno scatto a 390 px) la distanza dal foro scelto prima andava a capo fra «dal» e
+     «foro 36»: lo spazio fra le due parole era normale. Ora anche lì non spezza. */
   const distPrevTx = (D2.selPrev>=0 && D2.holes[D2.selPrev] && D2.selPrev!==D2.sel)
-    ? ' · dal foro&nbsp;'+((D2.holes[D2.selPrev].seq!=null?D2.holes[D2.selPrev].seq:D2.selPrev)+1)+':&nbsp;'+gfix(Math.hypot(D2.holes[D2.selPrev].mx-h.mx,D2.holes[D2.selPrev].my-h.my),2)+'&nbsp;m'
+    ? ' · dal&nbsp;foro&nbsp;'+((D2.holes[D2.selPrev].seq!=null?D2.holes[D2.selPrev].seq:D2.selPrev)+1)+':&nbsp;'+gfix(Math.hypot(D2.holes[D2.selPrev].mx-h.mx,D2.holes[D2.selPrev].my-h.my),2)+'&nbsp;m'
     : '';
   /* G47a (14/09) — LA PRIMA FETTA DI "GENESI SIMILE A UN CAD" (il
      fondatore ha risposto "tutto" ai quattro assi proposti nel

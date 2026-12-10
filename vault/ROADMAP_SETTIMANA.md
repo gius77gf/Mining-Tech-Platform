@@ -4431,6 +4431,13 @@
     3 asserzioni nuove, e su copia con lo zero decimali cade.
   Vicini: tabella-celle 12, tabella-selezione 8, scheda-al-foro 13, scheda-foro-numeri 12, foro-per-foro 214,
   documenti-che-escono 109.
+  **E nello stesso messaggio «(58» e «kg)» andavano a capo separati** (lo scatto dopo la correzione): il messaggio è
+  TESTO, quindi `&nbsp;` non serve — ci vuole il carattere vero. `capienzaFrase` e il valore del foro nei messaggi
+  (`_valForoTx`) legano numero e unità con U+00A0; nella scheda del foro anche «dal foro 36» non si spezza più fra
+  «dal» e «foro». Prove: 1 asserzione in run-kpi sulla frase, 1 sul sorgente della scheda, 1 nel banco foro-per-foro
+  sul messaggio vero (con il solo spazio rimesso, su copia, cade lei e nessun'altra); cinque espressioni del banco
+  che cercavano lo spazio normale ora accettano qualunque spazio. Vicini a 0 KO: campi-fuori-limite, foglio-pianta,
+  scheda-al-foro, tabella-celle, scheda-foro-numeri, frasi-limite, causa-effetto, unita-schermo, documenti-che-escono.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
