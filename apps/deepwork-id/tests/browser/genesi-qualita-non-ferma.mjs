@@ -54,7 +54,8 @@ const DIFETTI = [
   /* 0 · com'era: la scena rifatta riporta il tempo a zero, in pausa */
   [PAGINA, "      fpsLow = 0; rebuild(); setSimT(Math.min(t0, SIM.tEnd), true); if(andava) setPlaying(true);\n", "      fpsLow = 0; rebuild();\n"],
   /* 1 · il tempo resta, ma lo sparo che stava andando si ferma lo stesso */
-  [PAGINA, " if(andava) setPlaying(true);\n      toast('Qualità ridotta a '", "\n      toast('Qualità ridotta a '"],
+  /* (10/12: la frase passa ora da `toastQuandoLibero`, che aspetta il messaggio a schermo) */
+  [PAGINA, " if(andava) setPlaying(true);\n      toastQuandoLibero('Qualità ridotta a '", "\n      toastQuandoLibero('Qualità ridotta a '"],
 ];
 let difettoAttivo = -1, iniettato = false;
 

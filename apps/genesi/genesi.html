@@ -10241,6 +10241,26 @@ addEventListener('keydown', e=>{
    si contano solo col 3D a schermo, e uscendo il conto riparte da zero: tre secondi lenti devono essere tre
    secondi lenti DEL 3D, di fila. */
 let fpsAcc=0, fpsN=0, fpsLow=0;
+/* ⏱️ 10/12 — E LA FRASE SULLA QUALITÀ ASPETTA CHE L'ALTRA SIA FINITA. Dopo l'import di una volata la scena si rifà e i
+   primi secondi sono lenti: sotto carico «Qualità ridotta a Base per fluidità» ha preso il posto di «✓ Volata
+   importata: … — la scena 3D è a una fila sola …» un attimo dopo che era comparsa (visto da un banco, che ha dovuto
+   imparare a leggere i messaggi mentre escono). È la terza volta che questo regolatore copre una frase che conta (29/11
+   sulle altre schermate, 09/12 dietro le finestre). La qualità scende lo stesso, subito, e la pastiglia in alto lo
+   dice; la FRASE aspetta che il messaggio a schermo sparisca, e se in 12 secondi non trova posto non si dice — a
+   quel punto è vecchia. */
+let _qualitaInAttesa=null;
+function toastQuandoLibero(msg){
+  const fine=Date.now()+12000;
+  _qualitaInAttesa=msg;
+  const prova=()=>{
+    if(_qualitaInAttesa!==msg) return;               // una frase più nuova ha preso il suo posto
+    const t=$('toast');
+    if(!t || !t.classList.contains('show')){ _qualitaInAttesa=null; toast(msg); return; }
+    if(Date.now()>fine){ _qualitaInAttesa=null; return; }
+    setTimeout(prova, 400);
+  };
+  prova();
+}
 function fpsTick(dt, inScena){
   if(!inScena){ fpsAcc=0; fpsN=0; fpsLow=0; return; }
   fpsAcc += dt; fpsN++;
@@ -10262,7 +10282,7 @@ function fpsTick(dt, inScena){
          tre punti che rifanno la scena senza cambiare volata (`const t0=simT; rebuild(); setSimT(…)`). */
       const t0=simT, andava=playing;
       fpsLow = 0; rebuild(); setSimT(Math.min(t0, SIM.tEnd), true); if(andava) setPlaying(true);
-      toast('Qualità ridotta a '+qLevel+' per fluidità');
+      toastQuandoLibero('Qualità ridotta a '+qLevel+' per fluidità');
     }
     fpsAcc=0; fpsN=0;
   }

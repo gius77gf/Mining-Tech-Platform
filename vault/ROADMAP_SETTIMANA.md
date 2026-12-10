@@ -4221,6 +4221,16 @@
   (`burdenVeroDaRilievo` restituisce `usate`), la riga di testa lo dice («lasciato fuori dalla media»), e «1 righe
   scartate» è diventato «1 riga scartata». La prova di run-kpi che pretendeva `deviazioneStatistiche(csv.righe)`
   scriveva il difetto dentro la prova: resa più giusta. Banco nuovo `genesi-rilievo-deviazione` (5 prove, controprova).
+  **«Qualità ridotta» copriva il messaggio dell'import** (visto da un banco sotto carico): il regolatore del 3D, dopo
+  tre secondi lenti, diceva la sua frase sopra quella a schermo — e dopo un import i primi secondi sono lenti, quindi
+  copriva proprio il messaggio con gli avvisi. Terza volta per questo regolatore (29/11 e 09/12 le altre). Ora la
+  qualità scende subito ma la FRASE aspetta che il messaggio a schermo sparisca (`toastQuandoLibero`, 12 s al
+  massimo, poi non si dice: la pastiglia in alto lo dice già). Misurato col processore rallentato 8 volte e un
+  messaggio ogni 3,5 s: prima interrompeva il 3° e il 6°, ora compare solo alla fine. Banco nuovo
+  `genesi-qualita-non-copre` (a tempo, 36 s; dichiara NON MISURATO se la qualità non scende), controprova; stabile
+  anche lanciando i due insieme.
+  Guardato anche il **report con 180 fori** stampato in PDF: 5 pagine, testata della tabella ripetuta su ognuna,
+  firme e chiusura in fondo — niente da correggere.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
@@ -11575,8 +11585,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **608 esecuzioni** che
-  aprono le pagine in un browser vero, da **281** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **610 esecuzioni** che
+  aprono le pagine in un browser vero, da **282** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

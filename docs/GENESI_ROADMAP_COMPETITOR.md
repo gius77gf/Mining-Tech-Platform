@@ -251,6 +251,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · l'import XML nel 2D dava sempre la ragione «almeno 3 per fila», anche quando tagliava ai massimi → `ragioneMagliaDaPiano`.
      · e i tempi dei fori del piano XML si perdevano (un ritardo a mano rientrava al tempo della sequenza) → `ritardiAManoDaPiano`.
      · il rilievo di deviazione contava nella media un foro che il progetto non ha → solo le righe abbinate (`genesi-rilievo-deviazione`).
+     · «Qualità ridotta» copriva il messaggio dell'import → la frase aspetta (`genesi-qualita-non-copre`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 
