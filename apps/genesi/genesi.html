@@ -1702,7 +1702,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -7219,52 +7219,102 @@ function drawIsocrone2D(ctx,g){
     ctx.strokeStyle='rgba(8,6,3,.55)'; ctx.lineWidth=3.4; ctx.stroke();   // sottotraccia scura: le curve restano leggibili sulla roccia
     ctx.save(); ctx.strokeStyle=isoColore(L/Math.max(1,T)); ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=5; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
   });
-  /* etichette: una per curva, sfalsate in verticale, mai sopra un foro o sopra un'altra etichetta */
+  /* etichette: una per curva, sfalsate in verticale, mai sopra un foro o sopra un'altra etichetta.
+     ⛔ 10/12: «sopra» si chiede al RETTANGOLO RUOTATO dell'etichetta contro il CERCHIO del foro (raggio vero più 2 px) e
+     contro i rettangoli già messi — non più al centro con una scatola fissa, che lasciava 12 etichette su 24 sopra un
+     foro a 10 ms (misura e funzioni in genesi-data.js, accanto a `rettangoloRuotato`). */
   let nEtich=0;
+  const rFi=raggioForoTela(Math.min(D2.S, D2.bf||D2.B)*g.scale);
   const pos=H.map(h=>[g.startX+h.mx*g.scale, g.faceY+(h.my+interpProf(D2.profilo, h.mx))*g.scale]), messe=[];
+  const cerchiFori=pos.map(p=>[p[0], p[1], rFi+2]);
+  /* le frecce di primo movimento: la loro geometria si calcola qui, e le etichette si SCRIVONO DOPO di loro — visto sullo
+     scatto: «200 ms» e «400 ms» attraversati da una freccia. Non sono un ostacolo da evitare (fra due file di fori le
+     frecce occupano tutto lo spazio, e nessuna curva avrebbe più il suo numero): l'etichetta ha il fondo pieno, e sopra
+     una freccia si legge; sopra un foro no, perché ne copre il numero. */
+  const frecce=frecceDiPrimoMovimento(H, h2), lung=Math.max(14, Math.min(30, 0.5*sp*g.scale));
+  const geoFrecce=frecce.map((f,k)=>{
+    if(f.ux===null) return null;
+    const [cx,cy]=pos[k];
+    /* la punta si ferma 4 px prima della faccia libera: oltre non c'è roccia, e sul telefono toccava le scritte del fronte */
+    let L=lung; if(f.uy<0){ const yFaccia=g.faceY+interpProf(D2.profilo, f.x)*g.scale; L=Math.min(L, (cy-yFaccia-4)/(-f.uy)-8); }
+    if(L<6) return null;
+    const x0=cx+f.ux*8, y0=cy+f.uy*8, x1=cx+f.ux*(8+L), y1=cy+f.uy*(8+L), a=Math.atan2(f.uy,f.ux);
+    return {x0,y0,x1,y1,a};
+  });
+  /* dentro la PIANTA, non solo dentro la tela: sotto la linea del fronte (che segue il profilo) e sopra `bottomY`, dove
+     cominciano legenda e suggerimento — visto sullo scatto: un'etichetta spinta ai bordi finiva sulla linea del fronte,
+     sopra «S 3,5 m · B 3,0 m» o mezza dentro la fascia in basso */
+  const dentroTela=(pr)=>pr.every(([x,y])=>x>=g.padX && x<=g.W-g.padX && y<=g.bottomY && y>=g.faceY+interpProf(D2.profilo, (x-g.startX)/g.scale)*g.scale+6);
+  const angoloDi=(sg)=>{ let a=Math.atan2(sg[3]-sg[1], sg[2]-sg[0]);
+    if(a>Math.PI/2) a-=Math.PI; if(a<-Math.PI/2) a+=Math.PI;    // testo sempre dritto
+    if(Math.abs(a)>0.62) a=0;                                     // curve ripide: etichetta orizzontale, si legge meglio
+    return a; };
+  const daScrivere=[];
+  ctx.save(); ctx.font="700 9.5px 'Barlow',sans-serif";
   livelli.forEach((L,k)=>{
     if(!segs[k].length) return;
     const ty=g.padTop+(((k*0.37)%1)*0.74+0.13)*(g.bottomY-g.padTop);
     const tx=g.W/2+(((k%3)-1)*0.17)*(g.W-2*g.padX);
+    const txt=Math.round(L)+' ms', w=ctx.measureText(txt).width+11, hh=14;
     const cand=segs[k].map(s=>{ const cx=(s[0]+s[2])/2, cy=(s[1]+s[3])/2;
       return {s:s, cx:cx, cy:cy, d:(cx-tx)*(cx-tx)+(cy-ty)*(cy-ty)}; }).sort((a,b)=>a.d-b.d);
-    let bs=null, bx=0, by=0;
+    let bx=0, by=0, ang=0, poly=null;
     for(let q=0;q<cand.length;q++){
       const c=cand[q];
       if(c.cx<g.padX+170 && c.cy<g.faceY+40) continue;                                 // non coprire la scritta del FRONTE
-      if(pos.some(p=>Math.abs(p[0]-c.cx)<38 && Math.abs(p[1]-c.cy)<15)) continue;      // non coprire i fori
-      if(messe.some(m=>Math.abs(m[0]-c.cx)<52 && Math.abs(m[1]-c.cy)<19)) continue;    // non coprire un'altra etichetta
-      bs=c.s; bx=c.cx; by=c.cy; break;
+      const a=angoloDi(c.s), pr=rettangoloRuotato(c.cx, c.cy, w+2, hh+2, a);
+      if(!pr || !dentroTela(pr) || poligonoSovrapposto(pr, { cerchi:cerchiFori, poligoni:messe })) continue;   // né un foro, né un'altra etichetta, né fuori dalla pianta
+      bx=c.cx; by=c.cy; ang=a; poly=pr; break;
     }
-    if(!bs) return;
-    messe.push([bx,by]);
-    let ang=Math.atan2(bs[3]-bs[1], bs[2]-bs[0]);
-    if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;    // testo sempre dritto
-    if(Math.abs(ang)>0.62) ang=0;                                       // curve ripide: etichetta orizzontale, si legge meglio
-    const txt=Math.round(L)+' ms', col=isoColore(L/Math.max(1,T));
-    ctx.save(); ctx.translate(bx,by); ctx.rotate(ang);
-    ctx.font="700 9.5px 'Barlow',sans-serif"; ctx.textAlign='center'; ctx.textBaseline='middle';
-    const w=ctx.measureText(txt).width+11, hh=14;
-    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(-w/2,-hh/2,w,hh,7); else ctx.rect(-w/2,-hh/2,w,hh);
-    ctx.fillStyle='rgba(13,10,6,.9)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1; ctx.stroke();
-    ctx.fillStyle=col; ctx.fillText(txt,0,0.5); ctx.restore(); nEtich++;
+    /* ⛔ 10/12 — se dentro la pianta non c'è un posto libero (fra due file di fori restano ~12 px: succede quasi sempre),
+       l'etichetta va DOVE LA SUA CURVA TOCCA IL FRONTE, appena sopra la linea, dritta, su due righe sfalsate se serve: è
+       la convenzione delle curve di livello sulle carte, il numero dove la linea finisce. Sopra il fronte la banda è
+       libera; quando la pianta è bassa ci stanno «FRONTE — faccia libera» a sinistra e «S … · B …» a destra, e si
+       misurano coi loro font (li scrive `drawDesign2D` dopo di qui). Sotto la pianta no: il ritaglio della vista
+       finisce dove finiscono le curve. Prima l'etichetta si posava sopra un foro. */
+    if(!poly){
+      const faccia=(x)=>g.faceY+interpProf(D2.profilo, (x-g.startX)/g.scale)*g.scale;
+      let cima=null;
+      for(const sg of segs[k]) for(const [x,y] of [[sg[0],sg[1]],[sg[2],sg[3]]]) if(!cima || y<cima[1]) cima=[x,y];
+      let sx=g.padX, dx=g.W-g.padX;
+      if(g.bassa){ ctx.save();
+        ctx.font="600 12px 'Barlow Condensed',sans-serif"; sx=g.padX-18+ctx.measureText('FRONTE — faccia libera').width+8;
+        ctx.font="11px 'Barlow',sans-serif"; dx=g.W-g.padX+18-ctx.measureText('S '+gfix(D2.S,1)+' m · B '+gfix(D2.B,1)+' m').width-8;
+        ctx.restore(); }
+      const xMin=sx+w/2, xMax=dx-w/2;
+      if(cima && cima[1]<=faccia(cima[0])+4 && cima[0]>=xMin-w/2 && cima[0]<=xMax+w/2 && xMin<=xMax){
+        const x=Math.max(xMin, Math.min(xMax, cima[0])), yF=Math.min(faccia(x-w/2), faccia(x), faccia(x+w/2));
+        for(const riga of [0,1]){
+          const y=yF-hh/2-5-riga*(hh+2), pr=rettangoloRuotato(x, y, w+2, hh+2, 0);
+          if(!pr || y-hh/2<g.padTop-22 || poligonoSovrapposto(pr, { cerchi:cerchiFori, poligoni:messe })) continue;
+          bx=x; by=y; ang=0; poly=pr; break;
+        }
+      }
+    }
+    if(!poly) return;
+    messe.push(poly);
+    daScrivere.push({bx, by, ang, w, hh, txt, col:isoColore(L/Math.max(1,T))});
   });
+  ctx.restore();   // il font delle etichette
   /* ⏱️ 01/12 — le frecce di primo movimento: una per foro, perpendicolare alle isocrone, verso i fori già partiti
      (`frecceDiPrimoMovimento`, dallo stesso campo dei tempi). Partono dal bordo del foro; dove il modulo non dà un
      verso (tempi uguali, foro senza tempo) non si disegna niente. */
-  const frecce=frecceDiPrimoMovimento(H, h2), lung=Math.max(14, Math.min(30, 0.5*sp*g.scale));
   let nFrecce=0;
-  frecce.forEach((f,k)=>{
-    if(f.ux===null) return;
-    const [cx,cy]=pos[k];
-    /* la punta si ferma 4 px prima della faccia libera: oltre non c'è roccia, e sul telefono toccava le scritte del fronte */
-    let L=lung; if(f.uy<0){ const yFaccia=g.faceY+interpProf(D2.profilo, f.x)*g.scale; L=Math.min(L, (cy-yFaccia-4)/(-f.uy)-8); }
-    if(L<6) return;
-    const x0=cx+f.ux*8, y0=cy+f.uy*8, x1=cx+f.ux*(8+L), y1=cy+f.uy*(8+L), a=Math.atan2(f.uy,f.ux);
+  geoFrecce.forEach((q)=>{
+    if(!q) return;
+    const {x0,y0,x1,y1,a}=q;
     const punta=()=>{ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-6*Math.cos(a-0.45),y1-6*Math.sin(a-0.45)); ctx.lineTo(x1-6*Math.cos(a+0.45),y1-6*Math.sin(a+0.45)); ctx.closePath(); };
     ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.strokeStyle='rgba(8,6,3,.6)'; ctx.lineWidth=3.6; ctx.stroke(); punta(); ctx.fillStyle='rgba(8,6,3,.6)'; ctx.fill();
     ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.strokeStyle='rgba(240,232,216,.9)'; ctx.lineWidth=1.6; ctx.stroke(); punta(); ctx.fillStyle='rgba(240,232,216,.95)'; ctx.fill();
     nFrecce++;
+  });
+  /* le etichette per ultime, sopra le frecce */
+  daScrivere.forEach(({bx, by, ang, w, hh, txt, col})=>{
+    ctx.save(); ctx.translate(bx,by); ctx.rotate(ang);
+    ctx.font="700 9.5px 'Barlow',sans-serif"; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(-w/2,-hh/2,w,hh,7); else ctx.rect(-w/2,-hh/2,w,hh);
+    ctx.fillStyle='rgba(13,10,6,.9)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle=col; ctx.fillText(txt,0,0.5); ctx.restore(); nEtich++;
   });
   ctx.restore();
   return {passo:passo, n:nEtich, frecce:nFrecce};
@@ -7595,7 +7645,7 @@ function drawDesign2D(){
   if(!bassa && fr.length){ const fx=mx2(fr[0].mx)-20; ctx.strokeStyle=dimC; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(fx,faceY); ctx.lineTo(fx,my2(D2.B)); ctx.stroke();
     ctx.save(); ctx.translate(fx-6,(faceY+my2(D2.B))/2); ctx.rotate(-Math.PI/2); ctx.fillStyle=dimC; ctx.textAlign='center'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('B '+gfix(D2.B,1)+' m',0,0); ctx.restore(); }
   /* livelli di lettura (G1/G2): isocrone sotto i fori, cosi i fori restano sempre in primo piano */
-  const gGeo={W:W, Hc:Hc, padX:padX, padTop:padTop, bottomY:bottomY, scale:scale, startX:startX, faceY:faceY};
+  const gGeo={W:W, Hc:Hc, padX:padX, padTop:padTop, bottomY:bottomY, scale:scale, startX:startX, faceY:faceY, bassa:bassa};
   let isoInfo=null, eneInfo=null, innInfo=null;
   if(D2.ene) eneInfo=drawEnergia2D(ctx,gGeo);                // il campo pieno sta sotto a tutto: è uno sfondo di lettura
   if(D2.iso) isoInfo=drawIsocrone2D(ctx,gGeo);

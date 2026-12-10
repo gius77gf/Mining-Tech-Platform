@@ -33311,6 +33311,31 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/'Griglia attiva — passo '\+gfix\(D2\.snapPasso,2\)\+' m/.test(srcG15), true, "si stampa con gfix, due decimali come la tendina");
   });
 
+  test("⛔ Genesi · rettangoloRuotato e poligonoSovrapposto: le etichette delle isocrone non si posano sui fori (10/12)", () => {
+    /* la pianta sceglieva il posto dell'etichetta dal CENTRO contro una scatola fissa: 12 etichette su 24 sopra un foro
+       a 10 ms. Adesso il rettangolo ruotato si chiede al cerchio del foro e agli altri rettangoli. Banco del browser:
+       `genesi-isocrone-etichette.mjs`. */
+    const R = gz15.rettangoloRuotato, S = gz15.poligonoSovrapposto;
+    eq(R(100, 100, 40, 14, 0), [[80, 93], [120, 93], [120, 107], [80, 107]], "dritto: i quattro vertici");
+    const d = R(0, 0, 2, 0, Math.PI / 2);
+    ok(Math.abs(d[0][0]) < 1e-9 && Math.abs(d[0][1] + 1) < 1e-9 && Math.abs(d[1][1] - 1) < 1e-9, "ruotato di 90°: la larghezza va in verticale");
+    eq(R(NaN, 1, 2, 3, 0), null, "un dato che non è un numero: null, non un rettangolo a caso");
+    eq(R(0, 0, -2, 3, 0), null, "una larghezza negativa: null");
+    const r = R(100, 100, 40, 14, 0);
+    eq(S(r, { cerchi: [[100, 100, 5]] }), true, "un foro dentro l'etichetta: sovrapposto");
+    eq(S(r, { cerchi: [[100, 112, 6]] }), true, "un foro che ne tocca il bordo: sovrapposto");
+    eq(S(r, { cerchi: [[100, 120, 6]] }), false, "un foro a 13 px dal bordo, raggio 6: libero");
+    /* ⛔ il caso che la scatola fissa sbagliava: un'etichetta in diagonale arriva lontano dal suo centro */
+    const p = [100 + 18 * Math.SQRT1_2, 100 + 18 * Math.SQRT1_2, 3];
+    eq(S(R(100, 100, 40, 14, Math.PI / 4), { cerchi: [p] }), true, "in diagonale la punta dell'etichetta copre un foro a 18 px dal centro");
+    eq(S(R(100, 100, 40, 14, -Math.PI / 4), { cerchi: [p] }), false, "e girata dall'altra parte no");
+    eq(S(r, { poligoni: [R(120, 100, 40, 14, 0)] }), true, "due etichette che si coprono");
+    eq(S(r, { poligoni: [R(140, 100, 40, 14, 0)] }), false, "due etichette che si toccano solo sul bordo: libere");
+    eq(S(null), null, "nessun poligono: null");
+    eq(S([[0, 0], [1, 1]]), null, "due punti non sono un poligono: null");
+    eq(S(r, { cerchi: [null], poligoni: [null, [[0, 0]]] }), false, "ostacoli rotti si saltano, non fanno cadere niente");
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

@@ -6556,6 +6556,36 @@ export function raggioForoTela(passoPx){
   if(!Number.isFinite(p) || !(p > 0)) return 9;
   return Math.max(4, Math.min(9, 0.4 * p));
 }
+/* ⛔ 10/12 — LE ETICHETTE DELLE ISOCRONE CADEVANO SUI FORI. La pianta sceglieva dove mettere «120 ms» guardando il
+   CENTRO dell'etichetta (`|dx|<38 && |dy|<15` da ogni foro): ma un'etichetta è un rettangolo di ~45×14 px, ruotato
+   lungo la curva, e un foro disegnato ha un raggio suo. Misurato intercettando la tela: 12 etichette su 24 sopra un
+   foro a 10 ms, 14 su 23 a 20 ms, 6 su 11 a 50 ms. Le due funzioni qui sotto chiedono la cosa vera: il rettangolo
+   ruotato (`rettangoloRuotato`, i quattro vertici) tocca un cerchio o un altro poligono (`poligonoSovrapposto`, con
+   l'asse di separazione)? Due rettangoli che si toccano solo sul bordo NON si sovrappongono. Un dato che non è un
+   numero dà `null`: chi chiama non piazza niente invece di piazzare a caso. */
+export function rettangoloRuotato(cx, cy, w, h, ang){
+  const v = [cx, cy, w, h, ang].map(Number);
+  if (v.some((x) => !Number.isFinite(x)) || !(v[2] >= 0) || !(v[3] >= 0)) return null;
+  const c = Math.cos(v[4]), s = Math.sin(v[4]), hw = v[2] / 2, hh = v[3] / 2;
+  return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [v[0] + x * c - y * s, v[1] + x * s + y * c]);
+}
+export function poligonoSovrapposto(poly, { cerchi = [], poligoni = [] } = {}){
+  if (!Array.isArray(poly) || poly.length < 3) return null;
+  const n = poly.length;
+  const dentro = (px, py) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const distSeg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l)) : 0;
+    return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy); };
+  for (const k of cerchi) { if (!k) continue; const [x, y, r] = k;
+    if (dentro(x, y) || poly.some((a, i) => distSeg(x, y, a, poly[(i + 1) % n]) < r)) return true; }
+  const proj = (P, ax) => { let mn = Infinity, mx = -Infinity; for (const p of P) { const d = p[0] * ax[0] + p[1] * ax[1]; if (d < mn) mn = d; if (d > mx) mx = d; } return [mn, mx]; };
+  const separati = (A, B) => { for (const P of [A, B]) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ax = [a[1] - b[1], b[0] - a[0]];
+      const [p1, p2] = proj(A, ax), [q1, q2] = proj(B, ax); if (p2 <= q1 || q2 <= p1) return true; } return false; };
+  for (const Q of poligoni) if (Array.isArray(Q) && Q.length >= 3 && !separati(poly, Q)) return true;
+  return false;
+}
+
 /* Il raggio entro cui un tocco PRENDE un foro invece di crearne uno nuovo,
    in px di schermo. Col dito 22 (un bersaglio da 44 px), col mouse o la
    penna 14; ma mai più di metà del passo fra i fori — se no fra due fori

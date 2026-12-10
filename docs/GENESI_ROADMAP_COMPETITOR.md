@@ -233,6 +233,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        contro 300 ms): la pagina rifiutava un valore che stava usando → allineate, con una prova su tutte e diciannove.
      · nel 3D una carica da 150 kg/foro diventava 120 al primo tocco del vento («PF 1,34» → «1,07») → la carica ha un
        intervallo solo in tutta la pagina, 5–200 kg.
+     · le etichette delle isocrone si posavano sui fori (12 su 24 a 10 ms) → rettangolo ruotato contro il cerchio del
+       foro, e dove dentro non c'è posto il numero va dove la curva tocca il fronte (`genesi-isocrone-etichette`).
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 
