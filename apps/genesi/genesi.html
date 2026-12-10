@@ -4527,6 +4527,13 @@ $('btnExport').onclick = ()=>{
     kg:('kg' in suoi)?suoi.kg:P.kg, ...(('stem' in suoi)?{ borraggio_m:suoi.stem }:{}), ...(('incl' in suoi)?{ inclinazione_gradi:suoi.incl }:{}), esplosivo:(selEsplosivo()||{}).nome||'',
     ritardo:+((f.tNom!=null?f.tNom:f.tDet)||0).toFixed(1),
     innesco:(selInnesco()||{}).short||'', sequenza:f.i+1, fila:Math.round((f.zoff||0)/Math.max(1,SPALLA))+1 }; });
+  /* ⛔ 10/12 — LE FILE SI CONTANO SUI FORI CHE ESCONO, NON SUL PROGETTO 2D. Il file descrive la SCENA (lo dice il
+     commento su `suoi` in `simulaVolata2D`: «non un progetto 2D che nel frattempo può essere cambiato»), e la
+     scena ha le sue file — quelle che `zoff` porta foro per foro. `D2.file` invece è il progetto aperto: misurato
+     aprendo una volata a 6 file e passando al 3D senza premere «Simula», il file usciva con `file:6` e 12 fori
+     TUTTI sulla fila 1 (la scena era la dimostrazione). Spalla e interasse erano già quelli della scena
+     (`SPALLA`/`INTERASSE`); borraggio e inclinazione li legge anche il disegno 3D, dallo stesso posto. */
+  const _fileScena = fori.length ? Math.max(1, ...fori.map(f=>f.fila)) : 1;
   const out = { schemaV:1, tipo:'volata-deepwork',
     volata:{ id:'vol_demo_genesi', sitoId:null, tipo:'cava', numero:1, data:oggiISO(),
       fronte:{ lunghezza_m:SIM.Lm, altezza_m:SIM.H, profilo:(P.profilo||[]).map(p=>({x:+p.x.toFixed(2),y:+p.z.toFixed(2)})) },
@@ -4534,7 +4541,7 @@ $('btnExport').onclick = ()=>{
          non poteva sapere se i fori erano verticali o a 20°, e riaprendolo
          restava quella che il progetto aveva per caso. Sta con la geometria,
          in gradi dalla verticale. */
-      geometria:{ spalla_m:SPALLA, interasse_m:INTERASSE, borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:Math.max(1, D2.file||1) },
+      geometria:{ spalla_m:SPALLA, interasse_m:INTERASSE, borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:_fileScena },
       /* 26/11 — `carica_kg`: la carica DEL PROGETTO. Da quando ogni foro esce
          con la sua (F5b), chi rilegge il file non poteva più ricavarla: la
          media dei fori non è la carica di nessuno. */
@@ -4547,7 +4554,9 @@ $('btnExport').onclick = ()=>{
   /* ⛔ il nome porta la volata, se no due volate esportate si sovrascrivono:
      è la stessa famiglia del report del core a periodo aperto, chiusa il 07/08 */
   a.download = 'Volata_' + (out.volata.numero || 1) + '_' + out.volata.data + '.volata.json'; a.click();
-  toast('✓ Volata esportata (.volata.json)');
+  /* e il messaggio dice CHE COSA è uscito: la scena del 3D, che può non essere il progetto aperto nel 2D */
+  toast('✓ Volata esportata (.volata.json): '+(simSource==='progetto' ? 'la scena del progetto 2D' : 'la scena del 3D')+', '
+    +_ricPlur(fori.length,'foro','fori')+' su '+_ricPlur(_fileScena,'fila','file'));
 };
 $('btnImport').onclick = ()=> $('fileIn').click();
 $('fileIn').onchange = async e=>{

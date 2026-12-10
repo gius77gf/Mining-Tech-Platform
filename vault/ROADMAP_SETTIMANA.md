@@ -4177,6 +4177,13 @@
   prende il fuoco tornando su con Maiusc+Tab si ferma sotto la testata (`scroll-margin`). Banco nuovo
   `genesi-tabella-testata` (10 prove a 390/480/1366 px; due controprove, la testata e il fuoco, più la scatola che
   scorre provata da sola su una copia).
+  **Premuti i sei bottoni dei file con 180 fori** (piano di carico CSV, DXF, XML d'innesco, `.volata.json`, scheda
+  CSV, report) e aperti i file: 180 fori in ognuno, nessun «NaN»/«undefined». Tranne una cosa: il `.volata.json`
+  (bottone «Esporta» della schermata 3D) descrive la SCENA — e portava 12 fori — ma dichiarava `file:6` letto dal
+  progetto 2D aperto, con tutti i fori sulla fila 1. Succede aprendo una volata e passando al 3D senza «Simula».
+  Le file ora si contano sui fori che escono, e il messaggio dice che cosa è uscito («la scena del 3D, 12 fori su
+  1 fila» / «la scena del progetto 2D, …»). `genesi-documenti-che-escono`: 109/109, sezione nuova 4quater e due
+  difetti in più nella controprova (19/19 rimessi, 33 cadute).
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*

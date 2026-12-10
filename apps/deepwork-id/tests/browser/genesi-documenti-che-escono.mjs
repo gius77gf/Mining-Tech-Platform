@@ -178,8 +178,11 @@ const DIFETTI = [
   // 13 · il .volata.json su multi-fila: "file:1" a prescindere dalle file vere
   //      (18/09, secondo giro di deep-pass) — dedicata, prima esercitata solo
   //      di riflesso dal difetto 4 (lo scatter dell'export)
-  [`geometria:{ spalla_m:SPALLA, interasse_m:INTERASSE, borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:Math.max(1, D2.file||1) },`,
-   `geometria:{ spalla_m:SPALLA, interasse_m:INTERASSE, borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:1 },`],
+  //      (10/12: le file si contano ora sui fori che escono, `_fileScena`: il difetto si rimette lì)
+  [`const _fileScena = fori.length ? Math.max(1, ...fori.map(f=>f.fila)) : 1;`, `const _fileScena = 1;`],
+  // 14 · (10/12) le file prese dal progetto 2D aperto invece che dalla scena che esce: una volata a 3 file aperta e
+  //      portata nel 3D SENZA simularla usciva con `file:3` e 12 fori tutti sulla fila 1
+  [`inclinazione_gradi:D2.incl, file:_fileScena },`, `inclinazione_gradi:D2.incl, file:Math.max(1, D2.file||1) },`],
 ];
 
 const colpiti = new Set();
@@ -622,6 +625,32 @@ console.log("\n· il .volata.json su un progetto a più file (18/09, secondo gir
   dice(file.length === 12 && distinte.size === 3 && [...distinte].sort().join() === "1,2,3",
     "⛔ ogni foro porta la SUA fila (tre file distinte, 1/2/3), non tutti sulla stessa riga",
     JSON.stringify(file));
+  const msg = await pg.evaluate(() => [...document.querySelectorAll(".toast")].map((t) => t.textContent).join(" | "));
+  dice(/la scena del progetto 2D, 12 fori su 3 file/.test(msg), "il messaggio dice che cosa è uscito: «la scena del progetto 2D, 12 fori su 3 file»", msg);
+  dice(pg.__err.length === 0, "la pagina non solleva errori", pg.__err[0]);
+  await pg.close();
+}
+
+// ── 4quater · IL .volata.json DICE LE FILE DELLA SCENA, NON DEL PROGETTO APERTO (10/12) ─
+console.log("\n· il .volata.json esportato dal 3D senza aver simulato il progetto aperto");
+{
+  /* ⛔ il bottone «Esporta» sta nella schermata 3D e il file descrive la SCENA (12 fori della dimostrazione, una
+     fila) — ma `geometria.file` leggeva il progetto 2D aperto: aperta una volata a 3 file e passati al 3D senza
+     premere «Simula», usciva `file:3` con dodici fori tutti sulla fila 1. Si contano sui fori che escono. */
+  const pg = await apri(SITO_TRE, { ...BASE, file: 3, perRow: 4 });
+  await pg.evaluate(() => { const b = document.querySelector('#bottomnav button[data-scr="sim"]'); if (b) b.click(); });
+  await pg.waitForTimeout(1500);
+  const jsonTx = await esce(pg, "btnExport", "volata JSON (scena non simulata)");
+  const j = JSON.parse(jsonTx || "{}");
+  const fori = (j.volata && j.volata.fori) || [];
+  const massima = fori.length ? Math.max(...fori.map((f) => f.fila)) : null;
+  numeriConfrontati += 1;
+  dice(fori.length > 0 && j.volata.geometria && +j.volata.geometria.file === massima,
+    "⛔ il file dichiara le file dei fori che porta (la scena), non quelle del progetto 2D aperto",
+    JSON.stringify({ file: j.volata && j.volata.geometria && j.volata.geometria.file, fori: fori.length, filaMassima: massima }));
+  const msg = await pg.evaluate(() => [...document.querySelectorAll(".toast")].map((t) => t.textContent).join(" | "));
+  dice(new RegExp("la scena del 3D, " + fori.length + " fori su " + (massima === 1 ? "1 fila" : massima + " file")).test(msg),
+    "e il messaggio lo dice: «la scena del 3D», con i suoi fori e le sue file", msg);
   dice(pg.__err.length === 0, "la pagina non solleva errori", pg.__err[0]);
   await pg.close();
 }
