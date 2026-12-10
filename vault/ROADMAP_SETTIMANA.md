@@ -4250,6 +4250,9 @@
   muckpile». Ora «Cumulo» ovunque si legge. (Il banco `genesi-livelli-3d` usa quel nome solo nei suoi messaggi: si
   aggiorna a giro finito.) Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
   lunghi vanno a capo, «50 salvate» — a posto.
+  **E «Powder factor» dove la scheda dice «Consumo specifico (powder factor)»**: il nome era stato deciso il 17/09
+  (G40, banco `genesi-vocabolario-voladura`), ma la riga del confronto A/B e quella del report erano rimaste indietro.
+  Allineate. Le colonne dei FILE restano «Powder factor»: altri programmi le leggono, e una colonna è un contratto.
   Guardata anche la
   tabella dei fori a 390 e 1366: niente da correggere. Il ritardo della pianta si scrive con `gnum`.
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*

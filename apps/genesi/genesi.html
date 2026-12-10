@@ -4894,7 +4894,8 @@ async function cmpRender(){
     /* ⛔ stessa regola per il consumo specifico e la pezzatura: «0,00 kg/m³»
        e «97 cm» erano tutt'e due il segno della carica per foro illeggibile,
        nei due versi opposti — uno tranquillo, l'altro allarmante. */
-    ['Powder factor', _cmpPf(A.kpi), _cmpPf(B.kpi), null],
+    /* 10/12 — il nome di casa della grandezza (G40, 17/09: «Consumo specifico (powder factor)»), come nella scheda */
+    ['Consumo specifico (powder factor)', _cmpPf(A.kpi), _cmpPf(B.kpi), null],
     ['X50 previsto', _cmpCm(A.kpi,'x50'), _cmpCm(B.kpi,'x50'), vincitoreKpi(A.kpi.x50,B.kpi.x50)],
     ['X80 (oversize)', _cmpCm(A.kpi,'x80'), _cmpCm(B.kpi,'x80'), vincitoreKpi(A.kpi.x80,B.kpi.x80)],
     ...(_fpMostra(_fpA.fuoriPezzatura,_fpB.fuoriPezzatura) ? [['↳ pezzatura non calcolata per', _fpTx(_fpA.cellaPezzatura), _fpTx(_fpB.cellaPezzatura), null]] : []),
