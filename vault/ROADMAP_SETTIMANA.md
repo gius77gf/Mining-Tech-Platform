@@ -4333,6 +4333,14 @@
   `genesiSent` (i valori ricordati della finestra per Sentinella): con un contenuto che non è un oggetto (`5`) ogni
   tasto nel campo «Fronte» fermava il gestore — ora vale «niente di ricordato». Vicini che usano quella finestra:
   otto banchi, zero KO.
+  **La Home coi 30 rilievi del drone** (390 px): regge — niente esce, la riga senza data non ne inventa una, e un
+  volume a zero è un zero misurato (deciso il 29/11). Niente da toccare.
+  **Il visore del rilievo** (`nuvola-poc.html`) sul telefono: la riga dei gesti era già giusta (col dito dice il dito —
+  la prima misura l'aveva accusata, ma era il righello: una finestra stretta col MOUSE non è un telefono). Restava il
+  riquadro tratteggiato «…oppure trascina qui il file», che sul telefono promette un gesto che non c'è: ora sul telefono
+  non si mostra, sul tablet sì (con lo schermo diviso il trascinamento funziona). Banco nuovo
+  `genesi-visore-telefono` (3 prove, controprova 1). Vicini del visore: home-rilievi 12, visore-inquadra 15,
+  visore-las 37, visore-rilievo 19 — zero KO.
   Ricerca di fianco (`research_notes/Tracciato del composito signature hole/mondo.md`): come gli altri programmi
   disegnano il composito previsto. Esito magro e dichiarato: nessuna fonte primaria raggiunta, tutto «seconda mano» —
   niente entra. Guardata anche la **Home con 50 volate salvate**: la lista scorre nel suo riquadro, i nomi
@@ -11694,8 +11702,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **622 esecuzioni** che
-  aprono le pagine in un browser vero, da **287** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **624 esecuzioni** che
+  aprono le pagine in un browser vero, da **288** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

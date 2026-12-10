@@ -49,6 +49,10 @@
      serie dei comandi d'orbita: un dito ruota, due dita avvicinano e spostano. */
   #hint .h-tocco{ display:none; }
   @media(pointer:coarse){ #hint .h-mouse{ display:none; } #hint .h-tocco{ display:inline; } }
+  /* 10/12 — «…oppure trascina qui il file» su un telefono: un file non si trascina nel browser di un telefono, e il
+     riquadro tratteggiato prometteva un gesto che non c'è. Come i suggerimenti del mouse qui sopra, sul telefono non
+     si mostra; su un tablet (schermo largo) resta, perché con lo schermo diviso il trascinamento funziona. */
+  @media (hover:none) and (pointer:coarse) and (max-width:600px){ #drop{ display:none; } }
 </style>
 </head>
 <body>
