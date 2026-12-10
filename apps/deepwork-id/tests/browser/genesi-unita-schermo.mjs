@@ -69,7 +69,7 @@ console.log(`\n════════ Genesi: a schermo un numero non va a cap
 const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2, sub: 0.9, esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84, recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
 const errori = [];
 const RIGHE = (radice) => {
-  const UNITA = /^(mm\/s|Hz|ms\/m|ms|kg\/foro|kg\/m³|kg|m³|m²|cm|mm|MPa|GPa|dB\(L\)|dB|m|t|%|g\/cm³|km|m\/s)[)\.,;:·]?$/;
+  const UNITA = /^(mm\/s|Hz|ms\/m|ms|kg\/foro|kg\/ritardo|kg\/m³|kg|m³|m²|cm|mm|MPa|GPa|dB\(L\)|dB|m|t|%|g\/cm³|km|m\/s)[)\.,;:·]?$/;
   const NUM = /\d[\d.,]*\)?$/, ps = [];
   const tw = document.createTreeWalker((radice && document.getElementById(radice)) || document.body, NodeFilter.SHOW_TEXT);
   for (let t = tw.nextNode(); t; t = tw.nextNode()) {
@@ -132,8 +132,8 @@ for (const W of [320, 360, 390, 1366]) {
   await pg.waitForTimeout(600);
   giudica("3D col pannello dei parametri", await pg.evaluate(RIGHE), 5);
   // tre finestre del 3D, una alla volta (ognuna si chiude prima di aprire la successiva). I minimi sono le coppie
-  // contate DENTRO la finestra il 09/12 (3, 1, 7): la domanda guarda la finestra, non la pagina dietro di lei.
-  for (const [id, fin, nome, minimo] of [["riconOpen", "riconModal", "Riconciliazione", 6], ["sitoOpen", "sitoModal", "Legge di sito", 1], ["sentOpen", "sentModal", "Sentinella", 6]]) {
+  // contate DENTRO la finestra il 09/12 (3 vuota e 6 compilata, 1 vuota e 7 con due referti, 7): la domanda guarda la finestra, non la pagina dietro di lei.
+  for (const [id, fin, nome, minimo] of [["riconOpen", "riconModal", "Riconciliazione", 6], ["sitoOpen", "sitoModal", "Legge di sito", 5], ["sentOpen", "sentModal", "Sentinella", 6]]) {
     await pg.evaluate((x) => { const e = document.getElementById(x); if (e) e.click(); }, id);
     const aperta = await pg.waitForFunction((f) => getComputedStyle(document.getElementById(f)).display !== "none", fin, { timeout: 5000 }).then(() => true, () => false);
     if (!aperta) nonMisurati.push(`${W} px: la finestra «${nome}» non si è aperta`);
@@ -145,7 +145,12 @@ for (const W of [320, 360, 390, 1366]) {
         const sc = await pg.evaluate(() => ["ric-d-x50", "ric-d-ppv", "ric-d-fly"].map((id) => { const e = document.getElementById(id), s = e && e.querySelector("span"); if (!s) return id + ": vuoto"; const fuori = s.getBoundingClientRect().right - e.getBoundingClientRect().right; const ng = e.closest("div[style*=grid-template-columns]"); return fuori > 0.5 ? `${id}: esce di ${Math.round(fuori)} px` : (ng && ng.scrollWidth > ng.clientWidth + 0.5 ? `griglia ${ng.scrollWidth} in ${ng.clientWidth}` : ""); }).filter(Boolean));
         dice(sc.length === 0, `⛔ ${W} px · Riconciliazione compilata: i tre scarti stanno nella loro colonna e la griglia non scorre di lato`, sc.join(" · "));
       }
-      await pg.waitForTimeout(300); giudica(`finestra «${nome}»${fin === "riconModal" ? " compilata" : ""}`, await pg.evaluate(RIGHE, fin), minimo);
+      // la Legge di sito si guarda con due referti scritti a mano: vuota ha UNA coppia da giudicare, cioè quasi niente
+      if (fin === "sitoModal") for (const [d, w, v] of [["120", "58", "9,4"], ["250", "58", "3,1"]]) {
+        await pg.fill("#sito-d", d); await pg.fill("#sito-w", w); await pg.fill("#sito-p", v);
+        await pg.evaluate(() => document.getElementById("sito-add").click()); await pg.waitForTimeout(300);
+      }
+      await pg.waitForTimeout(300); giudica(`finestra «${nome}»${fin === "riconModal" ? " compilata" : fin === "sitoModal" ? " con due referti" : ""}`, await pg.evaluate(RIGHE, fin), minimo);
     }
     await pg.evaluate(() => document.querySelectorAll(".gmodal").forEach((m) => { m.style.display = "none"; }));
   }
