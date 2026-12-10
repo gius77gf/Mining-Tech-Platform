@@ -33286,6 +33286,24 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(Math.max(10, Math.min(120, NaN || null)), 10, "promemoria: la forma vecchia, con la carica assente, dava 10 kg");
   });
 
+  test("⛔ Genesi · ogni casella del progetto dichiara gli stessi limiti che il codice applica (10/12)", () => {
+    /* Misurato il 10/12: una volata salvata con 150 kg/foro si apriva, la scheda scriveva «150 kg/foro», e riscrivendo
+       lo stesso 150 nella casella la pagina rispondeva «il massimo è 120» — la casella diceva `max="120"`, il codice
+       `valoreCampo(gvv('dKg'), D2.kg, 5, 200)` (e la tabella foro per foro accetta già 200). Lo stesso per il ritardo
+       fra le file (200 contro 300). La guardia legge i limiti dalla CASELLA, il progetto da `valoreCampo`: quando i due
+       non coincidono la pagina rifiuta un valore che sta usando. Si confrontano tutti, non i due trovati. */
+    const re = /valoreCampo\(gvv\('(d[A-Z]\w*)'\),\s*D2\.\w+,\s*([\d.]+),\s*([\d.]+)/g;
+    let m, visti = 0;
+    while ((m = re.exec(srcG15))) {
+      const tag = (srcG15.match(new RegExp(`<input[^>]*id="${m[1]}"[^>]*>`)) || [])[0];
+      if (!tag) continue;
+      visti++;
+      const mn = (tag.match(/\bmin="([^"]*)"/) || [])[1], mx = (tag.match(/\bmax="([^"]*)"/) || [])[1];
+      eq([+mn, +mx], [+m[2], +m[3]], `${m[1]}: la casella dichiara ${mn}–${mx}, il codice applica ${m[2]}–${m[3]}`);
+    }
+    ok(visti >= 19, `caselle confrontate: ${visti} su 19 misurate il 10/12 (se scende, il righello non trova più le righe di valoreCampo)`);
+  });
+
   test("⛔ Genesi · i CLAMP della geometria non sono stati portati via insieme al difetto", () => {
     /* ⛔ LA METÀ CHE SI PERDE FACILMENTE, gemella della prova di G14: la
        correzione toglie il ripiego, NON i limiti. Senza, una spalla di 80 m o

@@ -1140,9 +1140,9 @@ body.scr-sim #tl{bottom:80px}
             <label class="dc-f dc-wide"><span>Esplosivo <button type="button" class="dc-info" id="dEsplInfo" title="Approfondimento esplosivo">ⓘ</button></span><select id="dEspl"></select></label>
             <label class="dc-f dc-wide"><span>Innesco <button type="button" class="dc-info" id="dInnInfo" title="Approfondimento innesco">ⓘ</button></span><select id="dInnSel"></select></label>
             <label class="dc-f"><span>Esplosivo totale <u class="uni">(kg)</u></span><input type="text" inputmode="decimal" id="dKgTot" step="10" min="0" placeholder="tutta la volata"></label>
-            <label class="dc-f"><span>Carica <u class="uni">(kg/foro)</u></span><input type="text" inputmode="decimal" id="dKg" step="5" min="10" max="120" value="60" placeholder="vuoto = non calcolabile"></label>
+            <label class="dc-f"><span>Carica <u class="uni">(kg/foro)</u></span><input type="text" inputmode="decimal" id="dKg" step="5" min="5" max="200" value="60" placeholder="vuoto = non calcolabile"></label>
             <label class="dc-f"><span>Ritardo foro <u class="uni">(ms)</u></span><select id="dRit"><option>17</option><option>25</option><option selected>42</option><option>65</option></select></label>
-            <label class="dc-f"><span>Ritardo fila <u class="uni">(ms)</u></span><input type="number" id="dRitFila" step="1" min="8" max="200" value="84"></label>
+            <label class="dc-f"><span>Ritardo fila <u class="uni">(ms)</u></span><input type="number" id="dRitFila" step="1" min="8" max="300" value="84"></label>
             <label class="dc-f"><span>Sequenza di sparo</span><select id="dSeq"><option value="riga">Riga per riga</option><option value="diagonale" selected title="Diagonale (echelon): la sequenza a scaglioni">Diagonale</option><option value="vcut">V-cut</option><option value="box">Box cut</option></select></label>
             <label class="dc-f"><span>Decking <u class="uni">(cariche/foro)</u></span><select id="dDecks"><option value="1" selected>1 · colonna unica</option><option value="2">2 deck</option><option value="3">3 deck</option></select></label>
             <label class="dc-f"><span>Borraggio tra deck <u class="uni">(m)</u></span><input type="text" inputmode="decimal" id="dDeckStem" step="0.1" min="0.3" max="4" value="1.0"></label>

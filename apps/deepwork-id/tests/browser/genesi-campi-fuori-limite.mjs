@@ -93,8 +93,10 @@ else {
     return pg.evaluate(([c, i]) => ({ progetto: window.__genesi.D2[c], campo: document.getElementById(i).value, toast: (document.getElementById("toast") || {}).textContent || "" }), [campo, id]);
   };
   /* [campo, chiave del progetto, valore di partenza, come lo mostra il campo, oltre il massimo, il massimo, sotto il minimo, il minimo] */
+  /* ⏱️ 10/12: il massimo del ritardo fra le file è 300, quello che `valoreCampo` ha sempre applicato — la casella diceva 200
+     e rifiutava valori che il progetto usava (prova in run-kpi: «ogni casella … dichiara gli stessi limiti») */
   const INTERI = [["dD", "diam", 102, "102", "500", "160", "10", "50"], ["dN", "perRow", 12, "12", "45", "30", "1", "3"], ["dFile", "file", 2, "2", "9", "6", "0", "1"],
-    ["dIncl", "incl", 0, "0", "60", "30", "-5", null], ["dRitFila", "ritardoFila", 84, "84", "900", "200", "2", "8"]];
+    ["dIncl", "incl", 0, "0", "60", "30", "-5", null], ["dRitFila", "ritardoFila", 84, "84", "900", "300", "2", "8"]];
   for (const [id, campo, parte, mostrato, sopra, mx, sotto, mn] of INTERI) {
     const a = await digita(id, campo, sopra, "dStem"), c = await digita(id, campo, sotto, "dStem");
     dice(a.progetto === parte && a.campo === mostrato && a.toast.includes(`il massimo è ${mx}:`) && a.toast.includes(`«${sopra}»`)

@@ -229,6 +229,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · la finestra del relief del 2D correggeva in silenzio (un limite che sposta l'altro, «abc», vuoto, fuori limite)
        → le due guardie delle caselle del progetto e un messaggio quando un limite sposta l'altro
        (`genesi-finestra-relief`).
+     · le caselle di carica e ritardo fra le file dichiaravano limiti più stretti del codice (120 contro 200 kg, 200
+       contro 300 ms): la pagina rifiutava un valore che stava usando → allineate, con una prova su tutte e diciannove.
      Guardati senza difetti: la finestra «Misura dalla foto» con tre blocchi tracciati col Tocco, a 1366 e 320 px
      (nessuna unità staccata, nessun testo fuori, zero errori).
 
