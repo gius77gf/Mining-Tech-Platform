@@ -4446,6 +4446,15 @@
   `shared/dw-app-ui.js` scrive `textContent`: il posto per legare numero e unità è LÌ, una volta per tutte le app
   (la regola di Genesi è `legaUnita` con `_UNITA_FOGLIO`, che per un testo diventa la stessa sostituzione con
   U+00A0). Non fatto da qui: 150 righe di Genesi riscritte per una regola che serve a sei app sarebbero la copia.
+  **I file della tabella con 180 fori e valori propri coi decimali** (carica 70,5 sul foro 1, profondità 10,25 sul
+  foro 10, borraggio 2,35 sul 180, carica ZERO sul 16), premendo i bottoni veri e aprendo i file: il piano di carico
+  CSV ha 180 righe in ordine di numero, i valori come scritti, lo zero resta «0» (non vuoto); il piano d'innesco XML
+  li porta tutti e quattro e, reimportato, li ridà identici — e il file riesportato è uguale byte per byte. Niente da
+  correggere. Ma il giro coi valori per foro non lo provava nessun banco (quello dell'innesco usa una volata senza
+  valori propri, quindi un lettore che li buttasse passerebbe): **`genesi-piano-innesco` ha ora una terza parte**
+  — quattro valori scritti nella tabella (coi decimali e uno zero), esportati, riaperti in una pagina nuova, sugli
+  stessi fori; e il file riesportato uguale foro per foro (22 prove). Controprova: iniezione nuova, il lettore che i
+  valori propri li legge e li butta — cadono le due prove nuove.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi

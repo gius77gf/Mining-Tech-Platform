@@ -278,6 +278,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        lasciando scorrere le righe sopra (ora a filo, `genesi-tabella-testata` con la controprova «fascia»), e il
        messaggio di una carica che non entra arrotondava «70,5» a «71» (`capienzaFrase` coi decimali) e andava a capo
        fra «58» e «kg» (ora lo spazio che non spezza vero, il messaggio è testo).
+     · i file della tabella con 180 fori e valori propri: piano di carico e piano d'innesco giusti; il giro dei valori
+       propri nell'XML ora lo chiede `genesi-piano-innesco`.
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

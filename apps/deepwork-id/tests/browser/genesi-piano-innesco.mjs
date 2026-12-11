@@ -62,6 +62,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const DIFETTI = [
   [`    const innEl=first(plan,'Initiation'), innId=innEl?String(innEl.getAttribute('id')||'').trim():'';
     if(innId && INNESCHI.some(x=>x.id===innId)) D2.innesco=innId;`, ``],
+  /* 11/12: il lettore che i valori propri dei fori li legge e poi li butta */
+  [`      if(_pf.riportati){ D2.holes=_pf.fori; computeSeq2D(); }`, ``],
 ];
 
 const colpiti = new Set();
@@ -252,8 +254,42 @@ dice(f1.length === 16 && JSON.stringify(f1) === JSON.stringify(f2),
   `⛔ e i ${f1.length} fori tornano identici, posizione e ritardo`,
   f1.slice(0, 3).join(" · ") + "  ≠  " + f2.slice(0, 3).join(" · "));
 
-dice(A.__err.length === 0 && B2.__err.length === 0, "le pagine non sollevano errori",
-  (A.__err[0] || "") + (B2.__err[0] || ""));
+// ── 3 · I VALORI PER FORO FANNO IL GIRO ANCHE LORO? (11/12) ─────────────
+/* Seconda passata del 10/12 sera: il file porta per ogni foro profondità, carica e borraggio, e il lettore li
+   rimette sui fori (`valoriPerForoDaPiano`). Ma il giro qui sopra si fa su una volata SENZA valori propri — tutti i
+   fori col valore del progetto — quindi un lettore che li buttasse via passerebbe lo stesso. Qui si scrivono quattro
+   valori nella tabella dei fori, coi decimali e uno ZERO (un foro scarico è un fatto, non un'assenza), e si
+   pretende che dopo il giro siano sugli stessi fori. */
+console.log("\n· i valori propri dei fori: scritti nella tabella, esportati, riaperti in una pagina nuova");
+const C = await apri(DESIGN);
+const SCRITTI = [["ft-kg-0", "70,5"], ["ft-prof-5", "10,25"], ["ft-stem-15", "2,35"], ["ft-kg-9", "0"]];
+await C.evaluate(async () => { const bt = document.getElementById("ft-apri"); if (bt && bt.getAttribute("aria-expanded") !== "true") bt.click(); await new Promise((r) => setTimeout(r, 300)); });
+let scritti = 0;
+for (const [id, v] of SCRITTI) {
+  if (await C.evaluate(([id, v]) => { const e = document.getElementById(id); if (!e) return false; e.focus(); e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); return true; }, [id, v])) scritti++;
+  await C.waitForTimeout(200);
+}
+const valoriDi = (pg) => pg.evaluate(() => window.__genesi.D2.holes.map((h, i) => [i, h.kg, h.prof, h.stem]).filter((r) => r.slice(1).some((v) => v !== undefined && v !== null)));
+const propriC = await valoriDi(C);
+dice(scritti === 4 && propriC.length === 4, `premessa: i quattro valori scritti nella tabella sono sui fori (${propriC.length} fori con valori propri)`, JSON.stringify(propriC));
+const xmlC = await esce(C, "btn-innesco-xml", "piano con valori propri");
+const triple = (x) => [...String(x).matchAll(/<Depth unit="m">([^<]*)<\/Depth>\s*<Charge unit="kg">([^<]*)<\/Charge>\s*<Stemming unit="m">([^<]*)</g)].map((m) => m.slice(1).join("|"));
+const D3 = await apri(null);
+await D3.setInputFiles("#fileXmlIn", { name: "piano.xml", mimeType: "application/xml", buffer: Buffer.from(xmlC, "utf8") });
+await D3.waitForTimeout(1600);
+const propriD = await valoriDi(D3);
+campiConfrontati += 4;
+dice(JSON.stringify(propriD) === JSON.stringify(propriC),
+  `⛔ riaperto il file, i quattro valori propri tornano sugli STESSI fori, coi decimali e lo zero (${propriD.length} su ${propriC.length})`,
+  JSON.stringify(propriC) + "  →  " + JSON.stringify(propriD));
+const tC = triple(xmlC), tD = triple(await esce(D3, "btn-innesco-xml", "riesportato (valori propri)"));
+campiConfrontati += tC.length;
+dice(tC.length === 16 && JSON.stringify(tC) === JSON.stringify(tD),
+  `e il file riesportato porta, foro per foro, la stessa profondità, carica e borraggio (${tC.length} fori)`,
+  tC.filter((t, i) => t !== tD[i]).slice(0, 3).join(" · ") + "  ≠  " + tD.filter((t, i) => t !== tC[i]).slice(0, 3).join(" · "));
+
+dice(A.__err.length === 0 && B2.__err.length === 0 && C.__err.length === 0 && D3.__err.length === 0, "le pagine non sollevano errori",
+  (A.__err[0] || "") + (B2.__err[0] || "") + (C.__err[0] || "") + (D3.__err[0] || ""));
 
 console.log(`\n──── ${ok} passati, ${ko} falliti · ${fileAperti} file aperti · ${campiConfrontati} campi confrontati ────`);
 if (CONTROPROVA) {
