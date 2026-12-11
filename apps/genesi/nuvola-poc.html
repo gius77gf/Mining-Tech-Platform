@@ -250,11 +250,15 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta){
      due numeri di cose diverse sembravano lo stesso rilievo: uno tranquillo
      dove non era stato misurato niente. Adesso si salva anche il totale, e il
      conto del ritaglio lo scrive chi lo calcola. */
+  /* ⛔ 11/12 — e quando lo storico NON si scrive, lo si dice: con lo spazio di Genesi pieno il rilievo si apriva, il
+     volume si calcolava, e nella Home non compariva — senza una parola (`catch` vuoto). Il riepilogo qui sotto porta una
+     riga «Home» con la ragione. Prova: `genesi-spazio-pieno`. */
+  let _storicoNo=null;
   try{ const k='genesiNuvole', a=JSON.parse(localStorage.getItem(k)||'[]');
     a.push(etichetta==='Triangoli'
       ? { nome:String(fname||'rilievo'), triangoli:shown||0, data:timbroLocale() }
       : { nome:String(fname||'rilievo'), puntiMostrati:shown||0, puntiTotali:total||shown||0, data:timbroLocale() });
-    while(a.length>30) a.shift(); localStorage.setItem(k, JSON.stringify(a)); }catch(e){}
+    while(a.length>30) a.shift(); localStorage.setItem(k, JSON.stringify(a)); }catch(e){ _storicoNo=(e&&e.name)||'errore'; }
   camera.position.set(0, -diag*0.9, diag*0.6); controls.target.set(0,0,0); controls.update();
   grid.scale.setScalar(Math.max(1, diag/200));
   ['xmin','ymin','zmin'].forEach(id=>$(id).value=0); ['xmax','ymax','zmax'].forEach(id=>$(id).value=100);
@@ -267,7 +271,10 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta){
     +'<div class="row"><span>Tipo</span><b>'+escq(colInfo)+'</b></div>'
     +'<div class="row"><span>'+(etichetta||'Elementi')+'</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
     +'<div class="row"><span>Dimensioni</span><b>'+gfix(bb.max.x-bb.min.x,1)+' × '+gfix(bb.max.z-bb.min.z,1)+' × '+gfix(bb.max.y-bb.min.y,1)+(georef?' m':'')+'</b></div>'
-    +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>';
+    +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>'
+    +(_storicoNo?'<div class="row"><span>Home</span><b style="color:#ff9a70">non entra nell’elenco dei rilievi: '
+      +(_storicoNo==='SyntaxError'?'l’elenco salvato su questo dispositivo non si legge':'il browser non ha lasciato scrivere, di solito perché lo spazio di Genesi è pieno')
+      +'</b></div>':'');
   /* C (29/11) — il lato cella è nell'unità della nuvola: su una nuvola senza coordinate reali le voci della
      tendina dicevano «0,25 m» mentre tutto il resto della riga diceva «u». */
   for(const o of $('cella').options) if(o.value) o.textContent=o.textContent.replace(/^(\S+) [mu]\b/, '$1 '+(georef?'m':'u'));

@@ -4541,6 +4541,13 @@
   ma la frase dice che non sono sul dispositivo). Prove: run-kpi +1 (con la controprova su una worktree: cade), banco
   `genesi-spazio-pieno` (5 prove, con la controprova: la porta che non solleva fa cadere le tre righe; e la quarta
   pretende che, liberato lo spazio, «✓ Volata salvata» torni vero).
+  Le scritture che NON passano dalla porta (11/12): la bozza della finestra per Sentinella (`_sentSave`) e lo storico
+  del visore nuvola ingoiavano l'errore. La bozza non promette niente (è una comodità: si perde il campo precompilato,
+  non un dato) e resta così. Il visore sì: con lo spazio pieno il rilievo si apriva, il volume si calcolava e dalla
+  Home mancava senza una parola. Ora il riepilogo del visore porta una riga «Home — non entra nell'elenco dei
+  rilievi» con la ragione (spazio pieno, o elenco salvato che non si legge). Il banco `genesi-spazio-pieno` ne ha
+  due prove in più (7), e la controprova rimette anche il visore muto (4 KO). Scatto del pannello guardato. Vicini
+  del visore a 0 KO: home-rilievi, locale, visore-inquadra, visore-las, visore-rilievo, visore-telefono.
   **Ricerca sulle mappe di energia** (11/12, in sottofondo, `research_notes/Mappe di energia della volata/`): MAGRA —
   una sola fonte primaria letta (tesi Klerkx, TU Delft 2021), nessuna formula di Holmberg–Persson verificata, nessuna
   soglia o colore di riferimento; JKSimBlast di seconda mano (help 2009). Genesi mostra già l'energia FORO PER FORO in

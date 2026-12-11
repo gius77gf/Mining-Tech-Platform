@@ -1,6 +1,6 @@
 /* GENESI — CON LO SPAZIO DEL DISPOSITIVO PIENO, UN SALVATAGGIO CHE NON RIESCE LO DICE (11/12).
      node genesi-spazio-pieno.mjs [--porta=9933]
-     node genesi-spazio-pieno.mjs --controprova   (la porta torna a non sollevare niente: DEVE cadere)
+     node genesi-spazio-pieno.mjs --controprova   (la porta torna a non sollevare, il visore a tacere: DEVE cadere)
 
    PERCHÉ ESISTE. Senza organizzazione Genesi tiene volate, scatti A/B, riconciliazioni e legge di sito nello spazio
    del browser, che ha un tetto per sito (qualche megabyte). Quando è pieno il browser rifiuta la scrittura
@@ -13,6 +13,9 @@
      · salvare lo scatto A del confronto: lo stesso, e nessuno scatto compare;
      · LIBERATO lo spazio, «Salva» dice «✓ Volata salvata» e la Home ne conta due — se no il banco accuserebbe
        qualunque cosa, anche un salvataggio che non c'è mai;
+     · ⏱️ il VISORE NUVOLA (`nuvola-poc.html`), che scrive da sé lo storico dei rilievi della Home: con lo spazio pieno il
+       riepilogo dice «non entra nell'elenco dei rilievi» con la ragione; liberato lo spazio non lo dice e il rilievo
+       entra davvero (prima: `catch` vuoto, il rilievo si apriva e dalla Home mancava senza una parola);
      · nessun errore di pagina (un salvataggio che solleva senza essere preso muore in silenzio: è il difetto di prima
        nella sua altra veste).
    ⚠️ Se lo spazio non si riempie o la Home non si apre, il banco lo dichiara e non esce zero. */
@@ -28,7 +31,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 
 /* IL DIFETTO DA RIMETTERE: [file, cerca, sostituisci] — la porta che non solleva quando la scrittura non riesce */
 const MODULO = "apps/genesi/genesi-data.js";
+const VISORE = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
+  [VISORE, "}catch(e){ _storicoNo=(e&&e.name)||'errore'; }", "}catch(e){}"],
   [MODULO, "const scrivi = (chiave, valore, sano) => { if (!_scriviJson(st, chiave, valore, sano)) throw new Error(GENESI_NON_SCRITTO); };",
     "const scrivi = (chiave, valore, sano) => { _scriviJson(st, chiave, valore, sano); };"],
 ];
@@ -134,15 +139,48 @@ else {
   }
 }
 dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
+
+/* 5 · il visore nuvola, che scrive lo storico da sé */
+{
+  const pv = await b.newPage({ viewport: { width: 1366, height: 860 } });
+  const errV = []; pv.on("pageerror", (e) => errV.push(e.message));
+  await pv.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pv.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`);
+  await pv.waitForSelector("#file", { state: "attached", timeout: 15000 }).catch(() => {});
+  await pv.waitForTimeout(800);
+  const FILE = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh/fronte.glb");
+  const carica = async () => {
+    /* il campo si svuota: rimettere lo STESSO file in un campo che lo ha già non manda `change`, e il banco
+       misurerebbe il riepilogo di prima */
+    await pv.evaluate(() => { document.getElementById("info").textContent = ""; document.getElementById("file").value = ""; });
+    await pv.setInputFiles("#file", FILE);
+    await pv.waitForFunction(() => /Triangoli/.test((document.getElementById("info") || {}).innerText || ""), null, { timeout: 15000 }).catch(() => {});
+    await pv.waitForTimeout(400);
+    return pv.evaluate(() => ({ info: document.getElementById("info").innerText.replace(/\s+/g, " "),
+      rilievi: (() => { try { return JSON.parse(localStorage.getItem("genesiNuvole") || "[]").length; } catch (e) { return -1; } })() }));
+  };
+  const zav = await pv.evaluate(() => { let n = 0; for (const L of [100000, 10000, 1000, 100, 10, 1]) { const p = "x".repeat(L); try { for (;; n++) localStorage.setItem("zavorra" + n, p); } catch (e) {} } return n; });
+  const v1 = await carica();
+  if (!/Triangoli/.test(v1.info)) nonMisurati.push("il visore non ha aperto il rilievo di prova");
+  else {
+    dice(/Home non entra nell’elenco dei rilievi: il browser non ha lasciato scrivere, di solito perché lo spazio di Genesi è pieno/.test(v1.info) && v1.rilievi === 0,
+      `⛔ il visore con lo spazio pieno (${zav} zavorre): il riepilogo dice che il rilievo NON entra nell'elenco della Home, e perché`, v1.info);
+    await pv.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("zavorra")) localStorage.removeItem(k); });
+    const v2 = await carica();
+    dice(!/non entra nell’elenco/.test(v2.info) && v2.rilievi === 1,
+      `liberato lo spazio, il riepilogo non lo dice più e il rilievo entra nell'elenco (1)`, `${v2.info} · rilievi ${v2.rilievi}`);
+  }
+  if (errV.length) dice(false, `nessun errore di pagina nel visore`, errV.join(" · "));
+}
 await b.close(); srv.close();
 
-const ATTESE = 5;
+const ATTESE = 7;
 console.log(`\nRisultato spazio pieno di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && ko === 3;
-  console.log(buona ? "CONTROPROVA: la porta che non solleva fa cadere le tre righe dello spazio pieno ✔" : `✗ CONTROPROVA FALLITA: attesi 3 KO, trovati ${ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 4;
+  console.log(buona ? "CONTROPROVA: la porta che non solleva e il visore che tace fanno cadere le quattro righe dello spazio pieno ✔" : `✗ CONTROPROVA FALLITA: attesi 4 KO (tre della porta, una del visore), trovati ${ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
