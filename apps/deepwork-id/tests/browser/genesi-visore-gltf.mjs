@@ -1,6 +1,6 @@
 /* GENESI — IL VISORE DICE IN ITALIANO PERCHÉ UN MODELLO glTF NON SI APRE, E UN OBJ SENZA FACCE NON È UNA SUPERFICIE (11/12).
      node genesi-visore-gltf.mjs [--porta=9941]
-     node genesi-visore-gltf.mjs --controprova   (i quattro controlli tolti: DEVE cadere su nove righe)
+     node genesi-visore-gltf.mjs --controprova   (i cinque controlli tolti: DEVE cadere su dieci righe)
 
    PERCHÉ ESISTE. Il visore legge GLB e glTF con il lettore di three.js. Tre forme comuni non le sa aprire, e per
    tutt'e tre rispondeva la libreria, in inglese e senza dire che cosa fare — misurato con file costruiti a mano:
@@ -37,6 +37,7 @@ const DIFETTI = [
   [PAGINA, "if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }\n      else {", "{"],
   [PAGINA, "if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }", ""],
   [PAGINA, "parseXYZ(new TextDecoder().decode(buf), undefined, { pts: name.endsWith('.pts') })", "parseXYZ(new TextDecoder().decode(buf))"],
+  [PAGINA, 'accept=".ply,.xyz,.txt,.csv,.pts,', 'accept=".ply,.xyz,.txt,.pts,'],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -94,6 +95,7 @@ const FILE = [
   { name: "vertici-colore.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 0.6 0.5 0.4`).join("\n")), nuvola: /dal drone[\s\S]*Elementi\s*200\b/ },
   { name: "vuoto.obj", buffer: Buffer.from("# esportato male\n"), atteso: /nel file OBJ non c’è nessuna superficie e nessun punto/ },
   { name: "scansione.pts", buffer: Buffer.from("200\n" + Array.from({ length: 200 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 90 200 100 50`).join("\n")), nuvola: /dal drone[\s\S]*Elementi\s*200\b/, colore: [0.784, 0.392, 0.196] },
+  { name: "excel-italiano.csv", buffer: Buffer.from("X;Y;Z\n" + Array.from({ length: 200 }, (_, i) => `${((i % 20) * 0.5).toFixed(1).replace(".", ",")};${(Math.floor(i / 20) * 0.5).toFixed(1).replace(".", ",")};${((i % 7) * 0.3).toFixed(1).replace(".", ",")}`).join("\n")), nuvola: /Elementi\s*200\b[\s\S]*Dimensioni\s*9,5 × 1,8 × 4,5/ },
   { name: "senza-mesh.gltf", buffer: Buffer.from(JSON.stringify({ asset: { version: "2.0" }, scenes: [{ nodes: [] }], scene: 0 })), atteso: /nel modello non c’è nessuna superficie/ },
 ];
 const RIFIUTATI = FILE.filter((f) => f.atteso).map((f) => f.name);
@@ -114,7 +116,14 @@ await pg.route("https://fonts.googleapis.com/**", (r) => r.abort());
 await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "domcontentloaded" });
 const pronto = await pg.waitForFunction(() => document.getElementById("file") && document.getElementById("err") && document.getElementById("info"), null, { timeout: 15000 }).then(() => true, () => false);
 if (!pronto) nonMisurati.push("il visore non si è aperto: nessun file caricato");
-else for (const f of FILE) {
+else {
+  /* 11/12 — il CSV di Excel si legge (prova pura in run-pointcloud), ma il bottone «Carica 3D» non lo lasciava
+     scegliere: `.csv` mancava dall'elenco dei tipi accettati, e su un telefono un file si sceglie solo da lì */
+  const acc = await pg.evaluate(() => document.getElementById("file").accept.split(",").map((x) => x.trim()));
+  dice(["las", "laz", "ply", "xyz", "txt", "csv", "pts", "obj", "glb", "gltf"].every((e) => acc.includes("." + e)),
+    `⛔ il bottone «Carica 3D» lascia scegliere ogni formato che il visore legge, CSV compreso`, acc.join(" "));
+}
+if (pronto) for (const f of FILE) {
   await pg.evaluate(() => { document.getElementById("err").textContent = ""; document.getElementById("info").textContent = ""; document.getElementById("file").value = ""; });
   await pg.setInputFiles("#file", { name: f.name, mimeType: "application/octet-stream", buffer: f.buffer });
   /* l'esito si aspetta, non si indovina: o le righe del modello, o il messaggio d'errore */
@@ -136,13 +145,13 @@ if (pronto) {
 dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 13;
+const ATTESE = 15;
 console.log(`\nRisultato glTF nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && ko === 9 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: senza i quattro controlli cadono le nove righe dei file che non si aprono come dovrebbero ✔" : `✗ CONTROPROVA FALLITA: attesi 9 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 10 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: senza i cinque controlli cadono le dieci righe dei file che non si aprono come dovrebbero ✔" : `✗ CONTROPROVA FALLITA: attesi 10 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

@@ -4680,6 +4680,11 @@
   server, dichiarato), controprova 4 KO. Scatti a 1280 e 390 px guardati: la nota si legge sotto il bottone. ⏸️ Il
   ritaglio **a piena densità** (rileggere il file intero filtrato dal ritaglio) non è fatto: la nota manda al programma
   del rilievo.
+  **⛔ Il CSV non si poteva scegliere** (11/12). Il CSV di Excel in italiano si leggeva giusto dalla mattina, ma il
+  bottone «Carica 3D» del visore non elencava `.csv` fra i tipi accettati: dalla finestra di scelta il file non
+  compariva (e su un telefono non c'è altra via; CloudCompare stesso registra `.csv` fra i suoi formati di testo).
+  Aggiunto, e il testo del riquadro e della nota lo dicono. Il banco `genesi-visore-gltf` adesso chiede che il bottone
+  elenchi ogni formato che il visore legge e apre un CSV di Excel vero (15 prove, controprova 10 KO).
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
