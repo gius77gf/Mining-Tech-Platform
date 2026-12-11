@@ -12,8 +12,32 @@ export const MAXPTS = 700000;   // cap punti resi: sopra, si fa downsample (brow
 // ---- Parser XYZ / TXT: righe "x y z [r g b]" separate da spazio, virgola o ';' ----
 export function parseXYZ(txt, maxpts = MAXPTS) {
   const lines = txt.split(/\r?\n/); const pos = [], col = [], colOk = []; let hasCol = false;
+  /* ⛔ 11/12 — LE NORMALI NON SONO UN COLORE. CloudCompare, con le impostazioni di partenza, scrive le colonne nell'ordine
+     X Y Z, colori, campi scalari, normali, separate da uno spazio e SENZA intestazione (letto nel suo sorgente:
+     `research_notes/Formati dei rilievi/cloudcompare_ascii.md`). Una nuvola senza colori ma con le normali arriva quindi
+     come «x y z nx ny nz»: qui le tre normali (fra -1 e 1) diventavano il colore, diviso per 255 — una nuvola quasi
+     nera, con la scala per quota spenta. Due difese:
+     1. se il file ha un'intestazione (`//X,Y,Z,R,G,B,Nx,Ny,Nz` di CloudCompare, o «X;Y;Z» in prima riga) si legge
+        DA LEI dove stanno le coordinate e il colore (R/RED…, o Rf/Gf/Bf in 0…1); senza nomi di colore, niente colore;
+     2. senza intestazione il colore si accetta solo se TUTTI i valori di colore stanno fra 0 e 255 e almeno uno supera 1:
+        un negativo, un'intensità fuori scala o tre numeri tutti sotto l'uno (normali che guardano in su sono
+        indistinguibili da un colore in 0…1) non sono un colore sicuro, e allora vince la scala per quota. */
+  let mappa = null;
+  const celle = (s) => (/\s/.test(s) ? s.split(/\s+/) : s.includes(';') ? s.split(';') : s.split(/,+/));
   for (const ln of lines) {
     const s = ln.trim(); if (!s || s[0] === '#') continue;
+    if (!mappa && !pos.length) {
+      const nomi = celle(s.replace(/^\/\//, '').trim()).map((t) => t.trim().toUpperCase());
+      if (nomi.length >= 3 && !isFinite(numIt(nomi[0]))) {
+        const i = (...n) => nomi.findIndex((x) => n.includes(x));
+        const m = { x: i('X'), y: i('Y'), z: i('Z'), r: i('R', 'RED'), g: i('G', 'GREEN'), b: i('B', 'BLUE'), fr: i('RF'), fg: i('GF'), fb: i('BF') };
+        if (m.x >= 0 && m.y >= 0 && m.z >= 0) {
+          m.float = m.r < 0 && m.fr >= 0 && m.fg >= 0 && m.fb >= 0;
+          if (m.float) { m.r = m.fr; m.g = m.fg; m.b = m.fb; }
+          mappa = m; continue;
+        }
+      }
+    }
     /* ⛔ 19/09, dal quarto giro di deep-pass QA: se la riga ha già spazi che
        separano i campi, la virgola DENTRO un token è un decimale italiano
        ("12,345" = 12,345 m, non "12" e "345"), non un separatore — trattarla
@@ -30,9 +54,12 @@ export function parseXYZ(txt, maxpts = MAXPTS) {
        punto e virgola è LUI il separatore, e ogni cella si legge con `numIt` (virgola o punto). Una cella vuota si
        legge NaN (`numIt`) e scarta la riga invece di far scorrere le colonne. Solo le righe con le sole virgole restano «12,34,56». */
     const conSpazi = /\s/.test(s);
-    const p = conSpazi ? s.split(/\s+/).map(numIt)
+    const g = conSpazi ? s.split(/\s+/).map(numIt)
             : s.includes(';') ? s.split(';').map(numIt)
             : s.split(/,+/).map(Number);
+    /* con l'intestazione le colonne si prendono per nome; senza, nell'ordine di sempre. Un colore che l'intestazione
+       non nomina ha indice -1: la cella è `undefined`, e la riga resta senza colore */
+    const p = !mappa ? g : [g[mappa.x], g[mappa.y], g[mappa.z], g[mappa.r], g[mappa.g], g[mappa.b]];
     if (p.length < 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) continue;
     pos.push(p[0], p[1], p[2]);
     // un punto è colorato SOLO se le tre celle r/g/b sono leggibili: a
@@ -41,7 +68,7 @@ export function parseXYZ(txt, maxpts = MAXPTS) {
     // con RGB e righe senza, tipico di un rilievo riassemblato con bordi o
     // occlusioni) è un caso reale, non un errore di formato.
     const puntoColorato = p.length >= 6 && isFinite(p[3]) && isFinite(p[4]) && isFinite(p[5]);
-    if (puntoColorato) { hasCol = true; col.push(p[3] / 255, p[4] / 255, p[5] / 255); }
+    if (puntoColorato) { hasCol = true; col.push(p[3], p[4], p[5]); }   // grezzo: la scala si decide alla fine
     else col.push(0, 0, 0);   // segnaposto: sistemato sotto SOLO se il file è colorato
     colOk.push(puntoColorato);
   }
@@ -56,7 +83,14 @@ export function parseXYZ(txt, maxpts = MAXPTS) {
      neutro solo i punti che non l'avevano, SOLO se il file nel complesso è
      colorato — un file interamente senza colore resta `col:null` come
      prima, e usa la scala per quota di `nuvola-poc.html`. */
-  if (hasCol) for (let i = 0; i < colOk.length; i++) if (!colOk[i]) { col[i * 3] = 0.6; col[i * 3 + 1] = 0.6; col[i * 3 + 2] = 0.6; }
+  if (hasCol) {
+    let min = Infinity, max = -Infinity;
+    for (let i = 0; i < colOk.length; i++) if (colOk[i]) for (let k = 0; k < 3; k++) { const v = col[i * 3 + k]; if (v < min) min = v; if (v > max) max = v; }
+    const tetto = mappa ? (mappa.float ? 1 : 255) : 255;
+    /* con l'intestazione il colore è dichiarato e si fida; senza, deve SEMBRARE un colore 0…255 (vedi sopra) */
+    if (!mappa && !(min >= 0 && max <= 255 && max > 1)) hasCol = false;
+    else for (let i = 0; i < colOk.length; i++) for (let k = 0; k < 3; k++) col[i * 3 + k] = colOk[i] ? Math.min(1, Math.max(0, col[i * 3 + k] / tetto)) : 0.6;
+  }
   const total = pos.length / 3;
   if (total > maxpts) {   // nuvola grande (tipico da ODM): downsample come per il PLY
     const step = Math.ceil(total / maxpts), dp = [], dc = [];

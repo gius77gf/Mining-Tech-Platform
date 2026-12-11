@@ -535,6 +535,24 @@ test("parseXYZ: il CSV di Excel in italiano («12,5;34,2;5,1») non si spacca su
   eq(pc.parseXYZ("12,5;;5,1;7\n1;2;3").pos, [1, 2, 3], "⛔ una cella vuota (la y mancante) scarta la riga invece di far scorrere le colonne: non diventa x=12,5 y=5,1 z=7");
 });
 
+test("parseXYZ: le normali non sono un colore, e l'intestazione dice dove stanno le colonne (11/12)", () => {
+  const c3 = (r) => (r.col ? r.col.slice(0, 3).map((v) => +v.toFixed(3)) : null);
+  /* il file di CloudCompare con le impostazioni di partenza: spazio, nessuna intestazione, normali in coda */
+  eq(pc.parseXYZ("1 2 3 0.1 -0.2 0.97\n2 3 4 0 0.1 0.99").col, null, "⛔ x y z nx ny nz senza intestazione: niente colore (vince la scala per quota)");
+  eq(pc.parseXYZ("1 2 3 0.1 0.2 0.97\n2 3 4 0 0.1 0.99").col, null, "⛔ anche con le normali tutte positive: tre numeri sotto l'uno non sono un colore sicuro");
+  eq(pc.parseXYZ("1 2 3 -1200 200 150\n2 3 4 300 10 20").col, null, "⛔ un'intensità negativa o oltre 255 nelle colonne del colore: niente colore");
+  eq(c3(pc.parseXYZ("1 2 3 200 150 100\n2 3 4 10 20 30")), [0.784, 0.588, 0.392], "un colore 0…255 senza intestazione: come prima");
+  /* con l'intestazione: si legge da lei */
+  const h = pc.parseXYZ("//X Y Z R G B Nx Ny Nz\n1 2 3 200 100 50 0 0 1");
+  eq([h.pos, c3(h)], [[1, 2, 3], [0.784, 0.392, 0.196]], "//X Y Z R G B Nx Ny Nz: colore dalle colonne R G B");
+  eq(pc.parseXYZ("//X,Y,Z,Nx,Ny,Nz\n1,2,3,0.1,0.2,0.97").col, null, "intestazione senza colore: niente colore");
+  eq(c3(pc.parseXYZ("//X,Y,Z,Rf,Gf,Bf\n1,2,3,0.5,0.25,1")), [0.5, 0.25, 1], "Rf Gf Bf: colore già in 0…1, non diviso per 255");
+  eq(pc.parseXYZ("//Nx Ny Nz X Y Z\n0 0 1 5 6 7").pos, [5, 6, 7], "⛔ le coordinate si prendono per nome, non per posizione");
+  eq(c3(pc.parseXYZ("x;y;z;red;green;blue\n1;2;3;255;0;0")), [1, 0, 0], "nomi in minuscolo e per esteso, col punto e virgola");
+  eq(c3(pc.parseXYZ("//X Y Z Intensity R G B\n1 2 3 10 0 255 0")), [0, 1, 0], "⛔ il colore per nome anche quando un campo scalare gli sta davanti");
+  eq(pc.parseXYZ("Est Nord Quota\n1 2 3").pos, [1, 2, 3], "un'intestazione senza X Y Z si salta come prima");
+});
+
 test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie da zero triangoli (11/12)", () => {
   const soli = pc.puntiOBJ("# nuvola\nv 1 2 3\nv 4.5 5 6\nv\t7 8 9\n");
   eq([soli.facce, soli.count, soli.total, soli.pos, soli.col], [0, 3, 3, [1, 2, 3, 4.5, 5, 6, 7, 8, 9], null], "tre vertici, nessuna faccia, nessun colore");
