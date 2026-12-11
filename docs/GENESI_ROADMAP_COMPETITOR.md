@@ -280,6 +280,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        fra «58» e «kg» (ora lo spazio che non spezza vero, il messaggio è testo).
      · i file della tabella con 180 fori e valori propri: piano di carico e piano d'innesco giusti; il giro dei valori
        propri nell'XML ora lo chiede `genesi-piano-innesco`.
+     · la tabella dei fori da tastiera: Esc lasciava il valore scritto e uscendo lo applicava → Esc abbandona
+       (`genesi-tabella-tasti`).
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

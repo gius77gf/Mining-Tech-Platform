@@ -10143,6 +10143,15 @@ document.querySelectorAll('.dc-sec-h').forEach(b=>{ b.addEventListener('click', 
 if($('ft-apri')) $('ft-apri').addEventListener('click', ()=>{ $('ft-apri').setAttribute('aria-expanded', String(!$('ft-sec').classList.contains('closed'))); renderTabellaFori(); });
 if($('ft-corpo')){
   $('ft-corpo').addEventListener('change', e=>{ const t=e.target; if(t && t.dataset && t.dataset.campo) applicaValoreForo([+t.dataset.i], t.dataset.campo, t.value); });
+  /* ⏱️ 11/12 — ESC ABBANDONA LA MODIFICA, COME NEI PROGRAMMI DI RIFERIMENTO. Misurato premendo: scritto «99» in una
+     cella e premuto Esc, il «99» restava lì, e al primo tocco altrove il `change` lo APPLICAVA — il contrario di
+     quello che Esc vuol dire. Nei programmi di riferimento (ricerca «Tabella dei fori nei concorrenti»: in DataBlast
+     Invio o il clic altrove confermano, Esc toglie) e in ogni foglio di calcolo, Esc rimette quello che c'era. La
+     cella torna al valore con cui è stata disegnata (`defaultValue`), e allora il `change` all'uscita non scatta:
+     il valore non è cambiato. Il fuoco resta lì, col testo scelto, per riscrivere subito. */
+  $('ft-corpo').addEventListener('keydown', e=>{ const t=e.target;
+    if(e.key!=='Escape' || !(t && t.dataset && t.dataset.campo) || t.value===t.defaultValue) return;
+    e.preventDefault(); e.stopPropagation(); t.value=t.defaultValue; t.select(); });
   $('ft-corpo').addEventListener('click', e=>{
     const o=e.target.closest('[data-ord]');
     if(o){ const c=o.dataset.ord; _ftOrdine={ campo:c, verso:(_ftOrdine.campo===c && _ftOrdine.verso==='su') ? 'giu' : 'su' }; renderTabellaFori(); return; }

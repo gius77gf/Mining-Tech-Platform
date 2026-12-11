@@ -4455,6 +4455,12 @@
   — quattro valori scritti nella tabella (coi decimali e uno zero), esportati, riaperti in una pagina nuova, sugli
   stessi fori; e il file riesportato uguale foro per foro (22 prove). Controprova: iniezione nuova, il lettore che i
   valori propri li legge e li butta — cadono le due prove nuove.
+  **La tabella dei fori da tastiera** (11/12): Invio conferma, Ctrl+Z fuori dalla cella annulla — ma **Esc non
+  abbandonava**: scritto «99» e premuto Esc, il «99» restava nella cella e al primo tocco altrove VENIVA APPLICATO.
+  Nei programmi di riferimento (ricerca «Tabella dei fori nei concorrenti») e in ogni foglio di calcolo Esc rimette
+  quello che c'era. Ora la cella torna al valore con cui è stata disegnata, il fuoco resta lì, e uscendo non nasce
+  niente. Banco nuovo `genesi-tabella-tasti` (6 prove; controprova: Esc che non fa niente, cadono le due righe
+  mirate). Dentro una cella Ctrl+Z resta della cella (annulla il testo): è il comportamento dei campi, non toccato.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
@@ -11808,8 +11814,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **633 esecuzioni** che
-  aprono le pagine in un browser vero, da **292** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **635 esecuzioni** che
+  aprono le pagine in un browser vero, da **293** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
