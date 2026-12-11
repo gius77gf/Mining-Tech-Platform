@@ -1,7 +1,7 @@
 # Ultimo ciclo
 
-- **Partito:** 2026-12-11 15:56:53 UTC (letto da `date -u`)
-- **Ciclo:** delle 15:45 dell'11/12 — SOLO GENESI
-- **Commit di partenza:** 4f87937f (Genesi: il file del ritaglio del visore dice che cosa contiene)
-- **Piano:** rilanciare i banchi del visore sul commit del ritaglio (il giro precedente è stato fermato dal fondatore
-  a metà), scrivere il checkpoint dell'unità del ritaglio, poi seconde passate su Genesi.
+- **Partito:** 2026-12-11 18:48:14 UTC (letto da `date -u`)
+- **Ciclo:** delle 18:45 dell'11/12 — SOLO GENESI
+- **Commit di partenza:** 8d07f4bc
+- **Piano:** seconde passate su Genesi (premere i bottoni che producono un file e aprire il file). Il giro dei banchi
+  vicini del visore, fermato dal fondatore alle 15:4x, NON si rilancia finché il fondatore non risponde.
