@@ -4608,7 +4608,11 @@
   dice la causa vera, e all'avvio un messaggio dice che il catalogo non è arrivato. I conti, intanto, usano l'ANFO, e
   il messaggio lo dice. Banco `genesi-catalogo-mancante` (7 prove: anche dopo aver toccato un parametro e salvato col
   nome nuovo), controprova 3 KO. Una seconda guardia sulla tendina è stata scritta, provata e TOLTA: una tendina senza
-  l'opzione resta vuota e la lettura dei campi la ignora già. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  l'opzione resta vuota e la lettura dei campi la ignora già.
+  Gli altri file che la pagina carica a parte (11/12), guardati per la stessa domanda: `calibrazione.json` — le 35 voci
+  che la pagina ha anche scritte sono IDENTICHE a quelle del file, e le 19 che ha solo il file sono provenienze e cinque
+  numeri che nessuno legge (cercati per nome in pagina e modulo: zero): senza il file i conti sono gli stessi. Inneschi
+  e rocce stanno nel modulo, non in un file a parte. Nessuna modifica. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
