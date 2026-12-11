@@ -4497,6 +4497,13 @@
   del 3D, raggiunto col bottone vero del 2D); controprova: cadono le sette righe mirate. Vicini a 0 KO: pannello-3d,
   pannello-3d-limiti, tasti-3d, 3d-valori-assenti, mediana-nel-3d, struttura. La Riconciliazione sul telefono non
   rifatta: la prova già il banco del 29/11, e i 180 fori non la cambiano.
+  **Censimento dei bottoni che nessuna prova preme** (11/12): su 108 bottoni con un `id` nella pagina, 7 non comparivano
+  in nessuna prova. Sei non sono buchi: aprono un campo «scegli file» che le prove usano direttamente (`fileIn`,
+  `meshIn`, `sigFile`, `dxfImportFile`) o passano a un bottone già provato (i due della Home). Il settimo,
+  **«Piede»** (`dtPiede`), sì: premuto davvero funziona (tre clic, tre punti del piede, il fronte intatto, nessun foro
+  nato, Ctrl+Z toglie l'ultimo), e ora lo prova `genesi-piede-strumento` (4 prove; controprova: il bottone che accende
+  lo strumento sbagliato, cadono tre righe). Nella stessa passata: tutti i campi di testo che si applicano all'uscita
+  stanno nelle due superfici con la regola di Esc (le altre sono tendine; la Home non ha campi).
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
@@ -11850,8 +11857,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **635 esecuzioni** che
-  aprono le pagine in un browser vero, da **293** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **637 esecuzioni** che
+  aprono le pagine in un browser vero, da **294** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
