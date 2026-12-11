@@ -514,6 +514,9 @@ const BANCHI = [
   ['tabella dei fori di Genesi da tastiera · controprova', 'genesi-tabella-tasti.mjs', ['--controprova'], true],
   ['lo strumento «Piede» della pianta di Genesi, premuto davvero: i punti vanno nel piede, non nel fronte', 'genesi-piede-strumento.mjs', []],
   ['strumento «Piede» di Genesi · controprova', 'genesi-piede-strumento.mjs', ['--controprova'], true],
+  /* 11/12: i nove «apri file» davanti a un file vuoto, binario o di testo qualunque: ognuno dice una frase */
+  ['i nove «apri file» di Genesi rispondono a un file sbagliato con una frase', 'genesi-file-sbagliati.mjs', []],
+  ['«apri file» di Genesi davanti a un file sbagliato · controprova', 'genesi-file-sbagliati.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

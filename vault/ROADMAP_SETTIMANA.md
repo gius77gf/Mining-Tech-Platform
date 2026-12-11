@@ -4514,6 +4514,14 @@
   not used to move objects» — proposta da ricerca, non riletta), mentre i CAD generici lo fanno (QCAD 1 unità,
   Figma 1/10, draw.io col passo della griglia). Genesi ha già le coordinate esatte e relative («@dx,dy») nella scheda
   del foro: **nessuna proposta**, scritto qui perché nessuno la riscopra come mancanza.
+  **Il giro dei banchi di Genesi** (11/12): 281 passate su 281 sulla copia di `7af4efbc`/`93935709`, **0 KO veri**. Si
+  è fermato al limite delle due ore alla passata 264 ed è stato ripreso con `--da=264` (18 passate, 2 minuti).
+  **I nove «apri file» davanti a un file sbagliato** (11/12): rilievo della perforazione, DXF, XML, onda, referti,
+  consuntivo di Campo, foto, `.volata.json`, modello 3D — ognuno con un file VUOTO (0 byte), uno BINARIO e una riga
+  di testo qualunque. **27 su 27 dicono una frase**, nessun errore di pagina, nessun dialogo del browser. Il rilievo
+  della perforazione risponde nel suo riquadro della pianta e non nel toast (la prima sonda guardava solo il toast e
+  lo dava muto: falso). Ora lo prova `genesi-file-sbagliati` (54 prove; controprova: i nove gestori resi muti, cadono
+  tutti e 27 i casi, 9 iniezioni su 9).
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
@@ -11867,8 +11875,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **637 esecuzioni** che
-  aprono le pagine in un browser vero, da **294** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **639 esecuzioni** che
+  aprono le pagine in un browser vero, da **295** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
