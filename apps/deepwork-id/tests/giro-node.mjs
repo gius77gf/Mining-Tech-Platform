@@ -162,7 +162,10 @@ console.log("   ⚠️  Le suite che `orologio-cliente` rilancia in ora italiana
    non i singoli numeri: così se qualcuno la riscrive in un'altra forma il
    controllo lo dice invece di leggerne una parte. */
 const ADDENDI_NEI_DOCUMENTI = [
-  ["docs/DEVELOPMENT.md", /non a memoria — al [\d/]+: (\d[\d\s+.]*\d)\)/],
+  /* ⛔ 11/12 — «al 10/12» ma «all'11/12» e «all'8/12»: la data in italiano si elide, e la forma che cercava solo
+     «al » ha smesso di trovare la somma il giorno in cui il documento è passato all'11 — il controllo lo diceva con
+     un ⚠️ in mezzo al riepilogo, cioè restava verde senza guardare gli addendi. */
+  ["docs/DEVELOPMENT.md", /non a memoria — al(?: |l['’])[\d/]+: (\d[\d\s+.]*\d)\)/],
 ];
 
 const NUMERI_DEL_GIRO = [
