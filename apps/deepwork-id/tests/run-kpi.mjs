@@ -22635,6 +22635,7 @@ console.log("\n— Scudo: il ciclo di vita del DSS (D.Lgs 624/96 art. 6) —");
     eq(await solleva(() => db.aggiungi("sito", { punti: [], usa: false })), genesi.GENESI_NON_SCRITTO, "anche la legge di sito");
     eq(await db.confronti(), [], "e nessuno scatto compare");
     ok(/non è stato salvato niente/.test(genesi.GENESI_NON_SCRITTO) && /spazio/.test(genesi.GENESI_NON_SCRITTO), "la frase dice che cosa NON è successo e la causa probabile");
+    ok(genesi.GENESI_NON_SCRITTO.length <= 120, "e sta in 120 caratteri: il messaggio resta a schermo 4,2 s, e la prima stesura ne aveva 229 (" + genesi.GENESI_NON_SCRITTO.length + ")");
     pieno = false;
     eq(await solleva(() => db.aggiungi("volate", { nome: "seconda" })), null, "liberato lo spazio, si salva di nuovo");
     eq((await db.volate()).length, 2, "e l'elenco ne conta due");

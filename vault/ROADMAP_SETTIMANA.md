@@ -4589,7 +4589,12 @@
   sbagliato DUE volte prima di saperla vedere, tutt'e due da imparare: (1) bloccare i font con `route` di Playwright
   RALLENTA il caricamento (ogni richiesta passa dal banco) e ricrea il ritardo che nasconde il difetto — si bloccano a
   livello di rete del browser; (2) `waitForFunction(async …)` passa SEMPRE, perché una promessa vale «vero» — si chiede
-  la risposta con un ciclo. Censito: nessun altro banco usa quella forma. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  la risposta con un ciclo. Censito: nessun altro banco usa quella forma.
+  **Le frasi di oggi accorciate** (11/12): «Volata NON salvata: …» era di 249 caratteri, cinque righe su un telefono,
+  una dozzina di secondi da leggere contro i 4,2 s del messaggio (decisione 92). Ora 133 e tre righe («spazio pieno su
+  questo dispositivo: non è stato salvato niente. Elimina dalla Home quello che non serve e riprova»); così anche
+  l'avviso all'avvio con lo spazio bloccato e il «solo finché la pagina resta aperta». Una prova pretende che la frase
+  stia in 120 caratteri (controprova su una worktree: cade). Scatto a 390 guardato. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e

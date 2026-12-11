@@ -4075,7 +4075,10 @@ function _copiaIlleggibile(st, chiave, leggibile) {
 }
 /* la frase che la pagina dice quando una scrittura sul dispositivo non riesce (vedi `scrivi` dentro `genesiData`):
    non dice «errore», dice che cosa NON è successo, la causa più probabile e che cosa si può fare */
-export const GENESI_NON_SCRITTO = "il browser non ha lasciato scrivere su questo dispositivo, di solito perché lo spazio di Genesi è pieno: non è stato salvato niente. Elimina dalla Home le volate o i rilievi che non servono più, oppure scarica il file per tenerlo";
+/* ⏱️ 11/12 — corta di proposito: il messaggio resta a schermo 4,2 secondi (decisione 92), e la prima stesura (249
+   caratteri con «Volata NON salvata: » davanti, cinque righe su un telefono) chiedeva una dozzina di secondi per
+   leggerla. Restano le tre cose che servono: lo spazio è pieno, non si è salvato niente, che cosa fare. */
+export const GENESI_NON_SCRITTO = "spazio pieno su questo dispositivo: non è stato salvato niente. Elimina dalla Home quello che non serve e riprova";
 function _scriviJson(st, chiave, valore, leggibile) {
   if (typeof leggibile === "function") _copiaIlleggibile(st, chiave, leggibile);
   try { st.setItem(chiave, JSON.stringify(valore)); return true; } catch (e) { return false; }

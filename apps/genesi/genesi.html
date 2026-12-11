@@ -1966,7 +1966,7 @@ function sitoStore(){ return SITO; }
    frase invece di «✓ salvata». Prima la volata spariva con un «✓ Volata salvata». Prova: `genesi-spazio-pieno`. */
 function _salvataggioFallito(cosa, e){ toast(cosa+': '+((e&&e.message)||String(e)), 'err'); }
 /* e quando si è salvato, ma nella memoria della PAGINA (lo spazio del browser è bloccato: `GDB.memoria`), il «✓» lo dice */
-function _soloInMemoria(){ return GDB.memoria ? ' — ma solo finché questa pagina resta aperta: questo browser non lascia salvare sul dispositivo' : ''; }
+function _soloInMemoria(){ return GDB.memoria ? ' — ma solo finché la pagina resta aperta (questo browser non lascia salvare)' : ''; }
 function sitoSalva(s){
   SITO = (s && Array.isArray(s.punti)) ? s : { punti:[], usa:false };
   /* i referti restano sullo schermo (SITO è in memoria), ma non sul dispositivo: lo si dice */
@@ -6503,7 +6503,7 @@ if($('sentExport')) $('sentExport').onclick=async()=>{
 function maybeConsent(){
   let dato=false; try{ dato=!!localStorage.getItem('genesiDisclaimerV1'); }catch(e){}
   if(!dato){ $('consenso').style.display='flex'; }
-  if(GDB.memoria) toast('Questo browser non lascia salvare niente su questo dispositivo: volate e misure restano solo finché la pagina è aperta. Per tenerle, scarica il file della volata.', 'err');
+  if(GDB.memoria) toast('Questo browser non lascia salvare: quello che fai resta solo finché la pagina è aperta. Per tenerlo, scarica il file della volata.', 'err');
 }
 $('disclaimerChk').onchange = e=>{ $('consensoOk').classList.toggle('disabled', !e.target.checked); };
 $('consensoOk').onclick = ()=>{ try{ localStorage.setItem('genesiDisclaimerV1','1'); }catch(e){} $('consenso').style.display='none'; };

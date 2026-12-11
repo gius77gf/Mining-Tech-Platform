@@ -95,7 +95,7 @@ const libera = () => pg.evaluate(() => { for (const k of Object.keys(localStorag
 const quante = () => pg.evaluate(async () => (await window.__genesi.GDB.volate()).length);
 const azzeraToast = () => pg.evaluate(() => { const t = document.getElementById("toast"); t.textContent = ""; t.className = "toast"; });
 const leggiToast = () => pg.evaluate(() => { const t = document.getElementById("toast"); return { testo: t.textContent, err: t.classList.contains("err") }; });
-const NON = /il browser non ha lasciato scrivere su questo dispositivo.*spazio di Genesi è pieno.*non è stato salvato niente/;
+const NON = /spazio pieno su questo dispositivo: non è stato salvato niente\. Elimina dalla Home/;
 if (!pronta) nonMisurati.push("la Home con la volata seminata non si è aperta");
 else {
   const zavorre = await riempi();
@@ -190,7 +190,7 @@ dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
   await pb.waitForTimeout(300);
   const avvio = await pb.evaluate(() => ({ splash: !!document.getElementById("splash"), consenso: getComputedStyle(document.getElementById("consenso")).display,
     toast: document.getElementById("toast").textContent, salva: !!document.getElementById("hgSalva") }));
-  dice(!avvio.splash && avvio.salva && avvio.consenso === "flex" && /non lascia salvare niente su questo dispositivo/.test(avvio.toast),
+  dice(!avvio.splash && avvio.salva && avvio.consenso === "flex" && /^Questo browser non lascia salvare: quello che fai resta solo finché la pagina è aperta/.test(avvio.toast),
     `⛔ con lo spazio del browser BLOCCATO Genesi parte, chiede il consenso e dice subito che non può salvare sul dispositivo`, JSON.stringify(avvio));
   await pb.evaluate(() => { const ch = document.getElementById("disclaimerChk"); if (ch) ch.checked = true; const c = document.getElementById("consensoOk"); if (c) { c.classList.remove("disabled"); c.click(); } });
   await pb.waitForTimeout(400);
@@ -201,7 +201,7 @@ dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
   await pb.fill("#modal-campo", "Volata nella memoria", { timeout: 3000 }).catch(() => {});
   await pb.evaluate(() => { const m = document.querySelector("#modal-foot .mbtn.primary"); if (m) m.click(); }); await pb.waitForTimeout(700);
   const sal = await pb.evaluate(() => document.getElementById("toast").textContent);
-  dice(/^✓ Volata salvata — ma solo finché questa pagina resta aperta/.test(sal), `«Salva» dice «✓ Volata salvata — ma solo finché questa pagina resta aperta»`, sal);
+  dice(/^✓ Volata salvata — ma solo finché la pagina resta aperta/.test(sal), `«Salva» dice «✓ Volata salvata — ma solo finché la pagina resta aperta»`, sal);
   dice(errB.length === 0, `nessun errore di pagina con lo spazio bloccato`, errB.join(" · "));
 }
 await b.close(); srv.close();
