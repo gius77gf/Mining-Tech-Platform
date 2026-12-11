@@ -33,3 +33,17 @@ Fonti lette:
 
 Un file di CloudCompare salvato con le impostazioni di partenza, **senza colori ma con le normali**, ha righe
 `x y z nx ny nz` **senza intestazione**: tre numeri fra -1 e 1 dove un lettore ingenuo si aspetta il colore.
+
+# Il .pts di Leica (11/12)
+
+Fonti lette: PDAL `io/PtsReader.cpp` (https://raw.githubusercontent.com/PDAL/PDAL/master/io/PtsReader.cpp) e la
+pagina `readers.pts` di PDAL; la descrizione di Paul Bourke non raggiunta (503); documentazione Leica non trovata.
+
+| domanda | risposta | stato |
+|---|---|---|
+| prima riga | il numero dei punti («Very first line is point count») | **letto** (PDAL) |
+| colonne | 3 = X Y Z; 4 = X Y Z Intensità; 7 = X Y Z Intensità R G B; altro → errore | **letto** (PDAL, dal numero di campi della prima riga di punti) |
+| intensità | da -2048 a 2047 («we map to 0 4095») | **letto** (PDAL) |
+| colori | letti come numeri senza scala; 0…255 implicito, non dichiarato | **dedotto** |
+| più scansioni in un file, ognuna col suo conteggio | PDAL legge un solo conteggio e ignora il resto | **letto** (comportamento di PDAL), formato **non trovato** |
+| CloudCompare | `.pts` è un'estensione del lettore ASCII generico: niente regole proprie | **letto** |

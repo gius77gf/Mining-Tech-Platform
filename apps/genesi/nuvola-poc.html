@@ -155,7 +155,10 @@ window.__visore = { rettangolo(){
     const v=new THREE.Vector3(x,y,z).project(camera), px=(v.x+1)/2*W, py=(1-v.y)/2*H;
     x0=Math.min(x0,px); x1=Math.max(x1,px); y0=Math.min(y0,py); y1=Math.max(y1,py); }
   return { x0:Math.round(x0), y0:Math.round(y0), x1:Math.round(x1), y1:Math.round(y1) };
-} };
+},
+  /* il colore del primo punto della nuvola mostrata (null se non è una nuvola, o non ha colore): per vedere da quali
+     colonne del file è stato preso */
+  primoColore(){ const c=obj&&obj.geometry&&obj.geometry.attributes.color; return c ? [c.getX(0),c.getY(0),c.getZ(0)].map(v=>+v.toFixed(3)) : null; } };
 addEventListener('resize', ()=>{ renderer.setSize(innerWidth,innerHeight); incornicia(); });
 if(window.ResizeObserver) new ResizeObserver(incornicia).observe($('panel'));
 incornicia();
@@ -198,7 +201,7 @@ async function loadFile(f){
          anche quando il file compresso si chiama .las */
       const p = (name.endsWith('.las')||name.endsWith('.laz')) ? parseLAS(buf)
               : name.endsWith('.ply') ? parsePLY(buf)
-              : parseXYZ(new TextDecoder().decode(buf));
+              : parseXYZ(new TextDecoder().decode(buf), undefined, { pts: name.endsWith('.pts') });
       if(!p||!p.count) throw new Error('nessun punto letto');
       placeCloud(p, f.name); }
   }catch(err){ $('info').textContent=''; $('err').textContent='Errore: '+err.message; }

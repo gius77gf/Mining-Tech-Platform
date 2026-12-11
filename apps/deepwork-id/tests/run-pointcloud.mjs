@@ -553,6 +553,17 @@ test("parseXYZ: le normali non sono un colore, e l'intestazione dice dove stanno
   eq(pc.parseXYZ("Est Nord Quota\n1 2 3").pos, [1, 2, 3], "un'intestazione senza X Y Z si salta come prima");
 });
 
+test("parseXYZ: il .pts di Leica ha l'intensità prima del colore (11/12)", () => {
+  const c3 = (r) => (r.col ? r.col.slice(0, 3).map((v) => +v.toFixed(3)) : null);
+  const PTS = "3\n1 2 3 -512 200 100 50\n2 3 4 1500 10 20 30\n3 4 5 0 255 255 255";
+  const a = pc.parseXYZ(PTS, undefined, { pts: true });
+  eq([a.count, a.pos.slice(0, 3), c3(a)], [3, [1, 2, 3], [0.784, 0.392, 0.196]], "⛔ x y z intensità r g b: il colore dalle colonne 5-7, la riga del conteggio saltata");
+  const b = pc.parseXYZ("2\n1 2 3 100 200 100 50\n2 3 4 90 10 20 30", undefined, { pts: true });
+  eq(c3(b), [0.784, 0.392, 0.196], "⛔ anche quando l'intensità sta fra 0 e 255 e sembrerebbe un rosso");
+  eq(pc.parseXYZ("2\n1 2 3 -512\n2 3 4 100", undefined, { pts: true }).col, null, "x y z intensità: niente colore");
+  eq(c3(pc.parseXYZ("1 2 3 200 100 50 7\n2 3 4 10 20 30 8")), [0.784, 0.392, 0.196], "fuori dal .pts sette campi sono x y z r g b e un campo scalare (CloudCompare)");
+});
+
 test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie da zero triangoli (11/12)", () => {
   const soli = pc.puntiOBJ("# nuvola\nv 1 2 3\nv 4.5 5 6\nv\t7 8 9\n");
   eq([soli.facce, soli.count, soli.total, soli.pos, soli.col], [0, 3, 3, [1, 2, 3, 4.5, 5, 6, 7, 8, 9], null], "tre vertici, nessuna faccia, nessun colore");

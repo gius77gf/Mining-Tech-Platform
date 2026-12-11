@@ -10,7 +10,7 @@ import { numIt } from '../../shared/deepwork-id-client/dw-shell.js';
 export const MAXPTS = 700000;   // cap punti resi: sopra, si fa downsample (browser)
 
 // ---- Parser XYZ / TXT: righe "x y z [r g b]" separate da spazio, virgola o ';' ----
-export function parseXYZ(txt, maxpts = MAXPTS) {
+export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
   const lines = txt.split(/\r?\n/); const pos = [], col = [], colOk = []; let hasCol = false;
   /* ⛔ 11/12 — LE NORMALI NON SONO UN COLORE. CloudCompare, con le impostazioni di partenza, scrive le colonne nell'ordine
      X Y Z, colori, campi scalari, normali, separate da uno spazio e SENZA intestazione (letto nel suo sorgente:
@@ -59,7 +59,14 @@ export function parseXYZ(txt, maxpts = MAXPTS) {
             : s.split(/,+/).map(Number);
     /* con l'intestazione le colonne si prendono per nome; senza, nell'ordine di sempre. Un colore che l'intestazione
        non nomina ha indice -1: la cella è `undefined`, e la riga resta senza colore */
-    const p = !mappa ? g : [g[mappa.x], g[mappa.y], g[mappa.z], g[mappa.r], g[mappa.g], g[mappa.b]];
+    /* ⛔ 11/12 — IL .pts DI LEICA: prima riga il numero dei punti, poi «x y z intensità r g b» con l'intensità fra -2048
+       e 2047 (letto nel lettore di PDAL, `research_notes/Formati dei rilievi/`). Senza saperlo il colore si prendeva
+       da intensità, rosso e verde. Come PDAL, si decide dall'estensione (`opz.pts`) e dal numero dei campi: a 7 il
+       colore sta in 5-7 (a 4 campi il colore non c'è comunque: ne servono sei). Una riga di CloudCompare a 7 campi (x y z r g b e un campo scalare) ha
+       lo stesso numero di campi: è per questo che la regola vale solo per il .pts. */
+    const p = mappa ? [g[mappa.x], g[mappa.y], g[mappa.z], g[mappa.r], g[mappa.g], g[mappa.b]]
+            : opz.pts && g.length === 7 ? [g[0], g[1], g[2], g[4], g[5], g[6]]
+            : g;
     if (p.length < 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) continue;
     pos.push(p[0], p[1], p[2]);
     // un punto è colorato SOLO se le tre celle r/g/b sono leggibili: a

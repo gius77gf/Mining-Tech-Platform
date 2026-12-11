@@ -293,6 +293,14 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        nell'elenco della Home; e con lo spazio del browser BLOCCATO Genesi non partiva → parte, e dice che non salva.
      · dopo ogni aggiornamento, chi aveva già aperta Genesi la trovava ferma (moduli in cache per sempre) → codice
        dalla rete, una ricarica dopo l'import mancato (`genesi-aggiornamento`).
+     · il visore e i file 3D degli altri programmi (11/12): un GLB compresso (Draco, meshopt) o un .gltf coi dati in un
+       .bin a parte rispondeva col testo di three.js in inglese → la ragione si legge dal file e si dice come
+       riesportare; un OBJ di soli vertici o vuoto si apriva come «superficie da 0 triangoli» ed entrava nella Home →
+       nuvola, o rifiuto (`genesi-visore-gltf`); il CSV di Excel in italiano («12,5;34,2;5,1») dava x=12 y=5 z=34 → il
+       punto e virgola separa; le normali di CloudCompare (letto nel suo sorgente: senza intestazione per difetto)
+       diventavano il colore → intestazione per nome, e senza intestazione il colore solo se ha l'aria di un colore;
+       il .pts di Leica (letto nel lettore di PDAL: «x y z intensità r g b») prendeva il colore dall'intensità →
+       colonne 5-7 (prove in `run-pointcloud`). Leggere davvero Draco e meshopt resta la scelta del LAZ (decisione 34).
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 
