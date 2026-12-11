@@ -1,8 +1,8 @@
 # Ultimo ciclo
 
-- **Ora (date -u):** 2026-12-10 21:53:08 UTC
-- **Attivazioni coperte:** 18:45 (consegnata solo alle 21:53) e 21:45 UTC del 10/12, routine «SOLO GENESI».
-- **Commit di partenza:** e01fd65a
-- **Che cosa faccio adesso:** leggo il giro completo dei banchi di Genesi su eac0884f quando finisce (registro6),
-  lancio a mano sul committato i banchi nati dopo (dati-rovinati, visore-telefono, movimento-ridotto, finestre-esc,
-  indietro) con le controprove, poi seconde passate su Genesi dal checkpoint più recente.
+- **Ora (date -u):** 2026-12-11 00:47:18 UTC
+- **Attivazioni coperte:** 00:45 UTC dell'11/12 (consegnata alle 00:47), routine «SOLO GENESI».
+- **Commit di partenza:** 2ee1d7ca
+- **Che cosa faccio adesso:** riprendo dal checkpoint più recente (Esc nella scheda del foro): stessa domanda sui
+  campi del pannello dei parametri del Progetto 2D e del 3D — misurare premendo se Esc lascia il valore scritto e
+  uscendo lo applica, prima di toccare qualcosa.
