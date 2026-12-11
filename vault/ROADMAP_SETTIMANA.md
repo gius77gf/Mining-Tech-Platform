@@ -4594,7 +4594,11 @@
   una dozzina di secondi da leggere contro i 4,2 s del messaggio (decisione 92). Ora 133 e tre righe («spazio pieno su
   questo dispositivo: non è stato salvato niente. Elimina dalla Home quello che non serve e riprova»); così anche
   l'avviso all'avvio con lo spazio bloccato e il «solo finché la pagina resta aperta». Una prova pretende che la frase
-  stia in 120 caratteri (controprova su una worktree: cade). Scatto a 390 guardato. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  stia in 120 caratteri (controprova su una worktree: cade). Scatto a 390 guardato.
+  Censimento dei messaggi lunghi (11/12): 152 chiamate `toast(` nella pagina, 100 col testo scritto per intero; di
+  queste solo **3** passano i 110 caratteri (141, 130 e 120), nessuna vicina ai 249 di prima. Le altre 52 compongono il
+  testo a pezzi e la loro lunghezza si vede solo a schermo: non censite qui, e la durata del messaggio resta la
+  decisione 92. Nessuna modifica. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
