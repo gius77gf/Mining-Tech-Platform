@@ -4481,6 +4481,16 @@
   e non applica niente (il testo resta come bozza); la finestra per Sentinella ricorda data e fronte come bozza, ed
   è voluto. Lì la data della riga «File pronto» era girata a mano (`split('-').reverse()`): ora `gdata`, stesso
   testo («volata del 15/12/2026», premendo «Esporta»).
+  ⛔ **Difetto vero nel lettore dei numeri CONDIVISO — da correggere in `shared/`, serve il permesso** (11/12).
+  Incollando in una cella di Genesi una colonna presa da Excel («70,5 / 71 / 72»), il browser la fa diventare
+  «70,5 71 72», e `numeroScritto` (`shared/deepwork-id-client/dw-shell.js`) la legge **70,57172** e la salva: toglie
+  TUTTI gli spazi prima di leggere (giusto per «1 250,75», sbagliato fra due numeri). Misurato premendo: carica del
+  foro 70,57 kg, un passo da annullare. Oggi, con la stessa pulizia: «70 71 72» → 707172, «1 25» → 125, «2 ,5» → 2,5.
+  La correzione è provata in scratchpad (`scratchpad/num/prova.mjs`): uno spazio DENTRO il numero è ammesso solo fra
+  gruppi di tre cifre (`^[+-]?\d{1,3}( \d{3})+([.,]\d+)?$`, con nbsp e spazi fini), se no «non è un numero»;
+  restano buoni «1 250,75», «12 345 678,9», «10 000», «- 5», gli spazi attorno. La modifica a `shared/` è stata
+  **bloccata** dalla protezione della sessione (il ciclo è «solo Genesi»), quindi NON è fatta; e non va riscritta
+  dentro Genesi, che sarebbe la copia locale di una regola condivisa. Vale per tutte e sei le app.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
