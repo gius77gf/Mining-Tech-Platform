@@ -4504,6 +4504,10 @@
   nato, Ctrl+Z toglie l'ultimo), e ora lo prova `genesi-piede-strumento` (4 prove; controprova: il bottone che accende
   lo strumento sbagliato, cadono tre righe). Nella stessa passata: tutti i campi di testo che si applicano all'uscita
   stanno nelle due superfici con la regola di Esc (le altre sono tendine; la Home non ha campi).
+  E gli elementi cliccabili SENZA `id` (`data-strato`, `data-cam`, `data-spd`, `data-scr`, `data-act`): tutti
+  raggiunti da qualche banco (i livelli da `genesi-strati`, le camere da `genesi-camere-3d`, il «duplica» della Home
+  da due banchi). Le voci aperte di `docs/RICERCA_GENESI_CAD.md` sono tutte fatte, in parte fatte con la ragione,
+  o scelte di prodotto già scritte.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
