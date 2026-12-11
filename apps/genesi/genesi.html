@@ -10566,7 +10566,17 @@ buildScene();
 setSimT(0, true);
 requestAnimationFrame(loop);
 setTimeout(()=>{ const sp=document.getElementById('splash'); if(sp){ sp.classList.add('hide'); setTimeout(()=>sp.remove(),600); } const dev=(location.hostname==='localhost'||location.hostname==='127.0.0.1'); const lg=document.getElementById('screen-login'); if(lg){ if(dev){ lg.style.display='none'; const q=new URLSearchParams(location.search); const g=q.get('go'); if(g) setScreen(g); const st=q.get('simt'); if(st!==null){ try{ setPlaying(false); setSimT(st==='end'?SIM.tEnd:(+st||0), true); }catch(e){} } const dm=q.get('demo'); if(dm){ D2.profilo=[{x:8,y:0},{x:28,y:4},{x:48,y:1}]; D2.incl=12; if($('dIncl'))$('dIncl').value=12; if(dm==='piede'){ D2.tool='piede'; D2.piede=[{x:6,y:-1.5},{x:30,y:-2.2},{x:52,y:-1.2}]; } else D2.tool='fronte'; drawDesign2D(); } const rc=q.get('roccia'); if(rc && ROCCE.find(r=>r.id===rc)){ D2.roccia=rc; const pr=selRoccia(); D2.ucs=pr.ucs; D2.eMod=pr.eMod; syncDesignInputs(); } if(q.get('sim')){ try{ simulaVolata2D(); const st3=q.get('simt'); if(st3!==null){ setPlaying(false); setSimT(st3==='end'?SIM.tEnd:(+st3||0),true); } }catch(e){} } const lk=q.get('look'); if(lk){ try{ applyLook(lk); }catch(e){} } if(q.get('xray')){ try{ layers.lXray=true; if($('lXray'))$('lXray').checked=true; renderSim(simT,true); }catch(e){} } if(q.get('modella')){ try{ $('btnModella').click(); }catch(e){} } } else lg.classList.add('show'); } }, 1250);
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./genesi-sw.js').catch(()=>{}); }); }
+/* ⛔ 11/12 — LA COPIA PER LAVORARE SENZA RETE NON SI REGISTRAVA MAI QUANDO LA PAGINA CARICA IN FRETTA. Questa riga
+   aspettava l'evento `load`; ma il modulo arriva qui solo dopo i suoi `await` (la porta dei dati), e se la pagina ha già
+   finito di caricare l'evento è passato e non torna: il service worker non veniva registrato. Misurato da un browser
+   pulito, tre volte su tre senza registrazione; compariva solo quando un font lento (il proxy del contenitore) ritardava
+   il caricamento. Cioè in cava, senza segnale, Genesi poteva non aprirsi affatto anche dopo una visita in ufficio.
+   Adesso: se il caricamento è già finito si registra subito. Prova: `genesi-aggiornamento` (la riga «da un browser
+   pulito»). */
+if('serviceWorker' in navigator){
+  const _registraSw=()=>{ navigator.serviceWorker.register('./genesi-sw.js').catch(()=>{}); };
+  if(document.readyState==='complete') _registraSw(); else window.addEventListener('load', _registraSw);
+}
 
 /* hook di debug (solo in locale): utile per test automatici, inerte in produzione */
 if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){

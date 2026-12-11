@@ -4,6 +4,7 @@
      node genesi-aggiornamento.mjs --controprova=ricarica  (la pagina non si ricarica dopo l'import mancato: DEVE cadere)
      node genesi-aggiornamento.mjs --controprova=attesa    (la pagina aspetta la rete senza limite: DEVE cadere)
      node genesi-aggiornamento.mjs --controprova=corsa     (la pagina arrivata tardi entra nella cache: DEVE cadere)
+     node genesi-aggiornamento.mjs --controprova=registra  (la copia senza rete si registra solo all'evento `load`: DEVE cadere)
 
    PERCHÉ ESISTE. Il service worker di Genesi (`genesi-sw.js`) serviva i file .js dalla cache PER SEMPRE e la pagina dalla
    rete, col nome della cache mai cambiato dal primo giorno del repository. Misurato aprendo Genesi coi file di una
@@ -22,6 +23,13 @@
      6. e la pagina arrivata TARDI dalla rete non entra nella cache: se ci entrasse, la volta dopo senza rete si
         aprirebbe una pagina nuova coi moduli vecchi. Qui la pagina tarda importa un nome che il modulo in cache non ha:
         senza rete, dopo, Genesi deve partire lo stesso.
+     0. ⏱️ da un browser PULITO la pagina di oggi registra la copia per lavorare senza rete. Fino all'11/12 la
+        registrazione aspettava l'evento `load`, che a pagina veloce era già passato quando il modulo ci arrivava: mai
+        registrata. La nascondeva il proxy del contenitore, che rallentava i font: per questo il banco li BLOCCA (i
+        caratteri di Google), così misura lo stesso con e senza proxy — prima, lanciato dal giro (che toglie il proxy),
+        si dichiarava NON MISURATO e da solo passava.
+   ⚠️ La pagina VECCHIA ha lo stesso difetto, quindi nella fase «file vecchi» il worker vecchio lo registra il banco:
+   simula chi l'aveva avuto registrato (con una pagina lenta), che è il caso da provare.
    ⚠️ Il commit vecchio deve esistere nella storia: in una copia superficiale il banco lo dichiara NON MISURATO. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
@@ -30,7 +38,7 @@ import { join, extname } from "node:path";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CP = (process.argv.find((a) => a.startsWith("--controprova=")) || "").split("=")[1] || "";
-if (process.argv.includes("--controprova") || (CP && !["rete", "ricarica", "attesa", "corsa"].includes(CP))) { console.error("✗ la controprova si sceglie: --controprova=rete | ricarica | attesa | corsa"); process.exit(2); }
+if (process.argv.includes("--controprova") || (CP && !["rete", "ricarica", "attesa", "corsa", "registra"].includes(CP))) { console.error("✗ la controprova si sceglie: --controprova=rete | ricarica | attesa | corsa | registra"); process.exit(2); }
 const CONTROPROVA = !!CP;
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9937;
 const VECCHIO = "c5d97f9d";   // 03/12: il service worker di prima, coi moduli di una settimana prima
@@ -43,6 +51,7 @@ const TUTTI_I_DIFETTI = {
   rete: [SW, "  e.respondWith(fetch(e.request).then(resp => metti(e.request, resp))\n", "  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(resp => metti(e.request, resp)))\n"],
   attesa: [SW, "const ATTESA = 3000;", "const ATTESA = 600000;"],
   corsa: [SW, "      const rete = fetch(e.request);\n", "      const rete = fetch(e.request).then(resp => metti(e.request, resp));\n"],
+  registra: [PAGINA, "  if(document.readyState==='complete') _registraSw(); else window.addEventListener('load', _registraSw);", "  window.addEventListener('load', _registraSw);"],
   ricarica: [PAGINA, "var via=function(){ location.reload(); };", "var via=function(){};"],
 };
 const DIFETTI = CP ? [TUTTI_I_DIFETTI[CP]] : [];
@@ -95,11 +104,31 @@ let vecchioC = true; try { execFileSync("git", ["-C", R, "cat-file", "-e", VECCH
 if (!vecchioC) nonMisurati.push(`il commit ${VECCHIO} non è nella storia (copia superficiale? \`git fetch --unshallow origin\`)`);
 else {
   const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+  /* i caratteri di Google falliscono SUBITO, a livello di rete del browser: niente proxy e i loro domini che non si
+     risolvono. NON con `route`: l'intercettazione di Playwright fa passare ogni richiesta dal banco e RALLENTA il
+     caricamento — cioè ricrea da sola il ritardo che nasconde il difetto della registrazione (misurato: con `route`
+     la controprova «registra» non cadeva). */
+  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+    args: ["--no-proxy-server", "--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND"] });
+  /* Firebase (gstatic) si toglie come negli altri banchi; i caratteri li toglie la rete del browser (sopra) */
+  const blocca = async (x) => { await x.route("https://www.gstatic.com/**", (r) => r.abort()); };
+  /* 0 · da un browser pulito, con la pagina di oggi */
+  { fase = "nuova";
+    const c0 = await b.newContext(); await blocca(c0); const p0 = await c0.newPage();
+    await p0.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`);
+    await p0.waitForFunction(() => !document.getElementById("splash") && !!(window.__genesi && window.__genesi.GDB), null, { timeout: 20000 }).catch(() => {});
+    /* NON `waitForFunction(async …)`: una funzione asincrona restituisce una promessa, e una promessa vale «vero» —
+       la prima stesura di questa riga passava SEMPRE, anche col difetto rimesso (misurato con la controprova). Si
+       chiede la risposta vera, a intervalli, per 10 secondi. */
+    let reg = false;
+    for (let k = 0; k < 20 && !reg; k++) { reg = await p0.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())).catch(() => false); if (!reg) await p0.waitForTimeout(500); }
+    const stato = await p0.evaluate(() => document.readyState).catch(() => "?");
+    dice(reg, `⛔ da un browser pulito la pagina di oggi registra la copia per lavorare senza rete (caricamento «${stato}» prima che il modulo ci arrivasse)`);
+    await c0.close(); fase = "vecchia"; }
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  await blocca(ctx);
   const pg = await ctx.newPage();
   const errori = []; pg.on("pageerror", (e) => errori.push(fase + ": " + e.message));
-  await pg.route("https://www.gstatic.com/**", (r) => r.abort());
   const URL_ = `http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`;
   const viva = (ms) => pg.waitForFunction(() => !document.getElementById("splash") && !!(window.__genesi && window.__genesi.GDB), null, { timeout: ms }).then(() => true, () => false);
   const cache = () => pg.evaluate(async () => caches.keys()).catch(() => null);
@@ -107,6 +136,8 @@ else {
   /* non un'attesa fissa: si aspetta che il worker vecchio sia ATTIVO e poi che CONTROLLI la pagina, col margine che
      serve sotto carico (al giro intero 2 × 3,5 s non bastavano) */
   await pg.goto(URL_);
+  /* la pagina vecchia ha lo stesso difetto della registrazione: il worker vecchio lo registra il banco */
+  await pg.evaluate(() => navigator.serviceWorker.register("./genesi-sw.js").then(() => true, () => false)).catch(() => false);
   await pg.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((ok) => setTimeout(() => ok(false), 45000))])).catch(() => false);
   for (let k = 0; k < 3; k++) {
     await pg.reload().catch(() => {});
@@ -154,7 +185,7 @@ else {
 }
 srv.close();
 
-const ATTESE = 6;
+const ATTESE = 7;
 console.log(`\nRisultato aggiornamento di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {

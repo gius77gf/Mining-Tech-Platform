@@ -4579,7 +4579,17 @@
   il worker appena sostituito. ⏱️ Nel giro intero dopo (copia di `564ee26c`) il banco si è dichiarato **NON MISURATO**
   («il worker vecchio non ha preso il controllo»); da solo, sulla stessa forma di copia, passava. Causa: due attese FISSE
   di 3,5 s, strette sotto il carico del giro, coi file vecchi riletti da git a ogni richiesta. Ora aspetta i segnali
-  veri (`serviceWorker.ready`, poi il controllo, fino a tre ricariche) e tiene i file vecchi in memoria (`87a6bede`). Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  veri (`serviceWorker.ready`, poi il controllo, fino a tre ricariche) e tiene i file vecchi in memoria (`87a6bede`).
+  ⛔ **Ma neanche così misurava nel giro, e la ragione era un difetto VERO del prodotto**: lanciato come lo lancia il
+  giro (senza le variabili del proxy), da un browser pulito Genesi **non registrava MAI la copia per lavorare senza
+  rete** — 3 volte su 3. La riga aspettava l'evento `load`, ma il modulo ci arriva dopo i suoi `await`: a pagina
+  veloce l'evento era già passato. La nascondeva il proxy, che rallenta i font e quindi il caricamento. Cioè in cava,
+  senza segnale, Genesi poteva non aprirsi nemmeno dopo una visita in ufficio. Corretto: se il caricamento è finito si
+  registra subito. Il banco ha una riga nuova («da un browser pulito») e una controprova (`registra`); e il banco ha
+  sbagliato DUE volte prima di saperla vedere, tutt'e due da imparare: (1) bloccare i font con `route` di Playwright
+  RALLENTA il caricamento (ogni richiesta passa dal banco) e ricrea il ritardo che nasconde il difetto — si bloccano a
+  livello di rete del browser; (2) `waitForFunction(async …)` passa SEMPRE, perché una promessa vale «vero» — si chiede
+  la risposta con un ciclo. Censito: nessun altro banco usa quella forma. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
@@ -11945,7 +11955,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **649 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **650 esecuzioni** che
   aprono le pagine in un browser vero, da **298** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
