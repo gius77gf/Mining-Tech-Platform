@@ -50,6 +50,9 @@ const colpiti = new Set();
 const SEGNO = ";globalThis.__genesiNuovissima=1;\n";
 
 let fase = "vecchia", ritardo = 0;
+/* i file vecchi si leggono da git UNA volta: rileggerli a ogni richiesta rendeva lenta l'installazione del worker
+   vecchio, e sotto il carico del giro intero non prendeva il controllo nei tempi fissi di prima (11/12, NON MISURATO) */
+const VECCHI = new Map();
 /* la pagina «ultima» importa un nome che solo il modulo «ultimo» ha: messi insieme con un modulo più vecchio, muore */
 const ULTIMA_PAGINA = ["import { gnum, gseg", "import { __segnoUltima } from './genesi-formato.js';\nimport { gnum, gseg"];
 const ULTIMO_MODULO = "\nexport const __segnoUltima = 1;\n";
@@ -57,7 +60,10 @@ const srv = createServer((q, s) => {
   const rel = decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/, "");
   if (rel === "__pid") { s.writeHead(200); return s.end(String(process.pid)); }
   let corpo = null;
-  if (fase === "vecchia") { try { corpo = execFileSync("git", ["-C", R, "show", VECCHIO + ":" + rel], { maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { corpo = null; } }
+  if (fase === "vecchia") {
+    if (!VECCHI.has(rel)) { try { VECCHI.set(rel, execFileSync("git", ["-C", R, "show", VECCHIO + ":" + rel], { maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] })); } catch (e) { VECCHI.set(rel, null); } }
+    corpo = VECCHI.get(rel);
+  }
   else {
     const p = join(R, rel);
     if (existsSync(p) && statSync(p).isFile()) corpo = readFileSync(p);
@@ -98,7 +104,15 @@ else {
   const viva = (ms) => pg.waitForFunction(() => !document.getElementById("splash") && !!(window.__genesi && window.__genesi.GDB), null, { timeout: ms }).then(() => true, () => false);
   const cache = () => pg.evaluate(async () => caches.keys()).catch(() => null);
   /* 1 · coi file vecchi */
-  await pg.goto(URL_); await pg.waitForTimeout(3500); await pg.reload(); await pg.waitForTimeout(3500);
+  /* non un'attesa fissa: si aspetta che il worker vecchio sia ATTIVO e poi che CONTROLLI la pagina, col margine che
+     serve sotto carico (al giro intero 2 × 3,5 s non bastavano) */
+  await pg.goto(URL_);
+  await pg.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((ok) => setTimeout(() => ok(false), 45000))])).catch(() => false);
+  for (let k = 0; k < 3; k++) {
+    await pg.reload().catch(() => {});
+    if (await pg.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).then(() => true, () => false)) break;
+  }
+  await pg.waitForTimeout(1500);
   const prima = await pg.evaluate(async () => ({ ctl: !!navigator.serviceWorker.controller, cache: await caches.keys() })).catch((e) => ({ errore: e.message }));
   if (!(prima.ctl && JSON.stringify(prima.cache) === '["genesi-v3"]')) nonMisurati.push(`coi file vecchi il worker vecchio non ha preso il controllo: ${JSON.stringify(prima)}`);
   else {
