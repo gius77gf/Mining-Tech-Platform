@@ -4571,8 +4571,11 @@
   sotto Playwright chiude la pagina. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
-  guardare quando il mandato torna sulle altre app**: lo stesso disegno (codice dalla cache) può esserci nei service
-  worker del core e delle altre app — non misurato.
+  guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
+  quindi serve anche le pagine delle altre app: è «dalla cache, e aggiorna in sottofondo» (stale-while-revalidate),
+  NON «dalla cache per sempre» come era Genesi — pagine e moduli vecchi restano coerenti fra loro e la visita dopo
+  arrivano nuovi insieme. Il rischio residuo è un modulo caricato SOLO a volte (un `import()` dinamico) che resta
+  indietro di una versione rispetto alla pagina: da misurare col metodo di `genesi-aggiornamento` quando si potrà.
   **Ricerca sulle mappe di energia** (11/12, in sottofondo, `research_notes/Mappe di energia della volata/`): MAGRA —
   una sola fonte primaria letta (tesi Klerkx, TU Delft 2021), nessuna formula di Holmberg–Persson verificata, nessuna
   soglia o colore di riferimento; JKSimBlast di seconda mano (help 2009). Genesi mostra già l'energia FORO PER FORO in
