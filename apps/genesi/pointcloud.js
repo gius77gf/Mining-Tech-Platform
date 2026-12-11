@@ -24,8 +24,15 @@ export function parseXYZ(txt, maxpts = MAXPTS) {
        "12;34;56") la virgola/il punto e virgola tornano a fare da separatore
        di campo, com'era già provato dai test — lì i valori restano interi
        e `Number` non ambiguo. */
+    /* ⛔ 11/12 — IL CSV DI EXCEL IN ITALIANO: «12,5;34,2;5,1». Excel con le impostazioni italiane separa le colonne col
+       punto e virgola e scrive i decimali con la virgola; la riga non ha spazi, quindi finiva fra i «CSV puri» e
+       veniva spaccata ANCHE sulle virgole: x=12, y=5, z=34 — una nuvola sbagliata, senza un errore. Quando c'è il
+       punto e virgola è LUI il separatore, e ogni cella si legge con `numIt` (virgola o punto). Una cella vuota si
+       legge NaN (`numIt`) e scarta la riga invece di far scorrere le colonne. Solo le righe con le sole virgole restano «12,34,56». */
     const conSpazi = /\s/.test(s);
-    const p = conSpazi ? s.split(/\s+/).map(numIt) : s.split(/[,;]+/).map(Number);
+    const p = conSpazi ? s.split(/\s+/).map(numIt)
+            : s.includes(';') ? s.split(';').map(numIt)
+            : s.split(/,+/).map(Number);
     if (p.length < 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) continue;
     pos.push(p[0], p[1], p[2]);
     // un punto è colorato SOLO se le tre celle r/g/b sono leggibili: a

@@ -525,6 +525,16 @@ test("gltfNonLeggibile: Draco, meshopt e .bin a parte riconosciuti dal CONTENUTO
     ok(/GLB|OBJ|PLY/.test(m) && !/THREE|Loader|Error/.test(m), `il messaggio dice come riesportare, senza il gergo della libreria: ${m.slice(0, 40)}…`);
 });
 
+test("parseXYZ: il CSV di Excel in italiano («12,5;34,2;5,1») non si spacca sulle virgole (11/12)", () => {
+  eq(pc.parseXYZ("12,5;34,2;5,1\n13,5;35,2;6,1").pos, [12.5, 34.2, 5.1, 13.5, 35.2, 6.1], "⛔ punto e virgola fra le colonne, virgola nei decimali");
+  eq(pc.parseXYZ("X;Y;Z\n12,5;34,2;5,1").pos, [12.5, 34.2, 5.1], "con l'intestazione di Excel, che si salta");
+  const c = pc.parseXYZ("4500000,125;650000,5;312,25;200;150;100");
+  eq([c.pos, c.col.map((v) => +v.toFixed(3))], [[4500000.125, 650000.5, 312.25], [0.784, 0.588, 0.392]], "georeferenziato col colore");
+  eq(pc.parseXYZ("12.5;34.2;5.1").pos, [12.5, 34.2, 5.1], "punto e virgola col punto decimale: come prima");
+  eq([pc.parseXYZ("12;34;56").pos, pc.parseXYZ("12,34,56").pos], [[12, 34, 56], [12, 34, 56]], "interi: come prima, coi due separatori");
+  eq(pc.parseXYZ("12,5;;5,1;7\n1;2;3").pos, [1, 2, 3], "⛔ una cella vuota (la y mancante) scarta la riga invece di far scorrere le colonne: non diventa x=12,5 y=5,1 z=7");
+});
+
 test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie da zero triangoli (11/12)", () => {
   const soli = pc.puntiOBJ("# nuvola\nv 1 2 3\nv 4.5 5 6\nv\t7 8 9\n");
   eq([soli.facce, soli.count, soli.total, soli.pos, soli.col], [0, 3, 3, [1, 2, 3, 4.5, 5, 6, 7, 8, 9], null], "tre vertici, nessuna faccia, nessun colore");
