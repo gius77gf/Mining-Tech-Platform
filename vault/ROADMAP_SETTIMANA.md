@@ -4508,6 +4508,12 @@
   raggiunti da qualche banco (i livelli da `genesi-strati`, le camere da `genesi-camere-3d`, il «duplica» della Home
   da due banchi). Le voci aperte di `docs/RICERCA_GENESI_CAD.md` sono tutte fatte, in parte fatte con la ragione,
   o scelte di prodotto già scritte.
+  **Le frecce nella pianta** (11/12): oggi non fanno niente (le usa solo la barra del tempo del 3D). Ricerca in
+  sottofondo (`research_notes/Spostare con le frecce/frecce.md`, 10 righe su 16 lette): nei programmi di volata le
+  frecce NON spostano il foro (Kirra, Datamine Studio OP; per BlastLogic l'agente riporta la frase «Arrow keys are
+  not used to move objects» — proposta da ricerca, non riletta), mentre i CAD generici lo fanno (QCAD 1 unità,
+  Figma 1/10, draw.io col passo della griglia). Genesi ha già le coordinate esatte e relative («@dx,dy») nella scheda
+  del foro: **nessuna proposta**, scritto qui perché nessuno la riscopra come mancanza.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
