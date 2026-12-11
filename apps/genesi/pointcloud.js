@@ -6,6 +6,7 @@
 // (centraggio a valle, qui restano coordinate grezze), pre-shift OBJ.
 
 import { numIt } from '../../shared/deepwork-id-client/dw-shell.js';
+import { gnum } from './genesi-formato.js';
 
 export const MAXPTS = 700000;   // cap punti resi: sopra, si fa downsample (browser)
 
@@ -411,6 +412,32 @@ export function volumeCumulo(pos, cellM = 0.5) {
 // ---- Pre-shift OBJ: trasla i vertici in DOPPIA precisione (primo vertice come
 // origine) PRIMA di OBJLoader, che altrimenti li mette in Float32 perdendo
 // precisione sulle coordinate georeferenziate (UTM ~5.000.000). ----
+/* ⛔ 11/12 — IL FILE DEL RITAGLIO DICE CHE COSA CONTIENE. Il bottone «Esporta ritaglio» del visore scriveva i punti
+   DISEGNATI: su un rilievo più grande del tetto (`MAXPTS`) sono un punto ogni N del file, e il file non lo diceva — chi lo
+   riapriva altrove aveva un quarto della nuvola credendo di averla tutta. Il colore del file si perdeva, e per una
+   superficie ogni vertice usciva tante volte quanti i triangoli che lo toccano (il lettore OBJ scioglie gli indici).
+   Qui si compone il testo: coordinate reali (l'offset rimesso, tre decimali), il colore 0…255 SOLO se veniva dal file
+   (non la scala per quota, che è un disegno), i vertici di una superficie una volta sola, e una nota che dice che cosa
+   c'è — da mostrare accanto al bottone, perché nel file una riga di commento non la leggono tutti i programmi. */
+export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro = () => true, step = 1, total = null, superficie = false } = {}) {
+  const righe = [], viste = superficie ? new Set() : null;
+  for (let i = 0; i + 2 < pos.length; i += 3) {
+    const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+    if (!dentro(x, y, z)) continue;
+    let r = (x + offset.x).toFixed(3) + ' ' + (y + offset.y).toFixed(3) + ' ' + (z + offset.z).toFixed(3);
+    if (col) r += ' ' + Math.round(col[i] * 255) + ' ' + Math.round(col[i + 1] * 255) + ' ' + Math.round(col[i + 2] * 255);
+    if (viste) { if (viste.has(r)) continue; viste.add(r); }
+    righe.push(r);
+  }
+  const n = righe.length;
+  let nota = '';
+  if (n && superficie) nota = (n === 1 ? 'Nel file c’è il vertice della superficie dentro il ritaglio' : 'Nel file ci sono i ' + gnum(n, 0) + ' vertici della superficie dentro il ritaglio, una volta sola ciascuno')
+    + ': i triangoli non ci sono.';
+  else if (n && step > 1) nota = (n === 1 ? 'Nel file c’è il punto mostrato' : 'Nel file ci sono i ' + gnum(n, 0) + ' punti mostrati') + ': 1 ogni ' + gnum(step, 0) + ' di quelli del rilievo'
+    + (total ? ' (' + gnum(total, 0) + ' in tutto)' : '') + ', perché il visore ne disegna al massimo ' + gnum(MAXPTS, 0) + '. Il ritaglio a piena densità si fa nel programma del rilievo.';
+  return { testo: n ? righe.join('\n') + '\n' : '', n, nota };
+}
+
 /* ⛔ 11/12 — UN OBJ SENZA FACCE NON È UNA SUPERFICIE DA ZERO TRIANGOLI. Misurato nel visore: un OBJ con soli vertici
    (una nuvola salvata in OBJ) e un OBJ vuoto si aprivano tutt'e due come «mesh (superficie) · Triangoli 0», il vuoto con
    «Dimensioni 0,0 × 0,0 × 0,0», ed entravano nella Home come rilievi. Questa lettura dice quante facce ci sono e, se

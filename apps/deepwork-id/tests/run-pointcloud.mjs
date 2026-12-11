@@ -564,6 +564,21 @@ test("parseXYZ: il .pts di Leica ha l'intensità prima del colore (11/12)", () =
   eq(c3(pc.parseXYZ("1 2 3 200 100 50 7\n2 3 4 10 20 30 8")), [0.784, 0.392, 0.196], "fuori dal .pts sette campi sono x y z r g b e un campo scalare (CloudCompare)");
 });
 
+test("testoRitaglio: il file del ritaglio dice che cosa contiene (11/12)", () => {
+  const pos = [0, 0, 0, 1, 1, 1, 5, 5, 5], col = [1, 0.5, 0, 0, 0, 1, 1, 1, 1];
+  const a = pc.testoRitaglio(pos, col, { offset: { x: 100, y: 200, z: 300 }, dentro: (x) => x < 2, step: 4, total: 12 });
+  eq(a.testo, "100.000 200.000 300.000 255 128 0\n101.000 201.000 301.000 0 0 255\n", "coordinate reali coi tre decimali, colore del file in 0…255, solo i punti dentro");
+  ok(/Nel file ci sono i 2 punti mostrati: 1 ogni 4 di quelli del rilievo \(12 in tutto\)/.test(a.nota), "⛔ la nota dice che è un campione, e quanto: " + a.nota);
+  eq(pc.testoRitaglio(pos, null, { step: 1 }).nota, "", "il rilievo intero non ha bisogno di nota");
+  eq(pc.testoRitaglio([1, 2, 3], null).testo, "1.000 2.000 3.000\n", "senza colore del file: solo x y z (la scala per quota non è un dato)");
+  const m = pc.testoRitaglio([0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1], null, { superficie: true });
+  eq([m.n, m.testo], [2, "0.000 0.000 0.000\n1.000 1.000 1.000\n"], "⛔ i vertici di una superficie una volta sola");
+  ok(/i triangoli non ci sono/.test(m.nota), "e la nota dice che sono vertici");
+  eq(pc.testoRitaglio([5, 5, 5], null, { dentro: () => false }), { testo: "", n: 0, nota: "" }, "ritaglio vuoto: niente testo, niente nota");
+  ok(/^Nel file c’è il punto mostrato: 1 ogni 3/.test(pc.testoRitaglio([0, 0, 0], null, { step: 3, total: 3 }).nota), "un punto solo: al singolare");
+  ok(/^Nel file c’è il vertice della superficie/.test(pc.testoRitaglio([0, 0, 0], null, { superficie: true }).nota), "un vertice solo: al singolare");
+});
+
 test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie da zero triangoli (11/12)", () => {
   const soli = pc.puntiOBJ("# nuvola\nv 1 2 3\nv 4.5 5 6\nv\t7 8 9\n");
   eq([soli.facce, soli.count, soli.total, soli.pos, soli.col], [0, 3, 3, [1, 2, 3, 4.5, 5, 6, 7, 8, 9], null], "tre vertici, nessuna faccia, nessun colore");

@@ -300,7 +300,9 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        punto e virgola separa; le normali di CloudCompare (letto nel suo sorgente: senza intestazione per difetto)
        diventavano il colore → intestazione per nome, e senza intestazione il colore solo se ha l'aria di un colore;
        il .pts di Leica (letto nel lettore di PDAL: «x y z intensità r g b») prendeva il colore dall'intensità →
-       colonne 5-7 (prove in `run-pointcloud`). Leggere davvero Draco e meshopt resta la scelta del LAZ (decisione 34).
+       colonne 5-7 (prove in `run-pointcloud`).
+     · il file del ritaglio che esce dal visore: un campione non dichiarato, il colore perso, i vertici ripetuti →
+       `testoRitaglio` e una nota accanto al bottone (`genesi-visore-ritaglio`). Leggere davvero Draco e meshopt resta la scelta del LAZ (decisione 34).
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

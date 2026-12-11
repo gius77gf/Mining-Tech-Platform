@@ -538,6 +538,8 @@ const BANCHI = [
   ['catalogo degli esplosivi mancante (Genesi) · controprova', 'genesi-catalogo-mancante.mjs', ['--controprova'], true],
   ['il visore dice in italiano perché un modello glTF non si apre, e un OBJ senza facce è una nuvola (Genesi)', 'genesi-visore-gltf.mjs', []],
   ['glTF non leggibile nel visore (Genesi) · controprova', 'genesi-visore-gltf.mjs', ['--controprova'], true],
+  ['il file del ritaglio del visore dice che cosa contiene (Genesi)', 'genesi-visore-ritaglio.mjs', []],
+  ['ritaglio del visore (Genesi) · controprova', 'genesi-visore-ritaglio.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

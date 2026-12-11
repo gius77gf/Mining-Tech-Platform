@@ -87,6 +87,7 @@
     </div>
     <div id="cropdim" style="font-size:10.5px;color:var(--mut2);margin-top:4px"></div>
     <button class="btn sec" id="export" style="margin-top:8px">Esporta ritaglio (.xyz)</button>
+    <div id="exportNota" style="font-size:10.5px;color:var(--mut2);margin-top:4px"></div>
   </div>
   <div id="err"></div>
   <div class="note">Prova. Formati: nuvola LAS (il formato con cui ODM esporta la nuvola), PLY (ascii/binario) o XYZ/TXT; mesh OBJ o GLB (ODM esporta la mesh in OBJ). Il LAZ (compresso) va prima riesportato in LAS/PLY. Il ritaglio isola la faccia della cava per progettarci la volata. Scala da drone consumer: approssimativa — buona per progettare, non per misure certificate.</div>
@@ -100,7 +101,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
-import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA } from './pointcloud.js';
+import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -122,6 +123,7 @@ let obj=null;               // Points o Group(mesh) corrente
 let mats=[];                // materiali su cui applicare il clipping
 let bounds=null;            // {min:{x,y,z}, max:{x,y,z}} della geometria CENTRATA
 let offset={x:0,y:0,z:0};   // baricentro tolto (per riesportare in coordinate reali)
+let campione={step:1,total:null,coloreDelFile:false};   // che cosa si vede del file: per dirlo nel ritaglio esportato
 const planes=[ new THREE.Plane(new THREE.Vector3(1,0,0),0), new THREE.Plane(new THREE.Vector3(-1,0,0),0),
                new THREE.Plane(new THREE.Vector3(0,1,0),0), new THREE.Plane(new THREE.Vector3(0,-1,0),0),
                new THREE.Plane(new THREE.Vector3(0,0,1),0), new THREE.Plane(new THREE.Vector3(0,0,-1),0) ];
@@ -226,6 +228,7 @@ function placeCloud(p, fname){
   const diag=diagOf(bb);
   const mat=new THREE.PointsMaterial({ size:diag/900, vertexColors:true, clippingPlanes:planes, clipIntersection:false });
   obj=new THREE.Points(geo, mat); mats=[mat]; scene.add(obj);
+  campione={step:p.step||1, total:p.total||p.count, coloreDelFile:!!p.col};
   afterPlace(bb, diag, fname, p.count, p.step, p.total, p.col?'dal drone':'per quota');
 }
 
@@ -451,14 +454,17 @@ function updateCrop(){
 function insideCrop(x,y,z){ const c=window._crop, e=c.eps||0; return x>=c.x0-e&&x<=c.x1+e&&y>=c.y0-e&&y<=c.y1+e&&z>=c.z0-e&&z<=c.z1+e; }
 function exportCrop(){
   if(!obj||!bounds){ return; }
-  const out=[]; const c=window._crop;
-  const push=(x,y,z)=>{ if(insideCrop(x,y,z)) out.push((x+offset.x).toFixed(3)+' '+(y+offset.y).toFixed(3)+' '+(z+offset.z).toFixed(3)); };
-  if(obj.isPoints){ const a=obj.geometry.attributes.position.array; for(let i=0;i<a.length;i+=3) push(a[i],a[i+1],a[i+2]); }
-  else { obj.updateMatrixWorld(true); const v=new THREE.Vector3(); obj.traverse(o=>{ if(o.isMesh&&o.geometry.attributes.position){ const a=o.geometry.attributes.position; for(let i=0;i<a.count;i++){ v.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(o.matrixWorld); push(v.x,v.y,v.z); } } }); }
-  if(!out.length){ $('err').textContent='Ritaglio vuoto: allarga i cursori.'; return; }
-  const blob=new Blob([out.join('\n')+'\n'], {type:'text/plain'});
+  /* 11/12 — il testo lo compone `testoRitaglio` (nel modulo): coordinate reali, colore solo se era del file, vertici di
+     una superficie una volta sola, e una nota che dice che cosa c'è nel file (un campione, o i soli vertici) */
+  let pos, col=null, superficie=false;
+  if(obj.isPoints){ pos=obj.geometry.attributes.position.array; if(campione.coloreDelFile) col=obj.geometry.attributes.color.array; }
+  else { superficie=true; obj.updateMatrixWorld(true); const v=new THREE.Vector3(), w=[]; obj.traverse(o=>{ if(o.isMesh&&o.geometry.attributes.position){ const a=o.geometry.attributes.position; for(let i=0;i<a.count;i++){ v.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(o.matrixWorld); w.push(v.x,v.y,v.z); } } }); pos=w; }
+  const r=testoRitaglio(pos, col, { offset, dentro:insideCrop, step:obj.isPoints?campione.step:1, total:campione.total, superficie });
+  $('exportNota').textContent='';
+  if(!r.n){ $('err').textContent='Ritaglio vuoto: allarga i cursori.'; return; }
+  const blob=new Blob([r.testo], {type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='fronte_ritaglio.xyz'; a.click();
-  $('err').textContent='';
+  $('err').textContent=''; $('exportNota').textContent=r.nota;
 }
 function escq(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 </script>
