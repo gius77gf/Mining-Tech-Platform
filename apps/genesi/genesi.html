@@ -1606,6 +1606,34 @@ body.scr-sim #tl{bottom:80px}
 <!-- La struttura del core (toast, modale, conferma, alone) in un posto solo.
      Script classico e `defer`: gira prima del modulo qui sotto, che le usa
      come globali esattamente come faceva con le sue copie locali. -->
+<!-- ⛔ 11/12 — SE IL MODULO NON PARTE PERCHÉ UN FILE È DI UN'ALTRA VERSIONE, SI RICARICA UNA VOLTA. Fino all'11/12 il
+     service worker teneva i moduli in cache per sempre: dopo un aggiornamento la pagina nuova chiedeva al modulo
+     vecchio una funzione che non aveva e Genesi restava sullo schermo d'avvio (misurato: «does not provide an export
+     named 'bloccoSulBordo'»). Il service worker adesso prende il codice dalla rete; ma la PRIMA apertura dopo il
+     passaggio è servita ancora dal worker vecchio, ed è morta. Questo script classico (gira anche se il modulo non
+     parte) riconosce QUEL errore — un nome importato che il file non ha — aspetta che il worker nuovo prenda il
+     posto (al massimo 8 secondi) e ricarica UNA volta: la seconda volta non ricarica più (contrassegno nella sessione),
+     così un difetto vero non diventa un giro di ricariche. Il modulo, quando parte, toglie il contrassegno. Non lo fa
+     il service worker con `navigate`: ricaricherebbe anche una pagina che funziona, con un progetto non salvato
+     aperto. Prova: `genesi-aggiornamento`. -->
+<script>
+(function(){
+  var K='genesiRicaricaDopoAggiornamento', fatto=false;
+  window.addEventListener('error', function(ev){
+    if(fatto) return;
+    var m=String((ev && ev.message) || '');
+    if(!/export named|binding name|import not found|ambiguous indirect export|Importing a module script failed/i.test(m)) return;
+    fatto=true;
+    try{ if(sessionStorage.getItem(K)) return; sessionStorage.setItem(K, '1'); }catch(x){ return; }
+    var via=function(){ location.reload(); };
+    var sw=navigator.serviceWorker;
+    if(!sw || !sw.controller){ via(); return; }
+    var t=setTimeout(via, 8000);
+    sw.addEventListener('controllerchange', function(){ clearTimeout(t); via(); });
+    sw.getRegistration().then(function(r){ if(r) return r.update(); }).catch(function(){});
+  });
+})();
+</script>
 <script src="../../shared/dw-app-ui.js" defer></script>
 <script type="module">
 import * as THREE from 'three';
@@ -10542,6 +10570,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
 
 /* hook di debug (solo in locale): utile per test automatici, inerte in produzione */
 if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+  try{ sessionStorage.removeItem('genesiRicaricaDopoAggiornamento'); }catch(e){}   // il modulo è partito: il prossimo aggiornamento può ricaricare di nuovo
   window.__genesi = {
     seek:(ms)=>{ setPlaying(false); setSimT(ms, true); return simT; },
     look:(name)=>applyLook(name),

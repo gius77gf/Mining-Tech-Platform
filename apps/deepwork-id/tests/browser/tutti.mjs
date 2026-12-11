@@ -525,6 +525,11 @@ const BANCHI = [
   /* 11/12: con lo spazio del dispositivo pieno «✓ Volata salvata» era detto su una volata che non c'era */
   ['con lo spazio del dispositivo pieno Genesi dice che NON ha salvato (volata, copia, scatto A), e liberato lo spazio salva', 'genesi-spazio-pieno.mjs', []],
   ['spazio del dispositivo pieno (Genesi) · controprova', 'genesi-spazio-pieno.mjs', ['--controprova'], true],
+  /* 11/12: il service worker teneva i moduli in cache per sempre: dopo ogni aggiornamento chi aveva già aperto Genesi
+     la trovava ferma sullo schermo d'avvio. Due controprove A PARTE: la rete prima, e la ricarica dopo l'import mancato */
+  ['chi ha già aperto Genesi riceve l\'aggiornamento, e senza rete la riapre', 'genesi-aggiornamento.mjs', []],
+  ['aggiornamento di Genesi · controprova della rete prima', 'genesi-aggiornamento.mjs', ['--controprova=rete'], true],
+  ['aggiornamento di Genesi · controprova della ricarica', 'genesi-aggiornamento.mjs', ['--controprova=ricarica'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

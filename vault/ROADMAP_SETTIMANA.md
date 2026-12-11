@@ -4557,6 +4557,22 @@
   e i «✓ salvata» aggiungono «ma solo finché questa pagina resta aperta» (`_soloInMemoria`); il consenso non solleva
   più né in lettura né in scrittura. Prove: run-kpi +1 (controprova su worktree: cade), banco `genesi-spazio-pieno`
   a 11 prove (controprova: 8 KO, con lo spazio letto nudo cadono le quattro righe del caso bloccato).
+  **⛔ Dopo ogni aggiornamento, chi aveva già aperto Genesi la trovava FERMA** (11/12). Il service worker
+  (`genesi-sw.js`, mai toccato dal primo giorno del repository, cache `genesi-v3`) serviva i file .js dalla cache
+  PER SEMPRE e la pagina dalla rete. Misurato coi file del 03/12 e poi con quelli di oggi: la pagina nuova chiedeva al
+  modulo vecchio `bloccoSulBordo`, l'import falliva e Genesi restava sullo schermo d'avvio — per chiunque l'avesse già
+  aperta, a ogni aggiornamento che aggiunge una funzione, cioè quasi ogni giorno. Corretto: il nostro codice (pagina,
+  moduli, file condivisi, dati) dalla RETE prima e dalla cache solo senza segnale; `vendor/` (three.js) resta cache
+  prima; cache `genesi-v4`; i moduli di Genesi e i condivisi entrano nella cache all'installazione (uno per uno: con
+  `addAll` un file mancante faceva fallire tutto in silenzio). La PRIMA apertura dopo il passaggio è ancora servita
+  dal worker vecchio ed è morta: uno script classico in testa a `genesi.html` riconosce l'import mancato, aspetta il
+  worker nuovo (max 8 s) e ricarica UNA volta (contrassegno nella sessione, tolto quando il modulo parte). Non lo fa
+  il worker con `navigate`, provato e scartato: ricaricherebbe anche le pagine sane con un progetto non salvato, e
+  sotto Playwright chiude la pagina. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
+  parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
+  guardare quando il mandato torna sulle altre app**: lo stesso disegno (codice dalla cache) può esserci nei service
+  worker del core e delle altre app — non misurato.
   **Ricerca sulle mappe di energia** (11/12, in sottofondo, `research_notes/Mappe di energia della volata/`): MAGRA —
   una sola fonte primaria letta (tesi Klerkx, TU Delft 2021), nessuna formula di Holmberg–Persson verificata, nessuna
   soglia o colore di riferimento; JKSimBlast di seconda mano (help 2009). Genesi mostra già l'energia FORO PER FORO in
@@ -11915,8 +11931,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **644 esecuzioni** che
-  aprono le pagine in un browser vero, da **297** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **647 esecuzioni** che
+  aprono le pagine in un browser vero, da **298** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
