@@ -213,6 +213,38 @@ export function parseLAS(buf, maxpts = MAXPTS) {
   return { count: pos.length / 3, pos, col, total: count, step };
 }
 
+// ---- glTF / GLB che il visore non sa aprire (11/12). Misurato con file costruiti
+// a mano e caricati nel visore: un GLB compresso con Draco rispondeva «Errore:
+// THREE.GLTFLoader: No DRACOLoader instance provided.», uno compresso con meshopt
+// (gltfpack) «GLB non letto: Error: THREE.GLTFLoader: setMeshoptDecoder must be
+// called before loading compressed files», e un .gltf coi dati in un .bin a parte
+// «… Failed to load buffer "scena.bin"». Inglese di libreria, e nessuna delle tre
+// dice che cosa fare. Come per il LAZ, la decisione si prende dal CONTENUTO del
+// file (le estensioni dichiarate nel suo JSON), non dal testo dell'errore, che
+// cambia da una versione di three.js all'altra. Leggere Draco e meshopt vorrebbe
+// dire portare i loro decodificatori: è la stessa scelta aperta del LAZ
+// (decisione 34), quindi qui si dice soltanto come riesportare. ----
+export const GLTF_DRACO = 'questo modello 3D è compresso con Draco: qui si legge il GLB non compresso. Riesportalo togliendo la compressione, oppure in OBJ o PLY, e ricaricalo.';
+export const GLTF_MESHOPT = 'questo modello 3D è compresso con meshopt (gltfpack): qui si legge il GLB non compresso. Riesportalo togliendo la compressione, oppure in OBJ o PLY, e ricaricalo.';
+export const GLTF_FILE_A_PARTE = 'questo .gltf tiene i dati in altri file accanto a lui, che da qui non si possono aprire insieme: esportalo come GLB, che è un file solo (in Blender: «glTF Binary (.glb)»), e ricaricalo.';
+export function gltfNonLeggibile(buf) {
+  let json = null;
+  try {
+    const dv = new DataView(buf);
+    if (buf.byteLength >= 20 && dv.getUint32(0, true) === 0x46546C67) {      // «glTF»: GLB binario
+      const lun = dv.getUint32(12, true);
+      if (dv.getUint32(16, true) !== 0x4E4F534A || 20 + lun > buf.byteLength) return null;
+      json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, lun)));
+    } else json = JSON.parse(new TextDecoder().decode(buf));
+  } catch (e) { return null; }    // illeggibile per altre ragioni: lo dice il lettore
+  if (!json || typeof json !== 'object') return null;
+  const est = [].concat(json.extensionsRequired || [], json.extensionsUsed || []);
+  if (est.includes('KHR_draco_mesh_compression')) return GLTF_DRACO;
+  if (est.includes('EXT_meshopt_compression') || est.includes('KHR_meshopt_compression')) return GLTF_MESHOPT;
+  if ((json.buffers || []).some((b) => b && typeof b.uri === 'string' && !/^data:/i.test(b.uri))) return GLTF_FILE_A_PARTE;
+  return null;
+}
+
 // ---- Volume del ritaglio (metodo a griglia, come i tool di volumetria drone):
 // i punti (x,y,z con z=quota, convenzione ODM/LAS) vengono proiettati su una
 // griglia XY di lato cellM; per ogni cella si prende la quota MASSIMA (superficie)

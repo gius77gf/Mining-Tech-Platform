@@ -536,6 +536,8 @@ const BANCHI = [
   /* 11/12: il catalogo degli esplosivi che non arrivava trasformava in silenzio l'emulsione salvata in ANFO */
   ['il catalogo degli esplosivi che non arriva non cambia l\'esplosivo della volata (Genesi)', 'genesi-catalogo-mancante.mjs', []],
   ['catalogo degli esplosivi mancante (Genesi) · controprova', 'genesi-catalogo-mancante.mjs', ['--controprova'], true],
+  ['il visore dice in italiano perché un modello glTF non si apre, e come riesportarlo (Genesi)', 'genesi-visore-gltf.mjs', []],
+  ['glTF non leggibile nel visore (Genesi) · controprova', 'genesi-visore-gltf.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

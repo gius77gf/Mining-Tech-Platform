@@ -100,7 +100,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
-import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo } from './pointcloud.js';
+import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo, gltfNonLeggibile } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -184,7 +184,10 @@ async function loadFile(f){
       /* ⏱️ 05/12 — IL GLB HA Y IN ALTO PER SPECIFICA, IL VISORE HA Z IN ALTO (come LAS, PLY e l'OBJ di ODM). Senza girarlo
          la stessa parete scritta da trimesh (`campioni/mesh-da-trimesh/fronte.glb`) usciva sdraiata: «42,0 L × 2,0 H ×
          11,5 P». Si gira di 90° attorno a X (Y → Z) prima di misurarlo, e l'export ritaglio segue lo stesso verso. */
-      new GLTFLoader().parse(buf, '', gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ $('info').textContent=''; $('err').textContent='GLB non letto: '+err; }); }
+      /* 11/12 — compresso (Draco, meshopt) o coi dati in un .bin a parte: prima rispondeva three.js, in inglese e senza
+         dire che cosa fare. La ragione si legge dal file (`gltfNonLeggibile`, nel modulo) e si dice come riesportarlo. */
+      const no=gltfNonLeggibile(buf); if(no) throw new Error(no);
+      new GLTFLoader().parse(buf, '', gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ $('info').textContent=''; $('err').textContent='Modello 3D non letto: '+((err&&err.message)||err); }); }
     else { const buf=await f.arrayBuffer();
       /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
          LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —

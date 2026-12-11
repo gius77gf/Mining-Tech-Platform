@@ -493,5 +493,37 @@ test("⛔ perché il pre-shift esiste: 25 cm persi in float32 sulla nord UTM", (
   ok(dopo < 0.001, `col baricentro tolto la perdita scende sotto il millimetro: ${(dopo * 1000).toFixed(3)} mm`);
 });
 
+test("gltfNonLeggibile: Draco, meshopt e .bin a parte riconosciuti dal CONTENUTO; i glTF sani passano (11/12)", () => {
+  const BIN = new Uint8Array(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer);
+  const glb = (json) => {
+    let js = new TextEncoder().encode(JSON.stringify(json)); const pad = (4 - js.length % 4) % 4;
+    const j = new Uint8Array(js.length + pad).fill(32); j.set(js);
+    const t = new Uint8Array(12 + 8 + j.length + 8 + BIN.length); const dv = new DataView(t.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, t.length, true);
+    dv.setUint32(12, j.length, true); dv.setUint32(16, 0x4E4F534A, true); t.set(j, 20);
+    dv.setUint32(20 + j.length, BIN.length, true); dv.setUint32(24 + j.length, 0x004E4942, true); t.set(BIN, 28 + j.length);
+    return t.buffer;
+  };
+  const testo = (json) => new TextEncoder().encode(JSON.stringify(json)).buffer;
+  const base = (x = {}) => ({ asset: { version: "2.0" }, meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+    bufferViews: [{ buffer: 0, byteLength: 36 }], buffers: [{ byteLength: 36 }], ...x });
+  eq(pc.gltfNonLeggibile(glb(base())), null, "GLB sano: nessun motivo");
+  eq(pc.gltfNonLeggibile(testo({ ...base(), buffers: [{ byteLength: 36, uri: "data:application/octet-stream;base64,AAAA" }] })), null, ".gltf coi dati incorporati: nessun motivo");
+  eq(pc.gltfNonLeggibile(glb(base({ extensionsRequired: ["KHR_texture_basisu"] }))), null, "un'estensione delle texture non ferma la geometria");
+  eq(pc.gltfNonLeggibile(glb(base({ extensionsRequired: ["KHR_draco_mesh_compression"] }))), pc.GLTF_DRACO, "Draco fra le richieste");
+  eq(pc.gltfNonLeggibile(glb(base({ extensionsUsed: ["KHR_draco_mesh_compression"] }))), pc.GLTF_DRACO, "Draco solo fra le usate: three.js lo pretende lo stesso");
+  eq(pc.gltfNonLeggibile(glb(base({ extensionsRequired: ["EXT_meshopt_compression"] }))), pc.GLTF_MESHOPT, "meshopt");
+  eq(pc.gltfNonLeggibile(testo({ ...base(), buffers: [{ byteLength: 36, uri: "scena.bin" }] })), pc.GLTF_FILE_A_PARTE, ".gltf con un .bin a parte");
+  /* ⛔ il Draco si legge anche da un .gltf di testo, non solo dal GLB */
+  eq(pc.gltfNonLeggibile(testo(base({ extensionsRequired: ["KHR_draco_mesh_compression"] }))), pc.GLTF_DRACO, "Draco in un .gltf di testo");
+  /* ciò che non si capisce resta al lettore, che dirà la sua: niente motivi inventati */
+  eq(pc.gltfNonLeggibile(new ArrayBuffer(0)), null, "file vuoto: nessun motivo inventato");
+  eq(pc.gltfNonLeggibile(new TextEncoder().encode("non è json").buffer), null, "testo qualunque: nessun motivo inventato");
+  const tronco = new Uint8Array(glb(base({ extensionsRequired: ["KHR_draco_mesh_compression"] }))).slice(0, 30).buffer;
+  eq(pc.gltfNonLeggibile(tronco), null, "GLB troncato dentro il JSON: nessun motivo inventato");
+  for (const m of [pc.GLTF_DRACO, pc.GLTF_MESHOPT, pc.GLTF_FILE_A_PARTE])
+    ok(/GLB|OBJ|PLY/.test(m) && !/THREE|Loader|Error/.test(m), `il messaggio dice come riesportare, senza il gergo della libreria: ${m.slice(0, 40)}…`);
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);
