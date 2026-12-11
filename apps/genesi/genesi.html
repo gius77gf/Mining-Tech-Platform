@@ -1933,9 +1933,14 @@ function rockFactorA(){ return fattoreRoccia(selRoccia(), D2); }
    `localStorage` e quelle che leggono lo stato del progetto.
    ══════════════════════════════════════════════════════════════════════════ */
 function sitoStore(){ return SITO; }
+/* ⛔ 11/12 — UN SALVATAGGIO CHE NON RIESCE SI DICE. La porta solleva un errore quando il browser non lascia scrivere
+   (lo spazio di Genesi pieno: `GENESI_NON_SCRITTO` nel modulo), e ogni salvataggio della pagina lo dice con questa
+   frase invece di «✓ salvata». Prima la volata spariva con un «✓ Volata salvata». Prova: `genesi-spazio-pieno`. */
+function _salvataggioFallito(cosa, e){ toast(cosa+': '+((e&&e.message)||String(e)), 'err'); }
 function sitoSalva(s){
   SITO = (s && Array.isArray(s.punti)) ? s : { punti:[], usa:false };
-  GDB.aggiungi('sito', SITO);   // sotto è ancora la chiave `genesiSito`, con la stessa forma
+  /* i referti restano sullo schermo (SITO è in memoria), ma non sul dispositivo: lo si dice */
+  Promise.resolve().then(()=>GDB.aggiungi('sito', SITO)).catch(e=>_salvataggioFallito('La legge di sito NON è salvata sul dispositivo', e));   // sotto è ancora la chiave `genesiSito`
 }
 /* La legge effettivamente usata nei calcoli: solo se l'utente l'ha attivata
    ed è valida. In ogni altro caso si torna alla stima da litologia. */
@@ -4908,8 +4913,8 @@ function _senzaPianta(cosa, verbo){ const m=nonEsceSenzaPianta(D2.magliaAssente,
 function cmpSave(slot){
   if(_senzaPianta('Lo scatto del confronto', 'non si salva')) return;
   const snap={ ts:timbroLocale(), kpi:computeKPI(), design:JSON.parse(JSON.stringify({B:D2.B,S:D2.S,diam:D2.diam,prof:D2.prof,kg:D2.kg,stem:D2.stem,sub:D2.sub,esplosivo:D2.esplosivo,innesco:D2.innesco,roccia:D2.roccia,frat:D2.frat,bagnato:D2.bagnato,presplit:D2.presplit,sequenza:D2.sequenza})) };
-  GDB.aggiungi('confronti', { slot, ...snap });   // sotto: la chiave genesiCmpA/B di sempre
-  toast('Progetto salvato come '+slot);
+  Promise.resolve().then(()=>GDB.aggiungi('confronti', { slot, ...snap }))   // sotto: la chiave genesiCmpA/B di sempre
+    .then(()=>toast('Progetto salvato come '+slot), e=>_salvataggioFallito('Scatto '+slot+' NON salvato', e));
 }
 /* i due scatti, dalla porta: `null` dove non c'è (o dove è corrotto), come
    faceva `_cmpLoad` */
@@ -5693,7 +5698,8 @@ async function riconSave(){
   /* ⛔ 18/09, dal terzo giro di deep-pass QA: nessuna guardia — confermato dal
      vivo, un doppio tocco registra due riconciliazioni identiche. */
   occupato('riconSave', true);
-  await GDB.aggiungi('riconciliazioni', rec);
+  try{ await GDB.aggiungi('riconciliazioni', rec); }
+  catch(e){ occupato('riconSave', false); _salvataggioFallito('Riconciliazione NON salvata', e); return; }
   occupato('riconSave', false);
   toast('Riconciliazione salvata'); riconRender();
 }
@@ -6685,7 +6691,8 @@ async function salvaVolata(codaMsg){
   if(!nome){ toast('Serve un nome per ritrovarla in Home.'); return; }
   /* il tetto delle 50 sta nella porta, non qui: è la stessa regola per chi
      salva, chi duplica e chi domani scriverà da un'altra pagina */
-  await GDB.aggiungi('volate', volSnapshot(nome)); renderHome(); toast('✓ Volata salvata'+(codaMsg||'')+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : ''));
+  try{ await GDB.aggiungi('volate', volSnapshot(nome)); }catch(e){ _salvataggioFallito('Volata NON salvata', e); return; }
+  renderHome(); toast('✓ Volata salvata'+(codaMsg||'')+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : ''));
 }
 if($('hgSalva')) $('hgSalva').onclick=()=>salvaVolata();
 /* «Porta nell'organizzazione» (unità 5): si vede solo in modalità live. Copia
@@ -6729,8 +6736,8 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
            essere cambiato, e cancellare la riga sbagliata sarebbe peggio */
         if(j<0){ toast('Quella volata non c\'è più.'); renderHome(); return; }
         const nome=a[j].nome;
-        await GDB.rimuovi('volate', id); renderHome();
-        toast('✓ «'+nome+'» eliminata');
+        try{ await GDB.rimuovi('volate', id); }catch(e){ _salvataggioFallito('«'+nome+'» NON eliminata', e); return; }
+        renderHome(); toast('✓ «'+nome+'» eliminata');
       });
     return;
   }
@@ -6752,7 +6759,8 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
     }
     btn.disabled=true;
     const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now(); c.nome=arr[i].nome+' (copia)'; c.data=timbroLocale();
-    await GDB.aggiungi('volate', c); renderHome(); toast('✓ Duplicata'+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : '')); return;
+    try{ await GDB.aggiungi('volate', c); }catch(e){ btn.disabled=false; _salvataggioFallito('Copia NON salvata', e); return; }
+    renderHome(); toast('✓ Duplicata'+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : '')); return;
   }
   if(act==='apri'){
     Object.assign(D2, JSON.parse(JSON.stringify(arr[i].design)));

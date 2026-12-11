@@ -25,18 +25,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE, parola per parola come stavano prima del 18/09 sera. */
 const DIFETTI = [
   ["apps/genesi/genesi.html",
-   "  if(rec.real.x50==null&&rec.real.ppv==null&&rec.real.fly==null&&!rec.campo){ toast('Inserisci almeno un valore reale, o importa il consuntivo di carico da Campo'); return; }\n"
-   + "  /* ⛔ 18/09, dal terzo giro di deep-pass QA: nessuna guardia — confermato dal\n"
-   + "     vivo, un doppio tocco registra due riconciliazioni identiche. */\n"
-   + "  occupato('riconSave', true);\n"
-   + "  await GDB.aggiungi('riconciliazioni', rec);\n"
-   + "  occupato('riconSave', false);\n"
-   + "  toast('Riconciliazione salvata'); riconRender();\n"
-   + "}",
-   "  if(rec.real.x50==null&&rec.real.ppv==null&&rec.real.fly==null&&!rec.campo){ toast('Inserisci almeno un valore reale, o importa il consuntivo di carico da Campo'); return; }\n"
-   + "  await GDB.aggiungi('riconciliazioni', rec);\n"
-   + "  toast('Riconciliazione salvata'); riconRender();\n"
-   + "}"],
+   /* ⏱️ 11/12 — riancorata: il salvataggio adesso prende l'errore dello spazio pieno (`try`/`catch`), e l'iniezione
+      citava il blocco intero. Il difetto è sempre lo stesso — nessuna guardia sul doppio tocco — e sta in una riga. */
+   "  occupato('riconSave', true);\n  try{ await GDB.aggiungi('riconciliazioni', rec); }",
+   "  try{ await GDB.aggiungi('riconciliazioni', rec); }"],
   ["apps/genesi/genesi.html",
    /* ⏱️ 29/11 — riancorata: l'iniezione citava l'intero blocco di «Duplica», e il blocco è cresciuto (al tetto delle 50
       volate adesso chiede prima). Il difetto da rimettere è sempre lo stesso — nessuna guardia sul doppio tocco — e

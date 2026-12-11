@@ -4065,6 +4065,9 @@ function _copiaIlleggibile(st, chiave, leggibile) {
   let dove = chiave + ".illeggibile";
   try { if (st.getItem(dove) != null) dove += "." + Date.now(); st.setItem(dove, grezzo); return dove; } catch (e) { return null; }
 }
+/* la frase che la pagina dice quando una scrittura sul dispositivo non riesce (vedi `scrivi` dentro `genesiData`):
+   non dice «errore», dice che cosa NON è successo, la causa più probabile e che cosa si può fare */
+export const GENESI_NON_SCRITTO = "il browser non ha lasciato scrivere su questo dispositivo, di solito perché lo spazio di Genesi è pieno: non è stato salvato niente. Elimina dalla Home le volate o i rilievi che non servono più, oppure scarica il file per tenerlo";
 function _scriviJson(st, chiave, valore, leggibile) {
   if (typeof leggibile === "function") _copiaIlleggibile(st, chiave, leggibile);
   try { st.setItem(chiave, JSON.stringify(valore)); return true; } catch (e) { return false; }
@@ -4165,6 +4168,12 @@ export async function genesiData(opzioni) {
     } catch (e) { /* SDK assente, senza rete, o nessun membro: si resta locale */ }
   }
   const st = o.storage || (typeof globalThis !== "undefined" && globalThis.localStorage) || _memoriaStorage();
+  /* ⛔ 11/12 — UNA SCRITTURA CHE NON RIESCE NON È UNA SCRITTURA RIUSCITA. `_scriviJson` risponde `false` quando il
+     browser non lascia scrivere (lo spazio del sito è pieno: `QuotaExceededError`; o una navigazione che non tiene
+     niente), e qui nessuno lo leggeva: `aggiungi` rispondeva con l'id come se avesse salvato, e la pagina diceva
+     «✓ Volata salvata» su una volata che non c'era — misurato riempiendo lo spazio del sito: la Home restava a una
+     volata. Adesso la porta SOLLEVA un errore con la frase da dire (`GENESI_NON_SCRITTO`), e la pagina la dice. */
+  const scrivi = (chiave, valore, sano) => { if (!_scriviJson(st, chiave, valore, sano)) throw new Error(GENESI_NON_SCRITTO); };
   /* ⛔ 10/12 — una riga che non è un oggetto (`null`, un numero, una stringa) non è una volata né una riconciliazione:
      la Home diceva «4 salvate», ne disegnava ZERO e la pagina si fermava su `v.data` di un `null`; la finestra della
      riconciliazione moriva su `r.prev.x50`. Si lasciano fuori qui, in un posto solo, per tutti i lettori. E siccome
@@ -4176,7 +4185,7 @@ export async function genesiData(opzioni) {
   const scriviElenco = (nome, arr) => {
     const t = GENESI_CHIAVI[nome].tetto; const a = arr.slice();
     if (t > 0) while (a.length > t) a.shift();
-    _scriviJson(st, GENESI_CHIAVI[nome].chiave, a, elencoSano); return a;
+    scrivi(GENESI_CHIAVI[nome].chiave, a, elencoSano); return a;
   };
   /* 10/12: uno scatto senza `kpi` (un oggetto qualunque) faceva morire la finestra del confronto su `A.kpi.ppvBase`:
      non è uno scatto, è uno slot vuoto — e prima della prossima scrittura il suo testo va nella copia `.illeggibile` */
@@ -4200,11 +4209,11 @@ export async function genesiData(opzioni) {
       if (nome === "confronti") {
         const slot = slotDi(doc); if (!slot) throw new Error("uno scatto di confronto vuole lo slot A o B");
         const { slot: _s, ...resto } = doc || {};
-        _scriviJson(st, "genesiCmp" + slot, resto, scattoSano); return { id: slot };
+        scrivi("genesiCmp" + slot, resto, scattoSano); return { id: slot };
       }
       if (nome === "sito") {
         const s = doc && Array.isArray(doc.punti) ? { punti: doc.punti, usa: !!doc.usa } : GENESI_SITO_VUOTO();
-        _scriviJson(st, "genesiSito", s, (v) => !!v && Array.isArray(v.punti)); return { id: "sito" };
+        scrivi("genesiSito", s, (v) => !!v && Array.isArray(v.punti)); return { id: "sito" };
       }
       if (!GENESI_CHIAVI[nome]) throw new Error("collezione sconosciuta: " + nome);
       const d = { ...(doc || {}) }; if (d.id == null || d.id === "") d.id = _nuovoId(nome === "volate" ? "v" : "g");

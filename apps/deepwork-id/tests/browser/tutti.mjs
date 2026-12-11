@@ -522,6 +522,9 @@ const BANCHI = [
   ['la foto da 24 megapixel nella misura dalla foto di Genesi: tela sotto il tetto di Safari, tocchi sui blocchi veri', 'genesi-foto-grande.mjs', []],
   ['foto da 24 megapixel di Genesi · controprova della tela', 'genesi-foto-grande.mjs', ['--controprova=tela'], true],
   ['foto da 24 megapixel di Genesi · controprova del tocco', 'genesi-foto-grande.mjs', ['--controprova=tocco'], true],
+  /* 11/12: con lo spazio del dispositivo pieno «✓ Volata salvata» era detto su una volata che non c'era */
+  ['con lo spazio del dispositivo pieno Genesi dice che NON ha salvato (volata, copia, scatto A), e liberato lo spazio salva', 'genesi-spazio-pieno.mjs', []],
+  ['spazio del dispositivo pieno (Genesi) · controprova', 'genesi-spazio-pieno.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

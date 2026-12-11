@@ -288,6 +288,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · i nove «apri file» con un file vuoto, binario o di testo: 27 su 27 dicono una frase (`genesi-file-sbagliati`).
      · la foto da 24 megapixel: la tela era sopra il tetto d'area di Safari su iPhone → ridotta, tocchi in pixel della
        foto (`genesi-foto-grande`).
+     · lo spazio del dispositivo pieno: «✓ Volata salvata» su una volata che non c'era → la porta solleva e la pagina
+       dice «NON salvata» con la causa (`genesi-spazio-pieno`).
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

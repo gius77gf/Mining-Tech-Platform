@@ -22617,6 +22617,28 @@ console.log("\n— Scudo: il ciclo di vita del DSS (D.Lgs 624/96 art. 6) —");
     const senzaRete = await genesi.genesiData({ storage: mappa().st });
     eq(senzaRete.mode, "locale", "l'SDK che non si carica riporta a locale, senza errore");
   })());
+  /* ⛔ 11/12 — lo spazio del dispositivo pieno: `aggiungi` rispondeva con l'id come se avesse salvato, e la pagina
+     diceva «✓ Volata salvata» su una volata che non c'era. Adesso ogni scrittura che non riesce SOLLEVA, con la frase
+     `GENESI_NON_SCRITTO`, e l'elenco resta quello di prima. */
+  test("⛔ Genesi · con lo spazio del dispositivo pieno la porta SOLLEVA invece di rispondere come se avesse salvato (11/12)", async () => {
+    const m = new Map(); let pieno = false;
+    const st = { getItem: (k) => (m.has(k) ? m.get(k) : null), removeItem: (k) => m.delete(k),
+      setItem: (k, v) => { if (pieno) { const e = new Error("quota"); e.name = "QuotaExceededError"; throw e; } m.set(k, v); } };
+    const db = await porta(st);
+    const { id } = await db.aggiungi("volate", { nome: "prima" });
+    pieno = true;
+    const solleva = async (f) => { try { await f(); return null; } catch (e) { return e.message; } };
+    eq(await solleva(() => db.aggiungi("volate", { nome: "seconda" })), genesi.GENESI_NON_SCRITTO, "⛔ con lo spazio pieno «aggiungi» solleva, con la frase da dire");
+    eq((await db.volate()).map((v) => v.nome), ["prima"], "e l'elenco resta quello di prima");
+    eq(await solleva(() => db.aggiorna("volate", id, { nome: "rinominata" })), genesi.GENESI_NON_SCRITTO, "anche «aggiorna»");
+    eq(await solleva(() => db.aggiungi("confronti", { slot: "A", kpi: {} })), genesi.GENESI_NON_SCRITTO, "anche lo scatto del confronto");
+    eq(await solleva(() => db.aggiungi("sito", { punti: [], usa: false })), genesi.GENESI_NON_SCRITTO, "anche la legge di sito");
+    eq(await db.confronti(), [], "e nessuno scatto compare");
+    ok(/non è stato salvato niente/.test(genesi.GENESI_NON_SCRITTO) && /spazio/.test(genesi.GENESI_NON_SCRITTO), "la frase dice che cosa NON è successo e la causa probabile");
+    pieno = false;
+    eq(await solleva(() => db.aggiungi("volate", { nome: "seconda" })), null, "liberato lo spazio, si salva di nuovo");
+    eq((await db.volate()).length, 2, "e l'elenco ne conta due");
+  });
   test("⛔ le chiavi e i tetti sono QUELLI DELLA PAGINA, letti dal suo sorgente e non ricordati", () => {
     /* dalle unità 2 e 3 (02/09) le cinque chiavi passano dalla porta: nomi e
        tetti stanno nel modulo, e la pagina NON deve più toccarli da sé. Nella
