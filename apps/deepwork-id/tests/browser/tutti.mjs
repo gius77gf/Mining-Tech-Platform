@@ -533,6 +533,9 @@ const BANCHI = [
   ['aggiornamento di Genesi · controprova dell\'attesa (segnale debole)', 'genesi-aggiornamento.mjs', ['--controprova=attesa'], true],
   ['aggiornamento di Genesi · controprova della pagina arrivata tardi', 'genesi-aggiornamento.mjs', ['--controprova=corsa'], true],
   ['aggiornamento di Genesi · controprova della registrazione a pagina veloce', 'genesi-aggiornamento.mjs', ['--controprova=registra'], true],
+  /* 11/12: il catalogo degli esplosivi che non arrivava trasformava in silenzio l'emulsione salvata in ANFO */
+  ['il catalogo degli esplosivi che non arriva non cambia l\'esplosivo della volata (Genesi)', 'genesi-catalogo-mancante.mjs', []],
+  ['catalogo degli esplosivi mancante (Genesi) · controprova', 'genesi-catalogo-mancante.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

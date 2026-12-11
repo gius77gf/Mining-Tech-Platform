@@ -4598,7 +4598,17 @@
   Censimento dei messaggi lunghi (11/12): 152 chiamate `toast(` nella pagina, 100 col testo scritto per intero; di
   queste solo **3** passano i 110 caratteri (141, 130 e 120), nessuna vicina ai 249 di prima. Le altre 52 compongono il
   testo a pezzi e la loro lunghezza si vede solo a schermo: non censite qui, e la durata del messaggio resta la
-  decisione 92. Nessuna modifica. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  decisione 92. Nessuna modifica.
+  **⛔ Il catalogo degli esplosivi che non arriva cambiava l'esplosivo della volata** (11/12). Censendo i `catch` vuoti
+  della pagina (15, quasi tutti innocui): se `esplosivi.json` non arrivava dalla rete, l'errore si perdeva e restava la
+  sola voce scritta nella pagina, l'ANFO. Misurato: una volata salvata con l'EMULSIONE si apriva come ANFO — il
+  controllo delle scelte sconosciute (`designSconosciuti`, pensato per un catalogo di un'ALTRA versione) la sostituiva
+  col default dando una ragione falsa, i conti cambiavano e salvando l'esplosivo vero era perso. Corretto: un secondo
+  tentativo; col catalogo ancora mancante l'esplosivo non si giudica (resta quello salvato), il messaggio d'apertura
+  dice la causa vera, e all'avvio un messaggio dice che il catalogo non è arrivato. I conti, intanto, usano l'ANFO, e
+  il messaggio lo dice. Banco `genesi-catalogo-mancante` (7 prove: anche dopo aver toccato un parametro e salvato col
+  nome nuovo), controprova 3 KO. Una seconda guardia sulla tendina è stata scritta, provata e TOLTA: una tendina senza
+  l'opzione resta vuota e la lettura dei campi la ignora già. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
@@ -11964,8 +11974,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **650 esecuzioni** che
-  aprono le pagine in un browser vero, da **298** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **652 esecuzioni** che
+  aprono le pagine in un browser vero, da **299** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -1934,7 +1934,16 @@ try{
   if(r.ok){ const j = await r.json(); CAL = Object.assign(CAL, j); }
 }catch(e){ /* offline o file mancante: si usa il fallback inline */ }
 let ESPL=[{id:'anfo-standard',nome:'ANFO standard (sfuso)',tipo:'AN poroso/gasolio 94:6',densita_gcc:0.82,vod_ms:3800,rws_pct:100,rbs_pct:100,acqua:'Nulla',applicazione:'Carica di colonna in fori asciutti; scelta base ed economica.',pro:'Costo minimo, ottima energia di heave.',contro:'Zero resistenza all\'acqua, richiede booster.',costo:'Base (1,0x)',default:true}];
-try{ const re=await fetch('./esplosivi.json'); if(re.ok){ const je=await re.json(); if(Array.isArray(je)&&je.length) ESPL=je; } }catch(e){}
+/* ⛔ 11/12 — IL CATALOGO CHE NON ARRIVA NON CAMBIA PIÙ L'ESPLOSIVO DELLA VOLATA IN SILENZIO. Se `esplosivi.json` non
+   arrivava (rete che cade proprio lì), l'errore si perdeva qui e restava la sola voce scritta sopra: l'ANFO. Misurato:
+   una volata salvata con l'EMULSIONE si apriva come ANFO — la tendina aveva solo quella, la lettura dei campi la
+   riscriveva in `D2.esplosivo`, i conti cambiavano, e salvando si perdeva l'esplosivo vero. Adesso: un secondo
+   tentativo; se manca ancora lo si dice all'avvio e all'apertura di una volata con un altro esplosivo, e l'esplosivo
+   salvato NON viene giudicato né riscritto. Prova: `genesi-catalogo-mancante`. */
+let _catalogoMancante=true;
+for(let k=0;k<2 && _catalogoMancante;k++){ try{ const re=await fetch('./esplosivi.json'); if(re.ok){ const je=await re.json(); if(Array.isArray(je)&&je.length){ ESPL=je; _catalogoMancante=false; } } }catch(e){} }
+const _esplNelCatalogo=(id)=>ESPL.some(e=>e.id===id);
+const _AVVISO_CATALOGO='Il catalogo degli esplosivi non è arrivato dalla rete: c’è solo l’ANFO standard. Ricarica la pagina con la rete.';
 function selEsplosivo(){ return scegliDaCatalogo(ESPL, D2.esplosivo, 0); }
 /* ⛔ `INNESCHI` è salito in `./genesi-data.js` (blocco G28, 11/09). */
 function selInnesco(){ return scegliDaCatalogo(INNESCHI, D2.innesco, 0); }
@@ -6503,6 +6512,7 @@ if($('sentExport')) $('sentExport').onclick=async()=>{
 function maybeConsent(){
   let dato=false; try{ dato=!!localStorage.getItem('genesiDisclaimerV1'); }catch(e){}
   if(!dato){ $('consenso').style.display='flex'; }
+  if(_catalogoMancante) toast(_AVVISO_CATALOGO, 'err');
   if(GDB.memoria) toast('Questo browser non lascia salvare: quello che fai resta solo finché la pagina è aperta. Per tenerlo, scarica il file della volata.', 'err');
 }
 $('disclaimerChk').onchange = e=>{ $('consensoOk').classList.toggle('disabled', !e.target.checked); };
@@ -6872,7 +6882,10 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
        in silenzio sul default: qui si rimette il valore di partenza ANCHE in D2
        (così tendina e conto dicono la stessa cosa) e lo si dice nel toast. I
        cataloghi vivono nella pagina e si passano: il modulo non li conosce. */
-    const _cataloghi={ esplosivo:ESPL.map(e=>e.id), innesco:INNESCHI.map(e=>e.id), roccia:ROCCE.map(r=>r.id),
+    /* ⛔ 11/12 — col catalogo degli esplosivi NON ARRIVATO dalla rete non si giudica l'esplosivo (`null`: «la pagina non
+       ha passato quel catalogo»): sostituirlo col default lo cambierebbe per sempre al prossimo salvataggio, e la
+       ragione detta («il catalogo non lo riconosce») sarebbe falsa. Resta l'id salvato, e la causa vera si dice sotto. */
+    const _cataloghi={ esplosivo:_catalogoMancante ? null : ESPL.map(e=>e.id), innesco:INNESCHI.map(e=>e.id), roccia:ROCCE.map(r=>r.id),
       frat:[...($('dFrat')?.options||[])].map(o=>o.value), sequenza:[...($('dSeq')?.options||[])].map(o=>o.value), recNorma:[...($('dRecNorma')?.options||[])].map(o=>o.value) };
     const _sc=designSconosciuti(arr[i].design, _cataloghi);
     /* ⛔ Ma non tutte: la norma del recettore porta `sostituisci:false` (03/09) —
@@ -6880,6 +6893,7 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
        norma che nessuno aveva scelto. Il codice resta e il limite non si calcola. */
     if(_sc) for(const c of _sc.campi) if(c.sostituisci) D2[c.chiave]=D2_PARTENZA[c.chiave];
     const _avvisi=[_senza&&(_senza.che+'. '+_senza.come), _sc&&(_sc.che+'. '+_sc.come),
+      (_catalogoMancante && D2.esplosivo && !_esplNelCatalogo(D2.esplosivo)) && 'l’esplosivo di questa volata non è nel catalogo, che non è arrivato dalla rete: finché non ricarichi la pagina con la rete i conti usano l’ANFO standard',
       _fd&&_fd.scartati&&(_ricPlur(_fd.scartati,'foro salvato non si legge','fori salvati non si leggono')+(_fd.fori.length?' e resta fuori dal progetto riaperto':': la maglia è stata rigenerata dai parametri')),
       /* F1 (26/11): un valore proprio di un foro (carica, profondità, borraggio) scritto nel file e illeggibile non diventa in silenzio quello del progetto: si dice */
       _fd&&_fd.valoriScartati&&(_ricPlur(_fd.valoriScartati,'valore proprio di un foro non si legge e torna quello del progetto','valori propri dei fori non si leggono e tornano quelli del progetto'))].filter(Boolean);
@@ -9910,6 +9924,8 @@ function applyDesign(){
   D2.perRow = valoreCampo(gvv('dN'), D2.perRow, 3, 30, true);
   D2.file = valoreCampo(gvv('dFile'), D2.file, 1, 6, true);
   D2.prof = valoreCampo(gvv('dH'), D2.prof, 6, 18);
+  /* (11/12, misurato: un esplosivo che la tendina non ha la lascia VUOTA, e qui una tendina vuota non riscrive niente —
+     la guardia che serve c'è già; una seconda, provata, non cambiava nessun caso) */
   if($('dEspl') && $('dEspl').value) D2.esplosivo=$('dEspl').value;
   if($('dInnSel') && $('dInnSel').value) D2.innesco=$('dInnSel').value;
   /* ⛔ QUI STAVA IL DIFETTO CHE SPEGNEVA LE TRE GUARDIE DEL BLOCCO G13 (vedi
