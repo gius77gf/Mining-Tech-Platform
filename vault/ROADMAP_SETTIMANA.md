@@ -4576,7 +4576,10 @@
   (`research_notes/Aggiornamento e rete debole/`, 9 pagine primarie lette): il modo canonico è un insieme di file
   versionato al momento della pubblicazione — qui non c'è quel passo, e questo ne è il sostituto. Il banco ha due
   prove e due controprove in più (`attesa`, `corsa`). Il giro di Genesi lanciato prima è stato SPENTO al 10%: attestava
-  il worker appena sostituito. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  il worker appena sostituito. ⏱️ Nel giro intero dopo (copia di `564ee26c`) il banco si è dichiarato **NON MISURATO**
+  («il worker vecchio non ha preso il controllo»); da solo, sulla stessa forma di copia, passava. Causa: due attese FISSE
+  di 3,5 s, strette sotto il carico del giro, coi file vecchi riletti da git a ogni richiesta. Ora aspetta i segnali
+  veri (`serviceWorker.ready`, poi il controllo, fino a tre ricariche) e tiene i file vecchi in memoria (`87a6bede`). Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
