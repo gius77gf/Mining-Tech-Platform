@@ -303,7 +303,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        colonne 5-7 (prove in `run-pointcloud`).
      · il file del ritaglio che esce dal visore: un campione non dichiarato, il colore perso, i vertici ripetuti →
        `testoRitaglio` e una nota accanto al bottone (`genesi-visore-ritaglio`). Leggere davvero Draco e meshopt resta la scelta del LAZ (decisione 34).
-     Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
+     Guardati senza difetti: le tre schermate (Home, Progetto 2D, Simulazione 3D) a 320 px l'11/12 — niente scorrimento
+     laterale, nessun errore di pagina, i campi della pianta allineati anche dove l'etichetta va a capo; la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 
 ### Due righe di questo documento e della matrice che erano troppo generose
