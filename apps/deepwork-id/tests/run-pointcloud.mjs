@@ -525,5 +525,21 @@ test("gltfNonLeggibile: Draco, meshopt e .bin a parte riconosciuti dal CONTENUTO
     ok(/GLB|OBJ|PLY/.test(m) && !/THREE|Loader|Error/.test(m), `il messaggio dice come riesportare, senza il gergo della libreria: ${m.slice(0, 40)}…`);
 });
 
+test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie da zero triangoli (11/12)", () => {
+  const soli = pc.puntiOBJ("# nuvola\nv 1 2 3\nv 4.5 5 6\nv\t7 8 9\n");
+  eq([soli.facce, soli.count, soli.total, soli.pos, soli.col], [0, 3, 3, [1, 2, 3, 4.5, 5, 6, 7, 8, 9], null], "tre vertici, nessuna faccia, nessun colore");
+  const mesh = pc.puntiOBJ("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvn 0 0 1\nf 1 2 3\nf\t1 2 3\n");
+  eq([mesh.facce, mesh.count], [2, 3], "le facce si contano (anche col tab), vt e vn non sono vertici");
+  eq(pc.puntiOBJ("v 0 0 0 1 0.5 0\nv 1 1 1 0 0 1\n").col, [1, 0.5, 0, 0, 0, 1], "colore 0…1 per vertice letto com'è");
+  eq(pc.puntiOBJ("v 0 0 0 255 128 0\nv 1 1 1 0 0 255\n").col, [1, 128 / 255, 0, 0, 0, 1], "colore 0…255 riportato a 0…1");
+  eq(pc.puntiOBJ("v 0 0 0 1 0 0\nv 1 1 1\n").col, null, "⛔ colore solo su alcune righe: nessun colore, non metà nuvola nera");
+  eq(pc.puntiOBJ("v 4500000.125 650000.5 312.25\n").pos, [4500000.125, 650000.5, 312.25], "coordinate georeferenziate in doppia precisione");
+  eq(pc.puntiOBJ("v a b c\nv 1 2\nv 1 2 3\n").count, 1, "righe v illeggibili o corte: scartate, non zeri");
+  eq([pc.puntiOBJ("").count, pc.puntiOBJ("").facce, pc.puntiOBJ(null).count], [0, 0, 0], "vuoto o assente: zero punti e zero facce");
+  const tanti = pc.puntiOBJ(Array.from({ length: 50 }, (_, i) => `v ${i} 0 0`).join("\n"), 10);
+  eq([tanti.total, tanti.step, tanti.count], [50, 5, 10], "sopra il tetto si campiona, e il totale resta quello vero");
+  ok(/OBJ/.test(pc.OBJ_VUOTO) && /superficie/.test(pc.MESH_VUOTA), "i due messaggi del modello vuoto esistono e parlano del file");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

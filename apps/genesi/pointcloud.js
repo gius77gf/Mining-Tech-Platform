@@ -363,6 +363,30 @@ export function volumeCumulo(pos, cellM = 0.5) {
 // ---- Pre-shift OBJ: trasla i vertici in DOPPIA precisione (primo vertice come
 // origine) PRIMA di OBJLoader, che altrimenti li mette in Float32 perdendo
 // precisione sulle coordinate georeferenziate (UTM ~5.000.000). ----
+/* ⛔ 11/12 — UN OBJ SENZA FACCE NON È UNA SUPERFICIE DA ZERO TRIANGOLI. Misurato nel visore: un OBJ con soli vertici
+   (una nuvola salvata in OBJ) e un OBJ vuoto si aprivano tutt'e due come «mesh (superficie) · Triangoli 0», il vuoto con
+   «Dimensioni 0,0 × 0,0 × 0,0», ed entravano nella Home come rilievi. Questa lettura dice quante facce ci sono e, se
+   non ce n'è nessuna, dà i vertici come una nuvola (col colore, se la riga lo porta: «v x y z r g b»), così il visore
+   la mostra e la misura come le altre. Le coordinate si leggono in doppia precisione: il centraggio è di chi disegna. */
+export const OBJ_VUOTO = 'nel file OBJ non c’è nessuna superficie e nessun punto da mostrare: controlla di aver esportato il modello giusto.';
+export const MESH_VUOTA = 'nel modello non c’è nessuna superficie da mostrare: controlla di aver esportato il modello giusto.';
+export function puntiOBJ(txt, maxpts = MAXPTS) {
+  const righe = String(txt || '').split(/\r?\n/);
+  let facce = 0, total = 0; const v = [];
+  for (const ln of righe) {
+    const t = ln.trim();
+    if (t[0] === 'f' && (t[1] === ' ' || t[1] === '\t')) facce++;
+    else if (t[0] === 'v' && (t[1] === ' ' || t[1] === '\t')) {
+      const p = t.split(/\s+/).slice(1).map(Number);
+      if (p.length >= 3 && p.slice(0, 3).every(Number.isFinite)) { v.push(p); total++; }
+    }
+  }
+  const step = Math.max(1, Math.ceil(total / maxpts)); const pos = [], col = [];
+  const conColore = v.length > 0 && v.every((p) => p.length >= 6 && p.slice(3, 6).every(Number.isFinite));
+  let tetto = 1; if (conColore) for (const p of v) for (let k = 3; k < 6; k++) if (p[k] > 1) tetto = 255;
+  for (let i = 0; i < v.length; i += step) { const p = v[i]; pos.push(p[0], p[1], p[2]); if (conColore) col.push(p[3] / tetto, p[4] / tetto, p[5] / tetto); }
+  return { facce, count: pos.length / 3, pos, col: conColore ? col : null, total, step };
+}
 export function preShiftOBJ(txt) {
   const lines = txt.split(/\r?\n/); let ox = null, oy = 0, oz = 0;
   for (const ln of lines) { if (ln[0] === 'v' && ln[1] === ' ') { const p = ln.trim().split(/\s+/); ox = +p[1]; oy = +p[2]; oz = +p[3]; break; } }

@@ -100,7 +100,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
-import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo, gltfNonLeggibile } from './pointcloud.js';
+import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -179,7 +179,11 @@ async function loadFile(f){
   $('err').textContent=''; $('info').textContent='Lettura…'; $('crop').style.display='none';
   try{
     const name=(f.name||'').toLowerCase();
-    if(name.endsWith('.obj')){ const s=preShiftOBJ(await f.text()); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off); }
+    if(name.endsWith('.obj')){ const txt=await f.text();
+      /* 11/12 — un OBJ senza facce è una nuvola (o niente): si mostra come nuvola, o si dice che è vuoto (`puntiOBJ`) */
+      const pv=puntiOBJ(txt);
+      if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }
+      else { const s=preShiftOBJ(txt); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off); } }
     else if(name.endsWith('.glb')||name.endsWith('.gltf')){ const buf=await f.arrayBuffer();
       /* ⏱️ 05/12 — IL GLB HA Y IN ALTO PER SPECIFICA, IL VISORE HA Z IN ALTO (come LAS, PLY e l'OBJ di ODM). Senza girarlo
          la stessa parete scritta da trimesh (`campioni/mesh-da-trimesh/fronte.glb`) usciva sdraiata: «42,0 L × 2,0 H ×
@@ -224,6 +228,9 @@ function placeCloud(p, fname){
 
 // ---------- posiziona mesh ----------
 function placeMesh(group, fname, off){
+  /* 11/12 — un modello senza triangoli non si apre come «superficie da 0 triangoli» e non entra nella Home */
+  let tri=0; group.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.attributes.position) tri+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; });
+  if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }
   clearObj(); off=off||{x:0,y:0,z:0};
   const box=new THREE.Box3().setFromObject(group); const c=box.getCenter(new THREE.Vector3());
   group.position.sub(c);                       // centra

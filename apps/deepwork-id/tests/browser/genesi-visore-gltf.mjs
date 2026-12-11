@@ -1,6 +1,6 @@
-/* GENESI — IL VISORE DICE IN ITALIANO PERCHÉ UN MODELLO glTF NON SI APRE, E COME RIESPORTARLO (11/12).
+/* GENESI — IL VISORE DICE IN ITALIANO PERCHÉ UN MODELLO glTF NON SI APRE, E UN OBJ SENZA FACCE NON È UNA SUPERFICIE (11/12).
      node genesi-visore-gltf.mjs [--porta=9941]
-     node genesi-visore-gltf.mjs --controprova   (il controllo sul contenuto tolto: DEVE cadere)
+     node genesi-visore-gltf.mjs --controprova   (i tre controlli tolti: DEVE cadere su otto righe)
 
    PERCHÉ ESISTE. Il visore legge GLB e glTF con il lettore di three.js. Tre forme comuni non le sa aprire, e per
    tutt'e tre rispondeva la libreria, in inglese e senza dire che cosa fare — misurato con file costruiti a mano:
@@ -11,7 +11,14 @@
    dice come riesportare. Questo banco prova il COLLEGAMENTO nella pagina vera: una funzione giusta che nessuno chiama
    non protegge niente.
    LE DOMANDE: tre file sani (GLB, .gltf coi dati incorporati, GLB con un'estensione delle texture che il visore
-   ignora) si aprono come prima; i tre non leggibili dicono la loro ragione in italiano e nessuno nomina three.js. */
+   ignora) si aprono come prima; i tre non leggibili dicono la loro ragione in italiano e nessuno nomina three.js.
+
+   E L'OBJ (11/12, stessa giornata). Un OBJ con soli vertici (una nuvola salvata in OBJ) e un OBJ vuoto si aprivano
+   tutt'e due come «mesh (superficie) · Triangoli 0» — il vuoto con «Dimensioni 0,0 × 0,0 × 0,0» — ed entravano nella
+   Home come rilievi. Adesso l'OBJ senza facce si mostra come una nuvola (col colore se le righe lo portano), quello
+   vuoto si rifiuta con un messaggio, e un modello senza triangoli (anche un glTF senza mesh) non si apre e non entra
+   nella Home. DOMANDE in più: i due OBJ di soli vertici sono nuvole da 200 elementi (uno col colore); l'OBJ vuoto e il
+   glTF senza mesh dicono che sono vuoti; nessun file rifiutato è finito nella Home. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -26,6 +33,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
   [PAGINA, "const no=gltfNonLeggibile(buf); if(no) throw new Error(no);", ""],
+  [PAGINA, "if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }\n      else {", "{"],
+  [PAGINA, "if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }", ""],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -79,7 +88,12 @@ const FILE = [
   { name: "draco.glb", buffer: glb(draco), atteso: /compresso con Draco.*Riesportalo/ },
   { name: "meshopt.glb", buffer: glb(meshopt), atteso: /compresso con meshopt.*Riesportalo/ },
   { name: "esterno.gltf", buffer: Buffer.from(JSON.stringify(esterno)), atteso: /tiene i dati in altri file.*GLB, che è un file solo/ },
+  { name: "solo-vertici.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n")), nuvola: /Elementi\s*200\b/ },
+  { name: "vertici-colore.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 0.6 0.5 0.4`).join("\n")), nuvola: /dal drone[\s\S]*Elementi\s*200\b/ },
+  { name: "vuoto.obj", buffer: Buffer.from("# esportato male\n"), atteso: /nel file OBJ non c’è nessuna superficie e nessun punto/ },
+  { name: "senza-mesh.gltf", buffer: Buffer.from(JSON.stringify({ asset: { version: "2.0" }, scenes: [{ nodes: [] }], scene: 0 })), atteso: /nel modello non c’è nessuna superficie/ },
 ];
+const RIFIUTATI = FILE.filter((f) => f.atteso).map((f) => f.name);
 
 const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
@@ -90,7 +104,7 @@ const dice = (c, t, x) => {
   else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); }
 };
 
-console.log(`\n════════ Genesi: il visore dice in italiano perché un modello glTF non si apre${CONTROPROVA ? " · controprova" : ""} ════════`);
+console.log(`\n════════ Genesi: il visore dice in italiano perché un modello non si apre, e un OBJ senza facce è una nuvola${CONTROPROVA ? " · controprova" : ""} ════════`);
 const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errori = []; pg.on("pageerror", (e) => errori.push(e.message));
 await pg.route("https://fonts.googleapis.com/**", (r) => r.abort());
@@ -101,22 +115,28 @@ else for (const f of FILE) {
   await pg.evaluate(() => { document.getElementById("err").textContent = ""; document.getElementById("info").textContent = ""; document.getElementById("file").value = ""; });
   await pg.setInputFiles("#file", { name: f.name, mimeType: "application/octet-stream", buffer: f.buffer });
   /* l'esito si aspetta, non si indovina: o le righe del modello, o il messaggio d'errore */
-  await pg.waitForFunction(() => document.getElementById("err").innerText.trim() || /Triangoli/.test(document.getElementById("info").innerText), null, { timeout: 8000 }).catch(() => {});
+  await pg.waitForFunction(() => document.getElementById("err").innerText.trim() || /Triangoli|Elementi/.test(document.getElementById("info").innerText), null, { timeout: 8000 }).catch(() => {});
   const o = await pg.evaluate(() => ({ err: document.getElementById("err").innerText.trim(), info: document.getElementById("info").innerText }));
-  if (!o.err && !/Triangoli/.test(o.info)) { nonMisurati.push(`${f.name}: né aperto né rifiutato entro 8 s`); continue; }
-  if (f.sano) dice(!o.err && /Triangoli\s*1\b/.test(o.info), `${f.name}: si apre come prima (1 triangolo), nessun errore`, o.err || o.info.slice(0, 120));
+  if (!o.err && !/Triangoli|Elementi/.test(o.info)) { nonMisurati.push(`${f.name}: né aperto né rifiutato entro 8 s`); continue; }
+  if (f.nuvola) dice(!o.err && f.nuvola.test(o.info) && !/Triangoli|mesh/.test(o.info), `⛔ ${f.name}: si apre come una nuvola di 200 elementi${/colore/.test(f.name) ? ", col colore del file" : ""}, non come una superficie da 0 triangoli`, o.err || o.info.replace(/\n/g, " | ").slice(0, 160));
+  else if (f.sano) dice(!o.err && /Triangoli\s*1\b/.test(o.info), `${f.name}: si apre come prima (1 triangolo), nessun errore`, o.err || o.info.slice(0, 120));
   else dice(f.atteso.test(o.err) && !/THREE|GLTFLoader|Error:/.test(o.err), `⛔ ${f.name}: il messaggio dice la ragione e come riesportare, in italiano, senza il testo di three.js`, o.err);
+}
+if (pronto) {
+  const home = await pg.evaluate(() => JSON.parse(localStorage.getItem("genesiNuvole") || "[]").map((x) => x.nome));
+  const entrati = RIFIUTATI.filter((n) => home.includes(n));
+  dice(entrati.length === 0 && home.includes("solo-vertici.obj"), `⛔ nessun file rifiutato è finito nella Home come rilievo (e la nuvola in OBJ sì)`, home.join(", "));
 }
 dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 7;
+const ATTESE = 12;
 console.log(`\nRisultato glTF nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && ko === 3 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: senza il controllo sul contenuto cadono le tre righe dei file non leggibili ✔" : `✗ CONTROPROVA FALLITA: attesi 3 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 8 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: senza i tre controlli cadono le otto righe dei file che non si aprono come dovrebbero ✔" : `✗ CONTROPROVA FALLITA: attesi 8 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
