@@ -4477,6 +4477,10 @@
   al confermato»; controprova: cadono le sei righe mirate e solo quelle (le altre confrontano prima/dopo). Vicini a
   0 KO: approfondimento-esc, finestre-esc, struttura, tasti-3d, campi-allineati, campi-assenti, campi-fuori-limite,
   campo-riletto, scheda-foro-numeri, selezione-multipla, foro-per-foro, ritardo-illeggibile.
+  Nelle **sei finestre** misurato a parte: scritto «7» in ognuno dei 12 campi di testo ed Esc, la finestra si chiude
+  e non applica niente (il testo resta come bozza); la finestra per Sentinella ricorda data e fronte come bozza, ed
+  è voluto. Lì la data della riga «File pronto» era girata a mano (`split('-').reverse()`): ora `gdata`, stesso
+  testo («volata del 15/12/2026», premendo «Esporta»).
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi

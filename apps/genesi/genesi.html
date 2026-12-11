@@ -6397,7 +6397,7 @@ function sentRender(){
       : 'Sullo <b>stesso computer</b> Sentinella la vede da sola in <b>Registri → Registro volate → «Previste da Genesi»</b>; altrove si porta il file: <b>Registri → Registro volate → «Importa da CSV»</b>.')
       +' La riga arriva col badge <b>Prevista</b>: non conta fra le volate eseguite, non entra nel report di conformità, e dopo lo sparo si conferma (correggendo i dati se in cava è andata diversamente).</div>'
     +'<div style="margin-top:8px;color:var(--mut);font-size:12px;">La <b>PPV misurata</b> non parte da qui, e non partirà mai: la volata non è ancora stata sparata. La aggancia Sentinella dalla lettura del sismografo, e solo quella può tornare qui come <b>referto</b> per la legge di sito. La PPV <b>prevista</b> viaggia in una colonna sua, dichiarata come previsione.</div>'
-    +(_sentFatto?'<div style="margin-top:10px;color:#66bb6a;font-size:12px;">File pronto: <b>'+_rEsc(_sentFatto.file)+'</b> · volata del <b>'+_rEsc(_sentFatto.data.split('-').reverse().join('/'))+'</b> · codice <b>'+_rEsc(_sentFatto.codice)+'</b>. Riesportando lo stesso progetto il codice non cambia: Sentinella non creerà una riga doppia.</div>':'');
+    +(_sentFatto?'<div style="margin-top:10px;color:#66bb6a;font-size:12px;">File pronto: <b>'+_rEsc(_sentFatto.file)+'</b> · volata del <b>'+_rEsc(gdata(_sentFatto.data))+'</b> · codice <b>'+_rEsc(_sentFatto.codice)+'</b>. Riesportando lo stesso progetto il codice non cambia: Sentinella non creerà una riga doppia.</div>':'');
   const salva=()=>{ const o=_sentStore(); o.data=$('sent-data').value||''; o.fronte=$('sent-fronte').value||''; _sentSave(o); };
   if($('sent-data')) $('sent-data').onchange=salva;
   if($('sent-fronte')) $('sent-fronte').onchange=salva;
