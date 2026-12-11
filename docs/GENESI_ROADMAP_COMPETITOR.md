@@ -286,6 +286,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        nel pannello «Parametri» del 3D.
      · i bottoni che nessuna prova premeva: su 108, uno solo vero — lo strumento «Piede» (`genesi-piede-strumento`).
      · i nove «apri file» con un file vuoto, binario o di testo: 27 su 27 dicono una frase (`genesi-file-sbagliati`).
+     · la foto da 24 megapixel: la tela era sopra il tetto d'area di Safari su iPhone → ridotta, tocchi in pixel della
+       foto (`genesi-foto-grande`).
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

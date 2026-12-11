@@ -517,6 +517,11 @@ const BANCHI = [
   /* 11/12: i nove «apri file» davanti a un file vuoto, binario o di testo qualunque: ognuno dice una frase */
   ['i nove «apri file» di Genesi rispondono a un file sbagliato con una frase', 'genesi-file-sbagliati.mjs', []],
   ['«apri file» di Genesi davanti a un file sbagliato · controprova', 'genesi-file-sbagliati.mjs', ['--controprova'], true],
+  /* 11/12: la foto da 24 megapixel nella misura dalla foto — la tela sotto il tetto d'area di Safari su iPhone, e i
+     tocchi in pixel della foto. Due controprove A PARTE: insieme i due difetti si annullano */
+  ['la foto da 24 megapixel nella misura dalla foto di Genesi: tela sotto il tetto di Safari, tocchi sui blocchi veri', 'genesi-foto-grande.mjs', []],
+  ['foto da 24 megapixel di Genesi · controprova della tela', 'genesi-foto-grande.mjs', ['--controprova=tela'], true],
+  ['foto da 24 megapixel di Genesi · controprova del tocco', 'genesi-foto-grande.mjs', ['--controprova=tocco'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

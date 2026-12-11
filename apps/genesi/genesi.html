@@ -3938,6 +3938,13 @@ if($('meas-in')) $('meas-in').oninput = _measUpdate;  // riconciliazione previst
    quanti blocchi sono (la letteratura ne chiede centinaia per foto e una ventina di foto per volata), e che senza una
    taratura sul vaglio l'x50 da foto tende a uscire più grande del vero (fonti in `reports/Dimensione dei frammenti
    da foto.md`). */
+/* ⏱️ 11/12 — IL TETTO D'AREA DELLA TELA. La foto si disegnava a piena risoluzione (tela larga quanto la foto): una foto
+   da 24 megapixel, il formato normale dei telefoni recenti, faceva una tela da 24 milioni di pixel, e Safari su iPhone
+   prima di iOS 18 non disegna niente oltre 16.777.216 pixel d'area [seconda mano: pqina.nl, WebKit bug 230855]. La
+   tela da GUARDARE si riduce sotto quel tetto; i punti, i blocchi e i riferimenti restano in pixel della FOTO, quindi
+   le misure non cambiano (`_fotoPunto` legge le misure naturali della foto, non quelle della tela). Prova:
+   `genesi-foto-grande`. */
+const _FOTO_TELA_MAX=16777216;
 const _foto = { img:null, id:0, modo:'blocco', scale:[], scalaInCorso:[], blocchi:[], corrente:[], zoom:1, analisi:null, proposta:null };
 function _fotoCalcola(){ return misuraFotoFrammenti({ frammenti:_foto.blocchi, scale:_foto.scale }); }
 function _fotoDisegna(){
@@ -3946,8 +3953,11 @@ function _fotoDisegna(){
   if(!_foto.img){ c.width=600; c.height=160; ctx.fillStyle='#1b160c'; ctx.fillRect(0,0,c.width,c.height);
     ctx.fillStyle='#a89a7a'; ctx.font='16px Barlow, sans-serif'; ctx.textAlign='center'; ctx.fillText('Nessuna foto caricata', c.width/2, c.height/2); }
   else {
-    const W=_foto.img.naturalWidth, H=_foto.img.naturalHeight; c.width=W; c.height=H;
-    ctx.drawImage(_foto.img,0,0);
+    const W=_foto.img.naturalWidth, H=_foto.img.naturalHeight;
+    const s=Math.min(1, Math.sqrt(_FOTO_TELA_MAX/(W*H)));
+    c.width=Math.max(1,Math.floor(W*s)); c.height=Math.max(1,Math.floor(H*s));
+    ctx.setTransform(c.width/W,0,0,c.height/H,0,0);   // da qui in giù si disegna in pixel della foto
+    ctx.drawImage(_foto.img,0,0,W,H);
     const lw=Math.max(2, W/400);
     ctx.lineWidth=lw;
     const _iProp=_fotoPropostaViva() ? _foto.blocchi.length-1 : -1;
@@ -4018,7 +4028,8 @@ function _fotoAggiorna(){
 }
 function _fotoPunto(ev){
   const c=$('fotoCan'), r=c.getBoundingClientRect();
-  return { x:(ev.clientX-r.left)/r.width*c.width, y:(ev.clientY-r.top)/r.height*c.height, scala:c.width/r.width };
+  const W=_foto.img?_foto.img.naturalWidth:c.width, H=_foto.img?_foto.img.naturalHeight:c.height;
+  return { x:(ev.clientX-r.left)/r.width*W, y:(ev.clientY-r.top)/r.height*H, scala:W/r.width };
 }
 function _fotoChiudi(){
   if(_foto.corrente.length<3){ toast('Un blocco ha bisogno di almeno tre punti'); return; }
