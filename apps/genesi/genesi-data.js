@@ -4042,6 +4042,14 @@ const GENESI_SLOT = Object.freeze(["A", "B"]);
 const GENESI_SITO_VUOTO = () => ({ punti: [], usa: false });
 export const GENESI_COLLEZIONI = Object.freeze(["volate", "confronti", "riconciliazioni", "sito", "nuvole", "previste", "piani"]);
 
+/* ⛔ 11/12 — IL BROWSER CHE NON LASCIA NEMMENO GUARDARE. Con l'archiviazione bloccata (Safari con «Blocca tutti i
+   cookie», certe navigazioni private, le impostazioni di un'azienda) già LEGGERE `localStorage` solleva un
+   `SecurityError`: `globalThis.localStorage` scritto nudo faceva morire `genesiData`, e con lei tutta la pagina — misurato,
+   Genesi restava sullo schermo d'avvio con l'errore non preso. Qui si chiede allo spazio del browser se c'è E se
+   risponde; se no `null`, e chi chiama ripiega sulla memoria della pagina DICHIARANDOLO (`memoria: true`). */
+export function storageDelBrowser(g = globalThis) {
+  try { const s = g && g.localStorage; if (!s) return null; s.getItem("genesiDisclaimerV1"); return s; } catch (e) { return null; }
+}
 function _memoriaStorage() {
   const m = new Map();
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } };
@@ -4167,7 +4175,8 @@ export async function genesiData(opzioni) {
       }
     } catch (e) { /* SDK assente, senza rete, o nessun membro: si resta locale */ }
   }
-  const st = o.storage || (typeof globalThis !== "undefined" && globalThis.localStorage) || _memoriaStorage();
+  const _stVero = o.storage || storageDelBrowser();
+  const st = _stVero || _memoriaStorage();
   /* ⛔ 11/12 — UNA SCRITTURA CHE NON RIESCE NON È UNA SCRITTURA RIUSCITA. `_scriviJson` risponde `false` quando il
      browser non lascia scrivere (lo spazio del sito è pieno: `QuotaExceededError`; o una navigazione che non tiene
      niente), e qui nessuno lo leggeva: `aggiungi` rispondeva con l'id come se avesse salvato, e la pagina diceva
@@ -4195,6 +4204,9 @@ export async function genesiData(opzioni) {
   const slotDi = (x) => { const s = String((x && x.slot) || x || "").toUpperCase(); return GENESI_SLOT.includes(s) ? s : null; };
   const db = {
     mode: "locale",
+    /* senza uno spazio del browser che risponda si salva nella memoria della PAGINA: dura finché la pagina resta
+       aperta, e la pagina lo deve dire (lo legge `_soloInMemoria`) — se no «✓ Volata salvata» sarebbe vero per un'ora */
+    memoria: !_stVero,
     utente: null,   // da solo sul dispositivo non c'è nessuno da firmare
     volate: async () => elenco("volate"),
     riconciliazioni: async () => elenco("riconciliazioni"),

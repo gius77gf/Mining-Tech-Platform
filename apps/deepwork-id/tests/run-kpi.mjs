@@ -22639,6 +22639,24 @@ console.log("\n— Scudo: il ciclo di vita del DSS (D.Lgs 624/96 art. 6) —");
     eq(await solleva(() => db.aggiungi("volate", { nome: "seconda" })), null, "liberato lo spazio, si salva di nuovo");
     eq((await db.volate()).length, 2, "e l'elenco ne conta due");
   });
+  /* ⛔ 11/12 — lo spazio del browser BLOCCATO: già leggerlo solleva, e `globalThis.localStorage` scritto nudo faceva
+     morire `genesiData` e tutta la pagina. `storageDelBrowser` chiede se c'è E se risponde; se no la porta ripiega sulla
+     memoria della pagina e lo DICHIARA (`memoria: true`), perché la pagina lo deve dire. */
+  test("⛔ Genesi · lo spazio del browser bloccato non ferma la porta: ripiega sulla memoria e lo dichiara (11/12)", async () => {
+    const bloccato = {}; Object.defineProperty(bloccato, "localStorage", { get() { throw new Error("SecurityError"); } });
+    eq(genesi.storageDelBrowser(bloccato), null, "⛔ leggerlo solleva: null, non un errore");
+    eq(genesi.storageDelBrowser({}), null, "non c'è: null");
+    const muto = { localStorage: { getItem() { throw new Error("SecurityError"); }, setItem() {}, removeItem() {} } };
+    eq(genesi.storageDelBrowser(muto), null, "c'è ma non risponde a una lettura: null");
+    const sano = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
+    ok(genesi.storageDelBrowser(sano) === sano.localStorage, "c'è e risponde: è proprio lui");
+    const db = await genesi.genesiData({ live: false });   // in node non c'è nessuno spazio del browser
+    eq(db.memoria, true, "⛔ senza uno spazio del browser la porta lo dichiara: memoria");
+    await db.aggiungi("volate", { nome: "x" });
+    eq((await db.volate()).length, 1, "e intanto salva nella memoria della pagina");
+    const conSpazio = await porta(mappa().st);
+    eq(conSpazio.memoria, false, "con uno spazio vero, memoria è false");
+  });
   test("⛔ le chiavi e i tetti sono QUELLI DELLA PAGINA, letti dal suo sorgente e non ricordati", () => {
     /* dalle unità 2 e 3 (02/09) le cinque chiavi passano dalla porta: nomi e
        tetti stanno nel modulo, e la pagina NON deve più toccarli da sé. Nella

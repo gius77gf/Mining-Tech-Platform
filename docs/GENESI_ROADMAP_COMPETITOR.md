@@ -290,7 +290,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        foto (`genesi-foto-grande`).
      · lo spazio del dispositivo pieno: «✓ Volata salvata» su una volata che non c'era → la porta solleva e la pagina
        dice «NON salvata» con la causa (`genesi-spazio-pieno`); e il visore nuvola dice quando un rilievo non entra
-       nell'elenco della Home.
+       nell'elenco della Home; e con lo spazio del browser BLOCCATO Genesi non partiva → parte, e dice che non salva.
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

@@ -1937,6 +1937,8 @@ function sitoStore(){ return SITO; }
    (lo spazio di Genesi pieno: `GENESI_NON_SCRITTO` nel modulo), e ogni salvataggio della pagina lo dice con questa
    frase invece di «✓ salvata». Prima la volata spariva con un «✓ Volata salvata». Prova: `genesi-spazio-pieno`. */
 function _salvataggioFallito(cosa, e){ toast(cosa+': '+((e&&e.message)||String(e)), 'err'); }
+/* e quando si è salvato, ma nella memoria della PAGINA (lo spazio del browser è bloccato: `GDB.memoria`), il «✓» lo dice */
+function _soloInMemoria(){ return GDB.memoria ? ' — ma solo finché questa pagina resta aperta: questo browser non lascia salvare sul dispositivo' : ''; }
 function sitoSalva(s){
   SITO = (s && Array.isArray(s.punti)) ? s : { punti:[], usa:false };
   /* i referti restano sullo schermo (SITO è in memoria), ma non sul dispositivo: lo si dice */
@@ -4914,7 +4916,7 @@ function cmpSave(slot){
   if(_senzaPianta('Lo scatto del confronto', 'non si salva')) return;
   const snap={ ts:timbroLocale(), kpi:computeKPI(), design:JSON.parse(JSON.stringify({B:D2.B,S:D2.S,diam:D2.diam,prof:D2.prof,kg:D2.kg,stem:D2.stem,sub:D2.sub,esplosivo:D2.esplosivo,innesco:D2.innesco,roccia:D2.roccia,frat:D2.frat,bagnato:D2.bagnato,presplit:D2.presplit,sequenza:D2.sequenza})) };
   Promise.resolve().then(()=>GDB.aggiungi('confronti', { slot, ...snap }))   // sotto: la chiave genesiCmpA/B di sempre
-    .then(()=>toast('Progetto salvato come '+slot), e=>_salvataggioFallito('Scatto '+slot+' NON salvato', e));
+    .then(()=>toast('Progetto salvato come '+slot+_soloInMemoria()), e=>_salvataggioFallito('Scatto '+slot+' NON salvato', e));
 }
 /* i due scatti, dalla porta: `null` dove non c'è (o dove è corrotto), come
    faceva `_cmpLoad` */
@@ -5701,7 +5703,7 @@ async function riconSave(){
   try{ await GDB.aggiungi('riconciliazioni', rec); }
   catch(e){ occupato('riconSave', false); _salvataggioFallito('Riconciliazione NON salvata', e); return; }
   occupato('riconSave', false);
-  toast('Riconciliazione salvata'); riconRender();
+  toast('Riconciliazione salvata'+_soloInMemoria()); riconRender();
 }
 if($('riconOpen')) $('riconOpen').onclick=()=>{ riconRender(); $('riconModal').style.display='flex'; };
 if($('riconClose')) $('riconClose').onclick=()=>{ $('riconModal').style.display='none'; };
@@ -6465,9 +6467,18 @@ if($('sentExport')) $('sentExport').onclick=async()=>{
     : 'File pronto per Sentinella (Registro volate → «Importa da CSV»); la scrittura nell\'organizzazione non è riuscita.', inOrg?'':'err');
 };
 
-function maybeConsent(){ if(!localStorage.getItem('genesiDisclaimerV1')){ $('consenso').style.display='flex'; } }
+/* ⛔ 11/12 — lo spazio del browser BLOCCATO (leggerlo solleva) o PIENO (scriverlo solleva): il consenso non deve
+   fermare la pagina. Se non si sa se è già stato dato, lo si chiede; se non si riesce a ricordarlo, si chiude lo
+   stesso (lo si richiederà la prossima volta, che è il prezzo giusto). E con la memoria della pagina al posto dello
+   spazio del browser (`GDB.memoria`), lo si dice subito: niente di quello che si salva resterà. Prova:
+   `genesi-spazio-pieno` (la parte «bloccato»). */
+function maybeConsent(){
+  let dato=false; try{ dato=!!localStorage.getItem('genesiDisclaimerV1'); }catch(e){}
+  if(!dato){ $('consenso').style.display='flex'; }
+  if(GDB.memoria) toast('Questo browser non lascia salvare niente su questo dispositivo: volate e misure restano solo finché la pagina è aperta. Per tenerle, scarica il file della volata.', 'err');
+}
 $('disclaimerChk').onchange = e=>{ $('consensoOk').classList.toggle('disabled', !e.target.checked); };
-$('consensoOk').onclick = ()=>{ localStorage.setItem('genesiDisclaimerV1','1'); $('consenso').style.display='none'; };
+$('consensoOk').onclick = ()=>{ try{ localStorage.setItem('genesiDisclaimerV1','1'); }catch(e){} $('consenso').style.display='none'; };
 /* login = porta d'ingresso (nessuna autenticazione reale per ora: Accedi entra nell'app) */
 function doLogin(){ const lg=$('screen-login'); if(lg){ lg.classList.add('hide'); setTimeout(()=>{ lg.classList.remove('show'); lg.style.display='none'; }, 480); } maybeConsent(); }
 $('loginBtn').onclick = doLogin;
@@ -6692,7 +6703,7 @@ async function salvaVolata(codaMsg){
   /* il tetto delle 50 sta nella porta, non qui: è la stessa regola per chi
      salva, chi duplica e chi domani scriverà da un'altra pagina */
   try{ await GDB.aggiungi('volate', volSnapshot(nome)); }catch(e){ _salvataggioFallito('Volata NON salvata', e); return; }
-  renderHome(); toast('✓ Volata salvata'+(codaMsg||'')+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : ''));
+  renderHome(); toast('✓ Volata salvata'+_soloInMemoria()+(codaMsg||'')+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : ''));
 }
 if($('hgSalva')) $('hgSalva').onclick=()=>salvaVolata();
 /* «Porta nell'organizzazione» (unità 5): si vede solo in modalità live. Copia
@@ -6760,7 +6771,7 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
     btn.disabled=true;
     const c=JSON.parse(JSON.stringify(arr[i])); c.id='v'+Date.now(); c.nome=arr[i].nome+' (copia)'; c.data=timbroLocale();
     try{ await GDB.aggiungi('volate', c); }catch(e){ btn.disabled=false; _salvataggioFallito('Copia NON salvata', e); return; }
-    renderHome(); toast('✓ Duplicata'+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : '')); return;
+    renderHome(); toast('✓ Duplicata'+_soloInMemoria()+(_esce ? ' — «'+_rvE.nome+'» è uscita dall’elenco' : '')); return;
   }
   if(act==='apri'){
     Object.assign(D2, JSON.parse(JSON.stringify(arr[i].design)));

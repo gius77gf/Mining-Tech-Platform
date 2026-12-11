@@ -1,6 +1,6 @@
 /* GENESI — CON LO SPAZIO DEL DISPOSITIVO PIENO, UN SALVATAGGIO CHE NON RIESCE LO DICE (11/12).
      node genesi-spazio-pieno.mjs [--porta=9933]
-     node genesi-spazio-pieno.mjs --controprova   (la porta torna a non sollevare, il visore a tacere: DEVE cadere)
+     node genesi-spazio-pieno.mjs --controprova   (la porta non solleva, il visore tace, lo spazio si legge nudo: DEVE cadere)
 
    PERCHÉ ESISTE. Senza organizzazione Genesi tiene volate, scatti A/B, riconciliazioni e legge di sito nello spazio
    del browser, che ha un tetto per sito (qualche megabyte). Quando è pieno il browser rifiuta la scrittura
@@ -16,6 +16,9 @@
      · ⏱️ il VISORE NUVOLA (`nuvola-poc.html`), che scrive da sé lo storico dei rilievi della Home: con lo spazio pieno il
        riepilogo dice «non entra nell'elenco dei rilievi» con la ragione; liberato lo spazio non lo dice e il rilievo
        entra davvero (prima: `catch` vuoto, il rilievo si apriva e dalla Home mancava senza una parola);
+     · ⏱️ lo spazio BLOCCATO (leggerlo solleva, come Safari con «Blocca tutti i cookie»): prima Genesi restava sullo
+       schermo d'avvio con l'errore non preso. Adesso parte, chiede il consenso e lo lascia chiudere, dice subito che
+       non può salvare sul dispositivo, e «✓ Volata salvata» aggiunge «solo finché questa pagina resta aperta»;
      · nessun errore di pagina (un salvataggio che solleva senza essere preso muore in silenzio: è il difetto di prima
        nella sua altra veste).
    ⚠️ Se lo spazio non si riempie o la Home non si apre, il banco lo dichiara e non esce zero. */
@@ -33,6 +36,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const MODULO = "apps/genesi/genesi-data.js";
 const VISORE = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
+  [MODULO, "const _stVero = o.storage || storageDelBrowser();", "const _stVero = o.storage || (typeof globalThis !== \"undefined\" && globalThis.localStorage);"],
   [VISORE, "}catch(e){ _storicoNo=(e&&e.name)||'errore'; }", "}catch(e){}"],
   [MODULO, "const scrivi = (chiave, valore, sano) => { if (!_scriviJson(st, chiave, valore, sano)) throw new Error(GENESI_NON_SCRITTO); };",
     "const scrivi = (chiave, valore, sano) => { _scriviJson(st, chiave, valore, sano); };"],
@@ -172,15 +176,43 @@ dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
   }
   if (errV.length) dice(false, `nessun errore di pagina nel visore`, errV.join(" · "));
 }
+/* 6 · lo spazio del browser BLOCCATO: leggerlo solleva */
+{
+  const pb = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  const errB = []; pb.on("pageerror", (e) => errB.push(e.message));
+  await pb.addInitScript(() => { Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("accesso bloccato", "SecurityError"); } }); });
+  await pb.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pb.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pb.waitForFunction(() => document.getElementById("loginBtn") || document.querySelector(".hg-item"), null, { timeout: 15000 }).catch(() => {});
+  await pb.waitForTimeout(1200);
+  await pb.evaluate(() => { const l = document.getElementById("loginBtn"); if (l) l.click(); });
+  await pb.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 15000 }).catch(() => {});
+  await pb.waitForTimeout(300);
+  const avvio = await pb.evaluate(() => ({ splash: !!document.getElementById("splash"), consenso: getComputedStyle(document.getElementById("consenso")).display,
+    toast: document.getElementById("toast").textContent, salva: !!document.getElementById("hgSalva") }));
+  dice(!avvio.splash && avvio.salva && avvio.consenso === "flex" && /non lascia salvare niente su questo dispositivo/.test(avvio.toast),
+    `⛔ con lo spazio del browser BLOCCATO Genesi parte, chiede il consenso e dice subito che non può salvare sul dispositivo`, JSON.stringify(avvio));
+  await pb.evaluate(() => { const ch = document.getElementById("disclaimerChk"); if (ch) ch.checked = true; const c = document.getElementById("consensoOk"); if (c) { c.classList.remove("disabled"); c.click(); } });
+  await pb.waitForTimeout(400);
+  const chiuso = await pb.evaluate(() => getComputedStyle(document.getElementById("consenso")).display);
+  dice(avvio.consenso === "flex" && chiuso === "none", `e «Ho capito» chiude il consenso anche se non può ricordarlo`, `prima ${avvio.consenso}, dopo ${chiuso}`);
+  await pb.evaluate(() => { const t = document.getElementById("toast"); t.textContent = ""; });
+  await pb.evaluate(() => { const x = document.getElementById("hgSalva"); if (x) x.click(); }); await pb.waitForTimeout(300);
+  await pb.fill("#modal-campo", "Volata nella memoria", { timeout: 3000 }).catch(() => {});
+  await pb.evaluate(() => { const m = document.querySelector("#modal-foot .mbtn.primary"); if (m) m.click(); }); await pb.waitForTimeout(700);
+  const sal = await pb.evaluate(() => document.getElementById("toast").textContent);
+  dice(/^✓ Volata salvata — ma solo finché questa pagina resta aperta/.test(sal), `«Salva» dice «✓ Volata salvata — ma solo finché questa pagina resta aperta»`, sal);
+  dice(errB.length === 0, `nessun errore di pagina con lo spazio bloccato`, errB.join(" · "));
+}
 await b.close(); srv.close();
 
-const ATTESE = 7;
+const ATTESE = 11;
 console.log(`\nRisultato spazio pieno di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && ko === 4;
-  console.log(buona ? "CONTROPROVA: la porta che non solleva e il visore che tace fanno cadere le quattro righe dello spazio pieno ✔" : `✗ CONTROPROVA FALLITA: attesi 4 KO (tre della porta, una del visore), trovati ${ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 8;
+  console.log(buona ? "CONTROPROVA: la porta che non solleva, il visore che tace e lo spazio letto nudo fanno cadere le otto righe ✔" : `✗ CONTROPROVA FALLITA: attesi 8 KO (tre della porta, uno del visore, quattro dello spazio bloccato), trovati ${ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
