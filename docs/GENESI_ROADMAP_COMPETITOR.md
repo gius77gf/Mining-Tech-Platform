@@ -281,7 +281,8 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      · i file della tabella con 180 fori e valori propri: piano di carico e piano d'innesco giusti; il giro dei valori
        propri nell'XML ora lo chiede `genesi-piano-innesco`.
      · la tabella dei fori da tastiera: Esc lasciava il valore scritto e uscendo lo applicava → Esc abbandona
-       (`genesi-tabella-tasti`); e la stessa regola nella scheda del foro, dove «7» nella x ed Esc spostavano il foro.
+       (`genesi-tabella-tasti`); e la stessa regola nella scheda del foro, dove «7» nella x ed Esc spostavano il foro,
+       e nel pannello dei parametri — una regola sola su tutta la schermata, col valore preso alla prima battuta.
      Guardati senza difetti: la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 

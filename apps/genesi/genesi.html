@@ -10140,12 +10140,21 @@ document.querySelectorAll('.dc-sec-h').forEach(b=>{ b.addEventListener('click', 
    (un secondo tocco sulla stessa inverte il verso), toccare il numero per
    aprire la scheda di quel foro. Registrato DOPO la riga qui sopra: quando
    scatta, la sezione ha già cambiato stato. */
-/* Esc su un campo cambiato e non ancora confermato rimette il valore con cui il campo è stato disegnato: allora
-   uscendo il `change` non scatta. Solo i campi di testo che portano il loro `value` scritto (`hasAttribute`): un
-   campo riempito da programma ha `defaultValue` vuoto, ed Esc lo svuoterebbe. */
+/* Esc su un campo cambiato e non ancora confermato rimette il valore che il campo aveva PRIMA DELLA PRIMA BATTUTA:
+   allora uscendo il `change` non scatta. ⚠️ Non `defaultValue`: misurato l'11/12 nel pannello dei parametri, i
+   campi li riempie il programma e `defaultValue` è quello scritto nell'HTML — la carica mostrava 58 e il suo
+   `defaultValue` era 60, cioè Esc avrebbe rimesso un numero che l'utente non aveva mai visto. Il valore si fissa al
+   `beforeinput` (prima che la battuta lo cambi) e si dimentica a ogni `change`: dopo una conferma, «com'era» è il
+   valore confermato. Vale per tutti i campi di testo della schermata del progetto. */
 function _escRimette(e){ const t=e.target;
-  if(e.key!=='Escape' || !t || t.tagName!=='INPUT' || t.type!=='text' || !t.hasAttribute('value') || t.value===t.defaultValue) return;
-  e.preventDefault(); e.stopPropagation(); t.value=t.defaultValue; t.select(); }
+  if(!t || t.tagName!=='INPUT' || t.type!=='text') return;
+  if(e.type==='beforeinput'){ if(t.dataset.escPrima===undefined) t.dataset.escPrima=t.value; return; }
+  if(e.type==='change'){ delete t.dataset.escPrima; return; }
+  if(e.key!=='Escape' || t.dataset.escPrima===undefined) return;
+  const prima=t.dataset.escPrima; delete t.dataset.escPrima;
+  if(t.value===prima) return;
+  e.preventDefault(); e.stopPropagation(); t.value=prima; t.select(); }
+if($('scr-design')) for(const ev of ['beforeinput','change','keydown']) $('scr-design').addEventListener(ev, _escRimette, true);
 if($('ft-apri')) $('ft-apri').addEventListener('click', ()=>{ $('ft-apri').setAttribute('aria-expanded', String(!$('ft-sec').classList.contains('closed'))); renderTabellaFori(); });
 if($('ft-corpo')){
   $('ft-corpo').addEventListener('change', e=>{ const t=e.target; if(t && t.dataset && t.dataset.campo) applicaValoreForo([+t.dataset.i], t.dataset.campo, t.value); });
@@ -10158,8 +10167,7 @@ if($('ft-corpo')){
      E (11/12, dopo) la stessa regola nella SCHEDA DEL FORO sopra la tela, dove pesava di più: scritto «7» nella x,
      Esc e un tocco altrove spostavano il foro a 7 m. Una funzione sola per le due superfici (`_escRimette`, qui
      sotto); vale per i campi di testo disegnati con il loro `value`, cioè quelli che sanno com'erano. */
-  $('ft-corpo').addEventListener('keydown', _escRimette);
-  if($('d2-insp')) $('d2-insp').addEventListener('keydown', _escRimette);
+  /* (la regola vale per tutta la schermata del progetto: la registra `scr-design`, poco sopra, una volta) */
   $('ft-corpo').addEventListener('click', e=>{
     const o=e.target.closest('[data-ord]');
     if(o){ const c=o.dataset.ord; _ftOrdine={ campo:c, verso:(_ftOrdine.campo===c && _ftOrdine.verso==='su') ? 'giu' : 'su' }; renderTabellaFori(); return; }

@@ -4468,6 +4468,15 @@
   verrebbe svuotato). Il banco ha due righe in più (la x e la carica, 8 prove; controprova: cadono le quattro righe
   mirate). Vicini a 0 KO: scheda-foro-numeri, selezione-multipla, finestre-esc, scheda-al-foro, foro-per-foro,
   indietro.
+  **E nel pannello dei parametri** (11/12, ciclo delle 00:45): stesso difetto — «7» nella spalla, Esc, e la spalla
+  diventava 7 m. Lì però il «com'era» dell'HTML (`defaultValue`) è sbagliato: i campi li riempie il programma, e la
+  carica mostrava 58 con un `defaultValue` di 60 — Esc avrebbe rimesso un numero mai visto. Quindi la regola è
+  cambiata: il valore si fissa alla **prima battuta** (`beforeinput`), si dimentica a ogni conferma (`change`), ed
+  è registrata UNA volta su tutta la schermata del progetto (tabella, scheda del foro, parametri). Il banco
+  `genesi-tabella-tasti` ha 10 prove: in più il pannello (la spalla) e «confermato con Invio, riscritto, Esc torna
+  al confermato»; controprova: cadono le sei righe mirate e solo quelle (le altre confrontano prima/dopo). Vicini a
+  0 KO: approfondimento-esc, finestre-esc, struttura, tasti-3d, campi-allineati, campi-assenti, campi-fuori-limite,
+  campo-riletto, scheda-foro-numeri, selezione-multipla, foro-per-foro, ritardo-illeggibile.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
