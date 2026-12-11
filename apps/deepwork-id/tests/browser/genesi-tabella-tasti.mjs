@@ -13,7 +13,8 @@
        uscendo dalla cella il foro NON prende il 99 (e non nasce un passo da annullare);
      · Esc su una cella non toccata non fa niente di suo;
      · e la stessa regola nella SCHEDA DEL FORO sopra la tela (la x e la carica): lì «7» nella x, Esc e un tocco
-       altrove spostavano il foro a 7 m.
+       altrove spostavano il foro a 7 m; nel pannello dei parametri del 2D; e (11/12, 03:45) nel pannello
+       «Parametri» del 3D, dove la scena si rifaceva col valore abbandonato.
    ⚠️ LA PRECONDIZIONE: se la volata non si apre o la tabella non mostra le righe, il banco lo dichiara fra i NON
    MISURATI e non esce zero. */
 import { createServer } from "node:http";
@@ -156,10 +157,23 @@ if (pronta) {
     const B1 = await pg.evaluate(() => window.__genesi.D2.B);
     dice(cella === B0.v && B1 === B0.B, `⛔ nel pannello dei parametri: scritta «7» nella spalla ed Esc, il campo torna «${cella}» e la spalla resta ${B1} m (non il valore scritto nell'HTML)`, JSON.stringify({ B0, cella, B1 }), "esc");
   }
+  /* il pannello «Parametri» del 3D (`#params`, fuori dalle schermate): lì «7» nella profondità, Esc e un tocco
+     altrove rifacevano la scena con 7 m. Si va al 3D dal bottone vero del 2D. */
+  await pg.evaluate(() => document.getElementById("d2-cta") && document.getElementById("d2-cta").click());
+  const nel3d = await pg.waitForFunction(() => document.body.className.includes("scr-sim") && document.getElementById("pProf") && document.getElementById("pProf").offsetParent, null, { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!nel3d) nonMisurati.push("il pannello dei parametri del 3D non è in vista");
+  else {
+    const p0 = await pg.evaluate(() => document.getElementById("pProf").value);
+    await pg.click("#pProf", { clickCount: 3 }); await pg.keyboard.type("7"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+    const pE = await pg.evaluate(() => document.getElementById("pProf").value);
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur()); await pg.waitForTimeout(500);
+    const p1 = await pg.evaluate(() => document.getElementById("pProf").value);
+    dice(pE === p0 && p1 === p0, `⛔ nel pannello del 3D: scritto «7» nella profondità ed Esc, il campo torna «${pE}» e uscendo resta «${p1}» (la scena non si rifà con 7 m)`, JSON.stringify({ p0, pE, p1 }), "esc");
+  }
   dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 }
 
-const ATTESE = 10;
+const ATTESE = 11;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -171,7 +185,7 @@ if (CONTROPROVA) {
   const VOLUTI = ["esc"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length})`);
-  const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE && ko === 6;
+  const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE && ko === 7;
   console.log(buona ? "✔ CONTROPROVA OK: col difetto rimesso il banco cade dove deve" : "✗ CONTROPROVA FALLITA: il banco non distingue (o non ha misurato tutto)");
   process.exit(buona ? 0 : 3);
 }

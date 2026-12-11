@@ -10154,7 +10154,10 @@ function _escRimette(e){ const t=e.target;
   const prima=t.dataset.escPrima; delete t.dataset.escPrima;
   if(t.value===prima) return;
   e.preventDefault(); e.stopPropagation(); t.value=prima; t.select(); }
-if($('scr-design')) for(const ev of ['beforeinput','change','keydown']) $('scr-design').addEventListener(ev, _escRimette, true);
+/* le superfici dove si scrive un valore che si applica all'uscita dal campo: la schermata del progetto e — misurato
+   l'11/12, alle 03:45 — il pannello «Parametri» del 3D (`#params`, un `.hud` fuori dalle schermate), dove «7» nella
+   profondità, Esc e un tocco altrove rifacevano la scena con 7 m */
+for(const id of ['scr-design','params']){ const el=$(id); if(el) for(const ev of ['beforeinput','change','keydown']) el.addEventListener(ev, _escRimette, true); }
 if($('ft-apri')) $('ft-apri').addEventListener('click', ()=>{ $('ft-apri').setAttribute('aria-expanded', String(!$('ft-sec').classList.contains('closed'))); renderTabellaFori(); });
 if($('ft-corpo')){
   $('ft-corpo').addEventListener('change', e=>{ const t=e.target; if(t && t.dataset && t.dataset.campo) applicaValoreForo([+t.dataset.i], t.dataset.campo, t.value); });

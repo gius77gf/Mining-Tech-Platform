@@ -4491,6 +4491,12 @@
   restano buoni «1 250,75», «12 345 678,9», «10 000», «- 5», gli spazi attorno. La modifica a `shared/` è stata
   **bloccata** dalla protezione della sessione (il ciclo è «solo Genesi»), quindi NON è fatta; e non va riscritta
   dentro Genesi, che sarebbe la copia locale di una regola condivisa. Vale per tutte e sei le app.
+  **E il pannello «Parametri» del 3D** (11/12, ciclo delle 03:45): stesso difetto fuori dalla schermata del
+  progetto — «7» nella profondità, Esc, e uscendo la scena si rifaceva con 7 m (`liveApply` al `change`). La regola
+  `_escRimette` ora è registrata anche su `#params`. Il banco `genesi-tabella-tasti` ha 11 prove (in più il pannello
+  del 3D, raggiunto col bottone vero del 2D); controprova: cadono le sette righe mirate. Vicini a 0 KO: pannello-3d,
+  pannello-3d-limiti, tasti-3d, 3d-valori-assenti, mediana-nel-3d, struttura. La Riconciliazione sul telefono non
+  rifatta: la prova già il banco del 29/11, e i 180 fori non la cambiano.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
