@@ -11,7 +11,9 @@
      · Ctrl+Z, fuori dalla cella, lo annulla (dentro una cella il tasto resta della cella: annulla il testo);
      · Esc abbandona: scritto «99» nella carica del secondo foro e premuto Esc, la cella torna al valore di prima, e
        uscendo dalla cella il foro NON prende il 99 (e non nasce un passo da annullare);
-     · Esc su una cella non toccata non fa niente di suo.
+     · Esc su una cella non toccata non fa niente di suo;
+     · e la stessa regola nella SCHEDA DEL FORO sopra la tela (la x e la carica): lì «7» nella x, Esc e un tocco
+       altrove spostavano il foro a 7 m.
    ⚠️ LA PRECONDIZIONE: se la volata non si apre o la tabella non mostra le righe, il banco lo dichiara fra i NON
    MISURATI e non esce zero. */
 import { createServer } from "node:http";
@@ -27,7 +29,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* IL DIFETTO DA RIMETTERE: [file, cerca, sostituisci] — Esc che non fa niente (com'era prima dell'11/12) */
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
-  [PAGINA, `    if(e.key!=='Escape' || !(t && t.dataset && t.dataset.campo) || t.value===t.defaultValue) return;`, `    return;`],
+  [PAGINA, `function _escRimette(e){ const t=e.target;`, `function _escRimette(e){ return; const t=e.target;`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -124,10 +126,23 @@ if (pronta) {
   await pg.click("#ft-kg-2"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
   const ferma = await stato(2);
   dice(ferma.cella === primaFerma.cella && ferma.kg === primaFerma.kg && ferma.annulla === primaFerma.annulla, "Esc su una cella non toccata non cambia niente", JSON.stringify([primaFerma, ferma]));
+  /* la SCHEDA DEL FORO sopra la tela: la stessa regola, e qui pesava di più — «7» nella x, Esc e un tocco altrove
+     spostavano il foro a 7 m. Si sceglie il foro 4 dalla sua riga (il numero), poi due campi: la x e la carica. */
+  await pg.evaluate(() => { const q = document.querySelector('#ft-corpo [data-sel="3"]'); if (q) q.click(); });
+  await pg.waitForTimeout(300);
+  for (const [id, nome] of [["diX", "la x"], ["diKg", "la carica"]]) {
+    const prima = await pg.evaluate((id) => { const e = document.getElementById(id), D = window.__genesi.D2; return e && D.sel === 3 ? { v: e.value, foro: JSON.stringify(D.holes[3]), passi: window.__genesi.d2UndoLen } : null; }, id);
+    if (!prima) { nonMisurati.push(`la scheda del foro 4 non mostra il campo ${id}`); continue; }
+    await pg.click("#" + id, { clickCount: 3 }); await pg.keyboard.type("7"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+    const cella = await pg.evaluate((id) => document.getElementById(id).value, id);
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur()); await pg.waitForTimeout(350);
+    const dopo = await pg.evaluate(() => ({ foro: JSON.stringify(window.__genesi.D2.holes[3]), passi: window.__genesi.d2UndoLen }));
+    dice(cella === prima.v && dopo.foro === prima.foro && dopo.passi === prima.passi, `⛔ nella scheda del foro, ${nome}: scritto «7» e premuto Esc il campo torna «${cella}», e uscendo il foro non cambia`, JSON.stringify({ prima, cella, dopo }), "esc");
+  }
   dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 }
 
-const ATTESE = 6;
+const ATTESE = 8;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
@@ -139,7 +154,7 @@ if (CONTROPROVA) {
   const VOLUTI = ["esc"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length})`);
-  const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE && ko === 2;
+  const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE && ko === 4;
   console.log(buona ? "✔ CONTROPROVA OK: col difetto rimesso il banco cade dove deve" : "✗ CONTROPROVA FALLITA: il banco non distingue (o non ha misurato tutto)");
   process.exit(buona ? 0 : 3);
 }

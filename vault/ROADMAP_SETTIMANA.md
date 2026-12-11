@@ -4461,6 +4461,13 @@
   quello che c'era. Ora la cella torna al valore con cui è stata disegnata, il fuoco resta lì, e uscendo non nasce
   niente. Banco nuovo `genesi-tabella-tasti` (6 prove; controprova: Esc che non fa niente, cadono le due righe
   mirate). Dentro una cella Ctrl+Z resta della cella (annulla il testo): è il comportamento dei campi, non toccato.
+  **E la stessa regola nella scheda del foro sopra la tela**, dove pesava di più: tutti e otto i campi (x, spalla,
+  ritardo, carica, profondità, borraggio, diametro, inclinazione) tenevano il valore scritto dopo Esc, e uscendo
+  si applicava — «7» nella x, Esc e un tocco altrove spostavano il foro a 7 m. Una funzione sola per le due
+  superfici (`_escRimette`, solo sui campi di testo che portano il loro `value` scritto: uno riempito da programma
+  verrebbe svuotato). Il banco ha due righe in più (la x e la carica, 8 prove; controprova: cadono le quattro righe
+  mirate). Vicini a 0 KO: scheda-foro-numeri, selezione-multipla, finestre-esc, scheda-al-foro, foro-per-foro,
+  indietro.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi

@@ -147,7 +147,7 @@ esiste.
 
 ⛔ **E il 100% vale per il perimetro misurato, non per tutto il prodotto.**
 Le sei app hanno la loro logica in `apps/<nome>/<nome>-data.js`, che `node`
-importa. **Genesi no**: le sue **184 funzioni** stanno dentro
+importa. **Genesi no**: le sue **185 funzioni** stanno dentro
 `apps/genesi/genesi.html`, e da lì non si importano — di Genesi entrano nel
 conto solo i moduli già tirati fuori (`pointcloud.js`, `genesi-formato.js`,
 `genesi-data.js`, elencati con i loro conti nella tabella dei condivisi qui
@@ -163,13 +163,13 @@ funzioni si possono portare fuori **senza cambiargli la firma**:
 
 | variabili del modulo che legge | funzioni |
 |---|---|
-| nessuna — si porta fuori com'è | **37** |
+| nessuna — si porta fuori com'è | **38** |
 | una o due | **97** |
 | da tre a cinque | 34 |
 | da sei a dieci | 12 |
 | più di dieci — lì è un rifacimento | 4 |
 
-Cioè **106 su 184 si estraggono senza rifare il modo in cui Genesi tiene il suo
+Cioè **107 su 185 si estraggono senza rifare il modo in cui Genesi tiene il suo
 stato**, e le restanti 78 sono una decisione di architettura. ⏱️ *10/12: 183→184 con `_riarmaIndietro` (il tasto «Indietro» di Android, legge la schermata corrente).* ⏱️ *09/12: 170→177 con la finestra «Misura dalla foto» (stato, disegno, aggiornamento, punto dal tocco, chiusura del blocco, zoom, tocco al rilascio); più tardi `_measUpdate` (legge `_fotoInviate`) e `riconRender` (legge `_measDist` e `_ricX50Da`) salgono da «una o due» a «da tre a cinque»; e il modo «🪄 Tocco» porta quattro funzioni della finestra (177→181), tutte fra le «una o due»; e infine `_fotoAggiorna`, che dice quante foto sono già nel confronto, sale a «da tre a cinque» (legge `_fotoInviate` e `_fotoSerie`), mentre `_finestraSopraLaScena` del regolatore della qualità entra fra le «una o due» (182) e con le funzioni nate fra il 03 e il 09/12; il plurale della finestra usa `plurale` di `shared/` invece di una copia locale.* ⏱️ *03/12: 164→167 per `_bottoniFori`, `vaiAlForo` e `scegliFinestraDelGrafico` (i fori nominati dalla scheda di verifica, da toccare per andarci): leggono una variabile sola, `D2`, quindi scaglione «una o due».* ⏱️ *30/11: le tre funzioni pure aperte a mano (`_dxfBilancioHtml`, `_borraggioTroppoLungo`, `badge` → `badgeValidatore`) sono salite nel modulo con le loro prove: la pagina scende a 163 funzioni, la colonna «com'è» a 33.* ⏱️ *30/11, più tardi: `quotaFronte` (la proiezione che usano il drone per inquadrarsi e il getter dei banchi) la riporta a 164; legge `cam` e `SIM`, quindi sta fra le «una o due».* ⏱️ *29/11, a notte
 fonda: **il righello era sbagliato, non il codice.** Per decidere che cosa è una
 «variabile del modulo» guardava il rientro (al più quattro spazi), e così
