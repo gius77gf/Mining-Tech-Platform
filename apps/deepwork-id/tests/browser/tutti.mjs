@@ -530,6 +530,8 @@ const BANCHI = [
   ['chi ha già aperto Genesi riceve l\'aggiornamento, e senza rete la riapre', 'genesi-aggiornamento.mjs', []],
   ['aggiornamento di Genesi · controprova della rete prima', 'genesi-aggiornamento.mjs', ['--controprova=rete'], true],
   ['aggiornamento di Genesi · controprova della ricarica', 'genesi-aggiornamento.mjs', ['--controprova=ricarica'], true],
+  ['aggiornamento di Genesi · controprova dell\'attesa (segnale debole)', 'genesi-aggiornamento.mjs', ['--controprova=attesa'], true],
+  ['aggiornamento di Genesi · controprova della pagina arrivata tardi', 'genesi-aggiornamento.mjs', ['--controprova=corsa'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

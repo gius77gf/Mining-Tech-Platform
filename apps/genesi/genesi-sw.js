@@ -5,8 +5,12 @@
    prima e poi con quelli di oggi: la pagina NUOVA chiedeva al modulo VECCHIO una funzione che non aveva
    (`bloccoSulBordo`), l'import falliva e Genesi restava sullo schermo d'avvio — per chiunque l'avesse già aperta, a
    ogni aggiornamento che aggiunge una funzione, cioè quasi ogni giorno. Adesso:
-     · la pagina, i moduli di Genesi, i file condivisi e i dati: RETE PRIMA, la cache solo senza segnale (in cava si
-       apre lo stesso, con l'ultima versione vista);
+     · la pagina si chiede alla RETE per al massimo 3 secondi; se arriva, anche i suoi moduli vengono dalla rete; se
+       non arriva (segnale debole, o niente segnale), la pagina E i suoi moduli vengono dalla cache. Così pagina e moduli
+       sono sempre della stessa versione, e in cava non si aspetta la rete per ogni file. Misurato con ogni file in
+       ritardo di 4 s: «sempre la rete prima» partiva in 22,3 s, il worker vecchio in 6,3, questo in 5,6. (La ricerca
+       — `research_notes/Aggiornamento e rete debole/` — dice che il modo canonico è un insieme di file versionato al
+       momento della pubblicazione; qui non c'è un passo di pubblicazione che lo stampi, e questo ne è il sostituto.);
      · `vendor/` (three.js, che non cambia mai): cache prima, come prima;
      · il nome della cache cambia, così la cache vecchia viene buttata;
      · la prima apertura dopo il passaggio è ancora servita dal worker VECCHIO ed è morta: la ricarica la fa la pagina
@@ -47,20 +51,40 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const metti = (req, resp) => { if (resp && resp.ok) { const c = resp.clone(); caches.open(CACHE).then(ca => ca.put(req, c)); } return resp; };
+/* DA DOVE È ARRIVATA LA PAGINA, per ogni scheda: i suoi moduli vengono dallo STESSO posto, così pagina e moduli sono
+   della stessa versione. La pagina si chiede alla rete per al massimo ATTESA ms: con un segnale debole si apre dalla
+   cache (veloce) invece di aspettare la rete per ogni file. */
+const ATTESA = 3000;
+const origine = new Map();   // id della scheda → 'rete' | 'cache'
+const dallaCache = (req) => caches.match(req);
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;   // niente cache cross-origin (risposte opache gonfiano la quota)
-  // librerie di terze parti in vendor/: non cambiano mai, cache prima
+  if (url.origin !== location.origin) return;
   if (url.pathname.includes('/apps/genesi/vendor/')) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(resp => metti(e.request, resp)))
       .catch(() => new Response('', { status: 504 })));
     return;
   }
-  // tutto il resto (pagina, moduli, file condivisi, dati): rete prima, la cache solo senza segnale
-  const navigazione = e.request.mode === 'navigate';
-  e.respondWith(
-    fetch(e.request).then(resp => metti(e.request, resp))
-      .catch(() => caches.match(e.request).then(r => r || (navigazione ? caches.match('./genesi.html') : null) || new Response('', { status: 504 })))
-  );
+  if (e.request.mode === 'navigate') {
+    const scheda = e.resultingClientId || '';
+    e.respondWith((async () => {
+      /* la pagina arrivata dalla rete entra nella cache SOLO se viene usata: se ha perso la corsa, la scheda prende i
+         moduli dalla cache, e scriverla lì metterebbe insieme una pagina nuova e moduli vecchi per la volta dopo */
+      const rete = fetch(e.request);
+      const inCache = await dallaCache(e.request);
+      if (!inCache) { origine.set(scheda, 'rete'); return rete.then(resp => metti(e.request, resp)).catch(() => caches.match('./genesi.html').then(r => r || new Response('', { status: 504 }))); }
+      const vinta = await Promise.race([rete.then(r => ({ r }), () => null), new Promise(ok => setTimeout(() => ok(null), ATTESA))]);
+      if (vinta && vinta.r && vinta.r.ok) { origine.set(scheda, 'rete'); return metti(e.request, vinta.r); }
+      origine.set(scheda, 'cache'); return inCache;
+    })());
+    return;
+  }
+  const da = origine.get(e.clientId) || 'rete';
+  if (da === 'cache') {
+    e.respondWith(dallaCache(e.request).then(r => r || fetch(e.request).then(resp => metti(e.request, resp))).catch(() => new Response('', { status: 504 })));
+    return;
+  }
+  e.respondWith(fetch(e.request).then(resp => metti(e.request, resp))
+    .catch(() => dallaCache(e.request).then(r => r || new Response('', { status: 504 }))));
 });

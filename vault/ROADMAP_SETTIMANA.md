@@ -4568,7 +4568,15 @@
   dal worker vecchio ed è morta: uno script classico in testa a `genesi.html` riconosce l'import mancato, aspetta il
   worker nuovo (max 8 s) e ricarica UNA volta (contrassegno nella sessione, tolto quando il modulo parte). Non lo fa
   il worker con `navigate`, provato e scartato: ricaricherebbe anche le pagine sane con un progetto non salvato, e
-  sotto Playwright chiude la pagina. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
+  sotto Playwright chiude la pagina. ⏱️ **E la prima cura era lenta col segnale debole**, misurato con ogni file in
+  ritardo di 4 s: «sempre la rete prima» partiva in **22,3 s** (ogni modulo aspettava la rete), il worker vecchio in
+  6,3. Adesso la pagina si chiede alla rete per al massimo 3 s e i suoi moduli vengono dallo STESSO posto (rete o
+  cache): **5,6 s**, sempre una versione sola. E una pagina arrivata dalla rete DOPO aver perso la corsa non entra
+  nella cache (se no la volta dopo, senza rete, pagina nuova e moduli vecchi). Ricerca in sottofondo
+  (`research_notes/Aggiornamento e rete debole/`, 9 pagine primarie lette): il modo canonico è un insieme di file
+  versionato al momento della pubblicazione — qui non c'è quel passo, e questo ne è il sostituto. Il banco ha due
+  prove e due controprove in più (`attesa`, `corsa`). Il giro di Genesi lanciato prima è stato SPENTO al 10%: attestava
+  il worker appena sostituito. Banco `genesi-aggiornamento` (4 prove: una settimana fa → oggi, la cache vecchia
   sparita, senza rete, un aggiornamento dopo il passaggio che arriva alla prima apertura), con due controprove a
   parte (`rete`: il codice di nuovo dalla cache; `ricarica`: lo script che non ricarica). ⚠️ **Fuori mandato, da
   guardare quando il mandato torna sulle altre app**: letto (non misurato) `sw.js` del core, che ha ambito `/` e
@@ -11934,7 +11942,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **647 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **649 esecuzioni** che
   aprono le pagine in un browser vero, da **298** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
