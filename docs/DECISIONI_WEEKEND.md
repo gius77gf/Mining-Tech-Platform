@@ -2983,6 +2983,21 @@ decidere:
   e lo passa al lettore di oggi. Eseguirlo sui nove gemelli è stato negato di nuovo dal controllo di sicurezza, per
   la stessa ragione di prima. Quindi la misura manca ancora, e la decisione resta tua.
 
+
+**⏱️ Aggiunta del 12/12: la stessa scelta vale per i modelli 3D compressi (GLB/glTF).** Dall'11/12 il visore riconosce
+un GLB compresso con **Draco** o con **meshopt** e dice come riesportarlo, ma non lo apre. Aprirlo vuol dire portare un
+decodificatore di terzi, come per il LAZ. Che cosa costerebbe, **letto** sulle pagine dei progetti (three.js r160,
+la versione che usiamo):
+- **meshopt**: un file solo, `meshopt_decoder.module.js`, circa **25 kB**, licenza **MIT** (libera, basta citarla); il
+  codice compilato è dentro il file stesso. Il peso è trascurabile.
+- **Draco**: tre file da servire accanto all'app (`draco_wasm_wrapper.js` ~59 kB + `draco_decoder.wasm` ~192 kB nella
+  variante per glTF; ~286 kB in quella completa), licenza **Apache 2.0** (libera, con l'obbligo di conservare l'avviso);
+  il lavoro di decompressione gira in un processo a parte del browser, quindi non blocca la pagina.
+- In tutti e due i casi i file andrebbero anche nella copia per lavorare senza rete.
+Quanto spesso arrivi un GLB compresso dai programmi dei rilievi di cava **non lo so**: nessun file vero in mano. La mia
+proposta resta quella del LAZ — decidere insieme, e se sì cominciare da meshopt, che costa quasi niente.
+Fonti: elenco dei file e pesi su app.unpkg.com (three@0.160.0, examples/jsm/libs); licenze su github.com/google/draco
+(LICENSE) e github.com/zeux/meshoptimizer (LICENSE.md); il lavoratore a parte in DRACOLoader.js (r160).
 ## 35. Genesi: la spalla al piede dei fori inclinati — con che pendenza del fronte la calcolo?
 
 *(26/11, nata facendo l'inclinazione per foro. Qui dentro ciò che ho
