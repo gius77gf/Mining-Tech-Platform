@@ -4645,7 +4645,7 @@ $('fileIn').onchange = async e=>{
     const geom = v.geometria || {};
     /* ⛔ G21 · LA GEOMETRIA DEL FILE VENIVA LETTA E MAI SCRITTA. `geom` era
        dichiarata e mai riusata (l'unico uso di INTERASSE qui sotto era in
-       LETTURA, per `LmImp`): un file che dichiara `spalla_m: 4.5` importava
+       LETTURA, per `LmImp`): un file che dichiara `spalla_m: 3.2` importava
        fori disposti sulla maglia PRECEDENTE — quella rimasta in memoria da
        prima, mai quella del file appena aperto — e il pannello "NUOVA VOLATA"
        continuava a mostrarla come se fosse quella importata, senza nessun

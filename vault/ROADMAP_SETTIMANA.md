@@ -4692,6 +4692,16 @@
   sull'indirizzo del visore. Aggiunti all'elenco. Banco nuovo `genesi-visore-senza-rete` (4 prove: aperta Genesi una
   volta con la rete, senza rete il visore si apre e legge un file), controprova 2 KO; `genesi-aggiornamento` 7/0 con
   le sue controprove.
+  **⛔ Il file di esempio pubblicato portava i dati di riferimento del fondatore** (12/12). In `apps/genesi/` — quindi
+  scaricabile da chiunque all'indirizzo dell'app — `esempio-fronte-cava.volata.json` dichiarava spalla **4,5** e
+  interasse **3,5**, ritardo **25 ms** e innesco Nonel: alla lettera i dati che la regola ferrea vieta in qualunque
+  file. Nessun codice lo usa (lo cita un solo documento). Numeri resi di fantasia (3,2 × 3,8, 42 ms, ritardi dei 14
+  fori rifatti a passi di 42), nota riscritta senza il nome morto «Deepwork Replica»; si importa ancora (provato: «14
+  fori · fronte sagomato», nessun errore). Nello stesso giro: nel catalogo degli esplosivi la voce del Nonel diceva
+  «Innesco standard **della cava**» — una cava precisa — ora «diffuso nelle cave a cielo aperto» (gli intervalli
+  17-25 / 42-67 ms sono quelli dei connettori in commercio, restano); e un commento della pagina che citava
+  `spalla_m: 4.5` come esempio ora dice 3.2. ⚠️ La storia di git conserva il file vecchio: toglierlo da lì vuol dire
+  riscriverla, e quella è una scelta del fondatore.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi

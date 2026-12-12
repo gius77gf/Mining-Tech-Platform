@@ -203,7 +203,7 @@
     "rws_pct": null,
     "rbs_pct": null,
     "acqua": "Eccellente",
-    "applicazione": "Innesco standard della cava: det. di fondo che attiva il booster + connettori MS per la sequenza (17-25 ms tra fori, 42-67 ms tra file).",
+    "applicazione": "Innesco diffuso nelle cave a cielo aperto: det. di fondo che attiva il booster + connettori MS per la sequenza (17-25 ms tra fori, 42-67 ms tra file).",
     "pro": "Immune a correnti vaganti/fulmini/RF (massima sicurezza), economico, ritardi precisi per vibrazioni e frammentazione.",
     "contro": "Non programmabile come l'elettronico (ritardi a step, scatter ~1%), nessuna verifica di continuita pre-sparo.",
     "costo": "Basso (standard di settore)",

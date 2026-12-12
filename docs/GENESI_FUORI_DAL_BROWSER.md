@@ -168,8 +168,9 @@ grandezza: decine di KB.** È un dato piccolo: la difficoltà non è il volume.
 | `*.volata.json` | Genesi ↔ «gestionale Deepwork» (testo della Home, riga 624) | **non trovato nel core con questi comandi** | `grep -nE "schemaV\|volata-deepwork\|application/json" index.html` → 0 righe; `grep -nE 'accept="[^"]*json' index.html` → 0; i sei `input type=file` del core (righe 1357, 2845, 3725, 4920, 6799, 6970) leggono foto, documenti, foto in chat, splat, foto, **CSV MWD** — nessuno un JSON di volata; `grep -ci genesi index.html` → 3, tutte commenti |
 | `genesi_piano_innesco.xml` | Genesi → Genesi (e fuori) | lo rilegge `fileXmlIn` (5034); il destinatario esterno non è scritto nel codice | `grep -n xmlPianoInnesco apps/genesi/genesi-data.js` → 890 |
 
-⚠️ Sul `.volata.json`: la nota dentro `esempio-fronte-cava.volata.json` dice
-«dimostrare l'import in Deepwork Replica». Con `grep` nel core di oggi quel
+⚠️ Sul `.volata.json`: la nota dentro `esempio-fronte-cava.volata.json` diceva
+«dimostrare l'import in Deepwork Replica» (il 12/12 riscritta: «per provare l'import in Genesi», e i numeri del
+file resi di fantasia). Con `grep` nel core di oggi quel
 lato **non si trova**. Non dico che non è mai esistito: dico che il commit
 `838530fd` non contiene chi lo legge. È un dato da tenere nel piano (§5): il
 formato busta `{schemaV, tipo, volata:{id, sitoId, tipo, numero, data, fronte,
