@@ -3084,6 +3084,16 @@ NON l'ho misurato: ho aperto solo i file di Genesi. Le altre compongono le
 celle con la stessa funzione condivisa, quindi me lo aspetto uguale; i loro
 file non li ho aperti. Oggi lavoro solo su Genesi, e qui mi fermo.
 
+**⏱️ Aggiunta del 12/12: lo stesso file ha anche il PUNTO nei decimali.** Misurato componendo il file della legge
+di sito: la riga esce `2026-05-01;Casa A;312.5;42.75;3.21;47.79;referto` — colonne separate dal punto e virgola,
+decimali col **punto**. È una scelta voluta (i programmi che non sono Excel leggono il punto, e le nostre app leggono
+tutt'e due), ma un Excel impostato in italiano usa la virgola per i decimali e il punto per le migliaia: **che cosa fa
+di «312.5» non lo so, e qui non lo posso provare** — di seconda mano può diventare testo, un numero sbagliato o una
+data. Nella prova di due minuti qui sopra, guarda anche una colonna di numeri: si leggono **312,5 / 42,75** (numeri
+veri, allineati a destra) o compaiono date e testi? Se si leggono male, la strada sarebbe la stessa della marca: la
+virgola **solo** nei file fatti per le persone (scheda volata, confronto, riconciliazione, legge di sito), il punto in
+quelli per le macchine. Non l'ho fatto da solo: cambia il file che mandi fuori.
+
 ## 37. Genesi sul telefono: per spostare un foro basta trascinarlo, o prima va scelto?
 
 *(27/11, nata misurando i tocchi veri sulla pianta. La parte che era un
