@@ -4702,6 +4702,16 @@
   17-25 / 42-67 ms sono quelli dei connettori in commercio, restano); e un commento della pagina che citava
   `spalla_m: 4.5` come esempio ora dice 3.2. ⚠️ La storia di git conserva il file vecchio: toglierlo da lì vuol dire
   riscriverla, e quella è una scelta del fondatore.
+  **⛔ E il file della taratura diceva da dove veniva** (12/12). `calibrazione.json`, pubblicato con Genesi e tenuto
+  nella copia senza rete, aveva nelle «provenienze» l'origine detta per esteso: «mediana e range dei **6 video**
+  robusti», «16/25 sul dataset esteso», «ritardo nominale **dichiarato dal fondatore**», «riprese di riferimento»,
+  «calcare fratturato», i fotogrammi delle riprese. Nessun codice legge quei testi: ridotti alla sola categoria
+  («misurato», «osservato», «teorico»), i numeri non cambiano. ⛔ **E la regola che doveva vederlo c'era** (`run-stile`,
+  regola 26, che dal 03/09 guarda anche i JSON pubblicati) ma cercava solo frasi fisse — «4,5×3,5», «190 video» —
+  quindi non vedeva né quelle provenienze né la maglia scritta **in due campi** del file di esempio. Allargata: quattro
+  frasi nuove (misurate prima: zero allarmi su tutte le pagine e i JSON delle app) e una domanda sui **campi** dei JSON
+  (spalla 4,5 con interasse 3,5; ritardo 25 accanto al Nonel; il numero si confronta intero, 4,55 e 250 non sono
+  accusati). Controprova nei due versi: col file di taratura di prima e con l'esempio di prima la regola cade e li nomina.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi

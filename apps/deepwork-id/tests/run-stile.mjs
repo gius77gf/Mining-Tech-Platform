@@ -3525,7 +3525,24 @@ const VIETATI = [
      nascono per caso; il vocabolario del mestiere («volata», «osservato») resta libero. */
   [/calibrat[oa]\s+su\s+volate\s+(vere|reali)/i, "l'origine della taratura, detta come «calibrato su volate vere»"],
   [/osservat[ao]\s+nelle\s+volate\s+(vere|reali)/i, "l'origine della taratura, detta come «osservata nelle volate reali»"],
+  /* 12/12: `calibrazione.json`, pubblicato con Genesi, diceva l'origine nelle provenienze — «mediana dei 6 video
+     robusti», «ritardo nominale dichiarato dal fondatore», «riprese di riferimento», «sul dataset esteso». Nessuna delle
+     forme qui sopra le vedeva. Misurate prima di aggiungerle: zero allarmi su tutte le pagine e i JSON delle app. */
+  [/dichiarat[oa]\s+dal\s+fondatore/i, "l'origine di un valore, detta come «dichiarato dal fondatore»"],
+  [/\b\d+\s+video\b/i, "un conto di video, cioè l'archivio di quell'origine"],
+  [/riprese\s+di\s+riferimento/i, "le riprese di quell'origine"],
+  [/sul\s+dataset\s+esteso/i, "il dataset di quell'origine"],
 ];
+/* 12/12: nei JSON la maglia non si scrive «4,5×3,5»: si scrive in due campi, e il file di esempio di Genesi
+   (`esempio-fronte-cava.volata.json`) portava `"spalla_m": 4.5` e `"interasse_m": 3.5` — più `"ritardo_ms": 25` con
+   l'innesco Nonel — senza che la regola lo vedesse. Qui la domanda si fa sui CAMPI, non sulla frase. */
+function vietatiNeiCampi(testo) {
+  const out = [];
+  const num = (chiave, v) => new RegExp('"' + chiave + '[^"]*"\\s*:\\s*' + v.replace('.', '\\.') + '(?![\\d.])', 'i').test(testo);
+  if (num("spalla", "4.5") && num("interasse", "3.5")) out.push("la maglia di quell'origine, scritta in due campi (spalla 4,5 e interasse 3,5)");
+  if (num("ritardo", "25") && /"nonel"/i.test(testo)) out.push("il ritardo di quell'origine, scritto in un campo (25 ms) accanto al Nonel");
+  return out;
+}
 
 test("regola 26: i dati di riferimento del fondatore non compaiono in nessuna superficie", () => {
   const male = [];
@@ -3550,7 +3567,20 @@ test("regola 26: i dati di riferimento del fondatore non compaiono in nessuna su
   for (const f of jsonApp) {
     const testo = readFileSync(f, "utf8"); guardate++; caratteri += testo.length;
     for (const [re, che] of VIETATI) { const m = re.exec(testo); if (m) male.push(`${f.slice(root.length + 1)}: «${m[0]}» — ${che}`); }
+    for (const che of vietatiNeiCampi(testo)) male.push(`${f.slice(root.length + 1)}: ${che}`);
   }
+  /* le forme trovate il 12/12, riscritte qui: il controllo le deve vedere (se no la regola è cieca e lo dice) */
+  const CASI_12_12 = [
+    '{"geometria":{"spalla_m": 4.5, "interasse_m": 3.5}}',
+    '{"default":{"ritardo_ms": 25, "innesco": "Nonel"}}',
+    '{"_provenienza": "misurato: mediana e range dei 6 video robusti"}',
+    '{"_provenienza": "ritardo nominale dichiarato dal fondatore"}',
+    '{"_provenienza": "osservato: getti verticali nelle riprese di riferimento"}',
+  ];
+  const visti = CASI_12_12.filter((t) => vietatiNeiCampi(t).length || VIETATI.some(([re]) => re.test(t)));
+  ok(visti.length === CASI_12_12.length, `la regola vede le forme trovate il 12/12: ${visti.length} su ${CASI_12_12.length}`);
+  ok(!vietatiNeiCampi('{"spalla_m": 4.55, "interasse_m": 3.5, "ritardo_ms": 250, "innesco": "Nonel"}').length,
+    "e non accusa 4,55 né 250 ms: il numero si confronta intero");
   ok(jsonApp.length >= 3, `JSON delle app guardati: ${jsonApp.length} — dovrebbero esserci almeno esplosivi, calibrazione e un manifest`);
   ok(guardate >= 14, `superfici guardate: ${guardate} — l'elenco si è accorciato`);
   ok(caratteri > 500000, `solo ${caratteri} caratteri esaminati: il tokenizzatore sta buttando via il file`);
@@ -3564,7 +3594,9 @@ test("regola 26: la controprova — rimessi i sei dati, la regola li vede tutti 
   const finti = ["maglia 4,5×3,5", "archivio di 190 video", "6/23 volate misurate",
                  "il dominio di validità del modello",
                  "riprese VID_20250606", "\"dominio_validita\": \"…\"",   // 03/09: i due del JSON di Genesi
-                 "v0.1 · calibrato su volate vere", "la dinamica osservata nelle volate reali"];   // 01/12: le due frasi
+                 "v0.1 · calibrato su volate vere", "la dinamica osservata nelle volate reali",   // 01/12: le due frasi
+                 "ritardo nominale dichiarato dal fondatore", "mediana dei 6 video robusti",   // 12/12: le provenienze
+                 "getti verticali nelle riprese di riferimento", "16/25 sul dataset esteso"];   //   di calibrazione.json
   const visti = [];
   for (let i = 0; i < VIETATI.length; i++) {
     /* si inietta in una COPIA in memoria, mai sul file: il core lo carica il
