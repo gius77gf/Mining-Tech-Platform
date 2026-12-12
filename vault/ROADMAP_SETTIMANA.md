@@ -4685,6 +4685,13 @@
   compariva (e su un telefono non c'è altra via; CloudCompare stesso registra `.csv` fra i suoi formati di testo).
   Aggiunto, e il testo del riquadro e della nota lo dicono. Il banco `genesi-visore-gltf` adesso chiede che il bottone
   elenchi ogni formato che il visore legge e apre un CSV di Excel vero (15 prove, controprova 10 KO).
+  **⛔ Senza rete il visore apriva la pagina principale di Genesi** (12/12). La copia che Genesi tiene per lavorare
+  senza rete (`genesi-sw.js`, elenco `CORE`) non conteneva il visore del rilievo (`nuvola-poc.html`) né il suo lettore
+  (`pointcloud.js`): chi non l'aveva mai aperto con la rete, in cava lo toccava e riceveva la pagina principale — il
+  ripiego della navigazione — senza una parola. Misurato: titolo «Deepwork Genesi — Simulatore di volate»
+  sull'indirizzo del visore. Aggiunti all'elenco. Banco nuovo `genesi-visore-senza-rete` (4 prove: aperta Genesi una
+  volta con la rete, senza rete il visore si apre e legge un file), controprova 2 KO; `genesi-aggiornamento` 7/0 con
+  le sue controprove.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
@@ -12038,8 +12045,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **656 esecuzioni** che
-  aprono le pagine in un browser vero, da **301** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **658 esecuzioni** che
+  aprono le pagine in un browser vero, da **302** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

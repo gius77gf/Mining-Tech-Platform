@@ -22,6 +22,11 @@ const CORE = [
   './genesi.html',
   './genesi-data.js',
   './genesi-formato.js',
+  /* 12/12 — il visore del rilievo è una pagina a parte e non era fra i file tenuti per lavorare senza rete: chi non
+     l'aveva mai aperto con la rete, in cava, toccandolo riceveva la pagina principale di Genesi (il ripiego della
+     navigazione) senza una parola. Adesso pagina e lettore sono qui dal primo avvio. Prova: `genesi-visore-senza-rete`. */
+  './nuvola-poc.html',
+  './pointcloud.js',
   '../../shared/dw-app-ui.js',
   '../../shared/dw-ponti.js',
   '../../shared/deepwork-id-client/dw-shell.js',

@@ -540,6 +540,8 @@ const BANCHI = [
   ['glTF non leggibile nel visore (Genesi) · controprova', 'genesi-visore-gltf.mjs', ['--controprova'], true],
   ['il file del ritaglio del visore dice che cosa contiene (Genesi)', 'genesi-visore-ritaglio.mjs', []],
   ['ritaglio del visore (Genesi) · controprova', 'genesi-visore-ritaglio.mjs', ['--controprova'], true],
+  ['il visore del rilievo si apre senza rete anche la prima volta (Genesi)', 'genesi-visore-senza-rete.mjs', []],
+  ['visore senza rete (Genesi) · controprova', 'genesi-visore-senza-rete.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],
