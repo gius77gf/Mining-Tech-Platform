@@ -61,7 +61,7 @@
   <h1>3D → fronte · prova</h1>
   <div class="sub">Carica la nuvola o la mesh (dal drone/ODM), isola il fronte col ritaglio, esportalo.</div>
   <label class="btn">Carica 3D<input type="file" id="file" accept=".ply,.xyz,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none"></label>
-  <div id="drop">…oppure trascina qui il file (LAS, PLY, XYZ, CSV, OBJ, GLB)</div>
+  <div id="drop">…oppure trascina qui il file (LAS, PLY, XYZ, CSV, PTS, OBJ, GLB)</div>
   <div id="info"></div>
   <div id="crop">
     <h2>Ritaglio del fronte</h2>
@@ -90,7 +90,7 @@
     <div id="exportNota" style="font-size:10.5px;color:var(--mut2);margin-top:4px"></div>
   </div>
   <div id="err"></div>
-  <div class="note">Prova. Formati: nuvola LAS (il formato con cui ODM esporta la nuvola), PLY (ascii/binario) o XYZ/TXT/CSV (anche quello di Excel, col punto e virgola); mesh OBJ o GLB (ODM esporta la mesh in OBJ). Il LAZ (compresso) va prima riesportato in LAS/PLY. Il ritaglio isola la faccia della cava per progettarci la volata. Scala da drone consumer: approssimativa — buona per progettare, non per misure certificate.</div>
+  <div class="note">Prova. Formati: nuvola LAS (il formato con cui ODM esporta la nuvola), PLY (ascii/binario) o XYZ/TXT/CSV (anche quello di Excel, col punto e virgola) o PTS di Leica; mesh OBJ o GLB/glTF non compressi e in un file solo (ODM esporta la mesh in OBJ). Il LAZ (compresso) va prima riesportato in LAS/PLY. Il ritaglio isola la faccia della cava per progettarci la volata. Scala da drone consumer: approssimativa — buona per progettare, non per misure certificate.</div>
 </div>
 <div id="hint"><span class="h-mouse">Mouse: ruota · rotella: zoom · tasto destro: sposta</span><span class="h-tocco">Un dito: ruota · due dita: zoom e sposta</span></div>
 

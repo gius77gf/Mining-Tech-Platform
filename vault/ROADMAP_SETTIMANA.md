@@ -4712,6 +4712,8 @@
   frasi nuove (misurate prima: zero allarmi su tutte le pagine e i JSON delle app) e una domanda sui **campi** dei JSON
   (spalla 4,5 con interasse 3,5; ritardo 25 accanto al Nonel; il numero si confronta intero, 4,55 e 250 non sono
   accusati). Controprova nei due versi: col file di taratura di prima e con l'esempio di prima la regola cade e li nomina.
+  Il riquadro e la nota del visore elencano adesso anche il PTS di Leica e il glTF, e dicono che GLB/glTF vanno non
+  compressi e in un file solo (12/12; scatti a 1280 e 320 px guardati, nessuna sporgenza).
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
