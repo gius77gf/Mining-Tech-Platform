@@ -1,7 +1,7 @@
 # Ultimo ciclo
 
-- **Partito:** 2026-12-14 06:48:13 UTC (letto da `date -u`)
-- **Ciclo:** delle 06:45 del 14/12 — SOLO GENESI
-- **Commit di partenza:** 0d83375d
-- **Piano:** in attesa delle risposte del fondatore (giro dei banchi del visore fermato l'11/12, decisioni 34, 36, 96,
-  97, `numeroScritto`, storia di git). Il lavoro autonomo rimasto su Genesi sono verifiche minori.
+- **Partito:** 2026-12-14 10:26:21 UTC (letto da `date -u`)
+- **Ciclo:** delle 09:45 del 14/12 (consegnato alle 10:26) — SOLO GENESI
+- **Commit di partenza:** d45b6f8b
+- **Piano:** giro completo dei banchi di Genesi sul commit di oggi (cambiati pagina, modulo e il lettore dei numeri
+  condiviso); il campione meshopt della decisione 34 resta in attesa del permesso per gltfpack.
