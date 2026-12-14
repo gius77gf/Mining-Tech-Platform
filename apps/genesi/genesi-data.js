@@ -3518,7 +3518,7 @@ export function formaCumulo(d, esplosivoDi, fattoreADi, calMuck){
   else if(seq==='riga'){ spreadLat='stretto'; phiDeg=0; dirTxt='simmetrico → lancio dritto in avanti, cumulo poco disteso'; }
   else { spreadLat='moderato'; phiDeg=Math.round(thetaDeg); dirTxt='asimmetrico verso il lato di partenza, baricentro ruotato di ~'+Math.round(thetaDeg)+'°'; }
   return { calcolabile:true, theta:Math.round(thetaDeg), Be:+Be.toFixed(2), msmRow,
-           v0:gittataChe===null?+v0.toFixed(1):null, L:gittataChe===null?+L.toFixed(1):null, gittataChe,
+           v0:gittataChe===null?+v0.toFixed(1):null, L:gittataChe===null?+L.toFixed(1):null, gittataChe, alfaDeg:aDeg,
            SF, cls, formaTxt, spreadLat, phiDeg, dirTxt, seq };
 }
 

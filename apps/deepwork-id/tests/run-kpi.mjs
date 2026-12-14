@@ -27430,6 +27430,14 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(/const \{ lo, hi, molto \} = finestraRelief\(relLo, relHi\);/.test(_corpoDelModulo("classeRelief")), "e la mappa colorata (`classeRelief`) anche");
   });
 
+  test("Genesi · `formaCumulo`: l'angolo di lancio scritto nella scheda è quello usato nel conto, non un 42 fisso", () => {
+    eq(genesi.formaCumulo(_dCum(), _eCum, _aCum, _cCum).alfaDeg, 42, "con la calibrazione di oggi: 42°");
+    const altro = genesi.formaCumulo(_dCum(), _eCum, _aCum, { vFace0: 8, throwAlphaDeg: 35 });
+    ok(altro.alfaDeg === 35 && altro.L !== genesi.formaCumulo(_dCum(), _eCum, _aCum, _cCum).L, "con un altro angolo cambiano il numero E la gittata");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("' m/s, α '+gnum(_mk.alfaDeg,0)+'°, quota di partenza H/2)'") && !pag.includes("α 42°"), "la riga della scheda lo legge dal conto");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o

@@ -8960,7 +8960,7 @@ function renderScheda2D(){
     rows.push(nonCalcolabile('Direzione cumulo',_mk.perche));
   } else {
   rows.push({lab:'Forma cumulo',valStr:gfix(_mk.msmRow,1)+' <span>ms/m · '+_mk.formaTxt+'</span>',cls:_mk.cls,
-    why:'sequenza '+(_seqLab[_mk.seq]||_mk.seq)+', ritardo inter-fila '+gfix(_mk.msmRow,1)+' ms/m → cumulo '+_mk.formaTxt+'. Spostamento ottimale a 8–14 ms/m: '+(_mk.L===null ? 'gittata del cumulo non calcolabile: '+_mk.gittataChe : 'baricentro avanzato ~'+gnum(_mk.L,0)+' m (v0 faccia ~'+gnum(_mk.v0,0)+' m/s, α 42°, quota di partenza H/2)')+', rigonfiamento ~'+gnum(_mk.SF,2)+'×. <5 ms/m = serrato/backbreak, >16 = sovra-throw/proiezioni.'});
+    why:'sequenza '+(_seqLab[_mk.seq]||_mk.seq)+', ritardo inter-fila '+gfix(_mk.msmRow,1)+' ms/m → cumulo '+_mk.formaTxt+'. Spostamento ottimale a 8–14 ms/m: '+(_mk.L===null ? 'gittata del cumulo non calcolabile: '+_mk.gittataChe : 'baricentro avanzato ~'+gnum(_mk.L,0)+' m (v0 faccia ~'+gnum(_mk.v0,0)+' m/s, α '+gnum(_mk.alfaDeg,0)+'°, quota di partenza H/2)')+', rigonfiamento ~'+gnum(_mk.SF,2)+'×. <5 ms/m = serrato/backbreak, >16 = sovra-throw/proiezioni.'});
   rows.push({lab:'Direzione cumulo',valStr:(_mk.phiDeg>0?'~'+_mk.phiDeg+'° ':'')+'<span>'+(_mk.seq==='diagonale'?'↗ asimmetrico':'↑ simmetrico')+'</span>',cls:'sv-info',
     why:_mk.dirTxt+'. Burden effettivo Be '+gfix(_mk.Be,1)+' m (angolo isocrono '+gnum(_mk.theta,0)+'°); spread laterale '+_mk.spreadLat+'.'});
   }
