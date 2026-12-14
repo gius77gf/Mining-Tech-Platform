@@ -3143,6 +3143,28 @@ export function idForoNuovo(holes){
 const _REGOLE_PER_FORO = { kg: (v) => v >= 0, prof: (v) => v > 0, stem: (v) => v >= 0, diam: (v) => v > 0, incl: (v) => v >= 0 };
 export const CAMPI_PER_FORO = Object.keys(_REGOLE_PER_FORO);
 const _numForo = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
+/* ════════════════════════════════════════════════════════════════════════════════
+   ANNULLA E RIPRISTINA: LA COPIA DEL PROGETTO (salita dalla pagina il 14/12)
+   «Annulla» conserva una copia di fori, profilo, piede e tratti, e la rimette. Le due metà stavano nella pagina
+   (`d2Snap` e il corpo di `d2ApplySnap`), senza prove. Quello che deve valere, e che `run-kpi` adesso prova:
+   · la copia NON condivide niente con l'originale — un foro spostato dopo lo scatto non sposta il foro della copia;
+   · porta TUTTI i campi (G47d, 27/09: un tratto importato porta `origine:'dxf'`, e i fori i loro valori per foro);
+   · copia → rimessa ridà esattamente il progetto di partenza.
+   ⚠️ Che cosa NON copia, ed è dichiarato: la maglia (spalla, interasse), i ritardi e il resto del progetto — è la
+   decisione 78, aperta per il fondatore. ⚠️ I fori sono copiati in superficie (`{...h}`): regge perché nessun campo di
+   un foro è un oggetto o un elenco (cercato il 14/12: nessuna assegnazione di questo tipo nella pagina o nel modulo).
+   `daIstantanea` accetta una copia senza qualche elenco (vuoto) e un tratto senza punti: è più indulgente della riga
+   che sostituisce, che su una copia vuota sarebbe morta — una copia vuota nella pila non nasce mai.
+   ════════════════════════════════════════════════════════════════════════════════ */
+export function istantaneaProgetto(d){
+  return { holes:d.holes.map(h=>({...h})), profilo:d.profilo.map(p=>({...p})), piede:d.piede.map(p=>({...p})),
+    tratti:d.tratti.map(t=>({ ...t, pts:t.pts.map(p=>({...p})) })) };
+}
+export function daIstantanea(s){
+  s = s || {};
+  return { holes:(s.holes||[]).map(h=>({...h})), profilo:(s.profilo||[]).map(p=>({...p})), piede:(s.piede||[]).map(p=>({...p})),
+    tratti:(s.tratti||[]).map(t=>({ ...t, pts:(t.pts||[]).map(p=>({...p})), aperto:!!t.aperto })) };
+}
 export function valoreProprioDiForo(h, campo){
   const regola = _REGOLE_PER_FORO[campo];
   if (!regola) return null;

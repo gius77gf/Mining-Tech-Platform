@@ -27062,6 +27062,34 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(gw.normali, 1, "le normali si ricalcolano una volta");
   });
 
+  test("Genesi · «Annulla»: la copia del progetto non condivide NIENTE con l'originale, e porta tutti i campi", () => {
+    /* salita dalla pagina il 14/12 (`d2Snap` → `istantaneaProgetto`). Se la copia condividesse anche un solo oggetto,
+       un foro trascinato DOPO lo scatto sposterebbe anche il foro della copia, e «Annulla» rimetterebbe la mossa che
+       doveva togliere. */
+    const D = { holes: [{ x: 1, y: 2, kg: 40, id: "f1" }, { x: 4.5, y: 2, id: "f2" }], profilo: [{ x: 0, y: 0 }, { x: 9, y: 0 }],
+      piede: [{ x: 0, y: 3 }], tratti: [{ pts: [{ x: 0, y: 0 }, { x: 5, y: 0 }], aperto: true, origine: "dxf" }], ritardo: 42 };
+    const c = g.istantaneaProgetto(D);
+    eq(Object.keys(c), ["holes", "profilo", "piede", "tratti"], "copia fori, profilo, piede e tratti (la maglia e i ritardi no: decisione 78)");
+    c.holes[0].x = 99; c.profilo[1].x = 99; c.piede[0].y = 99; c.tratti[0].pts[0].x = 99; c.tratti[0].aperto = false;
+    eq([D.holes[0].x, D.profilo[1].x, D.piede[0].y, D.tratti[0].pts[0].x, D.tratti[0].aperto], [1, 9, 3, 0, true],
+      "cambiare la copia non tocca l'originale — fori, profilo, piede, punti dei tratti");
+    const c2 = g.istantaneaProgetto(D); D.holes[1].y = -7; D.tratti[0].pts[1].y = -7;
+    eq([c2.holes[1].y, c2.tratti[0].pts[1].y], [2, 0], "e cambiare l'originale dopo lo scatto non tocca la copia");
+    eq([c2.holes[0].kg, c2.tratti[0].origine], [40, "dxf"], "porta tutti i campi: il valore del foro e l'origine del tratto importato (G47d)");
+  });
+
+  test("Genesi · «Annulla»: copia → rimessa ridà il progetto di partenza, e la rimessa non si appoggia alla copia", () => {
+    const D = { holes: [{ x: 1, y: 2, prof: 12, id: "f1" }], profilo: [{ x: 0, y: 0 }], piede: [],
+      tratti: [{ pts: [{ x: 0, y: 0 }, { x: 3, y: 4 }], aperto: false, origine: "dxf" }] };
+    const copia = g.istantaneaProgetto(D), r = g.daIstantanea(copia);
+    eq(r, { holes: D.holes, profilo: D.profilo, piede: D.piede, tratti: D.tratti }, "andata e ritorno: identico");
+    r.holes[0].x = 50; r.tratti[0].pts[0].x = 50;
+    eq([copia.holes[0].x, copia.tratti[0].pts[0].x], [1, 0],
+      "il progetto rimesso è nuovo: modificarlo non rovina la copia, che può servire di nuovo («Ripristina»)");
+    eq(g.daIstantanea({ tratti: [{ aperto: 1 }] }), { holes: [], profilo: [], piede: [], tratti: [{ aperto: true, pts: [] }] },
+      "un elenco mancante diventa vuoto, un tratto senza punti ne ha zero, «aperto» è un sì o un no");
+  });
+
   test("Genesi · `vnoise3`: lo stesso punto dà sempre lo stesso rumore", () => {
     /* è quello che rende la parete una parete: due pannelli adiacenti
        chiedono il rumore nello STESSO punto del mondo sul bordo comune, e se
@@ -27112,7 +27140,7 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        file che nessuno esegue. */
     const pag = senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
     /* 14/12: salite anche `spostamentoNelMondo` e `tintaFronte` (blocco G7b) — le domande sono le stesse */
-    const SALITE = ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc", "spostamentoNelMondo", "tintaFronte", "jitterGeo", "worldJitter"];
+    const SALITE = ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc", "spostamentoNelMondo", "tintaFronte", "jitterGeo", "worldJitter", "istantaneaProgetto", "daIstantanea"];
     for (const n of SALITE)
       ok(!new RegExp(`function\\s+${n}\\s*\\(`).test(pag),
          `${n}: nella pagina non c'è più una seconda dichiarazione`);
@@ -27139,7 +27167,7 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
       usate++;
       ok(elenco.includes(n), `${n}: la pagina lo usa e lo importa da genesi-data.js (${elenco.length} nomi nell'elenco)`);
     }
-    ok(usate >= 8, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
+    ok(usate >= 10, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
     /* la seconda domanda: che il modulo le esporti davvero coi nomi che la
        pagina importa — un import ESM di un nome inesistente non fa partire la
        pagina, e nessuna suite `node` se ne accorgerebbe */

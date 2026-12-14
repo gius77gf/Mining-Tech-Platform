@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Resta nella pagina `simulaPerforazione`, che legge lo stato del progetto
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, _rngDa, _gauss, _perc,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, _rngDa, _gauss, _perc,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -8145,11 +8145,9 @@ let d2AlignGuideX=null;   // 04/12: la stessa cosa sull'altro asse — l'`mx` de
    niente: niente da togliere dopo, perché non c'è mai stato messo. */
 let d2UndoStack=[], d2RedoStack=[];
 const D2_UNDO_MAX=40;
-function d2Snap(){ return { holes:D2.holes.map(h=>({...h})), profilo:D2.profilo.map(p=>({...p})), piede:D2.piede.map(p=>({...p})),
-  /* G47d — copia TUTTI i campi del tratto (spread), non solo pts/aperto:
-     un tratto importato porta anche `origine:'dxf'`, e una copia che
-     ricostruisse la forma a mano lo perderebbe al primo annulla. */
-  tratti:D2.tratti.map(t=>({ ...t, pts:t.pts.map(p=>({...p})) })) }; }
+/* la copia del progetto che «Annulla» conserva e quella che rimette: salite in `./genesi-data.js` (14/12,
+   `istantaneaProgetto` / `daIstantanea`), con le prove che la copia non condivide niente con l'originale. */
+function d2Snap(){ return istantaneaProgetto(D2); }
 function d2BtnSync(){
   const u=$('d2Undo'), r=$('d2Redo');
   if(u) u.disabled=!d2UndoStack.length;
@@ -8161,10 +8159,7 @@ function d2PushUndo(){
   d2RedoStack=[]; d2BtnSync();
 }
 function d2ApplySnap(s){
-  D2.holes=(s.holes||[]).map(h=>({...h}));
-  D2.profilo=(s.profilo||[]).map(p=>({...p}));
-  D2.piede=(s.piede||[]).map(p=>({...p}));
-  D2.tratti=(s.tratti||[]).map(t=>({ ...t, pts:(t.pts||[]).map(p=>({...p})), aperto:!!t.aperto }));
+  const _r=daIstantanea(s); D2.holes=_r.holes; D2.profilo=_r.profilo; D2.piede=_r.piede; D2.tratti=_r.tratti;
   D2.sel=-1; D2.selPrev=-1; D2.selPt=-1;
   /* ⛔ G56b (19/09, dal deep-pass QA su G48-G56) — Ctrl+Z premuto MENTRE
      il mouse è ancora giù su un trascinamento: `D2.holes`/`profilo`/
