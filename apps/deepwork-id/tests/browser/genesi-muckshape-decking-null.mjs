@@ -34,6 +34,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    `ritardiDellaScheda` invece di leggere `D2.ritardo` (la riga citata non esisteva più). Il difetto rimesso è lo
    stesso: la spalla e l'interasse presi grezzi da `D2`, senza la guardia. */
 const DIFETTI = [
+  /* 14/12 — la gittata del cumulo torna a stimarsi su una carica che non c'è (consumo specifico 0,35 «tipico») */
+  ["apps/genesi/genesi-data.js",
+   `const gittataChe = !_hLeggibile ? 'la profondità dei fori non si legge' : (pf===null ? 'la carica per foro non si legge' : null);`,
+   `const gittataChe = null;`],
   /* ⏱️ 14/12 — riancorata nel modulo: `muckShape` è salita come `formaCumulo`, dove il progetto è `d` */
   ["apps/genesi/genesi-data.js",
    `  const _gm=measureGeom2D(d), _geoOk=(x)=>Number.isFinite(x)&&x>0;
@@ -144,6 +148,15 @@ dice(!!formaS && /non calcolabile/.test(formaS.val), "⛔ con l'interasse illegg
 await pg.evaluate(() => { window.__genesi.D2.B = 3.5; window.__genesi.D2.S = 4.1; window.__genesi.renderScheda2D(); });
 const formaRipristino = await leggiRiga("Forma cumulo");
 dice(!!formaRipristino && !/non calcolabile/.test(formaRipristino.val), "e rimettendo B/S leggibili il badge torna normale", formaRipristino);
+
+/* ── 4b. 14/12 — carica illeggibile: la forma resta, la gittata del cumulo non si inventa ── */
+await pg.evaluate(() => { window.__genesi.D2.kg = null; window.__genesi.renderScheda2D(); });
+const formaKg = await leggiRiga("Forma cumulo");
+dice(!!formaKg && !/non calcolabile/.test(formaKg.val) && /gittata del cumulo non calcolabile: la carica per foro non si legge/.test(formaKg.why) && !/baricentro avanzato/.test(formaKg.why),
+  "⛔ con la carica illeggibile: la forma del cumulo resta, ma niente «baricentro avanzato ~11 m» — la gittata dice perché non c'è", formaKg);
+await pg.evaluate(() => { window.__genesi.D2.kg = 24; window.__genesi.renderScheda2D(); });
+const formaKgOk = await leggiRiga("Forma cumulo");
+dice(!!formaKgOk && /baricentro avanzato ~\d+ m/.test(formaKgOk.why), "e con la carica leggibile il baricentro torna", formaKgOk);
 
 /* ── 5. Decking: carica illeggibile non deve dare «0 kg» accanto a «— kg» ── */
 await pg.evaluate(() => { window.__genesi.D2.decks = 2; window.__genesi.D2.kg = null; window.__genesi.renderScheda2D(); });

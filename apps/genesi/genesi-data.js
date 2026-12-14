@@ -3444,6 +3444,15 @@ export function formaCumulo(d, esplosivoDi, fattoreADi, calMuck){
      zero, per la stessa ragione del `pfN` del 3D: un cumulo disegnato al minimo
      su un dato mai letto è un «tranquillo» in figura. */
   const vol=B*S*Hb, pf=consumoSpecifico(d.kg, vol), vFace0=(calMuck&&calMuck.vFace0)||8;
+  /* ⛔ 14/12 — LA GITTATA DEL CUMULO NON SI STIMA SU UNA CARICA O UNA PROFONDITÀ CHE NON CI SONO. Misurato spostando
+     la funzione nel modulo: con la carica illeggibile `pf` è `null` e la riga qui sotto la sostituiva con 0,35 (un
+     consumo specifico «tipico»), e la scheda scriveva «baricentro avanzato ~11 m»; con la profondità illeggibile
+     `h0 = null/2` vale zero, e scriveva ~7 m. Forma e direzione dipendono solo da sequenza e ritardi, e restano; la
+     gittata e la velocità diventano `null` e la ragione si dice (`gittataChe`). Le formule non cambiano: cambia che
+     non partono su un dato assente. (La VOD a 3800 e le due costanti di calibrazione restano: sono debiti DICHIARATI,
+     contati in run-kpi.) */
+  const _hLeggibile = Hb!==null && Hb!=='' && Number.isFinite(+Hb) && +Hb>0;
+  const gittataChe = !_hLeggibile ? 'la profondità dei fori non si legge' : (pf===null ? 'la carica per foro non si legge' : null);
   const v0=vFace0*heaveFac*Math.sqrt(Math.max(0.3,(pf===null?0.35:pf)/0.35))*(B/Be);   // ancorata a heave (E_gas) + boost echelon B/Be
   const aDeg=(calMuck&&calMuck.throwAlphaDeg)||42, a=aDeg*Math.PI/180, g=9.81, h0=Hb/2;   // quota di partenza ~metà banco
   const L=(v0*Math.cos(a)/g)*(v0*Math.sin(a)+Math.sqrt(Math.pow(v0*Math.sin(a),2)+2*g*h0));
@@ -3459,7 +3468,9 @@ export function formaCumulo(d, esplosivoDi, fattoreADi, calMuck){
   else if(seq==='box'){ spreadLat='radiale'; phiDeg=0; dirTxt='radiale dal centro → cumulo compatto centrale'; }
   else if(seq==='riga'){ spreadLat='stretto'; phiDeg=0; dirTxt='simmetrico → lancio dritto in avanti, cumulo poco disteso'; }
   else { spreadLat='moderato'; phiDeg=Math.round(thetaDeg); dirTxt='asimmetrico verso il lato di partenza, baricentro ruotato di ~'+Math.round(thetaDeg)+'°'; }
-  return { calcolabile:true, theta:Math.round(thetaDeg), Be:+Be.toFixed(2), msmRow, v0:+v0.toFixed(1), L:+L.toFixed(1), SF, cls, formaTxt, spreadLat, phiDeg, dirTxt, seq };
+  return { calcolabile:true, theta:Math.round(thetaDeg), Be:+Be.toFixed(2), msmRow,
+           v0:gittataChe===null?+v0.toFixed(1):null, L:gittataChe===null?+L.toFixed(1):null, gittataChe,
+           SF, cls, formaTxt, spreadLat, phiDeg, dirTxt, seq };
 }
 
 /* ⛔ 14/12 — `datiPerSentinella` è salita dalla pagina (era il corpo di `_sentDati`): i numeri della

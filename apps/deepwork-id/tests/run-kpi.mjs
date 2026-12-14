@@ -27323,6 +27323,22 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(senzaRit.calcolabile, false, "un ritardo fra le file illeggibile: non calcolabile, niente 84 inventato");
   });
 
+  test("⛔ Genesi · `formaCumulo`: senza carica o senza profondità la gittata del cumulo NON si stima — la forma resta", () => {
+    const sano = genesi.formaCumulo(_dCum(), _eCum, _aCum, _cCum);
+    eq([sano.v0, sano.L, sano.gittataChe], [9.5, 13.6, null], "il progetto sano: gli stessi numeri di prima, alla cifra");
+    for (const [nome, o, perche] of [["carica illeggibile", { kg: null }, "la carica per foro non si legge"],
+                                      ["profondità assente", { prof: null }, "la profondità dei fori non si legge"],
+                                      ["profondità scritta male", { prof: "abc" }, "la profondità dei fori non si legge"]]) {
+      const r = genesi.formaCumulo(_dCum(o), _eCum, _aCum, _cCum);
+      eq([r.calcolabile, r.v0, r.L, r.gittataChe], [true, null, null, perche], `${nome}: niente «baricentro avanzato ~11 m» inventato, e la ragione`);
+      eq([r.formaTxt, r.msmRow, r.cls], [sano.formaTxt, sano.msmRow, sano.cls], `${nome}: forma e ms per metro restano (dipendono solo da sequenza e ritardi)`);
+    }
+    const zero = genesi.formaCumulo(_dCum({ kg: 0 }), _eCum, _aCum, _cCum);
+    ok(zero.L !== null && zero.L < sano.L, "una carica ZERO scritta è un dato (non un'assenza): la gittata si calcola, più corta");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("(_mk.L===null ? 'gittata del cumulo non calcolabile: '+_mk.gittataChe : 'baricentro avanzato ~'"), "e la scheda dice la ragione al posto del numero");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
