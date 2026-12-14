@@ -109,8 +109,8 @@ for (const [nome, q, attesa, segno] of CASI) {
   dice(rigaCsv === `Maglia;${attesa};${attesa}` && !/\b(null|undefined|NaN)\b/.test(csv),
     `⛔ ${nome}: nel file del confronto la riga è la stessa dello schermo, senza parole del codice`, rigaCsv, segno);
   if (nome === CASI[0][0])
-    dice(/^A \d{2}\/\d{2}\/\d{4} alle \d{2}:\d{2}$/.test(v.testaA) && /^B \d{2}\/\d{2}\/\d{4} alle \d{2}:\d{2}$/.test(v.testaB) && /^KPI;A \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\);B \(/.test(csv),
-      "in testa alle colonne la data dello scatto è scritta all'italiana («29/11/2026 alle 02:52»; prima: «2026-11-29 02:52») — nel file resta tecnica, di proposito", JSON.stringify([v.testaA, v.testaB, csv.split(/\r?\n/)[0]]), "data");
+    dice(/^A \d{2}\/\d{2}\/\d{4} alle \d{2}:\d{2}$/.test(v.testaA) && /^B \d{2}\/\d{2}\/\d{4} alle \d{2}:\d{2}$/.test(v.testaB) && /^\uFEFFKPI;A \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\);B \(/.test(csv),
+      "in testa alle colonne la data dello scatto è scritta all'italiana («29/11/2026 alle 02:52»; prima: «2026-11-29 02:52») — nel file resta tecnica, di proposito, e il file apre col segno UTF-8 che fa leggere gli accenti a Excel (decisione 36)", JSON.stringify([v.testaA, v.testaB, csv.split(/\r?\n/)[0]]), "data");
   await cx.close();
 }
 dice(tuttiErrori.length === 0, "nessun errore di pagina nei tre casi", tuttiErrori[0]);
