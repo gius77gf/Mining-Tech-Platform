@@ -4743,6 +4743,13 @@
   (`genesi-documenti-che-escono`, `genesi-foglio-pianta`, `genesi-legge-sito-referto`, `genesi-maglia-assente`,
   `genesi-numeri-tranquilli`, `genesi-foro-per-foro`, `genesi-colonna-progetto`, `csv-dimostrazione` 270/0).
 
+- [x] **Genesi — il giro completo dei banchi dopo le decisioni del 14/12** *(14/12)*
+  Tutte le 306 passate di Genesi, in quattro pezzi (un riavvio del contenitore e il limite delle due ore lo hanno
+  interrotto; si è ripreso con `--da=`): 1–8 e 9–268 su `4cdef179`, 270–306 su `b9cd2aeb`, e la 269 — tagliata a
+  metà dal limite — rifatta da sola. **Un solo KO vero, ed era il banco**: `genesi-confronto-impostazione` cercava il
+  CSV del confronto che comincia con «KPI;A», e dalla decisione 36 il file comincia col segno UTF-8. L'asserzione
+  adesso pretende il segno (più severa, non più permissiva); sana 8/0, controprova che cade. Nessun «non ho guardato».
+
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —
