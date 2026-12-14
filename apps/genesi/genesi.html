@@ -5897,8 +5897,26 @@ function sitoRender(){
   if($('sito-add')) $('sito-add').onclick=sitoAggiungi;
   if($('sito-usa')) $('sito-usa').onchange=(e)=>{ const st=sitoStore(); st.usa=!!e.target.checked; sitoSalva(st);
     toast(st.usa?'I calcoli usano la legge del tuo sito':'Torno alla stima da litologia'); if(typeof draw2D==="function") draw2D(); sitoRender(); };
+  /* ⛔ 14/12 — UN REFERTO SI ELIMINAVA CON UN TOCCO: niente conferma, niente annulla, nessun messaggio. Ma un referto è
+     una misura di campo, ed entra nella legge di sito, cioè nella vibrazione prevista al recettore: un tocco sbagliato
+     sulla ✕ di una riga stretta cambiava K e β in silenzio. Adesso lo stesso schema della volata salvata (`chiedi`
+     dice che cosa si perde, il bottone che distrugge è rosso) — e dopo la risposta il referto si RITROVA per contenuto,
+     non per posizione: fra la domanda e la risposta l'elenco può essere cambiato, e togliere la riga sbagliata sarebbe
+     peggio. Trovato con un censimento dei comandi che nessun banco premeva. */
   body.querySelectorAll('[data-sito-del]').forEach(b=>b.onclick=()=>{
-    const st=sitoStore(); st.punti.splice(+b.dataset.sitoDel,1); sitoSalva(st); if(typeof draw2D==="function") draw2D(); sitoRender(); });
+    const i=+b.dataset.sitoDel, p=(sitoStore().punti||[])[i]; if(!p) return;
+    const firma=JSON.stringify(p), nome=p.nome||('referto '+(i+1));
+    chiedi('Eliminare il referto?',
+      'Stai per eliminare <b>'+_rEsc(nome)+'</b> ('+_sitoNum(p.d)+' m · '+_sitoNum(p.w)+' kg/ritardo · '+_sitoNum(p.ppv)+' mm/s). '
+      + 'La legge di sito si ricalcola senza di lui. Non si può annullare.', 'Elimina', true)
+      .then(si=>{
+        if(!si) return;
+        const st=sitoStore(), j=(st.punti||[]).findIndex(q=>JSON.stringify(q)===firma);
+        if(j<0){ toast('Quel referto non c\'è più.'); sitoRender(); return; }
+        st.punti.splice(j,1); sitoSalva(st); if(typeof draw2D==="function") draw2D(); sitoRender();
+        toast('✓ Referto «'+nome+'» eliminato: la legge di sito è ricalcolata');
+      });
+  });
 }
 
 /* ⛔ 29/11 — UN REFERTO SCRITTO A MANO SI LEGGE COL LETTORE DI CASA, NON CON UNA SUA COPIA PIÙ DEBOLE. Misurato

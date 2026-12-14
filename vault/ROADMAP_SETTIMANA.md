@@ -4802,6 +4802,17 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — un referto della legge di sito si eliminava con un tocco: adesso chiede conferma** *(14/12)*
+  Trovato col censimento dei comandi senza `id`: l'unico che nessun banco premeva era la ✕ dei referti nella «Legge di
+  sito». Toglieva il referto subito, senza conferma, senza annulla e senza un messaggio — e un referto è una misura di
+  campo che entra nella legge di sito, cioè nella vibrazione prevista al recettore: un tocco sbagliato su una riga
+  stretta cambiava K e β in silenzio. Adesso lo stesso schema della volata salvata: la conferma dice quale referto si
+  perde (con distanza, carica e PPV) e che non si può annullare, il bottone che distrugge è rosso; dopo la risposta il
+  referto si ritrova per contenuto, non per posizione, e un messaggio dice che la legge è ricalcolata. Banco
+  `genesi-legge-sito-referto` allargato (+3, 11 prove: la conferma sta sopra la finestra e si tocca, «Annulla» non toglie
+  niente, «Elimina» toglie quello giusto); controprova con l'eliminazione immediata rimessa: cade (3 righe mirate su 3).
+  Scatto guardato.
+
 - [x] **Genesi — l'unico bottone che nessun banco premeva: «Leggi il consuntivo da Campo (organizzazione)»** *(14/12)*
   Censimento: dei 108 bottoni con un `id` nella pagina di Genesi, otto non erano nominati da nessun banco. Sette aprono
   un campo file, e quei campi i banchi li usano già (`fileIn`, `dxfImportFile`, `sigFile`, `sitoFile`, `meshIn`, e

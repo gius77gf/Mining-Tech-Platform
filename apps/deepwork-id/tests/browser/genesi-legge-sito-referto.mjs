@@ -30,6 +30,9 @@ const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, `    const r=gLeggi(id,{positivo:true});\n    if(!r.ok){ toast(messaggioNumero(r, nome, { min:r.min, max:r.max, unita }), 'err'); if($(id)) $(id).focus(); return; }`,
     `    const _v=$(id)?$(id).value:'', _n=_v===''?NaN:+String(_v).replace(',','.'), r={ ok:_n>0, valore:_n };\n    if(!r.ok){ toast('Servono distanza, carica per ritardo e PPV, tutte maggiori di zero'); return; }`],
+  /* 14/12 — il referto torna a sparire con un tocco, senza conferma */
+  [PAGINA, `    const i=+b.dataset.sitoDel, p=(sitoStore().punti||[])[i]; if(!p) return;\n`,
+    `    const i=+b.dataset.sitoDel, p=(sitoStore().punti||[])[i]; if(!p) return; { const st=sitoStore(); st.punti.splice(i,1); sitoSalva(st); sitoRender(); return; }\n`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -115,19 +118,38 @@ else {
   await pg.evaluate(() => document.getElementById("sitoExport").click()); const f = await dl, csv = f ? readFileSync(await f.path(), "utf8").split(/\r?\n/).filter(Boolean) : null;
   if (!csv) nonMisurati.push("il file dei referti non è uscito");
   else dice(csv.length === 3 && /;1250;58;0\.9;/.test(csv[1]) && /;120;58\.5;6\.4;/.test(csv[2]), "nel file che esce ci sono i due referti, coi numeri che sono stati scritti", csv.slice(1).join(" ⏎ "));
+  /* ⛔ 14/12 — ELIMINARE UN REFERTO: era un tocco senza conferma, e un referto entra nella legge di sito */
+  const premiCroce = async () => { await pg.locator("#sitoModal [data-sito-del]").first().scrollIntoViewIfNeeded(); await pg.locator("#sitoModal [data-sito-del]").first().click(); await pg.waitForTimeout(300); };
+  const finestra = () => pg.evaluate(() => { const m = document.getElementById("modal"), t = document.getElementById("modal-title"), c = document.getElementById("modal-body");
+    const bt = [...document.querySelectorAll("#modal-foot .mbtn")].find((x) => /Elimina/.test(x.textContent));
+    let sopra = false; if (bt) { const r = bt.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); sopra = !!e && (e === bt || bt.contains(e)); }
+    return { aperta: !!m && m.classList.contains("show"), titolo: t ? t.textContent : "", corpo: c ? c.innerText : "", sopra }; });
+  await premiCroce();
+  const w = await finestra();
+  dice(w.aperta && /Eliminare il referto/.test(w.titolo) && /1\.250 m · 58 kg\/ritardo · 0,9 mm\/s/.test(w.corpo) && /Non si può annullare/.test(w.corpo) && w.sopra,
+    "⛔ la ✕ di un referto chiede conferma, dice QUALE referto si perde, e il bottone «Elimina» sta sopra la finestra della legge (si può toccare)", JSON.stringify(w), "conferma");
+  await pg.evaluate(() => { const a = [...document.querySelectorAll("#modal-foot .mbtn")].find((x) => /Annulla/.test(x.textContent)); if (a) a.click(); });
+  await pg.waitForTimeout(300);
+  dice((await punti()).length === 2, "«Annulla»: i due referti restano", JSON.stringify(await punti()), "conferma");
+  await premiCroce();
+  await pg.evaluate(() => { const t = document.getElementById("toast"); if (t) t.textContent = ""; const e = [...document.querySelectorAll("#modal-foot .mbtn")].find((x) => /Elimina/.test(x.textContent)); if (e) e.click(); });
+  await pg.waitForTimeout(500);
+  const dopo = await punti(), tst = await pg.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
+  dice(dopo.length === 1 && JSON.stringify(dopo[0]) === "[120,58.5,6.4]" && /eliminato: la legge di sito è ricalcolata/.test(tst),
+    "«Elimina»: va via QUEL referto (1250 m) e resta l'altro, e lo dice", JSON.stringify({ dopo, tst }));
 }
 dice(errori.length === 0, "nessun errore di pagina digitando", errori[0]);
 
-const ATTESE = 8;
+const ATTESE = 11;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato referti a mano nella Legge di sito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 referti digitati, il file, gli errori)`);
+console.log(`\nRisultato referti a mano nella Legge di sito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 referti digitati, il file, 3 sull'eliminazione, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["migliaia", "nome"];
+  const VOLUTI = ["migliaia", "nome", "conferma"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
