@@ -542,6 +542,8 @@ const BANCHI = [
   ['ritaglio del visore (Genesi) · controprova', 'genesi-visore-ritaglio.mjs', ['--controprova'], true],
   ['il visore del rilievo si apre senza rete anche la prima volta (Genesi)', 'genesi-visore-senza-rete.mjs', []],
   ['visore senza rete (Genesi) · controprova', 'genesi-visore-senza-rete.mjs', ['--controprova'], true],
+  ['una colonna incollata nella tabella dei fori riempie i fori sotto (Genesi)', 'genesi-tabella-incolla.mjs', []],
+  ['colonna incollata nella tabella dei fori (Genesi) · controprova', 'genesi-tabella-incolla.mjs', ['--controprova'], true],
   ["nella scheda di verifica di Genesi i fori nominati si toccano e portano al foro", 'genesi-scheda-al-foro.mjs', []],
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],

@@ -1758,7 +1758,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, costantiPpvLitologia, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -8495,6 +8495,41 @@ function applicaValoreForo(indici, campo, testo){
     ? (chi+': '+nome+' di nuovo '+quel+' del progetto ('+prog+')')
     : (chi+': '+nome+' '+_valForoTx(campo, es.valore)+' — non più '+quel+' del progetto ('+prog+')'))+_capAvviso, _capDopo.length?'err':undefined);
 }
+/* ⏱️ 14/12 — INCOLLARE UNA COLONNA DA UN FOGLIO DI CALCOLO (decisione 96). Più righe incollate nella cella di un foro
+   vanno a quel foro e a quelli SOTTO, nell'ordine in cui la tabella li mostra; ogni valore passa dalla stessa regola
+   della cella singola, e se uno solo non si può applicare non cambia niente (il messaggio dice quale riga). Un passo
+   solo da annullare. Un valore solo incollato non passa di qui: resta il gesto di sempre (si incolla e si conferma). */
+function incollaColonnaForo(cella, testo){
+  const campo=cella.dataset.campo, pz=righeIncollate(testo);
+  if(pz.valori.length<2) return false;
+  if(_foriBloccatiDetto()) return true;
+  const v=_VAL_FORO.find(x=>x[0]===campo); if(!v) return false;
+  const L=LIMITI_PER_FORO[campo], nome=v[2];
+  const celle=[...$('ft-corpo').querySelectorAll('[data-campo="'+campo+'"]')], da=celle.indexOf(cella);
+  if(da<0) return false;
+  const indici=celle.slice(da).map(c=>+c.dataset.i);
+  const valori=[];
+  for(let k=0;k<pz.valori.length && k<indici.length;k++){
+    const r=gEsito(pz.valori[k], L);
+    if(!r.ok && !r.vuoto){ toast('Riga '+(k+1)+' di quelle incollate: '+messaggioNumero(r, L.nome, L)+' Non è cambiato niente.','err'); return true; }
+    valori.push(r.vuoto?null:r.valore);
+  }
+  const es=foriConColonna(D2.holes, indici, campo, valori, D2);
+  /* le righe oltre l'ultimo foro non sono state lette (non c'è un foro a cui darle): si contano qui, sul testo incollato */
+  const avanzati=Math.max(0, pz.valori.length-indici.length);
+  if(es.motivo==='borraggio-oltre-il-foro'){ toast('Riga '+(es.riga+1)+' di quelle incollate: '+_borraggioTroppoLungo([es.foro], es.corti)+' Non è cambiato niente.','err'); return true; }
+  if(es.motivo){ toast('Riga '+(es.riga+1)+' di quelle incollate: '+L.nome+' fuori dai limiti. Non è cambiato niente.','err'); return true; }
+  if(!es.toccati){ toast(es.applicati+' fori: '+nome+' già così'); return true; }
+  d2PushUndo(); D2.holes=es.fori;
+  computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo(); tabellaForiDaRifare();
+  const usati=indici.slice(0, es.applicati), cap=capienzaD2().nonEntra.filter(q=>usati.includes(q.i));
+  toast('Incollat'+(es.applicati===1?'o un valore':'i '+es.applicati+' valori')+' di '+nome+' dal '+_chiFori([usati[0]]).toLowerCase()+' in giù'
+    +(avanzati ? ' — '+avanzati+' '+plurale(avanzati,'riga resta','righe restano')+' fuori: non ci sono altri fori sotto' : '')
+    +(pz.colonne>1 ? ' — delle colonne copiate si usa solo la prima' : '')
+    +(cap.length ? ' — ⚠ '+cap.length+' '+plurale(cap.length,'foro ha','fori hanno')+' ora una carica che non entra' : ''),
+    (cap.length||avanzati||pz.colonne>1)?'err':undefined);
+  return true;
+}
 function valoriForoCollega(indici){
   for(const [campo,id] of _VAL_FORO){
     const el=$(id); if(el) el.onchange=()=>applicaValoreForo(indici, campo, el.value);
@@ -10235,6 +10270,10 @@ for(const id of ['scr-design','params']){ const el=$(id); if(el) for(const ev of
 if($('ft-apri')) $('ft-apri').addEventListener('click', ()=>{ $('ft-apri').setAttribute('aria-expanded', String(!$('ft-sec').classList.contains('closed'))); renderTabellaFori(); });
 if($('ft-corpo')){
   $('ft-corpo').addEventListener('change', e=>{ const t=e.target; if(t && t.dataset && t.dataset.campo) applicaValoreForo([+t.dataset.i], t.dataset.campo, t.value); });
+  /* 14/12 — una colonna incollata riempie i fori sotto (`incollaColonnaForo`); un valore solo resta il gesto di sempre */
+  $('ft-corpo').addEventListener('paste', e=>{ const t=e.target; if(!t || !t.dataset || !t.dataset.campo) return;
+    const testo=(e.clipboardData||window.clipboardData||{getData:()=>''}).getData('text');
+    if(incollaColonnaForo(t, testo)){ e.preventDefault(); t.value=t.defaultValue; } });
   /* ⏱️ 11/12 — ESC ABBANDONA LA MODIFICA, COME NEI PROGRAMMI DI RIFERIMENTO. Misurato premendo: scritto «99» in una
      cella e premuto Esc, il «99» restava lì, e al primo tocco altrove il `change` lo APPLICAVA — il contrario di
      quello che Esc vuol dire. Nei programmi di riferimento (ricerca «Tabella dei fori nei concorrenti»: in DataBlast

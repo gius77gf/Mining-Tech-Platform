@@ -5799,6 +5799,28 @@ test("kpiFrom: col quarto argomento il conto è onesto e si scompone", () => {
 // sola lettura è possibile (una densità di 1500 t/m³ non esiste) si risolve; se
 // entrambe stanno nei limiti, l'app si FERMA e mostra le due letture invece di
 // scegliere. Questi test proteggono quella scelta.
+test("Genesi: righeIncollate e foriConColonna — una colonna incollata nella tabella dei fori (14/12, decisione 96)", () => {
+  /* il testo degli appunti: una riga per valore, la riga vuota in coda (Excel) non conta, di più colonne la prima */
+  eq(JSON.stringify(genesi.righeIncollate("70,5\r\n71\r\n72\r\n")), JSON.stringify({ valori: ["70,5", "71", "72"], colonne: 1 }), "colonna di Excel con l'a capo di Windows");
+  eq(JSON.stringify(genesi.righeIncollate("1\t2\n3\t4\t5")), JSON.stringify({ valori: ["1", "3"], colonne: 3 }), "più colonne: la prima, e si conta la più larga");
+  eq(JSON.stringify(genesi.righeIncollate("70\n\n72")), JSON.stringify({ valori: ["70", "", "72"], colonne: 1 }), "una riga vuota IN MEZZO resta: è un foro da rimettere al progetto");
+  eq(JSON.stringify(genesi.righeIncollate(null)), JSON.stringify({ valori: [], colonne: 0 }), "niente");
+  const P = { kg: 60, prof: 10, stem: 2.2, diam: 102 };
+  const H = [{ id: "a", x: 0 }, { id: "b", x: 3 }, { id: "c", x: 6 }, { id: "d", x: 9 }];
+  let r = genesi.foriConColonna(H, [1, 2, 3], "kg", [70.5, 71, 72], P);
+  eq(JSON.stringify([r.motivo, r.applicati, r.avanzati, r.toccati, r.fori.map((h) => h.kg ?? null)]), JSON.stringify([null, 3, 0, 3, [null, 70.5, 71, 72]]), "tre valori a tre fori, nell'ordine dato");
+  r = genesi.foriConColonna(H, [2, 3], "kg", [70, 71, 72], P);
+  eq(JSON.stringify([r.applicati, r.avanzati, r.fori.map((h) => h.kg ?? null)]), JSON.stringify([2, 1, [null, null, 70, 71]]), "più valori che fori: entrano i primi, il resto si conta");
+  r = genesi.foriConColonna(H, [0, 1], "stem", [2, 30], P);
+  eq(JSON.stringify([r.motivo, r.riga, r.foro, r.fori === H, r.applicati]), JSON.stringify(["fuori-limiti", 1, 1, true, 0]), "⛔ tutto o niente: la seconda riga fuori dai limiti non lascia la prima applicata");
+  const conProf = [{ id: "a", x: 0, prof: 3 }, { id: "b", x: 3 }];
+  r = genesi.foriConColonna(conProf, [1, 0], "stem", [2, 4], P);
+  eq(JSON.stringify([r.motivo, r.riga, r.foro]), JSON.stringify(["borraggio-oltre-il-foro", 1, 0]), "il borraggio più lungo del foro si ferma e dice quale riga");
+  r = genesi.foriConColonna([{ id: "a", kg: 80 }, { id: "b" }], [0, 1], "kg", [null, 60], P);
+  eq(JSON.stringify([r.toccati, r.fori.map((h) => h.kg ?? null)]), JSON.stringify([1, [null, null]]), "un vuoto rimette il foro al progetto; uguale al progetto non conta come proprio");
+  eq(genesi.foriConColonna(H, [7, -1, 1.5], "kg", [70], P).applicati, 0, "indici che non sono fori: niente");
+});
+
 test("numeroScritto: uno spazio dentro il numero vale solo fra gruppi di tre cifre — una colonna incollata non è un numero (14/12)", async () => {
   const sh = await import("../../../shared/deepwork-id-client/dw-shell.js");
   const v = (t) => { const r = sh.numeroScritto(t, { decimali: 6 }); return r.ok ? r.valore : r.motivo; };

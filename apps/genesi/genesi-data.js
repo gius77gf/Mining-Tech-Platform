@@ -3306,6 +3306,39 @@ export function foriConValoreProprio(holes, indici, campo, valore, progetto){
   });
   return { fori: toccati ? fori : H, toccati, tornati, valore: v, segueProgetto: v === null, motivo: null };
 }
+/* ⏱️ 14/12 — INCOLLARE UNA COLONNA NELLA TABELLA DEI FORI (decisione 96, strada consigliata, decisa dal fondatore il
+   14/12: «procedi come meglio credi»). Chi tiene i valori in un foglio di calcolo ne copia una colonna e la incolla nella
+   cella del primo foro: i valori vanno ai fori SOTTO, nell'ordine in cui la tabella li mostra. L'unico programma di
+   riferimento che lo documenta è l'editor di tabelle di Datamine (Ctrl+V incolla, letto: research_notes/Tabella dei
+   fori nei concorrenti/tastiera-e-appunti.md).
+   `righeIncollate` spezza il testo degli appunti: una riga per valore (le righe vuote in CODA non contano: Excel ne
+   aggiunge una); di ogni riga si tiene la PRIMA cella, e si conta quante celle aveva la riga più larga — chi ha copiato
+   più colonne lo deve sapere, perché qui se ne incolla una sola. */
+export function righeIncollate(testo){
+  const righe = String(testo == null ? '' : testo).replace(/\r\n?/g, '\n').split('\n');
+  while (righe.length && righe[righe.length - 1].trim() === '') righe.pop();
+  let colonne = righe.length ? 1 : 0;
+  const valori = righe.map((r) => { const c = r.split('\t'); colonne = Math.max(colonne, c.length); return c[0].trim(); });
+  return { valori, colonne };
+}
+/* e `foriConColonna` applica i valori uno per foro, nell'ordine dato, con la STESSA regola della cella singola
+   (`foriConValoreProprio`: limiti, «uguale al progetto = segue il progetto», borraggio mai oltre il foro). Tutto o
+   niente: al primo valore che non si può applicare si ferma e dice QUALE riga, così la tabella non resta a metà. Un
+   valore vuoto (`null`) rimette quel foro al progetto, come cancellare la cella. I valori oltre l'ultimo foro non
+   entrano, e si contano. */
+export function foriConColonna(holes, indici, campo, valori, progetto){
+  const H = Array.isArray(holes) ? holes : [];
+  const V = Array.isArray(valori) ? valori : [];
+  const I = (Array.isArray(indici) ? indici : []).filter((i) => Number.isInteger(i) && i >= 0 && i < H.length);
+  const n = Math.min(V.length, I.length);
+  let fori = H, toccati = 0;
+  for (let k = 0; k < n; k++){
+    const es = foriConValoreProprio(fori, [I[k]], campo, V[k], progetto);
+    if (es.motivo) return { fori: H, toccati: 0, applicati: 0, avanzati: 0, motivo: es.motivo, riga: k, foro: I[k], corti: es.corti || 0 };
+    fori = es.fori; toccati += es.toccati;
+  }
+  return { fori, toccati, applicati: n, avanzati: Math.max(0, V.length - I.length), motivo: null, riga: null, foro: null };
+}
 /* «torna ai valori del progetto»: via TUTTI i valori propri dei fori scelti, in un colpo */
 export function foriSenzaValoriPropri(holes, indici, progetto){
   const H = Array.isArray(holes) ? holes : [];
