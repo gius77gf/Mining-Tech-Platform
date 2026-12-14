@@ -27223,6 +27223,49 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        "con la colonna «esito» e nessun colpo cieco, l'avviso sulla colonna mancante non c'è");
   });
 
+  /* ⛔ 14/12 — `istantaneaVolata` è salita dalla pagina (era `volSnapshot`): l'oggetto che si salva nello storico. */
+  const _dVol = () => ({ B: 3, S: 3.5, file: 2, perRow: 3, kg: 60, prof: 12,
+    holes: [{ id: "f1-1", mx: 0, my: 3, kg: 70, tMano: 42 }, { id: "f1-2", mx: 3.5, my: 3 }],
+    profilo: [{ x: 0, y: 0 }], piede: [], tratti: [{ pts: [{ x: 1, y: 1 }], aperto: true }] });
+
+  test("Genesi · `istantaneaVolata`: id, nome, data e autore vengono da chi la chiama — l'orologio non è nascosto dentro", () => {
+    const s = genesi.istantaneaVolata(_dVol(), "Volata prova", () => null, { uid: "u1", email: "a@b" }, 1700000000000, "2026-12-14 21:00");
+    eq([s.id, s.nome, s.data, s.autore], ["v1700000000000", "Volata prova", "2026-12-14 21:00", { uid: "u1", email: "a@b" }], "id dall'istante, data dal timbro, autore dall'utente");
+    eq(genesi.istantaneaVolata(_dVol(), "x", () => null, null, 1, "t").autore, null, "⛔ senza nessuno collegato l'autore è `null`, non un nome inventato");
+    eq(genesi.istantaneaVolata(_dVol(), "x", () => null, { uid: "u1" }, 1, "t").autore, { uid: "u1", email: null }, "un'email assente resta `null`");
+  });
+
+  test("⛔ Genesi · `istantaneaVolata`: i fori portano i LORO valori, e la volata salvata non segue le modifiche dopo", () => {
+    const d = _dVol(), s = genesi.istantaneaVolata(d, "x", () => null, null, 1, "t");
+    eq(s.design.holes, [{ id: "f1-1", mx: 0, my: 3, tMano: 42, kg: 70 }, { id: "f1-2", mx: 3.5, my: 3, tMano: null }],
+       "il foro con la carica sua la porta (70 kg); il ritardo a mano c'è o è `null`, mai assente");
+    eq(s.design.tratti, [{ pts: [{ x: 1, y: 1 }], aperto: true }], "i tratti disegnati si salvano");
+    d.holes[0].mx = 99; d.tratti[0].pts[0].x = 99; d.B = 9;
+    eq([s.design.holes[0].mx, s.design.tratti[0].pts[0].x, s.design.B], [0, 1, 3], "spostando dopo un foro, un tratto o la spalla, la volata salvata resta com'era");
+  });
+
+  test("⛔ Genesi · `istantaneaVolata`: ogni campo che la volata dichiara viene davvero salvato (chiesto alla funzione, non al sorgente)", () => {
+    /* un progetto in cui OGNI campo vale qualcosa: quello che la funzione non copia non arriva nel `design` */
+    const base = _dVol();
+    const d = new Proxy(base, { get: (t, k) => (k in t ? t[k] : (typeof k === "string" ? 7 : undefined)) });
+    const salvati = Object.keys(genesi.istantaneaVolata(d, "x", () => null, null, 1, "t").design);
+    const mancanti = Object.keys(genesi.CAMPI_VOLATA).filter((k) => !salvati.includes(k));
+    eq(mancanti, [], `i ${Object.keys(genesi.CAMPI_VOLATA).length} campi dichiarati arrivano nella volata salvata (${salvati.length} chiavi)`);
+    /* e non solo i campi numerici: il `design` è il FORMATO del file che si riapre. Una chiave che sparisce da qui è un dato
+       perso alla riapertura senza nessun errore — è successo a `errColl`/`dev` e a direzione e costi (i due banchi
+       «…-non-persistono-su-apri»). Aggiungere una chiave vuol dire aggiungerla qui: è una decisione, non un incidente. */
+    eq(salvati, ["B", "S", "file", "perRow", "diam", "prof", "kg", "kgAuto", "ritardo", "ritardoFila", "stem", "sub", "incl", "dir", "cPerf", "cExpl",
+      "cInnesco", "valMat", "errColl", "dev", "relLo", "relHi", "esplosivo", "innesco", "roccia", "ucs", "eMod", "frat", "bagnato", "acquaCol",
+      "presplit", "psSpacing", "psCharge", "sequenza", "recDist", "recNorma", "recFreq", "decks", "deckStem", "profilo", "piede", "holes", "tratti"],
+      "le 43 chiavi del progetto salvato, nell'ordine in cui si scrivono");
+  });
+
+  test("⛔ Genesi · `istantaneaVolata`: la riga per Home — dagli indicatori se ci sono, altrimenti i fori, mai «null»", () => {
+    eq(genesi.istantaneaVolata(_dVol(), "x", () => ({ nf: 6, qtot: 360, x50: 30 }), null, 1, "t").sintesi, genesi.sintesiVolata({ nf: 6, qtot: 360, x50: 30 }), "con gli indicatori: la riga di `sintesiVolata`");
+    eq(genesi.istantaneaVolata(_dVol(), "x", () => { throw new Error("rotto"); }, null, 1, "t").sintesi, "6 fori", "indicatori che non si calcolano: resta il conto dei fori (3 × 2)");
+    eq(genesi.istantaneaVolata({ ..._dVol(), perRow: null }, "x", () => null, null, 1, "t").sintesi.includes("null"), false, "⛔ una griglia illeggibile non scrive «null» nello storico");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -33601,10 +33644,13 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
        chiavi per il confronto A/B, `salvaVolata` ne salva trenta. Prendendo la
        prima che combacia, il confronto qui sotto girava su metà dei campi e
        diceva ok. Si prende la più lunga, e si dichiara quante ne ha viste. */
-    const righeSalva = [...srcG14.matchAll(/design:JSON\.parse\(JSON\.stringify\(\{([^}]*)\}\)\)/g)].map(m => m[1]);
+    /* ⏱️ 14/12 — la riga di `salvaVolata` è salita nel modulo con `istantaneaVolata` (dove il progetto si chiama `d`):
+       le righe si cercano nella pagina E nel modulo, e la chiave accetta tutt'e due i nomi */
+    const srcModG14 = _scG14(_rfG14(join(HERE, "../../genesi/genesi-data.js"), "utf8"));
+    const righeSalva = [...(srcG14 + "\n" + srcModG14).matchAll(/design:JSON\.parse\(JSON\.stringify\(\{([^}]*)\}\)\)/g)].map(m => m[1]);
     ok(righeSalva.length >= 2, `le righe che salvano un design si leggono (${righeSalva.length})`);
     const rigaSalva = righeSalva.sort((a, b) => b.length - a.length)[0] || "";
-    const chiaviSalvate = [...rigaSalva.matchAll(/(\w+):D2\.(\w+)/g)].map(m => m[1]);
+    const chiaviSalvate = [...rigaSalva.matchAll(/(\w+):(?:D2|d)\.(\w+)/g)].map(m => m[1]);
     ok(chiaviSalvate.length > 20, `la riga del salvataggio si legge (${chiaviSalvate.length} chiavi)`);
     const mancanti = Object.keys(gz14.CAMPI_VOLATA).filter(k => !chiaviSalvate.includes(k));
     eq(mancanti, [], "ogni campo dichiarato qui viene davvero salvato: " + mancanti.join(", "));
@@ -45275,7 +45321,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const guardie = (pag.match(/if\(_senzaPianta\('[^']*(?:\\'[^']*)*'(?:, '[^']+')?\)\) return;/g) || []).length;
     eq(guardie, 9, "nove comandi guardati: scheda CSV, piano di carico, DXF, piano d'innesco, report, apertura e invio per Sentinella, simulazione, scatto A/B");
     ok(/function _senzaPianta\(cosa, verbo\)\{ const m=nonEsceSenzaPianta\(D2\.magliaAssente, cosa, verbo\); if\(!m\) return false; toast\(m\); return true; \}/.test(pag), "e la guardia legge lo stato dalla stessa variabile che lo schermo mostra, e parla col toast di casa");
-    ok(/if\(D2\.magliaAssente\) sintesi='pianta non disegnabile — '\+fraseMagliaAssente\(D2\.magliaAssente\);/.test(pag), "⛔ e una volata salvata senza pianta lascia in Home «pianta non disegnabile — manca …», non «0 fori · 0 kg»");
+    /* ⏱️ 14/12 — la riga per Home si compone in `istantaneaVolata` (modulo): la si chiede alla funzione */
+    ok(genesi.istantaneaVolata({ magliaAssente: genesi.magliaAssenteMotivo(null, 3.5), holes: [], profilo: [], piede: [], tratti: [] }, "x", () => null, null, 0, "t").sintesi
+         === "pianta non disegnabile — " + genesi.fraseMagliaAssente(genesi.magliaAssenteMotivo(null, 3.5)), "⛔ e una volata salvata senza pianta lascia in Home «pianta non disegnabile — manca …», non «0 fori · 0 kg»");
   });
   test("⛔ Genesi · scalaTestoTela: un testo scritto sulla tela esce sullo schermo della misura scritta, non a un terzo", () => {
     eq(genesi.scalaTestoTela(960, 960), 1, "⛔ NEUTRALITÀ: tela mostrata alla sua misura, nessuna scala");
@@ -45301,7 +45349,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.fraseMagliaAssente("quota del banco"), "manca quota del banco", "un motivo che la tabella non conosce non viene ingoiato: si scrive com'è");
     /* la pagina: i tre punti che mostrano la ragione passano di qui, e nessuno stampa più lo stato nudo */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    eq((pag.match(/fraseMagliaAssente\(D2\.magliaAssente\)/g) || []).length, 3, "tre punti della pagina: la tela della pianta, la scheda, la riga per Home (i nove comandi passano da `nonEsceSenzaPianta`)");
+    /* ⏱️ 14/12 — la riga per Home è salita nel modulo con `istantaneaVolata`: due nella pagina, una nel modulo */
+    eq((pag.match(/fraseMagliaAssente\(D2\.magliaAssente\)/g) || []).length, 2, "due punti della pagina: la tela della pianta e la scheda (i nove comandi passano da `nonEsceSenzaPianta`)");
+    eq((readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8").match(/fraseMagliaAssente\(d\.magliaAssente\)/g) || []).length, 1, "e la riga per Home, nel modulo");
     eq(/manca '\s*\+\s*(?:_rEsc\()?D2\.magliaAssente/.test(pag), false, "⛔ e in nessun punto della pagina lo stato viene più incollato a «manca »");
     eq(/<span>Spalla <u class="uni">\(m\)<\/u><\/span><input[^>]*id="dB"/.test(pag) && /<span>Interasse <u class="uni">\(m\)<\/u><\/span><input[^>]*id="dS"/.test(pag), true, "⛔ e i due campi si chiamano davvero «Spalla» e «Interasse»: se un giorno cambiano nome, questa frase va cambiata con loro");
   });
@@ -45375,7 +45425,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/D2\._m=\{scale:scale\*kT, startX:startX\*kT, faceY:faceY\*kT, u:kT, vista:_vista\};/.test(pag), "e la mappatura per chi tocca porta con sé le misure della vista");
     eq((pag.match(/(?<!s)ritaglia\(\);/g) || []).length, (pag.match(/sritaglia\(\);/g) || []).length, "⛔ ogni ritaglio aperto viene chiuso: tanti `ritaglia()` quanti `sritaglia()`");
     ok(/D2\.magliaAssente=null;\n    d2Vista=\{ z:1, px:0, py:0 \};/.test(pag), "aprendo una volata la vista torna ferma");
-    eq(/vista|d2Vista/.test((pag.match(/function volSnapshot\([^]*?\n\}/) || [""])[0]), false, "⛔ e la vista NON entra nella volata salvata: non è un dato del progetto");
+    /* ⏱️ 14/12 — la volata salvata si compone in `istantaneaVolata` (modulo): si guarda lì, e se il corpo non si trova la
+       prova cade invece di guardare una stringa vuota (la riga della pagina adesso è lunga una riga) */
+    eq(/vista|d2Vista/.test((() => { const _m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8").match(/export function istantaneaVolata\([^]*?\n\}/); if (!_m || _m[0].length < 1500) throw new Error("il corpo di istantaneaVolata non si trova: la prova non guarderebbe niente"); return _m[0]; })()), false, "⛔ e la vista NON entra nella volata salvata: non è un dato del progetto");
     ok(/const due=\[\.\.\.d2Punt\.values\(\)\]; d2Due=d2Punt\.size===2 \? \{ a:\{\.\.\.due\[0\]\}, b:\{\.\.\.due\[1\]\}, v:\{\.\.\.d2Vista\} \} : null;/.test(pag), "⛔ il gesto a due dita comincia quando il secondo dito si posa, non al primo movimento");
     ok(/id="dvMeno"[^>]*aria-label="Rimpicciolisci la pianta"/.test(pag) && /id="dvPiu"[^>]*aria-label="Ingrandisci la pianta"/.test(pag) && /id="dvAdatta"/.test(pag), "i tre bottoni ci sono, coi loro nomi: il pizzico non è l'unica via");
   });
@@ -45605,7 +45657,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/if\(_nellaMic && _nellaMic\.has\(i\)\)\{\n      ctx\.save\(\); ctx\.strokeStyle='#ff8c1d';[^\n]*\n      ctx\.beginPath\(\); ctx\.arc\(cx,cy,17\.5\*rr,0,7\); ctx\.stroke\(\); ctx\.restore\(\); \}/.test(pag), "l'anello è il più largo di tutti (17,5) e segue il raggio del pallino come gli altri");
     ok(/<button type="button" id="dlMic" class="dl-tog" title="Cerchia i fori dei gruppi che arrivano alla carica massima per ritardo \(MIC\)[^"]*"><i><\/i>MIC<\/button>/.test(pag) && /if\(\$\('dlMic'\)\) \$\('dlMic'\)\.classList\.toggle\('on', !!D2\.micCerchi\);/.test(pag), "il bottone c'è, accanto agli altri livelli di lettura, e mostra se è acceso");
     ok(/: \('MIC '\+gnum\(_mm\.mic,1\)\+' kg — niente da cerchiare\. '\+_mm\.chi\)\)\); \}\);/.test(pag) && /\('MIC non calcolabile: '\+_mm\.che\+'\. Niente da cerchiare\.'\)/.test(pag), "⛔ acceso senza niente da cerchiare lo DICE, e dice perché: un livello acceso e vuoto sembrerebbe rotto");
-    eq(/micCerchi/.test((pag.match(/function volSnapshot\([^]*?\n\}/) || [""])[0]), false, "il bottone è un modo di guardare: non entra nella volata salvata");
+    eq(/micCerchi/.test((() => { const _m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8").match(/export function istantaneaVolata\([^]*?\n\}/); if (!_m || _m[0].length < 1500) throw new Error("il corpo di istantaneaVolata non si trova: la prova non guarderebbe niente"); return _m[0]; })()), false, "il bottone è un modo di guardare: non entra nella volata salvata");
   });
   test("⛔ Genesi · csvLeggeDiSito: il file della legge di sito lo compone il modulo, identico a quello che componeva la pagina", () => {
     const punti = [{ d: 300, w: 58, ppv: 6.4, nome: "Est", ts: "2026-08-06", fonte: "mano" }, { d: 120, w: 116, ppv: 22.5, nome: "=SUM(1+1)", ts: "", fonte: "csv" },
@@ -46675,7 +46727,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([genesi.sintesiVolata(null), genesi.sintesiVolata(undefined), genesi.sintesiVolata("x")], ["", "", ""], "senza numeri: stringa vuota — la pagina tiene la riga di ripiego, non una riga rotta");
     /* la pagina la chiama, e non compone più la riga da sé */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/const _sv=sintesiVolata\(computeKPI\(\)\); if\(_sv\) sintesi=_sv;/.test(pag), "volSnapshot prende la riga da `sintesiVolata`");
+    /* ⏱️ 14/12 — `volSnapshot` è salita nel modulo come `istantaneaVolata`: la riga si chiede alla funzione */
+    eq(genesi.istantaneaVolata({ perRow: 3, file: 2, holes: [], profilo: [], piede: [], tratti: [] }, "x", () => ({ nf: 6, qtot: 300, x50: 34 }), null, 0, "t").sintesi,
+       genesi.sintesiVolata({ nf: 6, qtot: 300, x50: 34 }), "volSnapshot prende la riga da `sintesiVolata`");
     ok(!/sintesi=_ricPlur\(k\.nf/.test(pag), "e la copia che la componeva nella pagina non c'è più");
   });
   test("⛔ Genesi · valoreProgettoDaFile: riaprendo un file di scambio il progetto NON è la media dei fori", () => {

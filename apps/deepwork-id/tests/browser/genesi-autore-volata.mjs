@@ -35,7 +35,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* IL DIFETTO DA RIMETTERE: `volSnapshot` torna a non scrivere `autore`, e
    Home torna a non mostrarlo — esattamente come prima del 19/09. */
 const DIFETTI = [
-  [`autore: (GDB.utente && GDB.utente.uid) ? { uid: GDB.utente.uid, email: GDB.utente.email || null } : null,\n`,
+  /* ⏱️ 14/12 — l'oggetto salvato lo compone `istantaneaVolata` nel modulo: lì l'utente arriva come argomento */
+  [`autore: (utente && utente.uid) ? { uid: utente.uid, email: utente.email || null } : null,\n`,
    ``],
   /* ⏱️ 28/11 — riancorata: la riga della Home la compone `rigaVolataSalvata` (nel modulo), che riceve la volata
      intera. Il difetto rimesso è lo stesso: la Home non mostra chi ha salvato. */
@@ -49,7 +50,7 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  if (CONTROPROVA && (p.endsWith("apps/genesi/genesi.html") || p.endsWith("apps/genesi/genesi-data.js"))) {
     let t = corpo.toString("utf8");
     for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
     corpo = Buffer.from(t, "utf8");

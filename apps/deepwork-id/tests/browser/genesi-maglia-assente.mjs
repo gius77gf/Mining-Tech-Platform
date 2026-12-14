@@ -56,8 +56,9 @@ const DIFETTI_DOCUMENTI = [
   ["apps/genesi/genesi.html",
    "function _senzaPianta(cosa, verbo){ const m=nonEsceSenzaPianta(D2.magliaAssente, cosa, verbo); if(!m) return false; toast(m); return true; }",
    "function _senzaPianta(cosa, verbo){ return false; }"],
-  ["apps/genesi/genesi.html",
-   "  if(D2.magliaAssente) sintesi='pianta non disegnabile — '+fraseMagliaAssente(D2.magliaAssente);\n", ""],
+  /* ⏱️ 14/12 — riancorata: la riga per Home la compone `istantaneaVolata` nel modulo */
+  ["apps/genesi/genesi-data.js",
+   "  if(d.magliaAssente) sintesi='pianta non disegnabile — '+fraseMagliaAssente(d.magliaAssente);\n", ""],
   /* 27/11 — la parola: la scheda torna a incollare lo STATO («burden») a «manca » */
   ["apps/genesi/genesi.html",
    "Pianta non disegnabile: '+_rEsc(fraseMagliaAssente(D2.magliaAssente))+'. Nessun foro",

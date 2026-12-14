@@ -3408,6 +3408,84 @@ const _numForo = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
    `daIstantanea` accetta una copia senza qualche elenco (vuoto) e un tratto senza punti: è più indulgente della riga
    che sostituisce, che su una copia vuota sarebbe morta — una copia vuota nella pila non nasce mai.
    ════════════════════════════════════════════════════════════════════════════════ */
+/* ⛔ 14/12 — `istantaneaVolata` è salita dalla pagina parola per parola (era `volSnapshot`): è
+   l'oggetto che si SALVA nello storico e con cui una volata si riapre. Riceve il progetto, gli
+   indicatori come funzione (per la riga di sintesi), l'utente collegato, e l'orologio — `adesso`
+   per l'id e `timbro` per la data — così una prova li può fissare. La pagina tiene `volSnapshot(nome)`. */
+export function istantaneaVolata(d, nome, kpiDi, utente, adesso, timbro){
+  /* `d.perRow*d.file` scritto a mano faceva **0 fori** con la griglia
+     illeggibile (`null*1` è zero), e questa sintesi finisce SALVATA nello
+     storico: «0 fori» si rilegge come una volata vuota. `foriDiProgetto`
+     risponde `null` e `conta` scrive «—». */
+  let sintesi=_ricPlur(foriDiProgetto(d.perRow, d.file),'foro','fori');
+  /* ⛔ Incollare la carica totale grezza a una stringa, quando è `null`, scrive
+     la PAROLA «null» — e questa
+     ⚠️ Il difetto è citato a parole e NON come codice di proposito: scritto
+     per esteso, il censimento che qui sotto pretende la sua assenza troverebbe
+     il proprio commento. È la trappola dell'esempio dentro il commento, in una
+     veste nuova — non rompe la sintassi, fa fallire un controllo.
+     stringa finisce SALVATA nello storico e riletta in Home mesi dopo, cioè è
+     un documento a tutti gli effetti. Con la carica totale non calcolabile la
+     sintesi lo dice, invece di scrivere «null kg» o un rassicurante «0 kg». */
+  /* la riga la compone `sintesiVolata` nel modulo (27/11), dove si prova: dice anche quanti
+     fori hanno valori loro, e «foro tipo» accanto alla X50 quando per qualcuno non è calcolata.
+     La trappola che questo punto ha già pagato due volte resta scritta là: un numero che
+     manca incollato a una stringa scrive la PAROLA, e questa riga si rilegge mesi dopo. */
+  try{ const _sv=sintesiVolata(kpiDi()); if(_sv) sintesi=_sv; }catch(e){}
+  /* una volata salvata senza la pianta (27/11): la riga che resta in Home non dice «0 fori ·
+     0 kg» — dice che la pianta non è disegnabile e che cosa manca */
+  if(d.magliaAssente) sintesi='pianta non disegnabile — '+fraseMagliaAssente(d.magliaAssente);
+  return { id:'v'+adesso, nome:nome,
+    data:timbro,
+    /* ⛔ 19/09, dalla ricerca continua: GDB.utente (uid+email di chi è
+       collegato) è già disponibile in modalità organizzazione ma non
+       veniva mai scritto su una volata salvata — in un'organizzazione
+       dove più persone condividono lo stesso ambiente, due volate
+       omonime salvate da persone diverse erano indistinguibili per
+       autore. `null` sul dispositivo locale, dove non c'è nessuno da
+       firmare (stesso principio di GDB.utente stesso). */
+    autore: (utente && utente.uid) ? { uid: utente.uid, email: utente.email || null } : null,
+    design:JSON.parse(JSON.stringify({B:d.B,S:d.S,file:d.file,perRow:d.perRow,diam:d.diam,prof:d.prof,kg:d.kg,kgAuto:d.kgAuto,ritardo:d.ritardo,ritardoFila:d.ritardoFila,stem:d.stem,sub:d.sub,incl:d.incl,
+      /* ⛔ 18/09, dal secondo giro di deep-pass: `dir` (direzione d'innesco,
+         decide `cd` in sequenzaSuMaglia e quindi il tDet di OGNI foro con
+         sequenza diagonale) e i quattro costi (cPerf/cExpl/cInnesco/valMat,
+         input veri del form — stessa card di B/S/diam) non erano MAI salvati
+         col progetto, stessa identica famiglia di `d.tratti` appena chiusa:
+         `Object.assign` su "Apri" non li tocca se il design non li porta,
+         quindi restavano quelli dell'ultima volata toccata in sessione. */
+      dir:d.dir,cPerf:d.cPerf,cExpl:d.cExpl,cInnesco:d.cInnesco,valMat:d.valMat,
+      /* ⛔ 18/09, dal terzo giro di deep-pass: stessa famiglia appena chiusa
+         per dir/costi — `errColl` (errore al colletto) e `dev` (deviazione),
+         stessa card di B/S/diam, alimentano `simulaPerforazione` e la riga
+         "Precisione di perforazione" della scheda validatori (rischio
+         proiezioni). Non erano MAI salvati: restavano quelli dell'ultima
+         volata toccata in sessione, apparendo sul progetto sbagliato. */
+      errColl:d.errColl,dev:d.dev,
+      /* ⛔ 18/09, dal deep-pass QA: stessa famiglia appena chiusa tre volte
+         oggi (tratti, poi dir/costi, poi errColl/dev) — `relLo`/`relHi` (la
+         finestra del relief, stessa card di errColl/dev) non erano MAI
+         salvati col progetto. Decidono la classe sv-bad/sv-warn/sv-ok della
+         riga "Relief per foro" nella Scheda Validatori (rischio blocchi,
+         picchi di vibrazione, proiezioni): un progetto B aperto dopo un
+         progetto A che aveva alzato la finestra ereditava la soglia di A,
+         classificando il rischio dei fori di B con la misura sbagliata,
+         senza nessun avviso. */
+      relLo:d.relLo,relHi:d.relHi,
+      esplosivo:d.esplosivo,innesco:d.innesco,roccia:d.roccia,ucs:d.ucs,eMod:d.eMod,frat:d.frat,bagnato:d.bagnato,acquaCol:d.acquaCol,presplit:d.presplit,psSpacing:d.psSpacing,psCharge:d.psCharge,sequenza:d.sequenza,recDist:d.recDist,recNorma:d.recNorma,recFreq:d.recFreq,decks:d.decks,deckStem:d.deckStem,profilo:d.profilo,piede:d.piede,
+      /* i FORI (05/09): id, posizione e il ritardo a mano. Niente tDet/seq/
+         relief, che si ricalcolano. Senza questa riga un foro tolto a mano
+         ricompariva alla riapertura. */
+      holes:(d.holes||[]).map(h=>({ id:h.id||null, mx:h.mx, my:h.my, tMano:(h.tMano!=null&&isFinite(h.tMano))?+h.tMano:null, ...valoriPropriDiForo(h) })),
+      /* I TRATTI (16/09, censimento a doppio punto di chiamata): `d2Snap`
+         (annulla/ripeti) li porta già, con tutto l'oggetto — un tratto
+         importato da DXF ha anche `origine:'dxf'`. Qui mancavano del tutto:
+         una volata salvata e riaperta perdeva in silenzio ogni riferimento
+         disegnato o importato, senza nessun avviso nel toast di "Apri" —
+         che pure elenca già i fori illeggibili e i cataloghi sconosciuti. */
+      tratti:d.tratti||[]})),
+    sintesi:sintesi };
+}
+
 export function istantaneaProgetto(d){
   return { holes:d.holes.map(h=>({...h})), profilo:d.profilo.map(p=>({...p})), piede:d.piede.map(p=>({...p})),
     tratti:d.tratti.map(t=>({ ...t, pts:t.pts.map(p=>({...p})) })) };

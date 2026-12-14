@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Dal 14/12 c'è anche `simulaPerforazioneDi`; nella pagina resta il legame
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, _gauss,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, _gauss,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -1754,7 +1754,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, bloccoSulBordo, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
-         unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, sintesiVolata, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
+         unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
@@ -6357,79 +6357,9 @@ document.querySelectorAll('#scr-home .card').forEach(c=> c.onclick=()=>setScreen
 /* ============ HOME = centro di comando (fondatore 25/07): storico volate,
    rilievi drone, ponte Deepwork ============ */
 /* `_lsGet`/`_lsSet` non ci sono più (unità 3): le cinque chiavi passano da GDB. */
-function volSnapshot(nome){
-  /* `D2.perRow*D2.file` scritto a mano faceva **0 fori** con la griglia
-     illeggibile (`null*1` è zero), e questa sintesi finisce SALVATA nello
-     storico: «0 fori» si rilegge come una volata vuota. `foriDiProgetto`
-     risponde `null` e `conta` scrive «—». */
-  let sintesi=_ricPlur(foriDiProgetto(D2.perRow, D2.file),'foro','fori');
-  /* ⛔ Incollare la carica totale grezza a una stringa, quando è `null`, scrive
-     la PAROLA «null» — e questa
-     ⚠️ Il difetto è citato a parole e NON come codice di proposito: scritto
-     per esteso, il censimento che qui sotto pretende la sua assenza troverebbe
-     il proprio commento. È la trappola dell'esempio dentro il commento, in una
-     veste nuova — non rompe la sintassi, fa fallire un controllo.
-     stringa finisce SALVATA nello storico e riletta in Home mesi dopo, cioè è
-     un documento a tutti gli effetti. Con la carica totale non calcolabile la
-     sintesi lo dice, invece di scrivere «null kg» o un rassicurante «0 kg». */
-  /* la riga la compone `sintesiVolata` nel modulo (27/11), dove si prova: dice anche quanti
-     fori hanno valori loro, e «foro tipo» accanto alla X50 quando per qualcuno non è calcolata.
-     La trappola che questo punto ha già pagato due volte resta scritta là: un numero che
-     manca incollato a una stringa scrive la PAROLA, e questa riga si rilegge mesi dopo. */
-  try{ const _sv=sintesiVolata(computeKPI()); if(_sv) sintesi=_sv; }catch(e){}
-  /* una volata salvata senza la pianta (27/11): la riga che resta in Home non dice «0 fori ·
-     0 kg» — dice che la pianta non è disegnabile e che cosa manca */
-  if(D2.magliaAssente) sintesi='pianta non disegnabile — '+fraseMagliaAssente(D2.magliaAssente);
-  return { id:'v'+Date.now(), nome:nome,
-    data:timbroLocale(),
-    /* ⛔ 19/09, dalla ricerca continua: GDB.utente (uid+email di chi è
-       collegato) è già disponibile in modalità organizzazione ma non
-       veniva mai scritto su una volata salvata — in un'organizzazione
-       dove più persone condividono lo stesso ambiente, due volate
-       omonime salvate da persone diverse erano indistinguibili per
-       autore. `null` sul dispositivo locale, dove non c'è nessuno da
-       firmare (stesso principio di GDB.utente stesso). */
-    autore: (GDB.utente && GDB.utente.uid) ? { uid: GDB.utente.uid, email: GDB.utente.email || null } : null,
-    design:JSON.parse(JSON.stringify({B:D2.B,S:D2.S,file:D2.file,perRow:D2.perRow,diam:D2.diam,prof:D2.prof,kg:D2.kg,kgAuto:D2.kgAuto,ritardo:D2.ritardo,ritardoFila:D2.ritardoFila,stem:D2.stem,sub:D2.sub,incl:D2.incl,
-      /* ⛔ 18/09, dal secondo giro di deep-pass: `dir` (direzione d'innesco,
-         decide `cd` in sequenzaSuMaglia e quindi il tDet di OGNI foro con
-         sequenza diagonale) e i quattro costi (cPerf/cExpl/cInnesco/valMat,
-         input veri del form — stessa card di B/S/diam) non erano MAI salvati
-         col progetto, stessa identica famiglia di `D2.tratti` appena chiusa:
-         `Object.assign` su "Apri" non li tocca se il design non li porta,
-         quindi restavano quelli dell'ultima volata toccata in sessione. */
-      dir:D2.dir,cPerf:D2.cPerf,cExpl:D2.cExpl,cInnesco:D2.cInnesco,valMat:D2.valMat,
-      /* ⛔ 18/09, dal terzo giro di deep-pass: stessa famiglia appena chiusa
-         per dir/costi — `errColl` (errore al colletto) e `dev` (deviazione),
-         stessa card di B/S/diam, alimentano `simulaPerforazione` e la riga
-         "Precisione di perforazione" della scheda validatori (rischio
-         proiezioni). Non erano MAI salvati: restavano quelli dell'ultima
-         volata toccata in sessione, apparendo sul progetto sbagliato. */
-      errColl:D2.errColl,dev:D2.dev,
-      /* ⛔ 18/09, dal deep-pass QA: stessa famiglia appena chiusa tre volte
-         oggi (tratti, poi dir/costi, poi errColl/dev) — `relLo`/`relHi` (la
-         finestra del relief, stessa card di errColl/dev) non erano MAI
-         salvati col progetto. Decidono la classe sv-bad/sv-warn/sv-ok della
-         riga "Relief per foro" nella Scheda Validatori (rischio blocchi,
-         picchi di vibrazione, proiezioni): un progetto B aperto dopo un
-         progetto A che aveva alzato la finestra ereditava la soglia di A,
-         classificando il rischio dei fori di B con la misura sbagliata,
-         senza nessun avviso. */
-      relLo:D2.relLo,relHi:D2.relHi,
-      esplosivo:D2.esplosivo,innesco:D2.innesco,roccia:D2.roccia,ucs:D2.ucs,eMod:D2.eMod,frat:D2.frat,bagnato:D2.bagnato,acquaCol:D2.acquaCol,presplit:D2.presplit,psSpacing:D2.psSpacing,psCharge:D2.psCharge,sequenza:D2.sequenza,recDist:D2.recDist,recNorma:D2.recNorma,recFreq:D2.recFreq,decks:D2.decks,deckStem:D2.deckStem,profilo:D2.profilo,piede:D2.piede,
-      /* i FORI (05/09): id, posizione e il ritardo a mano. Niente tDet/seq/
-         relief, che si ricalcolano. Senza questa riga un foro tolto a mano
-         ricompariva alla riapertura. */
-      holes:(D2.holes||[]).map(h=>({ id:h.id||null, mx:h.mx, my:h.my, tMano:(h.tMano!=null&&isFinite(h.tMano))?+h.tMano:null, ...valoriPropriDiForo(h) })),
-      /* I TRATTI (16/09, censimento a doppio punto di chiamata): `d2Snap`
-         (annulla/ripeti) li porta già, con tutto l'oggetto — un tratto
-         importato da DXF ha anche `origine:'dxf'`. Qui mancavano del tutto:
-         una volata salvata e riaperta perdeva in silenzio ogni riferimento
-         disegnato o importato, senza nessun avviso nel toast di "Apri" —
-         che pure elenca già i fori illeggibili e i cataloghi sconosciuti. */
-      tratti:D2.tratti||[]})),
-    sintesi:sintesi };
-}
+/* ⛔ l'oggetto della volata salvata è `istantaneaVolata` in `./genesi-data.js` (salita il 14/12) */
+function volSnapshot(nome){ return istantaneaVolata(D2, nome, computeKPI, GDB.utente, Date.now(), timbroLocale()); }
+
 /* 13/09 (G36, "Genesi continua a uscire dalla pagina"): `_puntiNuvola` è
    salita in genesi-data.js, parola per parola — non leggeva `D2`, il
    censimento statico la marcava legata a nove variabili per lo stesso falso

@@ -167,7 +167,8 @@ const DIFETTI = [
   // 9 · «Apri» che butta via i fori salvati e rigenera la maglia (com'era fino al 05/09)
   [`D2.holes=(_fd&&_fd.fori.length)?_fd.fori:[];`, `D2.holes=[];`],
   // 10 · e «Salva» che non li scrive
-  [`holes:(D2.holes||[]).map(h=>({ id:h.id||null,`, `holes:[].map(h=>({ id:h.id||null,`],
+  /* ⏱️ 14/12 — riancorata: la volata salvata la compone `istantaneaVolata` nel modulo, dove il progetto è `d` */
+  [`holes:(d.holes||[]).map(h=>({ id:h.id||null,`, `holes:[].map(h=>({ id:h.id||null,`],
   // 11 · G21 (17/09): la geometria del .volata.json letta e mai scritta
   [`SPALLA = valoreCampo(parseFloat(geom.spalla_m), SPALLA, 1.5, 8);`, ``],
   [`INTERASSE = valoreCampo(parseFloat(geom.interasse_m), INTERASSE, 1.5, 8);`, ``],
