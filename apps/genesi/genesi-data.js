@@ -921,9 +921,65 @@ export function sintesiConfrontoPerForo(c){
     pctInLinea: valutabili ? Math.round(ok / valutabili * 100) : null };
 }
 
+/* ⛔ 14/12 — `riconForiHtml` è salita dalla pagina (era `_riconForiHtml`, che leggeva
+   `D2.holes` e `_ricRighe`): riceve i fori del progetto e le righe del consuntivo. È un
+   pezzo che si compone ed esce a schermo, e prima nessuna prova ne leggeva il testo. */
+/* IL CONFRONTO FORO PER FORO (05/09): ogni foro del progetto APERTO accanto
+   alla sua riga del consuntivo. L'accoppiamento lo fa `confrontoPerForo` del
+   modulo, e la chiave usata si SCRIVE: per id quando piano e consuntivo lo
+   portano, per numero altrimenti — e per numero un foro tolto dopo l'export
+   sposta tutte le righe dopo di lui, quindi va detto. Un foro senza riga non
+   è «in linea»: è senza riga. */
+export function riconForiHtml(holes, righe){
+  if(!righe || !holes || !holes.length) return '';
+  const c=confrontoPerForo(holes, righe);
+  const ETI={ 'ok':['ok','in linea'], 'warn':['warn','fuori 10–25 %'], 'danger':['danger','oltre 25 %'],
+              'da-registrare':['mut','da registrare'], 'senza-riga':['mut','senza riga'] };
+  const b=(st)=>{ const e=ETI[st]||['mut',st]; return '<span class="ricamp-b '+e[0]+'">'+_rEsc(e[1])+'</span>'; };
+  /* TRE colonne, non sei: misurato a 320 px, sei colonne finivano oltre il
+     bordo del pannello (scarto e stato fuori vista, e uno scorrimento che
+     nessuno sa che c'è). Qui foro e id stanno insieme, progetto→reale in una
+     cella con lo scarto sotto, e il badge chiude la riga — la forma delle
+     liste del core (nome / dettaglio / badge). L'unità sta nell'intestazione,
+     una volta, dentro `.uni`: l'intestazione è in maiuscolo di stile e «kg»
+     non si scrive «KG». */
+  /* ⚠️ E poi DUE colonne, non tre: a 320 px il pannello della riconciliazione
+     lascia circa 230 px, e il badge di stato finiva tagliato sul bordo
+     (misurato con lo scatto: «FUORI 10–2», «SENZA RIGA» a metà). Il badge sta
+     sotto foro e id, i numeri a destra. */
+  /* 03/12 — la sintesi in testa, come nei programmi di riferimento: quanti in linea su quanti si possono giudicare; chi
+     non si può giudicare (da registrare, senza riga) si dice a parte e non entra nella percentuale */
+  const sx=sintesiConfrontoPerForo(c);
+  const sintesi=!sx ? '' : '<div class="ricamp-sx" id="ricamp-sx">'+(sx.valutabili
+      ? '<b>'+sx.ok+' su '+_ricPlur(sx.valutabili,'foro','fori')+'</b> in linea col progetto ('+sx.pctInLinea+' %)'
+        +(sx.warn||sx.danger?' · fuori 10–25 %: <b>'+sx.warn+'</b> · oltre 25 %: <b>'+sx.danger+'</b>':'')
+      : '<b>Nessun foro si può ancora giudicare</b>')
+    +(sx.daRegistrare||sx.senzaRiga?' · non '+((sx.daRegistrare+sx.senzaRiga)===1?'conta':'contano')+': '+[sx.daRegistrare?sx.daRegistrare+' da registrare':'', sx.senzaRiga?sx.senzaRiga+' senza riga':''].filter(Boolean).join(', '):'')
+    +'</div>';
+  let h='<div class="ricamp-fori"><div class="ricamp-fh">Foro per foro — progetto aperto contro consuntivo</div>'+sintesi
+    +'<div class="ricamp-ft">'
+    +'<div class="th">foro · id · stato</div><div class="th r">progetto → reale <u class="uni">kg</u></div>';
+  for(const x of c.righe){
+    h+='<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span><span class="st">'+b(x.stato)+'</span></div>'
+      +'<div class="r">'+(x.prog!=null?_ricKg(x.prog):'—')+' → '+(x.reale!=null?_ricKg(x.reale):'—')
+        +(x.scartoKg!=null?'<span class="sc" style="color:'+_ricColore(x.scartoPct)+'">'+_ricSegno(x.scartoKg)+' kg · '+_ricPct(x.scartoPct)+'</span>':'')+'</div>';
+  }
+  h+='</div>';
+  h+='<div class="ricamp-note">'
+    +(c.chiave==='id'
+      ? 'Accoppiati per <b>id del foro</b> — quello scritto nel piano di carico esportato da qui e tornato da Campo: un foro tolto o aggiunto dopo l\'export non sposta gli altri.'
+      : '⚠️ Accoppiati per <b>numero</b>, perché il consuntivo o il progetto non portano l\'id del foro (piano esportato prima del 05/09, o file scritto a mano): se un foro è stato tolto dopo l\'export, da quel foro in poi ogni riga finisce sul foro sbagliato senza nessun avviso.')
+    +(c.senzaRiga?' <b>'+_ricPlur(c.senzaRiga,'foro del progetto','fori del progetto')+'</b> senza riga nel consuntivo.':'')
+    +(c.orfane.length?' <b>'+_ricPlur(c.orfane.length,'riga del consuntivo','righe del consuntivo')+'</b> senza foro nel progetto aperto ('+c.orfane.slice(0,4).map(o=>_rEsc(o.idForo||('foro '+o.foro))).join(', ')+(c.orfane.length>4?'…':'')+').':'')
+    +(c.doppie.length?' Chiave ripetuta nel consuntivo: <b>'+c.doppie.map(_rEsc).join(', ')+'</b>.':'')
+    +(!c.misurabile?' Nessuna carica reale fra i fori accoppiati: gli stati dicono «da registrare», non «in linea».':'')
+    +'</div></div>';
+  return h;
+}
+
 /* ⏱️ 12/09 (unità 129), il "P1.1 residuo" di `docs/GENESI_ROADMAP_COMPETITOR.md`:
    Genesi SIMULA la deviazione dei fori (banda d'incertezza Monte-Carlo, sopra
-   in `simulaPerforazione` della pagina) ma non ha mai avuto modo di leggere
+   in `simulaPerforazioneDi`, salita dalla pagina il 14/12) ma non ha mai avuto modo di leggere
    una deviazione MISURATA — il rilievo che un boretrack produce dopo la
    perforazione vera. Legge un CSV con la deviazione del PIEDE rispetto al
    progetto (`dx_m`, `dy_m`, nel piano della pianta) e la abbina ai fori con

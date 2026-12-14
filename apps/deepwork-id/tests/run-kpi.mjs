@@ -27139,6 +27139,49 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        "nessuna linea col gradiente (riquadro alto zero: il browser non la dipinge), un rettangolo alto 2");
   });
 
+  /* ⛔ 14/12 — `riconForiHtml` è salita dalla pagina: la tabella foro per foro (progetto aperto contro consuntivo)
+     si componeva nella pagina e nessuna prova ne leggeva il testo. */
+  const _Hric = [{ id: "f1-1", mx: 0, my: 3 }, { id: "f1-3", mx: 7, my: 3 }, { id: "m1", mx: 10, my: 3 }];
+  const _Rric = [{ foro: 1, prog: 58, reale: 61, idForo: "f1-1" }, { foro: 2, prog: 58, reale: 70, idForo: "f1-2" }, { foro: 3, prog: 58, reale: 57, idForo: "f1-3" }];
+  const _testoRic = (h) => h.replace(/<[^>]+>/g, "");
+
+  test("Genesi · `riconForiHtml`: una riga per foro del progetto, coi chili e lo scarto che dice `confrontoPerForo`", () => {
+    const h = genesi.riconForiHtml(_Hric, _Rric);
+    eq((h.match(/<div class="r">/g) || []).length, 3, "tre fori nel progetto, tre righe (la riga orfana del consuntivo non diventa un foro)");
+    ok(_testoRic(h).includes("58 → 61+3 kg · +5,2%"), "il foro f1-1: progetto, reale e scarto, coi decimali italiani");
+    ok(_testoRic(h).includes("58 → 57−1 kg · −1,7%"), "f1-3 prende la SUA riga (57), non quella del foro cancellato (70)");
+    ok(/<b>3<\/b> <span class="mono">m1<\/span><span class="st"><span class="ricamp-b mut">senza riga<\/span><\/span><\/div><div class="r">— → —<\/div>/.test(h),
+       "il foro senza riga dice «senza riga» e due trattini, non uno zero");
+    ok(/<b>2 su 2 fori<\/b> in linea col progetto \(100 %\) · non conta: 1 senza riga/.test(h),
+       "la sintesi: 2 in linea su 2 giudicabili, e quello senza riga fuori dal conto, detto");
+    ok(/Accoppiati per <b>id del foro<\/b>/.test(h) && /<b>1 riga del consuntivo<\/b> senza foro nel progetto aperto \(f1-2\)/.test(h),
+       "dichiara la chiave usata, e la riga orfana per nome");
+  });
+
+  test("⛔ Genesi · `riconForiHtml`: per numero lo dice, e senza cariche reali non dice «in linea»", () => {
+    const n = genesi.riconForiHtml([{ mx: 0, my: 3 }, { mx: 3, my: 3 }], [{ foro: 1, prog: 58, reale: 80 }, { foro: 2, prog: 58 }]);
+    ok(/⚠️ Accoppiati per <b>numero<\/b>/.test(n), "senza id l'accoppiamento è per numero, e si avvisa");
+    ok(/<span class="ricamp-b danger">oltre 25 %<\/span>/.test(n) && /<span class="ricamp-b mut">da registrare<\/span>/.test(n),
+       "80 su 58 è oltre il 25%; la riga senza carica reale è «da registrare»");
+    const v = genesi.riconForiHtml(_Hric, [{ foro: 1, prog: 58, idForo: "f1-1" }]);
+    ok(/<b>Nessun foro si può ancora giudicare<\/b> · non contano: 1 da registrare, 2 senza riga/.test(v),
+       "nessuna carica reale: niente percentuale, e il plurale «contano»");
+    ok(/Nessuna carica reale fra i fori accoppiati/.test(v) && !/ricamp-b ok/.test(v), "e nessun foro dipinto «in linea»");
+  });
+
+  test("⛔ Genesi · `riconForiHtml`: senza consuntivo o senza fori non disegna niente, e l'id si scrive come testo", () => {
+    eq([genesi.riconForiHtml(_Hric, null), genesi.riconForiHtml([], _Rric), genesi.riconForiHtml(null, _Rric)], ["", "", ""],
+       "senza righe o senza fori: niente tabella (non una tabella vuota)");
+    const h = genesi.riconForiHtml([{ id: "<b>x</b>", mx: 0, my: 3 }], [{ foro: 1, prog: 58, reale: 58, idForo: "<b>x</b>" }]);
+    ok(h.includes("&lt;b&gt;x&lt;/b&gt;") && !h.includes("<b>x</b>"), "un id con dei segni di markup arriva come testo, non come codice");
+  });
+
+  test("⛔ Genesi · la tabella foro per foro vive in UN posto: la pagina la chiama e basta", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("function _riconForiHtml(){ return riconForiHtml(D2.holes, _ricRighe); }"), "la pagina passa i fori del progetto e le righe del consuntivo");
+    ok(/import\s*\{[^}]*\briconForiHtml\b[^}]*\}\s*from\s*['"]\.\/genesi-data\.js['"]/.test(pag), "e la importa dal modulo");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o

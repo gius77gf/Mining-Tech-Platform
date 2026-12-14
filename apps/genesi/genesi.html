@@ -1662,7 +1662,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    qui `riconStorico`, `riconSave`, `riconRender` e `_riconCampoHtml`, che
    leggono `localStorage`, il DOM o lo stato del progetto aperto. */
          _rEsc, rigaVolataSalvata, decimaliFedeli, _riconParseCampo, _riconRiassuntoCampo, riconDelta, csvRiconciliazione,
-         idForoNuovo, confrontoPerForo, foriDaDesign, caricaAutoSenzaConto, conCausaCarica,
+         idForoNuovo, foriDaDesign, caricaAutoSenzaConto, conCausaCarica,
 /* `campoMisurato` risponde alla stessa domanda per i DUE posti che rileggono un
    consuntivo già salvato — la riga di storico qui sotto e il CSV che esce
    dall'azienda — e sta nel modulo perché scritta due volte diventerebbe la
@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Dal 14/12 c'è anche `simulaPerforazioneDi`; nella pagina resta il legame
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, _gauss,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, _gauss,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -1758,7 +1758,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, sintesiConfrontoPerForo, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -5428,58 +5428,10 @@ function _riconCampoHtml(){
   h+=_riconForiHtml();
   return h+'</div>';
 }
-/* IL CONFRONTO FORO PER FORO (05/09): ogni foro del progetto APERTO accanto
-   alla sua riga del consuntivo. L'accoppiamento lo fa `confrontoPerForo` del
-   modulo, e la chiave usata si SCRIVE: per id quando piano e consuntivo lo
-   portano, per numero altrimenti — e per numero un foro tolto dopo l'export
-   sposta tutte le righe dopo di lui, quindi va detto. Un foro senza riga non
-   è «in linea»: è senza riga. */
-function _riconForiHtml(){
-  if(!_ricRighe || !D2.holes || !D2.holes.length) return '';
-  const c=confrontoPerForo(D2.holes, _ricRighe);
-  const ETI={ 'ok':['ok','in linea'], 'warn':['warn','fuori 10–25 %'], 'danger':['danger','oltre 25 %'],
-              'da-registrare':['mut','da registrare'], 'senza-riga':['mut','senza riga'] };
-  const b=(st)=>{ const e=ETI[st]||['mut',st]; return '<span class="ricamp-b '+e[0]+'">'+_rEsc(e[1])+'</span>'; };
-  /* TRE colonne, non sei: misurato a 320 px, sei colonne finivano oltre il
-     bordo del pannello (scarto e stato fuori vista, e uno scorrimento che
-     nessuno sa che c'è). Qui foro e id stanno insieme, progetto→reale in una
-     cella con lo scarto sotto, e il badge chiude la riga — la forma delle
-     liste del core (nome / dettaglio / badge). L'unità sta nell'intestazione,
-     una volta, dentro `.uni`: l'intestazione è in maiuscolo di stile e «kg»
-     non si scrive «KG». */
-  /* ⚠️ E poi DUE colonne, non tre: a 320 px il pannello della riconciliazione
-     lascia circa 230 px, e il badge di stato finiva tagliato sul bordo
-     (misurato con lo scatto: «FUORI 10–2», «SENZA RIGA» a metà). Il badge sta
-     sotto foro e id, i numeri a destra. */
-  /* 03/12 — la sintesi in testa, come nei programmi di riferimento: quanti in linea su quanti si possono giudicare; chi
-     non si può giudicare (da registrare, senza riga) si dice a parte e non entra nella percentuale */
-  const sx=sintesiConfrontoPerForo(c);
-  const sintesi=!sx ? '' : '<div class="ricamp-sx" id="ricamp-sx">'+(sx.valutabili
-      ? '<b>'+sx.ok+' su '+_ricPlur(sx.valutabili,'foro','fori')+'</b> in linea col progetto ('+sx.pctInLinea+' %)'
-        +(sx.warn||sx.danger?' · fuori 10–25 %: <b>'+sx.warn+'</b> · oltre 25 %: <b>'+sx.danger+'</b>':'')
-      : '<b>Nessun foro si può ancora giudicare</b>')
-    +(sx.daRegistrare||sx.senzaRiga?' · non '+((sx.daRegistrare+sx.senzaRiga)===1?'conta':'contano')+': '+[sx.daRegistrare?sx.daRegistrare+' da registrare':'', sx.senzaRiga?sx.senzaRiga+' senza riga':''].filter(Boolean).join(', '):'')
-    +'</div>';
-  let h='<div class="ricamp-fori"><div class="ricamp-fh">Foro per foro — progetto aperto contro consuntivo</div>'+sintesi
-    +'<div class="ricamp-ft">'
-    +'<div class="th">foro · id · stato</div><div class="th r">progetto → reale <u class="uni">kg</u></div>';
-  for(const x of c.righe){
-    h+='<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span><span class="st">'+b(x.stato)+'</span></div>'
-      +'<div class="r">'+(x.prog!=null?_ricKg(x.prog):'—')+' → '+(x.reale!=null?_ricKg(x.reale):'—')
-        +(x.scartoKg!=null?'<span class="sc" style="color:'+_ricColore(x.scartoPct)+'">'+_ricSegno(x.scartoKg)+' kg · '+_ricPct(x.scartoPct)+'</span>':'')+'</div>';
-  }
-  h+='</div>';
-  h+='<div class="ricamp-note">'
-    +(c.chiave==='id'
-      ? 'Accoppiati per <b>id del foro</b> — quello scritto nel piano di carico esportato da qui e tornato da Campo: un foro tolto o aggiunto dopo l\'export non sposta gli altri.'
-      : '⚠️ Accoppiati per <b>numero</b>, perché il consuntivo o il progetto non portano l\'id del foro (piano esportato prima del 05/09, o file scritto a mano): se un foro è stato tolto dopo l\'export, da quel foro in poi ogni riga finisce sul foro sbagliato senza nessun avviso.')
-    +(c.senzaRiga?' <b>'+_ricPlur(c.senzaRiga,'foro del progetto','fori del progetto')+'</b> senza riga nel consuntivo.':'')
-    +(c.orfane.length?' <b>'+_ricPlur(c.orfane.length,'riga del consuntivo','righe del consuntivo')+'</b> senza foro nel progetto aperto ('+c.orfane.slice(0,4).map(o=>_rEsc(o.idForo||('foro '+o.foro))).join(', ')+(c.orfane.length>4?'…':'')+').':'')
-    +(c.doppie.length?' Chiave ripetuta nel consuntivo: <b>'+c.doppie.map(_rEsc).join(', ')+'</b>.':'')
-    +(!c.misurabile?' Nessuna carica reale fra i fori accoppiati: gli stati dicono «da registrare», non «in linea».':'')
-    +'</div></div>';
-  return h;
-}
+/* ⛔ la tabella foro per foro (progetto aperto contro consuntivo) è `riconForiHtml` in
+   `./genesi-data.js`, accanto a `confrontoPerForo` — salita il 14/12. */
+function _riconForiHtml(){ return riconForiHtml(D2.holes, _ricRighe); }
+
 async function riconRender(){
   const k=computeKPI(), body=$('riconBody');
   /* ⛔ LA PPV PREVISTA SI PORTA DIETRO LA SUA BASE ANCHE QUI. `computeKPI`
