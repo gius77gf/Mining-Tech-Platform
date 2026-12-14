@@ -27182,6 +27182,47 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(/import\s*\{[^}]*\briconForiHtml\b[^}]*\}\s*from\s*['"]\.\/genesi-data\.js['"]/.test(pag), "e la importa dal modulo");
   });
 
+  /* ⛔ 14/12 — `riconCampoHtml` è salita dalla pagina: il riquadro del consuntivo di carico letto da Campo. */
+  const _CONS_RIC = "data;turno;foro;carica_prog_kg;carica_reale_kg;scarto_pct;squadra;operatore\n"
+    + "2026-07-29;A;1;12,5;14,0;12;Squadra Nord;M. Rossi\n2026-07-29;A;2;12,5;10,8;-13,6;Squadra Nord;M. Rossi\n"
+    + "2026-07-29;A;3;12,5;12,5;0;Squadra Nord;M. Rossi\n2026-07-29;A;4;12,5;;;Squadra Nord;M. Rossi\n"
+    + "2026-07-29;A;pippo;12,5;9,0;;Squadra Nord;M. Rossi\n";
+  const _campoRic = () => genesi._riconRiassuntoCampo(genesi._riconParseCampo(_CONS_RIC), "cons.csv");
+  const _testoCampo = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+  test("Genesi · `riconCampoHtml`: il consuntivo letto — chi, quando, quanti fori, chili e scostamenti", () => {
+    const t = _testoCampo(genesi.riconCampoHtml(_campoRic(), false, () => ({ nf: 4, qtot: 50 }), () => ""));
+    ok(t.includes("File cons.csv · volata del 29/07/2026 · turno A · registrata da M. Rossi (Squadra Nord)"), "intestazione: file, data italiana, turno, chi");
+    ok(t.includes("Fori con la carica registrata 3 / 4"), "3 fori registrati su 4: il quarto non ha la carica reale");
+    ok(t.includes("Carica reale totale 37,3 kg") && t.includes("Carica di progetto (stessi fori) 37,5 kg"), "i totali sugli STESSI fori");
+    ok(t.includes("Scostamento complessivo −0,2 kg (−0,5%)") && t.includes("Scostamento medio per foro 1,1 kg (8,5%)"), "scostamento complessivo e medio");
+    ok(t.includes("Il foro più lontano dal progetto è il 2 : 10,8 kg caricati sui 12,5 previsti, 1,7 kg in meno"), "il foro peggiore per nome");
+    ok(t.includes("Attenzione: 1 foro su 4 non ha la carica reale") && t.includes("Ho saltato 1 riga illeggibile"), "avvisi: il foro senza carica e la riga illeggibile");
+  });
+
+  test("⛔ Genesi · `riconCampoHtml`: il confronto col previsto solo quando è la stessa volata, e mai su un previsto che non c'è", () => {
+    const c = _campoRic();
+    const meta = _testoCampo(genesi.riconCampoHtml(c, false, () => ({ nf: 4, qtot: 50 }), () => ""));
+    ok(meta.includes("Reale contro il previsto di Genesi — volata a metà"), "con un foro non registrato il confronto col previsto non si fa");
+    const altra = _testoCampo(genesi.riconCampoHtml(c, false, () => ({ nf: 5, qtot: 62.5 }), () => ""));
+    ok(altra.includes("il progetto aperto adesso in Genesi ne ha 5 : potrebbe essere un’altra volata . Il confronto con il previsto qui sopra"),
+       "con un numero di fori diverso lo avvisa — e le righe del confronto stanno SOPRA l'avviso, non sotto");
+    const tutto = genesi._riconRiassuntoCampo(genesi._riconParseCampo(_CONS_RIC.split("\n").slice(0, 3).join("\n") + "\n"), "c.csv");
+    const senza = _testoCampo(genesi.riconCampoHtml(tutto, false, () => ({ nf: 2, qtot: null }), () => ""));
+    ok(senza.includes("Carica prevista da Genesi (progetto aperto) non calcolabile") && senza.includes("nessun previsto da confrontare"),
+       "un previsto illeggibile è «non calcolabile», e il confronto non si inventa");
+    const pieno = _testoCampo(genesi.riconCampoHtml(tutto, false, () => ({ nf: 2, qtot: 25 }), () => ""));
+    ok(pieno.includes("Reale contro il previsto di Genesi −0,2 kg (−0,8%)"), "stessa volata, tutti registrati: il confronto c'è");
+  });
+
+  test("Genesi · `riconCampoHtml`: la tabella foro per foro sta in fondo, e senza consuntivo non si chiama niente", () => {
+    let chiamate = 0;
+    const h = genesi.riconCampoHtml(_campoRic(), true, () => ({ nf: 4, qtot: 50 }), () => { chiamate++; return "<!--FORI-->"; });
+    ok(h.endsWith("<!--FORI--></div>") && chiamate === 1, "la tabella dei fori chiude il riquadro, chiamata una volta");
+    ok(!/Il file non porta la colonna «esito»/.test(genesi.riconCampoHtml({ ..._campoRic(), colonnaEsito: true, nMisfire: 0 }, false, () => ({ nf: 4, qtot: 50 }), () => "")),
+       "con la colonna «esito» e nessun colpo cieco, l'avviso sulla colonna mancante non c'è");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -49119,9 +49160,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(_gf.gdata("2026-09-05 22:49"), "05/09/2026 alle 22:49");
   });
   test("Genesi · la riconciliazione spiega la strada giusta per il modo: dall'organizzazione in live, dal file da soli", () => {
-    const pagina = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/GDB\.mode==='live'\s*\?\s*'Premi <b>«Leggi il consuntivo da Campo \(organizzazione\)»/.test(pagina), "in live la spiegazione nomina il bottone dell'organizzazione");
-    ok(/: 'In Campo premi <b>«Esporta consuntivo \(CSV\)»<\/b>, poi rileggi il file/.test(pagina), "da soli resta la strada del file");
+    /* ⏱️ 14/12 — il riquadro è salito nel modulo (`riconCampoHtml`): non si cerca più la frase nel sorgente, la si
+       fa dire alla funzione nei due modi, e si guarda che non chiami gli indicatori quando non c'è un consuntivo */
+    const nonChiamare = () => { throw new Error("senza consuntivo non si calcola niente"); };
+    const live = genesi.riconCampoHtml(null, true, nonChiamare, nonChiamare), file = genesi.riconCampoHtml(null, false, nonChiamare, nonChiamare);
+    ok(live.includes("Premi <b>«Leggi il consuntivo da Campo (organizzazione)»</b>") && !live.includes("Esporta consuntivo (CSV)"), "in live la spiegazione nomina il bottone dell'organizzazione");
+    ok(file.includes("In Campo premi <b>«Esporta consuntivo (CSV)»</b>, poi rileggi il file") && !file.includes("(organizzazione)»"), "da soli resta la strada del file");
   });
 }
 /* ===== fine passata Genesi, Home e riconciliazione (05/09) ===== */

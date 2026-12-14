@@ -977,6 +977,124 @@ export function riconForiHtml(holes, righe){
   return h;
 }
 
+/* ⛔ 14/12 — `riconCampoHtml` è salita dalla pagina parola per parola (era `_riconCampoHtml`):
+   il riquadro del consuntivo di carico letto da Campo — fori registrati, chili reali contro progetto,
+   scostamento, foro peggiore, avvisi, colpi mancati. Riceve il riassunto del consuntivo, se l'app è
+   collegata all'organizzazione, e due FUNZIONI (gli indicatori del progetto e la tabella foro per
+   foro) chiamate solo quando c'è un consuntivo, come nella pagina. Prima nessuna prova ne leggeva il testo. */
+export function riconCampoHtml(campo, live, kpiDi, foriDi){
+  if(!campo) return '<div class="ricamp">'
+    +'<div class="ricamp-h">Consuntivo di carico — da Campo</div>'
+    +'<div class="ricamp-sub">I chili davvero caricati il fochino li ha già registrati foro per foro in <b>Campo</b>: non c’è bisogno di ricopiarli qui. '+(live
+      ? 'Premi <b>«Leggi il consuntivo da Campo (organizzazione)»</b> qui in fondo: nessun file da esportare e rileggere. Il file (<b>«Importa consuntivo da Campo»</b>) resta per chi lavora altrove.'
+      : 'In Campo premi <b>«Esporta consuntivo (CSV)»</b>, poi rileggi il file con <b>«Importa consuntivo da Campo»</b> qui in fondo.')
+    +' Carica reale, fori effettivi e scostamento si riempiono da soli.<br>Pezzatura, PPV e gittata no: quelle si misurano in cava e restano da scrivere a mano.</div>'
+    +'</div>';
+  const c=campo, k=kpiDi();
+  const riga=(l,v,f,col)=>'<div class="l">'+l+'</div><div class="v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</div><div class="f">'+f+'</div>';
+  const chi=c.chi.length?c.chi.slice(0,3).map(_rEsc).join(', ')+(c.chi.length>3?' +'+(c.chi.length-3):''):'';
+  const sq=c.squadre.length?c.squadre.slice(0,2).map(_rEsc).join(', '):'';
+  const quando=(c.date.length?c.date.map(d=>_rEsc(_ricData(d))).join(', '):'data non indicata nel file')
+    +(c.turni.length?' · turno '+c.turni.map(_rEsc).join('/'):'');
+  let h='<div class="ricamp">'
+    +'<div class="ricamp-h">Consuntivo di carico — da Campo</div>'
+    +'<div class="ricamp-sub">'+(c.file?'File <b>'+_rEsc(c.file)+'</b> · ':'')+'volata del <b>'+quando+'</b>'
+      +(chi?' · registrata da <b>'+chi+'</b>':'')+(sq?' ('+sq+')':'')
+      +(chi?'':' · <i>il file non dice chi ha registrato le cariche</i>')+'</div>'
+    /* G52 (19/09, dal delta verificato di docs/RICERCA_CONTINUA_GENESI.md) —
+       il caso più pericoloso di questa schermata va in cima, non in coda
+       fra gli avvisi di qualità dei dati: un foro caricato e MAI sparato
+       ha lo stesso scostamento vicino a zero di uno sparato regolarmente,
+       quindi nessun numero qui sopra lo segnala da solo. */
+    +(c.colonnaEsito && c.nMisfire
+      ? '<div class="ricamp-danger">⚠️ <b>'+_ricPlur(c.nMisfire,'foro risulta','fori risultano')+' con esito «misfire» (colpo cieco, MAI sparato)</b>: '
+        +c.foriMisfire.map(_rEsc).join(', ')+'. Prima di avvicinarsi, seguire la procedura di sicurezza per un colpo inesploso — verificare sempre il testo normativo vigente.</div>'
+      : '')
+    +'<div class="ricamp-g">'
+    + riga('Fori con la carica registrata','<b>'+c.foriReg+'</b> / '+c.foriTot,'dal file')
+    /* ⛔ E LO ZERO DI QUESTE DUE RIGHE È LO STESSO ZERO DELLE DUE SOTTO, che il
+       03/08 era già stato tolto: se nessun foro ha la carica reale, «Carica
+       reale totale 0 kg · DAL FILE» si legge «hanno caricato zero chili»,
+       mentre la verità è che nel file quel dato non c'è — e «di progetto
+       (stessi fori)» somma il progetto degli STESSI fori, cioè di nessuno.
+       Misurato il 06/08 importando un consuntivo senza la colonna compilata:
+       due «0 kg dal file» sopra il trattino che dichiarava «nessuna carica
+       reale». La bandiera `misurabile` era già lì, letta due righe più in giù.
+       ⚠️ Lo zero VERO — un foro registrato con 0 kg dentro — resta 0 kg: è un
+       fatto, e `misurabile` lo distingue perché guarda quanti fori hanno la
+       carica, non quanto pesano. */
+    + riga('Carica reale totale', c.misurabile?_ricKg(c.kgReale)+' kg':'—',
+           c.misurabile?'dal file':'nessuna carica reale')
+    + riga('Carica di progetto (stessi fori)', c.misurabile?_ricKg(c.kgProgReg)+' kg':'—',
+           c.misurabile?'dal file':'nessun foro registrato')
+    /* ⛔ `misurabile` è la dichiarazione del modulo: senza nessun foro caricato
+       lo scostamento non è piccolo, non esiste. Prima qui uscivano quattro
+       zeri in verde, cioè «tutto a posto» su una misura mai fatta; adesso
+       esce il trattino con la ragione accanto, nella colonna che la ragione
+       la ospita già («altra volata?», «volata a metà»). Il colore lo decide
+       comunque `_ricColore`, che sul `null` risponde spento. */
+    + riga('Scostamento complessivo',
+           c.misurabile?_ricSegno(c.scostKg)+' kg ('+_ricPct(c.scostPct)+')':'—',
+           c.misurabile?'calcolato qui':'nessuna carica reale',_ricColore(c.scostPct))
+    + riga('Scostamento medio per foro',
+           c.misurabile?_ricKg(c.medioKg)+' kg ('+_ricPct(c.medioPct).replace('+','')+')':'—',
+           c.misurabile?'calcolato qui':'nessuna carica reale',_ricColore(c.medioPct));
+  // Il confronto con il progetto APERTO ADESSO in Genesi si fa solo quando è
+  // lecito farlo: stesso numero di fori e volata caricata per intero. Se il
+  // file è di un'altra volata o è a metà, un delta qui sarebbe una bugia.
+  if(k&&k.nf){
+    const confrontabile = c.foriTot===k.nf && c.foriReg===c.foriTot;
+    /* stessa regola una riga più su: senza un previsto da cui dividere la
+       percentuale non è zero, è assente — e `_ricColore` la spegne da sola
+       invece di dipingere di verde una divisione che non si può fare */
+    /* ⛔ E QUI IL `null` DIVENTAVA UN DELTA VERO. `k.qtot?…:null` difendeva la
+       PERCENTUALE, ma la riga sotto faceva `c.kgReale - k.qtot` senza guardia:
+       con la carica di progetto non calcolabile, `720 − null` fa **720**, cioè
+       lo scostamento diventava «+720 kg» — tutti i chili caricati raccontati
+       come chili in più del previsto, su un previsto che non esiste. E la riga
+       sopra scriveva «— kg su 12 fori», che si legge come un campo dimenticato.
+       ⚠️ Lo zero MISURATO resta un previsto vero: il `null` si nomina per nome,
+       non si confonde col falsy (`k.qtot?` avrebbe spento anche lo zero). */
+    const _qProg = k.qtot===null||k.qtot===undefined ? null : k.qtot;
+    const vsGenesi = _qProg ? (c.kgReale-_qProg)/_qProg*100 : null;
+    h+=riga('Carica prevista da Genesi (progetto aperto)',
+            _qProg===null?'<span style="color:#ffca28">non calcolabile</span>'
+                         :_ricKg(_qProg)+' kg su '+_ricPlur(k.nf,'foro','fori'),
+            _qProg===null?'la carica per foro non è leggibile':'previsto qui');
+    h+= (confrontabile && _qProg!==null)
+      ? riga('Reale contro il previsto di Genesi',
+             _ricSegno(c.kgReale-_qProg)+' kg ('+_ricPct(vsGenesi)+')',
+             'calcolato qui', _ricColore(vsGenesi))
+      : riga('Reale contro il previsto di Genesi','—',
+             _qProg===null?'nessun previsto da confrontare'
+                          :(c.foriTot!==k.nf?'altra volata?':'volata a metà'));
+  }
+  h+='</div>';
+  // Il caso che inganna di più: il totale torna perché un foro caricato in più
+  // compensa uno caricato in meno. In chili la volata è a posto, ma l'energia
+  // è distribuita male — ed è la distribuzione che fa la pezzatura.
+  if(c.misurabile && c.foriReg>1 && c.medioPct >= 2*Math.abs(c.scostPct) && c.medioPct>=5)
+    h+='<div class="ricamp-note">Il totale è vicino al progetto (<b>'+_ricPct(c.scostPct)+'</b>) ma i singoli fori no: in media ogni foro è fuori di <b>'+_ricKg(c.medioKg)+' kg</b>. Vuol dire che i fori caricati in più e quelli caricati in meno <b>si compensano nel totale</b>: i chili tornano, la loro distribuzione lungo il fronte no.</div>';
+  if(c.peggio&&c.peggio.diff!==0)
+    h+='<div class="ricamp-note">Il foro più lontano dal progetto è il <b>'+c.peggio.foro+'</b>: '
+      +_ricKg(c.peggio.reale)+' kg caricati sui '+_ricKg(c.peggio.prog)+' previsti, '
+      +_ricKg(Math.abs(c.peggio.diff))+' kg '+(c.peggio.diff>0?'in più':'in meno')+'.</div>';
+  const avvisi=[];
+  if(!c.foriReg) avvisi.push('Nel file <b>nessun foro ha la carica reale</b>: è il piano appena importato in Campo, non ancora caricato. I chili reali qui restano a zero finché il fochino non li registra.');
+  if(c.foriReg&&c.foriReg<c.foriTot) avvisi.push('Attenzione: '+_ricPlur(c.foriTot-c.foriReg,'foro','fori')+' su '+c.foriTot+' non '+(c.foriTot-c.foriReg===1?'ha':'hanno')+' la carica reale. I totali qui sopra contano <b>solo i fori registrati</b>, non l’intera volata.');
+  if(c.scartate) avvisi.push('Ho saltato <b>'+_ricPlur(c.scartate,'riga illeggibile','righe illeggibili')+'</b> (numero del foro o carica di progetto mancanti).');
+  /* ⏱️ 14/12 — «qui sotto» era sbagliato: le righe «Carica prevista da Genesi» e «Reale contro il previsto» stanno
+     SOPRA gli avvisi (letto spostando il riquadro nel modulo e componendolo in una prova). */
+  if(k&&k.nf&&c.foriTot!==k.nf) avvisi.push('Il consuntivo ha <b>'+_ricPlur(c.foriTot,'foro','fori')+'</b>, il progetto aperto adesso in Genesi ne ha <b>'+k.nf+'</b>: potrebbe essere <b>un’altra volata</b>. Il confronto con il previsto qui sopra ha senso solo se è la stessa.');
+  if(avvisi.length) h+='<div class="ricamp-warn">'+avvisi.join('<br>')+'</div>';
+  h+='<div class="ricamp-note">'+(!c.colonnaEsito
+      ? 'Il file non porta la colonna «esito»: non si sa se ci sono stati colpi ciechi (misfire) — un consuntivo di prima di questa colonna, o una Campo che non la esporta ancora, non lo dice. '
+      : (c.nMisfire ? '' : 'Nessun foro con esito «misfire» (colpo cieco) dichiarato nel file. '))
+    +'Dal file arrivano <b>solo</b> i chili caricati. <b>Pezzatura, PPV e gittata non ci sono</b> — nessuno strumento in Campo li misura — e restano da compilare qui sotto a mano.</div>';
+  h+=foriDi();
+  return h+'</div>';
+}
+
 /* ⏱️ 12/09 (unità 129), il "P1.1 residuo" di `docs/GENESI_ROADMAP_COMPETITOR.md`:
    Genesi SIMULA la deviazione dei fori (banda d'incertezza Monte-Carlo, sopra
    in `simulaPerforazioneDi`, salita dalla pagina il 14/12) ma non ha mai avuto modo di leggere
