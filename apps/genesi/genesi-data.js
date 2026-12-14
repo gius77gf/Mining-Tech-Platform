@@ -2934,6 +2934,14 @@ export function swebrecPassante(p, x){
 export function swebrecDimensione(p, P){
   return p.xmax*Math.exp(-Math.log(p.xmax/p.x50)*Math.pow((1-P)/P, 1/p.b));
 }
+/* ⛔ 14/12 — DUE FORMULE SCRITTE DUE VOLTE, adesso una:
+   · `kfFlyrock`: la costante di Richards & Moore dalla resistenza della roccia (13,5 nelle tenere → 27 nelle dure, fra
+     30 e 250 MPa) stava sia nella gittata diretta (`stimaGittata`) sia nell'inversa (`flyrockInverso`); e una prova se
+     ne teneva una TERZA copia per confrontarla con sé stessa;
+   · `rosinPassante`: la percentuale passante di Rosin-Rammler, 1 − exp(−(x/xc)^n), nei fini del riquadro del 3D e
+     nella curva disegnata. */
+export function kfFlyrock(ucs){ return 13.5+13.5*Math.max(0,Math.min(1,(ucs-30)/220)); }
+export function rosinPassante(x, xc, n){ return 1-Math.exp(-Math.pow(x/xc, n)); }
 export function rosinRammler(x50, n){
   const num = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
   const x = num(x50), u = num(n);
@@ -3441,7 +3449,7 @@ export function flyrockInverso(d, Lmax, esplosivoDi, rocciaDi){
   const _cc=confinamentoColletto({ kg:d.kg, stem:d.stem, diam:d.diam, densita:_e.densita_gcc });
   if(!_cc.calcolabile) return { minStem:null, minB:null, calcolabile:false, che:_cc.che, come:_cc.come };
   const Dmm=+d.diam, Dm=Dmm/1000, ql=_cc.qLin;
-  const kf=13.5+13.5*Math.max(0,Math.min(1,((d.ucs||rocciaDi().ucs)-30)/220));
+  const kf=kfFlyrock(d.ucs||rocciaDi().ucs);
   const g9=9.81, sqm=Math.sqrt(Math.max(0.1,ql)), L=Math.max(1,Lmax);
   const s1=sqm*Math.pow(kf*kf/(g9*L),1/2.6);                 // face burst (→B) e cratering (→stem)
   const sdobMin=Math.pow(10*Math.pow(Dmm,0.667)/L,1/2.167);  // McKenzie: SDOB minimo
@@ -5491,7 +5499,7 @@ export function _fragCurveSVG(fr, sw, meas){
   const xc=Math.max(0.01, fr.xc||fr.x50||1), n=fr.n||1.5, L0=Math.log10(xMin), L1=Math.log10(xMax);
   const PX=(x)=>padL+(Math.log10(Math.max(xMin,Math.min(xMax,x)))-L0)/(L1-L0)*iw, PY=(p)=>padT+(1-p)*ih;
   const N=60, gx=(i)=>xMin*Math.pow(xMax/xMin, i/N);
-  let d=''; for(let i=0;i<=N;i++){ const x=gx(i), p=1-Math.exp(-Math.pow(x/xc,n)); d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); }
+  let d=''; for(let i=0;i<=N;i++){ const x=gx(i), p=rosinPassante(x, xc, n); d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); }
   // overlay KCO/Swebrec: P(x)=1/(1+[ln(xmax/x)/ln(xmax/x50)]^b)
   let dsw=''; if(sw && sw.xmax>sw.x50){   // la percentuale passante è `swebrecPassante`, la stessa della scheda e del riquadro del 3D
     for(let i=0;i<=N;i++){ const x=gx(i); const p=swebrecPassante(sw, x); dsw+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); } }
@@ -6046,7 +6054,7 @@ export function stimaGittata(progetto, catalogo){
      ⛔ E `B = D2.B || SPALLA` ERA IL SECONDO, chiuso il 13/08 col blocco
      B0-tervicies: vedi `gittataSenzaSpalla` nel modulo, che porta la misura. */
   const _cc=confinamentoColletto({ kg:D2.kg, stem:D2.stem, diam:D2.diam, densita:_e.densita_gcc });
-  const kf=13.5+13.5*Math.max(0,Math.min(1,((D2.ucs||_r.ucs)-30)/220));    // 13,5 tenere → 27 dure
+  const kf=kfFlyrock(D2.ucs||_r.ucs);    // 13,5 tenere → 27 dure
   if(!_cc.calcolabile) return { Lpred:null, Dmez:null, Dper:null, mech0:null, kf, sdob:null,
     calcolabile:false, che:_cc.che, come:_cc.come };
   if(!Number.isFinite(kf)) return { Lpred:null, Dmez:null, Dper:null, mech0:null, kf:null, sdob:_cc.sdob,

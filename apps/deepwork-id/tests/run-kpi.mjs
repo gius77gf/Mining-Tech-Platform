@@ -27396,6 +27396,25 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(/const p=swebrecPassante\(sw, x\);/.test(_corpoDelModulo("_fragCurveSVG")), "e la curva disegnata chiede la stessa percentuale");
   });
 
+  test("Genesi · `kfFlyrock`: 13,5 nelle rocce tenere, 27 nelle dure, in linea retta fra 30 e 250 MPa", () => {
+    eq([genesi.kfFlyrock(10), genesi.kfFlyrock(30), genesi.kfFlyrock(140), genesi.kfFlyrock(250), genesi.kfFlyrock(400)], [13.5, 13.5, 20.25, 27, 27],
+       "sotto 30 resta 13,5, a metà strada 20,25, sopra 250 resta 27");
+  });
+
+  test("Genesi · `rosinPassante`: alla mediana passa la metà, e la curva sale con la dimensione", () => {
+    const rr = genesi.rosinRammler(30, 1.6);
+    ok(Math.abs(genesi.rosinPassante(30, rr.xc, 1.6) - 0.5) < 0.001, "a x50 passa il 50% (con lo stesso xc che dà `rosinRammler`)");
+    ok(Math.abs(genesi.rosinPassante(rr.x80, rr.xc, 1.6) - 0.8) < 0.001 && Math.abs(genesi.rosinPassante(rr.x20, rr.xc, 1.6) - 0.2) < 0.001, "e a x20/x80 il 20 e l'80%");
+    eq(genesi.rosinPassante(0, rr.xc, 1.6), 0, "a zero non passa niente");
+  });
+
+  test("⛔ Genesi · `kfFlyrock` e `rosinPassante` sono scritte una volta sola", () => {
+    const tutto = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8") + readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
+    eq([(tutto.match(/13\.5\+13\.5\*Math\.max/g) || []).length, (tutto.match(/1-Math\.exp\(-Math\.pow\(/g) || []).length], [1, 1],
+       "una formula di kf e una di Rosin-Rammler in tutta Genesi: la gittata diretta e l'inversa, i fini del 3D e la curva le chiamano");
+    ok(/const kf=kfFlyrock\(/.test(_corpoDelModulo("stimaGittata")) && /const kf=kfFlyrock\(/.test(_corpoDelModulo("flyrockInverso")), "le due gittate chiedono kf alla stessa funzione");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -38904,7 +38923,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq(/ucs=D2\.ucs\|\|r\.ucs/.test(CODICE_G), false, "e nella pagina quella riga non c'è più: il conto vive in un posto solo");
     /* IL VERSO, con l'aritmetica della formula (kf entra al QUADRATO in
        face-burst e cratering). Le UCS sono quelle del catalogo inline. */
-    const kf = (ucs) => 13.5 + 13.5 * Math.max(0, Math.min(1, (ucs - 30) / 220));
+    /* ⏱️ 14/12 — qui c'era una TERZA copia della formula, scritta nella prova: adesso si chiama quella del modulo */
+    const kf = (ucs) => genesi.kfFlyrock(ucs);
     eq(+kf(100).toFixed(2), 17.80, "col ripiego: kf 17,80 — cioè il calcare, sempre");
     eq(+kf(180).toFixed(2), 22.70, "granito: kf 22,70");
     eq(+kf(250).toFixed(2), 27.00, "basalto: kf 27,00 (il massimo della scala)");
