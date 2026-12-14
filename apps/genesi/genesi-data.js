@@ -1408,6 +1408,39 @@ export function vnoise3(x,y,z){
   return L( L(L(h(ix,iy,iz),h(ix+1,iy,iz),sx), L(h(ix,iy+1,iz),h(ix+1,iy+1,iz),sx), sy),
             L(L(h(ix,iy,iz+1),h(ix+1,iy,iz+1),sx), L(h(ix,iy+1,iz+1),h(ix+1,iy+1,iz+1),sx), sy), sz );
 }
+/* ════════════════════════════════════════════════════════════════════════════════
+   G7b — LA SUPERFICIE DEL FRONTE NEL 3D: L'INCRESPATURA E LA TINTA (salite dalla pagina il 14/12)
+   Due funzioni di soli numeri che stavano in `genesi.html` e che lo strumento `genesi-estraibili.mjs` contava fra le
+   dieci «che si portano fuori come sono»: prendono un punto del mondo e rispondono numeri, usando solo `vnoise3`.
+   Spostate parola per parola: la scena è la stessa, e adesso hanno prove (`run-kpi`, «G7b»).
+   ════════════════════════════════════════════════════════════════════════════════ */
+/* lo spostamento di un PUNTO del mondo, per ampiezza 1: `worldJitter` lo applica ai vertici, e chi deve appoggiare
+   qualcosa sulla superficie increspata (le bocche dei fori, 03/12) lo chiede per lo stesso punto — una funzione sola,
+   così la superficie e ciò che le sta sopra non possono divergere. */
+export function spostamentoNelMondo(wx, wy, wz){ const f1=0.34, f2=1.1;
+  const n1=vnoise3(wx*f1,wy*f1,wz*f1)-0.5, n2=vnoise3(wx*f1+37.7,wy*f1+17.3,wz*f1+7.9)-0.5, n3=vnoise3(wx*f1+11.1,wy*f1+47.9,wz*f1+23.7)-0.5;
+  const m=0.35*(vnoise3(wx*f2,wy*f2,wz*f2)-0.5);   // dettaglio fine sopra la forma grande
+  return [n1+m, n2+m, n3+m]; }
+/* ⏱️ 03/12 (fondatore: l'estetica è «molto migliorabile») — LE FIRME DI UN FRONTE VERO, COME TINTA PER VERTICE.
+   La ricerca sull'aspetto dei fronti (research_notes/Estetica fronte e sparo concorrenti/fronte_di_cava.md, foto
+   lette) dà tre firme che nessuna trama contiene, perché sono a scala del gradone: le COLATURE verticali che partono
+   dalla cresta (arancio-brune nel calcare), la fascia di terreno alterato in CRESTA (il cappellaccio, bruno-rossiccio),
+   e il PIEDE scurito dal detrito. Qui sono una moltiplicazione del colore della trama, calcolata dal punto nel MONDO —
+   come l'increspatura — così combacia fra un pannello e l'altro e col banco dietro. Il piano in cima (normale verso
+   l'alto) resta com'è: le colature stanno sulla parete. Intensità tenute basse e scritte qui: sono una scelta di
+   resa, non una misura. */
+export function tintaFronte(wx, wy, wz, H, inCima){
+  let r=1, g=1, b=1; if(inCima) return [r,g,b];
+  const u = Math.max(0, Math.min(1, wy/Math.max(1,H)));                       // 0 al piede, 1 in cresta
+  const s = Math.max(0, vnoise3(wx*0.95, 3.3, wz*0.4)-0.46)/0.54;              // dove scende una colatura (circa un metro lungo x)
+  const st = Math.pow(s,1.2) * Math.pow(u,0.5) * 0.62;                          // più forte in alto, si spegne scendendo
+  r*=1-st*0.48; g*=1-st*0.66; b*=1-st*0.86;                                    // arancio-bruno e più scuro (acqua e ossidi): toglie più blu che rosso
+  const c = Math.max(0, Math.min(1, (wy-(H-0.9))/0.9));                         // cappellaccio: l'ultimo metro scarso
+  r*=1-0.10*c; g*=1-0.22*c; b*=1-0.34*c;
+  const pd = Math.max(0, 1-wy/1.4);                                             // piede: il metro e mezzo più basso
+  r*=1-0.16*pd; g*=1-0.16*pd; b*=1-0.14*pd;
+  return [r,g,b];
+}
 export function _rngDa(seme){
   let s=(seme>>>0)||1;
   return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; };

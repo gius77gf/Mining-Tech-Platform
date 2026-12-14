@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Restano nella pagina `jitterGeo`, `worldJitter` e `simulaPerforazione`, che
    scrivono in una geometria THREE o leggono lo stato del progetto. */
-         mulberry32, vnoise3, _rngDa, _gauss, _perc,
+         mulberry32, spostamentoNelMondo, tintaFronte, _rngDa, _gauss, _perc,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -2258,13 +2258,8 @@ function jitterGeo(g, amp, seme = 7){ const a = g.attributes.position.array; con
   g.computeVertexNormals(); return g; }
 /* il rumore continuo NEL MONDO (`vnoise3`) sta in `./genesi-data.js`, blocco
    G7: è il generatore, `worldJitter` è chi lo spalma su una geometria THREE. */
-/* lo spostamento di un PUNTO del mondo, per ampiezza 1: `worldJitter` lo applica ai vertici, e chi deve appoggiare
-   qualcosa sulla superficie increspata (le bocche dei fori, 03/12) lo chiede per lo stesso punto — una funzione sola,
-   così la superficie e ciò che le sta sopra non possono divergere. */
-function spostamentoNelMondo(wx, wy, wz){ const f1=0.34, f2=1.1;
-  const n1=vnoise3(wx*f1,wy*f1,wz*f1)-0.5, n2=vnoise3(wx*f1+37.7,wy*f1+17.3,wz*f1+7.9)-0.5, n3=vnoise3(wx*f1+11.1,wy*f1+47.9,wz*f1+23.7)-0.5;
-  const m=0.35*(vnoise3(wx*f2,wy*f2,wz*f2)-0.5);   // dettaglio fine sopra la forma grande
-  return [n1+m, n2+m, n3+m]; }
+/* `spostamentoNelMondo` (lo spostamento di un punto del mondo per ampiezza 1) è salita in `./genesi-data.js`, blocco G7b
+   (14/12): la usano i pannelli (`worldJitter`) e le bocche dei fori, e deve restare UNA. */
 function worldJitter(g, off, amp){
   const a=g.attributes.position.array;
   for(let i=0;i<a.length;i+=3){
@@ -2273,26 +2268,8 @@ function worldJitter(g, off, amp){
   }
   g.computeVertexNormals(); return g;
 }
-/* ⏱️ 03/12 (fondatore: l'estetica è «molto migliorabile») — LE FIRME DI UN FRONTE VERO, COME TINTA PER VERTICE.
-   La ricerca sull'aspetto dei fronti (research_notes/Estetica fronte e sparo concorrenti/fronte_di_cava.md, foto
-   lette) dà tre firme che nessuna trama contiene, perché sono a scala del gradone: le COLATURE verticali che partono
-   dalla cresta (arancio-brune nel calcare), la fascia di terreno alterato in CRESTA (il cappellaccio, bruno-rossiccio),
-   e il PIEDE scurito dal detrito. Qui sono una moltiplicazione del colore della trama, calcolata dal punto nel MONDO —
-   come l'increspatura — così combacia fra un pannello e l'altro e col banco dietro. Il piano in cima (normale verso
-   l'alto) resta com'è: le colature stanno sulla parete. Intensità tenute basse e scritte qui: sono una scelta di
-   resa, non una misura. */
-function tintaFronte(wx, wy, wz, H, inCima){
-  let r=1, g=1, b=1; if(inCima) return [r,g,b];
-  const u = Math.max(0, Math.min(1, wy/Math.max(1,H)));                       // 0 al piede, 1 in cresta
-  const s = Math.max(0, vnoise3(wx*0.95, 3.3, wz*0.4)-0.46)/0.54;              // dove scende una colatura (circa un metro lungo x)
-  const st = Math.pow(s,1.2) * Math.pow(u,0.5) * 0.62;                          // più forte in alto, si spegne scendendo
-  r*=1-st*0.48; g*=1-st*0.66; b*=1-st*0.86;                                    // arancio-bruno e più scuro (acqua e ossidi): toglie più blu che rosso
-  const c = Math.max(0, Math.min(1, (wy-(H-0.9))/0.9));                         // cappellaccio: l'ultimo metro scarso
-  r*=1-0.10*c; g*=1-0.22*c; b*=1-0.34*c;
-  const pd = Math.max(0, 1-wy/1.4);                                             // piede: il metro e mezzo più basso
-  r*=1-0.16*pd; g*=1-0.16*pd; b*=1-0.14*pd;
-  return [r,g,b];
-}
+/* `tintaFronte` (le firme di un fronte vero come tinta per vertice: colature, cappellaccio, piede scurito) è salita in
+   `./genesi-data.js`, blocco G7b (14/12): è una funzione di soli numeri, e lì ha le sue prove. */
 function coloraFronte(g, off, H){
   const a=g.attributes.position.array, n=g.attributes.normal.array, col=new Float32Array(a.length);
   for(let i=0;i<a.length;i+=3){ const c=tintaFronte(a[i]+off.x, a[i+1]+off.y, a[i+2]+off.z, H, n[i+1]>0.7); col[i]=c[0]; col[i+1]=c[1]; col[i+2]=c[2]; }

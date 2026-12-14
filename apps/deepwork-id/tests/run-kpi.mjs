@@ -26978,6 +26978,55 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(g._perc([1, 2, 3], -1), 1, "p = −1 risponde il minimo");
   });
 
+  test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
+    /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
+       dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
+       sprofonderebbe. Il tetto viene dalla formula: tre rumori in [0,1] meno 0,5, più 0,35 di dettaglio → ±0,675. */
+    eq(g.spostamentoNelMondo(3.2, 4.1, 5.7), g.spostamentoNelMondo(3.2, 4.1, 5.7), "stesso punto, stesso spostamento");
+    let fuori = 0, salto = 0, mn = Infinity, mx = -Infinity, assi = new Set();
+    for (let i = 0; i < 3000; i++) {
+      const x = i * 0.0731 - 100, y = (i * 0.0173) % 20, z = (i * 0.211) % 60;
+      const d = g.spostamentoNelMondo(x, y, z), e = g.spostamentoNelMondo(x + 1e-3, y, z);
+      if (d.length !== 3) fuori++;
+      for (let k = 0; k < 3; k++) {
+        if (!(Math.abs(d[k]) <= 0.675)) fuori++;
+        mn = Math.min(mn, d[k]); mx = Math.max(mx, d[k]);
+        salto = Math.max(salto, Math.abs(d[k] - e[k]));
+        if (d[k] !== d[(k + 1) % 3]) assi.add(k);
+      }
+    }
+    eq(fuori, 0, "3.000 punti: ogni componente è un numero entro ±0,675");
+    ok(mx - mn > 0.6, `e lo spostamento usa l'ampiezza (${mn.toFixed(3)} … ${mx.toFixed(3)})`);
+    ok(salto < 0.01, `un millimetro più in là lo spostamento cambia di poco (al massimo ${salto.toFixed(5)}): niente scalini`);
+    eq(assi.size, 3, "e le tre componenti sono diverse fra loro: il punto si sposta in tutte le direzioni, non lungo una diagonale");
+  });
+
+  test("Genesi · G7b `tintaFronte`: il piano in cima resta com'è, il piede è più scuro, la cresta perde il blu", () => {
+    /* le tre firme di un fronte vero (colature dalla cresta, cappellaccio, piede scurito) come moltiplicatori del colore
+       della trama. Le intensità sono una scelta di resa: qui si provano le PROMESSE, non i numeri esatti. */
+    /* ⚠️ il punto si sceglie dove la tinta SCATTA SEMPRE (in cresta e al piede): a metà parete senza colatura la
+       risposta sarebbe [1,1,1] anche senza la guardia, e la prova non distinguerebbe (controprova del 14/12). */
+    eq(g.tintaFronte(3, 12, 7, 12, true), [1, 1, 1], "una faccia rivolta in alto (il piano di cima), in cresta, non si tinge");
+    eq(g.tintaFronte(3, 0, 7, 12, true), [1, 1, 1], "e neppure al piede");
+    ok(g.tintaFronte(3, 12, 7, 12, false)[2] < 1, "mentre la parete nello stesso punto sì");
+    const H = 12; let fuori = 0, piedeChiaro = 0, crestaBlu = 0, colate = 0, nude = 0, n = 0;
+    for (let i = 0; i < 2000; i++) {
+      const x = i * 0.097 - 90, z = (i * 0.173) % 50;
+      for (const y of [0, 0.5, 3, 6, 9, 11.5, 12]) {
+        const t = g.tintaFronte(x, y, z, H, false);
+        for (const v of t) if (!(v > 0 && v <= 1)) fuori++;
+      }
+      const p = g.tintaFronte(x, 0, z, H, false); if (p[0] > 0.84 + 1e-9 || p[1] > 0.84 + 1e-9) piedeChiaro++;
+      const c = g.tintaFronte(x, H, z, H, false); if (c[2] > 0.66 + 1e-9) crestaBlu++;
+      const m = g.tintaFronte(x, H * 0.6, z, H, false); n++;
+      if (m[2] < m[0] - 0.01) colate++; else if (m[0] === 1 && m[1] === 1 && m[2] === 1) nude++;
+    }
+    eq(fuori, 0, "14.000 tinte: ogni canale è un numero in (0,1] — la tinta scurisce, non schiarisce e non fa NaN");
+    eq(piedeChiaro, 0, "al piede rosso e verde perdono sempre almeno il 16% (il detrito)");
+    eq(crestaBlu, 0, "in cresta il blu perde sempre almeno il 34% (il cappellaccio bruno)");
+    ok(colate > n * 0.1 && nude > n * 0.1, `a metà parete le colature ci sono e non coprono tutto: ${colate} punti colati e ${nude} nudi su ${n}`);
+  });
+
   test("Genesi · `vnoise3`: lo stesso punto dà sempre lo stesso rumore", () => {
     /* è quello che rende la parete una parete: due pannelli adiacenti
        chiedono il rumore nello STESSO punto del mondo sul bordo comune, e se
@@ -27027,7 +27076,9 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        di funzione vincono sull'import — e le prove qui sopra blinderebbero un
        file che nessuno esegue. */
     const pag = senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
-    for (const n of ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc"])
+    /* 14/12: salite anche `spostamentoNelMondo` e `tintaFronte` (blocco G7b) — le domande sono le stesse */
+    const SALITE = ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc", "spostamentoNelMondo", "tintaFronte"];
+    for (const n of SALITE)
       ok(!new RegExp(`function\\s+${n}\\s*\\(`).test(pag),
          `${n}: nella pagina non c'è più una seconda dichiarazione`);
     /* ⚠️ QUESTA RIGA CHIEDEVA LA FORMA, NON LA SOSTANZA, e il 07/08 è caduta
@@ -27041,12 +27092,23 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        giusta, non più permissiva — un import da un altro file non varrebbe. */
     const elenco = (pag.match(/import\s*\{([^}]*)\}\s*from\s*'\.\/genesi-data\.js'/) || [, ""])[1]
       .split(",").map(s => s.trim());
-    for (const n of ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc"])
-      ok(elenco.includes(n), `${n}: la pagina lo importa da genesi-data.js (${elenco.length} nomi nell'elenco)`);
+    /* ⚠️ 14/12 — «LO IMPORTA» VALE PER CHI LO USA. Salite le due funzioni del fronte, la pagina non chiama più
+       `vnoise3` da nessuna parte, e la prova «nessun import inerte» qui sopra pretende giustamente che non lo importi:
+       chiedere l'import a un nome che la pagina non usa metteva due prove una contro l'altra. La domanda giusta è
+       doppia — chi lo USA lo importa da qui (se no la pagina chiamerebbe un nome inesistente), e chi non lo usa non
+       ha più una sua dichiarazione (la riga sopra). Nessun caso esce dal controllo: o è usato, o non lo è. */
+    const senzaImport = pag.replace(/import\s*\{[^}]*\}\s*from\s*'[^']*'\s*;?/g, "");
+    let usate = 0;
+    for (const n of SALITE) {
+      if (!new RegExp(`(^|[^\\w$.])${n}\\b`).test(senzaImport)) continue;
+      usate++;
+      ok(elenco.includes(n), `${n}: la pagina lo usa e lo importa da genesi-data.js (${elenco.length} nomi nell'elenco)`);
+    }
+    ok(usate >= 6, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
     /* la seconda domanda: che il modulo le esporti davvero coi nomi che la
        pagina importa — un import ESM di un nome inesistente non fa partire la
        pagina, e nessuna suite `node` se ne accorgerebbe */
-    for (const n of ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc"])
+    for (const n of SALITE)
       eq(typeof g[n], "function", `${n}: il modulo lo esporta`);
   });
 }
