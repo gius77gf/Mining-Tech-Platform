@@ -1672,9 +1672,9 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
 /* il caso RIPETIBILE: gli stessi numeri a ogni ridisegno, che è la ragione per
    cui la banda d'incertezza è una misura e non un'animazione. Cinque funzioni
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
-   Restano nella pagina `jitterGeo`, `worldJitter` e `simulaPerforazione`, che
-   scrivono in una geometria THREE o leggono lo stato del progetto. */
-         mulberry32, spostamentoNelMondo, tintaFronte, _rngDa, _gauss, _perc,
+   Resta nella pagina `simulaPerforazione`, che legge lo stato del progetto
+   (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, _rngDa, _gauss, _perc,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -2235,39 +2235,14 @@ function hudUpdate(now){
   else if(cams) cams.style.top='';
 }
 
-/* materiale roccia irregolare (clonato dall'approccio del core: jitter vertici + flatShading) */
-/* ⛔ IL SEME È UN ARGOMENTO, E PRIMA NON LO ERA — per questo il corpo di
-   questa funzione stava scritto una seconda volta a mano, dentro la
-   costruzione dei chunk: là servono tre geometrie DIVERSE (semi `11+k`), qui
-   il seme era inchiodato a 7, e chi doveva variarlo non poteva fare altro che
-   ricopiare le sei righe. Il risultato è la solita coppia: due copie che oggi
-   fanno la stessa cosa e domani divergono, con l'aggravante che questa scrive
-   dentro una geometria — cioè un difetto che si vede solo guardando il 3D.
-   Il valore predefinito tiene identiche le tre chiamate che c'erano già. */
-/* ⏱️ 29/11 (ottava parte) — I VERTICI CHE COINCIDONO SI SPOSTANO INSIEME. Lo spostamento era estratto per ogni
-   coordinata di ogni vertice; ma un BoxGeometry e un IcosahedronGeometry hanno un vertice PER FACCIA sullo stesso
-   spigolo, e spostati ognuno per conto suo lo spigolo si apriva. Misurato: i tre sassi avevano 60 bordi aperti su
-   60 — ogni triangolo staccato dagli altri, una nuvola di schegge da cui si vede il fondo — e il blocco del banco
-   400, la riga chiara sullo spigolo nella vista laterale. Qui lo spostamento si decide UNA volta per posizione
-   d'origine; per le geometrie senza vertici doppi (i piani del suolo e della parete nuova) l'ordine delle estrazioni
-   è lo stesso di prima, quindi la forma resta identica. */
-function jitterGeo(g, amp, seme = 7){ const a = g.attributes.position.array; const rj = mulberry32(seme); const visti = new Map();
-  for(let i=0;i<a.length;i+=3){ const k = Math.round(a[i]*1e4)+','+Math.round(a[i+1]*1e4)+','+Math.round(a[i+2]*1e4); let d = visti.get(k);
-    if(!d){ d = [(rj()-0.5)*amp, (rj()-0.5)*amp, (rj()-0.5)*amp]; visti.set(k, d); }
-    a[i]+=d[0]; a[i+1]+=d[1]; a[i+2]+=d[2]; }
-  g.computeVertexNormals(); return g; }
+/* `jitterGeo` (l'increspatura a caso, con seme, di una geometria: sassi, suolo, parete nuova) è salita in
+   `./genesi-data.js`, blocco G7b (14/12): lì c'è la prova che i vertici che coincidono si spostano insieme. */
 /* il rumore continuo NEL MONDO (`vnoise3`) sta in `./genesi-data.js`, blocco
    G7: è il generatore, `worldJitter` è chi lo spalma su una geometria THREE. */
 /* `spostamentoNelMondo` (lo spostamento di un punto del mondo per ampiezza 1) è salita in `./genesi-data.js`, blocco G7b
    (14/12): la usano i pannelli (`worldJitter`) e le bocche dei fori, e deve restare UNA. */
-function worldJitter(g, off, amp){
-  const a=g.attributes.position.array;
-  for(let i=0;i<a.length;i+=3){
-    const d=spostamentoNelMondo(a[i]+off.x, a[i+1]+off.y, a[i+2]+off.z);
-    a[i]+=d[0]*amp; a[i+1]+=d[1]*amp; a[i+2]+=d[2]*amp;
-  }
-  g.computeVertexNormals(); return g;
-}
+/* `worldJitter` (l'increspatura continua nel mondo spalmata su una geometria) è salita in `./genesi-data.js`, blocco
+   G7b (14/12). */
 /* `tintaFronte` (le firme di un fronte vero come tinta per vertice: colature, cappellaccio, piede scurito) è salita in
    `./genesi-data.js`, blocco G7b (14/12): è una funzione di soli numeri, e lì ha le sue prove. */
 function coloraFronte(g, off, H){

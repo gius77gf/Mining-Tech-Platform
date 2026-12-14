@@ -1413,6 +1413,8 @@ export function vnoise3(x,y,z){
    Due funzioni di soli numeri che stavano in `genesi.html` e che lo strumento `genesi-estraibili.mjs` contava fra le
    dieci «che si portano fuori come sono»: prendono un punto del mondo e rispondono numeri, usando solo `vnoise3`.
    Spostate parola per parola: la scena è la stessa, e adesso hanno prove (`run-kpi`, «G7b»).
+   ⏱️ 14/12, poco dopo: anche `jitterGeo` e `worldJitter`. Scrivono DENTRO una geometria THREE, ma non usano THREE:
+   leggono `g.attributes.position.array` e chiamano `g.computeVertexNormals()`. Una geometria finta basta a provarle.
    ════════════════════════════════════════════════════════════════════════════════ */
 /* lo spostamento di un PUNTO del mondo, per ampiezza 1: `worldJitter` lo applica ai vertici, e chi deve appoggiare
    qualcosa sulla superficie increspata (le bocche dei fori, 03/12) lo chiede per lo stesso punto — una funzione sola,
@@ -1440,6 +1442,35 @@ export function tintaFronte(wx, wy, wz, H, inCima){
   const pd = Math.max(0, 1-wy/1.4);                                             // piede: il metro e mezzo più basso
   r*=1-0.16*pd; g*=1-0.16*pd; b*=1-0.14*pd;
   return [r,g,b];
+}
+/* materiale roccia irregolare (clonato dall'approccio del core: jitter vertici + flatShading) */
+/* ⛔ IL SEME È UN ARGOMENTO, E PRIMA NON LO ERA — per questo il corpo di
+   questa funzione stava scritto una seconda volta a mano, dentro la
+   costruzione dei chunk: là servono tre geometrie DIVERSE (semi `11+k`), qui
+   il seme era inchiodato a 7, e chi doveva variarlo non poteva fare altro che
+   ricopiare le sei righe. Il risultato è la solita coppia: due copie che oggi
+   fanno la stessa cosa e domani divergono, con l'aggravante che questa scrive
+   dentro una geometria — cioè un difetto che si vede solo guardando il 3D.
+   Il valore predefinito tiene identiche le tre chiamate che c'erano già. */
+/* ⏱️ 29/11 (ottava parte) — I VERTICI CHE COINCIDONO SI SPOSTANO INSIEME. Lo spostamento era estratto per ogni
+   coordinata di ogni vertice; ma un BoxGeometry e un IcosahedronGeometry hanno un vertice PER FACCIA sullo stesso
+   spigolo, e spostati ognuno per conto suo lo spigolo si apriva. Misurato: i tre sassi avevano 60 bordi aperti su
+   60 — ogni triangolo staccato dagli altri, una nuvola di schegge da cui si vede il fondo — e il blocco del banco
+   400, la riga chiara sullo spigolo nella vista laterale. Qui lo spostamento si decide UNA volta per posizione
+   d'origine; per le geometrie senza vertici doppi (i piani del suolo e della parete nuova) l'ordine delle estrazioni
+   è lo stesso di prima, quindi la forma resta identica. */
+export function jitterGeo(g, amp, seme = 7){ const a = g.attributes.position.array; const rj = mulberry32(seme); const visti = new Map();
+  for(let i=0;i<a.length;i+=3){ const k = Math.round(a[i]*1e4)+','+Math.round(a[i+1]*1e4)+','+Math.round(a[i+2]*1e4); let d = visti.get(k);
+    if(!d){ d = [(rj()-0.5)*amp, (rj()-0.5)*amp, (rj()-0.5)*amp]; visti.set(k, d); }
+    a[i]+=d[0]; a[i+1]+=d[1]; a[i+2]+=d[2]; }
+  g.computeVertexNormals(); return g; }
+export function worldJitter(g, off, amp){
+  const a=g.attributes.position.array;
+  for(let i=0;i<a.length;i+=3){
+    const d=spostamentoNelMondo(a[i]+off.x, a[i+1]+off.y, a[i+2]+off.z);
+    a[i]+=d[0]*amp; a[i+1]+=d[1]*amp; a[i+2]+=d[2]*amp;
+  }
+  g.computeVertexNormals(); return g;
 }
 export function _rngDa(seme){
   let s=(seme>>>0)||1;

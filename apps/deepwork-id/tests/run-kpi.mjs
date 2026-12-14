@@ -27027,6 +27027,41 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(colate > n * 0.1 && nude > n * 0.1, `a metà parete le colature ci sono e non coprono tutto: ${colate} punti colati e ${nude} nudi su ${n}`);
   });
 
+  /* una geometria FINTA con la forma che THREE dà a un BoxGeometry: un vertice PER FACCIA sullo stesso spigolo, quindi
+     ogni angolo del cubo compare tre volte. È il caso che il 29/11 apriva gli spigoli («60 bordi aperti su 60»). */
+  const _geoFinta = (punti) => { const a = new Float32Array(punti.flat()); let normali = 0;
+    return { attributes: { position: { array: a } }, computeVertexNormals() { normali++; }, get normali() { return normali; } }; };
+  const _angoliCubo = () => { const v = []; for (const x of [0, 1]) for (const y of [0, 1]) for (const z of [0, 1]) v.push([x, y, z]);
+    return [...v, ...v, ...v]; };   // 8 angoli × 3 facce
+  test("Genesi · G7b `jitterGeo`: i vertici che coincidono si spostano INSIEME, entro l'ampiezza, e il seme decide", () => {
+    const g7 = g.jitterGeo(_geoFinta(_angoliCubo()), 0.26), a = g7.attributes.position.array;
+    let staccati = 0, oltre = 0;
+    for (let i = 0; i < 8; i++) for (const f of [1, 2]) for (let k = 0; k < 3; k++) {
+      if (a[i * 3 + k] !== a[(i + 8 * f) * 3 + k]) staccati++; }
+    const orig = new Float32Array(_angoliCubo().flat());
+    for (let i = 0; i < a.length; i++) if (!(Math.abs(a[i] - orig[i]) <= 0.13 + 1e-6)) oltre++;
+    eq(staccati, 0, "ogni angolo resta uno solo sulle sue tre facce: lo spigolo non si apre");
+    eq(oltre, 0, "nessuna coordinata si sposta più di metà ampiezza (0,13 su 0,26)");
+    ok([...a].some((v, i) => v !== orig[i]), "e la geometria si è davvero increspata");
+    eq(g7.normali, 1, "le normali si ricalcolano una volta, dopo lo spostamento");
+    const b7 = g.jitterGeo(_geoFinta(_angoliCubo()), 0.26, 7).attributes.position.array;
+    const b11 = g.jitterGeo(_geoFinta(_angoliCubo()), 0.26, 11).attributes.position.array;
+    eq([...b7], [...a], "il seme predefinito è 7: le chiamate senza seme restano quelle di prima");
+    ok([...b11].some((v, i) => v !== a[i]), "e un seme diverso dà un sasso diverso (i tre sassi della scena: semi 11, 12, 13)");
+  });
+
+  test("Genesi · G7b `worldJitter`: ogni vertice si sposta di ESATTAMENTE `spostamentoNelMondo` × ampiezza — la parete e le bocche dei fori combaciano", () => {
+    const off = { x: 12.5, y: 0, z: 3.4 }, amp = 0.62, orig = _angoliCubo();
+    const gw = g.worldJitter(_geoFinta(orig), off, amp), a = gw.attributes.position.array;
+    let storti = 0, staccati = 0;
+    orig.forEach(([x, y, z], i) => { const d = g.spostamentoNelMondo(x + off.x, y + off.y, z + off.z);
+      for (let k = 0; k < 3; k++) if (Math.abs(a[i * 3 + k] - ([x, y, z][k] + d[k] * amp)) > 1e-5) storti++; });
+    for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) if (a[i * 3 + k] !== a[(i + 8) * 3 + k] || a[i * 3 + k] !== a[(i + 16) * 3 + k]) staccati++;
+    eq(storti, 0, "24 vertici: lo spostamento è quello che le bocche dei fori chiedono per lo stesso punto del mondo");
+    eq(staccati, 0, "e i vertici che coincidono restano insieme (lo spostamento dipende solo dal punto)");
+    eq(gw.normali, 1, "le normali si ricalcolano una volta");
+  });
+
   test("Genesi · `vnoise3`: lo stesso punto dà sempre lo stesso rumore", () => {
     /* è quello che rende la parete una parete: due pannelli adiacenti
        chiedono il rumore nello STESSO punto del mondo sul bordo comune, e se
@@ -27077,7 +27112,7 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        file che nessuno esegue. */
     const pag = senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
     /* 14/12: salite anche `spostamentoNelMondo` e `tintaFronte` (blocco G7b) — le domande sono le stesse */
-    const SALITE = ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc", "spostamentoNelMondo", "tintaFronte"];
+    const SALITE = ["mulberry32", "vnoise3", "_rngDa", "_gauss", "_perc", "spostamentoNelMondo", "tintaFronte", "jitterGeo", "worldJitter"];
     for (const n of SALITE)
       ok(!new RegExp(`function\\s+${n}\\s*\\(`).test(pag),
          `${n}: nella pagina non c'è più una seconda dichiarazione`);
@@ -27104,7 +27139,7 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
       usate++;
       ok(elenco.includes(n), `${n}: la pagina lo usa e lo importa da genesi-data.js (${elenco.length} nomi nell'elenco)`);
     }
-    ok(usate >= 6, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
+    ok(usate >= 8, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
     /* la seconda domanda: che il modulo le esporti davvero coi nomi che la
        pagina importa — un import ESM di un nome inesistente non fa partire la
        pagina, e nessuna suite `node` se ne accorgerebbe */

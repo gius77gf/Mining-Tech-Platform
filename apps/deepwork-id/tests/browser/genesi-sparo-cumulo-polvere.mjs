@@ -72,7 +72,7 @@ const DIFETTI = [
   [PAGINA, `return m>0.02 ? Math.max(-0.45, Math.min(-0.03, m-_md)) : -0.45; };`, `return -0.45; };`],
   [PAGINA, `y = Math.max(c.rest, _hp) + c.scl*0.42;`, `y = c.rest + c.scl*0.42;`],
   /* lo spostamento estratto per ogni vertice, come prima: è esattamente la sequenza vecchia */
-  [PAGINA, `let d = visti.get(k);`, `let d = null;`],
+  ["apps/genesi/genesi-data.js", `let d = visti.get(k);`, `let d = null;`],
   [PAGINA, `DPT-_staccoParete+maxCz); backWall.rotation.y`, `DPT-0.05+maxCz); backWall.rotation.y`],
   [PAGINA, `jS[i] = j.size*(0.8+3.2*eta);`, `jS[i] = j.size*(0.8+1.8*eta);`],
   /* la colonna stretta di prima: la deriva laterale a ±0,8 m/s */
