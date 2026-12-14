@@ -1479,6 +1479,84 @@ export function _rngDa(seme){
 export function _gauss(r){ const u=Math.max(1e-9,r()), v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 export function _perc(v,p){ if(!v.length) return null; const a=v.slice().sort((x,y)=>x-y); const i=Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1)))); return a[i]; }
 
+/* ⛔ 14/12 — `simulaPerforazioneDi` è salita dalla pagina parola per parola (era
+   `simulaPerforazione`, che leggeva `D2` e chiamava `computeKPI`): riceve il
+   progetto e il CALCOLO della pezzatura come funzione, chiamata solo se c'è
+   qualcosa da propagare — così dove non si simula la pezzatura non si calcola.
+   La pagina tiene `simulaPerforazione(N)` come legame di una riga. */
+/* ⛔ `d.B||3`, `d.S||3.5` E `d.prof||10` (15/09) ERANO LA STESSA SPALLA DI
+   3 M GIÀ TOLTA PIÙ SU (blocco G15, `_Bprog`) PER `pfNominale` — qui il
+   numero inventato non finiva in una frase, alimentava un'intera
+   simulazione Monte Carlo (300 tiri) che tornava con una banda di burden
+   precisa al centimetro e un «rischio» in percento, su una geometria mai
+   dichiarata: `simulaPerforazione` può partire su fori importati (DXF,
+   point cloud) che non passano mai da `applyDesign`, dove B/S/prof restano
+   scritti su `D2`. Stesso contratto di `volumeForo` (che B, S e H li
+   chiede leggibili e positivi): la si riusa come guardia, non se ne
+   riscrive una seconda copia. */
+export function simulaPerforazioneDi(d, N, kpiDi){
+  const H=d.holes; if(!H||H.length<1) return null;
+  const sCol=Math.max(0,+d.errColl||0), pDev=Math.max(0,+d.dev||0)/100;
+  if(sCol<=0 && pDev<=0) return { perfetta:true };
+  if(volumeForo(d.B, d.S, d.prof)===null) return null;
+  const L=Math.max(0.5,(+d.prof)+(+d.sub||0)), Bnom=Math.max(0.2,+d.B);
+  const Snom=Math.max(0.5,+d.S);
+  /* la faccia libera campionata più grossolanamente che nella mappa
+     dell'energia: qui serve tante volte, e mezzo metro di passo non cambia
+     il risultato di una simulazione statistica */
+  const xs=H.map(h=>h.mx), fx0=Math.min(...xs)-Snom, fx1=Math.max(...xs)+Snom;
+  const passo=Math.max(.4,(fx1-fx0)/60), faccia=[];
+  for(let x=fx0;x<=fx1+1e-9;x+=passo) faccia.push([x, interpProf(d.profilo, x)]);
+  const file=fileDeiFori(H);
+  /* seme dalla geometria: stessa volata, stessa banda */
+  let seme=Math.round((Bnom*1000)+(Snom*97)+(L*31)+H.length*7+(sCol*1e4)+(pDev*1e5));
+  const rng=_rngDa(seme);
+  const minimi=[], medie=[];
+  const M=Math.max(30,Math.min(600,N||300));
+  for(let k=0;k<M;k++){
+    /* posizioni reali del PIEDE di ogni foro in questa realizzazione */
+    const p=H.map(h=>{
+      const ang=2*Math.PI*rng(), dev=pDev*L*Math.abs(_gauss(rng))*0.7978;   // |N| ha media 0,7978σ: così la deviazione MEDIA è quella dichiarata
+      return { mx:h.mx + sCol*_gauss(rng) + dev*Math.cos(ang),
+               my:h.my + sCol*_gauss(rng) + dev*Math.sin(ang), r:null };
+    });
+    /* le file si ricostruiscono sulle posizioni perturbate: anche la fila
+       davanti si è spostata, non solo quella che si sta guardando */
+    let mn=Infinity, som=0, n=0;
+    for(let r=0;r<file.length;r++){
+      const davanti = r>0
+        ? file[r-1].holes.map(i=>[p[i].mx, p[i].my+interpProf(d.profilo, p[i].mx)]).sort((a,b)=>a[0]-b[0])
+        : faccia;
+      if(davanti.length<2) continue;
+      for(const i of file[r].holes){
+        const dd=distanzaDaSpezzata(p[i].mx, p[i].my+interpProf(d.profilo, p[i].mx), davanti);
+        if(dd==null) continue;
+        if(dd<mn) mn=dd; som+=dd; n++;
+      }
+    }
+    if(n>0){ minimi.push(mn); medie.push(som/n); }
+  }
+  if(!minimi.length) return null;
+  const _k=kpiDi(), x50=_k.x50;
+  /* propagazione al primo ordine sulla pezzatura: il consumo specifico va
+     come 1/burden, e Kuz-Ram dà X50 ∝ pf^−0,8
+     ⛔ MA SI PROPAGA UN NUMERO, NON UN'ASSENZA: con `x50` a `null` la mappa
+     dava `null*qualcosa` = **0** per tutti i tiri, e la riga della scheda
+     avrebbe scritto «X50 0–0 cm» — la banda d'incertezza più tranquilla che
+     esista, su un dato mai letto. La banda del BURDEN invece è vera e resta:
+     dipende solo dalla geometria della perforazione, non dalla carica. */
+  const x50k = x50===null ? null : medie.map(b=>x50*Math.pow(Math.max(0.2,b)/Bnom,0.8));
+  const sotto=minimi.filter(b=>b<0.7*Bnom).length/minimi.length;
+  return {
+    n:M, Bnom:+Bnom.toFixed(2),
+    bMin5:+_perc(minimi,0.05).toFixed(2), bMin50:+_perc(minimi,0.50).toFixed(2), bMin95:+_perc(minimi,0.95).toFixed(2),
+    pezzatura: x50k!==null, fragChe:_k.fragChe, fragCome:_k.fragCome,
+    x5:x50k===null?null:Math.round(_perc(x50k,0.05)), x50:x50k===null?null:Math.round(_perc(x50k,0.50)),
+    x95:x50k===null?null:Math.round(_perc(x50k,0.95)),
+    rischio:+(sotto*100).toFixed(0)
+  };
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    G8 — IL PIANO DI INNESCO CHE VA FUORI DI CASA
    ══════════════════════════════════════════════════════════════════════════

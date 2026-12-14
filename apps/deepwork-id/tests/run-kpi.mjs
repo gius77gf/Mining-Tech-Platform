@@ -26991,6 +26991,87 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(g._perc([1, 2, 3], -1), 1, "p = −1 risponde il minimo");
   });
 
+  /* ⛔ 14/12 — `simulaPerforazioneDi` è salita dalla pagina (era
+     `simulaPerforazione`, che legge `D2`): la pagina la chiama col progetto e
+     con `computeKPI`. Prima nessuna prova la chiamava: qui sopra si provavano
+     i pezzi (`_gauss`, `_rngDa`, `_perc`), non il conto che li mette insieme. */
+  const _progPerf = (o = {}) => ({ holes: genesi.generaMaglia(3, 3.5, 3, 5, 3, true),
+    profilo: [{ x: -5, y: 0 }, { x: 20, y: 0 }], B: 3, S: 3.5, prof: 12, sub: 1, errColl: 0.3, dev: 3, ...o });
+  const _kpiPerf = (x50 = 28) => { const f = () => { f.chiamate++; return { x50, fragChe: "c", fragCome: "m" }; }; f.chiamate = 0; return f; };
+
+  test("Genesi · `simulaPerforazioneDi`: senza errori il burden è quello di progetto, con gli errori scende", () => {
+    const quasi = genesi.simulaPerforazioneDi(_progPerf({ errColl: 0.001, dev: 0 }), 300, _kpiPerf());
+    eq([quasi.bMin5, quasi.bMin50, quasi.bMin95, quasi.rischio], [3, 3, 3, 0],
+       "con un errore di un millimetro il burden minimo è il burden di progetto, e il rischio è zero");
+    eq([quasi.x5, quasi.x50, quasi.x95], [28, 28, 28], "e la pezzatura resta quella del calcolo");
+    const s = genesi.simulaPerforazioneDi(_progPerf(), 300, _kpiPerf());
+    ok(s.bMin5 < s.bMin50 && s.bMin50 < s.bMin95 && s.bMin95 < 3,
+       `con 30 cm al collare e 3% di deviazione la banda scende sotto il progetto (${s.bMin5}–${s.bMin50}–${s.bMin95})`);
+    ok(s.rischio > 0 && s.rischio < 100, `e il rischio di burden sotto il 70% è una frazione (${s.rischio}%)`);
+    eq([s.n, s.Bnom, s.pezzatura, s.fragChe, s.fragCome], [300, 3, true, "c", "m"],
+       "i tiri sono quelli chiesti, e il giudizio sulla pezzatura è quello del calcolo, non riscritto");
+  });
+
+  test("Genesi · `simulaPerforazioneDi`: stessa volata, stessa banda — e una volata diversa, un'altra", () => {
+    const a = genesi.simulaPerforazioneDi(_progPerf(), 300, _kpiPerf());
+    eq(genesi.simulaPerforazioneDi(_progPerf(), 300, _kpiPerf()), a, "il seme viene dalla geometria: riaprendo non cambia");
+    ok(JSON.stringify(genesi.simulaPerforazioneDi(_progPerf({ errColl: 0.31 }), 300, _kpiPerf())) !== JSON.stringify(a),
+       "un centimetro di errore in più è un'altra simulazione");
+  });
+
+  test("Genesi · `simulaPerforazioneDi`: la deviazione è una percentuale della LUNGHEZZA — foro doppio, banda doppia", () => {
+    /* un foro solo, faccia piatta, nessun errore al collare: lo scarto dal
+       burden di progetto viene solo dalla deviazione, che è proporzionale
+       alla lunghezza (profondità + sottoperforazione). Raddoppiandola la banda
+       raddoppia. ⚠️ Quanto è larga in assoluto dipende da come si legge il
+       «% della lunghezza» (media o scarto tipo): è la decisione 98 in
+       docs/DECISIONI_WEEKEND.md, e qui non si blinda. */
+    const banda = prof => {
+      const s = genesi.simulaPerforazioneDi(_progPerf({ holes: [{ id: "a", mx: 5, my: 3 }], errColl: 0, dev: 3, prof, sub: 1 }), 600, _kpiPerf());
+      return s.bMin95 - s.bMin5;
+    };
+    const corta = banda(7), lunga = banda(15);
+    ok(Math.abs(lunga / corta - 2) < 0.25, `8 m → ${corta.toFixed(2)} m di banda, 16 m → ${lunga.toFixed(2)}: il rapporto è 2 (${(lunga / corta).toFixed(2)})`);
+  });
+
+  test("⛔ Genesi · `simulaPerforazioneDi`: una pezzatura non letta resta NON letta, e la banda del burden resta", () => {
+    const s = genesi.simulaPerforazioneDi(_progPerf(), 300, _kpiPerf(null));
+    eq([s.pezzatura, s.x5, s.x50, s.x95], [false, null, null, null],
+       "con X50 assente non esce «X50 0–0 cm»: esce nessun numero");
+    ok(s.bMin50 > 0 && s.bMin50 < 3, "e la banda del burden c'è lo stesso: dipende solo dalla perforazione");
+  });
+
+  test("⛔ Genesi · `simulaPerforazioneDi`: dove non c'è niente da simulare non calcola la pezzatura e non inventa", () => {
+    for (const [nome, d, atteso] of [
+      ["perforazione perfetta", _progPerf({ errColl: 0, dev: 0 }), { perfetta: true }],
+      ["errori negativi = nessun errore", _progPerf({ errColl: -1, dev: -2 }), { perfetta: true }],
+      ["nessun foro", _progPerf({ holes: [] }), null],
+      ["burden illeggibile", _progPerf({ B: null }), null],
+      ["profondità illeggibile", _progPerf({ prof: "abc" }), null],
+    ]) {
+      const k = _kpiPerf();
+      eq(genesi.simulaPerforazioneDi(d, 300, k), atteso, nome);
+      eq(k.chiamate, 0, `${nome}: il calcolo della pezzatura non è stato nemmeno chiamato`);
+    }
+    const k = _kpiPerf();
+    genesi.simulaPerforazioneDi(_progPerf(), 300, k);
+    eq(k.chiamate, 1, "e quando la simulazione c'è, il calcolo della pezzatura si chiama una volta sola");
+  });
+
+  test("Genesi · `simulaPerforazioneDi`: i tiri stanno fra 30 e 600, e senza numero sono 300", () => {
+    eq(genesi.simulaPerforazioneDi(_progPerf(), 5, _kpiPerf()).n, 30, "troppo pochi: 30");
+    eq(genesi.simulaPerforazioneDi(_progPerf(), 99999, _kpiPerf()).n, 600, "troppi: 600");
+    eq(genesi.simulaPerforazioneDi(_progPerf(), undefined, _kpiPerf()).n, 300, "nessuno: 300");
+  });
+
+  test("⛔ Genesi · la simulazione della perforazione vive in UN posto: la pagina la chiama e basta", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("function simulaPerforazione(N){ return simulaPerforazioneDi(D2, N, computeKPI); }"),
+       "la pagina passa il progetto e il calcolo della pezzatura");
+    ok(/import\s*\{[^}]*\bsimulaPerforazioneDi\b[^}]*\}\s*from\s*['"]\.\/genesi-data\.js['"]/.test(pag), "e la importa dal modulo");
+    ok(!_tok.senzaCommenti(pag).includes("0.7978"), "il fattore della deviazione media non è più scritto nella pagina");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -27180,7 +27261,8 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
       usate++;
       ok(elenco.includes(n), `${n}: la pagina lo usa e lo importa da genesi-data.js (${elenco.length} nomi nell'elenco)`);
     }
-    ok(usate >= 10, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
+    /* ⚠️ 14/12 — 10 → 8: salita `simulaPerforazioneDi`, la pagina non chiama più `_rngDa` né `_perc`. */
+    ok(usate >= 8, `${usate} delle ${SALITE.length} funzioni salite sono ancora usate dalla pagina: la domanda sull'import ha guardato davvero`);
     /* la seconda domanda: che il modulo le esporti davvero coi nomi che la
        pagina importa — un import ESM di un nome inesistente non fa partire la
        pagina, e nessuna suite `node` se ne accorgerebbe */
@@ -28787,7 +28869,7 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/isoPasso\(D2\)/g) || []).length, 2, "e la pagina lo chiama dai suoi due punti, passando D2");
     ok(typeof v._spazTipico === "function", "_spazTipico vive nel modulo, con D2 come primo argomento esplicito");
     eq((pag.match(/_spazTipico\(D2,/g) || []).length, 1, "e la pagina lo chiama dal suo unico punto, passando D2");
-    eq((pag.match(/distanzaDaSpezzata\(/g) || []).length, 1, "un solo chiamante nella pagina, la scheda dei fori (⚠️ 2→1 il 14/09, G41: energia 2D è salita in genesi-data.js, stessa famiglia di G39/G40)");
+    eq((pag.match(/distanzaDaSpezzata\(/g) || []).length, 0, "nessun chiamante nella pagina (⚠️ 2→1 il 14/09, G41: energia 2D è salita in genesi-data.js; 1→0 il 14/12: era `simulaPerforazione`, salita come `simulaPerforazioneDi`)");
     eq((pag.match(/tempoInPunto\(/g) || []).length, 1, "e il campo dei tempi lo chiama solo il disegno delle isocrone");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
     eq(_importScostatiG(["quotaCresta", "distanzaDaSpezzata", "spaziaturaTipica", "_spazTipico", "tempoInPunto", "passoIsocrone", "isoPasso"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «le importa tutte e sette», e spaziaturaTipica e passoIsocrone restavano importate senza un chiamante)");
@@ -28844,7 +28926,7 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/function _fileDiFori|const INN_TAGLI=|function _cmpNum|function _cmpKg|function _cmpEur|function _cmpPf|function _cmpCm|function _cmpFly|function innTaglioOk/g) || []).length, 0, "le vecchie funzioni, la scala e il legame dell'innesco non ci sono più");
     ok(typeof v.innTaglioOk === "function", "innTaglioOk vive nel modulo, con D2 come primo argomento esplicito");
     eq((pag.match(/innTaglioOk\(D2,/g) || []).length, 2, "e la pagina lo chiama dai suoi due punti, passando D2");
-    eq((pag.match(/fileDeiFori\(/g) || []).length, 1, "un solo chiamante nella pagina, la scheda dei fori (⚠️ 2→1 il 14/09, G41: energia 2D è salita in genesi-data.js, stessa famiglia di G39/G40)");
+    eq((pag.match(/fileDeiFori\(/g) || []).length, 0, "nessun chiamante nella pagina (⚠️ 2→1 il 14/09, G41: energia 2D è salita in genesi-data.js; 1→0 il 14/12: era `simulaPerforazione`, salita come `simulaPerforazioneDi`)");
     eq((pag.match(/_cmp(?:Kg|Eur|Pf|Cm|Fly)\(/g) || []).length >= 10, true, "e le celle del confronto A/B si chiamano ancora dalla pagina");
     const elenco = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map(s2 => s2.trim());
     eq(_importScostatiG(["fileDeiFori", "INN_TAGLI", "taglioRealizzabile", "innTaglioOk", "_cmpNum", "_cmpKg", "_cmpEur", "_cmpPf", "_cmpCm", "_cmpFly"]), [], "⏱️ 28/11: la pagina importa quelle che CHIAMA e solo quelle (prima: «tutte e dieci», e taglioRealizzabile restava importata senza un chiamante)");
