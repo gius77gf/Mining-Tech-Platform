@@ -5799,6 +5799,25 @@ test("kpiFrom: col quarto argomento il conto è onesto e si scompone", () => {
 // sola lettura è possibile (una densità di 1500 t/m³ non esiste) si risolve; se
 // entrambe stanno nei limiti, l'app si FERMA e mostra le due letture invece di
 // scegliere. Questi test proteggono quella scelta.
+test("numeroScritto: uno spazio dentro il numero vale solo fra gruppi di tre cifre — una colonna incollata non è un numero (14/12)", async () => {
+  const sh = await import("../../../shared/deepwork-id-client/dw-shell.js");
+  const v = (t) => { const r = sh.numeroScritto(t, { decimali: 6 }); return r.ok ? r.valore : r.motivo; };
+  /* ⛔ il caso misurato nella tabella dei fori di Genesi: una colonna di Excel incollata in una cella */
+  eq(v("70,5\n71\n72"), "non-numero", "una colonna incollata (a capo) non diventa 70,57172");
+  eq(v("70,5 71 72"), "non-numero", "né con gli spazi");
+  eq(v("1 25"), "non-numero", "uno spazio che non separa un gruppo di tre cifre");
+  eq(v("2 ,5"), "non-numero", "uno spazio prima della virgola");
+  /* le forme vere con lo spazio restano numeri */
+  eq(v("1 250,75"), 1250.75, "lo spazio delle migliaia");
+  eq(v("1\u00a0250,75"), 1250.75, "lo spazio che non spezza, come lo scrive Excel");
+  eq(v("1\u202f250"), 1250, "lo spazio stretto");
+  eq(v("12 345 678,9"), 12345678.9, "più gruppi");
+  eq(v("10 000"), 10000, "dieci mila");
+  eq(v("1 250 €"), 1250, "con l'euro dopo");
+  eq(v("- 5"), -5, "il segno staccato dal numero");
+  eq(v("  2,4  "), 2.4, "gli spazi ai bordi non contano");
+});
+
 test("la convenzione vive in UN posto: le sei app leggono «1.250» allo stesso modo", async () => {
   const sh = await import("../../../shared/deepwork-id-client/dw-shell.js");
   // il lettore condiviso è la sorgente: le app ci delegano e aggiungono solo i

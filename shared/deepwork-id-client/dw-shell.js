@@ -1039,12 +1039,20 @@ const NUM_AMBIGUO = /^[+-]?\d{1,3}[.,]\d{3}$/;
 // chi legge un campo scritto a mano non fa niente — resta rifiutata.
 const NUM_SCIENT = /^[+-]?\d+(?:[.,]\d+)?[eE][+-]?\d+$/;
 
+// Lo SPAZIO dentro un numero si toglie solo dov'è un separatore delle migliaia («1 250 000,75»): fra gruppi di tre
+// cifre. ⛔ 14/12 — prima si toglievano TUTTI, quindi una colonna incollata da Excel in una cella («70,5⏎71⏎72», o
+// «70,5 71 72») diventava 70,57172: un numero plausibile, inventato. Adesso una forma così non è un numero, e chi la
+// riceve lo dice. Misurato prima su 15 casi (scratchpad), e provato in run-helpers.
+const NUM_SPAZIO = /[\s\u00a0\u2007\u2009\u202f]/;
+const NUM_GRUPPI = /^[+-]?\d{1,3}(?:[\s\u00a0\u2007\u2009\u202f]\d{3})+(?:[.,]\d+)?$/;
 export function numeroScritto(testo, opts = {}) {
   const grezzo = String(testo == null ? "" : testo).trim();
   const s = grezzo.replace(NUM_RIPULISCI, "").replace(/^\+/, "");
   const esito = (motivo, valore, extra) =>
     Object.assign({ vuoto: motivo === "vuoto", ok: !motivo, valore, grezzo, motivo }, extra || {});
   if (s === "") return esito("vuoto", null);
+  const senzaValuta = grezzo.replace(/€/g, "").trim().replace(/^([+-])\s+/, "$1");
+  if (NUM_SPAZIO.test(senzaValuta) && !NUM_GRUPPI.test(senzaValuta)) return esito("non-numero", null);
   const scientifico = opts.scientifica === true && NUM_SCIENT.test(s);
   if (!scientifico && !NUM_FORME.some((r) => r.test(s))) return esito("non-numero", null);
 
