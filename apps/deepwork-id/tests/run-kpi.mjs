@@ -44568,6 +44568,37 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.numeroForo({}, 2), 3, "senza seq: la posizione nell'array, 1-based");
   });
 }
+/* ===== il numero di un foro si decide in UN posto (Genesi, 14/12) ===== */
+{
+  test("⛔ Genesi · il numero di un foro si decide in UN posto: nessuna copia di `numeroForo` nella pagina o nel modulo", () => {
+    /* La regola «il numero è l'ordine di sparo + 1, se no la posizione + 1» era scritta a mano ONDICI volte nella pagina
+       e tre nel modulo, tutte con `seq != null` dove `numeroForo` chiede `Number.isInteger(seq)`: la copia debole. Con
+       un ordine rovinato il piano XML per i detonatori scriveva `seq="31"` (la stringa «3» più 1) e `seq="NaN"`. Oggi la
+       pagina ricalcola sempre l'ordine come intero, quindi a schermo non si vedeva: ma la regola deve essere una. */
+    const pag = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8"));
+    const mod = _tok.senzaCommenti(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"));
+    const copiaDebole = /\bseq\s*!=\s*null\s*\?/g, copiaForte = /Number\.isInteger\(\s*[\w$.]+\.seq\s*\)/g;
+    eq((pag.match(copiaDebole) || []).length + (mod.match(copiaDebole) || []).length, 0,
+      "nessun `seq != null ? seq : i` riscritto a mano, né nella pagina né nel modulo");
+    eq((pag.match(copiaForte) || []).length, 0, "la pagina non riscrive nemmeno la versione forte");
+    eq((mod.match(copiaForte) || []).length, 1, "nel modulo la regola compare una volta sola: dentro `numeroForo`");
+    ok((pag.match(/\bnumeroForo\(/g) || []).length >= 11, "e la pagina la chiama dove prima la ricopiava");
+  });
+
+  test("Genesi · il piano XML per i detonatori numera i fori come lo schermo (`numeroForo`)", () => {
+    const base = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 50, stem: 2.2, sub: 0.9, incl: 0 };
+    const seqDi = (x) => x.split("\n").filter((r) => /<Hole /.test(r)).map((r) => r.match(/seq="([^"]*)"/)[1]);
+    /* ⚠️ il piano scrive i fori IN ORDINE DI RITARDO; perché «ordine + 1» e «posizione + 1» diano risposte diverse,
+       l'ordine non deve partire da zero (i fori 6, 7, 8 di una volata più grande). Con un ordine 0, 1, 2 le due regole
+       coincidono e la prova non distinguerebbe (provato scrivendola). */
+    const conOrdine = [{ mx: 0, my: 3, seq: 7, tDet: 84 }, { mx: 3.5, my: 3, seq: 5, tDet: 0 }, { mx: 7, my: 3, seq: 6, tDet: 42 }];
+    eq(seqDi(genesi.xmlPianoInnesco({ ...base, fori: conOrdine })), ["6", "7", "8"], "con l'ordine di sparo: l'ordine + 1");
+    eq(seqDi(genesi.xmlPianoInnesco({ ...base, fori: conOrdine.map(({ seq, ...h }) => h) })), ["1", "2", "3"],
+      "senza ordine: la posizione + 1");
+    eq(seqDi(genesi.xmlPianoInnesco({ ...base, fori: [{ mx: 0, my: 3, seq: "3", tDet: 0 }] })), ["1"],
+      "un ordine che non è un intero non diventa «31»: vale la posizione");
+  });
+}
 /* ===== i fori salvati col progetto (Genesi, 05/09) ===== */
 {
   test("Genesi · foriDaDesign: un progetto salvato prima non ha fori (null), uno di oggi li rimette con id e ritardo a mano", () => {

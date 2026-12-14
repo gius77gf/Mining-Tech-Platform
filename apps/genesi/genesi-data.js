@@ -865,7 +865,7 @@ export function abbinaForiRighe(holes, righe, leggiId, leggiNumero){
   const R = Array.isArray(righe) ? righe.filter(Boolean) : [];
   const tuttiId = H.length>0 && R.length>0 && H.every(h=>h.id) && R.every(r=>leggiId(r));
   const chiave = tuttiId ? 'id' : 'numero';
-  const numeroDi = (h,i) => Number.isInteger(h.seq) ? h.seq+1 : i+1;
+  const numeroDi = numeroForo;   // 14/12: era una seconda copia della regola, scritta qui a mano
   const chiaveRiga = (r) => chiave==='id' ? String(leggiId(r)) : String(leggiNumero(r));
   const perChiave = new Map(); const doppie = [];
   for (const r of R){ const k = chiaveRiga(r); if (perChiave.has(k)) { if (!doppie.includes(k)) doppie.push(k); } else perChiave.set(k, r); }
@@ -1564,7 +1564,7 @@ export function xmlPianoInnesco(p){
      accuserebbe di «piede non raggiunto» fori sani: per questo la pagina gliela passa (`p.sub`), e se manca l'avviso
      sul piede non si scrive. Il commento non porta mai «--» (che chiuderebbe il commento XML): solo numeri e parole. */
   { const _ffp=foriFuoriParete(p&&p.fori, { B:p&&p.B, prof:p&&p.prof, sub:p&&p.sub, incl:p&&p.incl });
-    const _nF=(i)=>{ const o=((p&&p.fori)||[])[i]; return (o&&o.seq!=null?o.seq:i)+1; }, _el=(l)=>l.slice(0,20).map(_nF).join(', ')+(l.length>20?' e altri '+(l.length-20):'');
+    const _nF=(i)=>{ const o=((p&&p.fori)||[])[i]; return numeroForo(o||{}, i); }, _el=(l)=>l.slice(0,20).map(_nF).join(', ')+(l.length>20?' e altri '+(l.length-20):'');
     if(_ffp.esce.length) xml+='<!-- ATTENZIONE: '+_ffp.esce.length+(_ffp.esce.length===1?' foro esce':' fori escono')+' dalla parete prima del piazzale (n. '+_el(_ffp.esce)+'): '
       +'con '+_ffp.primoEsce.incl+' gradi verso la faccia il foro la attraversa a '+(Math.round(_ffp.primoEsce.s.profUscita*10)/10)+' m di profondita\'. '
       +'Il gas sfoga dalla faccia (rischio di proiezioni) e sotto resta gradone non rotto. Non caricare questi fori come da progetto. -->\n';
@@ -1643,7 +1643,7 @@ export function xmlPianoInnesco(p){
   const rows=((p&&p.fori)||[]).slice().sort((a,b)=>(a.tDet||0)-(b.tDet||0));
   xml+='  <Holes count="'+rows.length+'">\n';
   rows.forEach((h,i)=>{
-    xml+='    <Hole id="H'+(i+1)+'" seq="'+((h.seq!=null?h.seq:i)+1)+'">\n';
+    xml+='    <Hole id="H'+(i+1)+'" seq="'+numeroForo(h,i)+'">\n';
     xml+='      <Position x="'+e((+h.mx||0).toFixed(2))+'" y="'+e((+h.my||0).toFixed(2))+'" unit="m"/>\n';
     xml+='      '+_tag('Depth','m',valoreDiForo(h,'prof',p))+'\n';
     xml+='      '+_tag('Charge','kg',valoreDiForo(h,'kg',p))+'\n';

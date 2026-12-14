@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Resta nella pagina `simulaPerforazione`, che legge lo stato del progetto
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, _rngDa, _gauss, _perc,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, _rngDa, _gauss, _perc,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -7933,7 +7933,7 @@ function drawDesign2D(){
     if(D2.selMulti.includes(h.id)){ ctx.save(); ctx.strokeStyle='#4dd8e6'; ctx.lineWidth=2; ctx.setLineDash([3,2]); ctx.beginPath(); ctx.arc(cx,cy,14*rr,0,7); ctx.stroke(); ctx.restore(); }
     ctx.save(); ctx.shadowColor='rgba(255,150,30,.5)'; ctx.shadowBlur=9; ctx.beginPath(); ctx.arc(cx,cy,9*rr,0,7); ctx.fillStyle=col; ctx.fill(); ctx.restore();
     ctx.lineWidth=1.5; ctx.strokeStyle=(i===D2.sel)?'#fff':'rgba(20,12,4,.9)'; ctx.beginPath(); ctx.arc(cx,cy,9*rr,0,7); ctx.stroke();
-    if(rF>=6.5){ ctx.fillStyle='#1a140b'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font="700 "+Math.round(rF)+"px 'Barlow',sans-serif"; ctx.fillText(((h.seq!=null?h.seq:i)+1), cx, cy); ctx.textBaseline='alphabetic'; }
+    if(rF>=6.5){ ctx.fillStyle='#1a140b'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font="700 "+Math.round(rF)+"px 'Barlow',sans-serif"; ctx.fillText(numeroForo(h,i), cx, cy); ctx.textBaseline='alphabetic'; }
     /* 27/11 — IL PIEDE SI DISEGNA SOPRA IL PALLINO, non sotto. Finché la pianta era in
        punti di tela il pallino era piccolo rispetto ai metri (9 punti) e il piede di un foro
        cadeva quasi sempre fuori. Adesso il pallino è 9 px VERI: su un telefono vale un metro,
@@ -8011,7 +8011,7 @@ function drawDesign2D(){
     if(bassa && !((D2.tool==='fronte'||D2.tool==='piede') && D2.selPt>=0)){
       const _q=[Number.isFinite(h.burdenLoc)?'B '+gfix(h.burdenLoc,2)+' m':null, Number.isFinite(h.spazLoc)?'S '+gfix(h.spazLoc,2)+' m':null].filter(Boolean);
       if(_q.length){ ctx.fillStyle='#ffd579'; ctx.textAlign='right'; ctx.font="600 12px 'Barlow Condensed',sans-serif";
-        ctx.fillText('foro '+((h.seq!=null?h.seq:D2.sel)+1)+': '+_q.join(' · '), W-padX, stretta?72:66); }
+        ctx.fillText('foro '+numeroForo(h,D2.sel)+': '+_q.join(' · '), W-padX, stretta?72:66); }
     }
     ritaglia();
   }
@@ -8425,7 +8425,7 @@ function valoriForoHtml(indici){
 }
 /* chi sono i fori `indici`, detto come nelle frasi: «Foro 3» o «3 fori» */
 function _chiFori(indici){
-  return indici.length>1 ? (indici.length+' fori') : ('Foro '+(((D2.holes[indici[0]]||{}).seq!=null?D2.holes[indici[0]].seq:indici[0])+1));
+  return indici.length>1 ? (indici.length+' fori') : ('Foro '+numeroForo(D2.holes[indici[0]]||{},indici[0]));
 }
 function _foriBloccatiDetto(){ if(D2.strati.fori.bloccato){ toast('I fori sono bloccati — sblocca dal pannello sopra la tela'); return true; } return false; }
 /* F4 — SCRIVERE UN VALORE SU UNO O PIÙ FORI: UNA regola, DUE posti da cui si
@@ -8662,7 +8662,7 @@ function renderInspector(){
      E (10/12, sera, visto in uno scatto a 390 px) la distanza dal foro scelto prima andava a capo fra «dal» e
      «foro 36»: lo spazio fra le due parole era normale. Ora anche lì non spezza. */
   const distPrevTx = (D2.selPrev>=0 && D2.holes[D2.selPrev] && D2.selPrev!==D2.sel)
-    ? ' · dal&nbsp;foro&nbsp;'+((D2.holes[D2.selPrev].seq!=null?D2.holes[D2.selPrev].seq:D2.selPrev)+1)+':&nbsp;'+gfix(Math.hypot(D2.holes[D2.selPrev].mx-h.mx,D2.holes[D2.selPrev].my-h.my),2)+'&nbsp;m'
+    ? ' · dal&nbsp;foro&nbsp;'+numeroForo(D2.holes[D2.selPrev],D2.selPrev)+':&nbsp;'+gfix(Math.hypot(D2.holes[D2.selPrev].mx-h.mx,D2.holes[D2.selPrev].my-h.my),2)+'&nbsp;m'
     : '';
   /* G47a (14/09) — LA PRIMA FETTA DI "GENESI SIMILE A UN CAD" (il
      fondatore ha risposto "tutto" ai quattro assi proposti nel
@@ -8681,7 +8681,7 @@ function renderInspector(){
      disegna col mouse. */
   /* ⏱️ 01/12 — se QUESTO foro si tocca con un altro (`foriCheSiToccano`), la scheda lo dice subito sotto la riga
      della posizione: è il posto dove chi ha appena toccato il foro guarda. */
-  const _tocchi=foriCheSiToccano(D2.holes, D2).coppie.filter(c=>c.a===D2.sel||c.b===D2.sel).map(c=>{ const j=c.a===D2.sel?c.b:c.a, o=D2.holes[j]; return (o&&o.seq!=null?o.seq:j)+1; });
+  const _tocchi=foriCheSiToccano(D2.holes, D2).coppie.filter(c=>c.a===D2.sel||c.b===D2.sel).map(c=>{ const j=c.a===D2.sel?c.b:c.a, o=D2.holes[j]; return numeroForo(o||{},j); });
   const toccaTx=_tocchi.length ? '<div class="sv-bad" style="margin-top:5px;font-size:12px">⚠ si tocca con '+(_tocchi.length===1?'il foro ':'i fori ')+_tocchi.join(', ')+': due fori più vicini della somma dei loro raggi. Togline uno o spostalo.</div>' : '';
   const posTx='<div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
     +'<span style="'+_DI_GRUPPO+'"><span style="color:var(--mut2);font-size:12px">x</span>'
@@ -8690,7 +8690,7 @@ function renderInspector(){
     +'<input id="diY" type="text" inputmode="decimal" value="'+gfix(h.my,2)+'" style="width:66px" title="Distanza dal fronte, in metri. Oppure relativo al foro precedente: @dx;dy oppure @distanza<angolo">'
     +'<span style="color:var(--mut2);font-size:12px">m</span></span>'
     +(D2.selPrev>=0 && D2.holes[D2.selPrev] && D2.selPrev!==D2.sel
-      ? '<button class="btn sm" id="diAllinea" style="padding:2px 8px" title="Porta la spalla di questo foro alla stessa distanza dal fronte del foro '+((D2.holes[D2.selPrev].seq!=null?D2.holes[D2.selPrev].seq:D2.selPrev)+1)+', senza toccare la posizione lungo la fila">⊥ allinea al '+((D2.holes[D2.selPrev].seq!=null?D2.holes[D2.selPrev].seq:D2.selPrev)+1)+'</button>'
+      ? '<button class="btn sm" id="diAllinea" style="padding:2px 8px" title="Porta la spalla di questo foro alla stessa distanza dal fronte del foro '+numeroForo(D2.holes[D2.selPrev],D2.selPrev)+', senza toccare la posizione lungo la fila">⊥ allinea al '+numeroForo(D2.holes[D2.selPrev],D2.selPrev)+'</button>'
       : '')
     +'</div>';
   /* la carica di QUESTO foro entra nella sua colonna? Si dice solo quando no:
@@ -8700,7 +8700,7 @@ function renderInspector(){
   const capTx = _capNo
     ? '<div id="diCap" style="margin-top:5px;font-size:12px;color:#ef9a9a">⚠ <b style="color:inherit;margin-right:0">Non entra:</b> '+capienzaFrase(_capNo,'questo foro')+'. Riduci la carica, accorcia il borraggio o allunga il foro.</div>'
     : (_capLim ? '<div id="diCap" style="margin-top:5px;font-size:12px;color:#ffd54f">⚠ Al limite della capienza: '+capienzaFrase(_capLim,'questo foro')+'.</div>' : '');
-  el.innerHTML='<div class="di-info"><b>Foro '+((h.seq!=null?h.seq:D2.sel)+1)+'</b><span>x&nbsp;'+gfix(h.mx,2)+'&nbsp;m · spalla&nbsp;'+gfix(h.my,1)+'&nbsp;m · vicino&nbsp;'+(isFinite(nn)?gfix(nn,1):'—')+'&nbsp;m'+distPrevTx+' · t&nbsp;'+gnum(h.tDet,1)+'&nbsp;ms'+(aMano?' (a mano)':'')+'</span>'
+  el.innerHTML='<div class="di-info"><b>Foro '+numeroForo(h,D2.sel)+'</b><span>x&nbsp;'+gfix(h.mx,2)+'&nbsp;m · spalla&nbsp;'+gfix(h.my,1)+'&nbsp;m · vicino&nbsp;'+(isFinite(nn)?gfix(nn,1):'—')+'&nbsp;m'+distPrevTx+' · t&nbsp;'+gnum(h.tDet,1)+'&nbsp;ms'+(aMano?' (a mano)':'')+'</span>'
     +toccaTx
     +posTx
     +ritTx
@@ -8797,7 +8797,7 @@ function renderInspector(){
   const da=$('diAllinea');
   if(da) da.onclick=()=>{
     if(D2.selPrev<0 || !D2.holes[D2.selPrev] || foriBloccati()) return;
-    const rif=D2.holes[D2.selPrev], n=((rif.seq!=null?rif.seq:D2.selPrev)+1);
+    const rif=D2.holes[D2.selPrev], n=numeroForo(rif,D2.selPrev);
     d2PushUndo(); h.my=rif.my; computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspector();
     toast('Spalla allineata al foro '+n+': '+gfix(h.my,2)+' m (la posizione lungo la fila non è cambiata)');
   };
@@ -8833,7 +8833,7 @@ const SVOPEN=new Set();
 function _bottoniFori(indici){
   const visti=[...new Set(indici)].filter(i=>D2.holes[i]);
   if(!visti.length) return '';
-  const num=(i)=>((D2.holes[i].seq!=null?D2.holes[i].seq:i)+1);
+  const num=(i)=>numeroForo(D2.holes[i],i);
   return '<div class="sv-vai">'+visti.map(i=>'<button type="button" class="sv-foro" data-vai="'+i+'" title="Mostra il foro '+num(i)+' sulla pianta e apri la sua scheda">foro '+num(i)+'</button>').join('')+'</div>';
 }
 /* 03/12 — il tocco sul grafico «Cariche nel tempo»: la barra più vicina al dito (le barre sono larghe al più 12 px, il
@@ -8931,7 +8931,7 @@ function renderScheda2D(){
      volte o un punto messo per sbaglio, e contano due volte carica, metri e MIC. In rosso, e solo quando c'è: una
      maglia sana non guadagna una riga. Se qualche foro non si può confrontare (posizione o diametro illeggibili),
      la riga lo dice invece di tacere. */
-  { const _t=foriCheSiToccano(D2.holes, D2), _num=(i)=>{ const o=D2.holes[i]; return (o&&o.seq!=null?o.seq:i)+1; };
+  { const _t=foriCheSiToccano(D2.holes, D2), _num=(i)=>{ const o=D2.holes[i]; return numeroForo(o||{},i); };
     if(_t.coppie.length){
       const elenco=_t.coppie.slice(0,4).map(c=>_num(c.a)+'–'+_num(c.b)).join(', ')+(_t.coppie.length>4?' e altre '+(_t.coppie.length-4):'');
       rows.push({lab:'Fori che si toccano',cls:'sv-bad',valStr:_t.coppie.length+' '+(_t.coppie.length===1?'coppia':'coppie')+' <span>fori '+elenco+'</span>',
@@ -9330,7 +9330,7 @@ function renderScheda2D(){
     if(!c.verificati){ rows.push(nonCalcolabile('Carica nel foro',
       'per sapere se la carica entra servono carica, profondità e borraggio del foro, il diametro e la densità dell\'esplosivo: qui ne manca almeno uno per tutti i '+_ricPlur(c.fori,'foro','fori')+'.')); return; }
     const pieno=c.piuPieno, nNo=c.nonEntra.length, nLim=c.alLimite.length;
-    const nomeForo=(q)=>'foro '+(((D2.holes[q.i]||{}).seq!=null?D2.holes[q.i].seq:q.i)+1);
+    const nomeForo=(q)=>'foro '+numeroForo(D2.holes[q.i]||{},q.i);
     const elenco=(arr)=>arr.slice(0,3).map(q=>nomeForo(q)+': '+capienzaFrase(q,'un foro')).join('; ')+(arr.length>3?'; e altri '+(arr.length-3):'');
     rows.push({lab:'Carica nel foro',
       valStr:(nNo?nNo+' <span>'+plurale(nNo,'foro','fori')+' in cui non entra</span>':(nLim?nLim+' <span>al limite</span>':gnum(pieno.rapporto*100,0)+' <span>% il più pieno</span>')),
