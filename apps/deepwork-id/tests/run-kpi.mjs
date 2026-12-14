@@ -27291,6 +27291,38 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(sito.norma, genesi.normaConFrequenza("din-4150-3", ""), "la norma porta scritta la frequenza (qui: non indicata)");
   });
 
+  /* ⛔ 14/12 — `formaCumulo` è salita dalla pagina (era `muckShape`): forma, direzione e gittata del cumulo. */
+  const _dCum = (o = {}) => {
+    const H = genesi.generaMaglia(3, 3.5, 3, 5, 3, true); genesi.sequenzaSuMaglia(H, 42, 84, 3.5, "sx", "riga");
+    return { B: 3, S: 3.5, prof: 12, sub: 1, kg: 60, ritardo: 42, ritardoFila: 84, sequenza: "riga", holes: H, profilo: [], bagnato: false, file: 3, perRow: 5, ...o };
+  };
+  const _eCum = () => ({ vod_ms: 5000, acqua: "buona" }), _aCum = () => 8, _cCum = { vFace0: 8, throwAlphaDeg: 42 };
+
+  test("Genesi · `formaCumulo`: il ritardo fra le file per metro di burden decide la forma, e più carica lancia più lontano", () => {
+    const r = genesi.formaCumulo(_dCum(), _eCum, _aCum, _cCum);
+    eq([r.calcolabile, r.msmRow, r.cls, r.seq, r.theta], [true, 28, "sv-bad", "riga", 0], "84 ms fra le file su 3 m di burden = 28 ms/m: oltre i 16, fuori finestra");
+    const ok8 = genesi.formaCumulo(_dCum({ ritardoFila: 30 }), _eCum, _aCum, _cCum);
+    eq([ok8.msmRow, ok8.cls], [10, "sv-ok"], "30 ms su 3 m = 10 ms/m: nella finestra 8–14");
+    const piu = genesi.formaCumulo(_dCum({ kg: 90 }), _eCum, _aCum, _cCum);
+    ok(piu.v0 > r.v0 && piu.L > r.L, `più carica, più velocità e più gittata (${r.v0} → ${piu.v0} m/s, ${r.L} → ${piu.L} m)`);
+  });
+
+  test("Genesi · `formaCumulo`: la sequenza cambia la direzione — in diagonale il cumulo esce di sbieco", () => {
+    const d = genesi.formaCumulo(_dCum({ sequenza: "diagonale" }), _eCum, _aCum, _cCum);
+    ok(d.theta > 0 && d.phiDeg === d.theta && d.Be < 3, `diagonale: angolo ${d.theta}°, burden effettivo ${d.Be} m (meno dei 3 di progetto)`);
+    const v = genesi.formaCumulo(_dCum({ sequenza: "vcut" }), _eCum, _aCum, _cCum);
+    eq([v.phiDeg, v.Be], [0, genesi.formaCumulo(_dCum({ sequenza: "vcut" }), _eCum, _aCum, _cCum).Be], "a V: simmetrico");
+  });
+
+  test("⛔ Genesi · `formaCumulo`: senza spalla o senza ritardi leggibili dice perché, e non chiede né esplosivo né roccia", () => {
+    const mai = () => { throw new Error("non doveva chiederlo"); };
+    const senzaB = genesi.formaCumulo(_dCum({ B: null, holes: [] }), mai, mai, _cCum);
+    eq(senzaB.calcolabile, false, "senza spalla: non calcolabile");
+    ok(typeof senzaB.perche === "string" && senzaB.perche.length > 10, "e la ragione è scritta");
+    const senzaRit = genesi.formaCumulo(_dCum({ ritardoFila: "abc" }), mai, mai, _cCum);
+    eq(senzaRit.calcolabile, false, "un ritardo fra le file illeggibile: non calcolabile, niente 84 inventato");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -33469,7 +33501,8 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     const chiamate = (srcG13.match(/fragKuzRam\s*\(/g) || []).length;
     const neiKpiG13 = (_corpoDelModulo("kpiVolata").match(/fragKuzRam\s*\(/g) || []).length;
     eq([chiamate >= 3, neiKpiG13], [true, 1], `i punti che prevedevano la pezzatura la chiedono al modulo (trovate ${chiamate} nella pagina e ${neiKpiG13} nei KPI — ⏱️ 28/11: i KPI sono saliti nel modulo come \`kpiVolata\`)`);
-    const cs = (srcG13.match(/consumoSpecifico\s*\(/g) || []).length;
+    /* ⏱️ 14/12 — la forma del cumulo è salita nel modulo come `formaCumulo`: la sua chiamata si conta lì */
+    const cs = (srcG13.match(/consumoSpecifico\s*\(/g) || []).length + (_corpoDelModulo("formaCumulo").match(/consumoSpecifico\s*\(/g) || []).length;
     eq(cs >= 3, true, `e le divisioni sparse chiedono il consumo specifico al modulo (trovate ${cs})`);
     eq(/D2\.kg\s*\/\s*Math\.max\(\.?0?\.1\s*,/.test(srcG13), false,
       "nessuna divisione a mano col ripiego sul volume è rimasta");
@@ -38706,7 +38739,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq([quante(/rws_pct\s*\)?\s*\|\|\s*100/g), (_corpoDelModulo("kpiVolata").match(/rws_pct\s*\)?\s*\|\|\s*100/g) || []).length], [6, 1], "energia relativa: 7 copie aperte — sei nella pagina e una nei KPI, salita nel modulo con loro il 28/11 (spostata, NON chiusa: il conto resta sette)");
     eq(quante(/densita_gcc\s*\|\|\s*0\.82/g), 3, "densità: 3 copie aperte (la quarta, in `deriveCharge`, è chiusa)");
     /* ⏱️ 02/12: due copie della VOD chiuse in `quotaShockDaVod` (il lancio in avanti e la barra shock ↔ heave) */
-    eq(quante(/vod_ms\s*\)?\s*\|\|\s*3800/g), 3, "VOD: 3 copie, oggi mai raggiunte (due chiuse il 02/12 in quotaShockDaVod)");
+    /* ⏱️ 14/12 — una delle tre è salita nel modulo con `formaCumulo` (spostata, NON chiusa: il conto resta tre) */
+    eq(quante(/vod_ms\s*\)?\s*\|\|\s*3800/g) + (_corpoDelModulo("formaCumulo").match(/vod_ms\s*\)?\s*\|\|\s*3800/g) || []).length, 3, "VOD: 3 copie, oggi mai raggiunte (due chiuse il 02/12 in quotaShockDaVod)");
     /* ⚠️ E IL CENSIMENTO NON LE VEDE TUTTE, che è un fatto sullo STRUMENTO e
        va scritto dove qualcuno lo rilegge: `ripieghi-silenziosi.mjs` cerca un
        IDENTIFICATORE a sinistra del `||`, quindi un ripiego su
@@ -39490,8 +39524,9 @@ test("⛔ shared · avanzamentoDaUltimoRilievo non va più in RangeError su un r
     eq(Object.keys(CAL_J.muckpile).sort(),
       ["_provenienza", "angoloRiposoDeg", "blocchiGrandiAffondo", "cellaM", "rigonfiamento"],
       "il file di calibrazione non dichiara né `vFace0` né `throwAlphaDeg`");
-    eq(/vFace0\)\|\|8/.test(CODICE_G20) && /throwAlphaDeg\)\|\|42/.test(CODICE_G20), true,
-      "le due costanti sono ancora scritte nella pagina, e sono il valore vero");
+    /* ⏱️ 14/12 — salite nel modulo con `formaCumulo`, dove la calibrazione arriva come `calMuck` */
+    eq(/vFace0\)\|\|8/.test(_corpoDelModulo("formaCumulo")) && /throwAlphaDeg\)\|\|42/.test(_corpoDelModulo("formaCumulo")), true,
+      "le due costanti sono ancora scritte (nel modulo, in `formaCumulo`), e sono il valore vero");
   });
 }
 /* ===== fine i ripieghi con la sinistra fra parentesi ====================== */
@@ -46363,7 +46398,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     // la pagina non ha più i suoi tre ripieghi
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     eq((pag.match(/tRow=D2\.ritardoFila\|\||_geoOk\(D2\.ritardoFila\|\|rit\)|msmRow=\(D2\.ritardoFila\|\|rit\)\/B,/g) || []).length, 0, "i tre ripieghi `ritardoFila||…` non sono più nel codice della pagina (restano raccontati nei commenti)");
-    eq((pag.match(/ritardiDellaScheda\(D2\)/g) || []).length, 3, "forma del cumulo, scheda e angolo del lancio nel 3D chiedono i ritardi a `ritardiDellaScheda`");
+    /* ⏱️ 14/12 — la forma del cumulo è salita nel modulo (`formaCumulo`, dove il progetto è `d`): due nella pagina, una lì */
+    eq([(pag.match(/ritardiDellaScheda\(D2\)/g) || []).length, (_corpoDelModulo("formaCumulo").match(/ritardiDellaScheda\(d\)/g) || []).length], [2, 1],
+       "forma del cumulo, scheda e angolo del lancio nel 3D chiedono i ritardi a `ritardiDellaScheda`");
     const mod = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
     eq((mod.match(/D2\.ritardo\|\|42/g) || []).length, 0, "e nel modulo non c'è più il 42 di ripiego dello scatter");
   });

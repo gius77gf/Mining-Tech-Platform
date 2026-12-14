@@ -49,9 +49,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — la sequenza che inventa i tempi, la MIC mostrata che tace, il Delay a zero */
 const MODULO = "apps/genesi/genesi-data.js", PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
-  [PAGINA, `  const _rit=ritardiDellaScheda(D2);
+  /* ⏱️ 14/12 — riancorata nel modulo: la forma del cumulo è `formaCumulo`, dove il progetto è `d` */
+  [MODULO, `  const _rit=ritardiDellaScheda(d);
   if(!_rit.calcolabile) return { calcolabile:false, perche:_rit.che+'. '+_rit.come };
-  const B=_gm.B, S=_gm.S, tHole=_rit.tForo, tRow=_rit.tFila, Hb=D2.prof,`, `  const B=_gm.B, S=_gm.S, tHole=D2.ritardo, tRow=D2.ritardoFila||tHole*2, Hb=D2.prof,`],
+  const B=_gm.B, S=_gm.S, tHole=_rit.tForo, tRow=_rit.tFila, Hb=d.prof,`, `  const B=_gm.B, S=_gm.S, tHole=d.ritardo, tRow=d.ritardoFila||tHole*2, Hb=d.prof,`],
   [PAGINA, `_ritS=ritardiDellaScheda(D2), msmRow=(_ritS.tFila===null?null:_ritS.tFila/B),`, `_ritS={tFila:(D2.ritardoFila||rit)||null}, msmRow=(D2.ritardoFila||rit)/B,`],
   [MODULO, `  else if (ld === null) {`, `  else if (false) {`],
   [PAGINA, `  const _st=nonSimulaSenzaTempi(D2); if(_st){ toast(_st); return; }\n`, ``],

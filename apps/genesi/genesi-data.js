@@ -3408,6 +3408,60 @@ const _numForo = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
    `daIstantanea` accetta una copia senza qualche elenco (vuoto) e un tratto senza punti: è più indulgente della riga
    che sostituisce, che su una copia vuota sarebbe morta — una copia vuota nella pila non nasce mai.
    ════════════════════════════════════════════════════════════════════════════════ */
+/* ⛔ 14/12 — `formaCumulo` è salita dalla pagina parola per parola (era `muckShape`): forma, direzione e
+   gittata del cumulo dalla sequenza e dalla carica. Riceve il progetto, l'esplosivo e il fattore di roccia
+   come FUNZIONI (chiamate allo stesso punto di prima) e la calibrazione del cumulo (`CAL.muckpile`). */
+export function formaCumulo(d, esplosivoDi, fattoreADi, calMuck){
+  /* ⛔ 18/09, dal quarto giro di deep-pass QA: questa funzione rileggeva
+     `d.B`/`d.S` GREZZI, non i `g.B`/`g.S` misurati che `renderScheda2D`
+     usa già per ogni altro badge (stessa famiglia già chiusa oggi su S/B,
+     H/B, Spalla/Ø, Timing). Con la spalla illeggibile `theta` andava a
+     `NaN` (propagando ovunque), e con l'interasse illeggibile
+     `Be=B*cos(90°)` andava a un numero quasi zero per un errore di
+     floating point — non intercettato da nessun controllo — da cui un
+     `v0` e un `L` dell'ordine di 1e17/1e30, finiti (non `NaN`), quindi
+     `gnum` li scrive per intero invece di «—»: un baricentro del cumulo
+     stimato in miliardi di miliardi di metri, presentato come una stima
+     vera. */
+  const _gm=measureGeom2D(d), _geoOk=(x)=>Number.isFinite(x)&&x>0;
+  if(!(_geoOk(_gm.B)&&_geoOk(_gm.S))){
+    const _senza=volataSenzaValori({B:d.B,S:d.S});
+    return { calcolabile:false,
+      perche:_senza ? (_senza.che+'. '+_senza.come) : 'la spalla o l\'interasse non danno una geometria leggibile.' };
+  }
+  const _rit=ritardiDellaScheda(d);
+  if(!_rit.calcolabile) return { calcolabile:false, perche:_rit.che+'. '+_rit.come };
+  const B=_gm.B, S=_gm.S, tHole=_rit.tForo, tRow=_rit.tFila, Hb=d.prof, seq=d.sequenza||'diagonale';
+  let theta=Math.atan((B*tHole)/(S*tRow));                  // rad — CORRETTO (era invertito nello spec)
+  if(seq==='riga') theta=0;                                 // isocrona parallela al fronte
+  const thetaDeg=theta*180/Math.PI, Be=(seq==='riga')?B:B*Math.cos(theta), msmRow=tRow/B;
+  const _e=esplosivoDi()||{}, vod=_e.vod_ms||3800, shk=Math.max(0.04,Math.min(0.96,(vod*vod-9e6)/(36e6-9e6)));
+  const _wet=(d.bagnato ? (PENALITA_ACQUA[_e.acqua]||0) : 0);
+  const heaveFac=(0.82+0.48*(1-shk))*(1-0.5*_wet);                    // stessa formula del 3D (fori bagnati inclusi)
+  /* ⚠️ SETTIMA COPIA, e qui il numero è di FORMA, non di misura: scala la
+     velocità di partenza della faccia nel modello balistico del cumulo. Con la
+     carica assente si usa il valore NEUTRO (0,35 kg/m³, il tipico) invece dello
+     zero, per la stessa ragione del `pfN` del 3D: un cumulo disegnato al minimo
+     su un dato mai letto è un «tranquillo» in figura. */
+  const vol=B*S*Hb, pf=consumoSpecifico(d.kg, vol), vFace0=(calMuck&&calMuck.vFace0)||8;
+  const v0=vFace0*heaveFac*Math.sqrt(Math.max(0.3,(pf===null?0.35:pf)/0.35))*(B/Be);   // ancorata a heave (E_gas) + boost echelon B/Be
+  const aDeg=(calMuck&&calMuck.throwAlphaDeg)||42, a=aDeg*Math.PI/180, g=9.81, h0=Hb/2;   // quota di partenza ~metà banco
+  const L=(v0*Math.cos(a)/g)*(v0*Math.sin(a)+Math.sqrt(Math.pow(v0*Math.sin(a),2)+2*g*h0));
+  const A=fattoreADi(), SF=+(1.3+Math.max(0,Math.min(1,(A-5)/9))*0.3).toFixed(2);  // rigonfiamento 1.3–1.6 su brillabilità calcolata
+  let cls,formaTxt;
+  if(msmRow<5){cls='sv-bad';formaTxt='serrato/compatto';}
+  else if(msmRow<8){cls='sv-warn';formaTxt='intermedio';}
+  else if(msmRow<=14){cls='sv-ok';formaTxt='ben disteso';}
+  else if(msmRow<=16){cls='sv-warn';formaTxt='al limite';}
+  else {cls='sv-bad';formaTxt='sovra-throw';}
+  let spreadLat,phiDeg,dirTxt;
+  if(seq==='vcut'){ spreadLat='ampio, convergente al centro'; phiDeg=0; dirTxt='simmetrico → cumulo alto e raccolto al centro (alto spread laterale)'; }
+  else if(seq==='box'){ spreadLat='radiale'; phiDeg=0; dirTxt='radiale dal centro → cumulo compatto centrale'; }
+  else if(seq==='riga'){ spreadLat='stretto'; phiDeg=0; dirTxt='simmetrico → lancio dritto in avanti, cumulo poco disteso'; }
+  else { spreadLat='moderato'; phiDeg=Math.round(thetaDeg); dirTxt='asimmetrico verso il lato di partenza, baricentro ruotato di ~'+Math.round(thetaDeg)+'°'; }
+  return { calcolabile:true, theta:Math.round(thetaDeg), Be:+Be.toFixed(2), msmRow, v0:+v0.toFixed(1), L:+L.toFixed(1), SF, cls, formaTxt, spreadLat, phiDeg, dirTxt, seq };
+}
+
 /* ⛔ 14/12 — `datiPerSentinella` è salita dalla pagina (era il corpo di `_sentDati`): i numeri della
    volata che partono per Sentinella. Riceve il progetto, la geometria della pianta, gli indicatori, la
    legge di sito e la carica per ritardo GIÀ calcolati — la pagina tiene la parte che prepara lo stato

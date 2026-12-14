@@ -34,17 +34,18 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    `ritardiDellaScheda` invece di leggere `D2.ritardo` (la riga citata non esisteva più). Il difetto rimesso è lo
    stesso: la spalla e l'interasse presi grezzi da `D2`, senza la guardia. */
 const DIFETTI = [
-  ["apps/genesi/genesi.html",
-   `  const _gm=measureGeom2D(D2), _geoOk=(x)=>Number.isFinite(x)&&x>0;
+  /* ⏱️ 14/12 — riancorata nel modulo: `muckShape` è salita come `formaCumulo`, dove il progetto è `d` */
+  ["apps/genesi/genesi-data.js",
+   `  const _gm=measureGeom2D(d), _geoOk=(x)=>Number.isFinite(x)&&x>0;
   if(!(_geoOk(_gm.B)&&_geoOk(_gm.S))){
-    const _senza=volataSenzaValori({B:D2.B,S:D2.S});
+    const _senza=volataSenzaValori({B:d.B,S:d.S});
     return { calcolabile:false,
       perche:_senza ? (_senza.che+'. '+_senza.come) : 'la spalla o l\\'interasse non danno una geometria leggibile.' };
   }
-  const _rit=ritardiDellaScheda(D2);`,
-   `  const _gm={B:D2.B, S:D2.S};
-  const _rit=ritardiDellaScheda(D2);`],
-  ["apps/genesi/genesi.html",
+  const _rit=ritardiDellaScheda(d);`,
+   `  const _gm={B:d.B, S:d.S};
+  const _rit=ritardiDellaScheda(d);`],
+  ["apps/genesi/genesi-data.js",
    `  return { calcolabile:true, theta:Math.round(thetaDeg),`,
    `  return { theta:Math.round(thetaDeg),`],
   ["apps/genesi/genesi.html",
@@ -73,7 +74,7 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (p.endsWith("apps/genesi/genesi.html")) {
+  if (p.endsWith("apps/genesi/genesi.html") || p.endsWith("apps/genesi/genesi-data.js")) {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) for (const [file, cerca, sost] of DIFETTI) {
       if (!p.endsWith(file)) continue;
