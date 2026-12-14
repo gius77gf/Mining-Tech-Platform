@@ -132,6 +132,23 @@ export function variabiliDelModulo(codice) {
   }
   return nomi;
 }
+/* ⛔ 14/12 — I NOMI SI CERCANO NEL CODICE, NON NEI COMMENTI. Fino a oggi il
+   censimento cercava le variabili del modulo nel corpo GREZZO della funzione,
+   commenti e testi compresi: `_fragCurveSVG` risultava «legge P» per un `P(x)`
+   scritto in un commento (la formula di Swebrec), `volSnapshot` «chiama
+   simulaPerforazione» per un nome citato in una spiegazione, `renderScheda2D`
+   «legge track» per la classe CSS `sv-bip-track` dentro una stringa. Misurato:
+   20 funzioni su 182 cambiavano riga del censimento, e 104 → 105 estraibili.
+   Si usa il tokenizzatore di casa e si sostituisce con uno spazio tutto ciò che
+   non è codice. ⚠️ Per INDICE, non con `[...testo]`: lo spread divide per
+   caratteri Unicode, la maschera conta unità UTF-16, e dopo la prima emoji
+   fuori dal piano base (🔥) ogni posizione scivola di uno — la prima stesura
+   l'ha fatto, e leggeva «G» dentro la parola «Gittata». */
+export function codiceVivo(t) {
+  const m = mascheraCodice(t); let v = "";
+  for (let i = 0; i < t.length; i++) v += (m[i] || t[i] === "\n") ? t[i] : " ";
+  return v;
+}
 /* il righello si interroga sui suoi punti di decisione prima di misurare:
    se ne sbaglia uno si ferma, invece di stampare un quadro con la faccia giusta */
 {
@@ -144,6 +161,19 @@ export function variabiliDelModulo(codice) {
     ["for(let i=0;i<3;i++){}\nconst t=x.let", "t", "il `let` del ciclo non è del modulo, e `.let` non è una parola chiave"],
     ["const {a1, b1}=o, c1=2;", "c1", "la destrutturazione non dà nomi (dichiarato)"],
   ];
+  const VIVO = [
+    ["{ /* legge D2 */ x=1 }", "x", "un nome in un commento non è letto"],
+    ["{ y='D2'; }", "y", "un nome in una stringa non è letto"],
+    ["{ z=`a ${D2.k} b`; }", "z $ D2 k", "dentro `${}` è codice: il nome è letto (il `$` è quello che apre la sostituzione)"],
+    ["{ /* 🔥 */q=D2; }", "q D2", "dopo un'emoji fuori dal piano base le posizioni non scivolano (il nome attaccato alla chiusura del commento è dove morde)"],
+    ["{ /* 🔥 */'x D2'; }", "", "e una stringa subito dopo resta una stringa"],
+  ];
+  const parole = (c) => (codiceVivo(c).match(/[A-Za-z_$][\w$]*/g) || []).join(" ");
+  const sbagliateVivo = VIVO.filter(([c, atteso]) => parole(c) !== atteso);
+  if (sbagliateVivo.length) {
+    for (const [c, atteso, perche] of sbagliateVivo) console.log(`⛔ il lettore del codice vivo sbaglia — ${perche}: «${c}» → «${parole(c)}», atteso «${atteso}»`);
+    process.exit(2);
+  }
   const sbagliate = DOMANDE.filter(([c, atteso]) => variabiliDelModulo(c).join(" ") !== atteso);
   if (sbagliate.length) {
     for (const [c, atteso, perche] of sbagliate) console.log(`⛔ il lettore delle dichiarazioni sbaglia — ${perche}: «${c}» → «${variabiliDelModulo(c).join(" ")}», atteso «${atteso}»`);
@@ -219,7 +249,7 @@ const censite = funzioni.map((f) => {
   const L = localiDi(f);
   const glob = new Set(), chiama = new Set();
   /* `[^.\w$]` davanti: così `x.map` non conta come uso di `map` */
-  for (const g of f.corpo.matchAll(/(?:^|[^.\w$])([A-Za-z_$][\w$]*)\b(?!\s*:)/g)) {
+  for (const g of codiceVivo(f.corpo).matchAll(/(?:^|[^.\w$])([A-Za-z_$][\w$]*)\b(?!\s*:)/g)) {
     const n = g[1];
     if (L.has(n) || BUILTIN.has(n)) continue;
     if (globali.has(n)) glob.add(n);

@@ -4802,6 +4802,18 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — il righello del cantiere leggeva anche i commenti: venti funzioni nel posto sbagliato** *(14/12)*
+  `genesi-estraibili.mjs` decide quali funzioni della pagina si possono portare nel modulo guardando quali variabili
+  della pagina leggono. Le cercava nel corpo GREZZO, commenti e testi compresi: `_fragCurveSVG` risultava «legge P»
+  per la formula di Swebrec scritta in un commento, `volSnapshot` «chiamava» `simulaPerforazione` perché una
+  spiegazione la nominava, `renderScheda2D` «leggeva» `track` dalla classe CSS `sv-bip-track`. Misurato: 20 funzioni
+  su 182 cambiano riga, estraibili 104 → 105. Adesso cerca nel codice vivo (`codiceVivo`, sul tokenizzatore di casa),
+  e si interroga su cinque domande all'avvio. ⚠️ La prima stesura ricostruiva il testo con `[...t]`, che divide per
+  caratteri Unicode mentre la maschera conta unità UTF-16: dopo un'emoji 🔥 ogni posizione scivolava di uno, e leggeva
+  «G» dentro «Gittata». Preso guardando una differenza che non tornava; la domanda sull'emoji l'ha resa una prova — e
+  la prima versione di quella domanda non cadeva col difetto rimesso (il nome era lontano dal bordo del commento).
+  Controprove 3 su 3.
+
 - [x] **Genesi — la curva granulometrica esce dalla pagina: adesso si prova DOVE disegna, non solo che c'è** *(14/12)*
   `_fragCurveSVG` (la curva «% passante» del pannello 3D e del confronto con le misure del cumulo) non leggeva niente
   della pagina, ma ci viveva: le prove potevano solo cercare una forma nel suo sorgente. Spostata parola per parola in
