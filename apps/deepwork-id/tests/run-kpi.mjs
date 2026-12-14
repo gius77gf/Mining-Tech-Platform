@@ -27369,6 +27369,33 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(genesi.flyrockInverso(_dInv({ ucs: 30 }), 100, _eInv, mai).minB < scritto.minB, "una roccia più tenera chiede meno burden");
   });
 
+  /* ⛔ 14/12 — la curva KCO/Swebrec era scritta TRE volte (scheda, riquadro del 3D, curva disegnata): adesso una. */
+  test("Genesi · `parametriSwebrec`: la volata di progetto della G18 — media 100 cm e 4/60, fessurata 40 cm e 15/34", () => {
+    const riga = (frat) => { const p = genesi.parametriSwebrec(27.4, 3.0, 3.5, frat);
+      return [p.xmax, Math.round(genesi.swebrecDimensione(p, 0.2)), Math.round(genesi.swebrecDimensione(p, 0.8))]; };
+    eq(riga("media"), [100, 4, 60], "media: blocco 1 m, massello massimo 100 cm, x20/x80 4/60 (i numeri che la scheda mostrava)");
+    eq(riga("fessurata"), [40, 15, 34], "fessurata: blocco 0,4 m, la coda grossa si accorcia");
+    eq(riga("compatta"), [200, 5, 68], "compatta: blocco 2 m, ma la maglia (3 m) non limita");
+    eq(genesi.parametriSwebrec(27.4, 0.8, 3.5, "media").xmax, 80, "con una spalla di 0,8 m è la maglia a limitare il massello (80 cm), non il blocco");
+    eq(genesi.parametriSwebrec(27.4, 3.0, 3.5, "boh").blocco, 1.0, "una fratturazione che la tabella non conosce: il blocco di «media» (ripiego dichiarato, G18)");
+  });
+
+  test("Genesi · `swebrecPassante` e `swebrecDimensione` sono l'una l'inversa dell'altra, e passano per la mediana", () => {
+    const p = genesi.parametriSwebrec(27.4, 3.0, 3.5, "compatta");
+    ok(Math.abs(genesi.swebrecPassante(p, 27.4) - 0.5) < 1e-12 && Math.abs(genesi.swebrecDimensione(p, 0.5) - 27.4) < 1e-9, "a x50 passa la metà");
+    for (const P of [0.1, 0.2, 0.8, 0.95]) ok(Math.abs(genesi.swebrecPassante(p, genesi.swebrecDimensione(p, P)) - P) < 1e-9, `andata e ritorno al ${P * 100}%`);
+    eq([genesi.swebrecPassante(p, p.xmax), genesi.swebrecPassante(p, p.xmax * 2)], [1, 1], "dal massello massimo in su passa tutto");
+  });
+
+  test("⛔ Genesi · i fini Swebrec sopra il massello massimo sono il 100%, non lo 0% — e la pagina non tiene più copie", () => {
+    const p = { x50: 1.5, xmax: 2, b: 1.5 };
+    eq(Math.round(genesi.swebrecPassante(p, 2.5) * 100), 100, "massello massimo sotto la soglia dei fini: passa tutto (il ripiego del 3D diceva 0)");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq([(pag.match(/\{compatta:2\.0, media:1\.0, fessurata:0\.4\}/g) || []).length, (pag.match(/Math\.log\(_swXmax/g) || []).length, (pag.match(/parametriSwebrec\(/g) || []).length], [0, 0, 2],
+       "nessuna tabella del blocco e nessuna formula Swebrec nella pagina: due chiamate, scheda e 3D");
+    ok(/const p=swebrecPassante\(sw, x\);/.test(_corpoDelModulo("_fragCurveSVG")), "e la curva disegnata chiede la stessa percentuale");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -38822,8 +38849,11 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        cerca in TUTT'E DUE i file, se no la mappa spostata uscirebbe dal
        denominatore in silenzio. */
     const MODULO_G = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
-    const mappe = [...CODICE_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g), ...MODULO_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g)];
-    eq(mappe.length, 3, "le mappe indicizzate su `D2.frat` sono tre — due nella pagina, una nel modulo (il denominatore: se ne nasce una quarta, cade qui)");
+    /* ⏱️ 14/12: le due mappe della pagina (scheda e 3D) erano la stessa, ricopiata: adesso sono UNA costante del modulo,
+       `BLOCCO_IN_SITU`, letta da `parametriSwebrec` — e la si cerca per nome, perché non è più indicizzata su `D2.frat` */
+    const mappe = [...CODICE_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g), ...MODULO_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g),
+                   ...MODULO_G.matchAll(/export const BLOCCO_IN_SITU = \{([^{}]*)\}/g)];
+    eq(mappe.length, 2, "le mappe sulla fratturazione sono due, tutt'e due nel modulo: `fattoreRoccia` e `BLOCCO_IN_SITU` (il denominatore: se ne nasce una terza, cade qui)");
     mappe.forEach((m, i) => {
       const chiavi = [...m[1].matchAll(/([A-Za-z_$][\w$]*)\s*:/g)].map((x) => x[1]);
       eq(voci.filter((v) => !chiavi.includes(v)), [],

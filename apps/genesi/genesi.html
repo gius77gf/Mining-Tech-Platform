@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Dal 14/12 c'è anche `simulaPerforazioneDi`; nella pagina resta il legame
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, datiPerSentinella, formaCumulo, flyrockInverso, _gauss,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, datiPerSentinella, formaCumulo, flyrockInverso, parametriSwebrec, swebrecPassante, swebrecDimensione, _gauss,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -3642,12 +3642,11 @@ function updateInfochip(){
     const seg = (lab,val)=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:26px;color:var(--mut2)">${lab}</span><div style="flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.min(100,val/mx*100)}%;background:var(--cu)"></div></div><b style="width:46px;text-align:right">${val} cm</b></div>`;
     // parametri KCO/Swebrec con la STESSA formula della scheda (onesto, non stimato):
     /* `fessurata` come la tendina `dFrat` — vedi G18 in run-kpi.mjs */
-    const _blk={compatta:2.0, media:1.0, fessurata:0.4}[D2.frat]||1.0;
-    const _swXmax=Math.max(fr.x50*1.2, Math.min(SPALLA, INTERASSE, _blk)*100);
-    const _swB=Math.max(1.5, 0.5*Math.pow(Math.max(1,fr.x50),0.25)*Math.log(_swXmax/fr.x50));
+    /* ⏱️ 14/12 — era una COPIA, non la stessa formula: adesso è davvero la stessa (`parametriSwebrec`, modulo) */
+    const _sw=parametriSwebrec(fr.x50, SPALLA, INTERASSE, D2.frat), _swXmax=_sw.xmax, _swB=_sw.b;
     // frazione FINE (% passante sotto soglia): Kuz-Ram sottostima i fini, Swebrec ne mostra di più (JKMRC)
     const _fThr=2.5, _fKR=Math.round((1-Math.exp(-Math.pow(_fThr/Math.max(0.01,fr.xc),fr.n)))*100),
-      _fSW=(_swXmax>_fThr)?Math.round(1/(1+Math.pow(Math.log(_swXmax/_fThr)/Math.log(_swXmax/Math.max(1,fr.x50)),_swB))*100):0;
+      _fSW=Math.round(swebrecPassante(_sw, _fThr)*100);
     $('fragchip').innerHTML = `<b>Granulometria prevista</b> · Kuz-Ram (n=${gfix(fr.n,2)})${seg('x20',fr.x20)}${seg('x50',fr.x50)}${seg('x80',fr.x80)}`
       + `<div style="font-size:10px;color:var(--mut2);margin-top:5px">Fini &lt;${gfix(_fThr,1)} cm: <b style="color:#ffd54f">${_fKR}%</b> Kuz-Ram · <b style="color:#ffd54f">${_fSW}%</b> Swebrec</div>`
       + `<div style="font-size:10px;color:var(--mut2);margin:6px 0 -2px">Curva % passante · Kuz-Ram + KCO/Swebrec · dimensione cm (scala log)</div>`
@@ -8991,16 +8990,15 @@ function renderScheda2D(){
   /* === secondo modello: curva KCO/Swebrec (Ouchterlony 2005) — code più realistiche
      del Rosin-Rammler perché il massello è limitato dal blocco in situ e dalla maglia === */
   (function(){
-    const _blk={compatta:2.0, media:1.0, fessurata:0.4}[D2.frat]||1.0;      // blocco in situ tipico (m) — `fessurata` come la tendina `dFrat`, vedi G18
     /* ⛔ IL SECONDO MODELLO PARTE DAL PRIMO: senza x50 Kuz-Ram non c'è una
        curva KCO. Con `_x50` a `null` `Math.max(null*1.2, …)` dava il massello
        della maglia e la riga usciva «74/109 cm · max 117» — un secondo parere
        che sembrava confermare il primo, e nasceva dallo stesso dato assente. */
     if(_x50===null){ rows.push(nonCalcolabile('Curva KCO (Swebrec)',
       'il secondo modello di frammentazione (KCO/Swebrec, Ouchterlony 2005) parte dallo stesso X50 di Kuz-Ram, e quello non c\'è: '+_fg.che+'. '+_fg.come)); return; }
-    const _xmax=Math.max(_x50*1.2, Math.min(B, S, _blk)*100);                // cm, mai sotto x50
-    const _b=Math.max(1.5, 0.5*Math.pow(Math.max(1,_x50),0.25)*Math.log(_xmax/_x50));   // undulation (fit Swebrec)
-    const _at=(P)=>_xmax*Math.exp(-Math.log(_xmax/_x50)*Math.pow((1-P)/P,1/_b));
+    /* blocco in situ, massello massimo ed esponente: `parametriSwebrec` (modulo, 14/12), la stessa del riquadro del 3D */
+    const _sw=parametriSwebrec(_x50, B, S, D2.frat), _blk=_sw.blocco, _xmax=_sw.xmax;
+    const _at=(P)=>swebrecDimensione(_sw, P);
     const _x80k=_at(0.8), _x20k=_at(0.2);
     rows.push({lab:'Curva KCO (Swebrec)',valStr:Math.round(_x20k)+'/'+Math.round(_x80k)+' <span>cm x20/x80 · max '+Math.round(_xmax)+'</span>',cls:'sv-info',
       why:'secondo modello di frammentazione (KCO/Swebrec, Ouchterlony 2005) con lo stesso X50 Kuz-Ram: il massello massimo è limitato dal blocco in situ ('+gfix(_blk,1)+' m, roccia '+D2.frat+') e dalla maglia, quindi la coda grossolana è più realistica del Rosin-Rammler. Se x80 KCO e x80 Kuz-Ram divergono molto, fidati del più conservativo per il dimensionamento del frantoio.'});

@@ -2912,6 +2912,28 @@ export function indiceUniformita(v){
    caratteristica e i due passanti che la pagina mostra. `null` su tutt'e tre
    quando manca `x50` o l'indice di uniformità — un x20 inventato è la stessa
    bugia dell'x50 inventato, un gradino più in giù. */
+/* ⛔ 14/12 — LA CURVA KCO/SWEBREC (Ouchterlony 2005) ERA SCRITTA TRE VOLTE: nella riga «Curva KCO (Swebrec)» della
+   scheda, nel riquadro della granulometria del 3D (con un commento che diceva «la STESSA formula della scheda»: era
+   una copia) e nella curva disegnata. Il blocco in situ, il massello massimo e l'esponente adesso si decidono qui, una
+   volta. E i fini Swebrec del 3D ripiegavano su **0%** quando il massello massimo stava sotto la soglia dei fini: lì
+   la curva dice il contrario, tutto passa (100%). Oggi quel caso non si raggiunge (il massello massimo è almeno il
+   120% di x50 e almeno il blocco della maglia), ma una regola non risponde il contrario di sé stessa.
+   ⚠️ Una sola differenza dichiarata: i fini del 3D usavano `log(xmax/max(1, x50))`, la scheda e la curva
+   `log(xmax/x50)`. Si tiene la forma della scheda: cambia qualcosa solo con un x50 sotto il centimetro. */
+export const BLOCCO_IN_SITU = { compatta:2.0, media:1.0, fessurata:0.4 };   // m, tipico — `fessurata` come la tendina `dFrat`, vedi G18
+export function parametriSwebrec(x50, B, S, frat){
+  const blocco = BLOCCO_IN_SITU[frat] || 1.0;
+  const xmax = Math.max(x50*1.2, Math.min(B, S, blocco)*100);                       // cm, mai sotto x50
+  const b = Math.max(1.5, 0.5*Math.pow(Math.max(1,x50),0.25)*Math.log(xmax/x50));    // ondulazione (fit Swebrec)
+  return { x50, xmax, b, blocco };
+}
+export function swebrecPassante(p, x){
+  if (x >= p.xmax) return 1;
+  return 1/(1+Math.pow(Math.log(p.xmax/x)/Math.log(p.xmax/p.x50), p.b));
+}
+export function swebrecDimensione(p, P){
+  return p.xmax*Math.exp(-Math.log(p.xmax/p.x50)*Math.pow((1-P)/P, 1/p.b));
+}
 export function rosinRammler(x50, n){
   const num = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
   const x = num(x50), u = num(n);
@@ -5471,8 +5493,8 @@ export function _fragCurveSVG(fr, sw, meas){
   const N=60, gx=(i)=>xMin*Math.pow(xMax/xMin, i/N);
   let d=''; for(let i=0;i<=N;i++){ const x=gx(i), p=1-Math.exp(-Math.pow(x/xc,n)); d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); }
   // overlay KCO/Swebrec: P(x)=1/(1+[ln(xmax/x)/ln(xmax/x50)]^b)
-  let dsw=''; if(sw && sw.xmax>sw.x50){ const lm=Math.log(sw.xmax/sw.x50);
-    for(let i=0;i<=N;i++){ const x=gx(i); let p; if(x>=sw.xmax)p=1; else p=1/(1+Math.pow(Math.log(sw.xmax/x)/lm, sw.b)); dsw+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); } }
+  let dsw=''; if(sw && sw.xmax>sw.x50){   // la percentuale passante è `swebrecPassante`, la stessa della scheda e del riquadro del 3D
+    for(let i=0;i<=N;i++){ const x=gx(i); const p=swebrecPassante(sw, x); dsw+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); } }
   const gridY=[0.2,0.5,0.8].map(p=>`<line x1="${padL}" y1="${PY(p).toFixed(1)}" x2="${(W-padR).toFixed(1)}" y2="${PY(p).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="2 3"/><text x="${padL}" y="${(PY(p)-2).toFixed(1)}" fill="#b8a574" font-size="7">${(p*100)|0}%</text>`).join('');
   let gridX=''; for(let e=Math.ceil(L0); e<=Math.floor(L1); e++){ const xv=Math.pow(10,e), px=PX(xv); gridX+=`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,255,255,.06)"/><text x="${px.toFixed(1)}" y="${(padT+ih+9).toFixed(1)}" fill="#9b8a60" font-size="7" text-anchor="middle">${xv}</text>`; }
   const pts=[['x20',fr.x20,0.2],['x50',fr.x50,0.5],['x80',fr.x80,0.8]].map(([lab,xv,p])=>`<line x1="${PX(xv).toFixed(1)}" y1="${PY(p).toFixed(1)}" x2="${PX(xv).toFixed(1)}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,171,0,.3)" stroke-dasharray="2 2"/><circle cx="${PX(xv).toFixed(1)}" cy="${PY(p).toFixed(1)}" r="2.3" fill="#ffd54f"/>`).join('');
