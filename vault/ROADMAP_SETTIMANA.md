@@ -4750,6 +4750,12 @@
   CSV del confronto che comincia con «KPI;A», e dalla decisione 36 il file comincia col segno UTF-8. L'asserzione
   adesso pretende il segno (più severa, non più permissiva); sana 8/0, controprova che cade. Nessun «non ho guardato».
 
+- [x] **Genesi — guardata sul tablet (768×1024 e 1024×768)** *(14/12)*
+  Con gli strumenti di scatto di casa (`genesi-scatti-scheda`, anche `--cosa=tabella`; `genesi-scatti-sparo`): 58 righe
+  della scheda aperte e fotografate, 0 con qualcosa che esce dal suo spazio; tabella dei fori a 24 righe senza
+  scorrimento laterale; il 3D col pannello a colonna, camere, linea del tempo e barra senza sovrapposizioni. L'unico
+  inciampo visto è «Numero fori: 12» sotto «24 fori» — è già la **decisione 65**, aperta per il fondatore: non toccata.
+
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
   il report stampato davvero su A4, che nessun banco aveva mai fatto: la pagina 1 finiva con «PREVISIONI (PREVISTO —

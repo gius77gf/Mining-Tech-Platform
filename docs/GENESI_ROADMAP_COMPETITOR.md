@@ -307,7 +307,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
        nell'elenco (`genesi-visore-senza-rete`). Leggere davvero Draco e meshopt resta la scelta del LAZ (decisione 34).
      Guardati senza difetti: gli oggetti di esempio scritti nel codice di Genesi (pagina, modulo, formato, lettore) il
      12/12 — nessuno porta la maglia o il ritardo dei dati di riferimento (la regola 26 guarda i JSON, non gli oggetti JS:
-     la domanda è stata fatta a mano); le tre schermate (Home, Progetto 2D, Simulazione 3D) a 320 px l'11/12 — niente scorrimento
+     la domanda è stata fatta a mano); la scheda (29 righe aperte una per una), la tabella dei fori e il 3D sul tablet in verticale (768×1024) e in orizzontale (1024×768) il 14/12 — niente esce dal suo spazio, il 3D non si sovrappone alla barra (il solo inciampo è «Numero fori» = fori per fila, già la decisione 65); le tre schermate (Home, Progetto 2D, Simulazione 3D) a 320 px l'11/12 — niente scorrimento
      laterale, nessun errore di pagina, i campi della pianta allineati anche dove l'etichetta va a capo; la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 
