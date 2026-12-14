@@ -5799,6 +5799,31 @@ test("kpiFrom: col quarto argomento il conto è onesto e si scompone", () => {
 // sola lettura è possibile (una densità di 1500 t/m³ non esiste) si risolve; se
 // entrambe stanno nei limiti, l'app si FERMA e mostra le due letture invece di
 // scegliere. Questi test proteggono quella scelta.
+test("Genesi: statoIlleggibili, fraseIlleggibili, testoIlleggibili — la Home dice quando le volate salvate non si leggono (14/12, decisione 94)", () => {
+  const mk = (o, scorribile = true) => { const m = new Map(Object.entries(o));
+    const st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+    if (scorribile) { Object.defineProperty(st, "length", { get: () => m.size }); st.key = (i) => [...m.keys()][i]; }
+    return st; };
+  let x = genesi.statoIlleggibili(mk({ genesiVolate: '[{"id":1}' }), "genesiVolate");
+  eq(JSON.stringify(x), JSON.stringify({ illeggibile: true, scartate: 0, testo: '[{"id":1}', copie: [] }), "un testo troncato: illeggibile, col testo");
+  x = genesi.statoIlleggibili(mk({ genesiVolate: '{"id":1}' }), "genesiVolate");
+  eq(x.illeggibile, true, "un oggetto dove serve un elenco: illeggibile");
+  x = genesi.statoIlleggibili(mk({ genesiVolate: '[{"id":1},null,3]', "genesiVolate.illeggibile": "xx", "genesiVolate.illeggibile.1765": "yy", altro: "z" }), "genesiVolate");
+  eq(JSON.stringify([x.illeggibile, x.scartate, x.copie.map((c) => c.chiave)]), JSON.stringify([false, 2, ["genesiVolate.illeggibile", "genesiVolate.illeggibile.1765"]]), "righe che non sono oggetti si contano, e si trovano tutte le copie messe da parte");
+  x = genesi.statoIlleggibili(mk({ "genesiVolate.illeggibile": "xx" }, false), "genesiVolate");
+  eq(x.copie.length, 1, "uno spazio che non si scorre: si guarda la copia col nome di base");
+  eq(JSON.stringify(genesi.statoIlleggibili(mk({ genesiVolate: '[{"id":1}]' }), "genesiVolate")), JSON.stringify({ illeggibile: false, scartate: 0, testo: null, copie: [] }), "dati sani: niente da dire");
+  eq(genesi.fraseIlleggibili({ illeggibile: false, scartate: 0, copie: [] }), null, "niente da dire: nessuna frase");
+  eq(genesi.fraseIlleggibili(null), null, "nell'organizzazione (null): nessuna frase");
+  ok(/^Le volate salvate su questo dispositivo non si riescono a leggere/.test(genesi.fraseIlleggibili({ illeggibile: true, scartate: 0, copie: [] })), "tutto illeggibile");
+  ok(/^Una voce delle volate salvate non si riesce a leggere/.test(genesi.fraseIlleggibili({ illeggibile: false, scartate: 1, copie: [] })), "una voce: al singolare");
+  ok(/^3 voci delle volate/.test(genesi.fraseIlleggibili({ illeggibile: false, scartate: 3, copie: [] })), "più voci");
+  ok(/C'è anche una copia messa da parte/.test(genesi.fraseIlleggibili({ illeggibile: false, scartate: 0, copie: [{}] })), "solo una copia messa da parte: si dice anche quella");
+  ok(/Non è stato cancellato niente/.test(genesi.fraseIlleggibili({ illeggibile: true, scartate: 0, copie: [] })), "⛔ la frase dice che non è stato cancellato niente");
+  eq(genesi.testoIlleggibili({ testo: "abc", copie: [{ chiave: "k.illeggibile", testo: "def" }] }, "k"), "=== k (quello che c'è adesso) ===\nabc\n\n=== k.illeggibile (copia messa da parte) ===\ndef\n", "il file: ogni testo col suo nome, così com'era");
+  eq(genesi.testoIlleggibili(null, "k"), "", "niente da scaricare");
+});
+
 test("Genesi: righeIncollate e foriConColonna — una colonna incollata nella tabella dei fori (14/12, decisione 96)", () => {
   /* il testo degli appunti: una riga per valore, la riga vuota in coda (Excel) non conta, di più colonne la prima */
   eq(JSON.stringify(genesi.righeIncollate("70,5\r\n71\r\n72\r\n")), JSON.stringify({ valori: ["70,5", "71", "72"], colonne: 1 }), "colonna di Excel con l'a capo di Windows");

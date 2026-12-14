@@ -4112,6 +4112,53 @@ function _copiaIlleggibile(st, chiave, leggibile) {
    caratteri con «Volata NON salvata: » davanti, cinque righe su un telefono) chiedeva una dozzina di secondi per
    leggerla. Restano le tre cose che servono: lo spazio è pieno, non si è salvato niente, che cosa fare. */
 export const GENESI_NON_SCRITTO = "spazio pieno su questo dispositivo: non è stato salvato niente. Elimina dalla Home quello che non serve e riprova";
+/* ⏱️ 14/12 — DECISIONE 94, decisa dal fondatore («procedi come meglio credi»): quando i dati salvati non si leggono,
+   la Home lo DICE invece di mostrare «Nessuna volata salvata», e lascia scaricare il testo così com'è. Qui si guarda
+   una chiave: se il suo testo non si legge per niente (`illeggibile`), quante righe dell'elenco non sono oggetti e
+   restano fuori (`scartate`), e quali copie `.illeggibile` ha già messo da parte `_copiaIlleggibile`. Le copie si
+   trovano scorrendo le chiavi dello spazio, se lo spazio lo permette (`length` e `key`); se no si guarda la sola
+   `<chiave>.illeggibile`. Niente si cancella: si dice soltanto. */
+export function statoIlleggibili(st, chiave) {
+  const vuoto = { illeggibile: false, scartate: 0, testo: null, copie: [] };
+  if (!st || !chiave) return vuoto;
+  let grezzo = null; try { grezzo = st.getItem(chiave); } catch (e) { return vuoto; }
+  const esito = { ...vuoto, copie: [] };
+  if (grezzo != null && grezzo !== "") {
+    let v, letto = true; try { v = JSON.parse(grezzo); } catch (e) { letto = false; }
+    if (!letto || !Array.isArray(v)) { esito.illeggibile = true; esito.testo = grezzo; }
+    else esito.scartate = v.filter((x) => !(x && typeof x === "object" && !Array.isArray(x))).length;
+    if (esito.scartate) esito.testo = grezzo;
+  }
+  const nomi = [];
+  try {
+    if (typeof st.length === "number" && typeof st.key === "function") {
+      for (let i = 0; i < st.length; i++) { const k = st.key(i); if (k && k.indexOf(chiave + ".illeggibile") === 0) nomi.push(k); }
+    } else if (st.getItem(chiave + ".illeggibile") != null) nomi.push(chiave + ".illeggibile");
+  } catch (e) { /* uno spazio che non si lascia scorrere: si dice quello che si è visto */ }
+  for (const k of nomi.sort()) { let t = null; try { t = st.getItem(k); } catch (e) {} if (t != null) esito.copie.push({ chiave: k, testo: t }); }
+  return esito;
+}
+/* la frase della Home (decisione 94): `null` se non c'è niente da dire. Dice che cosa non si legge, che NON è stato
+   cancellato, e che il testo si può scaricare; i numeri al singolare quando sono uno. */
+export function fraseIlleggibili(stato, cosa = "volate") {
+  if (!stato) return null;
+  const n = stato.scartate || 0, c = (stato.copie || []).length;
+  if (!stato.illeggibile && !n && !c) return null;
+  const parti = [];
+  if (stato.illeggibile) parti.push("Le " + cosa + " salvate su questo dispositivo non si riescono a leggere (il testo è rovinato o di una forma che Genesi non conosce).");
+  else if (n) parti.push((n === 1 ? "Una voce delle " + cosa + " salvate non si riesce a leggere e non compare qui." : n + " voci delle " + cosa + " salvate non si riescono a leggere e non compaiono qui."));
+  if (c) parti.push(c === 1 ? "C'è anche una copia messa da parte prima di salvarci sopra." : "Ci sono anche " + c + " copie messe da parte prima di salvarci sopra.");
+  parti.push("Non è stato cancellato niente: puoi scaricare il testo così com'è.");
+  return parti.join(" ");
+}
+/* il file che si scarica: ogni testo col suo nome di chiave sopra, così com'era (niente si «ripara» qui) */
+export function testoIlleggibili(stato, chiave) {
+  if (!stato) return "";
+  const blocchi = [];
+  if (stato.testo != null) blocchi.push("=== " + chiave + " (quello che c'è adesso) ===\n" + stato.testo);
+  for (const cp of stato.copie || []) blocchi.push("=== " + cp.chiave + " (copia messa da parte) ===\n" + cp.testo);
+  return blocchi.length ? blocchi.join("\n\n") + "\n" : "";
+}
 function _scriviJson(st, chiave, valore, leggibile) {
   if (typeof leggibile === "function") _copiaIlleggibile(st, chiave, leggibile);
   try { st.setItem(chiave, JSON.stringify(valore)); return true; } catch (e) { return false; }
@@ -4160,6 +4207,8 @@ export async function genesiData(opzioni) {
           previste: () => read("previste"),
           piani: () => read("piani"),
           confronti: async () => (await read("confronti")).filter((c) => GENESI_SLOT.includes(c.id)).map((c) => ({ ...c, slot: c.id })),
+          /* decisione 94: nell'organizzazione i documenti sono di Firestore, non testi del browser che si rovinano */
+          illeggibili: async () => null,
           sito: async () => {
             const s = await getDoc(doc(id.orgCollection("sito"), "unico"));
             const v = s.exists() ? s.data() : null;
@@ -4251,6 +4300,8 @@ export async function genesiData(opzioni) {
     piani: async () => elenco("piani"),
     confronti: async () => GENESI_SLOT.map(scatto).filter(Boolean),
     sito: async () => sito(),
+    /* decisione 94: che cosa dei dati salvati NON si legge (vedi `statoIlleggibili`) */
+    illeggibili: async (nome) => statoIlleggibili(st, GENESI_CHIAVI[nome] && GENESI_CHIAVI[nome].chiave),
     /* da soli sul dispositivo Campo non si legge: `null`, e la pagina lascia il file */
     pianoCampo: async () => null,
     aggiungi: async (nome, doc) => {
