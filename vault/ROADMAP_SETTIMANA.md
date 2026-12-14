@@ -4754,7 +4754,8 @@
   Con gli strumenti di scatto di casa (`genesi-scatti-scheda`, anche `--cosa=tabella`; `genesi-scatti-sparo`): 58 righe
   della scheda aperte e fotografate, 0 con qualcosa che esce dal suo spazio; tabella dei fori a 24 righe senza
   scorrimento laterale; il 3D col pannello a colonna, camere, linea del tempo e barra senza sovrapposizioni. L'unico
-  inciampo visto è «Numero fori: 12» sotto «24 fori» — è già la **decisione 65**, aperta per il fondatore: non toccata.
+  inciampo visto è «Numero fori: 12» sotto «24 fori» (il visore del rilievo, con un LAS scritto da laspy: pannello e
+  scena affiancati, niente scorrimento laterale, nessun errore di pagina) — è già la **decisione 65**, aperta per il fondatore: non toccata.
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
