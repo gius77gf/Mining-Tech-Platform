@@ -1,7 +1,7 @@
 # Ultimo ciclo
 
-- Avvio (UTC, da `date -u`): Mon Dec 14 18:47:18 UTC 2026
-- Commit di partenza: b79b1454
-- Piano: SOLO GENESI. Leggere il giro completo dei banchi di Genesi nel browser
-  lanciato su b79b1454 (ancora in corso), poi seconde passate su Genesi:
-  funzioni piccole della pagina che leggono solo D2 (genesi-estraibili --elenco).
+- Avvio (UTC, da `date -u`): Mon Dec 14 21:47:24 UTC 2026
+- Commit di partenza: af4c4687
+- Piano: SOLO GENESI. Chiudere l'unità in corso (gittata inversa nel modulo, `flyrockInverso`, in verifica sulla
+  copia di lavoro), poi proseguire con le seconde passate: funzioni della pagina portate nel modulo con prove sul
+  testo che esce, cercando i dati assenti che diventano numeri.
