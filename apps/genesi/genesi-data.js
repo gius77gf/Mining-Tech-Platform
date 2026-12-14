@@ -7225,6 +7225,18 @@ export function costantiPpvLitologia(vp){
   const t = Math.max(0, Math.min(1, (v - 2600) / (6000 - 2600)));
   return { K: Math.round(2800 - 1600 * t), beta: +(1.75 - 0.35 * t).toFixed(2), fonte: 'litologia' };
 }
+/* ⏱️ 14/12 — QUALI COSTANTI ENTRANO NELLA PPV PREVISTA. Era `ppvSite` (+ `sitoLegge`) nella pagina, senza prove:
+   · una legge di sito entra SOLO se l'utente l'ha attivata (`usa`) E se il fit è valido (niente `errore`);
+   · e quando entra, entra con la riga AL 95% (`K95`), non con la media: sulla media metà delle volate finirebbe sopra il
+     limite (lo dice la prova di `sitoFit`). Questa scelta stava solo nella pagina: chi l'avesse cambiata in `f.K` avrebbe
+     abbassato la vibrazione prevista senza che nessuna prova cadesse;
+   · in ogni altro caso, la stima dalla litologia (`costantiPpvLitologia`).
+   Nessun numero è cambiato: è la stessa scelta, adesso provata. */
+export function costantiPpv(sito, vp){
+  const f = (sito && sito.usa) ? sitoFit(sito.punti) : null;
+  if (f && !f.errore) return { K: f.K95, beta: f.beta, fonte: 'sito', fit: f };
+  return costantiPpvLitologia(vp);
+}
 
 /* ══════════════════════════════════════════════════════════════════════════
    G33 · IL PIANO CHE APRE UN CAD VERO (13/09, su richiesta diretta del

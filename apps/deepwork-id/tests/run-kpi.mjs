@@ -16981,6 +16981,19 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
        "mentre su dati perfetti lo scarto dei residui è nullo");
   });
 
+  test("⛔ Genesi · `costantiPpv`: la legge di sito entra solo attiva E valida, e con la riga al 95%, mai con la media", () => {
+    /* era `ppvSite` nella pagina (14/12): la scelta di K95 al posto di K stava SOLO lì, senza prove. */
+    const conScarto = [...OTTO, { d: 120, w: 50, ppv: 40 }], fit = v.sitoFit(conScarto);
+    const r = v.costantiPpv({ usa: true, punti: conScarto }, 4500);
+    eq([r.fonte, r.K, r.beta], ["sito", fit.K95, fit.beta], "attiva e valida: la legge di sito, con K al 95%");
+    ok(r.K > fit.K, `e K95 (${r.K}) sta sopra la media (${fit.K}): la previsione non si abbassa`);
+    const lito = v.costantiPpvLitologia(4500);
+    eq(v.costantiPpv({ usa: false, punti: conScarto }, 4500), lito, "una legge valida ma NON attivata non entra: litologia");
+    eq(v.costantiPpv({ usa: true, punti: OTTO.slice(0, 2) }, 4500), lito, "attivata ma con due referti (non valida): litologia");
+    eq(v.costantiPpv(null, 4500), lito, "nessuna legge salvata: litologia");
+    eq(v.costantiPpv(undefined, undefined), v.costantiPpvLitologia(undefined), "e senza nemmeno la roccia: la stima di ripiego della litologia");
+  });
+
   test("⛔ Genesi · quando la legge NON si può usare, il modulo lo dice invece di rispondere un numero", () => {
     /* è il principio del fondatore sul dato che decide le distanze di
        sicurezza: senza abbastanza referti non esce un K piccolo e rassicurante,
@@ -30031,9 +30044,11 @@ console.log("\n— Campo: i file che escono —");
     eq((pag.match(/rhoE\*1000\*Math\.PI\*De\*De\/4\*Lc/g) || []).length, 0, "la formula della carica non è più scritta in casa");
     eq((pag.match(/2800-1600\*t/g) || []).length, 0, "né quella delle costanti");
     ok(/D2\.kg=caricaForoDaGeometria\(\{ diam:D2\.diam, prof:D2\.prof, sub:D2\.sub, stem:D2\.stem, densita:\(selEsplosivo\(\)\|\|\{\}\)\.densita_gcc \}\);/.test(pag), "deriveCharge è un legame");
-    ok(/return costantiPpvLitologia\(\(selRoccia\(\)\|\|\{\}\)\.vp\);/.test(pag), "e la litologia di ppvSite anche");
+    /* 14/12: la scelta fra legge di sito e litologia è salita nel modulo (`costantiPpv`, che chiama
+       `costantiPpvLitologia` — lo prova il test di `costantiPpv`); il legame della pagina adesso è con lei */
+    ok(/function ppvSite\(\)\{ return costantiPpv\(sitoStore\(\), \(selRoccia\(\)\|\|\{\}\)\.vp\); \}/.test(pag), "e la litologia di ppvSite anche, attraverso `costantiPpv`");
     const dati = (pag.match(/import \{([^}]*)\} from '\.\/genesi-data\.js'/) || [, ""])[1].split(",").map((s2) => s2.trim());
-    ok(["caricaForoDaGeometria", "costantiPpvLitologia"].every((n) => dati.includes(n)), "la pagina importa i due");
+    ok(["caricaForoDaGeometria", "costantiPpv"].every((n) => dati.includes(n)), "la pagina importa i due");
   });
   test("⛔ Genesi · micFinestra: la roccia sente quello che parte INSIEME, non il totale", () => {
     /* il mestiere: due fori sullo stesso ritardo sono, per il terreno, un foro
