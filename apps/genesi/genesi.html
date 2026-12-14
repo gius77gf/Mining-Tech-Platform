@@ -5099,7 +5099,7 @@ if($('btn-scheda-csv')) $('btn-scheda-csv').onclick=()=>{
      i KPI di QUESTO progetto, il download, e il messaggio di conferma. */
   const csv=csvSchedaVolata(D2, k);
   const a=document.createElement('a');
-  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(_MARCA_UTF8+csv);
   a.download='genesi_scheda_volata.csv'; a.click();
   /* ⛔ LA FRASE DI RIEPILOGO È LA TERZA COSA CHE ESCE, e Genesi non la diceva.
      La domanda di casa — «dove questa app compone qualcosa che ESCE, chi
@@ -5388,7 +5388,7 @@ if($('cmpExport')) $('cmpExport').onclick=async ()=>{
      di ognuna, sono scritte là. Qui resta chi prende i due scatti e chi fa scaricare. */
   const csv=csvConfrontoAB(A, B);
   const a=document.createElement('a');
-  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(_MARCA_UTF8+csv);
   a.download='genesi_confronto_AB.csv'; a.click();
   /* si annunciano le righe di DATO che il file contiene davvero, contate sul file uscito (`righeDiDatoCsv`): le righe
      le compone il modulo, e qui `R` non c'è più — il 27/11 questa riga la cercava ancora, e il gestore moriva
@@ -5749,7 +5749,7 @@ if($('riconExport')) $('riconExport').onclick=async ()=>{
   const st=await riconStorico();
   if(!st.length){ toast('Nessuna riconciliazione da esportare'); return; }
   const csv=csvRiconciliazione(st);
-  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(_MARCA_UTF8+csv);
   a.download='genesi_riconciliazione.csv'; a.click();
   toast('✓ Storico riconciliazione esportato: '+_ricPlur(st.length,'volata','volate'));
 };
@@ -6250,7 +6250,7 @@ if($('sitoExport')) $('sitoExport').onclick=()=>{
      la storia di queste celle (l'apostrofo di guardia, la colonna «origine») è scritta là */
   const csv=csvLeggeDiSito(sitoStore().punti);
   if(!csv){ toast('Nessun referto da esportare'); return; }
-  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(_MARCA_UTF8+csv);
   a.download='genesi_legge_di_sito.csv'; a.click();
   /* ⛔ QUI IL CONTO SERVE PIÙ CHE ALTROVE: `P` è FILTRATO (`d>0 && w>0 &&
      ppv>0`), quindi il file può contenere meno referti di quanti ne ha in
@@ -8507,6 +8507,13 @@ function applicaValoreForo(indici, campo, testo){
     ? (chi+': '+nome+' di nuovo '+quel+' del progetto ('+prog+')')
     : (chi+': '+nome+' '+_valForoTx(campo, es.valore)+' — non più '+quel+' del progetto ('+prog+')'))+_capAvviso, _capDopo.length?'err':undefined);
 }
+/* ⏱️ 14/12 — DECISIONE 36, decisa dal fondatore («procedi come meglio credi»): i quattro CSV fatti per le PERSONE (scheda
+   volata, confronto A/B, riconciliazione, legge di sito) cominciano con la marca UTF-8 («BOM»), così Excel aprendoli col
+   doppio clic legge giusti «×», «°», «Ø» e gli accenti invece di «Ã—», «Â°». Quelli per le MACCHINE (piano di carico per
+   Campo, file per Sentinella, XML, DXF) restano come sono. Il lettore di CSV condiviso salta la marca (`leggiCsv`), quindi
+   la legge di sito si rilegge in Genesi uguale. Il punto nei decimali NON cambia: senza un Excel vero da provare, resta
+   una domanda nella decisione 36. */
+const _MARCA_UTF8='\uFEFF';
 /* ⏱️ 14/12 — INCOLLARE UNA COLONNA DA UN FOGLIO DI CALCOLO (decisione 96). Più righe incollate nella cella di un foro
    vanno a quel foro e a quelli SOTTO, nell'ordine in cui la tabella li mostra; ogni valore passa dalla stessa regola
    della cella singola, e se uno solo non si può applicare non cambia niente (il messaggio dice quale riga). Un passo

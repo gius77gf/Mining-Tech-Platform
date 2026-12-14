@@ -3109,6 +3109,14 @@ veri, allineati a destra) o compaiono date e testi? Se si leggono male, la strad
 virgola **solo** nei file fatti per le persone (scheda volata, confronto, riconciliazione, legge di sito), il punto in
 quelli per le macchine. Non l'ho fatto da solo: cambia il file che mandi fuori.
 
+**✅ 14/12, deciso dal fondatore («procedi come meglio credi»): fatta la strada 1 per gli accenti.** I quattro CSV fatti
+per le persone (scheda volata, confronto A/B, riconciliazione, legge di sito) cominciano adesso con la marca UTF-8, così
+Excel li apre col doppio clic leggendo giusti accenti e simboli; quelli per le macchine (piano di carico, file per
+Sentinella, XML, DXF) restano com'erano. La legge di sito si rilegge in Genesi uguale (il lettore condiviso salta la
+marca; provato). **Il punto nei decimali NON l'ho cambiato**: resta la domanda qui sopra, perché senza un Excel vero non
+so che cosa faccia di «312.5», e la virgola romperebbe i programmi che non sono Excel. La prova di due minuti resta
+utile: guarda una colonna di numeri.
+
 ## 37. Genesi sul telefono: per spostare un foro basta trascinarlo, o prima va scelto?
 
 *(27/11, nata misurando i tocchi veri sulla pianta. La parte che era un

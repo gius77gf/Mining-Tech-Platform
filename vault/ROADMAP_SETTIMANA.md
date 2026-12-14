@@ -4737,6 +4737,11 @@
   testo» dà il file col testo così com'è e le copie messe da parte. `statoIlleggibili`, `fraseIlleggibili`,
   `testoIlleggibili` nel modulo (controprova: tre difetti), porta locale `illeggibili()` (nell'organizzazione: `null`);
   banco nuovo `genesi-home-illeggibili` (7 prove, controprova 4 KO); scatto a 390 px guardato; vicini della Home verdi.
+  **I CSV per le persone cominciano con la marca UTF-8 — decisione 36, decisa dal fondatore il 14/12** (la strada 1):
+  scheda volata, confronto A/B, riconciliazione, legge di sito; i file per le macchine restano senza. Il punto nei
+  decimali resta com'è e resta una domanda (non si prova senza Excel). Banchi che scaricano quei file verdi
+  (`genesi-documenti-che-escono`, `genesi-foglio-pianta`, `genesi-legge-sito-referto`, `genesi-maglia-assente`,
+  `genesi-numeri-tranquilli`, `genesi-foro-per-foro`, `genesi-colonna-progetto`, `csv-dimostrazione` 270/0).
 
 - [x] **Genesi — il report stampato lasciava un titolo da solo in fondo al foglio** *(06/12)*
   Il terzo giro completo dei banchi di Genesi (sulla copia di `02645ac0`, 223 passate, 1h43) è uscito a zero KO. Poi
