@@ -51,7 +51,8 @@ const DIFETTI = [
   if(!(t>0)){ out.innerHTML = _lt.vuoto ? '' : '<span id="inv-nonletto" style="color:var(--mut2)">scrivi la pezzatura obiettivo come un numero maggiore di zero, in cm (es. 35 o 35,5)</span>'; return; }`, `  const t=parseFloat(inp.value);
   if(!(t>0)){ out.innerHTML=''; return; }`],
   [PAGINA, ` : (inp.value.trim() ? '<span id="meas-nonlette" style="color:var(--mut2)">non leggo nessuna misura: scrivi le dimensioni in cm, separate da uno spazio (es. 12 18 25)</span>' : ''); return; }`, ` : ''; return; }`],
-  [PAGINA, '<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/>', '<line x1="${padL}" y1="${legY-2}" x2="${padL+12}" y2="${legY-2}" stroke="url(#fragG)" stroke-width="2"/>'],
+  /* ⏱️ 14/12 — la curva granulometrica è salita nel modulo: il campione della legenda si rimette LÀ */
+  ["apps/genesi/genesi-data.js", '<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/>', '<line x1="${padL}" y1="${legY-2}" x2="${padL+12}" y2="${legY-2}" stroke="url(#fragG)" stroke-width="2"/>'],
   [PAGINA, `id="pVento" min="-4" max="4" step="0.2" value="0,8">`, `id="pVento" min="-4" max="4" step="0.2" value="0.8">`],
   /* ⏱️ 29/11 — IL VENTO HA DUE SCRITTORI, e la controprova ne rimetteva uno solo. Dal giorno in cui il pannello rimette
      i suoi campi con `rimettiParametri3D` (che scrive anche il vento, con la virgola), arrivando al 3D da «Simula questa

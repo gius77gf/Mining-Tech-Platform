@@ -27072,6 +27072,73 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(!_tok.senzaCommenti(pag).includes("0.7978"), "il fattore della deviazione media non è più scritto nella pagina");
   });
 
+  /* ⛔ 14/12 — `_fragCurveSVG` è salita dalla pagina: finché ci stava, le prove potevano chiedere solo se
+     il SORGENTE aveva una certa forma. Adesso si chiede DOVE la curva disegna i suoi segni. */
+  const _frCurva = (xc = 30, n = 1.6) => {
+    const xp = p => xc * Math.pow(-Math.log(1 - p), 1 / n);
+    return { xc, n, x20: xp(0.2), x50: xp(0.5), x80: xp(0.8), calcolabile: true };
+  };
+  const _attraversa = (d, yv) => {   /* la x in cui il percorso passa per la quota yv (y cresce verso il basso) */
+    const p = [...d.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(m => [+m[1], +m[2]]);
+    for (let i = 1; i < p.length; i++) {
+      const [x0, y0] = p[i - 1], [x1, y1] = p[i];
+      if ((y0 - yv) * (y1 - yv) <= 0 && y0 !== y1) return x0 + (x1 - x0) * (yv - y0) / (y1 - y0);
+    }
+    return null;
+  };
+
+  test("Genesi · `_fragCurveSVG`: le tacche x20 · x50 · x80 cadono dove la curva passa per il 20 · 50 · 80%", () => {
+    for (const [xc, n] of [[30, 1.6], [12, 0.9], [80, 2.4]]) {
+      const fr = _frCurva(xc, n), svg = genesi._fragCurveSVG(fr, null, null);
+      const d = (svg.match(/<path d="([^"]+)" fill="none" stroke="url\(#fragG\)"/) || [])[1];
+      ok(d && d.startsWith("M"), `xc ${xc}, n ${n}: la curva Kuz-Ram si disegna`);
+      const tacche = [...svg.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="[\d.]+" y2="[\d.]+" stroke="rgba\(255,171,0,\.3\)"/g)].map(m => [+m[1], +m[2]]);
+      eq(tacche.length, 3, `xc ${xc}, n ${n}: tre tacche`);
+      for (const [x, y] of tacche) {
+        const xCurva = _attraversa(d, y);
+        ok(xCurva !== null && Math.abs(xCurva - x) < 0.8,
+           `xc ${xc}, n ${n}: la tacca a quota ${y} sta a x ${x}, la curva ci passa a ${xCurva && xCurva.toFixed(1)}`);
+      }
+    }
+  });
+
+  test("Genesi · `_fragCurveSVG`: la curva sale da sinistra a destra, e resta dentro il riquadro", () => {
+    const svg = genesi._fragCurveSVG(_frCurva(), null, null);
+    const d = svg.match(/<path d="([^"]+)" fill="none" stroke="url\(#fragG\)"/)[1];
+    const p = [...d.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(m => [+m[1], +m[2]]);
+    eq(p.length, 61, "61 punti, come dichiara N=60");
+    ok(p.every((q, i) => !i || (q[0] > p[i - 1][0] && q[1] <= p[i - 1][1])), "x cresce e il passante non scende mai (y cala verso l'alto)");
+    ok(p.every(q => q[0] >= 8 && q[0] <= 206 && q[1] >= 6 && q[1] <= 80), "tutti i punti stanno dentro i margini del disegno (214×104)");
+  });
+
+  test("Genesi · `_fragCurveSVG`: le curve sovrapposte compaiono solo se ci sono, con la loro voce in legenda", () => {
+    const fr = _frCurva();
+    const nudo = genesi._fragCurveSVG(fr, null, null);
+    ok(!/KCO\/Swebrec/.test(nudo) && !/Misurato/.test(nudo) && /Kuz-Ram/.test(nudo), "da sola: una voce in legenda, Kuz-Ram");
+    const sw = genesi._fragCurveSVG(fr, { xmax: 150, x50: fr.x50, b: 2 }, null);
+    ok(/stroke-dasharray="3 2" opacity="\.85"/.test(sw) && /KCO\/Swebrec/.test(sw), "con Swebrec: la curva tratteggiata e la sua voce");
+    const swRotto = genesi._fragCurveSVG(fr, { xmax: fr.x50 * 0.5, x50: fr.x50, b: 2 }, null);
+    ok(!/KCO\/Swebrec/.test(swRotto), "con un xmax sotto la mediana la Swebrec non ha senso: non si disegna, e la legenda non la promette");
+    const meas = { pts: [[5, 0.1], [20, 0.4], [60, 0.9]] };
+    const mi = genesi._fragCurveSVG(fr, null, meas);
+    eq([(mi.match(/<circle [^>]*fill="#4fc3f7"/g) || []).length, (nudo.match(/<circle [^>]*fill="#4fc3f7"/g) || []).length], [3, 0], "con le misure: un punto azzurro per misura (gli altri cerchi sono le tacche x20/x50/x80)");
+    ok(/Misurato/.test(mi), "e la voce «Misurato»");
+    ok(!/Misurato/.test(genesi._fragCurveSVG(fr, null, { pts: [[5, 0.1]] })), "una misura sola non è una curva: niente linea e niente voce");
+  });
+
+  test("Genesi · `_fragCurveSVG`: l'asse delle dimensioni è logaritmico — 1, 10 e 100 cm sono equidistanti", () => {
+    const svg = genesi._fragCurveSVG(_frCurva(80, 2.4), null, null);
+    const xs = [...svg.matchAll(/<line x1="([\d.]+)" y1="6" x2="[\d.]+" y2="[\d.]+" stroke="rgba\(255,255,255,\.06\)"/g)].map(m => +m[1]);
+    eq(xs.length, 3, "con una curva che arriva oltre il metro ci sono tre decadi: 1, 10, 100 cm");
+    ok(Math.abs((xs[1] - xs[0]) - (xs[2] - xs[1])) < 0.2, `da 1 a 10 cm ${(xs[1] - xs[0]).toFixed(1)} px, da 10 a 100 ${(xs[2] - xs[1]).toFixed(1)}: la stessa distanza`);
+  });
+
+  test("⛔ Genesi · `_fragCurveSVG`: il campione della legenda è un rettangolo, non una linea senza riquadro (28/11)", () => {
+    const svg = genesi._fragCurveSVG(_frCurva(), null, null);
+    eq([(svg.match(/<line[^>]*stroke="url\(#fragG\)"/g) || []).length, (svg.match(/<rect x="8" y="98" width="12" height="2" fill="url\(#fragG\)"\/>/g) || []).length], [0, 1],
+       "nessuna linea col gradiente (riquadro alto zero: il browser non la dipinge), un rettangolo alto 2");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -45946,7 +46013,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
        della legenda con zero pixel dipinti (una linea orizzontale col tratto a gradiente); il vento «0.8». */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     const corpoDi = (nome) => { const da = pag.indexOf("function " + nome + "("); return da < 0 ? "" : pag.slice(da, pag.indexOf("\nfunction ", da + 10)); };
-    const inv = corpoDi("_invUpdate"), mis = corpoDi("_measUpdate"), cur = corpoDi("_fragCurveSVG");
+    /* ⚠️ 14/12 — `_fragCurveSVG` è salita in `genesi-data.js`: il suo corpo si legge di là */
+    const _modTxt = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
+    const _daMod = _modTxt.indexOf("export function _fragCurveSVG(");
+    const inv = corpoDi("_invUpdate"), mis = corpoDi("_measUpdate"), cur = _daMod < 0 ? "" : _modTxt.slice(_daMod, _modTxt.indexOf("\nexport function ", _daMod + 10));
     ok(inv.length > 300 && mis.length > 300 && cur.length > 800, "i tre corpi si trovano", [inv.length, mis.length, cur.length]);
     eq([(inv.match(/parseFloat\(inp\.value\)/g) || []).length, (inv.match(/gLeggi\('inv-x50'\)/g) || []).length], [0, 1], "la pezzatura obiettivo la legge il lettore dei campi, non `parseFloat`");
     ok(/_lt\.vuoto \? '' : '<span id="inv-nonletto"/.test(inv), "vuoto resta vuoto; scritto e illeggibile dice come scriverlo");

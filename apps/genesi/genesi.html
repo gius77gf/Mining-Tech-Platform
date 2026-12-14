@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Dal 14/12 c'è anche `simulaPerforazioneDi`; nella pagina resta il legame
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _gauss,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, _gauss,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -3707,47 +3707,9 @@ function _invUpdate(){
     +(irreale?`<div style="font-size:9.5px;color:#ffa726;line-height:1.35;margin-top:3px">Obiettivo poco realistico con carica/altezza attuali: cambia kg carica o profondità, o rivedi l'obiettivo.</div>`:'')
     +`<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">⚠ proposta di partenza (a carica/altezza attuali). Verifica sempre col fronte reale, il piede e le distanze di sicurezza: non sostituisce il giudizio del fochino.</div>`;
 }
-/* Curva granulometrica cumulata (% passante vs dimensione) dal modello Kuz-Ram
-   (Rosin-Rammler): P(x)=1-exp(-(x/xc)^n). Usa i valori GIÀ calcolati (xc, n,
-   x20/x50/x80): è una visualizzazione, non cambia la fisica. Emula il grafico
-   granulometrico dei competitor nello stile Genesi. */
-/* ⛔ 28/11 — IL CAMPIONE «KUZ-RAM» DELLA LEGENDA NON SI DISEGNAVA. Era una `<line>` orizzontale col tratto a
-   gradiente (`url(#fragG)`): un gradiente si misura sul riquadro dell'elemento, e una linea orizzontale ha il
-   riquadro alto ZERO — il browser non la dipinge e non dice niente. Misurato contando i pixel colorati: 0 su 644
-   contro i 205 del campione «Misurato». Adesso è un rettangolo alto 2, che un riquadro ce l'ha. */
-function _fragCurveSVG(fr, sw, meas){
-  const W=214, H=104, padL=8, padR=8, padT=6, padB=16, iw=W-padL-padR, ih=H-padT-padB-8;
-  const measMax = (meas&&meas.pts&&meas.pts.length) ? meas.pts[meas.pts.length-1][0] : 0;
-  const xMax=Math.max(fr.x80*1.4, fr.x50*2, 10, sw?sw.xmax*1.05:0, measMax*1.05), xMin=1;   // asse X semi-log (cm), come le curve granulometriche professionali
-  const xc=Math.max(0.01, fr.xc||fr.x50||1), n=fr.n||1.5, L0=Math.log10(xMin), L1=Math.log10(xMax);
-  const PX=(x)=>padL+(Math.log10(Math.max(xMin,Math.min(xMax,x)))-L0)/(L1-L0)*iw, PY=(p)=>padT+(1-p)*ih;
-  const N=60, gx=(i)=>xMin*Math.pow(xMax/xMin, i/N);
-  let d=''; for(let i=0;i<=N;i++){ const x=gx(i), p=1-Math.exp(-Math.pow(x/xc,n)); d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); }
-  // overlay KCO/Swebrec: P(x)=1/(1+[ln(xmax/x)/ln(xmax/x50)]^b)
-  let dsw=''; if(sw && sw.xmax>sw.x50){ const lm=Math.log(sw.xmax/sw.x50);
-    for(let i=0;i<=N;i++){ const x=gx(i); let p; if(x>=sw.xmax)p=1; else p=1/(1+Math.pow(Math.log(sw.xmax/x)/lm, sw.b)); dsw+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(p).toFixed(1); } }
-  const gridY=[0.2,0.5,0.8].map(p=>`<line x1="${padL}" y1="${PY(p).toFixed(1)}" x2="${(W-padR).toFixed(1)}" y2="${PY(p).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="2 3"/><text x="${padL}" y="${(PY(p)-2).toFixed(1)}" fill="#b8a574" font-size="7">${(p*100)|0}%</text>`).join('');
-  let gridX=''; for(let e=Math.ceil(L0); e<=Math.floor(L1); e++){ const xv=Math.pow(10,e), px=PX(xv); gridX+=`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,255,255,.06)"/><text x="${px.toFixed(1)}" y="${(padT+ih+9).toFixed(1)}" fill="#9b8a60" font-size="7" text-anchor="middle">${xv}</text>`; }
-  const pts=[['x20',fr.x20,0.2],['x50',fr.x50,0.5],['x80',fr.x80,0.8]].map(([lab,xv,p])=>`<line x1="${PX(xv).toFixed(1)}" y1="${PY(p).toFixed(1)}" x2="${PX(xv).toFixed(1)}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,171,0,.3)" stroke-dasharray="2 2"/><circle cx="${PX(xv).toFixed(1)}" cy="${PY(p).toFixed(1)}" r="2.3" fill="#ffd54f"/>`).join('');
-  // overlay MISURATO (riconciliazione previsto-vs-reale): curva empirica dai campioni reali
-  let dmeas='', mmark=''; if(meas && meas.pts && meas.pts.length>=2){
-    meas.pts.forEach((pt,i)=>{ dmeas+=(i?'L':'M')+PX(pt[0]).toFixed(1)+' '+PY(pt[1]).toFixed(1); });
-    mmark = meas.pts.map(pt=>`<circle cx="${PX(pt[0]).toFixed(1)}" cy="${PY(pt[1]).toFixed(1)}" r="1.6" fill="#4fc3f7"/>`).join('');
-  }
-  const legY=H-3;
-  const legend=`<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/><text x="${padL+15}" y="${legY}" fill="#9b8a60" font-size="7">Kuz-Ram</text>`
-    + (dsw?`<line x1="${padL+58}" y1="${legY-2}" x2="${padL+70}" y2="${legY-2}" stroke="#ffd54f" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${padL+73}" y="${legY}" fill="#9b8a60" font-size="7">KCO/Swebrec</text>`:'')
-    + (dmeas?`<line x1="${padL+140}" y1="${legY-2}" x2="${padL+152}" y2="${legY-2}" stroke="#4fc3f7" stroke-width="1.6"/><text x="${padL+155}" y="${legY}" fill="#9b8a60" font-size="7">Misurato</text>`:'');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:2px;overflow:visible">`
-    + `<defs><linearGradient id="fragG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6d00"/><stop offset="1" stop-color="#ffd54f"/></linearGradient></defs>`
-    + gridY + gridX
-    + `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,255,255,.14)"/><line x1="${padL}" y1="${(padT+ih).toFixed(1)}" x2="${(W-padR).toFixed(1)}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,255,255,.14)"/>`
-    + pts
-    + (dsw?`<path d="${dsw}" fill="none" stroke="#ffd54f" stroke-width="1.4" stroke-dasharray="3 2" opacity=".85" stroke-linejoin="round"/>`:'')
-    + `<path d="${d}" fill="none" stroke="url(#fragG)" stroke-width="2" stroke-linejoin="round"/>`
-    + (dmeas?`<path d="${dmeas}" fill="none" stroke="#4fc3f7" stroke-width="1.6" stroke-linejoin="round"/>`+mmark:'')
-    + legend + `</svg>`;
-}
+/* ⛔ `_fragCurveSVG` (la curva granulometrica del pannello e del confronto con le
+   misure) sta in `./genesi-data.js`, accanto a `x50DaMisure` — salita il 14/12. */
+
 /* Riconciliazione PREVISTO vs REALE: da un elenco di dimensioni misurate sul
    muckpile (cm) costruisce la curva granulometrica empirica, pesata per volume
    (d³, come la base a massa della curva prevista), e la confronta col Kuz-Ram.
