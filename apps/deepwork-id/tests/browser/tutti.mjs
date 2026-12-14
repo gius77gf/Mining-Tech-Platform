@@ -550,6 +550,8 @@ const BANCHI = [
   ['dalla scheda di verifica al foro di Genesi · controprova', 'genesi-scheda-al-foro.mjs', ['--controprova'], true],
   ["la riconciliazione di Genesi dice quanti fori sono in linea su quanti se ne possono giudicare", 'genesi-riconciliazione-sintesi.mjs', []],
   ['sintesi della riconciliazione di Genesi · controprova', 'genesi-riconciliazione-sintesi.mjs', ['--controprova'], true],
+  ["il consuntivo letto da Campo (organizzazione) dice la cosa vera: errore, nessun piano, nessuna carica, cariche", 'genesi-consuntivo-da-organizzazione.mjs', []],
+  ['consuntivo da Campo (organizzazione) · controprova', 'genesi-consuntivo-da-organizzazione.mjs', ['--controprova'], true],
   ["il foro di Genesi che esce dalla parete cambia la volata: scheda, gradino non rotto, gittata", 'genesi-foro-esce-parete.mjs', []],
   ['foro che esce dalla parete di Genesi · controprova', 'genesi-foro-esce-parete.mjs', ['--controprova'], true],
   ["il borraggio di Genesi decide quanto volano i sassi dalla bocca", 'genesi-borraggio-proiezioni.mjs', []],

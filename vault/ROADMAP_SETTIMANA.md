@@ -4802,6 +4802,16 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — l'unico bottone che nessun banco premeva: «Leggi il consuntivo da Campo (organizzazione)»** *(14/12)*
+  Censimento: dei 108 bottoni con un `id` nella pagina di Genesi, otto non erano nominati da nessun banco. Sette aprono
+  un campo file, e quei campi i banchi li usano già (`fileIn`, `dxfImportFile`, `sigFile`, `sitoFile`, `meshIn`, e
+  `btnExport`): erano coperti dal meccanismo, non dal nome. Restava questo, che compare solo collegati
+  all'organizzazione. Banco nuovo `genesi-consuntivo-da-organizzazione` (9 prove): finge il collegamento sostituendo
+  `GDB.pianoCampo` e prova le quattro strade — Campo non risponde, Campo senza piano, piano senza cariche registrate,
+  piano con le cariche — chiedendo ogni volta se il messaggio dice la cosa vera. Controprova: un errore di lettura
+  presentato come «nessun piano» e un piano senza cariche annunciato come «consuntivo letto» fanno cadere 2 prove.
+  Registrato in `tutti.mjs` (664 esecuzioni, 305 file di banco).
+
 - [x] **Genesi — l'angolo di lancio del cumulo nella scheda è quello del conto** *(14/12)*
   La riga «Forma cumulo» scriveva «α 42°» a mano, mentre il conto usa l'angolo della calibrazione del cumulo
   (`throwAlphaDeg`, oggi assente nel file di calibrazione, quindi 42). Coincidevano per caso: il giorno in cui la
@@ -12315,8 +12325,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **662 esecuzioni** che
-  aprono le pagine in un browser vero, da **304** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **664 esecuzioni** che
+  aprono le pagine in un browser vero, da **305** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
