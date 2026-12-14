@@ -27266,6 +27266,31 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(genesi.istantaneaVolata({ ..._dVol(), perRow: null }, "x", () => null, null, 1, "t").sintesi.includes("null"), false, "⛔ una griglia illeggibile non scrive «null» nello storico");
   });
 
+  /* ⛔ 14/12 — `datiPerSentinella` è salita dalla pagina (il corpo di `_sentDati`): i numeri che partono per Sentinella. */
+  const _dSen = () => ({ kg: 60, recDist: 250, recFreq: "", recNorma: "din-4150-3", holes: [{ id: "a", kg: 70 }, { id: "b" }, { id: "c" }, { id: "d" }] });
+  const _mSen = () => ({ mic: 70, calcolabile: true, caricaLeggibile: true, distLeggibile: true, distChe: null, distCome: null, sd: 12.3, che: null, come: null, db: 118.6 });
+
+  test("Genesi · `datiPerSentinella`: la carica totale somma le cariche VERE dei fori, e i numeri escono arrotondati come a schermo", () => {
+    const s = genesi.datiPerSentinella(_dSen(), { n: 4 }, { nf: 4, ppv: 3.2, lim: 15 }, { fonte: "litologia" }, _mSen());
+    eq([s.nFori, s.kgTotali, s.mic, s.db, s.ppv, s.lim], [4, 250, 70, 119, 3.2, 15], "4 fori, 70 + 3 × 60 = 250 kg, MIC 70, dB arrotondati");
+    eq(genesi.datiPerSentinella({ ..._dSen(), holes: [{ id: "a", kg: 33.333 }] }, { n: 1 }, { nf: 1 }, { fonte: "litologia" }, { ..._mSen(), mic: 33.333 }).kgTotali, 33.3, "al decimo");
+  });
+
+  test("⛔ Genesi · `datiPerSentinella`: quello che non si legge parte VUOTO, non zero", () => {
+    const s = genesi.datiPerSentinella({ ..._dSen(), kg: null }, { n: 4 }, { nf: 4, ppv: null, lim: 15 }, { fonte: "litologia" },
+      { ..._mSen(), mic: null, caricaLeggibile: false, db: null });
+    eq([s.kgTotali, s.mic, s.ppv, s.db, s.freq], [null, null, null, null, null], "carica, MIC, PPV, dB e frequenza assenti: `null`, mai 0");
+    eq(genesi.datiPerSentinella({ ..._dSen(), recFreq: "40" }, { n: 4 }, { nf: 4 }, { fonte: "litologia" }, _mSen()).freq, 40, "una frequenza scritta parte come numero");
+  });
+
+  test("Genesi · `datiPerSentinella`: da dove viene la previsione — legge di sito (con i referti e se è provvisoria) o litologia", () => {
+    const sito = genesi.datiPerSentinella(_dSen(), { n: 4 }, { nf: 4 }, { fonte: "sito", fit: { n: 5, avviso: "pochi" } }, _mSen());
+    eq([sito.fonte, sito.calibrata, sito.referti, sito.provvisoria], ["genesi-sito", true, 5, true], "legge di sito con pochi referti: calibrata, 5 referti, provvisoria");
+    const lit = genesi.datiPerSentinella(_dSen(), { n: 4 }, { nf: 4 }, { fonte: "litologia" }, _mSen());
+    eq([lit.fonte, lit.calibrata, lit.referti, lit.provvisoria], ["genesi-litologia", false, null, false], "litologia: non calibrata, nessun referto");
+    eq(sito.norma, genesi.normaConFrequenza("din-4150-3", ""), "la norma porta scritta la frequenza (qui: non indicata)");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -34656,7 +34681,10 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* ⛔ e le tre cose che ESCONO: il foglio, il file, il riquadro */
     eq(/\? \{ che:_rM\.distChe, come:_rM\.distCome \}/.test(_scG16(_corpoFoglioReport())), true,   // ⏱️ 28/11: il foglio lo compone `foglioReportVolata`
       "il foglio stampabile ha la terza ragione: senza distanza non c'è verdetto, e lo dice");
-    eq(/dist:_m\.distLeggibile\?\+D2\.recDist:null/.test(srcG16), true,
+    /* ⏱️ 14/12 — i numeri per Sentinella li compone `datiPerSentinella` nel modulo: lo si chiede alla funzione */
+    const _dS = (dist, leggibile) => gz16.datiPerSentinella({ recDist: dist, kg: 60, holes: [] }, { n: 4 }, { nf: 4, ppv: 3, lim: 15 }, { fonte: "litologia" },
+      { mic: 60, calcolabile: true, caricaLeggibile: true, distLeggibile: leggibile, db: null }).dist;
+    eq([_dS(null, false), _dS(250, true)], [null, 250],
       "⛔ e il file per Sentinella non manda più `+null` = **0**: un recettore a zero metri, in un'altra app, è un fatto");
     eq(/\['Esito distanza recettore'/.test(_scG16(_corpoCsvScheda())), true,   // ⏱️ 27/11: il file lo compone `csvSchedaVolata`
       "nel CSV la cella vuota non resta muta: accanto c'è la riga che dice che è una non-misurabilità");

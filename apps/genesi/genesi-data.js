@@ -3408,6 +3408,74 @@ const _numForo = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
    `daIstantanea` accetta una copia senza qualche elenco (vuoto) e un tratto senza punti: è più indulgente della riga
    che sostituisce, che su una copia vuota sarebbe morta — una copia vuota nella pila non nasce mai.
    ════════════════════════════════════════════════════════════════════════════════ */
+/* ⛔ 14/12 — `datiPerSentinella` è salita dalla pagina (era il corpo di `_sentDati`): i numeri della
+   volata che partono per Sentinella. Riceve il progetto, la geometria della pianta, gli indicatori, la
+   legge di sito e la carica per ritardo GIÀ calcolati — la pagina tiene la parte che prepara lo stato
+   (maglia e sequenza) e glieli passa. Prima nessuna prova chiamava questo conto. */
+export function datiPerSentinella(d, g, k, st, _m){
+  const mic=_m.mic;
+  const nf=g.n||k.nf;                       /* i fori DAVVERO in pianta */
+  /* ⛔ QUI IL `null` DEVE RESTARE `null` FINO ALLA CELLA. `Math.round(null*10)/10`
+     fa **0**, e uno 0 nella colonna della carica massima per ritardo di un
+     registro volate si legge «misurata, ed è zero» — la cosa più
+     tranquillizzante che quel file possa dire, in un'altra app, di una volata
+     che non è ancora stata sparata. È esattamente ciò contro cui esiste
+     `_sentNum`, dieci righe più giù: un valore che non si può leggere esce
+     VUOTO. La bandiera `micCalcolabile` viaggia col resto perché il riquadro,
+     un secondo prima dell'export, lo dica a chi preme il bottone. */
+  /* ⛔ E LA CARICA TOTALE PORTAVA LO STESSO ZERO, UN CAMPO PIÙ IN LÀ — trovato
+     premendo il bottone, non leggendo il codice: col `kg` illeggibile
+     `nf * null` fa 0, e il riquadro diceva «Carica totale 0 kg» accanto a una
+     MIC che ormai dichiarava di non sapersi calcolare. Nel registro volate di
+     Sentinella «0 kg di esplosivo» è un fatto, e un fatto falso. */
+  /* ⛔ E LA STESSA TRAPPOLA UN PIANO PIÙ SU, scoperta togliendo il ripiego dei
+     fori (G21): finché `k.nf` era **18** questa riga scriveva 1.080 kg
+     inventati; con `k.nf` che adesso sa dire `null`, `Math.round(null*60*10)/10`
+     avrebbe scritto **0** — cioè avrei spostato la bugia dal numero gonfiato
+     allo zero, che nel registro volate di Sentinella è la cosa più
+     tranquillizzante che quel file possa dire. Il conto lo fa `caricaTotale`,
+     che è la stessa funzione che lo fa a schermo e risponde `null`. */
+  /* F2 (26/11): la carica VERA — `nf` qui sono i fori in pianta (o la griglia solo se in pianta non ce n'è nessuno, e allora lo scarto è zero perché non c'è nessun foro a portarlo) */
+  const _kgTotSent=caricaTotale(nf, _m.caricaLeggibile?d.kg:null, scartoCaricheProprie(d.holes, d.kg));
+  return { nFori:nf,
+    kgTotali:_kgTotSent===null?null:Math.round(_kgTotSent*10)/10,
+    mic:mic===null?null:Math.round(mic*10)/10,
+    micCalcolabile:_m.calcolabile, micChe:_m.che, micCome:_m.come,
+    /* ⛔ E `+d.recDist` FACEVA **0** (10/08): il riquadro che si guarda un
+       secondo prima di mandare il file a un'altra app scriveva «Distanza del
+       recettore 0 m» e «Distanza scalata 0 m/kg^½», e `_sentNum(0)` in un CSV
+       non è una cella vuota — è la parola «zero», cioè un recettore DENTRO la
+       volata, scritto nel registro di Sentinella come un fatto. `+null` fa
+       zero: il `null` deve arrivare `null` fino alla cella, esattamente come
+       la MIC e la carica totale due righe più su. Stessa cosa per la
+       frequenza, che `ppvLimit` sa già trattare assente. */
+    dist:_m.distLeggibile?+d.recDist:null, distLeggibile:_m.distLeggibile,
+    distChe:_m.distChe, distCome:_m.distCome,
+    sd:_m.sd,
+    ppv:k.ppv, lim:k.lim, freq:(d.recFreq===null||d.recFreq===undefined||d.recFreq==='')?null:+d.recFreq,
+    norma:normaConFrequenza(d.recNorma, d.recFreq),
+    fonte:(st.fonte==='sito'?'genesi-sito':'genesi-litologia'),
+    /* ⛔ «CALIBRATA» E «PROVVISORIA» NON SI ESCLUDONO, E LA SECONDA VA DETTA.
+       `sitoFit` alza la bandiera `avviso:'pochi'` sotto gli 8 referti, e con
+       tre referti la modale della legge di sito scrive già, in giallo, «Legge
+       provvisoria: la pendenza si muove ancora parecchio a ogni misura nuova».
+       Quella bandiera però la leggeva SOLO quella modale: qui — cioè nel
+       riquadro che si guarda un secondo prima di mandare il file a un'altra
+       app — usciva «legge di sito calibrata sui tuoi referti» e basta. La
+       stessa legge, due schermate, due pesi diversi. È la guardia scollegata
+       della regola 20 applicata a chi DISEGNA il numero, non a chi lo produce.
+       ⚠️ Il file, invece, resta `genesi-sito`: il token lo legge Sentinella
+       (`previsioneDiVolata` fa `calibrata: /sito/.test(fonte)`) e inventarne
+       uno nuovo qui vorrebbe dire cambiarlo anche di là — una decisione a due
+       app, non una correzione. Quello che si può fare da qui è avvisare chi
+       preme il bottone, e si fa. */
+    provvisoria: st.fonte==='sito' && !!(st.fit && st.fit.avviso==='pochi'),
+    referti: st.fonte==='sito' && st.fit ? st.fit.n : null,
+    /* `Math.round(null)` fa **0**, e 0 dB(L) è il silenzio: la stessa trappola
+       della MIC, un campo più in là. `_m.db` è già `null` quando lo è la MIC. */
+    calibrata:st.fonte==='sito', db:_m.db===null?null:Math.round(_m.db) };
+}
+
 /* ⛔ 14/12 — `istantaneaVolata` è salita dalla pagina parola per parola (era `volSnapshot`): è
    l'oggetto che si SALVA nello storico e con cui una volata si riapre. Riceve il progetto, gli
    indicatori come funzione (per la riga di sintesi), l'utente collegato, e l'orologio — `adesso`

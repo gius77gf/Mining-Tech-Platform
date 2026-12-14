@@ -1649,7 +1649,7 @@ import { gnum, gseg, gfix, gdata, fmtMs, fmtKg, fmtT, gEsito, gIn } from './gene
    guardano — e perché `normaPpvLab`, che la pagina **importa**, è l'unico modo
    di leggere quella tabella da fuori: la pagina se n'era scritta una copia, con
    un ripiego diverso, ed è il difetto corretto il 01/08. */
-import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportVolata, ppvLimit, ppvSenzaSoglia, ppvSenzaDistanza, normaPpvLab, normaConFrequenza,
+import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportVolata, ppvLimit, ppvSenzaSoglia, ppvSenzaDistanza, normaPpvLab,
 /* il verdetto sulla vibrazione, in un posto solo: fino al 03/08 lo prendeva
    la scheda validatori e il foglio stampato non lo prendeva affatto — vedi
    l'intestazione del blocco in `genesi-data.js`. */
@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Dal 14/12 c'è anche `simulaPerforazioneDi`; nella pagina resta il legame
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, _gauss,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, datiPerSentinella, _gauss,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -6082,68 +6082,10 @@ function _sentOggi(){ return oggiISO(); }   // stessa regola di shared/, un post
 function _sentDati(){
   if(!D2.holes.length) genMaglia2D();
   computeSeq2D();
-  const g=measureGeom2D(D2), k=computeKPI(), st=ppvSite(), _m=micDaMostrare(), mic=_m.mic;
-  const nf=g.n||k.nf;                       /* i fori DAVVERO in pianta */
-  /* ⛔ QUI IL `null` DEVE RESTARE `null` FINO ALLA CELLA. `Math.round(null*10)/10`
-     fa **0**, e uno 0 nella colonna della carica massima per ritardo di un
-     registro volate si legge «misurata, ed è zero» — la cosa più
-     tranquillizzante che quel file possa dire, in un'altra app, di una volata
-     che non è ancora stata sparata. È esattamente ciò contro cui esiste
-     `_sentNum`, dieci righe più giù: un valore che non si può leggere esce
-     VUOTO. La bandiera `micCalcolabile` viaggia col resto perché il riquadro,
-     un secondo prima dell'export, lo dica a chi preme il bottone. */
-  /* ⛔ E LA CARICA TOTALE PORTAVA LO STESSO ZERO, UN CAMPO PIÙ IN LÀ — trovato
-     premendo il bottone, non leggendo il codice: col `kg` illeggibile
-     `nf * null` fa 0, e il riquadro diceva «Carica totale 0 kg» accanto a una
-     MIC che ormai dichiarava di non sapersi calcolare. Nel registro volate di
-     Sentinella «0 kg di esplosivo» è un fatto, e un fatto falso. */
-  /* ⛔ E LA STESSA TRAPPOLA UN PIANO PIÙ SU, scoperta togliendo il ripiego dei
-     fori (G21): finché `k.nf` era **18** questa riga scriveva 1.080 kg
-     inventati; con `k.nf` che adesso sa dire `null`, `Math.round(null*60*10)/10`
-     avrebbe scritto **0** — cioè avrei spostato la bugia dal numero gonfiato
-     allo zero, che nel registro volate di Sentinella è la cosa più
-     tranquillizzante che quel file possa dire. Il conto lo fa `caricaTotale`,
-     che è la stessa funzione che lo fa a schermo e risponde `null`. */
-  /* F2 (26/11): la carica VERA — `nf` qui sono i fori in pianta (o la griglia solo se in pianta non ce n'è nessuno, e allora lo scarto è zero perché non c'è nessun foro a portarlo) */
-  const _kgTotSent=caricaTotale(nf, _m.caricaLeggibile?D2.kg:null, scartoCaricheProprie(D2.holes, D2.kg));
-  return { nFori:nf,
-    kgTotali:_kgTotSent===null?null:Math.round(_kgTotSent*10)/10,
-    mic:mic===null?null:Math.round(mic*10)/10,
-    micCalcolabile:_m.calcolabile, micChe:_m.che, micCome:_m.come,
-    /* ⛔ E `+D2.recDist` FACEVA **0** (10/08): il riquadro che si guarda un
-       secondo prima di mandare il file a un'altra app scriveva «Distanza del
-       recettore 0 m» e «Distanza scalata 0 m/kg^½», e `_sentNum(0)` in un CSV
-       non è una cella vuota — è la parola «zero», cioè un recettore DENTRO la
-       volata, scritto nel registro di Sentinella come un fatto. `+null` fa
-       zero: il `null` deve arrivare `null` fino alla cella, esattamente come
-       la MIC e la carica totale due righe più su. Stessa cosa per la
-       frequenza, che `ppvLimit` sa già trattare assente. */
-    dist:_m.distLeggibile?+D2.recDist:null, distLeggibile:_m.distLeggibile,
-    distChe:_m.distChe, distCome:_m.distCome,
-    sd:_m.sd,
-    ppv:k.ppv, lim:k.lim, freq:(D2.recFreq===null||D2.recFreq===undefined||D2.recFreq==='')?null:+D2.recFreq,
-    norma:normaConFrequenza(D2.recNorma, D2.recFreq),
-    fonte:(st.fonte==='sito'?'genesi-sito':'genesi-litologia'),
-    /* ⛔ «CALIBRATA» E «PROVVISORIA» NON SI ESCLUDONO, E LA SECONDA VA DETTA.
-       `sitoFit` alza la bandiera `avviso:'pochi'` sotto gli 8 referti, e con
-       tre referti la modale della legge di sito scrive già, in giallo, «Legge
-       provvisoria: la pendenza si muove ancora parecchio a ogni misura nuova».
-       Quella bandiera però la leggeva SOLO quella modale: qui — cioè nel
-       riquadro che si guarda un secondo prima di mandare il file a un'altra
-       app — usciva «legge di sito calibrata sui tuoi referti» e basta. La
-       stessa legge, due schermate, due pesi diversi. È la guardia scollegata
-       della regola 20 applicata a chi DISEGNA il numero, non a chi lo produce.
-       ⚠️ Il file, invece, resta `genesi-sito`: il token lo legge Sentinella
-       (`previsioneDiVolata` fa `calibrata: /sito/.test(fonte)`) e inventarne
-       uno nuovo qui vorrebbe dire cambiarlo anche di là — una decisione a due
-       app, non una correzione. Quello che si può fare da qui è avvisare chi
-       preme il bottone, e si fa. */
-    provvisoria: st.fonte==='sito' && !!(st.fit && st.fit.avviso==='pochi'),
-    referti: st.fonte==='sito' && st.fit ? st.fit.n : null,
-    /* `Math.round(null)` fa **0**, e 0 dB(L) è il silenzio: la stessa trappola
-       della MIC, un campo più in là. `_m.db` è già `null` quando lo è la MIC. */
-    calibrata:st.fonte==='sito', db:_m.db===null?null:Math.round(_m.db) };
+  /* il conto è `datiPerSentinella` in `./genesi-data.js` (salito il 14/12): stesso ordine di calcolo di prima */
+  return datiPerSentinella(D2, measureGeom2D(D2), computeKPI(), ppvSite(), micDaMostrare());
 }
+
 /* Il CODICE della volata: deterministico, ricavato dal progetto (data, fronte,
    fori, chili, MIC, distanza). Serve a Sentinella per riconoscere i doppioni
    anche DOPO che la volata è stata confermata come eseguita correggendo fori e
