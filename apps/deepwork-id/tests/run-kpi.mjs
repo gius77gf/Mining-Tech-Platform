@@ -27415,6 +27415,21 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(/const kf=kfFlyrock\(/.test(_corpoDelModulo("stimaGittata")) && /const kf=kfFlyrock\(/.test(_corpoDelModulo("flyrockInverso")), "le due gittate chiedono kf alla stessa funzione");
   });
 
+  test("Genesi · `finestraRelief`: la finestra del relief e la soglia «molto sotto», decise in un posto solo", () => {
+    eq(genesi.finestraRelief(5, 15), { lo: 5, hi: 15, molto: 3 }, "la finestra di progetto: 5–15 ms/m, molto sotto a 3");
+    eq(genesi.finestraRelief(8, 8.2), { lo: 8, hi: 8.5, molto: 4.8 }, "un alto troppo vicino al basso si porta a mezzo ms/m sopra");
+    eq(genesi.finestraRelief(null, undefined), { lo: 5, hi: 15, molto: 3 }, "senza finestra salvata, quella di progetto (ripiego dichiarato: i campi non scendono sotto 0,5)");
+    eq([genesi.classeRelief(2.9, 5, 15), genesi.classeRelief(3, 5, 15), genesi.classeRelief(5, 5, 15), genesi.classeRelief(15, 5, 15), genesi.classeRelief(15.1, 5, 15)],
+       ["bad", "warn", "ok", "ok", "hi"], "le classi seguono la finestra: sotto 3 molto sotto, 3–5 sotto, 5–15 in finestra, oltre 15 eccessivo");
+  });
+
+  test("⛔ Genesi · la finestra del relief non è più ricopiata nella pagina", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq([(pag.match(/D2\.relLo\|\|5/g) || []).length, (pag.match(/lo\*0\.6/g) || []).length, (pag.match(/finestraRelief\(D2\.relLo, D2\.relHi\)/g) || []).length], [0, 0, 2],
+       "nessun `relLo||5` e nessun `lo*0.6` nella pagina: legenda e riga della scheda chiedono `finestraRelief`");
+    ok(/const \{ lo, hi, molto \} = finestraRelief\(relLo, relHi\);/.test(_corpoDelModulo("classeRelief")), "e la mappa colorata (`classeRelief`) anche");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o

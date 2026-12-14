@@ -6899,10 +6899,17 @@ export const LEGENDA_ENERGIA=[
    `warn` perché è la stessa famiglia di rischio (confinamento non
    verificabile), non un'informazione mancante qualunque. */
 export const RELCOL={bad:'#ef5350', warn:'#ffb300', ok:'#66bb6a', hi:'#86b0d8', none:'#9b8a60', noneGap:'#ffb300'};
+/* ⛔ 14/12 — LA FINESTRA DEL RELIEF ERA SCRITTA TRE VOLTE: qui, nella legenda della mappa e nella riga «Relief per foro»
+   della scheda, ognuna con il suo `relLo||5`, il suo `max(lo+0.5, relHi||15)` e la sua soglia «molto sotto» (`lo*0.6`).
+   Adesso la decide `finestraRelief`, e le tre la chiedono. Stessi numeri. */
+export function finestraRelief(relLo, relHi){
+  const lo=relLo||5, hi=Math.max(lo+0.5, relHi||15);
+  return { lo, hi, molto: lo*0.6 };
+}
 export function classeRelief(r, relLo, relHi, fuoriFascia){
   if(r==null) return fuoriFascia ? 'noneGap' : 'none';
-  const lo=relLo||5, hi=Math.max((relLo||5)+0.5, relHi||15);
-  if(r<lo*0.6) return 'bad';                                 // molto sotto finestra
+  const { lo, hi, molto } = finestraRelief(relLo, relHi);
+  if(r<molto) return 'bad';                                  // molto sotto finestra
   if(r<lo) return 'warn';                                    // sotto finestra
   if(r<=hi) return 'ok';                                     // in finestra
   return 'hi';                                               // relief eccessivo
