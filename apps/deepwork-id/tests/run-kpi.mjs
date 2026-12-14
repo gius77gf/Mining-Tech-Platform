@@ -27339,6 +27339,36 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(pag.includes("(_mk.L===null ? 'gittata del cumulo non calcolabile: '+_mk.gittataChe : 'baricentro avanzato ~'"), "e la scheda dice la ragione al posto del numero");
   });
 
+  /* ⛔ 14/12 — `flyrockInverso` è salita dalla pagina (era `flyrockInv`): dalla gittata ammessa, borraggio e burden minimi. */
+  const _dInv = (o = {}) => ({ kg: 58, stem: 2.2, diam: 102, ucs: 100, ...o });
+  const _eInv = () => ({ densita_gcc: 0.85 });
+
+  test("Genesi · `flyrockInverso`: più spazio ammesso, meno borraggio e meno burden richiesti", () => {
+    const r = [50, 100, 200].map((L) => genesi.flyrockInverso(_dInv(), L, _eInv, () => ({ ucs: 80 })));
+    ok(r.every((x) => x.calcolabile), "con carica, borraggio e diametro leggibili si calcola");
+    ok(r[0].minStem > r[1].minStem && r[1].minStem > r[2].minStem && r[0].minB > r[1].minB && r[1].minB > r[2].minB,
+       `50 → 100 → 200 m: borraggio ${r.map((x) => x.minStem.toFixed(2)).join(" → ")}, burden ${r.map((x) => x.minB.toFixed(2)).join(" → ")}`);
+    ok(r.every((x) => x.minStem >= x.minB), "il borraggio richiesto non è mai sotto il burden richiesto (è il massimo dei due vincoli)");
+    /* i due vincoli: il lancio dalla bocca (Richards & Moore, dà anche il burden) e la profondità scalata del colletto.
+       A 50 m comanda il secondo — se il borraggio prendesse solo il primo, sarebbe uguale al burden */
+    eq([+r[0].minStem.toFixed(2), +r[0].minB.toFixed(2), +r[1].minStem.toFixed(2), +r[1].minB.toFixed(2)], [3.28, 2.23, 2.25, 1.71],
+       "50 m: borraggio 3,28 contro burden 2,23 (comanda il colletto); 100 m: 2,25 e 1,71");
+  });
+
+  test("⛔ Genesi · `flyrockInverso`: senza una carica leggibile non prescrive niente, e dice perché", () => {
+    const r = genesi.flyrockInverso(_dInv({ kg: null }), 100, _eInv, () => ({ ucs: 80 }));
+    eq([r.calcolabile, r.minStem, r.minB], [false, null, null], "un requisito da una carica di comodo manderebbe a rifare un progetto sano");
+    ok(/carica per foro/.test(r.che) && /Reimposta/.test(r.come), "la ragione e il rimedio arrivano da `confinamentoColletto`");
+  });
+
+  test("Genesi · `flyrockInverso`: la resistenza della roccia è quella scritta, e se manca quella della roccia scelta", () => {
+    const mai = () => { throw new Error("con l'UCS scritto la roccia non si chiede"); };
+    const scritto = genesi.flyrockInverso(_dInv({ ucs: 200 }), 100, _eInv, mai);
+    const catalogo = genesi.flyrockInverso(_dInv({ ucs: null }), 100, _eInv, () => ({ ucs: 200 }));
+    eq(catalogo.minB, scritto.minB, "UCS 200 scritto o UCS 200 dalla roccia scelta: lo stesso burden");
+    ok(genesi.flyrockInverso(_dInv({ ucs: 30 }), 100, _eInv, mai).minB < scritto.minB, "una roccia più tenera chiede meno burden");
+  });
+
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -36391,8 +36421,10 @@ test("⛔ Conti · venditePerProdotto: l'eccedenza si CONTA, perché il contenim
   test("⛔ Genesi · la pagina non si tiene una seconda copia della formula", () => {
     ok(/confinamentoColletto/.test(srcG17), "la pagina importa la funzione dal modulo");
     /* ⏱️ 28/11: la stima flyrock è salita nel modulo (`stimaGittata`), con la sua chiamata: due nella pagina, una lì */
-    eq([(srcG17.match(/confinamentoColletto\(\{/g) || []).length, (_corpoDelModulo("stimaGittata").match(/confinamentoColletto\(\{/g) || []).length], [2, 1],
-      "e la chiama nei TRE posti che avevano la formula: la scheda e il calcolo inverso nella pagina, la stima flyrock nel modulo");
+    /* ⏱️ 14/12: anche il calcolo inverso è salito nel modulo (`flyrockInverso`): una nella pagina, due lì */
+    eq([(srcG17.match(/confinamentoColletto\(\{/g) || []).length, (_corpoDelModulo("stimaGittata").match(/confinamentoColletto\(\{/g) || []).length,
+        (_corpoDelModulo("flyrockInverso").match(/confinamentoColletto\(\{/g) || []).length], [1, 1, 1],
+      "e la chiama nei TRE posti che avevano la formula: la scheda nella pagina, la stima flyrock e il calcolo inverso nel modulo");
     eq(/D2\.kg\s*\|\|\s*P\.kg/.test(srcG17), false,
       "⛔ e non c'è più nessun `D2.kg || P.kg`: era l'invenzione scritta a lettere");
     eq(/Math\.min\(Q,\s*_ql/.test(srcG17), false, "né il `Math.min(Q, …)` che faceva zero di un `null`");
@@ -38829,7 +38861,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        fornisce l'UCS quando il campo è vuoto: il catalogo invece di un 100. */
     eq(/D2\.ucs\|\|100/.test(CODICE_G), false, "il letterale 100 non fonda più nessun kf");
     /* ⏱️ 28/11: la diretta è `stimaGittata`, nel modulo, e la roccia scelta gliela passa la pagina (`roccia:selRoccia()`) */
-    eq([quante(/D2\.ucs\|\|selRoccia\(\)\.ucs/g), (_tok.senzaCommenti(_corpoDelModulo("stimaGittata")).match(/D2\.ucs\|\|_r\.ucs/g) || []).length, quante(/stimaGittata\(D2, \{ esplosivo:[^\n]*roccia:selRoccia\(\) \}\)/g)], [1, 1, 1],
+    /* ⏱️ 14/12: l'inversa è `flyrockInverso`, nel modulo, e la roccia scelta gliela passa la pagina come funzione */
+    eq([(_tok.senzaCommenti(_corpoDelModulo("flyrockInverso")).match(/d\.ucs\|\|rocciaDi\(\)\.ucs/g) || []).length, (_tok.senzaCommenti(_corpoDelModulo("stimaGittata")).match(/D2\.ucs\|\|_r\.ucs/g) || []).length, quante(/stimaGittata\(D2, \{ esplosivo:[^\n]*roccia:selRoccia\(\) \}\)/g)], [1, 1, 1],
       "le due funzioni del flyrock leggono l'UCS della roccia scelta (diretta e inversa)");
     /* ⏱️ 10/09: `rockFactorA` è diventata `fattoreRoccia` in `genesi-data.js`
        (G22), con la stessa riga: la si cerca lì, e nella pagina NON deve

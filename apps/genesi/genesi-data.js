@@ -3408,6 +3408,25 @@ const _numForo = (x) => (x === null || x === undefined || x === '') ? NaN : +x;
    `daIstantanea` accetta una copia senza qualche elenco (vuoto) e un tratto senza punti: è più indulgente della riga
    che sostituisce, che su una copia vuota sarebbe morta — una copia vuota nella pila non nasce mai.
    ════════════════════════════════════════════════════════════════════════════════ */
+/* ⛔ 14/12 — `flyrockInverso` è salita dalla pagina parola per parola (era `flyrockInv`): dalla gittata ammessa
+   ricava il borraggio e il burden minimi. Esplosivo e roccia arrivano come funzioni, chiamate allo stesso punto. */
+export function flyrockInverso(d, Lmax, esplosivoDi, rocciaDi){
+  const _e=(typeof esplosivoDi==='function'&&esplosivoDi())||{};
+  /* ⛔ STESSO RIPIEGO DELLA SORELLA, e qui fa un danno di forma diversa: il
+     calcolo inverso PRESCRIVE («servono borraggio ≥ 2,6 m e burden ≥ 1,9 m»).
+     Un requisito ricavato da una carica inventata manda a rifare un progetto
+     sano, che è lo stesso danno già misurato sulla distanza del recettore. */
+  const _cc=confinamentoColletto({ kg:d.kg, stem:d.stem, diam:d.diam, densita:_e.densita_gcc });
+  if(!_cc.calcolabile) return { minStem:null, minB:null, calcolabile:false, che:_cc.che, come:_cc.come };
+  const Dmm=+d.diam, Dm=Dmm/1000, ql=_cc.qLin;
+  const kf=13.5+13.5*Math.max(0,Math.min(1,((d.ucs||rocciaDi().ucs)-30)/220));
+  const g9=9.81, sqm=Math.sqrt(Math.max(0.1,ql)), L=Math.max(1,Lmax);
+  const s1=sqm*Math.pow(kf*kf/(g9*L),1/2.6);                 // face burst (→B) e cratering (→stem)
+  const sdobMin=Math.pow(10*Math.pow(Dmm,0.667)/L,1/2.167);  // McKenzie: SDOB minimo
+  const s2=sdobMin*Math.pow(Math.max(0.1,_cc.wTop),1/3)-5*Dm;
+  return { minStem:Math.max(s1,s2), minB:s1, calcolabile:true, che:'', come:'' };
+}
+
 /* ⛔ 14/12 — `formaCumulo` è salita dalla pagina parola per parola (era `muckShape`): forma, direzione e
    gittata del cumulo dalla sequenza e dalla carica. Riceve il progetto, l'esplosivo e il fattore di roccia
    come FUNZIONI (chiamate allo stesso punto di prima) e la calibrazione del cumulo (`CAL.muckpile`). */

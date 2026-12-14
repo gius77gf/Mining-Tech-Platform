@@ -1674,7 +1674,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
    pure spostate parola per parola — vedi il blocco G7 di `genesi-data.js`.
    Dal 14/12 c'è anche `simulaPerforazioneDi`; nella pagina resta il legame
    (`jitterGeo` e `worldJitter` sono salite il 14/12, blocco G7b). */
-         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, datiPerSentinella, formaCumulo, _gauss,
+         mulberry32, spostamentoNelMondo, tintaFronte, jitterGeo, worldJitter, istantaneaProgetto, daIstantanea, numeroForo, costantiPpv, simulaPerforazioneDi, _fragCurveSVG, riconForiHtml, riconCampoHtml, istantaneaVolata, datiPerSentinella, formaCumulo, flyrockInverso, _gauss,
 /* il piano di innesco XML: l'unica uscita di Genesi che leggono software di
    TERZI (detonatori elettronici, perforatrici). Era il corpo di un `onclick`
    anonimo — vedi il blocco G8 di `genesi-data.js`. Qui resta la raccolta dello
@@ -2336,22 +2336,9 @@ function flyrockEst(){ return stimaGittata(D2, { esplosivo:(typeof selEsplosivo=
    danno ha una forma diversa — l'inverso PRESCRIVE («servono borraggio ≥ X»), e
    un requisito ricavato da una roccia inventata è più MITE del vero su ogni
    litologia più dura del calcare. */
-function flyrockInv(Lmax){
-  const _e=(typeof selEsplosivo==='function'&&selEsplosivo())||{};
-  /* ⛔ STESSO RIPIEGO DELLA SORELLA, e qui fa un danno di forma diversa: il
-     calcolo inverso PRESCRIVE («servono borraggio ≥ 2,6 m e burden ≥ 1,9 m»).
-     Un requisito ricavato da una carica inventata manda a rifare un progetto
-     sano, che è lo stesso danno già misurato sulla distanza del recettore. */
-  const _cc=confinamentoColletto({ kg:D2.kg, stem:D2.stem, diam:D2.diam, densita:_e.densita_gcc });
-  if(!_cc.calcolabile) return { minStem:null, minB:null, calcolabile:false, che:_cc.che, come:_cc.come };
-  const Dmm=+D2.diam, Dm=Dmm/1000, ql=_cc.qLin;
-  const kf=13.5+13.5*Math.max(0,Math.min(1,((D2.ucs||selRoccia().ucs)-30)/220));
-  const g9=9.81, sqm=Math.sqrt(Math.max(0.1,ql)), L=Math.max(1,Lmax);
-  const s1=sqm*Math.pow(kf*kf/(g9*L),1/2.6);                 // face burst (→B) e cratering (→stem)
-  const sdobMin=Math.pow(10*Math.pow(Dmm,0.667)/L,1/2.167);  // McKenzie: SDOB minimo
-  const s2=sdobMin*Math.pow(Math.max(0.1,_cc.wTop),1/3)-5*Dm;
-  return { minStem:Math.max(s1,s2), minB:s1, calcolabile:true, che:'', come:'' };
-}
+/* la gittata inversa è `flyrockInverso` in `./genesi-data.js` (salita il 14/12) */
+function flyrockInv(Lmax){ return flyrockInverso(D2, Lmax, selEsplosivo, selRoccia); }
+
 
 /* ============ stato simulazione ============ */
 let SIM = null;            // costruita da buildSim()
