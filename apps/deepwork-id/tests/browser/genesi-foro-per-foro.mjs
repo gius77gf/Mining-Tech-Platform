@@ -99,8 +99,8 @@ const DIFETTI = [
   /* F5b — il .volata.json: la carica e la profondità tornano quelle del
      progetto per ogni foro; e — il difetto OPPOSTO — la simulazione comincia
      a usare la carica del foro, cioè la decisione 33 presa di nascosto */
-  [PAGINA, `kg:('kg' in suoi)?suoi.kg:P.kg, `, `kg:P.kg, `],
-  [PAGINA, `prof:('prof' in suoi)?suoi.prof:(`, `prof:(`],
+  [MODULO, `kg:('kg' in suoi)?suoi.kg:P.kg, `, `kg:P.kg, `],
+  [MODULO, `prof:('prof' in suoi)?suoi.prof:(`, `prof:(`],
   [PAGINA, `zoff:hh.zoff||0, kg:P.kg, suoi:hh.suoi||null });`, `zoff:hh.zoff||0, kg:(hh.suoi&&('kg' in hh.suoi))?hh.suoi.kg:P.kg, suoi:hh.suoi||null });`],
   /* e la scena che smette di dire su che cosa è calcolata */
   [PAGINA, `const _nSuoiScena = SIM.fori.filter(f=>f.suoi && Object.keys(f.suoi).length).length;`, `const _nSuoiScena = 0;`],
@@ -116,7 +116,7 @@ const DIFETTI = [
      più compare anche sul telefono facendo scorrere la tabella di lato */
   [MODULO, `const suo = valoreProprioDiForo(h, 'diam'), r = suo === null ? raggio : suo/2000;`, `const r = raggio;`],
   [MODULO, `if(valoreProprioDiForo(h,'diam')!==null) xml+='      '+_tag('HoleDiameter'`, `if(false) xml+='      '+_tag('HoleDiameter'`],
-  [PAGINA, `diam:('diam' in suoi)?suoi.diam:P.diam,`, `diam:P.diam,`],
+  [MODULO, `diam:('diam' in suoi)?suoi.diam:P.diam,`, `diam:P.diam,`],
   [PAGINA, `.ft-largo{display:none!important}`, `.ft-largo{}`],
   /* i campi della scheda del foro tornano quelli bianchi del browser, alti 19 px */
   [PAGINA, `#d2-insp input[type=text]{background:#241d12;border:1px solid #473a1f;`, `#d2-insp input[type=nessuno]{background:#241d12;border:1px solid #473a1f;`],
@@ -134,8 +134,8 @@ const DIFETTI = [
   [MODULO, `if(_inclNota || _inclDeiFori) xml+='    '+_tag('HoleInclination'`, `if(false) xml+='    '+_tag('HoleInclination'`],
   [PAGINA, `const _inclPiano=numOf(plan,'HoleInclination')!=null ? numOf(plan,'HoleInclination') : numOf(plan,'DesignInclination');`, `const _inclPiano=null;`],
   [PAGINA, `diam:numOf(h,'HoleDiameter'), incl:numOf(h,'Inclination') };`, `diam:numOf(h,'HoleDiameter') };`],
-  [PAGINA, `...(('incl' in suoi)?{ inclinazione_gradi:suoi.incl }:{}),`, ``],
-  [PAGINA, `borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:`, `borraggio_m:D2.stem, file:`],
+  [MODULO, `...(('incl' in suoi)?{ inclinazione_gradi:suoi.incl }:{}),`, ``],
+  [MODULO, `borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:`, `borraggio_m:D2.stem, file:`],
   [PAGINA, `D2.incl = valoreCampo(numeroDiFile(geom.inclinazione_gradi,'°'), D2.incl, 0, 30);`, ``],
   [PAGINA, `.ft-incl{display:none!important}`, `.ft-incl{}`],
   [PAGINA, `grid-template-columns:44px 44px 44px 54px repeat(5,minmax(50px,1fr));gap:4px`, `grid-template-columns:44px 44px 44px 54px repeat(4,minmax(50px,1fr));gap:4px`],
@@ -143,7 +143,7 @@ const DIFETTI = [
   /* il rientro del file di scambio (26/11): il file non dichiara più la carica
      del progetto, il lettore torna a usare sempre la media, e il messaggio
      tace sui fori diversi */
-  [PAGINA, `default:{ diametro_mm:P.diam, profondita_m:P.prof, carica_kg:P.kg, esplosivo:`, `default:{ diametro_mm:P.diam, profondita_m:P.prof, esplosivo:`],
+  [MODULO, `default:{ diametro_mm:P.diam, profondita_m:P.prof, carica_kg:P.kg, esplosivo:`, `default:{ diametro_mm:P.diam, profondita_m:P.prof, esplosivo:`],
   [PAGINA, `valoreProgettoDaFile(numeroDiFile(def.carica_kg,'kg'), fori.map(x=>numeroDiFile(x.kg,'kg')))`, `valoreProgettoDaFile(NaN, fori.map(x=>numeroDiFile(x.kg,'kg')))`],
   [PAGINA, `(_diversi?' — '+_diversi:'')`, `''`],
   /* la gittata sul foro tipo (26/11): l'etichetta sparisce, la riga torna verde,

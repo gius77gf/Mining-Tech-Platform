@@ -185,9 +185,26 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
      `datiPerSentinella` con la geometria, i KPI, la legge e la MIC che le danno le funzioni del modulo, come fa `_sentDati` nella pagina. */
   const perSentinella = (d, q) => { const p = progettoIntero(d, q);
     return genesi.csvVolataPerSentinella(genesi.datiPerSentinella(p, genesi.measureGeom2D(p), kpiScheda(d, q), CATALOGO.sito, genesi.micDaMostrareDi(p)), "2026-07-12", "Fronte Nord"); };
+  /* 15/12 — il `.volata.json` della scena 3D: lo componeva la pagina, l'ultimo file che nessuna prova `node` apriva. La scena
+     si costruisce dalla maglia con la STESSA formula della pagina passando al 3D (`P.holes = D2.holes.map(…)`: `x` e `zoff`
+     misurati dal primo foro, i valori propri da `valoriPropriDiForo`) — ⚠️ la prima stesura prendeva `my` per `zoff`, cioè
+     la distanza dalla FACCIA, e una maglia a due file usciva con le file 2 e 3: la fixture, non il prodotto. Il tempo di
+     progetto va in `tNom`, quello sorteggiato in `tDet` (lo scatter, che nel file non deve uscire). Scritto come lo scrive il
+     bottone, `JSON.stringify(out, null, 1)`. */
+  const perScena = (d, q) => { const p = progettoIntero(d, q);
+    const minMx = Math.min(...d.holes.map((h) => h.mx)), minMy = Math.min(...d.holes.map((h) => h.my));
+    const fori = d.holes.map((h, i) => ({ i, id: h.id, x: h.mx - minMx + p.S / 2, prof: p.prof, tNom: h.tDet, tDet: (h.tDet || 0) + 0.37,
+      zoff: Math.max(0, h.my - minMy), suoi: genesi.valoriPropriDiForo(h) }));
+    return JSON.stringify(genesi.volataDaScena({ SIM: { fori, Lm: 24, H: 12 }, P: { ...p, profilo: [{ x: 0, z: 12 }, { x: 24, z: 11.6 }] }, D2: p,
+      SPALLA: p.B, INTERASSE: p.S, esplosivo: _anfo.nome, innesco: "Nonel", data: "2026-07-12", sequenzaTipicaMs: 500 }), null, 1); };
+  /* e la fixture si dichiara: una maglia a due file deve uscire con DUE file, e il ritardo dello scatter non deve esserci */
+  { const _o = JSON.parse(perScena(VESTI[0][1]));
+    if (_o.volata.geometria.file !== 2 || _o.volata.fori.some((f) => f.ritardo !== Math.round(f.ritardo)))
+      throw new Error("documenti-dimostrazione: la scena di prova del .volata.json non è quella che la pagina costruisce (file " + _o.volata.geometria.file + ")"); }
   for (const [veste, d] of VESTI) {
     doc("genesi", "piantaPerFoglio " + veste, () => genesi.piantaPerFoglio(d));   // resta il PRIMO di Genesi: è quello che la controprova sporca
     doc("genesi", "csvVolataPerSentinella " + veste, () => perSentinella(d));
+    doc("genesi", "volataDaScena " + veste, () => perScena(d));
     doc("genesi", "piantaPerFoglio " + veste + " (telefono)", () => genesi.piantaPerFoglio(d, { larghezza: 358 }));
     doc("genesi", "tabellaForiPerFoglio " + veste, () => genesi.tabellaForiPerFoglio(d.holes, d));
     doc("genesi", "diagrammaTempiPerFoglio " + veste, () => genesi.diagrammaTempiPerFoglio(d.holes, d.kg));
@@ -211,6 +228,7 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     lastDet: 0, mic: null, fori: VESTI[1][1].holes }));
   doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata(progettoIntero(VESTI[1][1], NIENTE), kpiScheda(VESTI[1][1], NIENTE)));
   doc("genesi", "csvVolataPerSentinella dove niente si conta", () => perSentinella(VESTI[1][1], NIENTE));
+  doc("genesi", "volataDaScena dove niente si conta", () => perScena(VESTI[1][1], NIENTE));
   /* 28/11: e i tre ingressi dell'indice di uniformità, uno alla volta — i documenti che prima dicevano «6 / 28 / 93 cm» */
   for (const [nome, q] of [["senza diametro", { diam: null }], ["senza borraggio", { stem: null }], ["senza sottoperforazione", { sub: null }]]) {
     doc("genesi", "csvSchedaVolata " + nome, () => genesi.csvSchedaVolata(progettoIntero(VESTI[0][1], q), kpiScheda(VESTI[0][1], q)));
@@ -232,6 +250,7 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
       doc("genesi", "piano di carico senza " + k, () => pontiG.pianoCsvGenesi(genesi.righePianoDiCarico(D0.holes, p())));
       doc("genesi", "dxfPianoFori senza " + k, () => genesi.dxfPianoFori(D0.holes, p().diam, D0.profilo, p()));
       doc("genesi", "csvVolataPerSentinella senza " + k, () => perSentinella(D0, q));
+      doc("genesi", "volataDaScena senza " + k, () => perScena(D0, q));
     } }
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,
      e senza questo «Altri 1 gruppi» passerebbe (controprova del 27/11: rimesso il difetto, la prova restava verde) */

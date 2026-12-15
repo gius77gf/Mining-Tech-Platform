@@ -5770,6 +5770,91 @@ export function sommaRitardata(sig,times){
    risponde `sommaRitardata`: una riga per campione, tempo in ms con due decimali e ampiezza con quattro, col PUNTO
    (è un file per un altro programma). Salito dalla pagina il 15/12 parola per parola: era l'ultimo file che Genesi
    componeva nella pagina. */
+/* ⏱️ 15/12 — IL FILE CON CUI UNA VOLATA SI RIAPRE, composto dal modulo invece che dalla pagina. Era l'ultimo file di
+   Genesi scritto dentro il gestore del bottone (`btnExport`): le sue difese — il ritardo NOMINALE e non lo scatter, la
+   profondità illeggibile che esce `null` e non 0, i valori propri del foro, le file contate sui fori che escono — erano
+   provate solo dal browser. Il corpo è quello della pagina, riga per riga; cambia solo da dove arrivano i quattro
+   valori che la pagina leggeva da sé (esplosivo, innesco, data, durata tipica della sequenza).
+   `s` = { SIM, P, D2, SPALLA, INTERASSE, esplosivo, innesco, data, sequenzaTipicaMs }. */
+export function volataDaScena(s) {
+  const { SIM, P, D2, SPALLA, INTERASSE, esplosivo, innesco, data, sequenzaTipicaMs } = s;
+  /* ⛔ `ritardo` È IL RITARDO DI PROGETTO, NON QUELLO CHE LA SIMULAZIONE HA
+     SORTEGGIATO. Misurato il 07/08 premendo il bottone e aprendo il file: col
+     pannello 3D fermo su «42 ms» e il piano di carico che scrive 0/42/84/126,
+     questo file scriveva 0 · 42,332516881726825 · 84,36212721741676 ·
+     128,76780231479614 — cioè lo **scatter d'innesco**, che `buildSim` somma
+     apposta al tempo nominale per far vedere che i detonatori non sparano
+     tutti all'istante esatto (`f.tNom=f.tDet; f.tDet=f.tDet+_gauss(rng)*sd`).
+     Il tempo nominale era lì accanto, nello stesso oggetto, e nessuno lo
+     leggeva.
+     E il danno non era solo di lettura: il giro di andata e ritorno lo
+     perdeva. L'importatore della pagina (`btnImport`) ricava il passo dalla mediana delle
+     differenze fra ritardi distinti; con lo scatter le differenze sono tutte
+     diverse (42,33 · 42,03 · 44,41 · 39,92 …), la mediana non cade in
+     `[17,25,42,65]` e il ripiego riportava a **25 ms** una volata progettata a
+     42. Un file di scambio che, riletto da chi l'ha scritto, cambia il
+     progetto. ⚠️ La sequenza resta quella del progetto: `sequenza` è l'ordine,
+     e riordinare i fori sui tempi sorteggiati vorrebbe dire consegnare come
+     ordine di sparo un'inversione che la simulazione mostra come rischio. */
+  /* ⛔ `+(f.prof||P.prof)` FACEVA **0**: con la profondità illeggibile il file
+     con cui una volata si riapre dichiarava dodici fori profondi ZERO METRI —
+     un fatto, e falso, dove il `null` accanto (`kg:P.kg`) dice onestamente
+     «non lo so». È la stessa famiglia dello scatter salvato al posto del
+     nominale, in un campo diverso: qui non è un campione scappato, è un dato
+     assente travestito da misura. `null` in JSON è la convenzione di tutto
+     l'ecosistema, e chi rilegge la sa già trattare. */
+  const _vj=(x)=>{ const n=(x===null||x===undefined||x==='')?NaN:+x; return Number.isFinite(n)?n:null; };
+  /* l'id è quello del progetto 2D quando c'è (f1-3, m1); `foro_n` resta per la
+     dimostrazione manuale a una fila, che i fori non li ha battezzati */
+  /* ⛔ 18/09, dal secondo giro di deep-pass: `file:1` era un letterale, mai
+     `D2.file` — e nessun foro portava la sua fila. Il dato ESISTE già:
+     `P.holes`/`SIM.fori` porta `zoff` (l'offset di burden della fila,
+     calcolato dal progetto 2D multi-fila apposta per disegnare le file in
+     profondità), e la fila si ricava da lui con la STESSA formula già usata
+     per il pannello «Foro N · fila M» (`holeInfoShow`), non una nuova.
+     Un'esportazione di una volata a 3 file dichiarava «file:1» e 24 fori
+     allineati su un'unica riga: il sistema esterno che riceve il file
+     ("Col gestionale Deepwork lo scambio resta a file .volata.json") non
+     aveva modo di sapere che la volata reale aveva più righe. L'IMPORT
+     resta volutamente a una riga sola (P è single-row per il 3D, decisione
+     già presa e commentata accanto a `btnImport` nella pagina): questo fix riguarda solo l'onestà
+     del file che ESCE verso il sistema terzo. */
+  /* ⛔ F5b (26/11) — OGNI FORO ESCE CON LA SUA CARICA. Misurato: dato a un
+     foro 35 kg e 8,5 m e lasciatone un altro SCARICO, nel file uscivano tutti
+     e due con 58 kg e 10 m — `kg:P.kg`, uguale per tutti. È il file che va al
+     gestionale: un foro scarico dichiarato carico. Adesso un foro che ha un
+     valore suo (`f.suoi`, fotografato quando il progetto 2D è diventato scena)
+     lo scrive; il borraggio per foro compare SOLO se è suo. Senza valori per
+     foro il file esce identico a prima, chiave per chiave. */
+  const fori = SIM.fori.map(f=>{ const suoi=f.suoi||{};
+    return { id:f.id||('foro_'+(f.i+1)), num:f.i+1, x:+f.x.toFixed(2), prof:('prof' in suoi)?suoi.prof:(_vj(f.prof)!==null?_vj(f.prof):_vj(P.prof)), diam:('diam' in suoi)?suoi.diam:P.diam,
+    kg:('kg' in suoi)?suoi.kg:P.kg, ...(('stem' in suoi)?{ borraggio_m:suoi.stem }:{}), ...(('incl' in suoi)?{ inclinazione_gradi:suoi.incl }:{}), esplosivo:esplosivo,
+    ritardo:+((f.tNom!=null?f.tNom:f.tDet)||0).toFixed(1),
+    innesco:innesco, sequenza:f.i+1, fila:Math.round((f.zoff||0)/Math.max(1,SPALLA))+1 }; });
+  /* ⛔ 10/12 — LE FILE SI CONTANO SUI FORI CHE ESCONO, NON SUL PROGETTO 2D. Il file descrive la SCENA (lo dice il
+     commento su `suoi` in `simulaVolata2D`: «non un progetto 2D che nel frattempo può essere cambiato»), e la
+     scena ha le sue file — quelle che `zoff` porta foro per foro. `D2.file` invece è il progetto aperto: misurato
+     aprendo una volata a 6 file e passando al 3D senza premere «Simula», il file usciva con `file:6` e 12 fori
+     TUTTI sulla fila 1 (la scena era la dimostrazione). Spalla e interasse erano già quelli della scena
+     (`SPALLA`/`INTERASSE`); borraggio e inclinazione li legge anche il disegno 3D, dallo stesso posto. */
+  const _fileScena = fori.length ? Math.max(1, ...fori.map(f=>f.fila)) : 1;
+  return { schemaV:1, tipo:'volata-deepwork',
+    volata:{ id:'vol_demo_genesi', sitoId:null, tipo:'cava', numero:1, data,
+      fronte:{ lunghezza_m:SIM.Lm, altezza_m:SIM.H, profilo:(P.profilo||[]).map(p=>({x:+p.x.toFixed(2),y:+p.z.toFixed(2)})) },
+      /* F6b (26/11) — l'inclinazione dei fori NON usciva: chi riceveva il file
+         non poteva sapere se i fori erano verticali o a 20°, e riaprendolo
+         restava quella che il progetto aveva per caso. Sta con la geometria,
+         in gradi dalla verticale. */
+      geometria:{ spalla_m:SPALLA, interasse_m:INTERASSE, borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:_fileScena },
+      /* 26/11 — `carica_kg`: la carica DEL PROGETTO. Da quando ogni foro esce
+         con la sua (F5b), chi rilegge il file non poteva più ricavarla: la
+         media dei fori non è la carica di nessuno. */
+      default:{ diametro_mm:P.diam, profondita_m:P.prof, carica_kg:P.kg, esplosivo:esplosivo, ritardo_ms:P.ritardo, innesco:innesco },
+      fori, connessioni:[] },
+    sim:{ frontePath:null, fronteFormato:null,
+      sequenzaTipicaMs } };
+}
+
 export function csvOndaComposita(c){
   let csv='tempo_ms;ampiezza\n';
   for(let i=0;i<c.steps;i++) csv+=(i*c.dt).toFixed(2)+';'+c.comp[i].toFixed(4)+'\n';

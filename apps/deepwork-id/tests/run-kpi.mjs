@@ -29257,8 +29257,9 @@ console.log("\n— Campo: i file che escono —");
     eq(v.tempiDetonazione({ perRow: 12, file: 1, ritardo: -5, ritardoFila: 42 }), null, "un ritardo negativo non è un piano");
     eq(v.tempiDetonazione(null), null, "niente progetto: null");
   });
-  /* ⛔ 15/12 — `csvOndaComposita` è salita dalla pagina (bottone «Esporta» della firma d'onda): era l'ultimo file che
-     Genesi componeva nella pagina. */
+  /* ⛔ 15/12 — `csvOndaComposita` è salita dalla pagina (bottone «Esporta» della firma d'onda). ⏱️ Diceva «era l'ultimo
+     file che Genesi componeva nella pagina»: falso, restava il `.volata.json` della scena 3D — salito lo stesso giorno
+     in `volataDaScena`, provato qui sotto. */
   test("Genesi · `csvOndaComposita`: una riga per campione, tempo con due decimali e ampiezza con quattro, col punto", () => {
     const onda = _onda(5, 0.5, (i) => [0, 1, -2, 1, 0][i]);
     const r = v.sommaRitardata(onda, [0, 0.5]);
@@ -29267,6 +29268,32 @@ console.log("\n— Campo: i file che escono —");
     eq(righe.slice(1, 4), ["0.00;0.0000", "0.50;1.0000", "1.00;-1.0000"], "le due onde sommate, col punto: è un file per un altro programma");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/csvOndaComposita\(_sigComp\)/.test(pag) && !/'tempo_ms;ampiezza\\n'/.test(pag), "la pagina lo chiama, e la sua intestazione non vive più in casa");
+  });
+
+  /* ⛔ 15/12 — il `.volata.json` della scena 3D lo compone `volataDaScena` nel modulo. Le sue quattro difese erano provate
+     solo dal browser; qui stanno senza: il ritardo è quello di PROGETTO (lo scatter d'innesco non esce), la profondità
+     illeggibile esce `null` e non 0, i valori propri del foro escono — uno zero proprio compreso — e le file si
+     contano sui fori che escono. */
+  test("⛔ Genesi · `volataDaScena`: ritardo nominale, valori propri del foro, profondità illeggibile null, file dalla scena", () => {
+    const SIM = { Lm: 30, H: 12, fori: [
+      { i: 0, id: "f1-1", x: 1.234, prof: 10, tNom: 0, tDet: 0.41, zoff: 0 },
+      { i: 1, id: "f1-2", x: 4.5, prof: 10, tNom: 42, tDet: 42.332516881726825, zoff: 0, suoi: { kg: 0, prof: 8.5, stem: 3.2 } },
+      { i: 2, x: 2.9, prof: "", tNom: 84, tDet: 84.36, zoff: 3.5, suoi: { incl: 15 } },
+    ] };
+    const base = { SIM, P: { prof: "", diam: 89, kg: 58, ritardo: 42, profilo: [{ x: 0, z: 12 }, { x: 30, z: 11.987 }] },
+      D2: { stem: 2.5, incl: 0, file: 6 }, SPALLA: 3.5, INTERASSE: 4, esplosivo: "Emulsione", innesco: "Nonel", data: "2026-12-15", sequenzaTipicaMs: 500 };
+    const o = v.volataDaScena(base), f = o.volata.fori;
+    eq(f.map((x) => x.ritardo), [0, 42, 84], "il ritardo è quello di progetto: lo scatter (42,33…) non esce");
+    eq([f[1].kg, f[1].prof, f[1].borraggio_m, f[0].kg], [0, 8.5, 3.2, 58], "i valori propri escono, lo zero proprio compreso; gli altri fori portano quelli del progetto");
+    eq([f[0].prof, f[2].prof], [10, null], "la profondità del foro c'è: esce; illeggibile nel foro E nel progetto: null, non 0");
+    eq(["borraggio_m" in f[0], "inclinazione_gradi" in f[0], f[2].inclinazione_gradi], [false, false, 15], "borraggio e inclinazione per foro solo quando sono SUOI");
+    eq([f.map((x) => x.fila), o.volata.geometria.file], [[1, 1, 2], 2], "le file si contano sui fori che escono (2), non sul progetto 2D aperto (6)");
+    eq([f[2].id, f[0].x, f[1].num, f[1].sequenza], ["foro_3", 1.23, 2, 2], "un foro senza nome si chiama per posizione; x a due decimali");
+    eq([f[0].esplosivo, f[0].innesco, o.volata.data, o.sim.sequenzaTipicaMs, o.volata.default.carica_kg], ["Emulsione", "Nonel", "2026-12-15", 500, 58], "i quattro valori che la pagina raccoglie arrivano dove li scriveva lei");
+    eq(o.volata.fronte.profilo, [{ x: 0, y: 12 }, { x: 30, y: 11.99 }], "il profilo del fronte esce in x/y a due decimali");
+    eq(v.volataDaScena({ ...base, SIM: { ...SIM, fori: [] } }).volata.geometria.file, 1, "una scena senza fori dichiara una fila, non -Infinity");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/volataDaScena\(\{ SIM, P, D2,/.test(pag) && !/schemaV:1, tipo:'volata-deepwork'/.test(pag), "la pagina lo chiama, e il file non si compone più in casa");
   });
 
   test("⛔ Genesi · sommaRitardata: l'onda del foro singolo sommata sui tempi del piano di tiro", () => {
