@@ -39374,7 +39374,7 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq((+null > 0), false, "`+null` fa zero, quindi la guardia si scrive `> 0` e non `>= 0`");
     eq(/const _Binv=\(\+D2\.B>0\)\?\+D2\.B:null, _Sinv=\(\+D2\.stem>0\)\?\+D2\.stem:null;/.test(CODICE_G), true,
       "e nella pagina le due metà hanno finalmente la stessa forma");
-    eq(/okS=\(_Sinv!==null\)&&_Sinv>=inv\.minStem-0\.01/.test(CODICE_G), true,
+    eq(/okS=\(_Sinv!==null\)&&_Sinv>=_rS-1e-9/.test(CODICE_G), true,   // 15/12: il confronto si fa sul requisito scritto (`requisitoMinimo`)
       "il confronto sul borraggio non parte più da un numero di comodo");
     ok(genesi.FLY_SENZA_BORRAGGIO && /borraggio/.test(genesi.FLY_SENZA_BORRAGGIO.che),
       "e il «perché» ha un nome, come la sorella `FLY_SENZA_SPALLA`");
@@ -39384,7 +39384,7 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        la riga. Un requisito ricavato dal calcolo inverso non dipende dal
        borraggio di progetto, e cancellarlo manderebbe a rifare un progetto che
        va bene. Nessuna soglia è stata toccata. */
-    eq(/valStr:'borr\. ≥ '\+gfix\(inv\.minStem,1\)/.test(CODICE_G), true,
+    eq(/valStr:'borr\. ≥ '\+cifreFedeli\(_rS,1\)/.test(CODICE_G), true,   // 15/12: il requisito scritto è `requisitoMinimo(inv.minStem)`
       "la riga continua a scrivere il requisito: si toglie il verdetto, non il numero");
   });
 }
@@ -50170,6 +50170,14 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes("dal punto segnato ('+cifreFedeli(D2.errColl,1)+' m)") && pag.includes("asse ('+cifreFedeli(D2.dev,1)+'% della lunghezza)")
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
+  });
+  test("Genesi · `requisitoMinimo`: un minimo si scrive per eccesso, e il verdetto si dà su quel numero (2,24 non è «≥ 2,2»)", () => {
+    const R = genesi.requisitoMinimo;
+    eq([R(2.2449), R(2.24), R(2.2), R(2.2000001), R(2.2049), R(1.905), R(0), R(null), R(undefined), R(""), R(NaN), R("2,3")], [2.25, 2.24, 2.2, 2.2, 2.21, 1.91, 0, null, null, null, null, null]);
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("const _rS=requisitoMinimo(inv.minStem), _rB=requisitoMinimo(inv.minB);") && pag.includes("okS=(_Sinv!==null)&&_Sinv>=_rS-1e-9")
+      && pag.includes("'borr. ≥ '+cifreFedeli(_rS,1)+' <span>m</span>") && !/inv\.minStem-0\.01|gfix\(inv\.min(Stem|B),1\)/.test(pag),
+      "la riga «Flyrock inverso» mostra e confronta lo STESSO numero");
   });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];

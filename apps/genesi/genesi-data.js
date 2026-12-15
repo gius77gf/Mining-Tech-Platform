@@ -3481,6 +3481,16 @@ export function flyrockInverso(d, Lmax, esplosivoDi, rocciaDi){
   const s2=sdobMin*Math.pow(Math.max(0.1,_cc.wTop),1/3)-5*Dm;
   return { minStem:Math.max(s1,s2), minB:s1, calcolabile:true, che:'', come:'' };
 }
+/* ⏱️ 15/12 — UN REQUISITO MINIMO SI SCRIVE ARROTONDATO PER ECCESSO, E IL VERDETTO SI DÀ SU QUEL NUMERO. La riga
+   «Flyrock inverso» mostrava il minimo arrotondato al decimale PIÙ VICINO e giudicava sul minimo vero meno 1 cm:
+   con un minimo di 2,24 m scriveva «borr. ≥ 2,2 m» e, a chi aveva scritto proprio 2,2, «NON rispetta» — la riga che
+   si smentisce da sola, e il requisito mostrato più mite del vero. Adesso il numero mostrato e quello confrontato
+   sono lo stesso: il minimo portato al centimetro superiore (il millesimo di tolleranza assorbe il rumore del
+   calcolo — un centesimo di millimetro —, così 2,2000001 resta 2,2). Un valore che non si sa resta `null`. */
+export function requisitoMinimo(x){
+  const v = (x === null || x === undefined || x === '') ? NaN : +x;
+  return Number.isFinite(v) ? Math.ceil(v * 100 - 1e-4) / 100 + 0 : null;   // + 0: niente «-0» da uno zero
+}
 
 /* ⛔ 14/12 — `formaCumulo` è salita dalla pagina parola per parola (era `muckShape`): forma, direzione e
    gittata del cumulo dalla sequenza e dalla carica. Riceve il progetto, l'esplosivo e il fattore di roccia
