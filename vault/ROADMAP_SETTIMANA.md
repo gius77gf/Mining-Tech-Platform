@@ -4885,6 +4885,12 @@
   la legge non si calcola nemmeno — ma è la stessa regola. Letti anche la finestra della «Misura dalla foto» con un blocco
   solo e i testi della legge di sito con 1, 2 e 3 referti: a posto (la legge vuole almeno 3 referti, quindi il plurale è
   sempre giusto; l'unico plurale del modulo foto ha già «un blocco»).
+- [x] **Genesi — seconda passata sui casi limite: il confronto A/B e il testo intero del Progetto 2D su quattro griglie** *(15/12)*
+  Il confronto A/B (`cmpRender`) mette i valori **affiancati** e non scrive frasi di differenza: non c'è un «1 fori» né un
+  «differenza di 0» da correggere. Poi una spazzata su **tutto** il testo della schermata 2D (ogni sezione aperta, ogni riga
+  della scheda aperta) per le famiglie trovate oggi — «tutti i 1», «1 fori/file/collegamenti…», «— m», «12,0–12,0», «fra 12
+  e 12», minuscola dopo il punto — su griglie 1×1, 1×2, 2×1 e 30×6 (da 9.765 a 12.567 caratteri): **zero** sospetti veri;
+  l'unico segnalato, «Ogni foro parte da solo» con **due** fori, è giusto. Nessuna modifica al prodotto.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
