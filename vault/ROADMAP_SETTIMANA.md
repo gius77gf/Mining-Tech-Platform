@@ -4825,6 +4825,10 @@
   il suo intervallo vero (12,0–18,1). Prova node con controprova; frasi-limite, relief-non-persiste-su-apri e
   scheda-al-foro a posto con le controprove. ⚠️ Scrivendolo ho lasciato un `+'` appeso a fine riga — l'ha preso
   `sintassi-pagine` prima di ogni altra cosa.
+  E la riga «Precisione di perforazione», che scrive due intervalli («2,6–3,3 m di burden minimo · X50 25–30 cm») e li
+  ripete nella frase («sta fra … e …», «X50 fra … e …»): con un carro preciso (deviazione 0,1%) la pezzatura usciva
+  «28–28» e «fra 28 e 28 cm» — misurato. Ora «X50 28 cm» e «la pezzatura X50 a 28 cm» (`fraOppureA`, gemella di
+  `intervalloScritto`). Nessun banco legge quella riga: la guardia è la prova node, che cade col difetto rimesso.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

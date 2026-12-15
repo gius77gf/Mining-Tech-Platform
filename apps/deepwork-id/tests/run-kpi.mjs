@@ -34437,6 +34437,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
   /* ⛔ 15/12 — le due frasi da uno di Genesi: «e altri 1» in coda agli elenchi tagliati, «tutti i 1 foro» nella scheda */
   test("Genesi · `intervalloScritto`: due estremi scritti uguali sono un numero solo — nella scheda, relief ed energia (15/12)", () => {
     eq([gz15.intervalloScritto("12,0", "12,0"), gz15.intervalloScritto("0,55", "0,61"), gz15.intervalloScritto("0,55", "0,55")], ["12,0", "0,55–0,61", "0,55"], "uguali: uno; diversi: col trattino");
+    eq([gz15.fraOppureA("2,6", "3,3"), gz15.fraOppureA("3,0", "3,0")], ["fra 2,6 e 3,3", "a 3,0"], "e nella frase: «fra … e …», oppure «a …»");
+    ok(/intervalloScritto\(fmtMs\(S\.bMin5\),fmtMs\(S\.bMin95\)\)/.test(srcG15) && /sta '\+fraOppureA\(fmtMs\(S\.bMin5\)/.test(srcG15) && /X50 '\+fraOppureA\(gnum\(S\.x5,0\)/.test(srcG15),
+      "e la riga «Precisione di perforazione» li usa, nel valore e nella frase");
     ok(/intervalloScritto\(_rMn,_rMx\)/.test(srcG15) && /intervalloScritto\(fmtKg\(mn\),fmtKg\(mx\)\)/.test(srcG15) && /'Qui vale '\+_rMn/.test(srcG15) && /'Qui vale '\+fmtKg\(mn\)/.test(srcG15),
       "le righe Relief ed Energia della scheda lo usano, e la frase dice «Qui vale» invece di «da X a X»");
   });
