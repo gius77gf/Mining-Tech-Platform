@@ -1168,8 +1168,8 @@ body.scr-sim #tl{bottom:80px}
         </div>
         <div class="dc-sec"><button type="button" class="dc-sec-h">Carica & sequenza<span class="dc-sec-x">▾</span></button>
           <div class="dc-grid">
-            <label class="dc-f dc-wide"><span>Esplosivo <button type="button" class="dc-info" id="dEsplInfo" title="Approfondimento esplosivo">ⓘ</button></span><select id="dEspl"></select></label>
-            <label class="dc-f dc-wide"><span>Innesco <button type="button" class="dc-info" id="dInnInfo" title="Approfondimento innesco">ⓘ</button></span><select id="dInnSel"></select></label>
+            <label class="dc-f dc-wide" for="dEspl"><span>Esplosivo <button type="button" class="dc-info" id="dEsplInfo" title="Approfondimento esplosivo" aria-label="Approfondimento esplosivo">ⓘ</button></span><select id="dEspl"></select></label>
+            <label class="dc-f dc-wide" for="dInnSel"><span>Innesco <button type="button" class="dc-info" id="dInnInfo" title="Approfondimento innesco" aria-label="Approfondimento innesco">ⓘ</button></span><select id="dInnSel"></select></label>
             <label class="dc-f"><span>Esplosivo totale <u class="uni">(kg)</u></span><input type="text" inputmode="decimal" id="dKgTot" step="10" min="0" placeholder="tutta la volata"></label>
             <label class="dc-f"><span>Carica <u class="uni">(kg/foro)</u></span><input type="text" inputmode="decimal" id="dKg" step="5" min="5" max="200" value="60" placeholder="vuoto = non calcolabile"></label>
             <label class="dc-f"><span>Ritardo foro <u class="uni">(ms)</u></span><select id="dRit"><option>17</option><option>25</option><option selected>42</option><option>65</option></select></label>
@@ -1227,7 +1227,7 @@ body.scr-sim #tl{bottom:80px}
   </div>
   <div id="d2-tools">
     <div class="dt-seg"><button type="button" id="dtFori" class="on">Fori</button><button type="button" id="dtFronte">Fronte</button><button type="button" id="dtPiede">Piede</button><button type="button" id="dtTratto">Tratto</button></div>
-    <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled>↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled>↪</button></span>
+    <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l'ultima modifica (Ctrl+Z)">↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled aria-label="Ripristina (Ctrl+Y)">↪</button></span>
     <button type="button" id="dtTrattoFine" class="dt-reset" hidden>✓ Fine tratto</button>
     <button type="button" id="dtEliminaSel" class="dt-reset" hidden title="Elimina tutti i fori selezionati con Maiusc+clic">✕ Elimina selezionati</button>
     <button type="button" id="dtRifletti" class="dt-reset" hidden title="Specchia i fori selezionati lungo la fila, attorno al loro centro">⇋ Rifletti selezionati</button>
@@ -1238,10 +1238,10 @@ body.scr-sim #tl{bottom:80px}
     <button type="button" id="dtReset" class="dt-reset">↺ Reset fronte</button>
   </div>
   <div id="d2-strati">
-    <div class="ds-chip"><span>Fori</span><button type="button" class="ds-occhio" data-strato="fori" title="Mostra/nascondi i fori">👁</button><button type="button" class="ds-lucchetto" data-strato="fori" title="Blocca/sblocca i fori (bloccato: niente clic né trascinamento)">🔓</button></div>
-    <div class="ds-chip"><span>Fronte</span><button type="button" class="ds-occhio" data-strato="fronte" title="Mostra/nascondi il fronte">👁</button><button type="button" class="ds-lucchetto" data-strato="fronte" title="Blocca/sblocca il fronte">🔓</button></div>
-    <div class="ds-chip"><span>Piede</span><button type="button" class="ds-occhio" data-strato="piede" title="Mostra/nascondi il piede">👁</button><button type="button" class="ds-lucchetto" data-strato="piede" title="Blocca/sblocca il piede">🔓</button></div>
-    <div class="ds-chip"><span>Tratti</span><button type="button" class="ds-occhio" data-strato="tratti" title="Mostra/nascondi i tratti liberi">👁</button><button type="button" class="ds-lucchetto" data-strato="tratti" title="Blocca/sblocca i tratti liberi">🔓</button></div>
+    <div class="ds-chip"><span>Fori</span><button type="button" class="ds-occhio" data-strato="fori" title="Mostra/nascondi i fori" aria-label="Mostra/nascondi i fori">👁</button><button type="button" class="ds-lucchetto" data-strato="fori" title="Blocca/sblocca i fori (bloccato: niente clic né trascinamento)" aria-label="Blocca/sblocca i fori (bloccato: niente clic né trascinamento)">🔓</button></div>
+    <div class="ds-chip"><span>Fronte</span><button type="button" class="ds-occhio" data-strato="fronte" title="Mostra/nascondi il fronte" aria-label="Mostra/nascondi il fronte">👁</button><button type="button" class="ds-lucchetto" data-strato="fronte" title="Blocca/sblocca il fronte" aria-label="Blocca/sblocca il fronte">🔓</button></div>
+    <div class="ds-chip"><span>Piede</span><button type="button" class="ds-occhio" data-strato="piede" title="Mostra/nascondi il piede" aria-label="Mostra/nascondi il piede">👁</button><button type="button" class="ds-lucchetto" data-strato="piede" title="Blocca/sblocca il piede" aria-label="Blocca/sblocca il piede">🔓</button></div>
+    <div class="ds-chip"><span>Tratti</span><button type="button" class="ds-occhio" data-strato="tratti" title="Mostra/nascondi i tratti liberi" aria-label="Mostra/nascondi i tratti liberi">👁</button><button type="button" class="ds-lucchetto" data-strato="tratti" title="Blocca/sblocca i tratti liberi" aria-label="Blocca/sblocca i tratti liberi">🔓</button></div>
   </div>
   <div id="d2-layers">
     <button type="button" id="dlIso" class="dl-tog" title="Isolinee dei tempi di sparo: uniscono i punti che detonano nello stesso istante"><i></i>Isocrone</button>
@@ -1424,7 +1424,7 @@ body.scr-sim #tl{bottom:80px}
      eliminata su indicazione del fondatore: la scelta vive nella progettazione) -->
 <div id="esplInfo" style="display:none">
   <div class="ei-card">
-    <div class="ei-h"><b id="ei-title">Approfondimento</b><button type="button" id="ei-close" title="Chiudi">✕</button></div>
+    <div class="ei-h"><b id="ei-title">Approfondimento</b><button type="button" id="ei-close" title="Chiudi" aria-label="Chiudi">✕</button></div>
     <div id="ei-body"></div>
   </div>
 </div>
@@ -1465,7 +1465,7 @@ body.scr-sim #tl{bottom:80px}
 </div>
 
 <div class="hud" id="topright">
-  <button class="btn sm" id="btnHelp" title="Guida rapida ai controlli">?</button>
+  <button class="btn sm" id="btnHelp" title="Guida rapida ai controlli" aria-label="Guida rapida ai controlli">?</button>
   <button class="btn sm" id="btnParams" title="Mostra o nascondi i parametri della volata" aria-label="Parametri della volata">⚙<span class="lbl-par"> Parametri</span></button>
   <span class="chip" id="qchip" title="Qualità grafica"><b id="qlab">Piena</b></span>
   <button class="btn sm" id="btnFronte3D" title="Importa il fronte 3D reale (mesh GLB/OBJ dalla ricostruzione fotogrammetrica)">Fronte 3D</button>
@@ -1526,7 +1526,7 @@ body.scr-sim #tl{bottom:80px}
   <div class="row"><label>Numero fori</label><input type="number" id="pFori" min="6" max="24" step="1" value="12"></div>
   <div class="row"><label>Ritardo foro (ms)</label>
     <select id="pRit"><option>17</option><option>25</option><option selected>42</option><option>65</option></select></div>
-  <div class="row riga-tendina"><label>Esplosivo <button type="button" class="dc-info" id="pEsplInfo" title="Approfondimento">ⓘ</button></label><select id="pEspl"></select></div>
+  <div class="row riga-tendina"><label>Esplosivo <button type="button" class="dc-info" id="pEsplInfo" title="Approfondimento" aria-label="Approfondimento">ⓘ</button></label><select id="pEspl"></select></div>
   <div class="row"><label>Direzione innesco</label>
     <select id="pDir"><option value="sx" selected>sx → dx</option><option value="dx">dx → sx</option></select></div>
   <div class="row"><label>Profondità fori (m)</label><input type="text" inputmode="decimal" id="pProf" min="6" max="18" step="0.5" value="10"></div>
@@ -1556,7 +1556,7 @@ body.scr-sim #tl{bottom:80px}
 
 <div class="hud" id="tl">
   <div id="tlrow1">
-    <button id="play" title="Play/Pausa (Spazio)">▶</button>
+    <button id="play" title="Play/Pausa (Spazio)" aria-label="Play/Pausa (Spazio)">▶</button>
     <div class="spd">
       <button class="btn sm on" data-spd="1">×1 reale</button>
       <button class="btn sm" data-spd="0.1">slow ×10</button>
@@ -4245,7 +4245,7 @@ function holeInfoShow(g){
   /* ⏱️ 05/12 — il testo lo compone `schedaForo3D` nel modulo: i valori del foro (se ne ha di suoi) invece di quelli
      del progetto, e la riga che dice che la scena lo simula col foro tipo */
   el.innerHTML=schedaForo3D(f, { kg:P.kg, prof:P.prof, stem:D2.stem, diam:P.diam, spalla:SPALLA })
-    +'<button id="holeInfoX" title="Chiudi">✕</button>';
+    +'<button id="holeInfoX" title="Chiudi" aria-label="Chiudi">✕</button>';
   el.style.display='block';
   const x=$('holeInfoX'); if(x) x.onclick=holeInfoHide;
 }
@@ -5841,7 +5841,7 @@ function sitoRender(){
           +'<span style="flex:1"><b style="color:#ffd54f">'+_rEsc(p.nome||('referto '+(i+1)))+'</b> '
           +'<span class="sito-fonte '+f.cls+'" title="'+_rEsc('Provenienza del referto: '+f.et)+'">'+_rEsc(f.et)+'</span><br>'
           +_sitoNum(p.d)+' m · '+_sitoNum(p.w)+' kg/ritardo · '+_sitoNum(p.ppv)+' mm/s <span style="color:var(--mut2)">(SD '+_sitoNum(p.d/Math.sqrt(p.w))+')</span></span>'
-          +'<button class="btn sm" data-sito-del="'+i+'" title="Elimina questo referto" style="padding:2px 8px">✕</button></div>'; }).join('')
+          +'<button class="btn sm" data-sito-del="'+i+'" title="Elimina questo referto" style="padding:2px 8px" aria-label="Elimina questo referto">✕</button></div>'; }).join('')
       +'</div>';
   }
   else h+='<div style="margin-top:12px;color:var(--mut);font-size:12px;">Nessun referto: aggiungine uno a mano qui sopra, oppure importa un CSV col pulsante in basso — il file dei referti di <b>Sentinella</b> (che li ricava dalle volate registrate, con la PPV del sismografo già agganciata) entra così com’è.</div>';
@@ -6265,7 +6265,7 @@ async function renderHome(){
   }
   const list=$('hgVolate');
   if(list) list.innerHTML = arr.length
-    ? arr.slice().reverse().map(v=>{ const _rv=rigaVolataSalvata(v, dataISOEsiste(v.data)?gdata(v.data):''); return '<div class="hg-item" data-id="'+v.id+'"><div class="t"><b'+(_rv.senzaNome?' class="senza-nome"':'')+' title="'+_rEsc(_rv.nome)+'">'+_rEsc(_rv.nome)+'</b><small>'+_rEsc(_rv.sotto)+'</small></div><button data-act="apri">Apri</button><button data-act="dup">Duplica</button><button data-act="del" title="Elimina">✕</button></div>'; }).join('')
+    ? arr.slice().reverse().map(v=>{ const _rv=rigaVolataSalvata(v, dataISOEsiste(v.data)?gdata(v.data):''); return '<div class="hg-item" data-id="'+v.id+'"><div class="t"><b'+(_rv.senzaNome?' class="senza-nome"':'')+' title="'+_rEsc(_rv.nome)+'">'+_rEsc(_rv.nome)+'</b><small>'+_rEsc(_rv.sotto)+'</small></div><button data-act="apri">Apri</button><button data-act="dup">Duplica</button><button data-act="del" title="Elimina" aria-label="Elimina">✕</button></div>'; }).join('')
     : (_ill && _ill.illeggibile ? '' : '<div class="hg-empty">Nessuna volata salvata. Progetta nel 2D e premi «Salva la volata attuale»: la ritroverai qui.</div>');
   const nv=await GDB.nuvole();
   if($('hgNuvN')) $('hgNuvN').textContent=nv.length? _ricPlur(nv.length,'lavorazione','lavorazioni'):'';
@@ -9956,8 +9956,8 @@ if($('dtRifletti')) $('dtRifletti').onclick=()=>{
    uno show/hide sorprenderebbe chi lo preme aspettandosi di tornare
    sul disegno, non sulla vista. */
 function syncStratiUI(){
-  document.querySelectorAll('.ds-occhio').forEach(b=>{ const s=D2.strati[b.dataset.strato]; if(!s) return; b.classList.toggle('off',!s.visibile); });
-  document.querySelectorAll('.ds-lucchetto').forEach(b=>{ const s=D2.strati[b.dataset.strato]; if(!s) return; b.classList.toggle('off',!s.bloccato); b.textContent=s.bloccato?'🔒':'🔓'; });
+  document.querySelectorAll('.ds-occhio').forEach(b=>{ const s=D2.strati[b.dataset.strato]; if(!s) return; b.classList.toggle('off',!s.visibile); b.setAttribute('aria-pressed', s.visibile?'true':'false'); });
+  document.querySelectorAll('.ds-lucchetto').forEach(b=>{ const s=D2.strati[b.dataset.strato]; if(!s) return; b.classList.toggle('off',!s.bloccato); b.textContent=s.bloccato?'🔒':'🔓'; b.setAttribute('aria-pressed', s.bloccato?'true':'false'); });
 }
 document.querySelectorAll('.ds-occhio').forEach(b=> b.onclick=()=>{
   const s=D2.strati[b.dataset.strato]; if(!s) return;

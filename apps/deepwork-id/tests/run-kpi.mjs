@@ -49868,7 +49868,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
        esplosivo, innesco, roccia e normativa a tutta riga le voci tagliate nel 2D scendono da 105 a 26 su quattro
        larghezze, e le rimaste sono nomi lunghi del catalogo (contenuto). */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    const larghe = ["dEspl", "dInnSel", "dRoccia", "dRecNorma"].filter(id => new RegExp('<label class="dc-f dc-wide"><span>[^\\n]*?<select id="' + id + '"').test(pag));
+    const larghe = ["dEspl", "dInnSel", "dRoccia", "dRecNorma"].filter(id => new RegExp('<label class="dc-f dc-wide"(?: for="' + id + '")?><span>[^\\n]*?<select id="' + id + '"').test(pag));
     eq(larghe, ["dEspl", "dInnSel", "dRoccia", "dRecNorma"], "le quattro tendine stanno in un campo a tutta riga");
     ok(pag.includes(".dc-wide{grid-column:1/-1}"), "e la classe che le allarga c'è nel foglio");
   });
@@ -50177,6 +50177,19 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes("dal punto segnato ('+cifreFedeli(D2.errColl,1)+' m)") && pag.includes("asse ('+cifreFedeli(D2.dev,1)+'% della lunghezza)")
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
+  });
+  test("⛔ Genesi · ogni bottone ha un nome a parole, e ogni etichetta si lega al suo campo (15/12)", () => {
+    /* misurato nel browser il 15/12: le tendine «Esplosivo» e «Innesco» stavano in un <label> che conteneva anche il
+       bottone ⓘ — e un <label> senza `for` si lega al PRIMO controllo che contiene, cioè al bottone. La tendina restava
+       senza nome per un lettore di schermo, e toccare la parola «Esplosivo» apriva l'approfondimento. E diciannove
+       bottoni fatti solo di un simbolo (↩ ↪ 👁 🔓 ✕ ? ▶ ⓘ) avevano un `title`, che un lettore di schermo non legge come nome. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const simboli = [...pag.matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)].filter((m) => !/[A-Za-zÀ-ÿ]{2}/.test(m[2]) && !/aria-label/.test(m[1])).map((m) => m[0].slice(0, 70));
+    const etichette = [...pag.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)].filter((m) => !/\bfor=/.test(m[1])).filter((m) => {
+      const b = m[2].search(/<button\b/), c = m[2].search(/<(select|input|textarea)\b/); return b >= 0 && c >= 0 && b < c; }).map((m) => m[0].slice(0, 70));
+    eq([simboli, etichette], [[], []], "nessun bottone fatto solo di simboli senza `aria-label`, nessuna etichetta che si lega a un bottone invece che al suo campo");
+    ok(pag.includes("b.setAttribute('aria-pressed', s.visibile?'true':'false')") && pag.includes("b.setAttribute('aria-pressed', s.bloccato?'true':'false')"),
+      "e occhio e lucchetto degli strati dicono se sono premuti");
   });
   test("Genesi · `requisitoMinimo`: un minimo si scrive per eccesso, e il verdetto si dà su quel numero (2,24 non è «≥ 2,2»)", () => {
     const R = genesi.requisitoMinimo;
