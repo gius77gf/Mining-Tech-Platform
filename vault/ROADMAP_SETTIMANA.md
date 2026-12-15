@@ -4891,6 +4891,12 @@
   della scheda aperta) per le famiglie trovate oggi — «tutti i 1», «1 fori/file/collegamenti…», «— m», «12,0–12,0», «fra 12
   e 12», minuscola dopo il punto — su griglie 1×1, 1×2, 2×1 e 30×6 (da 9.765 a 12.567 caratteri): **zero** sospetti veri;
   l'unico segnalato, «Ogni foro parte da solo» con **due** fori, è giusto. Nessuna modifica al prodotto.
+- [x] **Genesi — la prova sui documenti chiede anche «minuscola dopo il punto»** *(15/12)*
+  `documenti-dimostrazione.mjs` legge i 212 documenti di Genesi e adesso pretende che nessuna frase riparta minuscola dopo un
+  punto (nella scheda ne erano uscite tre in un giorno). Misurato prima su **tutti** i 354 documenti: Genesi **0**, le altre
+  app 4, tutti abbreviazioni («lett. e-ter», «doc. verbale») — quindi le abbreviazioni sono ammesse **per nome** e la
+  domanda resta su Genesi, come il mandato. Controprova: la frase sporcata nel primo documento di Genesi fa cadere la prova
+  (3 cadute, 1 minuscola), ed esce 0. Giro node 47/47, asserzioni 4844 → 4845.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

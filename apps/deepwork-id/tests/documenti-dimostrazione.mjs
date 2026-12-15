@@ -289,6 +289,12 @@ const SINGOLARE = new RegExp("(^|[^\\d.,])1 (" + PLURALI + ")\\b", "g");
    vero: «' @ 25 Hz», la normativa assente davanti alla frequenza. «'-12,5» (un negativo) e «'=…» (un nome scritto così
    da chi compila) sono legittimi e restano fuori. */
 const CELLA_MOZZA = /(^|;)'[ \t@]/m;
+/* ⏱️ 15/12 — una frase che dopo il punto riparte minuscola («… il foro. brillabilità media»): nella scheda di Genesi ne
+   sono uscite tre in un giorno, tutte da un pezzo di frase appeso a un altro. Solo i documenti di GENESI (il mandato del
+   ciclo è quello): misurato su tutti i 354, le altre app danno 4 casi e sono tutti abbreviazioni («lett. e-ter», «doc.
+   verbale»), cioè zero veri. Le abbreviazioni ammesse sono queste, per nome. */
+const MINUSCOLA = /(\S+)\. ([a-zà-ù])/g;
+const ABBREVIAZIONI = /^(?:art|lett|doc|es|ecc|cfr|n|c|pag|vs|ca|cap|par)$/i;
 const SPORCO = /\bundefined\b|\bNaN\b|\[object Object\]|(^|[;\s"(])null([;\s")]|$)/;
 const TRANQUILLO = /€ 0,00|(^|[^\d,.])0%|(^|[^\d,.])0 m³|;0(;|$)/gm;
 
@@ -297,11 +303,11 @@ console.log("\n════════ tutti i documenti delle sei app e i pezz
    che si mette alla prova, non il prodotto (che qui non si tocca) */
 if (CONTROPROVA) {
   const visti = new Set();
-  for (const d of DOC) if (!visti.has(d.app)) { visti.add(d.app); const f = d.f; d.f = () => testoDi(f()).join("\n") + "\nundefined · 1 rilievi · € 0,00\n"; }
+  for (const d of DOC) if (!visti.has(d.app)) { visti.add(d.app); const f = d.f; d.f = () => testoDi(f()).join("\n") + "\nundefined · 1 rilievi · € 0,00\nIl foro è carico. brillabilità media\n"; }
   console.log("  ⚠️ CONTROPROVA: sette documenti sporcati in memoria (il primo di ogni app, Genesi compresa) — qui sotto il rosso è quello VOLUTO");
 }
 const perApp = {};
-let chiamabili = 0, caratteri = 0, singolari = [], sporchi = [], vuoti = [], rotti = [], tranquilli = 0, contesti = [], mozze = [];
+let chiamabili = 0, caratteri = 0, singolari = [], sporchi = [], vuoti = [], rotti = [], tranquilli = 0, contesti = [], mozze = [], minuscole = [], frasiGenesi = 0;
 const tranqPer = [];
 for (const d of DOC) {
   let out;
@@ -316,6 +322,9 @@ for (const d of DOC) {
     if (CELLA_MOZZA.test(t)) { const i = t.search(CELLA_MOZZA); mozze.push(d.app + " · " + d.nome + " → «" + t.slice(Math.max(0, i - 30), i + 40).replace(/\n/g, " ⏎ ") + "»"); }
     let m; SINGOLARE.lastIndex = 0;
     while ((m = SINGOLARE.exec(t))) singolari.push(d.app + " · " + d.nome + " → «1 " + m[2] + "» in «" + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ") + "»");
+    if (d.app === "genesi") { frasiGenesi++; MINUSCOLA.lastIndex = 0;
+      while ((m = MINUSCOLA.exec(t))) if (!ABBREVIAZIONI.test((m[1].match(/[A-Za-zà-ù]+$/) || [""])[0]))
+        minuscole.push(d.app + " · " + d.nome + " → «" + t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 25).replace(/\n/g, " ") + "»"); }
     if (SPORCO.test(t)) sporchi.push(d.app + " · " + d.nome + " → «" + t.slice(0, 120).replace(/\n/g, " ") + "»");
   }
   const n = (testo.match(TRANQUILLO) || []).length;
@@ -331,15 +340,16 @@ ok(rotti.length === 0, "ogni documento della dimostrazione si compone senza soll
 ok(vuoti.length === 0, "e nessuno è vuoto", vuoti.join(", "));
 ok(sporchi.length === 0, "⛔ nessun documento scrive «undefined», «NaN», «[object Object]» o la parola «null»", sporchi.join("\n      "));
 ok(singolari.length === 0, "⛔ nessun documento dice «1 rilievi», «1 fermi», «1 giorni»… (" + PLURALI.split("|").length + " plurali cercati)", singolari.join("\n      "));
+ok(minuscole.length === 0, "⛔ nessun documento di Genesi riparte minuscolo dopo un punto (" + frasiGenesi + " testi di Genesi letti; abbreviazioni ammesse per nome)", minuscole.join("\n      "));
 ok(mozze.length === 0, "⛔ nessuna cella comincia con l'apostrofo di guardia davanti a «@» o a uno spazio (manca il pezzo che le stava davanti)", mozze.join("\n      "));
 ok(chiamabili >= 60 && caratteri > 50000, "il controllo ha guardato abbastanza soggetti da voler dire qualcosa: " + denominatore);
 console.log(`  [misura] celle «tranquille» (€ 0,00 · 0% · 0 m³ · ;0;): ${tranquilli} in ${tranqPer.length} documenti — CANDIDATI, non verdetti: se lo zero sia misurato lo sa solo chi apre il documento` + (DIMMI ? "\n      " + tranqPer.map(([n, k]) => n + " (" + k + ")").join("\n      ") : " (--dimmi per l'elenco)"));
 if (DIMMI && contesti.length) { console.log("  [dimmi] dove stanno le celle tranquille:"); for (const c of contesti) console.log("      " + c); }
 console.log(`\nRisultato documenti della dimostrazione: ${passati} passati, ${falliti} falliti  ·  ${denominatore}`);
 if (CONTROPROVA) {
-  const bene = falliti === 2 && sporchi.length === 7 && singolari.length === 7 && tranqPer.filter(([n]) => /csvInventari|csvSituazioneFatture|csvAppello Mattina|csvRegistroInfortuni|csvRegistroInterventi|csvRefertiGenesi|genesi · piantaPerFoglio com'è$/.test(n)).length === 7;
-  console.log(bene ? "✔ CONTROPROVA OK: lo scanner SA fallire (2 prove cadute, 7 sporchi, 7 singolari, 7 documenti in più fra i tranquilli)"
-    : `⛔ CONTROPROVA FALLITA: ${falliti} cadute, ${sporchi.length} sporchi, ${singolari.length} singolari — lo scanner non vede quello che dovrebbe`);
+  const bene = falliti === 3 && sporchi.length === 7 && singolari.length === 7 && minuscole.length === 1 && tranqPer.filter(([n]) => /csvInventari|csvSituazioneFatture|csvAppello Mattina|csvRegistroInfortuni|csvRegistroInterventi|csvRefertiGenesi|genesi · piantaPerFoglio com'è$/.test(n)).length === 7;
+  console.log(bene ? "✔ CONTROPROVA OK: lo scanner SA fallire (3 prove cadute, 7 sporchi, 7 singolari, 1 minuscola dopo il punto in Genesi, 7 documenti in più fra i tranquilli)"
+    : `⛔ CONTROPROVA FALLITA: ${falliti} cadute, ${sporchi.length} sporchi, ${singolari.length} singolari, ${minuscole.length} minuscole — lo scanner non vede quello che dovrebbe`);
   process.exit(bene ? 0 : 3);
 }
 process.exit(falliti ? 1 : 0);
