@@ -4818,6 +4818,9 @@
   Le altre righe della scheda con un campo vuoto (carica, profondità, borraggio, diametro, sottoperforazione, distanza,
   ritardi, inclinazione, spalla) sono state lette una per una: quelle che restano con un numero non dipendono dal campo
   svuotato.
+  *(15/12)* La stessa svista stava anche nella riga «Curva KCO (Swebrec)», che scriveva «roccia null» accanto al blocco
+  in situ della media: adesso legge la stessa `rocciaUsata`. Prova di sorgente allargata, controprova (riga vecchia
+  rimessa → cade), riga controllata nella pagina con la fratturazione vuota.
 
 - [x] **Genesi — un referto della legge di sito si eliminava con un tocco: adesso chiede conferma** *(14/12)*
   Trovato col censimento dei comandi senza `id`: l'unico che nessun banco premeva era la ✕ dei referti nella «Legge di

@@ -9019,7 +9019,7 @@ function renderScheda2D(){
     const _at=(P)=>swebrecDimensione(_sw, P);
     const _x80k=_at(0.8), _x20k=_at(0.2);
     rows.push({lab:'Curva KCO (Swebrec)',valStr:Math.round(_x20k)+'/'+Math.round(_x80k)+' <span>cm x20/x80 · max '+Math.round(_xmax)+'</span>',cls:'sv-info',
-      why:'secondo modello di frammentazione (KCO/Swebrec, Ouchterlony 2005) con lo stesso X50 Kuz-Ram: il massello massimo è limitato dal blocco in situ ('+gfix(_blk,1)+' m, roccia '+D2.frat+') e dalla maglia, quindi la coda grossolana è più realistica del Rosin-Rammler. Se x80 KCO e x80 Kuz-Ram divergono molto, fidati del più conservativo per il dimensionamento del frantoio.'});
+      why:'secondo modello di frammentazione (KCO/Swebrec, Ouchterlony 2005) con lo stesso X50 Kuz-Ram: il massello massimo è limitato dal blocco in situ ('+gfix(_blk,1)+' m, roccia '+_rkT.frat+') e dalla maglia, quindi la coda grossolana è più realistica del Rosin-Rammler. Se x80 KCO e x80 Kuz-Ram divergono molto, fidati del più conservativo per il dimensionamento del frantoio.'});
   })();
   /* === loading rule: PF obiettivo dal rock factor A (Lilly) → carica consigliata per foro === */
   (function(){

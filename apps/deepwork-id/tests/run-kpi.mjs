@@ -27472,7 +27472,8 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
        "Roccia Litologia Calcare UCS 150 MPa Fratturazione compatta "],
       "⛔ il foglio che si porta in cava: niente «UCS 0 MPa» accanto a previsioni fatte con 100, niente «UCS — MPa», niente fratturazione vuota");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    eq([/_rkT=testoRocciaUsata\(rocciaUsata\(_rk, D2\)\)/.test(pag), /UCS '\+\(D2\.ucs\|\|/.test(pag), /fratturazione '\+D2\.frat/.test(pag)], [true, false, false],
+    /* ⏱️ 15/12: e la riga della curva KCO, che scriveva «roccia null» accanto al blocco in situ della media */
+    eq([/_rkT=testoRocciaUsata\(rocciaUsata\(_rk, D2\)\)/.test(pag), /UCS '\+\(D2\.ucs\|\|/.test(pag), /fratturazione '\+D2\.frat/.test(pag), /roccia '\+D2\.frat/.test(pag), /roccia '\+_rkT\.frat\+'/.test(pag)], [true, false, false, false, true],
       "⛔ e la scheda nella pagina legge la stessa funzione: non c'è più una seconda copia che scrive il campo com'è");
   });
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
