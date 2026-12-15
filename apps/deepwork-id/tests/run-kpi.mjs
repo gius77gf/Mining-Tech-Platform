@@ -50372,6 +50372,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/Ø102 mm(?!\s*<span)/.test(t), "il diametro, che non è suo, resta quello del progetto senza segno");
     ok(/la scena lo simula col foro tipo/.test(t), "e dice che la scena lo simula col foro tipo (decisione 33)");
     ok(!/undefined|NaN|null/.test(genesi.schedaForo3D(null, null)), "senza dati non scrive parole del codice");
+    /* ⏱️ 15/12 — i valori scritti con le loro cifre: 58,25 kg non è «58», 2,25 m non è «2,3», 10,25 m non è «10,3» */
+    const t2 = genesi.schedaForo3D({ i: 0, zoff: 0, tNom: 0, h: 10, suoi: { kg: 58.25, stem: 2.25, prof: 10.25 } }, pr).replace(/<[^>]+>/g, " ");
+    ok(/profondità 10,25 m/.test(t2) && /carica 58,25 kg/.test(t2) && /borraggio 2,25 m/.test(t2), "⛔ i valori propri del foro con le loro cifre: " + t2);
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("spalla&nbsp;'+gfix(h.my,2)+'&nbsp;m") && !pag.includes("spalla&nbsp;'+gfix(h.my,1)"), "e nella scheda 2D la spalla del foro ha due decimali come la x accanto (3,25 non è «3,3»)");
   });
   test("⛔ Genesi · schedaForo3D: un tempo che manca non è «0 ms», e un valore che manca è «—» senza unità (15/12)", () => {
     const pr = { kg: 58, prof: 10, stem: 2.2, diam: 102, spalla: 3 }, testo = (f, p) => genesi.schedaForo3D(f, p).replace(/<[^>]+>/g, " ").replace(/ +/g, " ");

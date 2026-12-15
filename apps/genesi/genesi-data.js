@@ -3874,8 +3874,10 @@ export function schedaForo3D(f, pr){
   const u = (txt, unita) => txt === '—' ? '—' : txt + ' ' + unita;
   return '<b>Foro ' + ((o.i != null ? o.i : 0) + 1) + '</b> · fila ' + fila
     + (tOk ? '<br>spara a <b>' + Math.round(+t) + ' ms</b>' : '<br>tempo di sparo <b>non noto</b>')
-    + '<br>profondità ' + u(gfix(prof, 1), 'm') + segno('prof') + ' · carica ' + u(gnum(kg, 0), 'kg') + segno('kg')
-    + '<br>borraggio ' + u(gfix(stem, 1), 'm') + segno('stem') + ' · Ø' + u(gnum(diam, 0), 'mm') + segno('diam')
+    /* ⏱️ 15/12 — profondità, carica e borraggio sono numeri SCRITTI (del foro o del progetto): si ripetono con le loro
+       cifre. Una carica propria di 58,25 kg usciva «carica 58 kg», un borraggio di 2,25 «2,3 m». */
+    + '<br>profondità ' + u(cifreFedeli(prof, 1), 'm') + segno('prof') + ' · carica ' + u(cifreFedeli(kg), 'kg') + segno('kg')
+    + '<br>borraggio ' + u(cifreFedeli(stem, 1), 'm') + segno('stem') + ' · Ø' + u(gnum(diam, 0), 'mm') + segno('diam')
     + (nSuoi ? '<br><span style="color:#ffd54f">la scena lo simula col foro tipo (◆ = valore suo)</span>' : '');
 }
 

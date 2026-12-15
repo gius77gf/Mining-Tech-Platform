@@ -4965,6 +4965,10 @@
   Giro del browser sulla copia di `a7051631` con gli undici banchi che leggono legende del 3D, raggi X, riga in alto,
   foro che esce dalla parete, import del piano e valori assenti: **26 passate, 0 KO veri, 0 «non ho guardato»**. E i file
   che escono: il DXF scrive solo i tempi, l'XML i parametri grezzi o a due decimali, il piano di carico grezzi.
+  E la **scheda del foro**: nel 3D (`schedaForo3D`) una carica propria di 58,25 kg usciva «carica **58** kg», un
+  borraggio di 2,25 «**2,3** m» — ora `cifreFedeli`; nella pianta 2D la spalla del foro scelto era a un decimale
+  («spalla 3,3 m» per 3,25) accanto a una x a due: ora due anche lei, come la tabella dei fori. Prova node con
+  controprova (rimessa la carica a zero decimali: cade).
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
