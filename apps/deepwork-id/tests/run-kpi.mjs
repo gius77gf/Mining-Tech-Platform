@@ -49859,7 +49859,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
        catalogo: farla crescere accanto all'etichetta ne lasciava tagliate 12 a 390 px; su una riga sua 1 a 390 px,
        4 a 320, 9 sul pannello stretto del computer (le voci più lunghe arrivano a 377 px). */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(pag.includes('<div class="row riga-tendina"><label>Esplosivo <button type="button" class="dc-info" id="pEsplInfo"') && pag.includes('<select id="pEspl"></select>'), "la riga dell'esplosivo è una riga-tendina, senza la larghezza scritta in linea");
+    ok(pag.includes('<div class="row riga-tendina"><label for="pEspl">Esplosivo <button type="button" class="dc-info" id="pEsplInfo"') && pag.includes('<select id="pEspl"></select>'), "la riga dell'esplosivo è una riga-tendina, senza la larghezza scritta in linea");
     ok(pag.includes("#params .row.riga-tendina{flex-wrap:wrap}") && pag.includes("#params .row.riga-tendina select{flex:1 1 100%;width:100%;max-width:none;"), "e il foglio manda la tendina sotto l'etichetta, a tutta larghezza");
   });
   test("Genesi · nel Progetto 2D le tendine col testo lungo prendono tutta la riga (01/12)", () => {
@@ -50188,6 +50188,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const etichette = [...pag.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)].filter((m) => !/\bfor=/.test(m[1])).filter((m) => {
       const b = m[2].search(/<button\b/), c = m[2].search(/<(select|input|textarea)\b/); return b >= 0 && c >= 0 && b < c; }).map((m) => m[0].slice(0, 70));
     eq([simboli, etichette], [[], []], "nessun bottone fatto solo di simboli senza `aria-label`, nessuna etichetta che si lega a un bottone invece che al suo campo");
+    /* e i campi che non stanno dentro un'etichetta: gli otto parametri del 3D avevano l'etichetta ACCANTO senza `for`,
+       i tre «reale» della Riconciliazione una griglia di testo — misurati senza nome nel browser il 15/12 */
+    eq(["pFori", "pRit", "pEspl", "pDir", "pProf", "pKg", "pVento", "pIncl"].filter((id) => !pag.includes('<label for="' + id + '"')), [], "le etichette del pannello 3D sono legate ai loro campi");
+    eq(["ric-x50", "ric-ppv", "ric-fly"].filter((id) => !new RegExp('<input id="' + id + '" class="ric-in" aria-label="[^"]+"').test(pag)), [], "e i tre campi della misura reale hanno un nome");
     ok(pag.includes("b.setAttribute('aria-pressed', s.visibile?'true':'false')") && pag.includes("b.setAttribute('aria-pressed', s.bloccato?'true':'false')"),
       "e occhio e lucchetto degli strati dicono se sono premuti");
   });

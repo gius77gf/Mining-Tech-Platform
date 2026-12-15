@@ -1523,16 +1523,16 @@ body.scr-sim #tl{bottom:80px}
     <div id="meas-res" style="font-size:10.5px;color:var(--tx);margin-top:5px"></div>
     <button class="btn sm" id="fotoOpen" style="width:100%;margin-top:6px;min-height:44px" title="Traccia i blocchi sulla foto del cumulo e un riferimento di lunghezza nota: le dimensioni entrano qui sopra">📷 Misura dalla foto</button>
   </div>
-  <div class="row"><label>Numero fori</label><input type="number" id="pFori" min="6" max="24" step="1" value="12"></div>
-  <div class="row"><label>Ritardo foro (ms)</label>
+  <div class="row"><label for="pFori">Numero fori</label><input type="number" id="pFori" min="6" max="24" step="1" value="12"></div>
+  <div class="row"><label for="pRit">Ritardo foro (ms)</label>
     <select id="pRit"><option>17</option><option>25</option><option selected>42</option><option>65</option></select></div>
-  <div class="row riga-tendina"><label>Esplosivo <button type="button" class="dc-info" id="pEsplInfo" title="Approfondimento" aria-label="Approfondimento">ⓘ</button></label><select id="pEspl"></select></div>
-  <div class="row"><label>Direzione innesco</label>
+  <div class="row riga-tendina"><label for="pEspl">Esplosivo <button type="button" class="dc-info" id="pEsplInfo" title="Approfondimento esplosivo" aria-label="Approfondimento esplosivo">ⓘ</button></label><select id="pEspl"></select></div>
+  <div class="row"><label for="pDir">Direzione innesco</label>
     <select id="pDir"><option value="sx" selected>sx → dx</option><option value="dx">dx → sx</option></select></div>
-  <div class="row"><label>Profondità fori (m)</label><input type="text" inputmode="decimal" id="pProf" min="6" max="18" step="0.5" value="10"></div>
-  <div class="row"><label>Carica per foro (kg)</label><input type="text" inputmode="decimal" id="pKg" min="5" max="200" step="5" value="60"></div>
-  <div class="row"><label>Vento (m/s)</label><input type="text" inputmode="decimal" id="pVento" min="-4" max="4" step="0.2" value="0,8"></div>
-  <div class="row"><label>Inclinazione fori (°)</label><input type="number" id="pIncl" min="0" max="30" step="1" value="0"></div>
+  <div class="row"><label for="pProf">Profondità fori (m)</label><input type="text" inputmode="decimal" id="pProf" min="6" max="18" step="0.5" value="10"></div>
+  <div class="row"><label for="pKg">Carica per foro (kg)</label><input type="text" inputmode="decimal" id="pKg" min="5" max="200" step="5" value="60"></div>
+  <div class="row"><label for="pVento">Vento (m/s)</label><input type="text" inputmode="decimal" id="pVento" min="-4" max="4" step="0.2" value="0,8"></div>
+  <div class="row"><label for="pIncl">Inclinazione fori (°)</label><input type="number" id="pIncl" min="0" max="30" step="1" value="0"></div>
   <button class="btn cu" id="btnApply" style="width:100%;margin-top:4px">Genera volata</button>
   <div class="sep"></div>
   <h2>Livelli</h2>
@@ -5286,9 +5286,9 @@ async function riconRender(){
        e niente fuori, e la griglia smette di scorrere di lato (era 242 in 238). */
     +'<div style="display:grid;grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1fr) minmax(min-content,1.1fr);gap:6px 8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto;">'
     +'<div style="color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Metrica</div><div style="color:#ffd54f;font-weight:700" title="Previsto">Prev.</div><div style="color:#ffd54f;font-weight:700">Reale</div><div style="color:#ffd54f;font-weight:700">Scarto</div>'
-    +'<div style="color:var(--mut)">X50 pezzatura</div><div>'+gnum(prev.x50,1)+' cm</div><div><input id="ric-x50" class="ric-in" type="text" inputmode="decimal" min="0"><span class="ric-u">cm</span></div><div id="ric-d-x50">—</div>'
-    +'<div style="color:var(--mut)">PPV vibrazione</div><div>'+gnum(prev.ppv,1)+' mm/s</div><div><input id="ric-ppv" class="ric-in" type="text" inputmode="decimal" min="0" step="0.1"><span class="ric-u">mm/s</span></div><div id="ric-d-ppv">—</div>'
-    +'<div style="color:var(--mut)">Gittata flyrock</div><div>'+gnum(prev.fly,0)+' m</div><div><input id="ric-fly" class="ric-in" type="text" inputmode="decimal" min="0"><span class="ric-u">m</span></div><div id="ric-d-fly">—</div>'
+    +'<div style="color:var(--mut)">X50 pezzatura</div><div>'+gnum(prev.x50,1)+' cm</div><div><input id="ric-x50" class="ric-in" aria-label="X50 pezzatura reale, in cm" type="text" inputmode="decimal" min="0"><span class="ric-u">cm</span></div><div id="ric-d-x50">—</div>'
+    +'<div style="color:var(--mut)">PPV vibrazione</div><div>'+gnum(prev.ppv,1)+' mm/s</div><div><input id="ric-ppv" class="ric-in" aria-label="PPV vibrazione reale, in mm/s" type="text" inputmode="decimal" min="0" step="0.1"><span class="ric-u">mm/s</span></div><div id="ric-d-ppv">—</div>'
+    +'<div style="color:var(--mut)">Gittata flyrock</div><div>'+gnum(prev.fly,0)+' m</div><div><input id="ric-fly" class="ric-in" aria-label="Gittata flyrock reale, in m" type="text" inputmode="decimal" min="0"><span class="ric-u">m</span></div><div id="ric-d-fly">—</div>'
     +'</div>'
     /* la base della PPV prevista sta SOTTO la griglia e non dentro la cella
        «Previsto»: a 430 px quella colonna sta in 80 px, e una frase lì dentro

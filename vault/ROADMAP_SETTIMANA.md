@@ -4984,6 +4984,11 @@
     legge come nome: ora `aria-label` uguale al titolo, e occhio e lucchetto degli strati dicono con `aria-pressed` se
     sono attivi. Prova node che pretende zero bottoni-simbolo senza nome e zero etichette legate a un bottone. Prove
     3.969, giro 47/47.
+  E allargata la sonda al pannello dei parametri del 3D e alle cinque finestre (foto, riconciliazione, Sentinella,
+  onda del foro, legge di sito): gli **otto** campi del pannello 3D avevano l'etichetta accanto senza `for` (nessun
+  nome, e toccarla non portava al campo) e i **tre** campi «reale» della Riconciliazione stavano in una griglia di testo.
+  Legati e nominati; rimisurato: su 9 schermate e finestre, da 25 a 38 comandi visibili ciascuna, nessun comando senza
+  un nome a parole (restano «2D» e «3D» della barra, che sono nomi). Asserzioni nella stessa prova node.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
