@@ -4810,6 +4810,10 @@
   (il suo vuoto lo legge chi manda la volata a Sentinella). Prova allargata (nessuna prova in più), controprova: cade.
   Nella stessa sonda, i prezzi vuoti che contano zero nel costo sono una scelta dichiarata nel modulo («un prezzo non
   inserito è "non lo addebito"»): lasciati com'erano.
+  *(15/12)* E la ragione accanto diceva «la normativa scelta non è fra le cinque che Genesi conosce» a chi non ne
+  aveva scelta nessuna: `ppvSenzaSoglia` adesso distingue la norma ASSENTE («nessuna normativa è scelta») da quella
+  SCONOSCIUTA (frase di prima, invariata — la pretende `genesi-foglio-in-cava`). Tre ragioni in tabella invece di due;
+  prova allargata, controprova: cade.
 
 - [x] **Genesi — il foglio stampabile scriveva «UCS 0 MPa» accanto a previsioni fatte con 100: adesso dice la roccia che il conto ha usato** *(14/12)*
   Trovato svuotando un campo per volta e leggendo che cosa restava sulla scheda e sul foglio. Il conto, con la

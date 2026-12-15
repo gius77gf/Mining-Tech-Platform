@@ -234,6 +234,10 @@ export const PPV_SENZA_SOGLIA = {
            come:'Reimposta la frequenza dominante attesa (tipicamente 10–40 Hz in cava).' },
   norma: { che:'la normativa scelta non è fra le cinque che Genesi conosce, e una soglia non si inventa',
            come:'Riscegli la normativa dall’elenco.' },
+  /* ⏱️ 15/12 — una normativa che NON C'È non è una normativa sconosciuta: la frase di sopra diceva «la normativa
+     scelta» a chi non ne aveva scelta nessuna (una volata salvata prima che il campo esistesse, un file a mano). */
+  nessunaNorma: { che:'nessuna normativa è scelta, e una soglia non si inventa',
+           come:'Scegli la normativa dall’elenco.' },
 };
 /* `null` quando la soglia c'è; altrimenti dice QUALE dei due campi manca — e
    se mancano tutt'e due li nomina tutt'e due, se no chi corregge il primo
@@ -244,7 +248,7 @@ export function ppvSenzaSoglia(norma,f){
   if(!freq && !norm) return null;
   const parti = [];
   if(freq) parti.push(PPV_SENZA_SOGLIA.freq);
-  if(norm) parti.push(PPV_SENZA_SOGLIA.norma);
+  if(norm) parti.push((norma === null || norma === undefined || String(norma).trim() === '') ? PPV_SENZA_SOGLIA.nessunaNorma : PPV_SENZA_SOGLIA.norma);
   return { freq, norma:norm,
     che:  parti.map(p=>p.che).join('; e '),
     come: parti.map(p=>p.come).join(' ') };

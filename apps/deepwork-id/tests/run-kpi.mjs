@@ -17187,8 +17187,14 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     /* le due ragioni possibili stanno in tabella, e la frase composta le CITA
        invece di riscriverle: due copie di un testo divergono come due copie di
        un numero, solo che nessuno se ne accorge finché non lo legge un cliente */
-    eq(Object.keys(v.PPV_SENZA_SOGLIA).sort(), ["freq", "norma"],
-       "le ragioni per cui una soglia può mancare sono due, e sono dichiarate");
+    /* ⏱️ 15/12: tre ragioni, perché la normativa può essere SCONOSCIUTA o ASSENTE, e sono due cose diverse da dire */
+    eq(Object.keys(v.PPV_SENZA_SOGLIA).sort(), ["freq", "nessunaNorma", "norma"],
+       "le ragioni per cui una soglia può mancare sono tre, e sono dichiarate");
+    eq([null, undefined, "", " "].map((n) => { const r = v.ppvSenzaSoglia(n, 25); return [r.che, r.freq, r.norma]; }),
+       Array(4).fill([v.PPV_SENZA_SOGLIA.nessunaNorma.che, false, true]),
+       "⛔ una normativa che non c'è non si chiama «la normativa scelta»: si dice che non è scelta");
+    ok(!/fra le cinque/.test(v.ppvSenzaSoglia(null, 25).che) && /fra le cinque/.test(v.ppvSenzaSoglia("uni-9916", 25).che),
+       "e il codice sconosciuto resta «non è fra le cinque»: le due frasi non si scambiano");
     for (const k of Object.keys(v.PPV_SENZA_SOGLIA)) {
       const r = v.PPV_SENZA_SOGLIA[k];
       ok(r.che && r.come && r.che !== r.come, `«${k}» dice che cosa non va E che cosa fare, e non sono la stessa frase`);
