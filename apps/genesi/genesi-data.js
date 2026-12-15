@@ -2322,7 +2322,8 @@ export function fraseFinestraMic(f, nFori){
                          : 'La MIC la forma il foro ' + f.fori[0] + ', che parte da solo.' + altre;
   const chi = N <= 8 ? f.fori.slice(0, -1).join(', ') + ' e ' + f.fori[N - 1] : f.fori.slice(0, 6).join(', ') + ' e altri ' + (N - 6);
   const quando = f.senzaTempo === N ? 'non hanno un ritardo assegnato: per il conto partono tutti insieme'
-    : (f.a === f.da ? 'partono insieme a ' + gnum(f.da, 1) + ' ms' : 'partono fra ' + gnum(f.da, 1) + ' e ' + gnum(f.a, 1) + ' ms')
+    /* 15/12: si confrontano i tempi SCRITTI (121,02 e 121,04 sono «fra 121 e 121»), come in `intervalloScritto` */
+    : (gnum(f.a, 1) === gnum(f.da, 1) ? 'partono insieme a ' + gnum(f.da, 1) + ' ms' : 'partono fra ' + gnum(f.da, 1) + ' e ' + gnum(f.a, 1) + ' ms')
       + (f.senzaTempo > 0 ? ' (' + (f.senzaTempo === 1 ? 'uno non ha' : f.senzaTempo + ' non hanno') + ' un ritardo assegnato, e per il conto vale 0 ms)' : '');
   return 'La MIC la formano i fori ' + chi + ', che ' + quando + '.' + (sc ? ' Nella stessa finestra ' + conScarichi + '.' : '') + altre;
 }

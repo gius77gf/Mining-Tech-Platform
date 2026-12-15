@@ -4842,6 +4842,9 @@
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
   massimo», e dieci prove ne confrontano l'oggetto intero: quindi il numero dei fori entra come argomento facoltativo
   (`micDaMostrareDi` lo passa). Prova node con controprova; la prova statica sulla chiamata aggiornata.
+  E nella stessa frase «che partono fra 121 e 126 ms»: decideva «insieme» confrontando i NUMERI, quindi 121,02 e 121,04
+  ms avrebbero detto «fra 121 e 121». Ora confronta i tempi scritti, come `intervalloScritto`. Letti in chiaro anche i
+  fogli stampati della volata di un foro e della più fitta (30 × 6): a posto.
 - [x] **Le suite con l'emulatore, rimisurate in un contenitore fresco: 144 su 144, e due numeri di CLAUDE.md erano vecchi** *(15/12)*
   Mentre girava il giro completo di Genesi, lanciate sulla copia (con `npm ci` in `tests/` e in `functions/`, come dice
   CLAUDE.md): regole Firestore **93/0**, SDK **19/0**, primo avvio **8/0**, funzioni **24/0**. È la barriera fra le
