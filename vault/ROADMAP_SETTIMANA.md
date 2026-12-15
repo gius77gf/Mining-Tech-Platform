@@ -9862,6 +9862,14 @@ numero scritto dove non era stato misurato niente**.*
       ma resta comunque la scelta di UN formato fra tre concorrenti senza
       che nessuno l'abbia chiesta: si costruisce quando si decide, non
       per anticipare la decisione.
+      ⏱️ **15/12 — riletta: due terzi di questa riga sono stati fatti il 09/12, e la riga non lo diceva.** Col via
+      libera del fondatore (decisione 28) c'è la **misura assistita dalla foto** nel browser, a costo zero: riferimenti
+      di lunghezza nota, blocchi contornati a mano o col «Tocco», cerchio di area uguale (WipFrag), curva pesata per
+      volume, più foto per volata, e l'x50 che entra nella riconciliazione (`riconciliazione.real.x50`) con la sua
+      provenienza nello storico e nel report. Quindi la domanda (1) ha avuto la sua risposta nella forma «misura nel
+      browser», e la (2) anche (il dato vive dove viveva quello digitato). **Resta aperta solo l'altra forma della
+      (1): importare il P10/P50/P80 da un programma esterno** (WipFrag, Split, PowerSieve), che vuol dire scegliere un
+      formato fra tre: resta del fondatore, e la riga resta aperta per quella.
 - [x] **G47 — "GENESI SIMILE A UN CAD": IL FONDATORE HA RISPOSTO, 14/09,
       ORE 18:55Z circa — "Tutto".** Chiedendo quale dei quattro assi
       intendesse (precisione/snap, layer, strumenti di disegno,

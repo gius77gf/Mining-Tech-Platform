@@ -476,6 +476,12 @@ resta, per "raggiungere il loro livello", è **P2.1 — la pezzatura misurata da
 una foto** (bloccato sulla decisione #28, non ancora presa), seguito da
 P2.2 (ML) come differenziante successivo, pesante. Nessuno dei due tocca il
 motore fisico.
+⏱️ *15/12 — questa sintesi era rimasta al 12/09: **P2.1 non è più bloccato**. La decisione 28 è stata presa il 09/12
+(via libera in chat) e la misura **assistita** dalla foto c'è (vedi la voce P2.1 sopra: riferimenti, contorno a mano e
+col Tocco, più foto, x50 nella riconciliazione). Del gap restano la segmentazione **automatica** di tutta la foto, la
+zona dei fini (decisione 90), l'import del P10/P50/P80 da un programma esterno (G46) e la taratura sul vaglio, che è
+della cava. Il 15/12 la misura ha perso un modo di sbagliare in silenzio (due riferimenti quasi alla stessa altezza:
+decisione 99).*
 ⚠️ *Nota per chi rilegge questa riga in futuro: è la STESSA sezione che il
 12/09 ha dovuto correggersi due volte in poche ore (prima P0.1/P0.2/P1
 scoperte già fatte, poi P1.1). Non è un segno che il documento sia
