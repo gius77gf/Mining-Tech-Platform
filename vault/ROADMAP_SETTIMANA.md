@@ -4818,6 +4818,11 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Le suite con l'emulatore, rimisurate in un contenitore fresco: 144 su 144, e due numeri di CLAUDE.md erano vecchi** *(15/12)*
+  Mentre girava il giro completo di Genesi, lanciate sulla copia (con `npm ci` in `tests/` e in `functions/`, come dice
+  CLAUDE.md): regole Firestore **93/0**, SDK **19/0**, primo avvio **8/0**, funzioni **24/0**. È la barriera fra le
+  organizzazioni, che copre anche le collezioni di Genesi. CLAUDE.md diceva 91 regole e 21 funzioni: le suite sono
+  cresciute e nessun controllo sorveglia quei numeri — aggiornati con la data accanto.
 - [x] **Genesi — il foglio stampato con un consuntivo di un foro: «1/1 foro registrato», non «1/1 fori registrati»** *(15/12)*
   Cercati nel modulo e nella pagina i numeri seguiti da un plurale senza la guardia da uno: tutti protetti tranne la riga
   «Misfire dichiarati: Nessuno (consuntivo tracciato, 1/1 fori registrati)» del foglio, che ora accorda il nome col totale

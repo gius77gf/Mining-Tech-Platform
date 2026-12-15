@@ -2671,7 +2671,7 @@ Perché serva davvero e non produca elenchi generici, cinque vincoli:
       cd apps/deepwork-id && npx --yes firebase-tools@13 emulators:exec \
         --only firestore --project demo-deepwork "cd tests && node run.mjs"
 
-  **91 prove, tutte verdi** (75 al 13/08, 91 dal 05/09 con i dieci dei ponti come dati), in pochi minuti. E con `--only firestore,auth`
+  **93 prove, tutte verdi** (75 al 13/08, 91 dal 05/09 con i dieci dei ponti come dati, **93 rimisurate il 15/12**), in pochi minuti. E con `--only firestore,auth`
   girano anche `run-sdk.mjs` (**19**) e `run-bootstrap.mjs` (**8**).
   ⛔ **E IL 13/08 QUESTA STESSA RIGA HA SBAGLIATO PER LA TERZA VOLTA, SEMPRE
   NELLA DIREZIONE CHE FA RINUNCIARE.** Diceva `firebase emulators:exec …`, e in
@@ -2706,7 +2706,9 @@ Perché serva davvero e non produca elenchi generici, cinque vincoli:
         --only firestore,auth,functions --project demo-deepwork \
         "cd tests && node run-fns.mjs"
 
-  ⚠️ **Quindi il conto vero di ciò che si verifica in casa è 123**, non 102:
+  ⚠️ **Quindi il conto vero di ciò che si verifica in casa è 123**, non 102 *(al 13/08; **144** rimisurato il 15/12 in un
+  contenitore fresco: regole 93, SDK 19, primo avvio 8, funzioni 24 — tutte verdi. Questi numeri non li sorveglia nessun
+  controllo: si rimisurano a mano, e la data accanto dice quando)*:
   regole **75** (91 dal 05/09), SDK **19**, primo avvio **8**, funzioni **21** — e fra quelle 21
   ci sono le difese che contano di più (un'email non verificata non riscatta
   inviti, un utente anonimo non crea un'organizzazione). Per cinque giorni
