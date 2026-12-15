@@ -8812,7 +8812,7 @@ function renderScheda2D(){
     const _Bprog = (+D2.B > 0) ? +D2.B : null;             // la spalla di progetto, se qualcuno l'ha scritta
     const _fronteStretto = (_Bprog!==null && bvMin!=null && bvMin<_Bprog*0.85);
     const bVero = _fronteStretto
-      ? '<b>Attenzione al fronte</b>: il foro più esposto ha solo '+fmtMs(bvMin)+' m di roccia davanti misurati in perpendicolare, contro un burden di progetto di '+fmtMs(_Bprog)+' m — succede dove la faccia sporge, ed è la situazione classica delle proiezioni. Il volume che gli tocca resta quello, ma la resistenza no. '
+      ? '<b>Attenzione al fronte</b>: il foro più esposto ha solo '+fmtMs(bvMin)+' m di roccia davanti misurati in perpendicolare, contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m — succede dove la faccia sporge, ed è la situazione classica delle proiezioni. Il volume che gli tocca resta quello, ma la resistenza no. '
       : '';
     const cls=(estremi>0||_fronteStretto)?'sv-bad':((gi+su)>0?'sv-warn':'sv-ok');
     rows.push({lab:'Energia per foro',valStr:intervalloScritto(fmtKg(mn),fmtKg(mx))+' <span>kg/m³ · '+gi+' diluiti / '+su+' concentrati</span>',cls:cls,

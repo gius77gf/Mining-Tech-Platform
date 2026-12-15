@@ -50169,6 +50169,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(pag.includes("dal punto segnato ('+cifreFedeli(D2.errColl,1)+' m)") && pag.includes("asse ('+cifreFedeli(D2.dev,1)+'% della lunghezza)")
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
+    ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
   });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];

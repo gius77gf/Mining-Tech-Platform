@@ -4916,6 +4916,11 @@
   «**0,050** m» e la deviazione 2,25 come «**2,3**%». Nuovo `cifreFedeli` nel modulo (che ora usano anche le frasi di
   Ruota/Scala); misurato nel browser su una volata 6×3 con quei valori: «(0,05 m)», «(2,25% della lunghezza)», «contro
   3,25 m di progetto». Prova node +1 (3.967), funzioni 357/357, giro 47/47.
+  Anche l'avviso «Attenzione al fronte» (burden vero) ripeteva la spalla di progetto con `fmtMs`: ora `cifreFedeli`. Gli
+  altri usi rimasti sono valori **calcolati** (burden vero, relief, minimi della perforazione), dove un decimale è la
+  scelta giusta; la finestra del relief la scrive chi usa la pagina, ma il campo va a passi di 0,5 e la legenda la mette
+  accanto a valori a un decimale — lasciata così, per coerenza. Il «sv-tempi 320>272» segnalato dalla sonda è il
+  diagramma dei tempi che scorre di lato apposta (`overflow-x:auto`, larghezza minima 320 px): non è un difetto.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
