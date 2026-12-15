@@ -4818,6 +4818,11 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — giro completo `giro-genesi-18` su `462b8f7a`: interrotto dal riavvio del contenitore dopo ~230 passate su 308, pulite** *(15/12)*
+  Partito alle 14:33Z, morto col contenitore alle 16:18Z. `leggi-giro` sul registro tronco: 464 passate lette (242
+  controprove, 208 sane), **0 KO veri**, **0 «non ho guardato»**, e lo dice: «il giro NON è arrivato in fondo». Non
+  rilanciato intero (due ore e mezza, e il contenitore può ripartire di nuovo): `giro-mirato-19` su `bbd0895c` lancia solo
+  i 38 file mai raggiunti più i 12 toccati oggi dopo `462b8f7a` (104 passate).
 - [x] **Genesi — banco nuovo `genesi-griglie-limite`: la scheda sulle griglie che la dimostrazione non ha** *(15/12)*
   La sonda con cui oggi ho letto la scheda riga per riga (un foro, un foro per fila, due fori in fila) stava nello
   scratchpad: promossa a banco, come vuole CLAUDE.md («gli strumenti di misura vivono nei test»). Apre le tre volate dalla
