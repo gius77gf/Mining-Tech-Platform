@@ -4802,6 +4802,16 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — le due gittate del flyrock sceglievano la resistenza della roccia con una loro copia della regola** *(15/12)*
+  `stimaGittata` e `flyrockInverso` scrivevano `ucs || roccia.ucs` in casa, mentre il fattore roccia, il foglio e la
+  scheda passano da `rocciaUsata`. Provato prima di toccarle, su 120 ingressi (sei rocce × venti valori: vuoti, zeri,
+  parole, spazi, NaN, numeri scritti): **stesso kf a ogni ingresso** tranne il booleano `false`, che nessun campo può
+  dare — e che adesso anche `rocciaUsata` legge «vuoto», così non resta un asterisco. Adesso le due gittate chiedono a
+  `rocciaUsata`: una regola sola per la resistenza che decide lo sgombero. Nessun numero cambia. La prova sulla
+  gittata inversa pretendeva che con l'UCS scritto la roccia non fosse nemmeno chiesta (un dettaglio del vecchio `||`):
+  riscritta su quello che conta, cioè che lo scritto VINCA anche quando la roccia dice altro. Controprova a tre
+  difetti (inversa dal catalogo, diretta con la copia, `false` non vuoto): cadono tutti.
+
 - [x] **Genesi — con la norma assente il CSV della scheda scriveva la cella «' @ 25 Hz»** *(15/12)*
   Trovato svuotando un campo per volta e confrontando il CSV della scheda col file sano. `normaPpvLab` di una norma che
   non c'è è la stringa vuota, quindi `normaConFrequenza` componeva « @ 25 Hz» — e `csvCell`, giustamente, metteva

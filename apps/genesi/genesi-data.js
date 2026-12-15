@@ -3458,7 +3458,7 @@ export function flyrockInverso(d, Lmax, esplosivoDi, rocciaDi){
   const _cc=confinamentoColletto({ kg:d.kg, stem:d.stem, diam:d.diam, densita:_e.densita_gcc });
   if(!_cc.calcolabile) return { minStem:null, minB:null, calcolabile:false, che:_cc.che, come:_cc.come };
   const Dmm=+d.diam, Dm=Dmm/1000, ql=_cc.qLin;
-  const kf=kfFlyrock(d.ucs||rocciaDi().ucs);
+  const kf=kfFlyrock(rocciaUsata(rocciaDi(), d).ucs);   // ⏱️ 15/12: la stessa scelta del fattore roccia e del foglio, non una sua copia
   const g9=9.81, sqm=Math.sqrt(Math.max(0.1,ql)), L=Math.max(1,Lmax);
   const s1=sqm*Math.pow(kf*kf/(g9*L),1/2.6);                 // face burst (→B) e cratering (→stem)
   const sdobMin=Math.pow(10*Math.pow(Dmm,0.667)/L,1/2.167);  // McKenzie: SDOB minimo
@@ -5145,7 +5145,7 @@ export function riepilogoPontiGenesi(dati) {
    fattore roccia pieno, calcolato su un campo rovinato. Adesso un valore SCRITTO e illeggibile dà NaN — quello che
    già dava la resistenza illeggibile — e chi legge A lo dice «non calcolabile». Assente, vuoto e zero valgono
    ancora «quello della litologia», com'era: l'aritmetica sui numeri non cambia di una cifra. */
-const _vuotoRoccia = (v) => v === undefined || v === null || v === '' || v === 0 || (typeof v === 'number' && Number.isNaN(v));
+const _vuotoRoccia = (v) => v === undefined || v === null || v === '' || v === 0 || v === false || (typeof v === 'number' && Number.isNaN(v));
 const _sceltaRoccia = (v, catalogo) => _vuotoRoccia(v) ? catalogo : +v;
 /* ⏱️ 14/12 — QUALE ROCCIA HA USATO IL CONTO, DETTO DA CHI LO FA. Il foglio stampabile scriveva «UCS — MPa» col campo
    vuoto e **«UCS 0 MPa»** col campo a zero, mentre le previsioni dello stesso foglio partivano dai **100 MPa** della
@@ -6084,7 +6084,7 @@ export function stimaGittata(progetto, catalogo){
      ⛔ E `B = D2.B || SPALLA` ERA IL SECONDO, chiuso il 13/08 col blocco
      B0-tervicies: vedi `gittataSenzaSpalla` nel modulo, che porta la misura. */
   const _cc=confinamentoColletto({ kg:D2.kg, stem:D2.stem, diam:D2.diam, densita:_e.densita_gcc });
-  const kf=kfFlyrock(D2.ucs||_r.ucs);    // 13,5 tenere → 27 dure
+  const kf=kfFlyrock(rocciaUsata(_r, D2).ucs);    // 13,5 tenere → 27 dure · ⏱️ 15/12: la scelta la fa `rocciaUsata`, come per il fattore roccia
   if(!_cc.calcolabile) return { Lpred:null, Dmez:null, Dper:null, mech0:null, kf, sdob:null,
     calcolabile:false, che:_cc.che, come:_cc.come };
   if(!Number.isFinite(kf)) return { Lpred:null, Dmez:null, Dper:null, mech0:null, kf:null, sdob:_cc.sdob,

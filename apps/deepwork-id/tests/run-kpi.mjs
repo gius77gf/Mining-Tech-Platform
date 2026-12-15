@@ -27368,8 +27368,12 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
   });
 
   test("Genesi · `flyrockInverso`: la resistenza della roccia è quella scritta, e se manca quella della roccia scelta", () => {
-    const mai = () => { throw new Error("con l'UCS scritto la roccia non si chiede"); };
+    /* ⏱️ 15/12: la prova chiedeva che con l'UCS scritto la roccia non fosse nemmeno CHIESTA — un dettaglio del vecchio
+       `ucs || roccia().ucs`. Adesso la scelta la fa `rocciaUsata`, che la roccia la legge sempre; la cosa da proteggere è
+       che VINCA lo scritto, e si prova così: la roccia scelta dice 30, e il burden è quello dei 200 scritti. */
+    const mai = () => ({ ucs: 30 });
     const scritto = genesi.flyrockInverso(_dInv({ ucs: 200 }), 100, _eInv, mai);
+    eq(scritto.minB, genesi.flyrockInverso(_dInv({ ucs: 200 }), 100, _eInv, () => ({ ucs: 200 })).minB, "con l'UCS scritto la roccia scelta non conta: 200 scritto resta 200 anche se la roccia dice 30");
     const catalogo = genesi.flyrockInverso(_dInv({ ucs: null }), 100, _eInv, () => ({ ucs: 200 }));
     eq(catalogo.minB, scritto.minB, "UCS 200 scritto o UCS 200 dalla roccia scelta: lo stesso burden");
     ok(genesi.flyrockInverso(_dInv({ ucs: 30 }), 100, _eInv, mai).minB < scritto.minB, "una roccia più tenera chiede meno burden");
@@ -27403,6 +27407,11 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
   });
 
   test("Genesi · `kfFlyrock`: 13,5 nelle rocce tenere, 27 nelle dure, in linea retta fra 30 e 250 MPa", () => {
+    /* ⏱️ 15/12: la resistenza che entra in kf la sceglie `rocciaUsata`; sui valori che un campo può dare è la stessa del
+       vecchio `ucs || catalogo` — scritta qui la tabella, così un cambio della regola si vede come un cambio di kf */
+    { const casi = [null, undefined, "", 0, "0", " ", NaN, "abc", 150, "150", -20, 5, 400, "  80 ", false];
+      for (const r of genesi.ROCCE) eq(casi.map((x) => genesi.kfFlyrock(genesi.rocciaUsata(r, { ucs: x }).ucs)), casi.map((x) => genesi.kfFlyrock(x || r.ucs)),
+        `${r.id}: il kf scelto da \`rocciaUsata\` è quello di prima, su vuoti, zeri, parole e numeri scritti`); }
     eq([genesi.kfFlyrock(10), genesi.kfFlyrock(30), genesi.kfFlyrock(140), genesi.kfFlyrock(250), genesi.kfFlyrock(400)], [13.5, 13.5, 20.25, 27, 27],
        "sotto 30 resta 13,5, a metà strada 20,25, sopra 250 resta 27");
   });
@@ -38987,7 +38996,10 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     eq(/D2\.ucs\|\|100/.test(CODICE_G), false, "il letterale 100 non fonda più nessun kf");
     /* ⏱️ 28/11: la diretta è `stimaGittata`, nel modulo, e la roccia scelta gliela passa la pagina (`roccia:selRoccia()`) */
     /* ⏱️ 14/12: l'inversa è `flyrockInverso`, nel modulo, e la roccia scelta gliela passa la pagina come funzione */
-    eq([(_tok.senzaCommenti(_corpoDelModulo("flyrockInverso")).match(/d\.ucs\|\|rocciaDi\(\)\.ucs/g) || []).length, (_tok.senzaCommenti(_corpoDelModulo("stimaGittata")).match(/D2\.ucs\|\|_r\.ucs/g) || []).length, quante(/stimaGittata\(D2, \{ esplosivo:[^\n]*roccia:selRoccia\(\) \}\)/g)], [1, 1, 1],
+    /* ⏱️ 15/12: e la scelta non è più scritta in casa da nessuna delle due: la fa `rocciaUsata`, la stessa del fattore roccia,
+       del foglio e della scheda. Provato prima su 120 ingressi (sei rocce × venti valori, compresi vuoti, zeri, parole, spazi,
+       NaN): stesso kf a ogni ingresso. */
+    eq([(_tok.senzaCommenti(_corpoDelModulo("flyrockInverso")).match(/kfFlyrock\(rocciaUsata\(rocciaDi\(\), d\)\.ucs\)/g) || []).length, (_tok.senzaCommenti(_corpoDelModulo("stimaGittata")).match(/kfFlyrock\(rocciaUsata\(_r, D2\)\.ucs\)/g) || []).length, quante(/stimaGittata\(D2, \{ esplosivo:[^\n]*roccia:selRoccia\(\) \}\)/g)], [1, 1, 1],
       "le due funzioni del flyrock leggono l'UCS della roccia scelta (diretta e inversa)");
     /* ⏱️ 10/09: `rockFactorA` è diventata `fattoreRoccia` in `genesi-data.js`
        (G22), con la stessa riga: la si cerca lì, e nella pagina NON deve
