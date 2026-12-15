@@ -1825,7 +1825,7 @@ export function xmlPianoInnesco(p){
      accuserebbe di «piede non raggiunto» fori sani: per questo la pagina gliela passa (`p.sub`), e se manca l'avviso
      sul piede non si scrive. Il commento non porta mai «--» (che chiuderebbe il commento XML): solo numeri e parole. */
   { const _ffp=foriFuoriParete(p&&p.fori, { B:p&&p.B, prof:p&&p.prof, sub:p&&p.sub, incl:p&&p.incl });
-    const _nF=(i)=>{ const o=((p&&p.fori)||[])[i]; return numeroForo(o||{}, i); }, _el=(l)=>l.slice(0,20).map(_nF).join(', ')+(l.length>20?' e altri '+(l.length-20):'');
+    const _nF=(i)=>{ const o=((p&&p.fori)||[])[i]; return numeroForo(o||{}, i); }, _el=(l)=>l.slice(0,20).map(_nF).join(', ')+(l.length>20?eAltri(l.length-20):'');
     if(_ffp.esce.length) xml+='<!-- ATTENZIONE: '+_ffp.esce.length+(_ffp.esce.length===1?' foro esce':' fori escono')+' dalla parete prima del piazzale (n. '+_el(_ffp.esce)+'): '
       +'con '+_ffp.primoEsce.incl+' gradi verso la faccia il foro la attraversa a '+(Math.round(_ffp.primoEsce.s.profUscita*10)/10)+' m di profondita\'. '
       +'Il gas sfoga dalla faccia (rischio di proiezioni) e sotto resta gradone non rotto. Non caricare questi fori come da progetto. -->\n';
@@ -3787,6 +3787,16 @@ export function spallaLungoIlForo({ B, H, L, incl } = {}){
    l'inclinazione che valgono per lui (`valoreDiForo`), più la sottoperforazione del progetto; l'altezza del gradone è
    la profondità di progetto. Un foro di cui lunghezza o inclinazione non si leggono non entra in nessuno dei due
    elenchi (non è «sano»: non è giudicabile) e si conta in `nonGiudicabili`. */
+/* ⛔ 15/12 — LE DUE FRASI DA UNO DI GENESI, scritte una volta. «e altri N» in coda a un elenco tagliato usciva «e altri 1»
+   (quattro posti: il commento XML dei fori che escono dalla parete, `elencoNumeriFori`, l'elenco dei fori in cui la
+   carica non entra), e «tutti i N fori» usciva «tutti i 1 foro» nella riga «Carica nel foro» della scheda su una volata
+   di un foro solo. `tuttiI` vuole un nome MASCHILE che comincia per consonante («l'unico foro»): è il solo che serve
+   oggi, e la preposizione si fonde con l'articolo («nell'unico», «per l'unico») — per questo la si passa a parte. */
+export function eAltri(n){ return n === 1 ? ' e un altro' : ' e altri ' + n; }
+export function tuttiI(n, singolare, plurale2, prep){
+  if (n === 1) return (prep === 'in' ? "nell'unico " : prep ? prep + " l'unico " : "l'unico ") + singolare;
+  return (prep ? prep + ' ' : '') + 'tutti i ' + n + ' ' + plurale2;
+}
 /* ⏱️ 10/12 — L'ELENCO DEI NUMERI DEI FORI IN UN AVVISO. Il report scriveva «Piede non raggiunto (n. 5, 26, 61, 97, 133,
    12, 40, …) e altri 18»: i fori nell'ordine interno, ma col loro numero di SEQUENZA, quindi numeri sparsi — e con
    «e altri 18» in fondo non si capiva quali restassero fuori. Ed era scritto due volte (12 numeri nel report, 6 nella
@@ -3796,7 +3806,7 @@ export function elencoNumeriFori(holes, indici, quanti){
   const H = Array.isArray(holes) ? holes : [], I = Array.isArray(indici) ? indici : [], q = Math.max(1, quanti | 0);
   const n = I.map((i) => { const o = H[i]; return (o && o.seq != null && Number.isFinite(+o.seq) ? +o.seq : i) + 1; })
     .filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
-  return n.slice(0, q).join(', ') + (n.length > q ? ' e altri ' + (n.length - q) : '');
+  return n.slice(0, q).join(', ') + (n.length > q ? eAltri(n.length - q) : '');
 }
 export function foriFuoriParete(holes, progetto){
   const P = progetto || {}, H = +P.prof, B = +P.B, esce = [], corti = [];

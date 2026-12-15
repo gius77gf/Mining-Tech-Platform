@@ -829,7 +829,12 @@ if (prima && prima.colonneTrovate) {
     dice(!!j1 && j1.volata.default.carica_kg === P.kg && j1.volata.default.profondita_m === P.prof, `il file dichiara carica e profondità del PROGETTO (${P.kg} kg, ${P.prof} m), accanto a quelle di ogni foro`, j1 && j1.volata.default);
     if (j1) {
       const fr = join(R, "__genesi-rientro-" + process.pid + ".volata.json");
-      const rientra = async (j) => { writeFileSync(fr, JSON.stringify(j)); await pg.evaluate(() => { window.__toasts.length = 0; }); await pg.setInputFiles("#fileIn", fr); await pg.waitForTimeout(1800);
+      const rientra = async (j) => { writeFileSync(fr, JSON.stringify(j)); await pg.evaluate(() => { window.__toasts.length = 0; }); await pg.setInputFiles("#fileIn", fr);
+        /* ⏱️ 15/12 — si aspetta il MESSAGGIO dell'import, non un tempo fisso: con 1,8 s fissi, sotto carico (dieci banchi in
+           parallelo) l'import non aveva finito e le due prove qui sotto leggevano la scena di prima — KO intermittenti su
+           un prodotto sano. Ogni import finisce con un messaggio, riuscito o no; se non arriva in 15 s si legge lo stesso
+           e la prova cade, che è giusto: un import muto È un difetto. */
+        await pg.waitForFunction(() => window.__toasts.length > 0, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(200);
         return pg.evaluate(() => ({ kg: window.__genesi.P.kg, prof: window.__genesi.P.prof, campo: document.getElementById("pKg").value, detto: window.__toasts.join(" | ").replace(/\u00a0/g, " ") })); };   // (15/12) numero e unità uniti da uno spazio che non si spezza
       try {
         const media = j1.volata.fori.reduce((t, f) => t + f.kg, 0) / j1.volata.fori.length;

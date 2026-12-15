@@ -1755,7 +1755,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
-         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, volataDaScena, fraseNessunForoLibero, csvOndaComposita, ritardoScritto, versoDellaScena, numeroDiFile, _sigSpark, _ppvBaseHtml, shade,
+         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, volataDaScena, fraseNessunForoLibero, eAltri, tuttiI, csvOndaComposita, ritardoScritto, versoDellaScena, numeroDiFile, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
          LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
@@ -8812,17 +8812,17 @@ function renderScheda2D(){
     const c=capienzaD2();
     if(!c.fori) return;
     if(!c.verificati){ rows.push(nonCalcolabile('Carica nel foro',
-      'per sapere se la carica entra servono carica, profondità e borraggio del foro, il diametro e la densità dell\'esplosivo: qui ne manca almeno uno per tutti i '+_ricPlur(c.fori,'foro','fori')+'.')); return; }
+      'per sapere se la carica entra servono carica, profondità e borraggio del foro, il diametro e la densità dell\'esplosivo: qui ne manca almeno uno '+tuttiI(c.fori,'foro','fori','per')+'.')); return; }
     const pieno=c.piuPieno, nNo=c.nonEntra.length, nLim=c.alLimite.length;
     const nomeForo=(q)=>'foro '+numeroForo(D2.holes[q.i]||{},q.i);
-    const elenco=(arr)=>arr.slice(0,3).map(q=>nomeForo(q)+': '+capienzaFrase(q,'un foro')).join('; ')+(arr.length>3?'; e altri '+(arr.length-3):'');
+    const elenco=(arr)=>arr.slice(0,3).map(q=>nomeForo(q)+': '+capienzaFrase(q,'un foro')).join('; ')+(arr.length>3?';'+eAltri(arr.length-3):'');
     rows.push({lab:'Carica nel foro',
       valStr:(nNo?nNo+' <span>'+plurale(nNo,'foro','fori')+' in cui non entra</span>':(nLim?nLim+' <span>al limite</span>':gnum(pieno.rapporto*100,0)+' <span>% il più pieno</span>')),
       cls:nNo?'sv-bad':(nLim?'sv-warn':'sv-ok'),
       why:'la carica di ogni foro confrontata con quella che la sua colonna può contenere: carica lineare (dal diametro e dalla densità dell\'esplosivo) per la lunghezza caricabile, cioè profondità più sottoperforazione meno borraggio — coi valori di QUEL foro. '
         +(nNo?'<b>Non entra</b> in '+_ricPlur(nNo,'foro','fori')+' (oltre il '+gnum(MARGINE_CAPIENZA_FORO*100,0)+'% della capienza stimata) — '+elenco(c.nonEntra)+'. Succede dando a un foro una carica troppo grande, ma anche ACCORCIANDO un foro o allungandogli il borraggio senza ridurre la carica. ':'')
         +(nLim?'<b>Al limite</b> '+_ricPlur(nLim,'foro','fori')+' (sopra la capienza stimata, entro il margine) — '+elenco(c.alLimite)+'. ':'')
-        +(!nNo&&!nLim?'Entra in tutti i '+_ricPlur(c.verificati,'foro verificato','fori verificati')+': il più pieno è il '+nomeForo(pieno)+', al '+gnum(pieno.rapporto*100,0)+'% della sua capienza. ':'')
+        +(!nNo&&!nLim?'Entra '+tuttiI(c.verificati,'foro verificato','fori verificati','in')+': il più pieno è il '+nomeForo(pieno)+', al '+gnum(pieno.rapporto*100,0)+'% della sua capienza. ':'')
         +(c.nonVerificabili?'<b>'+_ricPlur(c.nonVerificabili,'foro','fori')+' non verificabili</b>: manca la carica, la profondità o il borraggio, e non contano fra quelli a posto. ':'')
         +'La capienza è una stima (densità di caricamento, diametro reale del foro e cariche spezzate la spostano): va letta come un avviso, non come una misura.'
         +_bottoniFori(c.nonEntra.slice(0,3).concat(c.alLimite.slice(0,3)).map(q=>q.i))});

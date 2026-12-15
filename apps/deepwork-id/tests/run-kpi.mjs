@@ -34410,6 +34410,17 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(E([{}, { seq: null }], [0, 1], 6), "1, 2", "un foro senza sequenza prende la sua posizione, come prima");
     eq([E([], [], 6), E(null, null, 0)], ["", ""], "niente fori: niente testo, non un errore");
     eq(/const _el=\(l\)=>elencoNumeriFori\(D2\.holes, l, 6\);/.test(srcG15), true, "la scheda la usa (6 numeri)");
+    eq(E(H, [0, 1, 2, 3], 3), "1, 5, 8 e un altro", "⛔ (15/12) uno solo fuori dall'elenco: «e un altro», non «e altri 1»");
+  });
+  /* ⛔ 15/12 — le due frasi da uno di Genesi: «e altri 1» in coda agli elenchi tagliati, «tutti i 1 foro» nella scheda */
+  test("⛔ Genesi · `eAltri` e `tuttiI`: «e un altro», «l'unico foro», «nell'unico foro verificato» — e da due in su il plurale", () => {
+    eq([gz15.eAltri(1), gz15.eAltri(2), gz15.eAltri(18)], [" e un altro", " e altri 2", " e altri 18"], "in coda a un elenco tagliato");
+    eq([gz15.tuttiI(1, "foro", "fori"), gz15.tuttiI(1, "foro", "fori", "per"), gz15.tuttiI(1, "foro verificato", "fori verificati", "in")],
+      ["l'unico foro", "per l'unico foro", "nell'unico foro verificato"], "da uno: l'articolo si fonde con la preposizione");
+    eq([gz15.tuttiI(12, "foro", "fori", "per"), gz15.tuttiI(3, "foro verificato", "fori verificati", "in")],
+      ["per tutti i 12 fori", "in tutti i 3 fori verificati"], "da due in su: com'era");
+    ok(/tuttiI\(c\.fori,'foro','fori','per'\)/.test(srcG15) && /tuttiI\(c\.verificati,'foro verificato','fori verificati','in'\)/.test(srcG15)
+      && !/tutti i '\+_ricPlur\(c\./.test(srcG15) && /';'\+eAltri\(arr\.length-3\)/.test(srcG15), "la scheda le usa, e le copie che dicevano «tutti i 1» non ci sono più");
   });
 
   test("Genesi · senzaFrammenti: le isocrone non lasciano pezzetti staccati su una pianta stretta (10/12)", () => {
