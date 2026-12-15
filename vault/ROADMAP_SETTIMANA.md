@@ -4818,6 +4818,12 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — le tre promesse dei ponti sulla Home, verificate dal codice delle altre app: vere tutte e tre** *(15/12)*
+  Dopo la frase falsa sul gestionale, le altre tre della stessa scheda («la manda al registro», «lo manda a Campo»,
+  «arriva a Terra da solo»). Genesi scrive nelle SUE collezioni (`previste`, `piani`, `nuvole`); chi le legge, cercato
+  dal meccanismo (chi apre l'appId `genesi`): Sentinella `orgCollection("previste")` in `sentinella-data.js`, Campo
+  `leggiApp("genesi", "piani")` in `campo-data.js`, Terra `orgCollection("nuvole")` in `terra-data.js`. Nessuna
+  correzione; solo lettura nelle altre app.
 - [x] **Genesi — la Home prometteva uno scambio col gestionale che non esiste: corretta, e decisione 100** *(15/12)*
   Letta la Home con una volata salvata: «Col gestionale **Deepwork** lo scambio resta a file **.volata.json**: esporta da
   qui e importa là, o viceversa», e un bottone «⬆ **Invia a Deepwork**». Misurato sul gestionale (`index.html`): nessun
