@@ -105,8 +105,8 @@ const DIFETTI = [
   ["    provvisoria: st.fonte==='sito' && !!(st.fit && st.fit.avviso==='pochi'),",
    "    provvisoria: false,"],
   // 5 · il ritardo per fila trasformato in zero "misurato" nel report stampabile
-  ["gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila,1)+' ms']",
-   "gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila||0,1)+' ms']"],
+  ["cifreFedeli(D2.ritardo)+' / '+cifreFedeli(D2.ritardoFila)+' ms']",   // 15/12: il foglio scrive i ritardi con le loro cifre
+   "cifreFedeli(D2.ritardo)+' / '+cifreFedeli(D2.ritardoFila||0)+' ms']"],
 ];
 
 const colpiti = new Set();

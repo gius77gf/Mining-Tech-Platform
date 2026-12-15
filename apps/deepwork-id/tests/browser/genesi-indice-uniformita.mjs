@@ -52,7 +52,7 @@ const DIFETTI = [
   /* 06/12: la ragione passa da `conCausaCarica` (la carica automatica nomina il campo vero), il ripiego sull'indice è lo stesso */
   [MODULO, `_cF=conCausaCarica(_fk.che||_ind.che, _fk.come||_ind.come, _auto)`, `_cF=conCausaCarica(_fk.che, _fk.come, _auto)`],
   /* le due righe dei DATI DI PROGETTO che stampavano uno zero al posto di un valore illeggibile */
-  [MODULO, `gnum(_seAssenteZero(D2.sub),1)`, `gnum(D2.sub||0,1)`],
+  [MODULO, `cifreFedeli(_seAssenteZero(D2.sub))`, `cifreFedeli(D2.sub||0)`],   // 15/12: il foglio scrive i parametri con le loro cifre
   [MODULO, `_inclFoglio(_seAssenteZero(D2.incl))`, `_inclFoglio(D2.incl||0)`],   // 02/12: la riga passa da `_inclFoglio`
   /* la riconciliazione che decide sulla bandiera della curva invece che sulla mediana che usa */
   [PAGINA, `+(prev.x50===null?'<div id="ric-x50-manca"`, `+(!k.fragCalcolabile?'<div id="ric-x50-manca"`],

@@ -46271,6 +46271,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const titoli = (doc) => [...doc.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
     const testo = (doc) => doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
     const d = fa({}), doc = genesi.foglioReportVolata(d, DA(d, {})), S = sezioni(doc);
+    /* ⏱️ 15/12 — il foglio che si porta in cava ripete i parametri di progetto con le LORO cifre: una maglia 3,25 × 3,75
+       usciva «3,3 × 3,8 m», il borraggio 2,25 «2,3 m», la sottoperforazione 0,85 «0,9 m» — numeri che chi perfora legge. */
+    { const dF = fa({ B: 3.25, S: 3.75, stem: 2.25, sub: 0.85, prof: 10.25, kg: 58.25, ritardo: 17.5 }), SF = sezioni(genesi.foglioReportVolata(dF, DA(dF, {})));
+      eq([SF["Geometria"]["Maglia (spalla × interasse)"], SF["Geometria"]["Profondità / sottoperf."], SF["Geometria"]["Borraggio"], SF["Carica &amp; sequenza"]["Carica per foro"], SF["Carica &amp; sequenza"]["Ritardo foro / fila"]],
+        ["3,25 × 3,75 m", "10,25 / 0,85 m", "2,25 m", "58,25 kg", "17,5 / 100 ms"], "⛔ i parametri di progetto sul foglio sono quelli scritti, non arrotondati");
+      eq([S["Geometria"]["Maglia (spalla × interasse)"], S["Geometria"]["Profondità / sottoperf."], S["Geometria"]["Borraggio"], S["Carica &amp; sequenza"]["Carica per foro"]],
+        ["3,0 × 3,5 m", "10 / 0,9 m", "2,2 m", "58 kg"], "e i valori tondi restano come prima"); }
     /* 04/12 — il foglio dice i fori che escono dalla parete, con la stessa decisione della scheda (`foriFuoriParete`) */
     { const dS = fa({}, (x) => { x.holes[1].incl = 20; }), docS = genesi.foglioReportVolata(dS, DA(dS, {}));
       ok(!/escono? dalla parete/.test(doc) && /<b>⚠ 1 foro esce dalla parete<\/b> \(n\. 2\)/.test(docS) && docS.indexOf('class="avv"') < docS.indexOf("<h2>Geometria</h2>"),

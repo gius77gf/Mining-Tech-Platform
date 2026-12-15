@@ -4936,6 +4936,17 @@
   un decimale, come la carica scritta accanto), e borraggio e profondità ripetuti con le loro cifre anche lì e nella
   legenda dei raggi X del 3D. Letto nel browser: «(Ø102 mm, 10,0 m, borraggio 2,2 m) contiene al massimo 58,0 kg/foro».
   Sei banchi che aprono quelle finestre girati su una copia: tutti verdi. Funzioni 359/359.
+- [x] **Genesi — il foglio che si porta in cava scriveva i parametri di progetto arrotondati** *(15/12)* ⛔
+  Composti tutti i 212 documenti di Genesi con una volata a due decimali (spalla 3,25, interasse 3,75, borraggio 2,25,
+  sottoperforazione 0,85, profondità 10,25, carica 58,25): il **foglio stampabile** scriveva «Maglia **3,3 × 3,8** m»,
+  «10,3 / **0,9** m», «Borraggio **2,3** m», «Carica per foro **58,3** kg» — **189** punti in 56 fogli. È il foglio che
+  legge chi perfora e carica: 5 cm di spalla, 5 di borraggio e 5 di sottoperforazione persi per arrotondamento. Ora
+  `cifreFedeli` su maglia, profondità, sottoperforazione, borraggio, carica, ritardi, borraggio tra deck e il «gradone
+  di» dell'avviso sul piede; i valori tondi escono **identici a prima** («3,0 × 3,5 m», «10 / 0,9 m»). Stessa cosa
+  nella riga in alto del 3D («maglia 3,3×3,8»). Ricontati: **16** punti rimasti, tutti valori **calcolati** (la MIC,
+  una somma; il fondo del foro inclinato) o una maglia scritta a mano nei dati della prova del confronto A/B. Prova
+  node nel test del foglio, con controprova (rimesso il borraggio arrotondato: cade). Due iniezioni riancorate
+  (`genesi-indice-uniformita`, `genesi-numeri-tranquilli`): banchi e controprove verdi su copia. Giro 47/47.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
