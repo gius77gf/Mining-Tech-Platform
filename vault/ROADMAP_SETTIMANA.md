@@ -4802,6 +4802,15 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — con la norma assente il CSV della scheda scriveva la cella «' @ 25 Hz»** *(15/12)*
+  Trovato svuotando un campo per volta e confrontando il CSV della scheda col file sano. `normaPpvLab` di una norma che
+  non c'è è la stringa vuota, quindi `normaConFrequenza` componeva « @ 25 Hz» — e `csvCell`, giustamente, metteva
+  l'apostrofo davanti alla chiocciola contro le formule. Adesso il nome che manca si dice come la frequenza che manca:
+  «norma non indicata @ 25 Hz», e la stessa funzione scrive anche il foglio stampabile. `normaPpvLab` non è toccata
+  (il suo vuoto lo legge chi manda la volata a Sentinella). Prova allargata (nessuna prova in più), controprova: cade.
+  Nella stessa sonda, i prezzi vuoti che contano zero nel costo sono una scelta dichiarata nel modulo («un prezzo non
+  inserito è "non lo addebito"»): lasciati com'erano.
+
 - [x] **Genesi — il foglio stampabile scriveva «UCS 0 MPa» accanto a previsioni fatte con 100: adesso dice la roccia che il conto ha usato** *(14/12)*
   Trovato svuotando un campo per volta e leggendo che cosa restava sulla scheda e sul foglio. Il conto, con la
   resistenza della roccia vuota o a zero, usa quella della litologia scelta (100 MPa sul calcare): è la regola di

@@ -324,9 +324,14 @@ export function ppvSenzaDistanza(d){
    ⛔ NESSUNA SOGLIA È TOCCATA: `ppvLimit` continua a decidere sul numero VERO,
    non su questa stringa. Quello che cambia è che la stringa smette di dire un
    numero diverso da quello con cui la soglia è stata scelta. */
+/* ⏱️ 15/12 — E LA NORMA ASSENTE FACEVA LO STESSO CON L'ALTRA METÀ: `normaPpvLab(null)` è la stringa vuota, e il CSV
+   della scheda scriveva la cella «' @ 25 Hz» — la chiocciola in testa, e `csvCell` (giustamente) ci mette davanti
+   l'apostrofo contro le formule. Il nome che manca si dice come la frequenza che manca: «norma non indicata». Solo qui:
+   `normaPpvLab` resta com'è, perché il suo vuoto lo legge anche chi manda la volata a Sentinella. */
 export function normaConFrequenza(norma, f){
   const x = (f === null || f === undefined || String(f).trim() === '') ? NaN : +f;
-  return normaPpvLab(norma) + (Number.isFinite(x) ? ' @ ' + gnum(x, 2) + ' Hz' : ' @ frequenza non indicata');
+  const nome = String(normaPpvLab(norma)).trim() === '' ? 'norma non indicata' : normaPpvLab(norma);
+  return nome + (Number.isFinite(x) ? ' @ ' + gnum(x, 2) + ' Hz' : ' @ frequenza non indicata');
 }
 
 /* Sovrappressione d'aria (airblast) al recettore, in dB(L): scala cube-root

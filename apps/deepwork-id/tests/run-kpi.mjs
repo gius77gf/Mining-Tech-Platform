@@ -34756,6 +34756,10 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* ⚠️ e il codice sconosciuto continua a essere RIPETUTO, non battezzato:
        è la regola già pagata sulla seconda tabella delle norme */
     eq(gz16.normaConFrequenza("boh", 25), "boh @ 25 Hz", "una norma non riconosciuta si ripete, non prende il nome della DIN residenziale");
+    /* ⏱️ 15/12: e la norma ASSENTE si dice come la frequenza assente — prima la cella del CSV era «' @ 25 Hz» */
+    eq([null, undefined, "", "  "].map((n) => gz16.normaConFrequenza(n, 25)).concat(gz16.normaConFrequenza(null, null)),
+      ["norma non indicata @ 25 Hz", "norma non indicata @ 25 Hz", "norma non indicata @ 25 Hz", "norma non indicata @ 25 Hz", "norma non indicata @ frequenza non indicata"],
+      "⛔ una norma che non c'è non lascia la chiocciola in testa alla cella: si dice «norma non indicata»");
     /* ⛔ e la SOGLIA non c'entra: `ppvLimit` risponde già `null` da sé, e
        questa funzione non la sfiora */
     eq(gz16.ppvLimit("din-res", null), null, "la soglia di una frequenza assente resta `null`, come prima");
