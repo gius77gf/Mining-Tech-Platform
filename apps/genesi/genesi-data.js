@@ -9061,12 +9061,16 @@ export function trattiScalati(tratti, fattore){
    1000 «×1.000,00»; e l'angolo 90 «90,0°». Cioè il messaggio diceva un fattore DIVERSO da quello applicato, proprio
    nel caso d'uso del bottone (correggere l'unità di un rilievo). Si scrive con le cifre che servono a ritrovare il
    numero uguale (`decimaliFedeli`, fino a sei). E con un tratto solo «attorno al LORO centro» → «al suo». */
+/* ⏱️ 15/12 — un numero che l'utente ha SCRITTO, ripetuto in una frase, si ripete con le sue cifre: né arrotondato (la
+   spalla 3,25 diventava «3,3 m di progetto» nella riga della precisione di perforazione) né allungato (l'errore al
+   colletto 0,05 diventava «0,050 m»). `min` sono i decimali che si vogliono comunque (3 → «3,0»). */
+export function cifreFedeli(v, min, max){ return gfix(v, decimaliFedeli(v, min || 0, max === undefined ? 3 : max)); }
 export function fraseTrattiRuotati(n, gradi){
-  return conta(n, 'tratto ruotato', 'tratti ruotati') + ' di ' + gfix(gradi, decimaliFedeli(gradi, 0, 6)) + '° attorno al '
+  return conta(n, 'tratto ruotato', 'tratti ruotati') + ' di ' + cifreFedeli(gradi, 0, 6) + '° attorno al '
     + (n === 1 ? 'suo' : 'loro') + ' centro — fori, fronte e piede non sono toccati';
 }
 export function fraseTrattiScalati(n, fattore){
-  return conta(n, 'tratto scalato', 'tratti scalati') + ' di ×' + gfix(fattore, decimaliFedeli(fattore, 0, 6))
+  return conta(n, 'tratto scalato', 'tratti scalati') + ' di ×' + cifreFedeli(fattore, 0, 6)
     + ' dall\'origine — fori, fronte e piede non sono toccati';
 }
 

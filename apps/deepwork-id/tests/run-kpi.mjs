@@ -50163,6 +50163,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes("toast(fraseTrattiRuotati(D2.tratti.length, gradi));") && pag.includes("toast(fraseTrattiScalati(D2.tratti.length, fattore));")
       && !/tratti ruotati'\)\+' di '\+fmtMs/.test(pag), "la pagina dice le due frasi del modulo, non la copia con fmtMs/fmtKg");
   });
+  test("Genesi · `cifreFedeli` ripete un numero scritto con le sue cifre: la spalla 3,25 non è «3,3», 0,05 non è «0,050»", () => {
+    const F = genesi.cifreFedeli;
+    eq([F(3.25, 1), F(3, 1), F(0.05, 1), F(0.15, 1), F(2.25, 1), F(2.5, 1), F(0.3048, 0, 6), F(1000, 0)], ["3,25", "3,0", "0,05", "0,15", "2,25", "2,5", "0,3048", "1.000"]);
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("dal punto segnato ('+cifreFedeli(D2.errColl,1)+' m)") && pag.includes("asse ('+cifreFedeli(D2.dev,1)+'% della lunghezza)")
+      && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
+  });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];
     eq(genesi.trattiScalati(T, 1), T);

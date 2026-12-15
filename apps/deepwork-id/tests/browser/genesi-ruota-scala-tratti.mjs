@@ -37,7 +37,7 @@ const DIFETTI = [
    `const mostraRuota = D2.tool==='tratto' && D2.tratti.length>0;`],
   /* ⏱️ 15/12 — il messaggio di «Scala tratti» scritto coi decimali fissi di `fmtKg`: 0,3048 diventava «×0,30».
      Il terzo elemento è il file su cui si applica: la frase vive nel modulo. */
-  [`gfix(fattore, decimaliFedeli(fattore, 0, 6))`, `gfix(fattore, fattore<0.1?3:2)`, "apps/genesi/genesi-data.js"],
+  [`' di ×' + cifreFedeli(fattore, 0, 6)`, `' di ×' + gfix(fattore, fattore<0.1?3:2)`, "apps/genesi/genesi-data.js"],
 ];
 
 const colpiti = new Set();
