@@ -4744,7 +4744,12 @@ $('meshIn').onchange = e=>{ if(e.target.files[0]) loadFrontMeshFile(e.target.fil
    PERCENTUALE. Due mani sulla stessa variabile darebbero due posizioni
    diverse per lo stesso puntatore. Quale delle due tenere è una domanda di
    colore, e sta nell'unità B. */
-dwUiAggancia({ alone: '.hg-item' });
+/* ⏱️ 15/12 — LA FASCIA «SEI SENZA RETE» SOLO DOVE È VERA. Il condiviso la monta in ogni app, e dice «Quello che scrivi
+   adesso NON viene salvato». Sul dispositivo Genesi salva nel browser anche senza rete: misurato, rete staccata, «✓ Volata
+   salvata» e il salvataggio passato da 0 a 1.218 caratteri sotto quella fascia. Cioè la fascia diceva il falso, nel verso
+   che spaventa. Nell'organizzazione (`GDB.mode === 'live'`) i dati vanno su Firestore e senza rete il salvataggio può non
+   riuscire: lì la fascia resta. */
+dwUiAggancia({ alone: '.hg-item', senzaRete: GDB.mode === 'live' });
 /* ⛔ 10/12 — LE SEI FINESTRE DI GENESI NON SI CHIUDEVANO NÉ CON ESC NÉ COL TOCCO FUORI. Il condiviso (`dwUiAggancia`)
    guarda solo `#modal`; le finestre di Genesi sono `.gmodal` (confronto A/B, riconciliazione, Signature-hole, misura
    dalla foto, legge di sito, volata per Sentinella) e ognuna si chiudeva SOLO col suo «Chiudi». Misurato su tutte e

@@ -50178,6 +50178,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
   });
+  test("⛔ Genesi · la fascia «sei senza rete» solo nell'organizzazione: sul dispositivo Genesi salva anche senza rete (15/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("dwUiAggancia({ alone: '.hg-item', senzaRete: GDB.mode === 'live' });") && (pag.match(/dwUiAggancia\(/g) || []).length === 1,
+      "Genesi monta la fascia solo quando i dati vanno nell'organizzazione");
+    ok(/mode: "live"/.test(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8")), "e «live» è davvero il nome del modo organizzazione nel modulo");
+  });
   test("⛔ Genesi · ogni bottone ha un nome a parole, e ogni etichetta si lega al suo campo (15/12)", () => {
     /* misurato nel browser il 15/12: le tendine «Esplosivo» e «Innesco» stavano in un <label> che conteneva anche il
        bottone ⓘ — e un <label> senza `for` si lega al PRIMO controllo che contiene, cioè al bottone. La tendina restava
