@@ -5136,11 +5136,32 @@ export function riepilogoPontiGenesi(dati) {
    fattore roccia pieno, calcolato su un campo rovinato. Adesso un valore SCRITTO e illeggibile dà NaN — quello che
    già dava la resistenza illeggibile — e chi legge A lo dice «non calcolabile». Assente, vuoto e zero valgono
    ancora «quello della litologia», com'era: l'aritmetica sui numeri non cambia di una cifra. */
-const _sceltaRoccia = (v, catalogo) => (v === undefined || v === null || v === '' || v === 0 || (typeof v === 'number' && Number.isNaN(v))) ? catalogo : +v;
+const _vuotoRoccia = (v) => v === undefined || v === null || v === '' || v === 0 || (typeof v === 'number' && Number.isNaN(v));
+const _sceltaRoccia = (v, catalogo) => _vuotoRoccia(v) ? catalogo : +v;
+/* ⏱️ 14/12 — QUALE ROCCIA HA USATO IL CONTO, DETTO DA CHI LO FA. Il foglio stampabile scriveva «UCS — MPa» col campo
+   vuoto e **«UCS 0 MPa»** col campo a zero, mentre le previsioni dello stesso foglio partivano dai **100 MPa** della
+   litologia (vuoto e zero valgono «quella della litologia», qui sopra); e la scheda scriveva «fratturazione null» con la
+   fratturazione assente, che il conto legge come «media» (`||1` è il moltiplicatore della media). Nessun numero cambia:
+   cambia che il foglio e la scheda dicono il valore che il conto ha davvero usato, e da dove viene. */
+const FRATTURAZIONI = ['fessurata', 'media', 'compatta'];
+export function rocciaUsata(roccia, scelte){
+  const r = roccia || {}, D2 = scelte || {}, fratOk = FRATTURAZIONI.includes(D2.frat);
+  return { ucs:_sceltaRoccia(D2.ucs, r.ucs), eMod:_sceltaRoccia(D2.eMod, r.eMod),
+    ucsDaLitologia:_vuotoRoccia(D2.ucs), eModDaLitologia:_vuotoRoccia(D2.eMod),
+    frat:fratOk ? D2.frat : 'media', fratNonIndicata:!fratOk };
+}
+/* la stessa cosa scritta per chi legge: «100 MPa (quella della litologia: il campo è vuoto)» */
+export function testoRocciaUsata(u){
+  const val = (v, unita, daLit) => (typeof v === 'number' && Number.isFinite(v))
+    ? (v.toLocaleString('it-IT', { maximumFractionDigits:0, useGrouping:false }) + ' ' + unita + (daLit ? ' (quella della litologia: il campo è vuoto)' : ''))
+    : (daLit ? 'non indicata (la litologia non la porta)' : 'non si legge');
+  return { ucs:val(u.ucs, 'MPa', u.ucsDaLitologia), eMod:val(u.eMod, 'GPa', u.eModDaLitologia),
+    frat:u.frat + (u.fratNonIndicata ? ' (non indicata: il conto usa «media»)' : '') };
+}
 export function fattoreRoccia(roccia, scelte){
-  const r=roccia||{}, D2=scelte||{};
-  const rho=(r.rho||2.6)*1000, ucs=_sceltaRoccia(D2.ucs, r.ucs), E=_sceltaRoccia(D2.eMod, r.eMod);
-  const mul={fessurata:0.55,media:1,compatta:1.35}[D2.frat]||1;
+  const r=roccia||{}, D2=scelte||{}, _u=rocciaUsata(r, D2);
+  const rho=(r.rho||2.6)*1000, ucs=_u.ucs, E=_u.eMod;
+  const mul={fessurata:0.55,media:1,compatta:1.35}[_u.frat];
   const RDI=0.025*rho-50, HF=(Number.isNaN(E)||Number.isNaN(ucs)) ? NaN : (E<50?E/3:ucs/5), JF=(r.jcf||1)*((r.jps||50)*mul+(r.jpa||30));
   const A=Math.max(1,Math.min(16, 0.06*((r.rmd||20)+JF+RDI+HF)));
   return { A:+A.toFixed(1), BI:Math.round(A/0.06), RDI:Math.round(RDI), HF:Math.round(HF), JF:Math.round(JF) };
@@ -6459,6 +6480,7 @@ export function foglioReportVolata(progetto, daPagina){
   /* e le cariche nel tempo: una barra per ogni istante in cui parte un foro, alta quanto i chili che partono
      negli 8 ms da lì. La più alta È la MIC (stesse finestre di `micFinestra`), non una sua stima. */
   const _rTempi=diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_rLarga });
+  const _rTr=testoRocciaUsata(rocciaUsata(R, D2));   // la roccia che il conto ha usato, non il campo com'è scritto
   const body=
     (_rPianta ? '<h2>Pianta della volata</h2>'+_rPianta : '')
    +_fuoriSez
@@ -6466,7 +6488,7 @@ export function foglioReportVolata(progetto, daPagina){
    +sec('Carica & sequenza',[['Esplosivo',esc(E.nome||D2.esplosivo)],['Carica per foro',gnum(D2.kg,1)+' kg'+_fpNota('kg',true)],['Carica totale',nc(kgTot,gnum(kgTot,0)+' kg')],['Consumo specifico (powder factor)',nc(k.pf,gfix(k.pf,2)+' kg/m³')],['Innesco',esc(I.nome||D2.innesco)],['Sequenza',esc(seqL)],['Ritardo foro / fila',gnum(D2.ritardo,1)+' / '+gnum(D2.ritardoFila,1)+' ms']].concat((D2.decks||1)>1?[['Decking',gnum(D2.decks,0)+' cariche/foro (~'+gnum(_kgPerDeck(D2.kg,D2.decks),0)+' kg/deck, borraggio tra deck '+gnum(D2.deckStem,1)+' m)']]:[]))
    +(_rTempi ? '<h2>Cariche nel tempo</h2>'+_rTempi : '')
    +_fpSez
-   +sec('Roccia',[['Litologia',esc(R.nome||D2.roccia)],['UCS',gnum(D2.ucs,0)+' MPa'],['Fratturazione',esc(D2.frat)],['Fori bagnati',D2.bagnato?'sì':'no']])
+   +sec('Roccia',[['Litologia',esc(R.nome||D2.roccia)],['UCS',esc(_rTr.ucs)],['Fratturazione',esc(_rTr.frat)],['Fori bagnati',D2.bagnato?'sì':'no']])
    +sec('Previsioni (PREVISTO — non misura)',[['Frammentazione x20 / x50 / x80',
         /* ⛔ IL FOGLIO CHE SI PORTA IN CAVA SCRIVEVA «45 / 97 / 173 cm» su una
            volata di cui nessuno aveva letto la carica: tre numeri buoni da

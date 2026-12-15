@@ -1754,7 +1754,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, bloccoSulBordo, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
-         unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto,
+         unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
@@ -8982,7 +8982,7 @@ function renderScheda2D(){
   rows.push({lab:'Direzione cumulo',valStr:(_mk.phiDeg>0?'~'+_mk.phiDeg+'° ':'')+'<span>'+(_mk.seq==='diagonale'?'↗ asimmetrico':'↑ simmetrico')+'</span>',cls:'sv-info',
     why:_mk.dirTxt+'. Burden effettivo Be '+gfix(_mk.Be,1)+' m (angolo isocrono '+gnum(_mk.theta,0)+'°); spread laterale '+_mk.spreadLat+'.'});
   }
-  const _rk=selRoccia(), _rf=rockFactorA(), _A=_rf.A, _cb=classeBrillabilita(_A), _rfNo=fattoreRocciaSenzaConto(_rk, D2)||{che:'il fattore roccia non è un numero', come:'Controlla i parametri della roccia.'}, _RWS0=(selEsplosivo()||{}).rws_pct||100, _RWS=Math.max(8,_RWS0*(1-_penE));
+  const _rk=selRoccia(), _rkT=testoRocciaUsata(rocciaUsata(_rk, D2)), _rf=rockFactorA(), _A=_rf.A, _cb=classeBrillabilita(_A), _rfNo=fattoreRocciaSenzaConto(_rk, D2)||{che:'il fattore roccia non è un numero', come:'Controlla i parametri della roccia.'}, _RWS0=(selEsplosivo()||{}).rws_pct||100, _RWS=Math.max(8,_RWS0*(1-_penE));
   /* ⚠️ QUESTA RIGA SCRIVEVA `0.633` DOVE LE ALTRE TRE COPIE SCRIVONO `19/30`
      (0,6333…): una divergenza da 1,00005 su x50, cioè zero centimetri
      arrotondati — e la prova che due copie della stessa formula si scostano
@@ -8999,7 +8999,7 @@ function renderScheda2D(){
   const _sc=scatterDellaVolata(D2), _sd=_sc.ms, _Rs=_sc.quota;   // scatter: unica formula, condivisa col relief per foro; `null` quando non si conta
   rows.push(!_cb.calcolabile ? nonCalcolabile('Brillabilità (BI/A)', _rfNo.che+'. '+_rfNo.come)
    : {lab:'Brillabilità (BI/A)',valStr:gfix(_A,1)+' <span>A · BI '+gnum(_rf.BI,0)+'</span>',cls:_cb.cls,
-    why:'rock factor A=0,06·(RMD+JF+RDI+HF) (Lilly/Cunningham): '+_rk.nome+', UCS '+(D2.ucs||_rk.ucs)+' MPa, E '+(D2.eMod||_rk.eMod)+' GPa, fratturazione '+D2.frat+'. RDI '+_rf.RDI+', HF '+_rf.HF+', JF '+_rf.JF+'. '+({facile:'roccia facile: frammenta bene con PF moderato.',media:'brillabilità media: cura PF e timing per evitare oversize.',dura:'roccia dura/massiccia: serve PF alto, Ø piccolo o esplosivo ad alta VOD.'})[_cb.chiave]});
+    why:'rock factor A=0,06·(RMD+JF+RDI+HF) (Lilly/Cunningham): '+_rk.nome+', UCS '+_rkT.ucs+', E '+_rkT.eMod+', fratturazione '+_rkT.frat+'. RDI '+_rf.RDI+', HF '+_rf.HF+', JF '+_rf.JF+'. '+({facile:'roccia facile: frammenta bene con PF moderato.',media:'brillabilità media: cura PF e timing per evitare oversize.',dura:'roccia dura/massiccia: serve PF alto, Ø piccolo o esplosivo ad alta VOD.'})[_cb.chiave]});
   rows.push(_x50===null
     ? nonCalcolabile('X50 prevista', _fg.che+'. '+_fg.come)
     : {lab:'X50 prevista',valStr:Math.round(_x50)+' <span>cm</span>'+(_penE>0?' <span>↑bagnato</span>':'')+(_nPropri?' <span id="x50-foro-tipo">foro tipo</span>':''),cls:'sv-info',

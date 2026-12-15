@@ -37,7 +37,7 @@ const DIFETTI = [
   [PAGINA, `const _senzaBD=volataSenzaValori({B:D2.B, diam:D2.diam});`, `const _senzaBD=volataSenzaValori({B:D2.B});`],
   [PAGINA, `Ø '+gnum(Dmm,0)+' mm).'`, `Ø '+Dmm+' mm).'`],
   [MODULO, `  if (typeof A !== 'number' || !Number.isFinite(A)) return { calcolabile:false, chiave:null, nome:'', pf:null, cls:null };\n`, ``],
-  [MODULO, `ucs=_sceltaRoccia(D2.ucs, r.ucs), E=_sceltaRoccia(D2.eMod, r.eMod);`, `ucs=D2.ucs||r.ucs, E=D2.eMod||r.eMod;`],
+  [MODULO, `ucs:_sceltaRoccia(D2.ucs, r.ucs), eMod:_sceltaRoccia(D2.eMod, r.eMod),`, `ucs:D2.ucs||r.ucs, eMod:D2.eMod||r.eMod,`],   // ⏱️ 14/12: la scelta sta in `rocciaUsata`, che `fattoreRoccia` legge
   [MODULO, `HF=(Number.isNaN(E)||Number.isNaN(ucs)) ? NaN : (E<50?E/3:ucs/5),`, `HF=E<50?E/3:ucs/5,`],
 ];
 const colpiti = new Set();

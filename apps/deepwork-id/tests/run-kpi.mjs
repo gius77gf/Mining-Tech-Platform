@@ -27438,6 +27438,43 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(pag.includes("' m/s, α '+gnum(_mk.alfaDeg,0)+'°, quota di partenza H/2)'") && !pag.includes("α 42°"), "la riga della scheda lo legge dal conto");
   });
 
+  test("⛔ Genesi · rocciaUsata: il foglio e la scheda dicono la roccia che il conto ha usato, non il campo com'è scritto", () => {
+    /* ⏱️ 14/12 — il foglio stampabile scriveva «UCS — MPa» col campo vuoto e «UCS 0 MPa» col campo a zero, mentre le
+       previsioni sullo stesso foglio partivano dai 100 MPa della litologia; la scheda scriveva «fratturazione null». */
+    const CAT = { nome: "Calcare", rho: 2.6, ucs: 100, eMod: 55 };
+    const u = (q) => genesi.rocciaUsata(CAT, q);
+    eq([u({}).ucs, u({}).ucsDaLitologia, u({ ucs: 0 }).ucs, u({ ucs: 0 }).ucsDaLitologia, u({ ucs: "" }).ucs, u({ ucs: 150 }).ucs, u({ ucs: 150 }).ucsDaLitologia],
+      [100, true, 100, true, 100, 150, false], "vuoto, zero e stringa vuota valgono «quella della litologia», com'era; un valore scritto vale sé stesso");
+    eq([Number.isNaN(u({ ucs: "abc" }).ucs), u({ ucs: "abc" }).ucsDaLitologia], [true, false], "⛔ un valore SCRITTO e illeggibile non torna alla litologia: resta illeggibile");
+    eq([u({}).frat, u({}).fratNonIndicata, u({ frat: "xyz" }).frat, u({ frat: "xyz" }).fratNonIndicata, u({ frat: "compatta" }).frat, u({ frat: "compatta" }).fratNonIndicata],
+      ["media", true, "media", true, "compatta", false], "la fratturazione assente o sconosciuta è letta «media» — ed è DETTO che non era indicata");
+    const T = genesi.testoRocciaUsata;
+    eq([T(u({})).ucs, T(u({ ucs: 150 })).ucs, T(u({ ucs: "abc" })).ucs, T(genesi.rocciaUsata({ nome: "x" }, {})).ucs, T(u({})).eMod, T(u({})).frat, T(u({ frat: "media" })).frat],
+      ["100 MPa (quella della litologia: il campo è vuoto)", "150 MPa", "non si legge", "non indicata (la litologia non la porta)", "55 GPa (quella della litologia: il campo è vuoto)", "media (non indicata: il conto usa «media»)", "media"],
+      "⛔ il testo dice il valore USATO e da dove viene: mai «—» accanto a un conto che un numero ce l'ha");
+    /* il conto non cambia di una cifra: la fratturazione assente o sconosciuta valeva già il moltiplicatore della media */
+    const A = (q) => genesi.fattoreRoccia(CAT, q).A;
+    eq([A({}), A({ frat: "xyz" }), A({ frat: "fessurata" }) !== A({ frat: "media" }), A({ ucs: 0, frat: "media" })], [A({ frat: "media" }), A({ frat: "media" }), true, A({ ucs: 100, frat: "media" })],
+      "il fattore roccia resta quello di prima: assente = media, zero = litologia");
+    /* il foglio stampabile, composto dal modulo */
+    const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9,
+      esplosivo: "anfo-standard", innesco: "nonel", roccia: "calcare", frat: "media", bagnato: false, ucs: 100, recNorma: "din-res", recFreq: 25, recDist: 300, cPerf: 8, cExpl: 1.5, cInnesco: 12, valMat: 0 };
+    const riga = (q) => { const d = { ...P, ...q }; d.holes = genesi.generaMaglia(d.B, d.S, d.file, d.perRow, d.bf, d.stagger); genesi.sequenzaSuMaglia(d.holes, d.ritardo, d.ritardoFila, d.S, d.dir, d.sequenza);
+      const doc = genesi.foglioReportVolata(d, { k: { pf: 0.55, x20: 13, x50: 28, x80: 50, fragCalcolabile: true, ppv: 11, lim: 15, fly: 101, flyMezzi: 202, flyPersone: 404, flyCalcolabile: true, presplit: false },
+        E: { nome: "ANFO" }, I: { nome: "Nonel" }, R: CAT, mic: { calcolabile: true, mic: genesi.micFinestra(d.holes, d.kg), sd: 27.9, db: 129, distLeggibile: true, chi: "" }, sito: { K: 1906, beta: 1.55 }, larghezza: 680, campo: null, generato: "x" });
+      const t = doc.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "), i = t.indexOf("Roccia Litologia");
+      if (i < 0) throw new Error("il foglio non ha più la sezione Roccia: la prova non guarderebbe niente");
+      return t.slice(i, t.indexOf("Fori bagnati", i)); };
+    eq([riga({}), riga({ ucs: 0 }), riga({ ucs: null, frat: null }), riga({ ucs: 150, frat: "compatta" })],
+      ["Roccia Litologia Calcare UCS 100 MPa Fratturazione media ",
+       "Roccia Litologia Calcare UCS 100 MPa (quella della litologia: il campo è vuoto) Fratturazione media ",
+       "Roccia Litologia Calcare UCS 100 MPa (quella della litologia: il campo è vuoto) Fratturazione media (non indicata: il conto usa «media») ",
+       "Roccia Litologia Calcare UCS 150 MPa Fratturazione compatta "],
+      "⛔ il foglio che si porta in cava: niente «UCS 0 MPa» accanto a previsioni fatte con 100, niente «UCS — MPa», niente fratturazione vuota");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    eq([/_rkT=testoRocciaUsata\(rocciaUsata\(_rk, D2\)\)/.test(pag), /UCS '\+\(D2\.ucs\|\|/.test(pag), /fratturazione '\+D2\.frat/.test(pag)], [true, false, false],
+      "⛔ e la scheda nella pagina legge la stessa funzione: non c'è più una seconda copia che scrive il campo com'è");
+  });
   test("Genesi · G7b `spostamentoNelMondo`: ripetibile, limitato e continuo — la parete e le bocche dei fori combaciano", () => {
     /* salita dalla pagina il 14/12. È la funzione che increspa i pannelli del fronte E che dice alle bocche dei fori
        dove sta la superficie: se due chiamate sullo stesso punto non coincidessero, la bocca galleggerebbe o
@@ -38893,7 +38930,12 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
     const MODULO_G = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8");
     /* ⏱️ 14/12: le due mappe della pagina (scheda e 3D) erano la stessa, ricopiata: adesso sono UNA costante del modulo,
        `BLOCCO_IN_SITU`, letta da `parametriSwebrec` — e la si cerca per nome, perché non è più indicizzata su `D2.frat` */
-    const mappe = [...CODICE_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g), ...MODULO_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g),
+    /* ⏱️ 14/12: `fattoreRoccia` indicizza su `_u.frat`, la fratturazione che `rocciaUsata` dichiara di aver usato (una voce
+       sconosciuta vale «media» ed è DETTO): la si cerca con tutt'e due i nomi, e l'elenco `FRATTURAZIONI` che decide «conosciuta»
+       deve essere quello della tendina — se no una voce nuova finirebbe letta «media» con la scritta «non indicata». */
+    const fr = /const FRATTURAZIONI = \[([^\]]*)\]/.exec(MODULO_G);
+    eq(fr ? [...fr[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : null, voci, "l'elenco delle fratturazioni conosciute del modulo è quello della tendina");
+    const mappe = [...CODICE_G.matchAll(/\{([^{}]*)\}\s*\[\s*D2\.frat\s*\]/g), ...MODULO_G.matchAll(/\{([^{}]*)\}\s*\[\s*(?:D2|_u)\.frat\s*\]/g),
                    ...MODULO_G.matchAll(/export const BLOCCO_IN_SITU = \{([^{}]*)\}/g)];
     eq(mappe.length, 2, "le mappe sulla fratturazione sono due, tutt'e due nel modulo: `fattoreRoccia` e `BLOCCO_IN_SITU` (il denominatore: se ne nasce una terza, cade qui)");
     mappe.forEach((m, i) => {
@@ -38941,7 +38983,8 @@ test("frasePersi · ⚠️ NIENTE `esc()`: la frase esce come l'utente l'ha scri
        esserci più (una seconda copia sarebbe la copia debole). */
     /* ⏱️ 28/11: la lettura passa da `_sceltaRoccia(D2.ucs, r.ucs)` — vuoto, assente e zero valgono ancora la roccia
        scelta; in più una PAROLA nel campo non viene più tenuta per buona. */
-    eq(/ucs=_sceltaRoccia\(D2\.ucs, r\.ucs\)/.test(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8")), true,
+    /* ⏱️ 14/12: e la scelta la fa `rocciaUsata`, che la dice anche al foglio e alla scheda; `fattoreRoccia` ne legge il risultato */
+    eq(/ucs:_sceltaRoccia\(D2\.ucs, r\.ucs\)/.test(_corpoDelModulo("rocciaUsata")) && /ucs=_u\.ucs/.test(_corpoDelModulo("fattoreRoccia")), true,
       "e `fattoreRoccia` (l'ex `rockFactorA`, salita nel modulo) legge anche lei l'UCS della roccia scelta quando il campo è vuoto: le tre letture dicono la stessa cosa");
     eq(/ucs=D2\.ucs\|\|r\.ucs/.test(CODICE_G), false, "e nella pagina quella riga non c'è più: il conto vive in un posto solo");
     /* IL VERSO, con l'aritmetica della formula (kf entra al QUADRATO in
