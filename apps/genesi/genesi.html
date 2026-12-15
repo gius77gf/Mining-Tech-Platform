@@ -2786,9 +2786,9 @@ function xrayLegSync(){
        porta dietro. La convenzione dell'app è già scritta: `gnum(null)` fa
        «—», che accanto a «kg» in una legenda si legge «questo dato non c'è».
        Stessa cosa per la carica per deck, dove la divisione faceva zero. */
-    +'<div><i style="background:linear-gradient(90deg,#ff6d00,#ffab00)"></i>esplosivo '+gnum(D2.kg,0)+' kg'+(n>1?' · '+n+' deck':'')+'</div>'
+    +'<div><i style="background:linear-gradient(90deg,#ff6d00,#ffab00)"></i>esplosivo '+cifreFedeli(D2.kg)+' kg'+(n>1?' · '+n+' deck':'')+'</div>'
     +'<div><i style="background:#e53935"></i>innesco'+(n>1?' (uno per deck)':'')+'</div>'
-    +(wet?'<div><i style="background:#42a5f5"></i>acqua '+gfix(D2.acquaCol,1)+' m</div>':'')
+    +(wet?'<div><i style="background:#42a5f5"></i>acqua '+cifreFedeli(D2.acquaCol,1)+' m</div>':'')
     +(n>1?'<div class="lg-n">Deck su ritardi separati: la carica per ritardo scende a ≈'+gnum(D2.kg==null?null:D2.kg/n,0)+' kg.</div>':'');
   el.style.display='block';
 }
@@ -3626,7 +3626,7 @@ function updateInfochip(){
   if(_tf){ _tf.hidden=!_nSuoiScena;
     _tf.onclick=()=>toast('Scena simulata sul FORO TIPO del progetto: '+_nSuoiScena+' '+plurale(_nSuoiScena,'foro ha','fori hanno')+' carica, profondità o borraggio propri, e la simulazione non li usa ancora. I conti del progetto 2D e i file che escono sì.'); }
   /* 10/12 — `legaUnita`: a 480 px «PF 0,55 / kg/m³» andava a capo (sonda a larghezze intermedie) */
-  $('infochip').innerHTML = legaUnita(`<b>${gnum(SIM.fori.length,0)} ${plurale(SIM.fori.length,'foro','fori')}</b> · maglia ${cifreFedeli(SPALLA,1)}×${cifreFedeli(INTERASSE,1)} · ${_inL} <b>${gnum(P.ritardo,1)} ms</b> · ${_sqL} · ${_rkL} · sequenza <b>${gnum(seq,0)} ms</b> · ${_pfTx}${_suoiTx}`);
+  $('infochip').innerHTML = legaUnita(`<b>${gnum(SIM.fori.length,0)} ${plurale(SIM.fori.length,'foro','fori')}</b> · maglia ${cifreFedeli(SPALLA,1)}×${cifreFedeli(INTERASSE,1)} · ${_inL} <b>${cifreFedeli(P.ritardo)} ms</b> · ${_sqL} · ${_rkL} · sequenza <b>${gnum(seq,0)} ms</b> · ${_pfTx}${_suoiTx}`);
   /* ⛔ IL RIQUADRO DELLA GRANULOMETRIA DICE «NON CALCOLABILE» INVECE DI
      DISEGNARE TRE BARRE. Con la carica per foro illeggibile qui uscivano
      «x20 50 · x50 97 · x80 160 cm» e «Fini <2,5 cm: 0%», cioè una volata che
@@ -4615,7 +4615,7 @@ $('fileIn').onchange = async e=>{
        rientrano — e va detto adesso, a chi sta guardando il file. Se la carica
        del progetto il file non la dichiara e i fori non sono tutti uguali, la
        media non è di nessuno: si dice anche quello. */
-    const _kgTx=P.kg===null||P.kg===undefined ? '' : gnum(P.kg,1)+'\u00a0kg';
+    const _kgTx=P.kg===null||P.kg===undefined ? '' : cifreFedeli(P.kg)+'\u00a0kg';
     const _diversi = !_dKg.diversi ? ''
       : (_dKg.fonte==='dichiarato'
           ? _ricPlur(_dKg.diversi,'foro ha','fori hanno')+' nel file una carica diversa da quella del progetto: la simulazione riparte dal progetto ('+_kgTx+' per foro)'
@@ -7053,7 +7053,7 @@ function drawIsocrone2D(ctx,g){
       let sx=g.padX, dx=g.W-g.padX;
       if(g.bassa){ ctx.save();
         ctx.font="600 12px 'Barlow Condensed',sans-serif"; sx=g.padX-18+ctx.measureText('FRONTE — faccia libera').width+8;
-        ctx.font="11px 'Barlow',sans-serif"; dx=g.W-g.padX+18-ctx.measureText('S '+gfix(D2.S,1)+' m · B '+gfix(D2.B,1)+' m').width-8;
+        ctx.font="11px 'Barlow',sans-serif"; dx=g.W-g.padX+18-ctx.measureText('S '+cifreFedeli(D2.S,1)+' m · B '+cifreFedeli(D2.B,1)+' m').width-8;
         ctx.restore(); }
       const xMin=sx+w/2, xMax=dx-w/2;
       if(cima && cima[1]<=faccia(cima[0])+4 && cima[0]>=xMin-w/2 && cima[0]<=xMax+w/2 && xMin<=xMax){
@@ -8446,7 +8446,7 @@ function renderScheda2D(){
     const _el=(l)=>elencoNumeriFori(D2.holes, l, 6);   // 10/12: ordinati prima di tagliare, in un posto solo (modulo)
     if(_esc.length){ const s=_es0.s;
       rows.push({lab:'Fori che escono dalla parete',cls:'sv-bad',valStr:_esc.length+' '+(_esc.length===1?'foro':'fori')+' <span>'+_el(_esc)+'</span>',
-        why:'con '+gnum(_es0.a,0)+'° di inclinazione verso la faccia e '+gfix(+D2.B,1)+' m di spalla, il foro attraversa la parete dopo '+gfix(s.lungoUscita,1)+' m di foro, a '+gfix(s.profUscita,1)+' m di profondità: prima del piazzale. La carica vicino all\'uscita non ha più roccia davanti, il gas sfoga dalla faccia con rischio di proiezioni, e sotto l\'uscita restano '+gfix(s.piedeNonRotto,1)+' m di gradone non rotti. Al livello del piazzale la spalla sarebbe '+gfix(s.spallaPiede,1)+' m (guida Dyno Nobel 2010, faccia verticale). Si riduce l\'inclinazione o si arretra il foro.'+_bottoniFori(_esc.slice(0,6))});
+        why:'con '+gnum(_es0.a,0)+'° di inclinazione verso la faccia e '+cifreFedeli(+D2.B,1)+' m di spalla, il foro attraversa la parete dopo '+gfix(s.lungoUscita,1)+' m di foro, a '+gfix(s.profUscita,1)+' m di profondità: prima del piazzale. La carica vicino all\'uscita non ha più roccia davanti, il gas sfoga dalla faccia con rischio di proiezioni, e sotto l\'uscita restano '+gfix(s.piedeNonRotto,1)+' m di gradone non rotti. Al livello del piazzale la spalla sarebbe '+gfix(s.spallaPiede,1)+' m (guida Dyno Nobel 2010, faccia verticale). Si riduce l\'inclinazione o si arretra il foro.'+_bottoniFori(_esc.slice(0,6))});
     }
     if(_corti.length){ const s=_co0.s;
       rows.push({lab:'Piede non raggiunto',cls:'sv-warn',valStr:_corti.length+' '+(_corti.length===1?'foro':'fori')+' <span>'+_el(_corti)+'</span>',
@@ -8528,7 +8528,7 @@ function renderScheda2D(){
     if(D2.acquaCol>=10){
       const _pw=1000*9.81*D2.acquaCol/1e6, _soglia=30;
       rows.push({lab:'Desensib. idrostatica',valStr:gfix(_pw,1)+' <span>MPa</span>',cls:(_pw<0.5*_soglia?'sv-ok':(_pw<_soglia?'sv-warn':'sv-bad')),
-        why:'pressione della colonna d\'acqua ('+gnum(D2.acquaCol,1)+' m ≈ '+gfix(_pw,1)+' MPa): oltre ~'+_soglia+' MPa può comprimere i microbolle sensibilizzanti dell\'emulsione e desensibilizzarla. Stima conservativa (soglia varia per sensibilizzante: perlite ~27, gas ~100, vetro ~135 MPa).'});
+        why:'pressione della colonna d\'acqua ('+cifreFedeli(D2.acquaCol)+' m ≈ '+gfix(_pw,1)+' MPa): oltre ~'+_soglia+' MPa può comprimere i microbolle sensibilizzanti dell\'emulsione e desensibilizzarla. Stima conservativa (soglia varia per sensibilizzante: perlite ~27, gas ~100, vetro ~135 MPa).'});
     }
   })();
   /* ⛔ 18/09, dal backlog QA: `stemB=stem/B` con `stem` illeggibile (`null`)
@@ -8684,7 +8684,7 @@ function renderScheda2D(){
     const _psQ = (D2.psCharge===null||D2.psCharge===undefined||D2.psCharge==='')?NaN:+D2.psCharge;
     const _psQnoto = Number.isFinite(_psQ);
     const _psOkS = _psD>=8 && _psD<=14, _psOkQ = _psQnoto && _psQ>=0.25 && _psQ<=0.9;
-    rows.push({lab:'Presplit',valStr:gfix(D2.psSpacing,1)+' m ('+gnum(_psD,0)+'·Ø) · '+gfix(D2.psCharge,2)+' <span>kg/m</span>',
+    rows.push({lab:'Presplit',valStr:cifreFedeli(D2.psSpacing,1)+' m ('+gnum(_psD,0)+'·Ø) · '+cifreFedeli(D2.psCharge,2)+' <span>kg/m</span>',
       cls:(_psOkS&&_psOkQ?'sv-ok':'sv-warn'),
       why:(_psOkS?'spaziatura nella finestra 8–14 diametri: taglio pulito atteso (halfcast visibili sul profilo).':'spaziatura fuori finestra 8–14·Ø: '+(_psD<8?'fori troppo fitti (costo alto senza beneficio).':'fori troppo radi: il taglio può non propagare tra i fori.'))
         +' '+(!_psQnoto

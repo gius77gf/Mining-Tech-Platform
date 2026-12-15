@@ -50193,6 +50193,11 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(!/gfix\(D2\.(stem|prof),1\)/.test(pag), "borraggio e profondità ripetuti con le loro cifre (2,25 non è «2,3»)");
     ok(!/fillText\([^;]*gfix\(D2\.[BS],1\)/.test(pag) && (pag.match(/fillText\('[SB] '\+cifreFedeli\(D2\.[SB],1\)/g) || []).length === 3,
       "le quote della maglia disegnate sulla pianta 2D dicono 3,25 e 3,75, non «B 3,3 m» e «S 3,8 m»");
+    /* e il censimento chiuso il 15/12: nessun campo del progetto ripetuto con un numero FISSO di decimali più corto dei suoi
+       (la distanza del recettore a 0 e la frequenza restano: sono interi o hanno già i loro due decimali) */
+    const fissi = (s) => (s.match(/(gfix|gnum|fmtMs|fmtKg)\(\+?(D2|P)\.(B|S|stem|sub|prof|kg|ritardo|ritardoFila|incl|errColl|dev|deckStem|acquaCol|psSpacing)\b,\s*[01]\)/g) || []);
+    eq([fissi(pag), fissi(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8"))], [[], []],
+      "⛔ nessun campo del progetto ripetuto con zero o un decimale fisso: si ripete con `cifreFedeli`");
   });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];

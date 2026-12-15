@@ -4954,6 +4954,14 @@
   Giro del browser sulla copia di `f0385ccd` coi dieci banchi che aprono il foglio stampabile e il pannello 3D
   (`tutti.mjs --solo=…`, 23 passate su 666, 21 minuti): **23 a posto, 0 KO veri, 0 righe «non ho guardato»**, 310 KO
   voluti dentro le 26 controprove.
+  **Censimento chiuso**: tutti i punti della pagina e del modulo che ripetevano un campo del progetto con zero o un
+  decimale fisso — la legenda dei raggi X del 3D («esplosivo **58** kg» per 58,25, l'acqua), la riga in alto del 3D (il
+  ritardo), la misura della larghezza dell'etichetta delle quote (deve combaciare col testo disegnato), l'avviso del
+  foro che esce dalla parete («e **3,3** m di spalla»), la colonna d'acqua, la riga del presplit, la carica del piano
+  importato. Adesso una prova node pretende che non ne resti **nessuno** (con controprova: rimesso l'«acqua» a un
+  decimale, cade). Restano fuori, dichiarati: la distanza del recettore (`gnum(…,0)`, un intero) e la frequenza;
+  `_sitoNum` della legge di sito scrive tre cifre significative di proposito (letture di strumento, non campi appena
+  scritti); i messaggi della finestra del relief restano a un decimale come la legenda accanto.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
