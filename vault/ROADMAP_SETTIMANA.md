@@ -4996,6 +4996,12 @@
   E il **visore della nuvola**: con una nuvola caricata compaiono nove comandi, e sette non avevano nome — i sei
   cursori del ritaglio (larghezza, profondità, altezza; minima e massima) e la tendina «Lato cella». Nominati; il banco
   ora carica una nuvola piccola e guarda anche lì (9 superfici, 352 comandi, 13 prove; controprova 10 KO voluti).
+- [~] **Genesi — giro completo dei banchi (giro-genesi-21, copia di `547b838e`)** *(15/12)*
+  310 passate in 1h08: **189 a posto, 0 KO veri, 0 «non ho guardato»** — e **121 NON MISURATE**, per un errore mio:
+  ho lanciato `--limite=20` credendolo in minuti, ed è in **secondi** (lo dice l'intestazione di `tutti.mjs`, «--limite=
+  <secondi>», e lo ripete il registro: «0 minuti — si alza con --limite=<secondi>»). Il giro le ha dichiarate non
+  misurate invece di contarle a posto, che è esattamente il suo mestiere. Le 121 passate sono 58 file di banco: rilanciati
+  col limite di serie sul commit attuale (giro-genesi-22), insieme al banco nuovo dei nomi.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
