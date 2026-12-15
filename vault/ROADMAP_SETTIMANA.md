@@ -4832,6 +4832,11 @@
   `genesi-import-esplosivo-innesco` diceva «4/1», perché le iniezioni erano diventate quattro e l'atteso era rimasto 1.
   Ora tutti e due contano le iniezioni distinte contro il numero vero; gli altri sei dicevano già il giusto. È la famiglia
   di CLAUDE.md «un allarme che scatta sempre insegna a non guardarlo».
+  ⛔ **E nel registro del giro completo `giro-genesi-16` erano SETTE, non due**: decking, validatore stem/sub,
+  rigidità/timing, raggi-X e spalla/diametro dicevano «⛔ iniezioni riuscite: 4/2» (o «10/5», o «iniezione NON riuscita»)
+  pur con la controprova riuscita — da soli dicevano il giusto. Nel giro la pagina si serve due volte, oppure non ancora:
+  il conto si leggeva subito dopo `goto`, a incrementi. Ora in tutti e sette le iniezioni si contano distinte e il conto
+  si dice IN FONDO, accanto al verdetto. Lanciate tutte e sette insieme: sette volte il messaggio giusto.
 - [x] **Genesi — i documenti che escono, misurati per frasi minuscole dopo un punto: zero su 211** *(15/12)*
   La stessa domanda della scheda, in node, su tutti i 353 documenti di `documenti-dimostrazione` (tag tolti, stesse
   sigle): **Genesi 0 su 211**. Nessuna prova nuova — una domanda solo-Genesi dentro uno scanner delle sei app sarebbe

@@ -48,7 +48,11 @@ const DIFETTO_SUB = [
   else rows.push(badge(subB,'Sottoperf.',`,
   `  rows.push(badge(subB,'Sottoperf.',`,
 ];
-let iniezioniDifetto = 0;
+/* ⏱️ 15/12 — le iniezioni si contano DISTINTE e si dicono IN FONDO. Nel giro completo questa riga stampava
+   «⛔ … non ha combaciato» con la controprova riuscita: contata a incrementi, raddoppiava quando la pagina si serviva
+   due volte; letta subito dopo `goto`, diceva zero quando non era ancora stata servita. Un conto letto al momento
+   sbagliato è un conto che non esiste — e un allarme che scatta sempre insegna a non leggerlo. */
+const iniezioniViste = new Set();
 
 const srv = createServer((q, s) => {
   const rotta = decodeURIComponent(q.url.split("?")[0]);
@@ -60,8 +64,8 @@ const srv = createServer((q, s) => {
   if (p.endsWith("apps/genesi/genesi.html")) {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
-      if (t.includes(DIFETTO_STEM[0])) { t = t.replace(DIFETTO_STEM[0], DIFETTO_STEM[1]); iniezioniDifetto++; }
-      if (t.includes(DIFETTO_SUB[0])) { t = t.replace(DIFETTO_SUB[0], DIFETTO_SUB[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO_STEM[0])) { t = t.replace(DIFETTO_STEM[0], DIFETTO_STEM[1]); iniezioniViste.add(DIFETTO_STEM[0]); }
+      if (t.includes(DIFETTO_SUB[0])) { t = t.replace(DIFETTO_SUB[0], DIFETTO_SUB[1]); iniezioniViste.add(DIFETTO_SUB[0]); }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -87,7 +91,6 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniDifetto === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniDifetto}/2 — l'ancora non ha combaciato del tutto`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };
@@ -123,6 +126,7 @@ dice(!!rSubKO && rSubKO.cls.includes("sv-warn") && !rSubKO.cls.includes("sv-bad"
 dice(!!rSubKO && !/0,00·B/.test(rSubKO.val), "e non compare più il rapporto gonfiato a 0,00·B", rSubKO);
 
 console.log(`\n${ok} ok, ${ko} KO`);
+if (CONTROPROVA) console.log(iniezioniViste.size === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/2 — l'ancora non ha combaciato del tutto`);
 if (CONTROPROVA) console.log(ko > 0 ? "CONTROPROVA: il difetto rimesso fa cadere il banco ✔" : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

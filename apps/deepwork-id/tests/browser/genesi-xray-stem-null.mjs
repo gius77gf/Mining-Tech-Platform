@@ -41,7 +41,11 @@ const DIFETTO2 = [
       const Lchg=Math.max(0.4, f.h+(D2.sub||0)-stemL);`,
   `      const Lchg=Math.max(0.4, f.h+(D2.sub||0)-stemL);`,
 ];
-let iniezioniDifetto = 0;
+/* ⏱️ 15/12 — le iniezioni si contano DISTINTE e si dicono IN FONDO. Nel giro completo questa riga stampava
+   «⛔ … non ha combaciato» con la controprova riuscita: contata a incrementi, raddoppiava quando la pagina si serviva
+   due volte; letta subito dopo `goto`, diceva zero quando non era ancora stata servita. Un conto letto al momento
+   sbagliato è un conto che non esiste — e un allarme che scatta sempre insegna a non leggerlo. */
+const iniezioniViste = new Set();
 
 const srv = createServer((q, s) => {
   const rotta = decodeURIComponent(q.url.split("?")[0]);
@@ -53,8 +57,8 @@ const srv = createServer((q, s) => {
   if (p.endsWith("apps/genesi/genesi.html")) {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
-      if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniDifetto++; }
-      if (t.includes(DIFETTO2[0])) { t = t.replace(DIFETTO2[0], DIFETTO2[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniViste.add(DIFETTO[0]); }
+      if (t.includes(DIFETTO2[0])) { t = t.replace(DIFETTO2[0], DIFETTO2[1]); iniezioniViste.add(DIFETTO2[0]); }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -80,7 +84,6 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniDifetto === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniDifetto}/2 — l'ancora non ha combaciato del tutto`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };
@@ -108,6 +111,7 @@ dice(!!senzaStem && Math.abs(senzaStem.stemH - senzaStem.forH) < 0.01, "e invece
 dice(!!senzaStem && senzaStem.chgH < 1.5, "e la colonna carica scende al minimo, sepolta in fondo, non fino al colletto", senzaStem);
 
 console.log(`\n${ok} ok, ${ko} KO`);
+if (CONTROPROVA) console.log(iniezioniViste.size === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/2 — l'ancora non ha combaciato del tutto`);
 if (CONTROPROVA) console.log(ko > 0 ? "CONTROPROVA: il difetto rimesso fa cadere il banco ✔" : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

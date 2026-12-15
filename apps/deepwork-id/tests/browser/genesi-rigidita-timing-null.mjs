@@ -68,7 +68,11 @@ const DIFETTO_MARK_HTML = [
   `+'<div class="sv-bar">'+barHtml+(markPct==null?'':'<span class="sv-mark" style="left:'+markPct.toFixed(1)+'%"></span>')+'</div>'`,
   `+'<div class="sv-bar">'+barHtml+'<span class="sv-mark" style="left:'+markPct.toFixed(1)+'%"></span></div>'`,
 ];
-let iniezioniDifetto = 0;
+/* ⏱️ 15/12 — le iniezioni si contano DISTINTE e si dicono IN FONDO. Nel giro completo questa riga stampava
+   «⛔ … non ha combaciato» con la controprova riuscita: contata a incrementi, raddoppiava quando la pagina si serviva
+   due volte; letta subito dopo `goto`, diceva zero quando non era ancora stata servita. Un conto letto al momento
+   sbagliato è un conto che non esiste — e un allarme che scatta sempre insegna a non leggerlo. */
+const iniezioniViste = new Set();
 
 const srv = createServer((q, s) => {
   const rotta = decodeURIComponent(q.url.split("?")[0]);
@@ -81,7 +85,7 @@ const srv = createServer((q, s) => {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
       for (const [cerca, sost] of [DIFETTO_HB, DIFETTO_TF, DIFETTO_TR, DIFETTO_MARK, DIFETTO_MARK_HTML]) {
-        if (t.includes(cerca)) { t = t.replace(cerca, sost); iniezioniDifetto++; }
+        if (t.includes(cerca)) { t = t.replace(cerca, sost); iniezioniViste.add(cerca); }
       }
     }
     corpo = Buffer.from(t, "utf8");
@@ -108,7 +112,6 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniDifetto === 5 ? "il difetto è stato rimesso nella pagina servita (5 punti)" : `⛔ iniezioni riuscite: ${iniezioniDifetto}/5 — un'ancora non ha combaciato del tutto`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };
@@ -164,6 +167,7 @@ const rTrScritto = await leggiRiga("Timing inter-fila");
 dice(!!rTrScritto && /non calcolabile/.test(rTrScritto.val), "⛔ e col ritardo tra file SCRITTO e illeggibile dice «non calcolabile»: non lo sostituisce col ritardo tra fori", rTrScritto);
 
 console.log(`\n${ok} ok, ${ko} KO`);
+if (CONTROPROVA) console.log(iniezioniViste.size === 5 ? "il difetto è stato rimesso nella pagina servita (5 punti)" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/5 — un'ancora non ha combaciato del tutto`);
 if (CONTROPROVA) console.log(ko > 0 ? "CONTROPROVA: il difetto rimesso fa cadere il banco ✔" : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

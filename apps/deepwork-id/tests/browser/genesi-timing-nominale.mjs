@@ -89,7 +89,6 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniViste.size === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/2 — l'ancora non ha combaciato del tutto`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };
@@ -116,6 +115,8 @@ const tick0 = await pg.evaluate(() => {
 dice(!!tick0 && /· 0 ms$/.test(tick0.title), "e il titolo della prima tacca dice «· 0 ms», non lo scatter sorteggiato", tick0);
 
 console.log(`\n${ok} ok, ${ko} KO`);
+// (15/12) il conto delle iniezioni si dice IN FONDO, quando la pagina è stata servita tutte le volte che serviva
+if (CONTROPROVA) console.log(iniezioniViste.size === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/2 — l'ancora non ha combaciato del tutto`);
 if (CONTROPROVA) console.log(ko > 0 ? "CONTROPROVA: il difetto rimesso fa cadere il banco ✔" : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

@@ -110,7 +110,6 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniViste.size === 4 ? "i 4 difetti sono stati rimessi nella pagina servita" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/4 — un'ancora non ha combaciato`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };
@@ -166,6 +165,8 @@ for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.vola
 }
 
 console.log(`\n${ok} ok, ${ko} KO`);
+// (15/12) il conto delle iniezioni si dice IN FONDO, quando la pagina è stata servita tutte le volte che serviva
+if (CONTROPROVA) console.log(iniezioniViste.size === 4 ? "i 4 difetti sono stati rimessi nella pagina servita" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/4 — un'ancora non ha combaciato`);
 if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniViste.size}/4) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));
