@@ -9063,7 +9063,7 @@ function renderScheda2D(){
   const _fonte = (_pv.fonte==='sito')
     ? ('K≈'+gnum(_pv.K,0)+'/β≈'+gnum(_pv.beta,2)+' ricavati dai <b>tuoi '+_ricPlur(_pv.referti,'referto','referti')+'</b> (riga al 95° percentile, R²='+gnum(_pv.r2,3)+')'+_rEsc(frasePeriodoReferti(_pv.periodo))
        + (_prov ? '. <b>Legge provvisoria</b>: sotto gli 8 referti la pendenza si muove ancora parecchio a ogni misura nuova, quindi anche questa PPV si muoverà' : '')
-       + (_pv.fuoriIntervallo ? '. <b>Attenzione</b>: SD '+gfix(_sd2,1)+' è fuori dall\'intervallo calibrato ('+gnum(_pv.sdMin,1)+'–'+gnum(_pv.sdMax,1)+'): qui la legge estrapola' : ''))
+       + (_pv.fuoriIntervallo ? '. <b>Attenzione</b>: SD '+gfix(_sd2,1)+' è fuori dall\'intervallo calibrato ('+intervalloScritto(gnum(_pv.sdMin,1),gnum(_pv.sdMax,1))+'): qui la legge estrapola' : ''))
     : ('K≈'+gnum(_pv.K,0)+'/β≈'+gnum(_pv.beta,2)+' stimati da '+_rk.nome+' (valori da manuale, cautelativi)');
   const _coda = (_st.fonte==='sito')
     ? ' Legge calibrata sul tuo sito: resta una previsione, va riverificata col sismografo a ogni cambio di zona o di fronte.'

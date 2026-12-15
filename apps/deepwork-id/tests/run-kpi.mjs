@@ -34440,6 +34440,8 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq([gz15.fraOppureA("2,6", "3,3"), gz15.fraOppureA("3,0", "3,0")], ["fra 2,6 e 3,3", "a 3,0"], "e nella frase: «fra … e …», oppure «a …»");
     ok(/intervalloScritto\(fmtMs\(S\.bMin5\),fmtMs\(S\.bMin95\)\)/.test(srcG15) && /sta '\+fraOppureA\(fmtMs\(S\.bMin5\)/.test(srcG15) && /X50 '\+fraOppureA\(gnum\(S\.x5,0\)/.test(srcG15),
       "e la riga «Precisione di perforazione» li usa, nel valore e nella frase");
+    ok(/intervalloScritto\(gnum\(f\.sdMin,1\), gnum\(f\.sdMax,1\)\)/.test(readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8")) && /intervalloScritto\(gnum\(_pv\.sdMin,1\),gnum\(_pv\.sdMax,1\)\)/.test(srcG15),
+      "e l'intervallo calibrato della legge di sito, nel modulo e nella pagina");
     ok(/intervalloScritto\(_rMn,_rMx\)/.test(srcG15) && /intervalloScritto\(fmtKg\(mn\),fmtKg\(mx\)\)/.test(srcG15) && /'Qui vale '\+_rMn/.test(srcG15) && /'Qui vale '\+fmtKg\(mn\)/.test(srcG15),
       "le righe Relief ed Energia della scheda lo usano, e la frase dice «Qui vale» invece di «da X a X»");
   });

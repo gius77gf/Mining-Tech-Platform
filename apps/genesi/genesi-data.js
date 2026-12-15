@@ -487,7 +487,7 @@ export function provenienzaPpv(st, sd, roccia){
   if(provvisoria) avvisi.push('Legge provvisoria: sotto gli 8 referti la pendenza si muove ancora '
     +'parecchio a ogni misura nuova, quindi anche questa PPV si muoverà.');
   if(fuori) avvisi.push('Attenzione: SD '+gnum(x,1)+' è fuori dall’intervallo calibrato ('
-    +gnum(f.sdMin,1)+'–'+gnum(f.sdMax,1)+'): qui la legge estrapola.');
+    +intervalloScritto(gnum(f.sdMin,1), gnum(f.sdMax,1))+'): qui la legge estrapola.');   // 15/12: estremi uguali, un numero solo
   return { fonte:'sito', K:s.K, beta:s.beta, referti:f.n,
     r2:(f.r2===null||f.r2===undefined)?null:f.r2,
     provvisoria, fuoriIntervallo:fuori, sdMin:f.sdMin, sdMax:f.sdMax, avvisi, periodo:f.periodo||null,

@@ -4881,6 +4881,10 @@
   ripete nella frase («sta fra … e …», «X50 fra … e …»): con un carro preciso (deviazione 0,1%) la pezzatura usciva
   «28–28» e «fra 28 e 28 cm» — misurato. Ora «X50 28 cm» e «la pezzatura X50 a 28 cm» (`fraOppureA`, gemella di
   `intervalloScritto`). Nessun banco legge quella riga: la guardia è la prova node, che cade col difetto rimesso.
+  Lo stesso per l'«intervallo calibrato» della legge di sito (modulo e pagina): raro — con tutti i referti alla stessa SD
+  la legge non si calcola nemmeno — ma è la stessa regola. Letti anche la finestra della «Misura dalla foto» con un blocco
+  solo e i testi della legge di sito con 1, 2 e 3 referti: a posto (la legge vuole almeno 3 referti, quindi il plurale è
+  sempre giusto; l'unico plurale del modulo foto ha già «un blocco»).
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
