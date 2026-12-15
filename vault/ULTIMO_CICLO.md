@@ -1,7 +1,8 @@
 # Ultimo ciclo
 
-- Avvio (UTC, da `date -u`): Mon Dec 14 21:47:24 UTC 2026
-- Commit di partenza: af4c4687
-- Piano: SOLO GENESI. Chiudere l'unità in corso (gittata inversa nel modulo, `flyrockInverso`, in verifica sulla
-  copia di lavoro), poi proseguire con le seconde passate: funzioni della pagina portate nel modulo con prove sul
-  testo che esce, cercando i dati assenti che diventano numeri.
+- Avvio (UTC, da `date -u`): Tue Dec 15 01:14:22 UTC 2026
+- Commit di partenza: 68107bb5
+- Piano: SOLO GENESI. Il ciclo delle 00:47 arriva su una sessione che stava già lavorando (unità sulla roccia usata
+  dal conto, sulla norma assente e sulle regole del «vuoto» chiuse e pushate). Si prosegue dal checkpoint
+  `20261215-011345_genesi-scritto-vuoto.md`: leggere il giro del browser `giro-genesi-10` (passate 268–308 sul
+  commit a3d95dfc), poi rilanciare le passate 1–129 sul commit nuovo, e intanto seconde passate su Genesi.
