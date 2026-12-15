@@ -3845,7 +3845,8 @@ let simSource='nuova';
    rifiuto, e senza quell'attesa il «✓» coprirebbe subito il messaggio. */
 function rimettiParametri3D(){
   if(!$('pFori')) return;
-  $('pFori').value=P.fori; selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir;
+  /* ⛔ 15/12 — con la scena del progetto 2D il campo dice i fori della SCENA (12 × 2 = 24), non quelli di una fila */
+  $('pFori').value=(simSource==='progetto' && P.holes) ? P.holes.length : P.fori; selMostra($('pRit'), P.ritardo); $('pDir').value=P.dir;
   gsv('pProf',P.prof,1); gsv('pKg',P.kg,0); gsv('pVento',P.vento,1);
   if($('pIncl') && D2.incl!=null) $('pIncl').value=D2.incl;
 }
@@ -3853,6 +3854,11 @@ function liveApply(ev){ if(playing) return;
   const _el = ev && ev.target;
   if(_el && _el.tagName === 'INPUT' && (!guardiaVuoto(_el, rimettiParametri3D) || !guardiaDecimale(_el, rimettiParametri3D))){ liveApply.rifiuto = Date.now(); return; }
   if(simSource==='progetto'){
+    /* ⛔ 15/12 — IL NUMERO DEI FORI DI UNA SCENA DEL PROGETTO SI CAMBIA NEL 2D. Misurato su una volata 12 × 2: il campo
+       diceva 12 su una scena di 24, e scriverci 14 sostituiva IN SILENZIO la scena con una fila sola di 14 fori — mentre
+       il 2D ne aveva ancora 24 e il titolo continuava a dire «Volata dal progetto 2D». Adesso la scena resta, il campo
+       torna al suo numero e si dice dove si cambia; «Genera volata» resta la strada per una volata di prova. */
+    if(_el && _el.id==='pFori'){ rimettiParametri3D(); toast('Questa scena viene dal progetto 2D: il numero dei fori si cambia là (fori per fila e numero di file). Per una volata di prova: «Genera volata».'); return; }
     P.ritardo=+$('pRit').value||P.ritardo; P.dir=$('pDir').value;
     /* ⛔ 10/12 — LA SORELLA «BUONA» DI G20 NON LO ERA SUL CASO CHE CONTA: `gvv('pKg')||P.kg` tiene il valore del
        progetto finché c'è, ma con la carica o il banco ASSENTI (`P.kg=D2.kg`, `P.prof=D2.prof`, null) il clamp basso
@@ -3862,13 +3868,15 @@ function liveApply(ev){ if(playing) return;
     P.kg=valoreCampo(gvv('pKg'), P.kg, 5, 200);
     P.vento=Math.max(-4,Math.min(4,gvv('pVento')||0));
     P.prof=valoreCampo(gvv('pProf'), P.prof, 6, 18);
-    const nf=Math.max(6,Math.min(24,+$('pFori').value||P.fori));
-    if(nf!==P.fori){ P.fori=nf; P.foriH=null; P.holes=null; }
     rebuild();
   } else { readParams(); rebuild(); }
 }
 ['pFori','pRit','pDir','pProf','pKg','pVento'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('change', liveApply); });
 $('btnApply').onclick = ()=>{ if(playing) return;
+  /* ⏱️ 15/12 — partendo da una scena del progetto il campo dice i fori della SCENA (anche 180): una volata di prova ne
+     ha da 6 a 24 su una fila, e rifiutare un numero che nessuno ha scritto («il massimo è 24: 180 è troppo») sarebbe
+     accusare chi preme di un errore della pagina. Il numero si porta nei limiti, e si vede nel campo. */
+  if(simSource==='progetto' && $('pFori')) $('pFori').value=Math.max(6,Math.min(24,Math.round(+$('pFori').value)||P.fori||12));
   if(Date.now() - (liveApply.rifiuto||0) < 600) return;
   for(const id of ['pFori','pProf','pKg','pVento']){ const el=$(id); if(el && (!guardiaVuoto(el, rimettiParametri3D) || !guardiaDecimale(el, rimettiParametri3D))) return; }
   simSource='nuova'; if($('pTitle')) $('pTitle').textContent='Nuova volata'; readParams(); rebuild(); toast('\u2713 Volata generata'); };
@@ -9578,6 +9586,7 @@ function simulaVolata2D(){
     P.holes = D2.holes.map(h=>({ id:h.id||null, x:h.mx-minMx+INTERASSE/2, zoff:Math.max(0,h.my-minMy), tDet:h.tDet||0, suoi:valoriPropriDiForo(h) }));
   } else P.holes=null;
   simSource='progetto'; if($('pTitle')) $('pTitle').textContent='Volata dal progetto 2D';
+  if($('pFori') && P.holes) $('pFori').value=P.holes.length;   // 15/12: i fori della scena, non quelli di una fila
   rebuild(); setScreen('sim');
 }
 /* I campi decimali sono `type=text`, quindi il browser non rifiuta più niente:

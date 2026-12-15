@@ -4818,6 +4818,14 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — nel 3D il «Numero fori» sostituiva in silenzio la scena del progetto con una fila sola** *(15/12)*
+  Misurato su una volata 12 × 2 portata nel 3D: il campo diceva **12** su una scena di **24**, e scriverci 14 cambiava la
+  scena in **una fila di 14 fori** — col 2D ancora a 24 e il titolo che continuava a dire «Volata dal progetto 2D · 14
+  fori». Ora con la scena del progetto il campo dice i fori della scena, e cambiarlo non la tocca: torna al suo numero e
+  il messaggio dice dove si cambia (nel 2D; «Genera volata» per una volata di prova). E «Genera volata» da una scena di
+  180 fori rifiutava «il massimo è 24: 180 è troppo» — un numero scritto dalla pagina (succedeva già con più di 24 fori per
+  fila): ora lo porta nei limiti. `genesi-griglie-limite` ha i due casi nel 3D (15/15, controprova 7/7); pannello-3d,
+  pannello-3d-limiti, import-fuori-limite e 3d-valori-assenti a posto con le controprove.
 - [x] **Genesi — giro completo `giro-genesi-18` su `462b8f7a`: interrotto dal riavvio del contenitore dopo ~230 passate su 308, pulite** *(15/12)*
   Partito alle 14:33Z, morto col contenitore alle 16:18Z. `leggi-giro` sul registro tronco: 464 passate lette (242
   controprove, 208 sane), **0 KO veri**, **0 «non ho guardato»**, e lo dice: «il giro NON è arrivato in fondo». Non

@@ -29,6 +29,10 @@ const DIFETTI = [
   [PAGINA, `' <span>'+plurale(HH.length,'collegamento','collegamenti')+' · '`, `' <span>collegamenti · '`],
   [MODULO, `export function intervalloScritto(a, b){ return a === b ? a : a + '–' + b; }`, `export function intervalloScritto(a, b){ return a + '–' + b; }`],
   [PAGINA, `(c.verificati===1?'della capienza':'il più pieno')`, `'il più pieno'`],
+  // 15/12 · il «Numero fori» del 3D che sostituiva in silenzio la scena del progetto con una fila sola
+  [PAGINA, `if(_el && _el.id==='pFori'){ rimettiParametri3D(); toast(`, `if(_el && _el.id==='pFori'){ const nf=Math.max(6,Math.min(24,+$('pFori').value||P.fori)); if(nf!==P.fori){ P.fori=nf; P.foriH=null; P.holes=null; } } if(false){ toast(`],
+  // 15/12 · e «Genera volata» che rifiutava un numero scritto dalla pagina («il massimo è 24: 180 è troppo»)
+  [PAGINA, `  if(simSource==='progetto' && $('pFori')) $('pFori').value=Math.max(6,Math.min(24,Math.round(+$('pFori').value)||P.fori||12));\n`, ``],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -106,6 +110,31 @@ async function apri(nome, griglia) {
   await pg.close();
   return { righe: r, errori, fori: Object.values(r)[0]?.fori };
 }
+/* la stessa volata, portata nel 3D col bottone vero («Simula questa volata»), pagina lasciata aperta */
+async function apri3D(nome, griglia) {
+  const pg = await b.newPage({ viewport: { width: 1100, height: 800 } });
+  const errori = []; pg.on("pageerror", (e) => errori.push(e.message));
+  await pg.addInitScript((dd) => {
+    localStorage.setItem("genesiDisclaimerV1", "1");
+    localStorage.setItem("genesiVolate", JSON.stringify([{ id: "v1", nome: "Griglia", data: "2026-07-12", sintesi: "fori", design: dd }]));
+  }, { ...DESIGN, ...griglia });
+  await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+  await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  await pg.waitForFunction(() => document.getElementById("loginBtn") || document.querySelector(".hg-item"), null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(700);
+  await pg.evaluate(() => { const l = document.getElementById("loginBtn"); if (l) l.click(); const c = document.getElementById("consensoOk");
+    if (c) { document.getElementById("disclaimerChk").checked = true; c.classList.remove("disabled"); c.click(); } });
+  await pg.waitForFunction(() => document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'), null, { timeout: 10000 }).catch(() => {});
+  await pg.evaluate(() => { const bt = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (bt) bt.click(); });
+  await pg.waitForFunction(() => document.body.className.includes("scr-design"), null, { timeout: 12000 }).catch(() => {});
+  await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
+  const nel3D = await pg.waitForFunction(() => document.body.className.includes("scr-sim") && window.__genesi && window.__genesi.SIM && window.__genesi.SIM.fori.length > 0, null, { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!nel3D) { nonMisurati.push(`${nome} (la volata non è arrivata nel 3D)`); await pg.close(); return null; }
+  await pg.evaluate(() => { window.__toasts = []; const t = window.toast; window.toast = function (m) { window.__toasts.push(String(m)); return t.apply(this, arguments); }; });
+  return { pg, errori };
+}
+const stato3D = (pg) => pg.evaluate(() => { const g = window.__genesi; return { scena: g.SIM.fori.length, file: new Set(g.SIM.fori.map((f) => f.zoff || 0)).size,
+  campo: document.getElementById("pFori").value, titolo: (document.getElementById("pTitle") || {}).textContent, msg: window.__toasts.join(" | ") }; });
 const riga = (x, lab) => (x && x.righe[lab]) || { val: "", tutto: "", cls: "" };
 const testo = (x) => Object.values((x && x.righe) || {}).map((v) => v.tutto).join(" ‖ ");
 
@@ -143,16 +172,39 @@ const tutte = [uno, colonna, fila].filter(Boolean).map(testo).join(" ‖ ");
 const DA_UNO = /\btutti i 1\b|\b1 (fori|collegamenti|file|righe)\b|\bfra ([\d,]+) e \2\b|\bOgni foro parte da solo\b(?=[^‖]*1 foro)/;
 dice(tutte.length > 3000 && !DA_UNO.test(tutte), `nessuna frase da uno scritta al plurale nelle tre schede (${tutte.length} caratteri)`, (tutte.match(DA_UNO) || [""])[0]);
 
-const ATTESE = 11;
+/* 4 — la scena del progetto nel 3D: il «Numero fori» non la sostituisce in silenzio, e «Genera volata» non rifiuta un numero scritto dalla pagina */
+const p3 = await apri3D("12 × 2 nel 3D", { perRow: 12, file: 2 });
+if (p3) {
+  const prima = await stato3D(p3.pg);
+  dice(prima.scena === 24 && prima.campo === "24", `nel 3D il campo «Numero fori» dice i fori della scena (24), non quelli di una fila`, JSON.stringify(prima));
+  await p3.pg.evaluate(() => { const el = document.getElementById("pFori"); el.value = "14"; el.dispatchEvent(new Event("change", { bubbles: true })); });
+  await p3.pg.waitForTimeout(1200);
+  const dopo = await stato3D(p3.pg);
+  dice(dopo.scena === 24 && dopo.file === 2 && dopo.campo === "24" && /si cambia là/.test(dopo.msg) && /progetto 2D/.test(dopo.titolo || ""),
+    "⛔ scrivere 14 nel «Numero fori» di una scena del progetto NON la sostituisce con una fila sola: resta di 24 fori su 2 file, e si dice dove si cambia", JSON.stringify(dopo), "scena");
+  dice(p3.errori.length === 0, "nessun errore di pagina nel 3D", p3.errori[0]);
+  await p3.pg.close();
+}
+const p180 = await apri3D("30 × 6 nel 3D", { perRow: 30, file: 6 });
+if (p180) {
+  await p180.pg.evaluate(() => { window.__toasts.length = 0; const bt = [...document.querySelectorAll("button")].find((e) => /Genera volata/.test(e.textContent)); bt && bt.click(); });
+  await p180.pg.waitForTimeout(1500);
+  const g = await stato3D(p180.pg);
+  dice(g.scena === 24 && /Volata generata/.test(g.msg) && !/il massimo è 24/.test(g.msg),
+    "⛔ da una scena di 180 fori «Genera volata» fa una volata di prova di 24, senza rifiutare un numero che nessuno ha scritto", JSON.stringify(g), "genera");
+  await p180.pg.close();
+}
+
+const ATTESE = 15;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato griglie al limite di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 griglie)`);
+console.log(`\nRisultato griglie al limite di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 griglie nel 2D, 2 nel 3D)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["timing", "mic", "pieno", "collegamento", "intervallo"];
+  const VOLUTI = ["timing", "mic", "pieno", "collegamento", "intervallo", "scena", "genera"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
