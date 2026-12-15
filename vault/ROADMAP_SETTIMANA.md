@@ -4818,6 +4818,14 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — il visore nuvola non aveva una strada di ritorno: con Genesi installata, chi lo apriva restava lì** *(15/12)*
+  Aperto a 390 px dalla Home («Apri il visore nuvola»): si apre nella STESSA finestra e la pagina non ha nessun link verso
+  Genesi. Genesi si installa `"display":"standalone"` (nessuna barra del browser, e su iPhone nessun tasto indietro):
+  chi lo apriva dall'app installata non aveva modo di tornare. Ora «← Torna a Genesi» in cima al pannello, nel colore del
+  titolo, alto 44 px. I sette banchi del visore a posto con le controprove; contrasto e fuori-schermo sul visore: 3
+  schermate pulite, 7 testi misurati, 0 sotto soglia. ⚠️ Al primo lancio quei due avevano risposto «0 schermate, 0
+  classi» — il filtro `--solo=visore` non combaciava con nessun nome e la porta va come primo argomento: un verde su
+  zero soggetti, letto come tale e rifatto. Prova in run-kpi che il link resti.
 - [x] **Genesi — la scheda del foro selezionato nel 2D, con un foro solo: «nessun foro vicino», non «vicino — m»** *(15/12)*
   Stessa famiglia della scheda del foro nel 3D: il trattino col metro appeso. Corretta; prova sul sorgente in run-kpi
   (cade col difetto rimesso); `genesi-snap-estremo`, che legge quella riga, a posto con la controprova. Cercate le altre

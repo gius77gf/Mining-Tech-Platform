@@ -45975,6 +45975,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     { const _pg = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/\(isFinite\(nn\)\?'vicino&nbsp;'\+gfix\(nn,1\)\+'&nbsp;m':'nessun foro vicino'\)/.test(_pg) && !/vicino&nbsp;'\+\(isFinite\(nn\)\?gfix\(nn,1\):'—'\)\+'&nbsp;m'/.test(_pg),
       "⛔ (15/12) la scheda del foro nel 2D, con un foro solo: «nessun foro vicino», non «vicino — m»"); }
+    { const _v = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8"), _g = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/"display":"standalone"/.test(_g) && /<a class="torna" href="\.\/genesi\.html">/.test(_v),
+      "⛔ (15/12) Genesi si installa senza barra del browser: il visore nuvola, che si apre nella stessa finestra, ha la sua strada di ritorno"); }
     const grosso = genesi.finestraDellaMic(T([0, 42, 42], [{ kg: 116 }]), 58);
     eq([grosso.fori, grosso.daSoli, grosso.altre, genesi.fraseFinestraMic(grosso)], [[1], false, 1, "La MIC la forma il foro 1, che parte da solo. Un altro gruppo arriva alla stessa carica."],
       "⛔ un foro grosso che da solo pareggia una coppia: la finestra massima ha UN foro, ma «ogni foro parte da solo» sarebbe falso — e non lo si scrive");
