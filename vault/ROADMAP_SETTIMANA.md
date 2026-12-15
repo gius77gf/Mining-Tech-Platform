@@ -4837,6 +4837,8 @@
   pur con la controprova riuscita — da soli dicevano il giusto. Nel giro la pagina si serve due volte, oppure non ancora:
   il conto si leggeva subito dopo `goto`, a incrementi. Ora in tutti e sette le iniezioni si contano distinte e il conto
   si dice IN FONDO, accanto al verdetto. Lanciate tutte e sette insieme: sette volte il messaggio giusto.
+  Riprovato dove l'allarme nasceva, cioè dentro `tutti.mjs` (`giro-mirato-17` su `6adb1de7`, 14 passate): 14 a posto,
+  0 KO veri, e nessuna riga «⛔ iniezion…» nel registro.
 - [x] **Genesi — i documenti che escono, misurati per frasi minuscole dopo un punto: zero su 211** *(15/12)*
   La stessa domanda della scheda, in node, su tutti i 353 documenti di `documenti-dimostrazione` (tag tolti, stesse
   sigle): **Genesi 0 su 211**. Nessuna prova nuova — una domanda solo-Genesi dentro uno scanner delle sei app sarebbe
