@@ -3949,8 +3949,14 @@ function _fotoAggiorna(){
     /* i blocchi tagliati dal bordo della foto: misura per difetto, si dichiara quanti sono */
     const _nBordo=_foto.blocchi.filter(b=>bloccoSulBordo(b, _foto.img.naturalWidth, _foto.img.naturalHeight, Math.max(2, _foto.img.naturalWidth/500))).length;
     if(_nBordo) righe.push('<div id="fotoBordoTx" style="color:#ffca28">'+gnum(_nBordo,0)+' '+plurale(_nBordo,'blocco è tagliato','blocchi sono tagliati')+' dal bordo della foto: se ne vede solo una parte, quindi '+plurale(_nBordo,'la sua misura è','la loro misura è')+' per difetto.</div>');
-    if(r.scartoScale!==null) righe.push('<div style="color:'+(r.scartoScale>25?'#ffca28':'var(--mut)')+'">I due riferimenti danno scale diverse del '+gfix(r.scartoScale,0)+'%: fra i due la scala cambia con l’altezza'
-      +(r.fuoriScale?'; '+gnum(r.fuoriScale,0)+' '+plurale(r.fuoriScale,'blocco sta','blocchi stanno')+' fuori dai due riferimenti, e lì la scala è prolungata':'')+'.</div>');
+    /* ⛔ 15/12 — alla stessa altezza la scala NON cambia con l'altezza (si usa la media), e fuori dai riferimenti la
+       scala prolungata si dichiara con quanto è cambiata davvero sui blocchi (`rapportoScala`): due riferimenti messi
+       uno accanto all'altro la facevano cambiare di ×11 su blocchi identici, con la frase di sempre. */
+    if(r.scartoScale!==null) righe.push('<div id="fotoScaleTx" style="color:'+(r.scartoScale>25||r.fuoriScale?'#ffca28':'var(--mut)')+'">I due riferimenti danno scale diverse del '+gfix(r.scartoScale,0)+'%'
+      +(r.stessaQuota?': sono alla stessa altezza, quindi si usa la loro media'
+        :': fra i due la scala cambia con l’altezza'
+          +(r.fuoriScale?'; '+gnum(r.fuoriScale,0)+' '+plurale(r.fuoriScale,'blocco sta','blocchi stanno')+' fuori dai due riferimenti, e lì la scala è prolungata'
+            +(r.rapportoScala!==null?': dal blocco più in alto a quello più in basso cambia di ×'+gfix(r.rapportoScala,1)+'. Più i due riferimenti sono vicini in altezza, più quel prolungamento è indovinato — il metodo li vuole uno in alto e uno in basso':''):''))+'.</div>');
     righe.push('<div style="font-size:11.5px;color:var(--mut2);margin-top:4px">Stima assistita da foto, <b>non vagliatura</b>. I pezzi più piccoli di '+gfix(r.taglioFini,1)+' cm non sono misurati, e la foto vede la faccia più larga dei blocchi: senza una taratura sul vaglio l’x50 da foto tende a uscire più grande del vero. La letteratura chiede qualche centinaio di blocchi per foto e una ventina di foto per volata'
       +(r.misure.length<100?': con '+gnum(r.misure.length,0)+' '+plurale(r.misure.length,'blocco','blocchi')+' è un’indicazione':'')+'.</div>');
   }

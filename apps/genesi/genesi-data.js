@@ -5294,7 +5294,7 @@ function _scalaFoto(s){ if(!s || !s.a || !s.b || !_finFoto(s.a.x)||!_finFoto(s.a
   return { cmPx: cm/px, y: (s.a.y+s.b.y)/2 }; }
 export function misuraFotoFrammenti(inp){
   const fr = (inp && inp.frammenti) || [], sc = ((inp && inp.scale) || []).map(_scalaFoto);
-  const esito = { misure:[], frammenti:fr.length, scartati:0, scartoScale:null, taglioFini:null, fuoriScale:0, calcolabile:false, che:'', come:'' };
+  const esito = { misure:[], frammenti:fr.length, scartati:0, scartoScale:null, taglioFini:null, fuoriScale:0, scalaNonPositiva:0, rapportoScala:null, calcolabile:false, che:'', come:'' };
   const buone = sc.filter(Boolean);
   if(!buone.length){ esito.che = (inp && inp.scale && inp.scale.length) ? 'la misura di riferimento non si legge (lunghezza zero o centimetri mancanti)' : 'manca la misura di riferimento';
     esito.come = 'Traccia sulla foto un oggetto di lunghezza nota e scrivi quanti centimetri è lungo.'; return esito; }
@@ -5304,14 +5304,35 @@ export function misuraFotoFrammenti(inp){
   const cmPxA = (y) => { if(buone.length === 1) return buone[0].cmPx;
     const [s0,s1] = buone; if(s1.y === s0.y) return (s0.cmPx+s1.cmPx)/2;
     const t = (y - s0.y)/(s1.y - s0.y); return s0.cmPx + t*(s1.cmPx - s0.cmPx); };
+  /* ⛔ 15/12 — DUE RIFERIMENTI QUASI ALLA STESSA ALTEZZA. Il metodo delle due scale (Split) le vuole «una in alto e una
+     in basso» e interpola fra le due quote; qui fuori dai due segmenti la retta si PROLUNGA. Con due riferimenti messi
+     uno accanto all'altro la pendenza è il loro scarto diviso pochi pixel, e prolungata per tutta la foto dava, su
+     cinque blocchi identici da 45 cm, 45 · 346 · 647 cm — e due blocchi con la scala negativa contati fra i
+     «tracciati non misurabili», come se li avesse sbagliati chi li ha tracciati. Misurato il 15/12. Quindi:
+       · una scala zero o negativa non esiste: se il prolungamento ci arriva, la misura NON è calcolabile, e la ragione
+         nomina i riferimenti, non i tracciati;
+       · alla stessa quota esatta non si prolunga niente (si usa la media), quindi nessun blocco è «fuori»;
+       · `rapportoScala` dice quanto cambia la scala fra il blocco con la più piccola e quello con la più grande: fra
+         i due riferimenti è il loro scarto, prolungata può diventare molte volte tanto. Quale prolungamento è troppo
+         è una scelta (decisione 99), non un conto: qui si dichiara e basta. */
+  const stessaQuota = buone.length === 2 && buone[1].y === buone[0].y;
+  esito.stessaQuota = stessaQuota;
+  let kMin = Infinity, kMax = -Infinity;
   for(const f of fr){
     const a = areaPoligono(f);
     if(!(a > 0)){ esito.scartati++; continue; }
     const c = _centroideFoto(f); const k = cmPxA(c.y);
-    if(buone.length === 2 && (c.y < buone[0].y || c.y > buone[1].y)) esito.fuoriScale++;
-    if(!(k > 0)){ esito.scartati++; continue; }
+    if(buone.length === 2 && !stessaQuota && (c.y < buone[0].y || c.y > buone[1].y)) esito.fuoriScale++;
+    if(!(k > 0)){ esito.scalaNonPositiva++; continue; }
+    if(k < kMin) kMin = k; if(k > kMax) kMax = k;
     const acm = a * k * k;
     esito.misure.push(+Math.sqrt(4*acm/Math.PI).toFixed(3));
+  }
+  if(esito.misure.length) esito.rapportoScala = kMax / kMin;
+  if(esito.scalaNonPositiva){
+    esito.che = 'i due riferimenti sono troppo vicini in altezza: prolungata oltre di loro, la scala diventa zero o negativa per '+(esito.scalaNonPositiva === 1 ? 'un blocco' : esito.scalaNonPositiva+' blocchi');
+    esito.come = 'Metti un riferimento in alto e uno in basso nel cumulo, oppure tienine uno solo.';
+    return esito;
   }
   if(esito.misure.length < 2){ esito.che = esito.misure.length ? 'c’è un solo blocco misurabile' : 'nessun blocco misurabile'; esito.come='Traccia almeno due blocchi (la letteratura ne chiede centinaia).'; return esito; }
   esito.taglioFini = Math.min(...esito.misure);

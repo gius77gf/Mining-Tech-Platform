@@ -29001,6 +29001,26 @@ console.log("\n— Campo: i file che escono —");
     eq(r.misure, [16.926, 28.209], "a metà altezza 0,75 cm/px (225 cm² → 16,926); sotto il segmento basso la scala si estrapola a 1,25");
     eq(r.scartoScale, 100, "le due scale differiscono del 100%: si dichiara");
     eq(r.fuoriScale, 1, "un blocco cade fuori dai due segmenti");
+    eq(+r.rapportoScala.toFixed(3), 1.667, "e la scala usata va da 0,75 a 1,25 cm/px: ×1,667, più dello scarto dei due riferimenti perché uno è prolungato");
+  });
+  /* ⛔ 15/12 — due riferimenti quasi alla stessa altezza: prolungata per tutta la foto, la retta delle due scale dava
+     su cinque blocchi IDENTICI da 45 cm le misure 45 · 346 · 647 cm, e due blocchi a scala negativa finivano fra i
+     «tracciati non misurabili». */
+  test("⛔ Genesi · misuraFotoFrammenti: due riferimenti quasi alla stessa altezza — una scala negativa non è un tracciato sbagliato", () => {
+    const sq = (cx, cy, l) => [{ x: cx - l, y: cy - l }, { x: cx + l, y: cy - l }, { x: cx + l, y: cy + l }, { x: cx - l, y: cy + l }];
+    const B = [sq(300, 150, 20), sq(500, 300, 20), sq(400, 500, 20), sq(600, 700, 20), sq(200, 900, 20)];
+    const rif = (y, cm) => ({ a: { x: 100, y }, b: { x: 200, y }, cm });
+    const vicini = v.misuraFotoFrammenti({ frammenti: B, scale: [rif(500, 100), rif(503, 110)] });
+    eq([vicini.calcolabile, vicini.scalaNonPositiva, vicini.scartati], [false, 2, 0], "3 px d'altezza: due blocchi a scala ≤ 0, NON contati come tracciati sbagliati, e niente curva");
+    ok(/riferimenti/.test(vicini.che) && /in alto e uno in basso/.test(vicini.come), "la ragione nomina i riferimenti, e il rimedio è quello del metodo");
+    const pari = v.misuraFotoFrammenti({ frammenti: B, scale: [rif(500, 100), rif(500, 110)] });
+    eq([pari.calcolabile, pari.stessaQuota, pari.fuoriScale, pari.rapportoScala, new Set(pari.misure).size], [true, true, 0, 1, 1], "alla stessa quota: la media, nessun blocco «fuori», la stessa misura per blocchi uguali");
+    const quaranta = v.misuraFotoFrammenti({ frammenti: B, scale: [rif(480, 100), rif(520, 110)] });
+    eq([quaranta.calcolabile, quaranta.fuoriScale, +quaranta.rapportoScala.toFixed(2)], [true, 4, 11.71], "40 px d'altezza: si calcola, ma la scala sui blocchi cambia di ×11,71 e si dichiara");
+    const bene = v.misuraFotoFrammenti({ frammenti: B, scale: [rif(100, 90), rif(900, 110)] });
+    eq([bene.fuoriScale, bene.rapportoScala <= 110 / 90], [0, true], "uno in alto e uno in basso: nessun prolungamento, e la scala cambia solo dentro lo scarto dei due (×1,2 al più)");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/r\.stessaQuota\?/.test(pag) && /r\.rapportoScala!==null\?/.test(pag), "la finestra della foto dice la stessa quota e il prolungamento");
   });
   test("⛔ Genesi · misuraFotoFrammenti: senza una scala leggibile non c'è una misura", () => {
     const q = (x, y, l) => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + l }, { x, y: y + l }];
