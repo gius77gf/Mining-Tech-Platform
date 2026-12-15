@@ -112,7 +112,11 @@ const DIFETTI = [
   // 5b · i due chili che restavano tranquilli sopra il loro stesso trattino
   ["    + riga('Carica reale totale', c.misurabile?_ricKg(c.kgReale)+' kg':'—',\n" +
    "           c.misurabile?'dal file':'nessuna carica reale')",
-   "    + riga('Carica reale totale',_ricKg(c.kgReale)+' kg','dal file')"],
+   "    + riga('Carica reale totale',_ricKg(c.kgReale)+' kg','dal file')",
+   /* ⏱️ 15/12 — questa riga è salita nel modulo con `riconCampoHtml` (14/12), e il banco iniettava solo nella pagina: la
+      controprova diceva «14/15» e non distingueva più, in un giro che nessun controllo `node` poteva vedere (il pezzo
+      esiste, solo in un altro file). Adesso ogni difetto dice in che file sta; senza terzo elemento è la pagina. */
+   "apps/genesi/genesi-data.js"],
   // 6 · la scheda in cui si decide la carica
   ["'Qui '+_ricPlur(nLo+nHi,'foro','fori')+' fuori finestra: il livello <b>Relief</b> '+(nLo+nHi===1?'lo':'li')+' segna",
    "'Qui '+(nLo+nHi)+' fori fuori finestra: il livello <b>Relief</b> li segna"],
@@ -138,9 +142,9 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  if (CONTROPROVA && (p.endsWith("apps/genesi/genesi.html") || p.endsWith("apps/genesi/genesi-data.js"))) {
     let t = corpo.toString("utf8");
-    for (const [a, b] of DIFETTI) if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); }
+    for (const [a, b, f] of DIFETTI) if (p.endsWith(f || "apps/genesi/genesi.html") && t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); }
     corpo = Buffer.from(t, "utf8");
   }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });

@@ -4802,6 +4802,22 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Tre controprove di Genesi non sapevano più fallire, e il lettore del giro diceva «0 KO»** *(15/12)*
+  Il giro del browser (passate 130–308, 0 KO nelle passate sane) nascondeva tre controprove cieche, che `leggi-giro`
+  metteva fra il «rosso voluto»:
+  · `genesi-frasi-limite` e `genesi-esito-detonazione`: due righe salite nel modulo con `riconCampoHtml` (14/12, una
+    mia unità) e i banchi iniettavano solo nella pagina — «14/15» e «0/1». `iniezioni-fresche` non poteva vederlo: il
+    pezzo esiste, solo in un altro file. Adesso ogni difetto dice il suo file (`[cerca, sostituisci, file]`).
+  · `genesi-finestre-esc`: pezzo scaduto dal **10/12** (la riga è passata da `'.gmodal'` a `FINESTRE`), e nessun
+    controllo lo vedeva perché la tabella si chiama `TUTTI`, fuori dal vocabolario di `iniezioni-fresche` — che adesso
+    lo conosce (6 iniezioni in più guardate, 0 falsi allarmi; controprova: col pezzo vecchio rimesso cade).
+  · E il lettore: `leggi-giro` raccoglie il VERDETTO di una controprova («CONTROPROVA FALLITA», «non distingue», «non ha
+    trovato il suo pezzo»…) anche dentro l'intervallo voluto e sotto il riepilogo di un banco, e lo mette fra le righe
+    «non ho guardato». Misurato sui tre registri veri: prende le quattro righe vere e nessun'altra; autoprova nei due
+    versi (una controprova riuscita non si accusa).
+  I due banchi: sana e controprova verdi (frasi-limite 15/15 iniezioni, 19 cadute; esito-detonazione 3 cadute;
+  finestre-esc 9, 3 e 2 cadute nelle tre controprove).
+
 - [x] **Genesi — la sonda «un campo vuoto per volta» è diventata una prova: 95 documenti in più, e la cella mozza** *(15/12)*
   Le sonde di oggi stavano nello scratchpad; CLAUDE.md vuole gli strumenti di misura nei test. `documenti-dimostrazione`
   svuotava tre campi soli: adesso svuota ognuno dei diciannove campi del progetto, uno per volta, e compone i cinque

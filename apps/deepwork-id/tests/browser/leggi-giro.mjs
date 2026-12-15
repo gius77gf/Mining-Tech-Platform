@@ -87,6 +87,13 @@ const CONTO_DEL_BANCO = /^\s*✗\s*\d+\s+verifiche passate,\s*\d+\s+fallite/;
    non aver guardato qualcosa» e «nessun KO nelle passate sane» — vero alla lettera, e quelle due passate NON AVEVANO
    GUARDATO NIENTE. Il runner le contava «da guardare»; il lettore non diceva perché. Si riconosce l'errore che Node
    stampa a colonna zero (`Error: …`, `TypeError: …`), non dentro le righe dei banchi, che sono rientrate. */
+/* ⛔ 15/12 — UNA CONTROPROVA CHE NON SA FALLIRE NON È ROSSO VOLUTO: È UN BANCO NON PROVATO. Il lettore metteva tutto il
+   rosso dentro una controprova fra i «voluti», compreso il VERDETTO della controprova stessa. Misurato sui tre giri del
+   14-15/12: tre controprove dicevano «non distingue» o «non ha trovato il suo pezzo» (iniezioni rimaste nella pagina
+   dopo che il codice era salito nel modulo, e una scaduta dal 10/12), e il lettore rispondeva «0 KO veri, 0 righe
+   "non ho guardato"». Le forme sono quelle che i banchi stampano davvero (contate su tutti i file del banco); sui tre
+   registri veri questa riga prende le quattro righe vere e nessun'altra. */
+const CONTROPROVA_CIECA = /^\s*(?:✗|⛔)\s*(?:LA )?CONTROPROVA (?:FALLITA|NON VALIDA|NON RIUSCITA|INERTE|A VUOTO|MUTA|NON CADE)|^\s*✗ coi difetti rimessi il banco non distingue|non hanno trovato il loro pezzo|non ha trovato il suo pezzo/;
 const ERRORE_DI_NODE = /^(?:[A-Z][A-Za-z]*)?Error(?: \[[A-Z_]+\])?: /;
 /* Il commit che il giro ATTESTA: `tutti.mjs` lo scrive nella prima riga, perché
    serve una copia immobile del committato per misurare. */
@@ -110,6 +117,7 @@ export function leggiGiro(testo) {
     /* la dichiarazione arriva SUBITO dopo l'intestazione */
     if (DICHIARA_CONTROPROVA.test(r)) { corrente.controprova = true; dentroControprova = true; continue; }
     if (DICHIARA_RIPETIZIONE.test(r)) { corrente.ripetizione = true; continue; }
+    if (CONTROPROVA_CIECA.test(r)) (corrente.cieche = corrente.cieche || []).push(r.trim());
     if (CONTO_DEL_BANCO.test(r)) { (corrente.conti = corrente.conti || []).push(r.trim()); continue; }
     if (ERRORE_DI_NODE.test(r)) { if (!corrente.errore) corrente.errore = r.trim(); continue; }
     if (KO.test(r)) corrente.ko.push(r.trim());
@@ -207,6 +215,19 @@ if (process.argv.includes("--controprova")) {
   ].join("\n");
   const r = leggiGiro(finto);
   const male = [];
+  /* ⛔ la controprova che non sa fallire, nei due versi: il suo verdetto si raccoglie anche DENTRO l'intervallo della
+     controprova (dove il resto del rosso è voluto), e una controprova riuscita non si accusa */
+  const cieca = leggiGiro(["════════ un banco · controprova ════════", "   ⚠️  CONTROPROVA: qui sotto il rosso è quello VOLUTO.",
+    "  KO  il difetto rimesso fa cadere questo", "  ⚠️ 1 non hanno trovato il loro pezzo: la controprova vale meno di quello che sembra",
+    "✗ CONTROPROVA FALLITA: un'iniezione non ha trovato il suo pezzo", "   ⚠️  FINE CONTROPROVA — da qui in giù il rosso torna a essere quello VERO.",
+    "════════ un altro · controprova ════════", "   ⚠️  CONTROPROVA: qui sotto il rosso è quello VOLUTO.", "  KO  voluto", "✔ CONTROPROVA OK: il banco cade"].join("\n"));
+  if (!cieca.sezioni[0] || (cieca.sezioni[0].cieche || []).length !== 2) male.push(`controprova cieca: ${(cieca.sezioni[0] && cieca.sezioni[0].cieche || []).length} righe raccolte invece di 2`);
+  if (cieca.sezioni[1] && cieca.sezioni[1].cieche) male.push("una controprova RIUSCITA è stata accusata di non saper fallire");
+  if (r.sezioni.some((x) => x.cieche)) male.push("il registro finto non ha controprove cieche, e il lettore ne ha trovate");
+  /* e il verdetto stampato sotto il RIEPILOGO di un banco (genesi-esito-detonazione lo fa): si raccoglie lo stesso */
+  const sottoRiep = leggiGiro(["════════ esito · controprova ════════", "   ⚠️  CONTROPROVA: qui sotto il rosso è quello VOLUTO.", "  KO  l'iniezione (0/1)",
+    "════════ RIEPILOGO ════════", "  8 passati, 1 falliti · 9 prove", "✗ CONTROPROVA FALLITA: un'iniezione non ha trovato il suo pezzo"].join("\n"));
+  if (!sottoRiep.sezioni[1] || (sottoRiep.sezioni[1].cieche || []).length !== 1) male.push("il verdetto sotto il RIEPILOGO di un banco non è stato raccolto");
   /* ⛔ la passata morta all'avvio: niente KO, niente «non ho guardato», solo l'errore di Node a colonna zero */
   const morta = leggiGiro(["════════ il contorno assistito ════════", "node:net:1941", "Error: listen EADDRINUSE: address already in use 0.0.0.0:9788",
     "    at Server.setupListenHandle", "════════ un altro ════════", "  ok  tutto bene", "  KO  frase con Error: dentro, ma rientrata"].join("\n"));
@@ -353,6 +374,12 @@ let ciechiTot = 0;
 for (const s of r.sane) for (const c of s.ciechi) { ciechiTot++; console.log(`  [${s.nome}] ${c}`); }
 /* le passate morte con un errore, controprove comprese: una controprova che non è partita non ha provato niente */
 for (const s of r.sezioni) if (s.errore && !s.ripetizione) { ciechiTot++; console.log(`  [${s.nome}] ⛔ si è fermata con un errore PRIMA di guardare: ${s.errore.slice(0, 160)}`); }
+/* le controprove che non sanno fallire: il loro banco, in questo giro, non ha dimostrato niente */
+/* ⚠️ anche dentro una sezione «RIEPILOGO»: molti banchi stampano un loro riepilogo con quel nome, e il verdetto della
+   controprova sta proprio lì sotto. Il riepilogo del RUNNER non stampa verdetti di controprova (stampa «KO nome»),
+   quindi qui non c'è niente da ricontare due volte; il nome mostrato è quello del banco, la sezione prima. */
+r.sezioni.forEach((s, i) => { if (!s.cieche) return; const nome = NOME_RIEPILOGO.test(s.nome) && i > 0 ? r.sezioni[i - 1].nome : s.nome;
+  for (const c of s.cieche) { ciechiTot++; console.log(`  [${nome}] ⛔ la controprova non sa fallire: ${c.slice(0, 160)}`); } });
 if (!ciechiTot) console.log("  (nessuna riga: nessun banco ha dichiarato di non aver guardato qualcosa)");
 
 console.log(`\n══ 2. I KO VERI — fuori le controprove (rosso voluto) e il riepilogo finale (già contato) ══`);

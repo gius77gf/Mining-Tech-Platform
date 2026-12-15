@@ -31,8 +31,10 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    un misfire vero smetterebbe di comparire come allarme rosso e finirebbe
    trattato come un file qualunque senza colonna esito. */
 const DIFETTI = [
+  /* ⏱️ 15/12 — la riga è salita nel modulo con `riconCampoHtml` (14/12) e il banco iniettava solo nella pagina: la
+     controprova del giro del 15/12 è uscita «0/1, non distingue». Adesso il difetto dice il suo file. */
   [`c.colonnaEsito && c.nMisfire`,
-   `false && c.nMisfire`],
+   `false && c.nMisfire`, "apps/genesi/genesi-data.js"],
 ];
 
 const colpiti = new Set();
@@ -41,9 +43,9 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
+  if (CONTROPROVA && (p.endsWith("apps/genesi/genesi.html") || p.endsWith("apps/genesi/genesi-data.js"))) {
     let t = corpo.toString("utf8");
-    for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
+    for (const [a, b, f] of DIFETTI) { if (p.endsWith(f || "apps/genesi/genesi.html") && t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
     corpo = Buffer.from(t, "utf8");
   }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });

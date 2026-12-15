@@ -33,7 +33,11 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci], due controprove — senza il meccanismo, e senza le due guardie */
 const PAGINA = "apps/genesi/genesi.html";
 const TUTTI = {
-  tutto: [[PAGINA, "(function(){\n  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')]", "(function(){ return;\n  const aperta=()=>{ const v=[...document.querySelectorAll('.gmodal')]"]],
+  /* ⏱️ 15/12 — riancorata: dal 10/12 (l'«Approfondimento» entrato fra le finestre) la riga legge `FINESTRE` e non più
+     '.gmodal', e il pezzo cercato non c'era più — per cinque giorni la controprova «tutto» ha detto «0/1, non distingue»
+     senza che nessun controllo lo vedesse: la tabella si chiama `TUTTI`, un nome fuori dal vocabolario di
+     `iniezioni-fresche` (che adesso lo conosce). */
+  tutto: [[PAGINA, "  const FINESTRE='.gmodal, #esplInfo';\n  const aperta=()=>{", "  const FINESTRE='.gmodal, #esplInfo';\n  return;\n  const aperta=()=>{"]],
   guardie: [[PAGINA, "const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;\n    const m=aperta();", "const m=aperta();"],
             [PAGINA, "if(e.target===m && partito===m) chiudi(m);", "if(e.target===m) chiudi(m);"],
             [PAGINA, "    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length) return;\n", ""]],
