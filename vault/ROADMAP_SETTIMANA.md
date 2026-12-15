@@ -4818,6 +4818,14 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Decisione 92 (quanto resta un messaggio a comparsa): la ricerca sul mondo, con le cifre rilette alla fonte** *(15/12)*
+  Agente in sottofondo (solo metà mondo), poi riletti a mano i due punti su cui poggia: Fluent 2 «time out after seven
+  seconds», «no more than 60 characters», gli avvisi critici in una finestra; Netflix, guida italiana, «17 characters per
+  second». Nessun design system pubblica una durata per carattere; quattro fonti concordi dicono che un avviso non va in
+  un messaggio che sparisce. Delta scritto da me: la durata vive in `shared/dw-app-ui.js` (2,8 s / 4,2 s oltre 70
+  caratteri), nessun messaggio si ferma o si rilegge. In `research_notes/Durata dei messaggi a comparsa/mondo.md`;
+  aggiunta alla decisione 92 la proposta che ne segue — **(b) per avvisi ed errori, (c) per gli altri**. Niente toccato:
+  è `shared/` e resta una scelta del fondatore.
 - [x] **Genesi — «12,0–12,0 ms/m … Qui va da 12,0 a 12,0»: un intervallo dagli estremi uguali si scrive come un numero solo** *(15/12)*
   Letta la scheda di una volata di due fori in fila: Relief «12,0–12,0 ms/m» e «Qui va da 12,0 a 12,0», Energia «0,55–0,55
   kg/m³» e «un rapporto di 1,0×». Ora `intervalloScritto` (modulo; confronta i testi GIÀ scritti, perché 0,549 e 0,551
