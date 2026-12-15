@@ -1,8 +1,7 @@
 # Ultimo ciclo
 
-- Avvio (UTC, da `date -u`): Tue Dec 15 01:14:22 UTC 2026
-- Commit di partenza: 68107bb5
-- Piano: SOLO GENESI. Il ciclo delle 00:47 arriva su una sessione che stava già lavorando (unità sulla roccia usata
-  dal conto, sulla norma assente e sulle regole del «vuoto» chiuse e pushate). Si prosegue dal checkpoint
-  `20261215-011345_genesi-scritto-vuoto.md`: leggere il giro del browser `giro-genesi-10` (passate 268–308 sul
-  commit a3d95dfc), poi rilanciare le passate 1–129 sul commit nuovo, e intanto seconde passate su Genesi.
+- **Avvio:** 2026-12-15 07:08:42 UTC (letta da `date -u`)
+- **Ciclo:** routine «SOLO GENESI» delle 06:47 (consegnata insieme a quella delle 03:47, che era rimasta in coda mentre la sessione lavorava)
+- **Commit di partenza:** 500cca27
+- **Cosa sto per fare:** leggere il giro completo `giro-genesi-14` (su eae54fcc) quando finisce; poi portare avanti la cartella viva e rilanciare i banchi toccati oggi (import-fuori-limite, foro-per-foro, documenti-che-escono, misura-foto) sulla copia nuova; poi seconde passate su Genesi.
+- **Nota:** la cartella viva NON si porta avanti finché il giro è vivo (legge i banchi da lì): questo canarino è committato da una copia della punta del ramo.
