@@ -501,6 +501,8 @@ const BANCHI = [
   ['ritardo illeggibile di Genesi · controprova', 'genesi-ritardo-illeggibile.mjs', ['--controprova'], true],
   ["nessuna parola del codice sullo schermo di Genesi, qualunque campo sia rovinato", 'genesi-parole-del-codice.mjs', []],
   ['parole del codice di Genesi · controprova', 'genesi-parole-del-codice.mjs', ['--controprova'], true],
+  ["la scheda di Genesi sulle griglie al limite: un foro, un foro per fila, due fori in fila", 'genesi-griglie-limite.mjs', []],
+  ['griglie al limite di Genesi · controprova', 'genesi-griglie-limite.mjs', ['--controprova'], true],
   ["il pannello «Parametri» del 3D di Genesi: in fondo ci si arriva, e i numeri sono quelli del 2D", 'genesi-pannello-3d.mjs', []],
   ['pannello del 3D di Genesi · controprova', 'genesi-pannello-3d.mjs', ['--controprova'], true],
   ['pannello del 3D di Genesi · controprova (altezza massima)', 'genesi-pannello-3d.mjs', ['--controprova=cima'], true],

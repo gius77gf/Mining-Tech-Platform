@@ -4818,6 +4818,14 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — banco nuovo `genesi-griglie-limite`: la scheda sulle griglie che la dimostrazione non ha** *(15/12)*
+  La sonda con cui oggi ho letto la scheda riga per riga (un foro, un foro per fila, due fori in fila) stava nello
+  scratchpad: promossa a banco, come vuole CLAUDE.md («gli strumenti di misura vivono nei test»). Apre le tre volate dalla
+  via vera (Home → «Apri»), a 390 px, e pretende le correzioni di oggi dove l'utente le legge: «Timing inter-foro» che non
+  si applica, «C'è un foro solo», niente «il più pieno è il foro 1», «1 collegamento», «Qui vale» al posto di «12,0–12,0»,
+  e nessuna frase da uno al plurale (25.000 caratteri). **11/11**; controprova con cinque difetti, uno per famiglia:
+  **5/5 iniezioni, 5/5 righe mirate cadute**. Registrato in `tutti.mjs` (666 esecuzioni, 306 file). ⚠️ Al primo lancio
+  accusava il prodotto: cercavo la classe `sv-info` sulla riga, e sta sul pallino del valore.
 - [x] **Genesi — il visore nuvola non aveva una strada di ritorno: con Genesi installata, chi lo apriva restava lì** *(15/12)*
   Aperto a 390 px dalla Home («Apri il visore nuvola»): si apre nella STESSA finestra e la pagina non ha nessun link verso
   Genesi. Genesi si installa `"display":"standalone"` (nessuna barra del browser, e su iPhone nessun tasto indietro):
@@ -12719,8 +12727,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **664 esecuzioni** che
-  aprono le pagine in un browser vero, da **305** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **666 esecuzioni** che
+  aprono le pagine in un browser vero, da **306** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
