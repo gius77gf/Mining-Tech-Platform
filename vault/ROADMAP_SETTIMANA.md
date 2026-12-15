@@ -5010,6 +5010,12 @@
   quadrato trasparente da 44 px col cerchio da 16 disegnato al centro (margini negativi: la riga non si muove; scatto
   guardato). Su copia: `genesi-colonna-progetto` 74/74 (controprova OK), `genesi-bersagli-misura` 520 comandi, 0 sotto
   44, `genesi-nomi-comandi` 13/13. Somma dei due giri: **310 passate di Genesi, 0 KO veri aperti.**
+- [x] **Genesi — il contrasto non-testo non la guardava, e non lo diceva** *(15/12)*
+  Verificando che il cerchio dell'ⓘ non perdesse contrasto: `contrasto.mjs` su Genesi dà **344 testi, 0 sotto soglia**;
+  ma `contrasto-non-testo.mjs` (bordi, icone, strisce di stato, WCAG 1.4.11) ha un elenco scritto a mano di sette
+  superfici e **Genesi non era nominata da nessuna parte**. Misurata a mano su una copia: tema scuro, 909 elementi, una
+  sola superficie di stato, 0 sotto 3:1. Non entra nell'elenco (Genesi ha solo il tema scuro: le passate chiaro e sole
+  la dichiarerebbero «non misurata» a ogni giro); l'esclusione adesso è **scritta** nel banco, con la misura accanto.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

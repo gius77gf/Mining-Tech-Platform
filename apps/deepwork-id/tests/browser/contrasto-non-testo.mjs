@@ -153,6 +153,11 @@ const SOGLIA = 3;
 
    Il core resta l'unico caso speciale del ciclo, e per una ragione sola: il
    TEMA. Sta scritto dove si impone, qui sotto. */
+/* ⏱️ 15/12 — GENESI È FUORI, E ADESSO LO DICE. Fino a oggi non era nominata in nessuna riga di questo file: un buco
+   silenzioso. Misurata a mano lo stesso giorno aggiungendola a questo elenco su una copia: tema scuro, 909 elementi
+   visibili, 1001 superfici non testuali, **una sola** dipinta con un colore di stato, 0 sotto 3:1 (e 2 regole di stato mai
+   agganciate). Non entra nell'elenco perché Genesi ha SOLO il tema scuro: le passate «chiaro» e «sole» la dichiarerebbero
+   «NON misurata» a ogni giro, cioè un allarme fisso che insegna a non guardare. Se Genesi avrà altri temi, entra qui. */
 const APP = SUPERFICI.filter(([n]) => ['core', 'campo', 'conti', 'flotta', 'scudo', 'sentinella', 'terra'].includes(n));
 /* ⛔ UN `--solo=` CHE NON COMBACIA CON NIENTE STAMPAVA UN VERDE E USCIVA ZERO.
    Trovato il 13/08 col comando dell'unità, prima ancora di correggere l'elenco:
