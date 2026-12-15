@@ -50149,6 +50149,20 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       ok(R !== T, `fattore ${f}: comunque una copia, non lo stesso array`);
     }
   });
+  test("Genesi · le frasi di «Ruota/Scala tratti» scrivono il numero APPLICATO, non arrotondato (0,3048 non è «0,30»)", () => {
+    const S = genesi.fraseTrattiScalati, R = genesi.fraseTrattiRuotati;
+    eq(S(3, 0.3048), "3 tratti scalati di ×0,3048 dall'origine — fori, fronte e piede non sono toccati");
+    ok(S(3, 0.0254).includes("×0,0254 "), "pollici: " + S(3, 0.0254));
+    ok(S(3, 0.0001).includes("×0,0001 "), "0,0001 non diventa «0,000»: " + S(3, 0.0001));
+    ok(S(3, 1000).includes("×1.000 ") && S(3, 0.001).includes("×0,001 "), "mille senza decimali, millesimo uguale");
+    eq(R(2, 90), "2 tratti ruotati di 90° attorno al loro centro — fori, fronte e piede non sono toccati");
+    ok(R(2, 22.5).includes("di 22,5°") && R(2, -33.333).includes("di -33,333°"), "angolo con le sue cifre: " + R(2, -33.333));
+    eq(R(1, 90), "1 tratto ruotato di 90° attorno al suo centro — fori, fronte e piede non sono toccati");
+    ok(S(1, 2).startsWith("1 tratto scalato di ×2 "), "uno al singolare: " + S(1, 2));
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes("toast(fraseTrattiRuotati(D2.tratti.length, gradi));") && pag.includes("toast(fraseTrattiScalati(D2.tratti.length, fattore));")
+      && !/tratti ruotati'\)\+' di '\+fmtMs/.test(pag), "la pagina dice le due frasi del modulo, non la copia con fmtMs/fmtKg");
+  });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];
     eq(genesi.trattiScalati(T, 1), T);

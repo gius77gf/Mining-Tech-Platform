@@ -35,6 +35,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const DIFETTI = [
   [`const mostraRuota = D2.tool==='tratto' && D2.tratti.length>0 && !inCorso;`,
    `const mostraRuota = D2.tool==='tratto' && D2.tratti.length>0;`],
+  /* ⏱️ 15/12 — il messaggio di «Scala tratti» scritto coi decimali fissi di `fmtKg`: 0,3048 diventava «×0,30».
+     Il terzo elemento è il file su cui si applica: la frase vive nel modulo. */
+  [`gfix(fattore, decimaliFedeli(fattore, 0, 6))`, `gfix(fattore, fattore<0.1?3:2)`, "apps/genesi/genesi-data.js"],
 ];
 
 const colpiti = new Set();
@@ -43,10 +46,14 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
-    let t = corpo.toString("utf8");
-    for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
-    corpo = Buffer.from(t, "utf8");
+  if (CONTROPROVA) {
+    /* ogni difetto si applica al SUO file: la pagina se non ne dichiara un altro */
+    let t = corpo.toString("utf8"), toccato = false;
+    for (const [a, b, f] of DIFETTI) {
+      if (!p.endsWith(f || "apps/genesi/genesi.html")) continue;
+      if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); toccato = true; }
+    }
+    if (toccato) corpo = Buffer.from(t, "utf8");
   }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
   s.end(corpo);
@@ -141,6 +148,22 @@ await pg.waitForTimeout(200);
 const dopoChiusura = await nascosti(pg);
 dice(!dopoChiusura.ruota && !dopoChiusura.scala,
   `chiuso anche il secondo tratto, Ruota/Scala ricompaiono (letto: ${JSON.stringify(dopoChiusura)})`, dopoChiusura);
+
+/* ⏱️ 15/12 — e i due bottoni, premuti, DICONO il numero applicato: il fattore dei piedi in metri (0,3048) era «×0,30»,
+   con i decimali fissi di un altro formattatore. Si legge il messaggio che arriva al toast, non il testo del modulo. */
+await pg.evaluate(() => { window.__toasts = []; const t = window.toast; window.toast = function (m) { window.__toasts.push(String(m)); return t.apply(this, arguments); }; });
+const premi = async (campo, valore, bottone) => {
+  await pg.evaluate(([c, v]) => { window.__toasts.length = 0; document.getElementById(c).value = v; }, [campo, valore]);
+  await pg.click("#" + bottone);
+  await pg.waitForTimeout(250);
+  return pg.evaluate(() => window.__toasts.join(" | "));
+};
+const msgScala = await premi("dtScalaFattore", "0.3048", "dtScalaTratti");
+dice(msgScala.includes("2 tratti scalati di ×0,3048 dall'origine"),
+  `⛔ «Scala tratti» con 0,3048 dice «×0,3048», il fattore applicato (letto: «${msgScala}»)`, msgScala);
+const msgRuota = await premi("dtRuotaGradi", "22.5", "dtRuotaTratti");
+dice(msgRuota.includes("2 tratti ruotati di 22,5° attorno al loro centro"),
+  `«Ruota tratti» con 22,5 dice «22,5°» (letto: «${msgRuota}»)`, msgRuota);
 
 if (CONTROPROVA) {
   dice(colpiti.size === DIFETTI.length,

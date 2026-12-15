@@ -9055,6 +9055,20 @@ export function trattiScalati(tratti, fattore){
     x:+(p.x*fattore).toFixed(2), y:+(p.y*fattore).toFixed(2)
   }))}));
 }
+/* ⏱️ 15/12 — LE DUE FRASI CHE DICONO CHE COSA È STATO FATTO AI TRATTI. Stavano nella pagina, scritte con `fmtMs`
+   per l'angolo e `fmtKg` per il fattore, cioè con un numero di decimali FISSO pensato per altre grandezze — misurato:
+   il fattore dei piedi in metri, 0,3048, usciva «×0,30»; quello dei pollici, 0,0254, «×0,025»; 0,0001 «×0,000»;
+   1000 «×1.000,00»; e l'angolo 90 «90,0°». Cioè il messaggio diceva un fattore DIVERSO da quello applicato, proprio
+   nel caso d'uso del bottone (correggere l'unità di un rilievo). Si scrive con le cifre che servono a ritrovare il
+   numero uguale (`decimaliFedeli`, fino a sei). E con un tratto solo «attorno al LORO centro» → «al suo». */
+export function fraseTrattiRuotati(n, gradi){
+  return conta(n, 'tratto ruotato', 'tratti ruotati') + ' di ' + gfix(gradi, decimaliFedeli(gradi, 0, 6)) + '° attorno al '
+    + (n === 1 ? 'suo' : 'loro') + ' centro — fori, fronte e piede non sono toccati';
+}
+export function fraseTrattiScalati(n, fattore){
+  return conta(n, 'tratto scalato', 'tratti scalati') + ' di ×' + gfix(fattore, decimaliFedeli(fattore, 0, 6))
+    + ' dall\'origine — fori, fronte e piede non sono toccati';
+}
 
 /* ══════════════════════════════════════════════════════════════════════════
    G51 · INPUT RELATIVO/POLARE PER LE COORDINATE ESATTE (19/09)
