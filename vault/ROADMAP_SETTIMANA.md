@@ -4993,6 +4993,9 @@
   8 superfici, **343** comandi visibili, più il tocco sulla parola «Esplosivo»; 12 prove, e la controprova rimette
   un difetto per famiglia (etichetta legata al bottone, simbolo senza nome, etichetta accanto senza `for`, campo nella
   griglia di testo) e cade in 9. Registrato nel giro: 668 esecuzioni, 307 file.
+  E il **visore della nuvola**: con una nuvola caricata compaiono nove comandi, e sette non avevano nome — i sei
+  cursori del ritaglio (larghezza, profondità, altezza; minima e massima) e la tendina «Lato cella». Nominati; il banco
+  ora carica una nuvola piccola e guarda anche lì (9 superfici, 352 comandi, 13 prove; controprova 10 KO voluti).
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

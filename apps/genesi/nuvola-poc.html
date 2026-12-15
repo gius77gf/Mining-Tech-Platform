@@ -70,9 +70,9 @@
   <div id="info"></div>
   <div id="crop">
     <h2>Ritaglio del fronte</h2>
-    <div class="cf"><span>Larghezza</span><input type="range" id="xmin" min="0" max="100" value="0"><input type="range" id="xmax" min="0" max="100" value="100"></div>
-    <div class="cf"><span>Profondità</span><input type="range" id="ymin" min="0" max="100" value="0"><input type="range" id="ymax" min="0" max="100" value="100"></div>
-    <div class="cf"><span>Altezza (quota)</span><input type="range" id="zmin" min="0" max="100" value="0"><input type="range" id="zmax" min="0" max="100" value="100"></div>
+    <div class="cf"><span>Larghezza</span><input type="range" id="xmin" aria-label="Larghezza minima del ritaglio" min="0" max="100" value="0"><input type="range" id="xmax" aria-label="Larghezza massima del ritaglio" min="0" max="100" value="100"></div>
+    <div class="cf"><span>Profondità</span><input type="range" id="ymin" aria-label="Profondità minima del ritaglio" min="0" max="100" value="0"><input type="range" id="ymax" aria-label="Profondità massima del ritaglio" min="0" max="100" value="100"></div>
+    <div class="cf"><span>Altezza (quota)</span><input type="range" id="zmin" aria-label="Altezza minima del ritaglio" min="0" max="100" value="0"><input type="range" id="zmax" aria-label="Altezza massima del ritaglio" min="0" max="100" value="100"></div>
     <!-- ⛔ IL LATO CELLA È LA SCELTA PIÙ PESANTE DEL CALCOLO: vale il 22% fra
          0,25 m e 2 m, misurato su un cono di volume noto. Finora la faceva il
          software dalla larghezza del ritaglio, in silenzio. «Automatica» resta
@@ -82,7 +82,7 @@
          grosse tirano la superficie verso l'alto e il volume sale. -->
     <div class="cf" style="margin-top:6px">
       <span>Lato cella</span>
-      <select id="cella" style="grid-column:2 / -1;min-width:0;width:100%;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px">
+      <select id="cella" style="grid-column:2 / -1;min-width:0;width:100%;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px" aria-label="Lato cella">
         <option value="">Automatica (dal ritaglio)</option>
         <option value="0.25">0,25 m — più fine, volume più basso</option>
         <option value="0.5">0,50 m</option>

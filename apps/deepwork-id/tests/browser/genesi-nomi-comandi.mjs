@@ -43,6 +43,8 @@ const DIFETTI = [
   ['title="Annulla l\'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l\'ultima modifica (Ctrl+Z)">', 'title="Annulla l\'ultima modifica (Ctrl+Z)" disabled>'],
   ['<label for="pProf">', '<label>'],
   ['<input id="ric-fly" class="ric-in" aria-label="Gittata flyrock reale, in m"', '<input id="ric-fly" class="ric-in"'],
+  /* e il visore della nuvola: i cursori del ritaglio, che compaiono solo con una nuvola caricata */
+  ['<input type="range" id="zmax" aria-label="Altezza massima del ritaglio" ', '<input type="range" id="zmax" ', "apps/genesi/nuvola-poc.html"],
 ];
 
 const colpiti = new Set();
@@ -51,10 +53,14 @@ const srv = createServer((q, s) => {
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
   if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
   let corpo = readFileSync(p);
-  if (CONTROPROVA && p.endsWith("apps/genesi/genesi.html")) {
-    let t = corpo.toString("utf8");
-    for (const [a, b] of DIFETTI) { if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); } }
-    corpo = Buffer.from(t, "utf8");
+  if (CONTROPROVA) {
+    /* ogni difetto si applica al SUO file: la pagina di Genesi se non ne dichiara un altro */
+    let t = corpo.toString("utf8"), toccato = false;
+    for (const [a, b, f] of DIFETTI) {
+      if (!p.endsWith(f || "apps/genesi/genesi.html")) continue;
+      if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); toccato = true; }
+    }
+    if (toccato) corpo = Buffer.from(t, "utf8");
   }
   s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
   s.end(corpo);
@@ -141,11 +147,35 @@ for (const id of ["fotoOpen", "riconOpen", "sentOpen", "sigOpen", "sitoOpen"]) {
   await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
 }
 
+/* il visore della nuvola, con una nuvola piccola caricata: i suoi comandi compaiono solo dopo */
+{ const pv = await b.newPage({ viewport: { width: 390, height: 844 } });
+  pv.on("pageerror", (e) => err.push("visore: " + e.message));
+  await pv.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "domcontentloaded" }); await pv.waitForTimeout(1500);
+  let righe = ""; let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 2000; i++) righe += (rnd() * 20).toFixed(3) + " " + (rnd() * 10).toFixed(3) + " " + (rnd() * 12).toFixed(3) + "\n";
+  await pv.setInputFiles("#file", { name: "prova.xyz", mimeType: "text/plain", buffer: Buffer.from(righe) });
+  await pv.waitForTimeout(2500);
+  const r = await pv.evaluate((veri) => {
+    const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 1 && r.height > 1 && cs.visibility !== "hidden" && cs.display !== "none"; };
+    const fuori = []; let n = 0;
+    for (const e of document.querySelectorAll('button, [role="button"], a[href], select, textarea, input:not([type="hidden"]):not([type="file"])')) {
+      if (!vis(e)) continue; n++;
+      const aria = (e.getAttribute("aria-label") || "").trim();
+      const lab = e.labels && e.labels.length ? [...e.labels].map((l) => l.textContent).join(" ").trim() : "";
+      const campo = /SELECT|INPUT|TEXTAREA/.test(e.tagName);
+      const txt = campo ? "" : (e.textContent || "").replace(/\s+/g, " ").trim();
+      const nome = aria || lab || txt || (e.getAttribute("title") || "").trim() || (e.getAttribute("placeholder") || "").trim();
+      if (!/[A-Za-zÀ-ÿ]{2}/.test(nome) && !veri.includes(nome)) fuori.push(e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + " «" + nome.slice(0, 16) + "»");
+    }
+    return { dove: "visore della nuvola", n, fuori };
+  }, [...NOMI_VERI]);
+  misure.push(r); await pv.close(); }
+
 console.log(`\n════════ Genesi: ogni comando ha un nome a parole${CONTROPROVA ? " · controprova" : ""} ════════`);
 dice(err.length === 0, "la pagina non solleva errori", err.slice(0, 2));
 const guardati = misure.reduce((a, m) => a + m.n, 0);
 console.log(`  [denominatore] ${misure.length} superfici, ${guardati} comandi visibili guardati (${misure.map((m) => m.dove + " " + m.n).join(" · ")})`);
-dice(misure.length === 8 && misure.every((m) => m.n >= 10), "ogni superficie è stata raggiunta e ha mostrato i suoi comandi (almeno 10 ciascuna)",
+dice(misure.length === 9 && misure.every((m) => m.n >= 8), "ogni superficie è stata raggiunta e ha mostrato i suoi comandi (almeno 8 ciascuna)",
   misure.map((m) => m.dove + ":" + m.n).join(", "));
 for (const m of misure) dice(m.fuori.length === 0, `${m.dove}: nessun comando senza un nome a parole (${m.n} guardati)`, m.fuori.join(" | "));
 dice(legame.etichette === 1, `⛔ la tendina «Esplosivo» ha la sua etichetta (letto: ${legame.etichette})`, legame);
