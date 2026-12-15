@@ -4045,7 +4045,9 @@ function _fotoTocco(p){
   if(_foto.modo==='scala'){
     if(_foto.scale.length>=2){ toast('Ci sono già due riferimenti: «Togli i riferimenti» per rifarli'); return; }
     if(!_foto.scalaInCorso.length){
-      const l=gLeggi('fotoCm'); if(!l.ok || !(l.valore>0)){ toast('Scrivi prima quanti cm è lungo il riferimento'); return; }
+      /* ⛔ 15/12 — «Scrivi prima» anche a chi aveva scritto: «1,5 m», «1.000» o «0,05» davano la stessa frase del campo
+         vuoto. Il perché lo dice `messaggioNumero`, la frase di tutti gli altri campi. */
+      const l=gLeggi('fotoCm'); if(!l.ok || !(l.valore>0)){ toast(l.vuoto ? 'Scrivi prima quanti cm è lungo il riferimento' : messaggioNumero(l, 'la lunghezza del riferimento', { min:l.min, max:l.max, unita:'cm' }), l.vuoto ? '' : 'err'); if($('fotoCm')) $('fotoCm').focus(); return; }
       _foto.scalaInCorso=[{x:p.x,y:p.y,cm:l.valore}]; }
     else { const a=_foto.scalaInCorso[0]; _foto.scale.push({ a:{x:a.x,y:a.y}, b:{x:p.x,y:p.y}, cm:a.cm }); _foto.scalaInCorso=[]; }
   } else {

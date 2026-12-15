@@ -4802,6 +4802,12 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — misura dalla foto: «Scrivi prima quanti cm» anche a chi aveva scritto «1,5 m»** *(15/12)*
+  La lunghezza del riferimento scritta male («1,5 m», «1.000», «0,05») riceveva la frase del campo vuoto. Ora la frase
+  è quella di tutti gli altri campi (`messaggioNumero` di `shared/`: ««1,5 m» non è un numero…», «può voler dire 1000
+  cm oppure 1 cm…», «serve almeno 0,1 cm»), in rosso, col campo che prende il fuoco; il campo vuoto tiene la sua.
+  Banco `genesi-misura-foto` +2 (una per schermo, 28/0), con l'iniezione che rimette la frase unica: la controprova
+  cade di 20.
 - [x] **Genesi — misura dalla foto: due riferimenti quasi alla stessa altezza davano blocchi identici da 8 a 93 cm, in silenzio** *(15/12)*
   Il metodo delle due scale (Split) vuole un riferimento in alto e uno in basso; Genesi fuori dai due prolunga la retta.
   Misurato con cinque blocchi identici da 45 cm: riferimenti a **3 px** d'altezza → 45 · 346 · 647 cm e **due blocchi

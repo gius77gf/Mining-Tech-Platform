@@ -13,6 +13,8 @@
    LE DOMANDE, su una foto costruita qui (800×600: un quadrato di 100 px, uno di 200 px e un riferimento di 200 px
    dichiarato 100 cm, cioè 0,5 cm per pixel), a 1366×860 col mouse e a 320×640 col dito:
      · senza riferimento la finestra non inventa una scala: dice che manca, e «Usa queste misure» non scrive niente;
+     · ⏱️ 15/12: una lunghezza scritta male («1,5 m») non riceve la frase del campo vuoto («Scrivi prima…»), ma
+       quella che dice perché non si legge — e il riferimento non parte;
      · il modo attivo si vede (`.on`) e uno solo per volta;
      · toccare vicino al primo punto chiude il blocco;
      · i due blocchi valgono 56,4 e 112,8 cm (il cerchio di area uguale: √(4·2500/π) e √(4·10000/π));
@@ -47,6 +49,7 @@ const DIFETTI = [
   [PAGINA, "c.style.width=(nz*100)+'%';", ""],
   [PAGINA, "m.daFoto = _fotoInviate!==null && inp.value===_fotoInviate;", "m.daFoto = false;"],
   [PAGINA, "String($('ric-x50').value).trim()===_ricX50Da.testo", "true"],
+  [PAGINA, "toast(l.vuoto ? 'Scrivi prima quanti cm è lungo il riferimento' : messaggioNumero(", "toast(true ? 'Scrivi prima quanti cm è lungo il riferimento' : messaggioNumero("],
 ];
 
 const colpiti = new Set();
@@ -141,6 +144,16 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   dice(modi[0] === true && modi[1] === false, `il modo attivo si vede, uno solo per volta (Blocco acceso, Riferimento spento)`, JSON.stringify(modi));
   const nBlocchi = await pg.evaluate(() => (document.getElementById("fotoRes").innerText.match(/blocchi tracciati: (\d+)/) || [])[1]);
   dice(nBlocchi === "2", `⛔ toccare vicino al primo punto chiude il blocco: 2 blocchi tracciati (letto ${nBlocchi})`, nBlocchi);
+  /* 1b · ⏱️ 15/12 — la lunghezza del riferimento scritta male: «Scrivi prima» si diceva anche a chi aveva scritto */
+  await pg.click("#fotoModoScala");
+  const frase = async (v) => { await pg.fill("#fotoCm", v); await pg.evaluate(() => { document.getElementById("toast").textContent = ""; });
+    await tocca(100, 523); await pg.waitForTimeout(120);
+    return pg.evaluate(() => ({ t: document.getElementById("toast").textContent.replace(/\s+/g, " ").trim(),
+      rif: (document.getElementById("fotoRes").innerText.match(/Riferimenti: (\d+)/) || [])[1] })); };
+  const male = await frase("1,5 m"), vuoto = await frase("");
+  dice(/«1,5 m» non è un numero/.test(male.t) && !/Scrivi prima/.test(male.t) && /Scrivi prima/.test(vuoto.t) && male.rif === "0" && vuoto.rif === "0",
+    `⛔ «1,5 m» nella lunghezza: la finestra dice che non è un numero (non «Scrivi prima»), e il riferimento non parte`, JSON.stringify({ male, vuoto }));
+  await pg.click("#fotoModoBlocco");
   /* 2 · col riferimento */
   await pg.click("#fotoModoScala"); await pg.fill("#fotoCm", "100");
   await tocca(100, 523); await tocca(300, 523);
@@ -205,9 +218,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 26;
+const ATTESE = 28;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (13 per schermo × 2)`);
+console.log(`\nRisultato misura dalla foto di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (14 per schermo × 2)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
