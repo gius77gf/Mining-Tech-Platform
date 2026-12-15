@@ -34413,10 +34413,19 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(E(H, [0, 1, 2, 3], 3), "1, 5, 8 e un altro", "⛔ (15/12) uno solo fuori dall'elenco: «e un altro», non «e altri 1»");
     ok(/'nessuna carica reale registrata '\+\(r\.campo\.foriTot===1 \? "sull'unico foro del file"/.test(srcG15) && !/registrata sui '\+gnum/.test(srcG15),
       "⛔ (15/12) lo storico della riconciliazione con un consuntivo di UN foro: «sull'unico foro del file», non «sui 1 foro»");
-    ok(/if\(\(D2\.holes\|\|\[\]\)\.length===1\)\{\s*rows\.push\(\{lab:'Timing inter-foro',cls:'sv-info',valStr:'non si applica <span>un foro solo<\/span>'/.test(srcG15),
-      "⛔ (15/12) un foro solo: «Timing inter-foro» non si applica (in azzurro), come «Timing inter-fila» con una fila sola — non «ritardo alto tra fori»");
+    ok(/if\(nessunaFilaConDueFori\(D2\.holes\)===true\)\{[\s\S]{0,120}rows\.push\(\{lab:'Timing inter-foro',cls:'sv-info',valStr:'non si applica/.test(srcG15),
+      "⛔ (15/12) nessuna fila con due fori: «Timing inter-foro» non si applica (in azzurro), come «Timing inter-fila» con una fila sola — non «ritardo alto tra fori»");
+    ok(/'\+plurale\(HH\.length,'collegamento','collegamenti'\)\+' · '/.test(srcG15), "⛔ (15/12) «Rete di innesco»: «1 collegamento», non «1 collegamenti»");
     ok(/c\.verificati===1\?'della capienza':'il più pieno'/.test(srcG15) && /c\.verificati===1\?' \('\+nomeForo\(pieno\)\+'\), al '/.test(srcG15),
       "⛔ (15/12) un foro verificato solo: niente «il più pieno è il foro 1»");
+  });
+  test("⛔ Genesi · `nessunaFilaConDueFori`: un foro, un foro per fila, file vere — e null se una posizione non si legge (15/12)", () => {
+    const F = gz15.nessunaFilaConDueFori;
+    eq([F([{ my: 3 }]), F([{ my: 3 }, { my: 6.5 }]), F([{ my: 3 }, { my: 3.2 }]), F([{ my: 3 }, { my: 3 }, { my: 6.5 }])],
+      [true, true, false, false], "un foro; due file da un foro; due fori nella stessa fila (entro la tolleranza); una fila da due e una da uno");
+    eq([F([]), F(null), F([{ my: 3 }, { my: null }]), F([{ my: 3 }, { my: "" }])], [null, null, null, null], "niente fori o una posizione illeggibile: null, non «sì»");
+    const G = gz15.generaMaglia(3, 3.5, 2, 1, 3, true), G2 = gz15.generaMaglia(3, 3.5, 2, 4, 3, true);
+    eq([F(G), F(G2)], [true, false], "sulle maglie vere: 2 file × 1 foro sì, 2 file × 4 fori no");
   });
   /* ⛔ 15/12 — le due frasi da uno di Genesi: «e altri 1» in coda agli elenchi tagliati, «tutti i 1 foro» nella scheda */
   test("⛔ Genesi · `eAltri` e `tuttiI`: «e un altro», «l'unico foro», «nell'unico foro verificato» — e da due in su il plurale", () => {

@@ -1755,7 +1755,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
-         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, volataDaScena, fraseNessunForoLibero, eAltri, tuttiI, csvOndaComposita, ritardoScritto, versoDellaScena, numeroDiFile, _sigSpark, _ppvBaseHtml, shade,
+         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, volataDaScena, fraseNessunForoLibero, eAltri, tuttiI, nessunaFilaConDueFori, csvOndaComposita, ritardoScritto, versoDellaScena, numeroDiFile, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
          LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
@@ -8692,12 +8692,14 @@ function renderScheda2D(){
      cariche e PPV elevata», un'accusa di sicurezza opposta e specifica
      fabbricata da uno zero mai scritto. Stessa domanda già fatta su S/B e
      H/B: due misure leggibili e positive, non un risultato tranquillo. */
-  /* ⛔ 15/12 — CON UN FORO SOLO NON C'È UN TIMING FRA I FORI DA GIUDICARE: la stessa riga del 30/11 sulle file, mai
-     applicata al foro. Una volata di un foro diceva «12,0 ms/m — ritardo alto: relief eccessivo tra fori», mentre la riga
-     «Relief per foro» due righe sotto diceva giustamente «non è definito». In azzurro, fuori dal conto degli indicatori. */
-  if((D2.holes||[]).length===1){
-    rows.push({lab:'Timing inter-foro',cls:'sv-info',valStr:'non si applica <span>un foro solo</span>',
-      why:'la volata ha un foro solo: non c\'è un foro accanto che spari dopo, quindi il ritardo fra i fori non ha niente da giudicare.'});
+  /* ⛔ 15/12 — SE NESSUNA FILA HA DUE FORI NON C'È UN TIMING FRA I FORI DA GIUDICARE: la stessa riga del 30/11 sulle
+     file, mai applicata al foro. Una volata di un foro (o di un foro per fila) diceva «12,0 ms/m — ritardo alto: relief
+     eccessivo tra fori», sopra una riga «Relief per foro» che diceva giustamente «non è definito». In azzurro, fuori dal
+     conto degli indicatori. Le file le conta `nessunaFilaConDueFori` (modulo), sulle posizioni dei fori. */
+  if(nessunaFilaConDueFori(D2.holes)===true){
+    const _uno=(D2.holes||[]).length===1;
+    rows.push({lab:'Timing inter-foro',cls:'sv-info',valStr:'non si applica <span>'+(_uno?'un foro solo':'un foro per fila')+'</span>',
+      why:(_uno?'la volata ha un foro solo':'ogni fila ha un foro solo')+': non c\'è un foro accanto, nella stessa fila, che spari dopo — quindi il ritardo fra i fori non ha niente da giudicare.'});
   } else if(!(_geoOk(rit)&&_geoOk(S))){
     const _senzaTF=volataSenzaValori({S:D2.S, ritardo:D2.ritardo});
     rows.push(nonCalcolabile('Timing inter-foro', _senzaTF ? (_senzaTF.che+'. '+_senzaTF.come)
@@ -8876,7 +8878,7 @@ function renderScheda2D(){
     const vicino=(dt)=>INN_TAGLI.reduce((a,v)=>Math.abs(v-dt)<Math.abs(a-dt)?v:a, INN_TAGLI[0]);
     const dtFuori=[...new Set(fuori.map(h=>h.innDt))].sort((a,b)=>a-b);
     const suggerimenti=dtFuori.map(dt=>fmtMs(dt)+' → '+vicino(dt)).join(', ');
-    rows.push({lab:'Rete di innesco',valStr:gnum(HH.length,0)+' <span>collegamenti · '+gnum(tagli.length,0)+(tagli.length===1?' taglio':' tagli')+(nGap?' / '+nGap+' irraggiungibile':'')+'</span>',
+    rows.push({lab:'Rete di innesco',valStr:gnum(HH.length,0)+' <span>'+plurale(HH.length,'collegamento','collegamenti')+' · '+gnum(tagli.length,0)+(tagli.length===1?' taglio':' tagli')+(nGap?' / '+nGap+' irraggiungibile':'')+'</span>',
       cls: nGap ? 'sv-bad' : ((elettr||!fuori.length)? 'sv-ok' : 'sv-warn'),
       why:'la sequenza dice a che millisecondo spara ogni foro, ma in cava si collegano i fori uno all\'altro: il ritardo è la differenza fra due fori collegati. '
         +(HH.length? 'Qui servono raccordi da '+tagli.join(', ')+' ms. ':'')

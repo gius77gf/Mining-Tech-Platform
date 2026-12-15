@@ -6055,6 +6055,15 @@ export function fileDeiFori(H){
 /* ⏱️ 30/11 — LA VOLATA HA UNA FILA SOLA? La domanda la fa la scheda prima di giudicare il ritardo fra le file: con
    una fila non c'è niente da giudicare. Si risponde sui FORI della pianta (`fileDeiFori`), non sul parametro, così una
    fila disegnata a mano dietro la prima conta. Senza fori leggibili la risposta è `null` («non lo so»), non `false`. */
+/* ⛔ 15/12 — NESSUNA FILA HA DUE FORI: il gemello di `unaFilaSola` per il ritardo FRA I FORI. Con un foro solo, o con
+   un foro per fila (una colonna), non c'è un vicino nella stessa fila che spari dopo, e la riga «Timing inter-foro»
+   giudicava «ritardo alto: relief eccessivo tra fori» un rapporto che non esiste. Stesso raggruppamento in file
+   (`fileDeiFori`) e stessa risposta `null` quando una posizione non si legge. */
+export function nessunaFilaConDueFori(H){
+  const leggibile=(v)=>v!==null && v!==undefined && v!=='' && Number.isFinite(+v);
+  if(!Array.isArray(H) || !H.length || H.some(h=>!h || !leggibile(h.my))) return null;
+  return fileDeiFori(H).every(f=>f.holes.length<2);
+}
 export function unaFilaSola(H){
   const leggibile=(v)=>v!==null && v!==undefined && v!=='' && Number.isFinite(+v);   // `+null` fa 0: non è una posizione
   if(!Array.isArray(H) || !H.length || H.some(h=>!h || !leggibile(h.my))) return null;
