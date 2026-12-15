@@ -4806,8 +4806,9 @@
   Partito alle 05:47Z, finito alle 08:05Z (2h18). `leggi-giro`: 633 passate (327 controprove, 276 sane), **0 KO
   veri**, **0 «non ho guardato»**, **0 controprove cieche**. Attesta il commit col file per Sentinella, l'onda
   composita e i riferimenti della foto; i banchi toccati dopo (import, foro per foro, documenti, foto) si rilanciano
-  in un giro mirato sulla copia di `1f834564`. ⚠️ `campione-scappato.mjs` non è registrato in `tutti.mjs`: il giro non
-  lo lancia mai (oggi lanciato a mano, uscita 0).
+  in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
+  è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
+  `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
 - [x] **Genesi — il messaggio dell'import sul telefono: «uso 8» in fondo a una riga e «m» sotto** *(15/12)*
   Scatto a 320 px del messaggio più lungo che l'import sa dire (fori senza ritardo, carica media, spalla fuori dai
   limiti: 326 caratteri): ci sta, ma numero e unità si separavano andando a capo. Nelle frasi dei limiti e della carica
