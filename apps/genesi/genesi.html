@@ -7365,12 +7365,12 @@ function drawDesign2D(){
     t.pts.forEach((p,k)=>{ const X=mx2(p.x),Y=my2(p.y); if(k===0)ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }); ctx.stroke(); ctx.restore(); });
   ctx.fillStyle='#ffab00'; ctx.textAlign='left'; ctx.font="600 12px 'Barlow Condensed',sans-serif"; ctx.fillText('FRONTE — faccia libera', padX-18, bassa?faceY-9:faceY+20);
   const dimC='#86b0d8'; const fr=H.filter(h=>Math.abs(h.my-D2.B)<0.4).sort((a,b)=>a.mx-b.mx);
-  if(bassa){ ctx.fillStyle=dimC; ctx.textAlign='right'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('S '+gfix(D2.S,1)+' m · B '+gfix(D2.B,1)+' m', W-padX+18, faceY-9); }
+  if(bassa){ ctx.fillStyle=dimC; ctx.textAlign='right'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('S '+cifreFedeli(D2.S,1)+' m · B '+cifreFedeli(D2.B,1)+' m', W-padX+18, faceY-9); }
   if(!bassa && fr.length>=2){ const a=mx2(fr[0].mx), b=mx2(fr[1].mx), yy=my2(D2.B)-15;
     ctx.strokeStyle=dimC; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a,yy); ctx.lineTo(b,yy); ctx.stroke();
-    ctx.fillStyle=dimC; ctx.textAlign='center'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('S '+gfix(D2.S,1)+' m',(a+b)/2,yy-4); }
+    ctx.fillStyle=dimC; ctx.textAlign='center'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('S '+cifreFedeli(D2.S,1)+' m',(a+b)/2,yy-4); }
   if(!bassa && fr.length){ const fx=mx2(fr[0].mx)-20; ctx.strokeStyle=dimC; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(fx,faceY); ctx.lineTo(fx,my2(D2.B)); ctx.stroke();
-    ctx.save(); ctx.translate(fx-6,(faceY+my2(D2.B))/2); ctx.rotate(-Math.PI/2); ctx.fillStyle=dimC; ctx.textAlign='center'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('B '+gfix(D2.B,1)+' m',0,0); ctx.restore(); }
+    ctx.save(); ctx.translate(fx-6,(faceY+my2(D2.B))/2); ctx.rotate(-Math.PI/2); ctx.fillStyle=dimC; ctx.textAlign='center'; ctx.font="11px 'Barlow',sans-serif"; ctx.fillText('B '+cifreFedeli(D2.B,1)+' m',0,0); ctx.restore(); }
   /* livelli di lettura (G1/G2): isocrone sotto i fori, cosi i fori restano sempre in primo piano */
   const gGeo={W:W, Hc:Hc, padX:padX, padTop:padTop, bottomY:bottomY, scale:scale, startX:startX, faceY:faceY, bassa:bassa};
   let isoInfo=null, eneInfo=null, innInfo=null;
@@ -7536,7 +7536,7 @@ function drawDesign2D(){
   if(stretta) ctx.fillText(_vs.scritta, ax1+sign*8, yFr+4); else ctx.fillText(_vs.scritta, sign>0?padX:W-padX, 52);
   }
   ctx.fillStyle='#f0e8d8'; ctx.textAlign='right'; ctx.font="600 12px 'Barlow Condensed',sans-serif";
-  ctx.fillText(_ricPlur(H.length,'foro','fori')+' · '+D2.file+(D2.file>1?' file':' fila')+' · '+(selInnesco()?selInnesco().short:'Nonel')+' '+gnum(D2.ritardo,1)+' ms', W-padX, yRiep);   // 10/12: un ritardo letto da un file può avere i decimali, e «17.5 ms» col punto stona sulla pianta all'italiana
+  ctx.fillText(_ricPlur(H.length,'foro','fori')+' · '+D2.file+(D2.file>1?' file':' fila')+' · '+(selInnesco()?selInnesco().short:'Nonel')+' '+cifreFedeli(D2.ritardo)+' ms', W-padX, yRiep);   // 10/12: un ritardo letto da un file può avere i decimali, e «17.5 ms» col punto stona sulla pianta all'italiana
   if(isoInfo){ ctx.fillStyle=isoColore(.35); ctx.textAlign='right'; ctx.font="600 11px 'Barlow Condensed',sans-serif";
     /* con le frecce, la loro spiegazione sulla stessa riga; se non ci sta, cede prima «ultimo foro a…» (che la linea
        del tempo dice già), e solo dopo la spiegazione */

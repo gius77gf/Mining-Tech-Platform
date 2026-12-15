@@ -34279,7 +34279,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(/'Griglia attiva — passo '\+gfix\(D2\.snapPasso,2\)\+' m/.test(srcG15), true, "si stampa con gfix, due decimali come la tendina");
     /* e la riga in alto a destra della pianta: un ritardo letto da un file può avere i decimali */
     eq(/'\+D2\.ritardo\+' ms', W-padX, yRiep\)/.test(srcG15), false, "il ritardo sulla pianta non si stampa più grezzo («17.5 ms»)");
-    eq(/'\+gnum\(D2\.ritardo,1\)\+' ms', W-padX, yRiep\)/.test(srcG15), true, "si stampa con gnum, all'italiana");
+    eq(/'\+cifreFedeli\(D2\.ritardo\)\+' ms', W-padX, yRiep\)/.test(srcG15), true, "si stampa all'italiana, con le sue cifre (15/12: `cifreFedeli`, 17,5 resta 17,5 e 42 resta 42)");
   });
 
   test("⛔ Genesi · rettangoloRuotato e poligonoSovrapposto: le etichette delle isocrone non si posano sui fori (10/12)", () => {
@@ -50191,6 +50191,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       && pag.includes("massimo '+gfix(requisitoMassimo(_capForoB,1),1)+' kg/foro)") && !/gfix\((r\.capacitaForo|_capForoB),0\)/.test(pag),
       "la capienza massima del foro si scrive per difetto: 60,6 kg non diventa «al massimo 61»");
     ok(!/gfix\(D2\.(stem|prof),1\)/.test(pag), "borraggio e profondità ripetuti con le loro cifre (2,25 non è «2,3»)");
+    ok(!/fillText\([^;]*gfix\(D2\.[BS],1\)/.test(pag) && (pag.match(/fillText\('[SB] '\+cifreFedeli\(D2\.[SB],1\)/g) || []).length === 3,
+      "le quote della maglia disegnate sulla pianta 2D dicono 3,25 e 3,75, non «B 3,3 m» e «S 3,8 m»");
   });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];
