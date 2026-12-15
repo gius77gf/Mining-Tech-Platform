@@ -30729,6 +30729,17 @@ console.log("\n— Campo: i file che escono —");
     ok(v.caricaProgettoDaTotale(50, 12, H({ 1: { kg: 100 } })).kg < 0, "⛔ totale minore della somma delle proprie: carica NEGATIVA, che la pagina rifiuta invece di arrotondarla al minimo");
     eq([v.caricaProgettoDaTotale(0, 12, H({})), v.caricaProgettoDaTotale(100, 0, H({})), v.caricaProgettoDaTotale("abc", 12, H({})), v.caricaProgettoDaTotale(100, null, H({}))], [null, null, null, null], "totale o fori non positivi o illeggibili: null");
   });
+  /* ⛔ 15/12 — la frase che la pagina mostra quando `kg` è null: su una volata di un foro solo diceva «Tutti i 1 foro ha» */
+  test("⛔ Genesi · `fraseNessunForoLibero`: «L'unico foro ha…» da uno, «Tutti i N fori hanno…» da due in su, null se c'è dove distribuire", () => {
+    const NB = "\u00a0";
+    eq(v.fraseNessunForoLibero(v.caricaProgettoDaTotale(80, 1, [{ kg: 72.5 }])),
+      "L'unico foro ha già una carica propria (72,5" + NB + "kg): non c'è nessun foro su cui distribuire questo totale.", "un foro solo: niente «Tutti i 1 foro»");
+    eq(v.fraseNessunForoLibero(v.caricaProgettoDaTotale(500, 3, [{ kg: 10 }, { kg: 20 }, { kg: 30 }])),
+      "Tutti i 3 fori hanno già una carica propria (60" + NB + "kg in tutto): non c'è nessun foro su cui distribuire questo totale.", "tre fori: il plurale, e la somma delle proprie");
+    eq([v.fraseNessunForoLibero(v.caricaProgettoDaTotale(738, 12, [{ kg: 100 }])), v.fraseNessunForoLibero(null)], [null, null], "c'è un foro libero, o non c'è un conto: nessuna frase");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/toast\(fraseNessunForoLibero\(_r\)\)/.test(pag) && !/'Tutti i '\+_ricPlur\(_r\.propri/.test(pag), "la pagina la chiama, e la sua copia non vive più in casa");
+  });
   test("⛔ Genesi · F2, micFinestra: la finestra somma le cariche VERE dei fori — e senza cariche proprie il numero è quello di prima, alla cifra", () => {
     /* NEUTRALITÀ, il vincolo del cantiere foro per foro: un progetto senza
        valori per foro deve dare ESATTAMENTE `fori nella finestra × carica`,

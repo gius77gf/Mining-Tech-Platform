@@ -2518,6 +2518,17 @@ export function caricaProgettoDaTotale(tot, n, holes){
   if (!(liberi > 0)) return { kg: null, propri, liberi: 0, sommaProprie: somma };
   return { kg: (T - somma) / liberi, propri, liberi, sommaProprie: somma };
 }
+/* ⛔ 15/12 — LA FRASE DI QUANDO NON RESTA NESSUN FORO LIBERO. La componeva la pagina con
+   `'Tutti i '+_ricPlur(propri,'foro ha','fori hanno')`, e su una volata di UN foro con la sua carica diceva «Tutti i 1
+   foro ha una carica propria» — la stessa frase da uno che Flotta ha chiuso con «L'unico mezzo ha». Riceve il risultato
+   di `caricaProgettoDaTotale`; risponde `null` quando un foro su cui distribuire c'è. */
+export function fraseNessunForoLibero(r){
+  if (!r || r.kg !== null) return null;
+  const kg = gnum(r.sommaProprie, 1) + '\u00a0kg';
+  return (r.propri === 1 ? "L'unico foro ha già una carica propria (" + kg + ')'
+    : 'Tutti i ' + conta(r.propri, 'foro', 'fori') + ' hanno già una carica propria (' + kg + ' in tutto)')
+    + ": non c'è nessun foro su cui distribuire questo totale.";
+}
 /* `scarto` (facoltativo, da `scartoCaricheProprie`): assente, zero o
    illeggibile lascia il conto ESATTAMENTE com'era — fori × carica. */
 export function caricaTotale(nf, kg, scarto){
