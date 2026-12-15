@@ -45972,6 +45972,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       ["C'è un foro solo: la MIC è la sua carica.", "Ogni foro parte da solo: nessun altro entro 8 ms."], "⛔ (15/12) con UN foro solo niente «ogni foro … nessun altro»; con quattro, com'era");
     ok(/partono insieme a 121 ms/.test(genesi.fraseFinestraMic({ kg: 116, da: 121.02, a: 121.04, fori: [4, 5], altre: 0, daSoli: false, scarichi: 0, senzaTempo: 0 })),
       "⛔ (15/12) due tempi che si scrivono uguali partono «insieme», non «fra 121 e 121 ms»");
+    { const _pg = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/\(isFinite\(nn\)\?'vicino&nbsp;'\+gfix\(nn,1\)\+'&nbsp;m':'nessun foro vicino'\)/.test(_pg) && !/vicino&nbsp;'\+\(isFinite\(nn\)\?gfix\(nn,1\):'—'\)\+'&nbsp;m'/.test(_pg),
+      "⛔ (15/12) la scheda del foro nel 2D, con un foro solo: «nessun foro vicino», non «vicino — m»"); }
     const grosso = genesi.finestraDellaMic(T([0, 42, 42], [{ kg: 116 }]), 58);
     eq([grosso.fori, grosso.daSoli, grosso.altre, genesi.fraseFinestraMic(grosso)], [[1], false, 1, "La MIC la forma il foro 1, che parte da solo. Un altro gruppo arriva alla stessa carica."],
       "⛔ un foro grosso che da solo pareggia una coppia: la finestra massima ha UN foro, ma «ogni foro parte da solo» sarebbe falso — e non lo si scrive");

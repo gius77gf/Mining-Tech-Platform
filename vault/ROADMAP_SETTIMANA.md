@@ -4818,6 +4818,10 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — la scheda del foro selezionato nel 2D, con un foro solo: «nessun foro vicino», non «vicino — m»** *(15/12)*
+  Stessa famiglia della scheda del foro nel 3D: il trattino col metro appeso. Corretta; prova sul sorgente in run-kpi
+  (cade col difetto rimesso); `genesi-snap-estremo`, che legge quella riga, a posto con la controprova. Cercate le altre
+  forme `:'—')+' m'` nella pagina e nel modulo: nessuna.
 - [x] **Decisione 92 (quanto resta un messaggio a comparsa): la ricerca sul mondo, con le cifre rilette alla fonte** *(15/12)*
   Agente in sottofondo (solo metà mondo), poi riletti a mano i due punti su cui poggia: Fluent 2 «time out after seven
   seconds», «no more than 60 characters», gli avvisi critici in una finestra; Netflix, guida italiana, «17 characters per
