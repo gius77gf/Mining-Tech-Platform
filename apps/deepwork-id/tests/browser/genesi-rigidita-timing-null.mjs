@@ -40,13 +40,15 @@ const DIFETTO_HB = [
   } else rows.push(badge(hb,'Rigidità H/B',`,
   `  rows.push(badge(hb,'Rigidità H/B',`,
 ];
+/* ⏱️ 15/12 — riancorata: davanti alla guardia c'è adesso il ramo del foro solo (`non si applica`), quindi la guardia
+   comincia con `} else if` e il difetto lascia il ramo del foro solo e toglie solo la guardia */
 const DIFETTO_TF = [
-  `  if(!(_geoOk(rit)&&_geoOk(S))){
+  `  } else if(!(_geoOk(rit)&&_geoOk(S))){
     const _senzaTF=volataSenzaValori({S:D2.S, ritardo:D2.ritardo});
     rows.push(nonCalcolabile('Timing inter-foro', _senzaTF ? (_senzaTF.che+'. '+_senzaTF.come)
       : ('l\\'interasse o il ritardo tra fori non danno un rapporto leggibile.')));
   } else rows.push(badge(msmHole,'Timing inter-foro',`,
-  `  rows.push(badge(msmHole,'Timing inter-foro',`,
+  `  } else rows.push(badge(msmHole,'Timing inter-foro',`,
 ];
 /* ⏱️ 30/11 — riancorata: prima del ramo «non calcolabile» adesso c'è quello della fila sola (`unaFilaSola`), quindi
    il pezzo comincia con «} else if(». Il difetto resta lo stesso: senza il ramo, il ritardo illeggibile va al badge. */

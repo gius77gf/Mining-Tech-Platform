@@ -34413,6 +34413,10 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq(E(H, [0, 1, 2, 3], 3), "1, 5, 8 e un altro", "⛔ (15/12) uno solo fuori dall'elenco: «e un altro», non «e altri 1»");
     ok(/'nessuna carica reale registrata '\+\(r\.campo\.foriTot===1 \? "sull'unico foro del file"/.test(srcG15) && !/registrata sui '\+gnum/.test(srcG15),
       "⛔ (15/12) lo storico della riconciliazione con un consuntivo di UN foro: «sull'unico foro del file», non «sui 1 foro»");
+    ok(/if\(\(D2\.holes\|\|\[\]\)\.length===1\)\{\s*rows\.push\(\{lab:'Timing inter-foro',cls:'sv-info',valStr:'non si applica <span>un foro solo<\/span>'/.test(srcG15),
+      "⛔ (15/12) un foro solo: «Timing inter-foro» non si applica (in azzurro), come «Timing inter-fila» con una fila sola — non «ritardo alto tra fori»");
+    ok(/c\.verificati===1\?'della capienza':'il più pieno'/.test(srcG15) && /c\.verificati===1\?' \('\+nomeForo\(pieno\)\+'\), al '/.test(srcG15),
+      "⛔ (15/12) un foro verificato solo: niente «il più pieno è il foro 1»");
   });
   /* ⛔ 15/12 — le due frasi da uno di Genesi: «e altri 1» in coda agli elenchi tagliati, «tutti i 1 foro» nella scheda */
   test("⛔ Genesi · `eAltri` e `tuttiI`: «e un altro», «l'unico foro», «nell'unico foro verificato» — e da due in su il plurale", () => {

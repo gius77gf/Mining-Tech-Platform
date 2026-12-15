@@ -4818,6 +4818,17 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — la scheda di una volata di UN foro, letta riga per riga a 390 px: due righe giudicavano ciò che non c'è** *(15/12)*
+  Aperta una volata `perRow:1, file:1` col foro a una carica sua e lette tutte e 29 le righe della scheda aperte.
+  «**Timing inter-foro 12,0 ms/m — ritardo alto: relief eccessivo tra fori**» su una volata senza un secondo foro, due
+  righe sopra «Relief per foro: non è definito»: è il caso che il 30/11 era stato chiuso per le FILE («non si applica,
+  una fila sola») e mai per il foro. Ora «non si applica — un foro solo», in azzurro e fuori dal conto degli indicatori.
+  E «Carica nel foro: 52 % il più pieno … il più pieno è il foro 1» con un foro verificato solo → «52 % della capienza …
+  Entra nell'unico foro verificato (foro 1), al 52%». Prove sul sorgente in run-kpi; riancorata l'iniezione di
+  `genesi-rigidita-timing-null` (a posto, controprova cade); spalla-diametro-null e foro-per-foro a posto.
+  ⚠️ **Lasciate com'erano, con la ragione**: «Forma cumulo» e «Direzione cumulo» con una fila sola leggono il ritardo che
+  la sequenza userebbe fra le file — scelta scritta il 30/11 accanto alla riga, è fisica e non una frase; «1 foro · 0 m
+  fronte» nell'intestazione è la distanza fra il primo e l'ultimo foro, che con un foro è zero davvero.
 - [x] **Genesi — «nessuna carica reale registrata sui 1 foro del file» → «sull'unico foro del file»** *(15/12)*
   Cercate le frasi con un articolo davanti a un numero contato («sui / dei / nei / gli / le » + numero): una sola sbagliata
   da uno, nella riga dello storico della riconciliazione quando il consuntivo di Campo ha un foro solo e nessuna carica
