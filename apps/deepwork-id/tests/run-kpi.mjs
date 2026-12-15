@@ -45960,6 +45960,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(genesi.fraseFinestraMic(genesi.finestraDellaMic(T([0, 0, 42, 42, 84, 84, 126]), 58)), "La MIC la formano i fori 1 e 2, che partono insieme a 0 ms. Altri 2 gruppi arrivano alla stessa carica.", "più gruppi alla pari: il conto è al plurale");
     const soli = genesi.finestraDellaMic(T([0, 42, 84, 126]), 58);
     eq([soli.daSoli, soli.altre, genesi.fraseFinestraMic(soli)], [true, 3, "Ogni foro parte da solo: nessun altro entro 8 ms."], "nessuna coincidenza: lo si dice di tutti, non del primo foro");
+    eq([genesi.fraseFinestraMic(genesi.finestraDellaMic([{ tDet: 0, seq: 0 }], 58), 1), genesi.fraseFinestraMic(soli, 4)],
+      ["C'è un foro solo: la MIC è la sua carica.", "Ogni foro parte da solo: nessun altro entro 8 ms."], "⛔ (15/12) con UN foro solo niente «ogni foro … nessun altro»; con quattro, com'era");
     const grosso = genesi.finestraDellaMic(T([0, 42, 42], [{ kg: 116 }]), 58);
     eq([grosso.fori, grosso.daSoli, grosso.altre, genesi.fraseFinestraMic(grosso)], [[1], false, 1, "La MIC la forma il foro 1, che parte da solo. Un altro gruppo arriva alla stessa carica."],
       "⛔ un foro grosso che da solo pareggia una coppia: la finestra massima ha UN foro, ma «ogni foro parte da solo» sarebbe falso — e non lo si scrive");
@@ -45993,7 +45995,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "⛔ `null` esattamente dove è `null` la MIC (nessun foro, carica non leggibile), e nessuna frase");
     /* ── la pagina ── */
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\)\) : '',/.test(_corpoDelModulo("micDaMostrareDi")), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
+    ok(/chi:es\.calcolabile \? fraseFinestraMic\(finestraDellaMic\(D2\.holes, D2\.kg\), \(D2\.holes \|\| \[\]\)\.length\) : '',/.test(_corpoDelModulo("micDaMostrareDi")), "⛔ la frase la decide `micDaMostrare`, una volta per tutti i lettori — sugli stessi fori e la stessa carica della MIC");
     eq((pag.match(/\+\(_m2\.chi\?' '\+_rEsc\(_m2\.chi\):''\)\}\);/g) || []).length, 3, "⛔ la scheda la scrive in tutti e TRE i rami in cui la MIC si conta (con la soglia, senza la soglia, senza la distanza)");
     ok(/_rM\.calcolabile \? gnum\(_rMic,1\)\+' kg \(finestra 8 ms\)'\+\(_rM\.chi\?'<br>'\+esc\(_rM\.chi\):''\)\n/.test(_corpoFoglioReport()) && /mic:micDaMostrare\(\),/.test(pag), "e il foglio la stampa sotto il numero (⏱️ 28/11: il foglio nel modulo, che riceve `mic:micDaMostrare()` dalla pagina)");
     ok(/micChe:_m\.che, micCome:_m\.come, micChi:_m\.chi,/.test(_corpoDelModulo("kpiVolata")) && /\['Fori che formano la MIC', k\.micCalcolabile\?\(k\.micChi\|\|''\):''\],/.test(_corpoCsvScheda()), "e il CSV della scheda volata la porta in una riga sua, in coda al gruppo della MIC — la stessa frase, non una ricomposta");

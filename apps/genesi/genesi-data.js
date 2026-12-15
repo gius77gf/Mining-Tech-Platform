@@ -2303,13 +2303,17 @@ export function foriNellaMic(holes, kg){
 }
 /* la frase, una per lo schermo e per il foglio. Sta in piedi da sola (comincia
    da «La MIC»): viene scritta in coda a testi che parlano anche d'altro. */
-export function fraseFinestraMic(f){
+/* ⏱️ 15/12 — `nFori` (facoltativo): quanti fori ha la volata. Con UN foro solo la frase diceva «Ogni foro parte da solo:
+   nessun altro entro 8 ms» — «ogni» e «nessun altro» su una volata che un altro foro non ce l'ha. Il risultato di
+   `finestraDellaMic` non lo sa dire (un foro solo e tanti fori soli con un solo massimo si scrivono uguali), e dieci prove
+   ne confrontano l'oggetto intero: per questo è un argomento, non un campo in più. */
+export function fraseFinestraMic(f, nFori){
   if (!f || !Array.isArray(f.fori)) return '';
   /* 28/11 — una MIC di zero chili non la «forma» nessuno: prima la frase diceva «la forma il foro 1, che parte da
      solo. Altri 15 gruppi arrivano alla stessa carica» su una volata dove non c'è un foro carico. */
   if (!f.fori.length) return f.kg === 0 ? 'Nessun foro è carico.' : '';
   const N = f.fori.length;
-  if (N === 1 && f.daSoli) return 'Ogni foro parte da solo: nessun altro entro ' + FINESTRA_MIC_MS + ' ms.';
+  if (N === 1 && f.daSoli) return nFori === 1 ? "C'è un foro solo: la MIC è la sua carica." : 'Ogni foro parte da solo: nessun altro entro ' + FINESTRA_MIC_MS + ' ms.';
   const altre = f.altre > 0 ? ' ' + (f.altre === 1 ? 'Un altro gruppo arriva' : 'Altri ' + gnum(f.altre, 0) + ' gruppi arrivano') + ' alla stessa carica.' : '';
   /* i fori scarichi che partono nella stessa finestra: non contano, e si dice — se no la frase e la pianta non tornano */
   const sc = f.scarichi > 0 ? f.scarichi : 0;
@@ -6250,7 +6254,7 @@ export function micDaMostrareDi(progetto){
     caricaLeggibile:!(perche && perche.carica),
     /* 27/11 — QUALI fori la formano e QUANDO: la stessa frase per la scheda e
        per il foglio. Vuota quando la MIC non si può contare: lì parla `che`. */
-    chi:es.calcolabile ? fraseFinestraMic(finestraDellaMic(D2.holes, D2.kg)) : '',
+    chi:es.calcolabile ? fraseFinestraMic(finestraDellaMic(D2.holes, D2.kg), (D2.holes || []).length) : '',
     distLeggibile:!senzaDist, distChe:senzaDist?senzaDist.che:'', distCome:senzaDist?senzaDist.come:'',
     sd:(es.calcolabile && !senzaDist)?D2.recDist/Math.sqrt(Math.max(1,mic)):null,
     db:airblastDb(D2.recDist, es.calcolabile?mic:null) };

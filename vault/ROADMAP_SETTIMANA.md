@@ -4818,6 +4818,11 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
+  La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
+  altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
+  massimo», e dieci prove ne confrontano l'oggetto intero: quindi il numero dei fori entra come argomento facoltativo
+  (`micDaMostrareDi` lo passa). Prova node con controprova; la prova statica sulla chiamata aggiornata.
 - [x] **Le suite con l'emulatore, rimisurate in un contenitore fresco: 144 su 144, e due numeri di CLAUDE.md erano vecchi** *(15/12)*
   Mentre girava il giro completo di Genesi, lanciate sulla copia (con `npm ci` in `tests/` e in `functions/`, come dice
   CLAUDE.md): regole Firestore **93/0**, SDK **19/0**, primo avvio **8/0**, funzioni **24/0**. È la barriera fra le
