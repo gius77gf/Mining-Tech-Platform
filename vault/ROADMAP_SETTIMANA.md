@@ -4818,6 +4818,16 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — «nessuna carica reale registrata sui 1 foro del file» → «sull'unico foro del file»** *(15/12)*
+  Cercate le frasi con un articolo davanti a un numero contato («sui / dei / nei / gli / le » + numero): una sola sbagliata
+  da uno, nella riga dello storico della riconciliazione quando il consuntivo di Campo ha un foro solo e nessuna carica
+  reale. Corretta nella pagina (la riga la compone lì, con `campoMisurato` del modulo a decidere); prova sul sorgente in
+  run-kpi, che cade col difetto rimesso. Le altre due trovate erano falsi allarmi («materiale … €/t»).
+- [x] **Genesi — i 27 banchi che caricano un file, sotto carico: nessun KO intermittente** *(15/12)*
+  Dopo il KO a tempo fisso di `genesi-foro-per-foro`, la stessa domanda a tutti i banchi di Genesi che fanno
+  `setInputFiles` (27, circa 40 punti): invece di leggerli uno per uno, **misurati** — lanciati otto alla volta, due giri
+  interi, sulla copia di `50818d54`. **54 su 54 a posto, e i due giri identici prova per prova** (foro-per-foro 215/215,
+  documenti-che-escono 109/109, …). Le attese a tempo fisso che restano non mordono a questo carico; non toccate.
 - [x] **Genesi — «e altri 1» e «tutti i 1 foro»: le frasi da uno scritte una volta (`eAltri`, `tuttiI`)** *(15/12)*
   Cercate le frasi «tutti i / gli altri / e altri + numero» nella pagina e nel modulo: «e altri N» in coda a un elenco
   tagliato poteva uscire «e altri 1» in tre posti (il commento XML dei fori che escono dalla parete oltre 20,

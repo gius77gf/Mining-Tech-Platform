@@ -34411,6 +34411,8 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq([E([], [], 6), E(null, null, 0)], ["", ""], "niente fori: niente testo, non un errore");
     eq(/const _el=\(l\)=>elencoNumeriFori\(D2\.holes, l, 6\);/.test(srcG15), true, "la scheda la usa (6 numeri)");
     eq(E(H, [0, 1, 2, 3], 3), "1, 5, 8 e un altro", "⛔ (15/12) uno solo fuori dall'elenco: «e un altro», non «e altri 1»");
+    ok(/'nessuna carica reale registrata '\+\(r\.campo\.foriTot===1 \? "sull'unico foro del file"/.test(srcG15) && !/registrata sui '\+gnum/.test(srcG15),
+      "⛔ (15/12) lo storico della riconciliazione con un consuntivo di UN foro: «sull'unico foro del file», non «sui 1 foro»");
   });
   /* ⛔ 15/12 — le due frasi da uno di Genesi: «e altri 1» in coda agli elenchi tagliati, «tutti i 1 foro» nella scheda */
   test("⛔ Genesi · `eAltri` e `tuttiI`: «e un altro», «l'unico foro», «nell'unico foro verificato» — e da due in su il plurale", () => {

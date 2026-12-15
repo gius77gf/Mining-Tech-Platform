@@ -5342,7 +5342,8 @@ async function riconRender(){
         +(r.campo?'<br><span style="color:var(--mut2)">da Campo: '
           +(campoMisurato(r.campo)
             ? _ricKg(r.campo.kgReale)+' kg caricati su '+gnum(r.campo.foriReg,0)+'/'+gnum(r.campo.foriTot,0)+' '+plurale(r.campo.foriTot,'foro','fori')+' ('+(r.campo.scostPct==null?'scostamento non misurabile':_ricPct(+r.campo.scostPct)+' sul progetto')+')'
-            : 'nessuna carica reale registrata sui '+gnum(r.campo.foriTot,0)+' '+plurale(r.campo.foriTot,'foro','fori')+' del file')
+            /* ⛔ 15/12 — con un consuntivo di UN foro diceva «sui 1 foro del file» */
+            : 'nessuna carica reale registrata '+(r.campo.foriTot===1 ? "sull'unico foro del file" : 'sui '+gnum(r.campo.foriTot,0)+' '+plurale(r.campo.foriTot,'foro','fori')+' del file'))
           +(r.campo.chi&&r.campo.chi.length?' · '+_rEsc(r.campo.chi.join(', ')):'')
           /* G52 — un misfire salvato in questa riga resta visibile per sempre,
              non solo finché il pannello live è aperto. `nMisfire` di zero
