@@ -4818,6 +4818,13 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — i documenti che escono, misurati per frasi minuscole dopo un punto: zero su 211** *(15/12)*
+  La stessa domanda della scheda, in node, su tutti i 353 documenti di `documenti-dimostrazione` (tag tolti, stesse
+  sigle): **Genesi 0 su 211**. Nessuna prova nuova — una domanda solo-Genesi dentro uno scanner delle sei app sarebbe
+  zoppa, e oggi non proteggerebbe niente. ⚠️ **Fuori mandato, solo annotati**: 8 colpi nelle altre app — 4 in Conti
+  (`fogliaPreventivo` e `fogliaDdt`: «…entro il 15 del mese successivo alla consegna. **i**l totale…», «…successivo.
+  **l**a causale del trasporto…» — sembrano elenchi di mancanze attaccati a una frase), 4 sigle col punto in Scudo e
+  Flotta («lett. e-ter», «doc. verbale»). Da guardare quando si riapre Conti.
 - [x] **Genesi — la scheda della volata più fitta (30 × 6) a 390 px, guardata negli scatti: due frasi ricominciavano minuscole** *(15/12)*
   Scattate riga per riga le righe con elenchi e bottoni (gittata, relief, energia, carica nel foro, rete d'innesco, MIC).
   Gli elenchi vanno a capo bene; il diagramma della MIC a 390 px è più largo del suo spazio (320 su 272) e **scorre di
