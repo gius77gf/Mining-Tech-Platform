@@ -4951,6 +4951,9 @@
   ritardo nella riga in alto; ora `cifreFedeli`. Visto nello scatto della tela 6×3: «B 3,25 m», «S 3,75 m». Il pannello
   3D con la stessa volata: «maglia 3,25×3,75»; il piano di carico CSV scrive già i valori grezzi; la tabella dei fori
   arriva a due decimali.
+  Giro del browser sulla copia di `f0385ccd` coi dieci banchi che aprono il foglio stampabile e il pannello 3D
+  (`tutti.mjs --solo=…`, 23 passate su 666, 21 minuti): **23 a posto, 0 KO veri, 0 righe «non ho guardato»**, 310 KO
+  voluti dentro le 26 controprove.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
