@@ -6660,3 +6660,49 @@ Nota sul form NCDOT: il PDF è https://xfer.services.ncdot.gov/DSPlan/2011%20Hig
 - La ricerca usa le pagine pubbliche dei fornitori; alcune versioni (2022-2026) differiscono, quindi le affermazioni valgono per la versione indicata nell'URL.
 
 Fine sezione 07/12.
+
+## 15/12 — Quanti decimali hanno i numeri di un piano di tiro (ricerca in sottofondo)
+
+Ambito: solo ricerca sul mondo, nessuna lettura o ricerca nel codice del repository. Marcature: [letto] = pagina aperta e passaggio letto; [seconda mano] = solo snippet di ricerca o pagina non letta per intero; [dedotto] = inferenza mia; [non trovato] = cercato senza esito, query indicate in fondo.
+
+### Riassunto in cinque righe
+
+1. L'unico sistema di cui ho letto una specifica dei decimali è Kirra (export CSV): quattro decimali di default, valori mancanti scritti come 0.0000, burden, spaziatura e lunghezza misurata in metri internazionali. [letto]
+2. Nessuna fonte letta dice di arrotondare burden, spaziatura, borraggio, sottoperforazione o carica al centimetro o al decimetro: il valore di progetto viene scritto com'è, con i decimali del formato. [letto, solo per Kirra]
+3. La lezione 8.3 della Penn State usa esempi discorsivi (sottoperforazione da 50 ft a 55 ft, borraggio di partenza) senza indicare alcun arrotondamento. [letto]
+4. Un report di progetto caricato su Slideshare arrotonda una sottoperforazione calcolata di 1,2 m a 1,0 m, perché un valore frazionato è impraticabile per chi perfora: l'unica indicazione di arrotondamento di campo trovata. [seconda mano]
+5. Per il minimo (borraggio, contro le proiezioni) e per il massimo (carica per ritardo, capienza del foro) non ho trovato nessuna regola scritta in fonti. La prassi comune (minimo per eccesso, massimo per difetto) è mia deduzione. [dedotto]
+
+### Tabella delle fonti
+
+| fonte | che cosa scrive | decimali | marcatura | URL |
+|---|---|---|---|---|
+| Kirra, documentazione export CSV | colonne di geometria (Burden, Spacing, Subdrill Amount, Subdrill Length, Measured Length) e carica (deck, massa) in metri e kg; mancanti scritti come 0.0000 | 4 di default; separatore punto | [letto] | https://brentbuffham.github.io/kirra-docs/exporting/csv-export.html |
+| Maptek Vulcan, Blast Report (help 2026) | lo snippet dice che esiste un'opzione per formattare i decimali a precisione specifica nei report CSV; la pagina letta (primi 100.000 di 357.615 caratteri) non mostra la precisione di burden e spaziatura | non trovato per burden/spaziatura | [seconda mano] per l'opzione; [letto] parziale, senza il dato | https://help.maptek.com/vulcan/2026/topics/GradeControl/NewGradeControl/GradeControl_BLAST_REPORT.HTM |
+| Datamine DataBlast, note di rilascio 2.9–2.14 | snippet: tipo «Decimal» per proprietà personalizzate del foro; nessuna precisione di report su burden o spaziatura | non trovato | [seconda mano] | https://docs.dataminesoftware.com/DataBlast/DataBlast%202.14%20Release%20Notes.pdf |
+| Orica SHOTPlus (pagina prodotto) | descrive il software come strumento di ottimizzazione della carica; nessun dato sui report | non trovato | [seconda mano] | https://www.orica.com/digital-solutions/blast-design-and-execution/shotplus |
+| Orica SHOTPlus (flyer su Scribd) | trovato ma non aperto | non trovato | [non letto] | https://www.scribd.com/document/439961802/Orica-SHOTPlus-Flyer-pdf |
+| Scribd «Blast Pattern and Design» (documento utente) | snippet: valori di tipo «Orica method» scritti a tre decimali (esempio: burden 3,115 m); non dice se è la precisione del software | 3 (esempio) | [seconda mano] | https://www.scribd.com/document/739443375/Blast-Pattern-and-Design |
+| Penn State MNG230, lezione 8.3 «Design of Blast Rounds» | Lc = 70% di L come punto di partenza; tappo «top 1/3» come esempio; sottoperforazione esempio 50 ft → 55 ft; nessun arrotondamento | non indicati | [letto] | https://courses.ems.psu.edu/mng230/book/export/html/867 |
+| Report di progetto caricato su Slideshare | snippet: sottoperforazione 0,3×B = 1,2 m, arrotondata a 1,0 m per l'operatore. URL incerto: l'esito di ricerca non dice quale dei due candidati è la fonte (slideshare report-64934222 oppure blast-design2pdf 259292449) | al metro | [seconda mano] | https://www.slideshare.net/slideshow/report-64934222/64934222 (da verificare) |
+| OSMRE, «Blast Design Rules of Thumb» (Eltschlager, 2016) | fetch non leggibile (PDF binario). Snippet: burden circa 2,5 × diametro (in pollici), stemming 0,5–1,0 × burden, spaziatura 1–2 × burden | non indicati | [seconda mano] | https://www.osmre.gov/sites/default/files/inline-files/5rulesofThumb2016.pdf |
+| Dyno Nobel 2010 (documento caricato su leg.mn.gov) | fetch non leggibile (PDF binario). Snippet: stemming ≥ 20 × D oppure (0,7–1,2) × B | non indicati | [seconda mano] | https://www.leg.mn.gov/docs/2015/other/150681/PFEISref_1/Dyno%20Nobel%202010.pdf |
+| HSA Irlanda, «Minimum Burdens» (conferenza sicurezza cave) | il server ha risposto 503; il titolo dice che il tema è il burden minimo, ma il contenuto non è stato letto | non trovato | [non letto] | https://www.hsa.ie/eng/Your_Industry/Quarrying/Events_Organisations_Publications/All_Island_Quarry_Safety_Conference/Minimum-Burdens.pdf |
+| NPS, capitolo 8 esplosivi | la pagina aperta è la presentazione del programma storico NPS, non il testo del capitolo | non trovato | [non letto] | https://www.nps.gov/parkhistory/online_books/npsg/explosives/Chapter8.pdf |
+
+### Che cosa NON ho potuto leggere
+
+- Manuali utente completi di SHOTPlus, BlastLogic/Vulcan, DataBlast, JKSimBlast, O-Pitblast, Kirra e Hexagon MinePlan Blast: non trovati o non letti. Query fatte: «Orica SHOTPlus blast design report burden spacing stemming decimal places»; «Kirra OR Datamine OR Maptek blast design report hole table burden spacing decimal precision export». Non ho trovato nessun report stampato di esempio con l'indicazione dei decimali.
+- Fonti italiane su fogli di caricamento e arrotondamento: non trovato. Query: «volata foglio di caricamento burden spaziatura borraggio sottoperforazione cm arrotondamento». I risultati erano fuori tema (trasporto ferroviario, cartucce da caccia, agricoltura). Comparse due tesi del Politecnico di Torino (webthesis.biblio.polito.it/8917 e /13776) sul dimensionamento delle volate: non aperte.
+- Norme o linee guida italiane o regionali sulla volata (con eventuali regole di arrotondamento): non cercate in questo giro.
+- Regola di arrotondamento per un minimo (borraggio) e per un massimo (carica per ritardo): non trovato. Query: «blast hole loading sheet minimum stemming length rounding up explosive charge per hole maximum charge per delay rounding down»; «maximum charge per delay rounded down minimum burden rounded up blast design practice». L'unico riferimento vicino: Penn State, obiettivi di apprendimento che includono il calcolo della carica massima per ritardo dal limite di vibrazione [seconda mano].
+- Dyno Nobel 2010, OSMRE e HSA: il contenuto completo non è leggibile con lo strumento WebFetch (PDF binario o server 503). Le cifre sopra vengono solo dagli snippet e vanno rimisurate prima di usarle.
+- Datamine DataBlast: le note di rilascio sono state viste solo come snippet, non aperte.
+- Vulcan Blast Report: la pagina è lunga 357.615 caratteri; ho letto solo i primi 100.000. La sezione sulla precisione di burden e spaziatura, se esiste, è nel resto (da rileggere con offset 100000).
+
+> **Rilettura di chi ha il codice (15/12).** La sola fonte [letto] è stata riaperta: la pagina di Kirra dice «Decimal
+> separator — period; 4 decimal places by default» e «Missing numeric values are written as 0.0000» (Custom CSV: celle
+> vuote). Confermato. Delta col nostro prodotto: lo stesso giorno Genesi è passata a ripetere i parametri di progetto
+> con le loro cifre (`cifreFedeli`), che è coerente con «il valore di progetto si scrive com'è»; il minimo per eccesso
+> e il massimo per difetto restano una scelta **dedotta**, dichiarata come tale nella decisione 101. Lo «0.0000» per un
+> valore mancante è il contrario del nostro principio (l'assenza non si scrive come zero): non si copia.
