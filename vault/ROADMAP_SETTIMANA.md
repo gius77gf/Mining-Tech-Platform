@@ -4802,6 +4802,16 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **`nomi-liberi` era cieco sui nomi corti: un parametro valeva in tutto il file, e degli script fratelli contavano anche le `const` locali** *(15/12)*
+  Il `c.steps` avanzato nel trasloco dell'onda composita (riga qui sotto) non lo vedeva per tre ragioni in fila,
+  misurate una per volta: `c` è parametro di cinque frecce della pagina e i parametri valevano legati in tutto il file;
+  una di quelle (`forEach(c=> …)`, al livello più alto e senza graffe) avrebbe avuto come scope l'intero file anche
+  con uno scope ai parametri, se lo scope di una freccia a espressione non finisse con l'espressione; e
+  `shared/dw-app-ui.js` ha tre `const c` dentro funzioni, che contavano come nomi dati alla pagina. Corretti tutti e
+  tre (`parametriConScope`, fine dell'espressione, solo i nomi al livello più alto dei fratelli). Costo misurato prima
+  di pretenderlo: **0 allarmi** su 85.068 riferimenti nudi in 12 pagine e 178.779 in 75 moduli e suite (i cinque della
+  prima stesura erano del righello, `{ get(t, k) {`). Controprova permanente col `c` rimesso; ognuna delle tre
+  correzioni tolta da sola la fa cadere. Fuori da Genesi perché è il righello che la sorveglia: il minimo, dichiarato.
 - [x] **Genesi — anche il CSV dell'onda composita sale nel modulo: nessun file di Genesi si compone più nella pagina** *(15/12)*
   `csvOndaComposita(c)` in `genesi-data.js`, dalla risposta di `sommaRitardata`; la pagina chiama quello. +1 prova in
   `run-kpi` (intestazione, un campione per riga, punto decimale, due onde sommate a mezzo passo), un documento in più in

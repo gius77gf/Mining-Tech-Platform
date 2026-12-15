@@ -34,6 +34,17 @@
    quello vero** (`per`). Il primo l'ha preso lo scatto, il secondo il righello
    appena scritto.
 
+   ⛔ E IL 15/12 LA SECONDA DOMANDA ERA CIECA SUI NOMI CORTI, PER DUE RAGIONI CHE NON C'ENTRANO CON LO SCOPE DELLE
+   `const`: un nome usato come PARAMETRO in un punto qualunque del file valeva legato in tutto il file, e i nomi degli
+   script fratelli si leggevano a ogni profondità. Sotto c'era un difetto vero, preso solo rileggendo il diff: un
+   `c.steps` rimasto nel gestore dell'onda composita di Genesi dopo che la sua `const c` era salita nel modulo. `c` è
+   parametro di cinque frecce della pagina (una, `forEach(c=> …)`, al livello più alto e senza graffe) e `dw-app-ui.js`
+   ha tre `const c` dentro funzioni. Adesso i parametri hanno uno scope (`parametriConScope`: il corpo, o la fine della
+   loro espressione) e dei fratelli contano solo i nomi al livello più alto. Costo misurato prima di pretenderlo:
+   **0 allarmi** su 85.068 riferimenti nudi in 12 pagine e 178.779 in 75 moduli e suite (i cinque della prima stesura
+   erano del righello: un metodo abbreviato dopo una graffa, `{ get(t, k) {`). Controprova: il `c` rimesso, nei due
+   versi, e ognuna delle tre correzioni tolta da sola la fa cadere.
+
    ⏱️ LA TERZA DOMANDA — I RIFERIMENTI, MISURATA L'08/08 E NON ANCORA SCRITTA.
    Oggi si guardano i nomi CHIAMATI (`nome(`); un `${nome}` dentro un template
    con `nome` inesistente non lo vede nessuno, e in queste pagine è la forma con
@@ -189,8 +200,12 @@ function nomiDegliScriptFratelli(relPagina, html) {
     const codice = soloCodice(testo);
     const alias = aliasDelGlobale(codice);
     for (const x of codice.matchAll(/\b([\w$]+)\.([\w$]+)\s*=[^=]/g)) if (alias.has(x[1])) nomi.add(x[2]);
-    for (const x of codice.matchAll(/\b(?:function|class)\s+([\w$]+)/g)) nomi.add(x[1]);
-    for (const x of codice.matchAll(/\b(?:const|let|var)\s+([\w$]+)/g)) nomi.add(x[1]);
+    /* ⛔ 15/12 — SOLO QUELLI AL LIVELLO PIÙ ALTO. Una pagina vede di uno script fratello ciò che quello dichiara FUORI da
+       ogni funzione (più ciò che appende a `window`, qui sopra): un `const c` dentro una funzione di `dw-app-ui.js` non
+       arriva alla pagina. Contandoli tutti, i tre `c` locali di quel file scusavano un `c` avanzato in Genesi. */
+    const livello = []; { let liv = 0; for (let i = 0; i < codice.length; i++) { livello[i] = liv; if (codice[i] === "{") liv++; else if (codice[i] === "}") liv = Math.max(0, liv - 1); } }
+    for (const x of codice.matchAll(/\b(?:function|class)\s+([\w$]+)/g)) if (!livello[x.index]) nomi.add(x[1]);
+    for (const x of codice.matchAll(/\b(?:const|let|var)\s+([\w$]+)/g)) if (!livello[x.index]) nomi.add(x[1]);
   }
   return { nomi, quanti };
 }
@@ -271,7 +286,7 @@ function nomiDichiarati(codice) {
    quelli li giudica lei guardando lo scope. Ricopiare il corpo qui accanto
    sarebbe stata la solita divergenza rimandata: all'originale mancava un
    parametro, e costa una riga. */
-function nomiLegati(codice, conDichiarazioni = true) {
+function nomiLegati(codice, conDichiarazioni = true, conParametri = true) {
   const legati = new Set();
   const agg = (re, g = 1) => {
     for (const m of codice.matchAll(re)) if (m[g]) for (const n of m[g].split(/[^\w$]+/)) if (n) legati.add(n);
@@ -300,9 +315,9 @@ function nomiLegati(codice, conDichiarazioni = true) {
      `new Date().getFullYear()`. Da oggi una chiamata nuda a `getFullYear(…)`
      in `conti-data.js` e `scudo-data.js` sarebbe scusata. Un nome contro
      diciannove falsi allarmi in meno. */
-  agg(/\bfunction[^(]*\(((?:[^()]|\([^()]*\))*)\)/g);
-  agg(/\(([^()]*)\)\s*=>/g);
-  agg(/([\w$]+)\s*=>/g);
+  if (conParametri) agg(/\bfunction[^(]*\(((?:[^()]|\([^()]*\))*)\)/g);
+  if (conParametri) agg(/\(([^()]*)\)\s*=>/g);
+  if (conParametri) agg(/([\w$]+)\s*=>/g);
   /* ⛔ LE DUE FORME ERANO SCRITTE IN UNA, E UNA DELLE DUE È AMBIGUA.
      `nome: function` e `nome: (` sono una PROPRIETÀ: legano sempre.
      `nome = (` invece combacia anche con `const conta = (R.a + R.b)` — cioè con
@@ -359,7 +374,7 @@ function nomiLegati(codice, conDichiarazioni = true) {
      sempre — il motore li prova tutti. Con `[ \t]` gli a capo non entrano
      nell'ambiguità e il conto torna lineare. Misurato: da «non finisce» a
      pochi secondi. */
-  agg(/(?:^|\n|,)[ \t]*(?:static[ \t]+)?(?:async[ \t]+|get[ \t]+|set[ \t]+)?(?!(?:if|for|while|switch|catch|with|function|return|do|else|new|typeof|await|yield)\b)[\w$]+[ \t]*\(((?:[^()]|\([^()]*\))*)\)[ \t]*\{/g);
+  if (conParametri) agg(/(?:^|\n|,)[ \t]*(?:static[ \t]+)?(?:async[ \t]+|get[ \t]+|set[ \t]+)?(?!(?:if|for|while|switch|catch|with|function|return|do|else|new|typeof|await|yield)\b)[\w$]+[ \t]*\(((?:[^()]|\([^()]*\))*)\)[ \t]*\{/g);
   return legati;
 }
 
@@ -500,6 +515,29 @@ export function nomiSospettiModulo(rel) {
 /* Il blocco `{ … }` che racchiude una posizione: indietro contando le graffe
    fino a quella aperta e non ancora chiusa, poi avanti fino alla sua gemella.
    Fuori da ogni graffa il blocco è tutto il file. */
+/* I PARAMETRI CON IL LORO SCOPE (prototipo 15/12): il corpo della funzione se c'è una graffa, se no (freccia a
+   espressione) il blocco che racchiude la freccia — più largo del vero, cioè prudente. */
+export function parametriConScope(codice) {
+  const out = [];
+  const graffa = (i) => { let liv = 0; for (let k = i; k < codice.length; k++) { const c = codice[k]; if (c === "{") liv++; else if (c === "}") { liv--; if (!liv) return [i, k]; } } return [i, codice.length]; };
+  /* ⛔ LA FRECCIA SENZA GRAFFE FINISCE DOVE FINISCE LA SUA ESPRESSIONE, non nel blocco che la contiene: misurato il
+     15/12, `document.querySelectorAll(…).forEach(c=> c.onclick=…)` sta al livello più alto della pagina di Genesi, e
+     col blocco attorno il suo `c` valeva in TUTTO il file — cioè rendeva invisibile qualunque `c` avanzato altrove.
+     L'espressione si chiude alla prima `)`/`]`/`}` che scende sotto lo zero, o a una `,`/`;` allo zero. */
+  const espressione = (i) => { let liv = 0; for (let k = i; k < codice.length; k++) { const c = codice[k];
+    if (c === "(" || c === "[" || c === "{") liv++; else if (c === ")" || c === "]" || c === "}") { if (!liv) return [i, k]; liv--; }
+    else if (!liv && (c === "," || c === ";")) return [i, k]; } return [i, codice.length]; };
+  const corpo = (dopo, at) => { let i = dopo; while (i < codice.length && /\s/.test(codice[i])) i++; return codice[i] === "{" ? graffa(i) : espressione(i); };
+  /* lo scope parte dall'ELENCO dei parametri, non dalla graffa: il nome scritto lì è la sua dichiarazione */
+  const metti = (lista, scope, da) => { const sc = [Math.min(da - 1, scope[0]), scope[1]]; for (const n of lista.split(/[^\w$]+/)) if (n && !/^\d/.test(n)) out.push([n, sc]); };
+  for (const m of codice.matchAll(/\bfunction[^(]*\(((?:[^()]|\([^()]*\))*)\)/g)) metti(m[1], corpo(m.index + m[0].length, m.index), m.index);
+  for (const m of codice.matchAll(/\(([^()]*)\)\s*=>/g)) metti(m[1], corpo(m.index + m[0].length, m.index), m.index);
+  for (const m of codice.matchAll(/([\w$]+)\s*=>/g)) metti(m[1], corpo(m.index + m[0].length, m.index), m.index);
+  for (const m of codice.matchAll(/(?:^|\n|,|\{)[ \t]*(?:static[ \t]+)?(?:async[ \t]+|get[ \t]+|set[ \t]+)?(?!(?:if|for|while|switch|catch|with|function|return|do|else|new|typeof|await|yield)\b)[\w$]+[ \t]*\(((?:[^()]|\([^()]*\))*)\)[ \t]*\{/g))
+    metti(m[1], graffa(m.index + m[0].length - 1), m.index);
+  return out;
+}
+
 export function bloccoAttorno(codice, pos) {
   let liv = 0, apre = -1;
   for (let i = pos; i >= 0; i--) {
@@ -573,7 +611,8 @@ export function fuoriScope(codice, daiFratelli = new Set()) {
   }
   /* legato in ogni ALTRO modo — funzioni, classi, import, parametri, metodi:
      quelli questa domanda non li tocca, li giudica già la prima */
-  const altrove = nomiLegati(codice, false);
+  for (const [n, sc] of parametriConScope(codice)) { if (!blocchiDelNome.has(n)) blocchiDelNome.set(n, []); blocchiDelNome.get(n).push(sc); }
+  const altrove = nomiLegati(codice, false, false);
   const fuori = [];
   let chiamate = 0;
   for (const m of codice.matchAll(/(^|[^\w$.?])([A-Za-z_$][\w$]*)\s*\(/g)) {
@@ -602,7 +641,8 @@ export function fuoriScopeNudi(grezzo, daiFratelli = new Set()) {
     if (!blocchiDelNome.has(n)) blocchiDelNome.set(n, []);
     blocchiDelNome.get(n).push(bloccoAttorno(codice, at));
   }
-  const altrove = nomiLegati(codice, false);
+  for (const [n, sc] of parametriConScope(codice)) { if (!blocchiDelNome.has(n)) blocchiDelNome.set(n, []); blocchiDelNome.get(n).push(sc); }
+  const altrove = nomiLegati(codice, false, false);
   const fuori = [];
   let visti = 0;
   for (const m of codice.matchAll(/(^|[^\w$.?'"`])([A-Za-z_$][\w$]*)\b(?!\s*[(:])/g)) {
@@ -1098,6 +1138,27 @@ test("la controprova sui riferimenti nudi — `letture` di Sentinella (08/08 →
     "col difetto rimesso, `letture` deve risultare fuori scope — e non risulta");
   ok(!fuoriScopeNudi(grezzo(html), fratelli).fuori.some((f) => f.nome === "letture"),
     "e sulla pagina sana `letture` non dev'essere accusata");
+});
+
+test("la controprova sui riferimenti nudi — il `c` avanzato di Genesi (15/12), che un PARAMETRO e uno script fratello rendevano invisibile", () => {
+  /* Successo davvero, e preso solo rileggendo il diff: salendo il CSV dell'onda composita nel modulo è sparita la
+     `const c=_sigComp` del gestore, e il messaggio di conferma è rimasto con `c.steps`. Il file usciva, il gestore
+     moriva subito dopo. Questa domanda non lo vedeva per DUE ragioni, tutt'e due chiuse lo stesso giorno: (1) `c` è il
+     parametro di cinque frecce della pagina, e i parametri valevano in tutto il file — fra cui `forEach(c=> …)` al
+     livello più alto, una freccia senza graffe a cui serviva uno scope che finisse con la sua espressione; (2) i nomi
+     degli script fratelli si leggevano a ogni profondità, e `shared/dw-app-ui.js` ha tre `const c` dentro funzioni. */
+  const rel = "apps/genesi/genesi.html";
+  const html = leggi(rel);
+  const guasto = html.replace("_ricPlur(_sigComp.steps,'campione','campioni')", "_ricPlur(c.steps,'campione','campioni')");
+  ok(guasto !== html, "l'iniezione non ha sostituito niente: la prova non prova niente");
+  const { nomi: fratelli } = nomiDegliScriptFratelli(rel, guasto);
+  ok(!fratelli.has("c"), "un `const c` DENTRO una funzione di uno script fratello non arriva alla pagina");
+  const grezzo = (h) => blocchiDi(h).join("\n;\n");
+  ok(/forEach\(c=>/.test(soloCodice(grezzo(guasto))), "serve che nella pagina resti la freccia `c=>` al livello più alto: è lei che lo nascondeva");
+  ok(fuoriScopeNudi(grezzo(guasto), fratelli).fuori.some((f) => f.nome === "c"),
+    "col difetto rimesso, `c` deve risultare fuori scope — e non risulta");
+  ok(!fuoriScopeNudi(grezzo(html), fratelli).fuori.some((f) => f.nome === "c"),
+    "e sulla pagina sana `c` non dev'essere accusata");
 });
 
 test("la controprova sui riferimenti nudi — `per` di Scudo (05/09) viene visto, con l'omonimo che acceca la prima domanda", () => {

@@ -1099,6 +1099,12 @@ Perché serva davvero e non produca elenchi generici, cinque vincoli:
   comparire nel codice?* — chiamato, riferito nudo, dentro un `${…}`,
   importato — e ogni forma non coperta va scritta nel riepilogo come fuori
   perimetro, non lasciata nel silenzio di uno zero.
+  ⛔ **E IL 15/12 LA STESSA DOMANDA AL ROVESCIO: IN QUANTE FORME UN NOME PUÒ ESSERE *LEGATO*?** Un parametro
+  valeva legato in tutto il file, e dei file fratelli si leggevano anche le `const` dentro le funzioni: un `c`
+  avanzato da un trasloco in Genesi (il gestore moriva dopo aver scaricato il file) era invisibile, perché `c` è
+  parametro di cinque frecce della pagina e `dw-app-ui.js` ha tre `const c` locali. L'hanno preso i banchi del
+  browser e la rilettura del diff, non il righello. Ristretto con la misura: **0 allarmi** nuovi su 264 mila
+  riferimenti. Un nome legato «troppo largo» è cecità esattamente come un nome cercato in una forma sola.
   ⚠️ Il difetto sotto ha un fratello che vale da solo: `csv-dimostrazione`
   **ascoltava** gli errori di pagina e li leggeva **prima** di premere i
   bottoni. L'ascoltatore c'era, l'elenco si riempiva, e la domanda arrivava due
