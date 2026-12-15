@@ -3796,6 +3796,10 @@ export function spallaLungoIlForo({ B, H, L, incl } = {}){
    carica non entra), e «tutti i N fori» usciva «tutti i 1 foro» nella riga «Carica nel foro» della scheda su una volata
    di un foro solo. `tuttiI` vuole un nome MASCHILE che comincia per consonante («l'unico foro»): è il solo che serve
    oggi, e la preposizione si fonde con l'articolo («nell'unico», «per l'unico») — per questo la si passa a parte. */
+/* ⏱️ 15/12 — UN INTERVALLO I CUI DUE ESTREMI SI SCRIVONO UGUALI È UN NUMERO SOLO. Con due fori in fila la scheda diceva
+   «Relief 12,0–12,0 ms/m … Qui va da 12,0 a 12,0» ed «Energia 0,55–0,55 kg/m³ … un rapporto di 1,0×». Si confrontano i
+   testi GIÀ scritti, non i numeri: 0,549 e 0,551 sono due numeri e una cifra sola. */
+export function intervalloScritto(a, b){ return a === b ? a : a + '–' + b; }
 export function eAltri(n){ return n === 1 ? ' e un altro' : ' e altri ' + n; }
 export function tuttiI(n, singolare, plurale2, prep){
   if (n === 1) return (prep === 'in' ? "nell'unico " : prep ? prep + " l'unico " : "l'unico ") + singolare;

@@ -34435,6 +34435,11 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     eq([F(G), F(G2)], [true, false], "sulle maglie vere: 2 file × 1 foro sì, 2 file × 4 fori no");
   });
   /* ⛔ 15/12 — le due frasi da uno di Genesi: «e altri 1» in coda agli elenchi tagliati, «tutti i 1 foro» nella scheda */
+  test("Genesi · `intervalloScritto`: due estremi scritti uguali sono un numero solo — nella scheda, relief ed energia (15/12)", () => {
+    eq([gz15.intervalloScritto("12,0", "12,0"), gz15.intervalloScritto("0,55", "0,61"), gz15.intervalloScritto("0,55", "0,55")], ["12,0", "0,55–0,61", "0,55"], "uguali: uno; diversi: col trattino");
+    ok(/intervalloScritto\(_rMn,_rMx\)/.test(srcG15) && /intervalloScritto\(fmtKg\(mn\),fmtKg\(mx\)\)/.test(srcG15) && /'Qui vale '\+_rMn/.test(srcG15) && /'Qui vale '\+fmtKg\(mn\)/.test(srcG15),
+      "le righe Relief ed Energia della scheda lo usano, e la frase dice «Qui vale» invece di «da X a X»");
+  });
   test("⛔ Genesi · `eAltri` e `tuttiI`: «e un altro», «l'unico foro», «nell'unico foro verificato» — e da due in su il plurale", () => {
     eq([gz15.eAltri(1), gz15.eAltri(2), gz15.eAltri(18)], [" e un altro", " e altri 2", " e altri 18"], "in coda a un elenco tagliato");
     eq([gz15.tuttiI(1, "foro", "fori"), gz15.tuttiI(1, "foro", "fori", "per"), gz15.tuttiI(1, "foro verificato", "fori verificati", "in")],
