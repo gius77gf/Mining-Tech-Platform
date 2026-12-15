@@ -66,7 +66,10 @@ const DIFETTO_FRASE = [
   `  }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }`,
   `  }catch(err){ toast('Import fallito: '+err.message); }`,
 ];
-let iniezioniDifetto = 0;
+/* ⏱️ 15/12 — le iniezioni si contano DISTINTE e contro il numero vero (4): la riga diceva «⛔ iniezione riuscita: 4/1 —
+   l'ancora non ha combaciato» a ogni controprova riuscita, perché le iniezioni erano diventate quattro e l'atteso era
+   rimasto 1 — un allarme che scatta sempre insegna a non leggerlo */
+const iniezioniViste = new Set();
 
 const srv = createServer((q, s) => {
   const rotta = decodeURIComponent(q.url.split("?")[0]);
@@ -78,10 +81,10 @@ const srv = createServer((q, s) => {
   if (p.endsWith("apps/genesi/genesi.html")) {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
-      if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniDifetto++; }
-      if (t.includes(DIFETTO_CONTROLLI[0])) { t = t.replace(DIFETTO_CONTROLLI[0], DIFETTO_CONTROLLI[1]); iniezioniDifetto++; }
-      if (t.includes(DIFETTO_FRASE[0])) { t = t.replace(DIFETTO_FRASE[0], DIFETTO_FRASE[1]); iniezioniDifetto++; }
-      if (t.includes(DIFETTO_MESH[0])) { t = t.replace(DIFETTO_MESH[0], DIFETTO_MESH[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO[0])) { t = t.replace(DIFETTO[0], DIFETTO[1]); iniezioniViste.add("DIFETTO"); }
+      if (t.includes(DIFETTO_CONTROLLI[0])) { t = t.replace(DIFETTO_CONTROLLI[0], DIFETTO_CONTROLLI[1]); iniezioniViste.add("DIFETTO_CONTROLLI"); }
+      if (t.includes(DIFETTO_FRASE[0])) { t = t.replace(DIFETTO_FRASE[0], DIFETTO_FRASE[1]); iniezioniViste.add("DIFETTO_FRASE"); }
+      if (t.includes(DIFETTO_MESH[0])) { t = t.replace(DIFETTO_MESH[0], DIFETTO_MESH[1]); iniezioniViste.add("DIFETTO_MESH"); }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -107,7 +110,7 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniDifetto === 1 ? "il difetto è stato rimesso nella pagina servita" : `⛔ iniezione riuscita: ${iniezioniDifetto}/1 — l'ancora non ha combaciato`);
+if (CONTROPROVA) console.log(iniezioniViste.size === 4 ? "i 4 difetti sono stati rimessi nella pagina servita" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/4 — un'ancora non ha combaciato`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };
@@ -163,6 +166,6 @@ for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.vola
 }
 
 console.log(`\n${ok} ok, ${ko} KO`);
-if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniDifetto}/4) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
+if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniViste.size}/4) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

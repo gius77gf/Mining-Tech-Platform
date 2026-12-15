@@ -35,15 +35,18 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* IL DIFETTO DA RIMETTERE, parola per parola come stava prima del 18/09. */
 /* ⏱️ 05/12 — il testo della scheda del foro è salito nel modulo (`schedaForo3D` in genesi-data.js): l'iniezione si
    applica lì, non più alla pagina */
+/* ⏱️ 15/12 — riancorata: il tempo si sceglie in una riga sua (`const t = …`), perché un tempo che manca dice «non noto» */
 const DIFETTO_POPUP = [
-  `    + '<br>spara a <b>' + Math.round((o.tNom != null ? o.tNom : o.tDet) || 0) + ' ms</b>'`,
-  `    + '<br>spara a <b>' + Math.round(o.tDet || 0) + ' ms</b>'`,
+  `  const t = (o.tNom != null ? o.tNom : o.tDet), tOk`,
+  `  const t = o.tDet, tOk`,
 ];
 const DIFETTO_TICK = [
   `    d.title = 'foro '+(f.i+1)+' · '+(f.tNom!=null?f.tNom:f.tDet)+' ms';   // ⛔ 18/09: l'ETICHETTA è il tempo di progetto, non lo scatter — vedi holeInfoShow`,
   `    d.title = 'foro '+(f.i+1)+' · '+f.tDet+' ms';`,
 ];
-let iniezioniDifetto = 0;
+/* ⏱️ 15/12 — si contano le iniezioni DISTINTE: la pagina si carica due volte, e il conto a incrementi diceva «4/2 —
+   l'ancora non ha combaciato del tutto» a ogni controprova riuscita (un allarme che scatta sempre insegna a non leggerlo) */
+const iniezioniViste = new Set();
 
 const srv = createServer((q, s) => {
   const rotta = decodeURIComponent(q.url.split("?")[0]);
@@ -54,13 +57,13 @@ const srv = createServer((q, s) => {
   let corpo = readFileSync(p);
   if (CONTROPROVA && p.endsWith("apps/genesi/genesi-data.js")) {
     let t = corpo.toString("utf8");
-    if (t.includes(DIFETTO_POPUP[0])) { t = t.replace(DIFETTO_POPUP[0], DIFETTO_POPUP[1]); iniezioniDifetto++; }
+    if (t.includes(DIFETTO_POPUP[0])) { t = t.replace(DIFETTO_POPUP[0], DIFETTO_POPUP[1]); iniezioniViste.add("popup"); }
     corpo = Buffer.from(t, "utf8");
   }
   if (p.endsWith("apps/genesi/genesi.html")) {
     let t = corpo.toString("utf8");
     if (CONTROPROVA) {
-      if (t.includes(DIFETTO_TICK[0])) { t = t.replace(DIFETTO_TICK[0], DIFETTO_TICK[1]); iniezioniDifetto++; }
+      if (t.includes(DIFETTO_TICK[0])) { t = t.replace(DIFETTO_TICK[0], DIFETTO_TICK[1]); iniezioniViste.add("tick"); }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -86,7 +89,7 @@ const errori = [];
 pg.on("pageerror", (e) => errori.push(e.message));
 await pg.goto(`http://127.0.0.1:${porta}/apps/genesi/genesi.html?go=lab&demo=1`);
 await pg.waitForTimeout(2000);
-if (CONTROPROVA) console.log(iniezioniDifetto === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniDifetto}/2 — l'ancora non ha combaciato del tutto`);
+if (CONTROPROVA) console.log(iniezioniViste.size === 2 ? "il difetto è stato rimesso nella pagina servita (2 punti)" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/2 — l'ancora non ha combaciato del tutto`);
 
 let ok = 0, ko = 0;
 const dice = (c, t, x) => { if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? ` -> ${JSON.stringify(x).slice(0, 400)}` : ""}`); } };

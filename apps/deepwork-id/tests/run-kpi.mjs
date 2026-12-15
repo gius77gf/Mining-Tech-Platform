@@ -50296,6 +50296,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/la scena lo simula col foro tipo/.test(t), "e dice che la scena lo simula col foro tipo (decisione 33)");
     ok(!/undefined|NaN|null/.test(genesi.schedaForo3D(null, null)), "senza dati non scrive parole del codice");
   });
+  test("⛔ Genesi · schedaForo3D: un tempo che manca non è «0 ms», e un valore che manca è «—» senza unità (15/12)", () => {
+    const pr = { kg: 58, prof: 10, stem: 2.2, diam: 102, spalla: 3 }, testo = (f, p) => genesi.schedaForo3D(f, p).replace(/<[^>]+>/g, " ").replace(/ +/g, " ");
+    eq([/tempo di sparo non noto/.test(testo({ i: 1, zoff: 0 }, pr)), /spara a 0 ms/.test(testo({ i: 1, zoff: 0 }, pr))], [true, false], "senza tempo: «non noto», non «spara a 0 ms»");
+    ok(/spara a 0 ms/.test(testo({ i: 0, zoff: 0, tNom: 0, tDet: 0.4 }, pr)), "lo zero SCRITTO resta zero: il primo foro spara a 0 ms");
+    const vuota = testo({ i: 0, zoff: 0, tNom: 10 }, { spalla: 3 });
+    ok(/profondità — · carica — /.test(vuota) && /borraggio — · Ø—/.test(vuota) && !/— (m|kg|mm)/.test(vuota), "un valore che manca: il trattino da solo, senza «m», «kg», «mm» appesi");
+  });
   test("Genesi · _puntiNuvola: una superficie si conta in triangoli, non in punti (05/12)", () => {
     eq(genesi._puntiNuvola({ triangoli: 3360 }), " · 3.360 triangoli (superficie)",
       "la parete di trimesh: 3.360 triangoli sia in OBJ sia in GLB — prima «10.080 punti» o «1.785 punti» secondo il formato");

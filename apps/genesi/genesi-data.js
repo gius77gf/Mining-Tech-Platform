@@ -3840,10 +3840,15 @@ export function schedaForo3D(f, pr){
   const segno = (c) => suo(c) ? ' <span style="color:#ffd54f">◆ suo</span>' : '';
   const kg = suo('kg') ? s.kg : p.kg, prof = suo('prof') ? s.prof : (o.h || p.prof), stem = suo('stem') ? s.stem : p.stem, diam = suo('diam') ? s.diam : p.diam;
   const nSuoi = ['kg', 'prof', 'stem', 'diam'].filter(suo).length;
+  /* ⛔ 15/12 — un tempo che manca non è «0 ms» (il foro che spara per primo), e un valore che manca non è «— m»: il
+     trattino sta da solo. Oggi la scena nasce con `tDet:hh.tDet||0`, quindi il primo caso non si presenta — ma la scheda
+     non deve inventarlo se un giorno arriva. */
+  const t = (o.tNom != null ? o.tNom : o.tDet), tOk = t !== null && t !== undefined && t !== '' && Number.isFinite(+t);
+  const u = (txt, unita) => txt === '—' ? '—' : txt + ' ' + unita;
   return '<b>Foro ' + ((o.i != null ? o.i : 0) + 1) + '</b> · fila ' + fila
-    + '<br>spara a <b>' + Math.round((o.tNom != null ? o.tNom : o.tDet) || 0) + ' ms</b>'
-    + '<br>profondità ' + gfix(prof, 1) + ' m' + segno('prof') + ' · carica ' + gnum(kg, 0) + ' kg' + segno('kg')
-    + '<br>borraggio ' + gfix(stem, 1) + ' m' + segno('stem') + ' · Ø' + gnum(diam, 0) + ' mm' + segno('diam')
+    + (tOk ? '<br>spara a <b>' + Math.round(+t) + ' ms</b>' : '<br>tempo di sparo <b>non noto</b>')
+    + '<br>profondità ' + u(gfix(prof, 1), 'm') + segno('prof') + ' · carica ' + u(gnum(kg, 0), 'kg') + segno('kg')
+    + '<br>borraggio ' + u(gfix(stem, 1), 'm') + segno('stem') + ' · Ø' + u(gnum(diam, 0), 'mm') + segno('diam')
     + (nSuoi ? '<br><span style="color:#ffd54f">la scena lo simula col foro tipo (◆ = valore suo)</span>' : '');
 }
 
