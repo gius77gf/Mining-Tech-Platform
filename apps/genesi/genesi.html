@@ -1686,7 +1686,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
 /* seconda fetta del cantiere B3, blocco G10: due funzioncine pure che
    decidono qualcosa che esce (il numero nel file per Sentinella) o che si
    guarda (il colore di un'isocrona sulla tela). */
-         _sentNum, _sentCell, isoColore,
+         isoColore,
 /* la massima carica che parte dentro una finestra di 8 ms: da lei dipendono
    la distanza scalata, la PPV prevista al recettore e quindi il verdetto
    «sotto soglia» — vedi il blocco G11. Qui resta `computeMIC`, che le passa
@@ -1755,7 +1755,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
-         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, _sigSpark, _ppvBaseHtml, shade,
+         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
          LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
@@ -6042,20 +6042,9 @@ if($('sitoExport')) $('sitoExport').onclick=()=>{
       diventerà mai un referto per la legge di sito — se lo diventasse, la legge
       confermerebbe sé stessa e le distanze di sicurezza uscirebbero da un
       calcolo circolare. */
-const CSV_SENT_HEAD='data;fronte;nFori;kgTotali;kgMaxRitardo;distanzaRicettore;esito;note;'
-  +'ppvMisurata;ppvFonte;ppvPunto;ppvOra;'
-  /* ⛔ LE DUE COLONNE IN CODA SONO IL SEGUITO DEL COMMENTO IN `_sentDati`, che
-     dichiarava questa come «una decisione a due app, non una correzione». È
-     stata presa il 03/08: senza di loro Sentinella riceve `genesi-sito`, fa
-     `calibrata: /sito/.test(fonte)` e scrive «legge di sito CALIBRATA» su una
-     legge che Genesi stesso, due schermate prima, chiama PROVVISORIA perché
-     tarata su tre referti. Il numero tranquillo che attraversa il confine fra
-     due app.
-     In CODA e non in mezzo: un lettore che conta le colonne da sinistra non si
-     accorge di niente, e un file VECCHIO — senza queste due — dev'essere letto
-     come «non dichiarato», mai come «calibrata». */
-  +'stato;ppvPrevista;ppvPrevLimite;ppvPrevNorma;ppvPrevFonte;airblastPrevisto;codiceVolata;'
-  +'ppvPrevProvvisoria;ppvPrevReferti';
+/* ⛔ 15/12 — L'INTESTAZIONE E LA RIGA SONO SALITE in `./genesi-data.js` (`CSV_SENT_HEAD`, `csvVolataPerSentinella`),
+   con il racconto delle due colonne in coda: il file per Sentinella era uno degli ultimi due che Genesi componeva
+   nella pagina, cioè dove nessuna prova sui documenti poteva aprirlo. */
 let _sentFatto=null;                        /* ultimo file mandato, per dirlo a schermo */
 /* 10/12: un contenuto che non è un oggetto (`5`, `true`, un elenco) passava di qui com'era, e `o.data=…` su un numero
    ferma il gestore a ogni tasto nel campo: si accetta solo un oggetto, il resto vale «niente di ricordato». */
@@ -6166,17 +6155,7 @@ if($('sentExport')) $('sentExport').onclick=async()=>{
   if(!dataISOEsiste(data)){ toast('Serve la data prevista della volata'); return; }
   const fronte=$('sent-fronte')?$('sent-fronte').value.trim():'';
   const d=_sentDati(), codice=codiceVolataGenesi(d,data,fronte);
-  /* le 8 colonne di sempre · le 4 della PPV misurata (VUOTE: la volata non è
-     stata sparata) · le 7 della volata prevista */
-  const riga=[data,_sentCell(fronte),_sentNum(d.nFori),_sentNum(d.kgTotali),_sentNum(d.mic),_sentNum(d.dist),
-    '','',
-    '','','','',
-    'prevista',_sentNum(d.ppv),_sentNum(d.lim),_sentCell(d.norma),d.fonte,_sentNum(d.db),_sentCell(codice),
-    /* vuote quando la previsione NON viene da una legge di sito: lì la
-       domanda «su quanti referti» non ha senso, e una cella vuota è la
-       risposta onesta */
-    d.calibrata?(d.provvisoria?'si':'no'):'', d.calibrata&&d.referti?_sentNum(d.referti):''].join(';');
-  const csv=CSV_SENT_HEAD+'\n'+riga+'\n';
+  const csv=csvVolataPerSentinella(d,data,fronte);   /* il file lo compone il modulo (15/12): lo stesso che le prove aprono */
   const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
   const file='genesi_volata_per_sentinella_'+data+'.csv';
   a.download=file; a.click();

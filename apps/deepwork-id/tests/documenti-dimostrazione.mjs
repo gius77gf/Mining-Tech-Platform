@@ -181,8 +181,13 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   const kpiScheda = (d, q) => genesi.kpiVolata(progettoIntero(d, q), CATALOGO);
   const daPaginaFoglio = (d, q, extra) => ({ k: kpiScheda(d, q), E: _anfo, I: { nome: "Nonel (tubo d'urto)" }, R: _calcare,
     mic: genesi.micDaMostrareDi(progettoIntero(d, q)), sito: CATALOGO.sito, larghezza: 680, campo: null, generato: "12/07/2026, 10:00:00", ...(extra || {}) });
+  /* 15/12 — il file per Sentinella: lo componeva la pagina, ed era uno degli ultimi due che nessuna prova apriva. I numeri glieli dà
+     `datiPerSentinella` con la geometria, i KPI, la legge e la MIC che le danno le funzioni del modulo, come fa `_sentDati` nella pagina. */
+  const perSentinella = (d, q) => { const p = progettoIntero(d, q);
+    return genesi.csvVolataPerSentinella(genesi.datiPerSentinella(p, genesi.measureGeom2D(p), kpiScheda(d, q), CATALOGO.sito, genesi.micDaMostrareDi(p)), "2026-07-12", "Fronte Nord"); };
   for (const [veste, d] of VESTI) {
-    doc("genesi", "piantaPerFoglio " + veste, () => genesi.piantaPerFoglio(d));
+    doc("genesi", "piantaPerFoglio " + veste, () => genesi.piantaPerFoglio(d));   // resta il PRIMO di Genesi: è quello che la controprova sporca
+    doc("genesi", "csvVolataPerSentinella " + veste, () => perSentinella(d));
     doc("genesi", "piantaPerFoglio " + veste + " (telefono)", () => genesi.piantaPerFoglio(d, { larghezza: 358 }));
     doc("genesi", "tabellaForiPerFoglio " + veste, () => genesi.tabellaForiPerFoglio(d.holes, d));
     doc("genesi", "diagrammaTempiPerFoglio " + veste, () => genesi.diagrammaTempiPerFoglio(d.holes, d.kg));
@@ -205,13 +210,14 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   doc("genesi", "xmlPianoInnesco dove niente si conta", () => genesi.xmlPianoInnesco({ ...progettoIntero(VESTI[1][1], NIENTE), innesco: { id: "nonel", nome: "Nonel (tubo d'urto)" },
     lastDet: 0, mic: null, fori: VESTI[1][1].holes }));
   doc("genesi", "csvSchedaVolata dove niente si conta", () => genesi.csvSchedaVolata(progettoIntero(VESTI[1][1], NIENTE), kpiScheda(VESTI[1][1], NIENTE)));
+  doc("genesi", "csvVolataPerSentinella dove niente si conta", () => perSentinella(VESTI[1][1], NIENTE));
   /* 28/11: e i tre ingressi dell'indice di uniformità, uno alla volta — i documenti che prima dicevano «6 / 28 / 93 cm» */
   for (const [nome, q] of [["senza diametro", { diam: null }], ["senza borraggio", { stem: null }], ["senza sottoperforazione", { sub: null }]]) {
     doc("genesi", "csvSchedaVolata " + nome, () => genesi.csvSchedaVolata(progettoIntero(VESTI[0][1], q), kpiScheda(VESTI[0][1], q)));
     doc("genesi", "foglioReportVolata " + nome, () => genesi.foglioReportVolata(progettoIntero(VESTI[0][1], q), daPaginaFoglio(VESTI[0][1], q)));
   }
   /* ⏱️ 15/12 — OGNI CAMPO DEL PROGETTO SVUOTATO UNO PER VOLTA, sui cinque file di Genesi che escono (CSV della scheda,
-     foglio, piano d'innesco, piano di carico, DXF). Prima c'erano tre campi soli (qui sopra): svuotando gli altri a mano
+     foglio, piano d'innesco, piano di carico, DXF) — sei dal 15/12, col file per Sentinella. Prima c'erano tre campi soli (qui sopra): svuotando gli altri a mano
      il 15/12 sono usciti «UCS 0 MPa» sul foglio accanto a previsioni fatte con 100, e la cella «' @ 25 Hz» nel CSV con la
      normativa assente — nessuno dei due era un «null» a testo, quindi la prova 2 non li avrebbe visti comunque: il
      secondo lo prende la prova 5 qui sotto (una cella che comincia con l'apostrofo di guardia davanti a «@» o a uno
@@ -225,6 +231,7 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
         mic: genesi.micDaMostrareDi(p()).mic, fori: D0.holes }));
       doc("genesi", "piano di carico senza " + k, () => pontiG.pianoCsvGenesi(genesi.righePianoDiCarico(D0.holes, p())));
       doc("genesi", "dxfPianoFori senza " + k, () => genesi.dxfPianoFori(D0.holes, p().diam, D0.profilo, p()));
+      doc("genesi", "csvVolataPerSentinella senza " + k, () => perSentinella(D0, q));
     } }
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,
      e senza questo «Altri 1 gruppi» passerebbe (controprova del 27/11: rimesso il difetto, la prova restava verde) */

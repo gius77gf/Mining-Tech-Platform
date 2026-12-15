@@ -27297,6 +27297,34 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq(sito.norma, genesi.normaConFrequenza("din-4150-3", ""), "la norma porta scritta la frequenza (qui: non indicata)");
   });
 
+  /* ⛔ 15/12 — `csvVolataPerSentinella` è salita dalla pagina (la riga del bottone «Volata per Sentinella»): il file
+     lo rilegge il lettore di Sentinella, che NON è il nostro — l'andata e ritorno vera fra due app. */
+  test("Genesi · `csvVolataPerSentinella`: 21 colonne in testa e in riga, e Sentinella la rilegge com'era partita", () => {
+    const d = genesi.datiPerSentinella(_dSen(), { n: 4 }, { nf: 4, ppv: 3.2, lim: 15 }, { fonte: "sito", fit: { n: 5, avviso: "pochi" } }, _mSen());
+    const t = genesi.csvVolataPerSentinella(d, "2026-09-12", "Fronte Nord");
+    const [testa, riga, coda] = t.split("\n");
+    eq([testa, coda], [genesi.CSV_SENT_HEAD, ""], "intestazione, una riga, e un a capo in fondo");
+    eq([testa.split(";").length, riga.split(";").length], [21, 21], "21 colonne in tutt'e due");
+    const [v] = sentinella.parseVolateCsv(t);
+    eq([v.data, v.fronte, v.nFori, v.kgTotali, v.kgMaxRitardo, v.distanzaRicettore, v.stato, v.ppvPrevista, v.ppvPrevLimite, v.airblastPrevisto, v.ppvPrevProvvisoria, v.ppvPrevReferti],
+      ["2026-09-12", "Fronte Nord", 4, 250, 70, 250, "prevista", 3.2, 15, 119, "si", 5], "ogni numero rientra in Sentinella uguale");
+    eq(v.codiceVolata, genesi.codiceVolataGenesi(d, "2026-09-12", "Fronte Nord"), "il codice è quello che la pagina scrive anche nella collezione `previste`");
+    eq(/;3\.2;15;/.test(riga), true, "i numeri col PUNTO: è un file per un'altra macchina");
+  });
+
+  test("⛔ Genesi · `csvVolataPerSentinella`: un valore che non si legge esce VUOTO, e un fronte scritto male non sposta le colonne", () => {
+    const d = genesi.datiPerSentinella({ ..._dSen(), kg: null }, { n: 4 }, { nf: 4, ppv: null, lim: null }, { fonte: "litologia" }, { ..._mSen(), mic: null, caricaLeggibile: false, db: null });
+    const riga = genesi.csvVolataPerSentinella(d, "2026-09-12", "").split("\n")[1];
+    const c = riga.split(";");
+    eq([c[3], c[4], c[13], c[14], c[17]], ["", "", "", "", ""], "carica, MIC, PPV, limite e airblast: celle vuote");
+    eq(/(^|;)(0|null|undefined|NaN)(;|$)/.test(riga), false, "nessuno zero, nessun «null» al loro posto");
+    const [v] = sentinella.parseVolateCsv(genesi.csvVolataPerSentinella(d, "2026-09-12", ""));
+    eq([v.kgTotali, v.kgMaxRitardo, v.ppvPrevista], [null, null, undefined], "e Sentinella le legge come assenti, non come zero");
+    const brutto = genesi.csvVolataPerSentinella(genesi.datiPerSentinella(_dSen(), { n: 4 }, { nf: 4, ppv: 3.2, lim: 15 }, { fonte: "litologia" }, _mSen()), "2026-09-12", "Fronte ;Nord\n=1+1");
+    eq(brutto.split("\n").length, 3, "un a capo nel fronte non spezza la riga");
+    eq(sentinella.parseVolateCsv(brutto)[0].fronte, "Fronte ;Nord =1+1", "il punto e virgola resta dentro la sua cella");
+  });
+
   /* ⛔ 14/12 — `formaCumulo` è salita dalla pagina (era `muckShape`): forma, direzione e gittata del cumulo. */
   const _dCum = (o = {}) => {
     const H = genesi.generaMaglia(3, 3.5, 3, 5, 3, true); genesi.sequenzaSuMaglia(H, 42, 84, 3.5, "sx", "riga");
@@ -28833,9 +28861,14 @@ console.log("\n— Campo: i file che escono —");
     ok(!/function\s+_sentCell\s*\(/.test(pag), "né una seconda _sentCell");
     const elenco = (pag.match(/import\s*\{([^}]*)\}\s*from\s*'\.\/genesi-data\.js'/) || [, ""])[1]
       .split(",").map(s2 => s2.trim());
-    ok(elenco.includes("_sentNum"), "la pagina importa _sentNum da genesi-data.js");
-    ok(elenco.includes("isoColore"), "e isoColore");
-    ok(elenco.includes("_sentCell"), "e _sentCell");
+    /* 15/12: la riga per Sentinella è salita nel modulo (`csvVolataPerSentinella`) e `_sentNum`/`_sentCell` le sono
+       andate dietro: la pagina non le chiama più. La domanda vera non era «le importa?» ma «se le CHIAMA, chiama
+       quelle del modulo?» — e adesso anche «il file lo compone il modulo, senza una seconda intestazione in casa». */
+    for (const n of ["_sentNum", "isoColore", "_sentCell"])
+      ok(!new RegExp(`\\b${n}\\s*\\(`).test(pag) || elenco.includes(n), `${n}: se la pagina la chiama, la importa da genesi-data.js`);
+    ok(elenco.includes("isoColore"), "isoColore la pagina la usa ancora, e la importa");
+    ok(elenco.includes("csvVolataPerSentinella") && /csvVolataPerSentinella\(d,data,fronte\)/.test(pag), "il file per Sentinella lo compone il modulo");
+    ok(!/CSV_SENT_HEAD\s*=/.test(pag) && !/const riga=\[data,/.test(pag), "nella pagina non c'è più né la sua intestazione né la sua riga");
   });
 
   /* ⛔ G11 — LA MASSIMA CARICA ISTANTANEA. Terza fetta del cantiere B3, salita

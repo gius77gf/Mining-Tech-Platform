@@ -6961,6 +6961,40 @@ export function codiceVolataGenesi(d,data,fronte){
   return 'GEN-'+String(data||'').replace(/-/g,'')+'-'+(h>>>0).toString(36);
 }
 
+/* `CSV_SENT_HEAD` / `csvVolataPerSentinella(d, data, fronte)` — il FILE che Genesi consegna a Sentinella (bottone
+   «Volata per Sentinella»). Salito dalla pagina il 15/12, parola per parola: era uno degli ultimi due file che
+   Genesi componeva nella pagina, e un documento composto nella pagina è un documento che nessuna prova apre
+   (`documenti-dimostrazione.mjs`). `d` è ciò che risponde `datiPerSentinella`; il codice della volata lo calcola
+   `codiceVolataGenesi`, la stessa funzione che la pagina usa per la collezione `previste`. */
+export const CSV_SENT_HEAD='data;fronte;nFori;kgTotali;kgMaxRitardo;distanzaRicettore;esito;note;'
+  +'ppvMisurata;ppvFonte;ppvPunto;ppvOra;'
+  /* ⛔ LE DUE COLONNE IN CODA SONO IL SEGUITO DEL COMMENTO IN `_sentDati`, che
+     dichiarava questa come «una decisione a due app, non una correzione». È
+     stata presa il 03/08: senza di loro Sentinella riceve `genesi-sito`, fa
+     `calibrata: /sito/.test(fonte)` e scrive «legge di sito CALIBRATA» su una
+     legge che Genesi stesso, due schermate prima, chiama PROVVISORIA perché
+     tarata su tre referti. Il numero tranquillo che attraversa il confine fra
+     due app.
+     In CODA e non in mezzo: un lettore che conta le colonne da sinistra non si
+     accorge di niente, e un file VECCHIO — senza queste due — dev'essere letto
+     come «non dichiarato», mai come «calibrata». */
+  +'stato;ppvPrevista;ppvPrevLimite;ppvPrevNorma;ppvPrevFonte;airblastPrevisto;codiceVolata;'
+  +'ppvPrevProvvisoria;ppvPrevReferti';
+export function csvVolataPerSentinella(d,data,fronte){
+  const codice=codiceVolataGenesi(d,data,fronte);
+  /* le 8 colonne di sempre · le 4 della PPV misurata (VUOTE: la volata non è
+     stata sparata) · le 7 della volata prevista */
+  const riga=[data,_sentCell(fronte),_sentNum(d.nFori),_sentNum(d.kgTotali),_sentNum(d.mic),_sentNum(d.dist),
+    '','',
+    '','','','',
+    'prevista',_sentNum(d.ppv),_sentNum(d.lim),_sentCell(d.norma),d.fonte,_sentNum(d.db),_sentCell(codice),
+    /* vuote quando la previsione NON viene da una legge di sito: lì la
+       domanda «su quanti referti» non ha senso, e una cella vuota è la
+       risposta onesta */
+    d.calibrata?(d.provvisoria?'si':'no'):'', d.calibrata&&d.referti?_sentNum(d.referti):''].join(';');
+  return CSV_SENT_HEAD+'\n'+riga+'\n';
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    G39 · LA RETE DI COLLEGAMENTO DELL'INNESCO (14/09, cantiere B3).
    ═══════════════════════════════════════════════════════════════════════════
