@@ -4989,6 +4989,10 @@
   nome, e toccarla non portava al campo) e i **tre** campi «reale» della Riconciliazione stavano in una griglia di testo.
   Legati e nominati; rimisurato: su 9 schermate e finestre, da 25 a 38 comandi visibili ciascuna, nessun comando senza
   un nome a parole (restano «2D» e «3D» della barra, che sono nomi). Asserzioni nella stessa prova node.
+  La sonda è diventata un banco, `genesi-nomi-comandi.mjs` (gli strumenti di misura non restano nello scratchpad):
+  8 superfici, **343** comandi visibili, più il tocco sulla parola «Esplosivo»; 12 prove, e la controprova rimette
+  un difetto per famiglia (etichetta legata al bottone, simbolo senza nome, etichetta accanto senza `for`, campo nella
+  griglia di testo) e cade in 9. Registrato nel giro: 668 esecuzioni, 307 file.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
@@ -12859,8 +12863,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **666 esecuzioni** che
-  aprono le pagine in un browser vero, da **306** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **668 esecuzioni** che
+  aprono le pagine in un browser vero, da **307** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

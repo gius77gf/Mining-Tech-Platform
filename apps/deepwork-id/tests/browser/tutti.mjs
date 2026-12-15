@@ -486,6 +486,8 @@ const BANCHI = [
   ['snap a estremo di Genesi · controprova', 'genesi-snap-estremo.mjs', ['--controprova'], true],
   ["Ruota/Scala tratti nascosti mentre si disegna (G57/G58)", 'genesi-ruota-scala-tratti.mjs', []],
   ['Ruota/Scala tratti · controprova', 'genesi-ruota-scala-tratti.mjs', ['--controprova'], true],
+  ['Genesi: ogni comando ha un nome a parole', 'genesi-nomi-comandi.mjs', []],
+  ['nomi dei comandi · controprova', 'genesi-nomi-comandi.mjs', ['--controprova'], true],
   ["la timeline dello sparo di Genesi: play/pausa/scrub", 'genesi-timeline-play-scrub.mjs', []],
   /* 28/11 — la stessa barra, col DITO (il banco qui sopra la prova col mouse, e col mouse il difetto non c'era), e il
      regolatore della qualità che, abbassandola, riportava lo sparo a zero e lo fermava */
