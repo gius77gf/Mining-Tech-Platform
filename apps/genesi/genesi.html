@@ -1062,6 +1062,14 @@ body.scr-sim #tl{bottom:80px}
      che si tocca per aprire la ⓘ, perché la ⓘ è il primo controllo della sua etichetta, come nei «Parametri». */
   .dc-f input,.dc-f select{min-height:44px}   /* anche i campi: misurati a 40, si attivano toccando l'etichetta (per questo il censimento non li accusa), ma accanto a una tendina da 44 la riga non è più dritta */
   .dc-f > span:has(> .dc-info){display:flex;align-items:center;min-height:44px}
+  /* ⏱️ 15/12 — E LA ⓘ HA UN BERSAGLIO SUO. Fino a oggi si «toccava» attraverso l'etichetta, perché era il primo controllo
+     dell'etichetta di «Esplosivo»/«Innesco» — ma così la tendina restava senza nome e toccare la parola apriva
+     l'approfondimento. Legata l'etichetta alla tendina (`for=`), la ⓘ ha misurato quello che è: 16×16. Il bottone diventa
+     un quadrato trasparente da 44 px col cerchio da 16 disegnato al centro; i margini negativi lasciano la riga com'era. */
+  .dc-info{width:44px;height:44px;border:none;border-radius:0;background:none;margin:-14px -14px -14px -11px;position:relative;z-index:0;line-height:44px;vertical-align:middle}
+  .dc-info::before{content:"";position:absolute;left:14px;top:14px;width:16px;height:16px;box-sizing:border-box;border:1px solid rgba(255,213,79,.35);border-radius:50%;z-index:-1}
+  .dc-info:hover{background:none}
+  .dc-info:hover::before{background:rgba(255,171,0,.14)}
   /* e le due tendine dentro le opzioni dei livelli (passo della griglia, passo delle isocrone): la pillola era 44 ma la
      tendina dentro 30, e toccare la pillola non apre la tendina. Sul telefono la tendina prende tutta l'altezza e si
      appoggia al lato destro della pillola. */

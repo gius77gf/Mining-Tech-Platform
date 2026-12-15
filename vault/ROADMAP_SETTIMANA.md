@@ -4996,12 +4996,20 @@
   E il **visore della nuvola**: con una nuvola caricata compaiono nove comandi, e sette non avevano nome — i sei
   cursori del ritaglio (larghezza, profondità, altezza; minima e massima) e la tendina «Lato cella». Nominati; il banco
   ora carica una nuvola piccola e guarda anche lì (9 superfici, 352 comandi, 13 prove; controprova 10 KO voluti).
-- [~] **Genesi — giro completo dei banchi (giro-genesi-21, copia di `547b838e`)** *(15/12)*
+- [x] **Genesi — giro completo dei banchi (giro-genesi-21 e 22)** *(15/12)*
   310 passate in 1h08: **189 a posto, 0 KO veri, 0 «non ho guardato»** — e **121 NON MISURATE**, per un errore mio:
   ho lanciato `--limite=20` credendolo in minuti, ed è in **secondi** (lo dice l'intestazione di `tutti.mjs`, «--limite=
   <secondi>», e lo ripete il registro: «0 minuti — si alza con --limite=<secondi>»). Il giro le ha dichiarate non
   misurate invece di contarle a posto, che è esattamente il suo mestiere. Le 121 passate sono 58 file di banco: rilanciati
   col limite di serie sul commit attuale (giro-genesi-22), insieme al banco nuovo dei nomi.
+  **giro-genesi-22** (copia di `b6f5964d`, 127 passate in 1h45, sopravvissuto a un riavvio del contenitore): **126 a
+  posto, 0 «non ho guardato», 4 KO veri, tutti dello stesso difetto** — le ⓘ di «Esplosivo», «Innesco» e del pannello 3D
+  misurano **16×16 px**. Non è nato oggi: è stato **smascherato** dalla correzione delle etichette. Prima l'ⓘ era il primo
+  controllo dell'etichetta, quindi l'etichetta intera contava come suo bersaglio (scelta scritta il 01/12) — ed era la
+  ragione per cui la tendina non aveva nome e la parola «Esplosivo» apriva l'approfondimento. Cura: l'ⓘ diventa un
+  quadrato trasparente da 44 px col cerchio da 16 disegnato al centro (margini negativi: la riga non si muove; scatto
+  guardato). Su copia: `genesi-colonna-progetto` 74/74 (controprova OK), `genesi-bersagli-misura` 520 comandi, 0 sotto
+  44, `genesi-nomi-comandi` 13/13. Somma dei due giri: **310 passate di Genesi, 0 KO veri aperti.**
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
