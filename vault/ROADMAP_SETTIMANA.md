@@ -4802,6 +4802,12 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — il messaggio dell'import sul telefono: «uso 8» in fondo a una riga e «m» sotto** *(15/12)*
+  Scatto a 320 px del messaggio più lungo che l'import sa dire (fori senza ritardo, carica media, spalla fuori dai
+  limiti: 326 caratteri): ci sta, ma numero e unità si separavano andando a capo. Nelle frasi dei limiti e della carica
+  media lo spazio fra numero e unità ora non si spezza. Banco `genesi-import-fuori-limite` +1 (18/0, controprova 10/10);
+  `genesi-foro-per-foro` legge il messaggio normalizzato. ⚠️ Un messaggio di 326 caratteri resta a schermo 4,2 secondi
+  come uno di 20: è la **decisione 92**, aperta.
 - [x] **Genesi — anche la geometria del file della volata si legge con la virgola (spalla «12,5» → 12, borraggio «0,2» → 0)** *(15/12)*
   Le ultime sei letture dell'import con `parseFloat` (spalla, interasse, diametro, borraggio, inclinazione, profondità
   foro per foro) e la frase «fuori dai limiti» che le racconta passano da `numeroDiFile` con la loro unità: la frase

@@ -4672,7 +4672,7 @@ $('fileIn').onchange = async e=>{
        rientrano — e va detto adesso, a chi sta guardando il file. Se la carica
        del progetto il file non la dichiara e i fori non sono tutti uguali, la
        media non è di nessuno: si dice anche quello. */
-    const _kgTx=P.kg===null||P.kg===undefined ? '' : gnum(P.kg,1)+' kg';
+    const _kgTx=P.kg===null||P.kg===undefined ? '' : gnum(P.kg,1)+'\u00a0kg';
     const _diversi = !_dKg.diversi ? ''
       : (_dKg.fonte==='dichiarato'
           ? _ricPlur(_dKg.diversi,'foro ha','fori hanno')+' nel file una carica diversa da quella del progetto: la simulazione riparte dal progetto ('+_kgTx+' per foro)'
@@ -4686,7 +4686,8 @@ $('fileIn').onchange = async e=>{
       ['il diametro',numeroDiFile(def.diametro_mm,'mm'),P.diam,'mm',0,true],['il borraggio',numeroDiFile(geom.borraggio_m,'m'),D2.stem,'m',1],
       ["l'inclinazione",numeroDiFile(geom.inclinazione_gradi,'°'),D2.incl,'°',1]]
       .filter(([,v,u,,,intero])=>Number.isFinite(v) && Number.isFinite(u) && Math.abs((intero?Math.round(v):v)-u)>1e-9)   // un intero arrotondato non è «fuori dai limiti»
-      .map(([n,v,u,un,d])=>{ const sp=un==='°'?'':' '; return n+' del file ('+gnum(v,d)+sp+un+') è fuori dai limiti: uso '+gnum(u,d)+sp+un; });
+      /* 15/12 — lo spazio fra numero e unità non si spezza: sul telefono «uso 8» restava in fondo a una riga e «m» andava sotto */
+      .map(([n,v,u,un,d])=>{ const sp=un==='°'?'':'\u00a0'; return n+' del file ('+gnum(v,d)+sp+un+') è fuori dai limiti: uso '+gnum(u,d)+sp+un; });
     toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_scena.nota?' — '+_scena.nota:'')+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')+(_senzaRit?' — '+_ricPlur(_senzaRit,'foro','fori')+' della fila '+(_senzaRit===1?'non ha':'non hanno')+' un ritardo che si legga: '+(_verso?'passo e verso vengono dagli altri':'il verso di sparo resta quello di prima'):'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
   }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }
   e.target.value='';

@@ -47,6 +47,7 @@ const DIFETTI = [
   [PAGINA, "+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')", ""],
   /* (15/12) il ritardo vuoto letto come zero, e la virgola cancellata */
   ["apps/genesi/genesi-data.js", "  if (t === '') return null;\n  const n = numIt(t);", "  if (t === '') return 0;\n  const n = numIt(t);"],
+  [PAGINA, "const sp=un==='°'?'':'\\u00a0';", "const sp=un==='°'?'':' ';"],
   [PAGINA, "['la spalla',numeroDiFile(geom.spalla_m,'m'),SPALLA,'m',2]", "['la spalla',parseFloat(geom.spalla_m),SPALLA,'m',2]"],
   ["apps/genesi/genesi-data.js", "  const n = numeroDiFile(v, 'ms');", "  const n = parseFloat(String(v == null ? '' : v).replace(/[^\\d.]/g, '')) || 0;   /* la lettura di prima, intera */"],
 ];
@@ -120,7 +121,9 @@ const importa = async (f) => {
      il messaggio dell'import (riuscito o fallito), fino a 10 s */
   await pg.setInputFiles("#fileIn", f);
   await pg.waitForFunction(() => /Volata importata|Import fallito/.test([...(window.__messaggi || []), ...[...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent)].join(" ")), null, { timeout: 10000 }).catch(() => {});
-  return pg.evaluate(() => ({ msg: [...(window.__messaggi || []).filter((m) => /Volata importata|Import fallito/.test(m)), ...[...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent)].join(" "),
+  /* (15/12) numero e unità stanno uniti da uno spazio che non si spezza: le domande qui sotto leggono il testo con lo
+     spazio normale, e `grezzo` resta per la sola prova che quello spazio ci sia */
+  return pg.evaluate(() => ({ grezzo: [...(window.__messaggi || [])].join(" "), msg: [...(window.__messaggi || []).filter((m) => /Volata importata|Import fallito/.test(m)), ...[...document.querySelectorAll(".toast,#toast")].map((t) => t.textContent)].join(" ").replace(/\u00a0/g, " "),
     kg: (document.getElementById("pKg") || {}).value, prof: (document.getElementById("pProf") || {}).value }));
 };
 const a1 = await importa(fileVolata(250, 22));
@@ -194,6 +197,8 @@ const a9 = await importa(fileVolata(58, 10, { spalla_m: "12,5", borraggio_m: "0,
 if (!/Volata importata/.test(a9.msg)) nonMisurati.push(`il file con la geometria scritta come testo non è stato importato («${a9.msg.slice(0, 120)}»)`);
 else dice(/spalla del file \(12,5 m\) è fuori dai limiti: uso 8 m/.test(a9.msg) && /borraggio del file \(0,2 m\) è fuori dai limiti: uso 0,5 m/.test(a9.msg),
   "⛔ spalla «12,5» e borraggio «0,2» scritti come testo: letti 12,5 e 0,2 (prima 12 e 0)", a9.msg);
+if (/Volata importata/.test(a9.msg)) dice(/\(12,5\u00a0m\) è fuori dai limiti: uso 8\u00a0m/.test(a9.grezzo),
+  "numero e unità non si separano andando a capo (spazio che non si spezza: sul telefono «uso 8» e «m» finivano su due righe)", a9.grezzo);
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
 
@@ -237,7 +242,7 @@ await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 17;
+const ATTESE = 18;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
