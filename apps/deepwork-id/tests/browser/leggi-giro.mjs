@@ -70,6 +70,11 @@ const DICHIARA_RIPETIZIONE = /RIPETIZIONE: qui sotto NON ci sono difetti nuovi/;
 const NOME_RIEPILOGO = /^RIEPILOGO$/;
 /* «non ho guardato», in tutte le forme che i banchi usano davvero */
 const NON_GUARDATO = /NON RAGGIUNTE|non ho guardato|\b0 su \d+|mai comparse|solo elencate|non misurat|salt(at|o)\b|dichiarat[oe] fuori/i;
+/* ⛔ 15/12 — «0 scene NON raggiunte» è un conto a ZERO, non una dichiarazione di cecità: `frasi-da-uno-flotta-sentinella`
+   lo stampa in fondo a ogni passata sana, e la frase veniva elencata fra «quello che il giro non ha guardato» — cioè
+   la sezione che si legge per prima segnalava un banco che aveva guardato tutto. Lo zero si toglie prima di chiedere. */
+const ZERO_NON = /(^|[^\d.,])0 [^\d·|]{0,40}?(NON RAGGIUNTE|non misurat\w*)/gi;
+const nonGuardato = (r) => NON_GUARDATO.test(String(r).replace(ZERO_NON, '$1'));
 const KO = /^\s*(✗|KO\b)/;
 /* ⛔ E LA RIPETIZIONE ESISTE ANCHE UN PIANO PIÙ SOTTO. Il lettore già toglie il
    `RIEPILOGO` del runner, perché ricapitola rosso già stampato. Ma **anche i
@@ -121,7 +126,7 @@ export function leggiGiro(testo) {
     if (CONTO_DEL_BANCO.test(r)) { (corrente.conti = corrente.conti || []).push(r.trim()); continue; }
     if (ERRORE_DI_NODE.test(r)) { if (!corrente.errore) corrente.errore = r.trim(); continue; }
     if (KO.test(r)) corrente.ko.push(r.trim());
-    else if (NON_GUARDATO.test(r)) corrente.ciechi.push(r.trim());
+    else if (nonGuardato(r)) corrente.ciechi.push(r.trim());
   }
   const uscita = /USCITA (\d+)/.exec(testo);
   /* ⛔ E QUESTO NASCE DA UN ALLARME CHE SUONAVA SEMPRE. Il lettore diceva «il
@@ -286,6 +291,11 @@ if (process.argv.includes("--controprova")) {
   if (!r.sane.some((x) => x.nome === "un banco sano dopo la controprova"))
     male.push("dopo la FINE CONTROPROVA una sezione nuova deve tornare SANA");
   if (r.sane[0] && r.sane[0].ciechi.length !== 1) male.push("la riga «0 su 68» non è stata raccolta");
+  /* (15/12) e un conto a zero non è cecità — ma un conto vero sì, nella stessa forma */
+  const zeroNon = leggiGiro(["════════ frasi ════════", "──── 33 ok · 0 KO · 33 prove · 0 scene NON raggiunte"].join("\n"));
+  if (zeroNon.sane[0].ciechi.length !== 0) male.push("«0 scene NON raggiunte» è un conto a zero, non una riga «non ho guardato»");
+  const dueNon = leggiGiro(["════════ frasi ════════", "──── 31 ok · 0 KO · 31 prove · 2 scene NON raggiunte"].join("\n"));
+  if (dueNon.sane[0].ciechi.length !== 1) male.push("«2 scene NON raggiunte» dev'essere raccolta fra le righe «non ho guardato»");
   if (r.uscita !== 0) male.push(`uscita: ${r.uscita}`);
   /* ⛔ E LA CONTROPROVA DELL'ETÀ, NEI TRE VERSI CHE CONTANO. Una guardia che
      dice sempre «vecchio» sarebbe rumore; una che dice sempre «fresco»

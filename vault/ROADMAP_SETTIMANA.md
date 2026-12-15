@@ -4802,6 +4802,15 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — giro mirato sulla copia di `1f834564` (i banchi toccati dopo il giro completo): Genesi tutta a posto; e il lettore dei giri contava «0 scene NON raggiunte» come una cecità** *(15/12)*
+  57 passate (import fuori limite, foro per foro, documenti, foto, Signature-hole, frase sopra le finestre, numeri
+  tranquilli, maglia assente, e le passate di Sentinella): **ogni passata di Genesi a posto**. Restano i 2 KO dentro
+  Sentinella già visti stamattina («.dwg-tab > summary», il bottone «Dati» dell'andamento per ricettore): Sentinella
+  oggi non è stata toccata, è fuori mandato, non indagato.
+  E `leggi-giro` metteva fra «quello che il giro non ha guardato» la riga finale di `frasi-da-uno-flotta-sentinella`,
+  «33 ok · 0 KO · 33 prove · **0** scene NON raggiunte» — un conto a ZERO letto dalla parola. Ora uno zero davanti a
+  «NON raggiunte» / «non misurat…» si toglie prima di chiedere; prova nei due versi (lo zero non è raccolto, un «2 scene
+  NON raggiunte» sì), e tolta la correzione la prova cade. I registri di oggi rilétti: stessi numeri.
 - [x] **Genesi — secondo giro completo del browser del giorno, su `eae54fcc`: 308 banchi a posto, 0 da guardare** *(15/12)*
   Partito alle 05:47Z, finito alle 08:05Z (2h18). `leggi-giro`: 633 passate (327 controprove, 276 sane), **0 KO
   veri**, **0 «non ho guardato»**, **0 controprove cieche**. Attesta il commit col file per Sentinella, l'onda
