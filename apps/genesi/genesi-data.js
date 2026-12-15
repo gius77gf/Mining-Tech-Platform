@@ -3487,9 +3487,15 @@ export function flyrockInverso(d, Lmax, esplosivoDi, rocciaDi){
    si smentisce da sola, e il requisito mostrato più mite del vero. Adesso il numero mostrato e quello confrontato
    sono lo stesso: il minimo portato al centimetro superiore (il millesimo di tolleranza assorbe il rumore del
    calcolo — un centesimo di millimetro —, così 2,2000001 resta 2,2). Un valore che non si sa resta `null`. */
-export function requisitoMinimo(x){
-  const v = (x === null || x === undefined || x === '') ? NaN : +x;
-  return Number.isFinite(v) ? Math.ceil(v * 100 - 1e-4) / 100 + 0 : null;   // + 0: niente «-0» da uno zero
+export function requisitoMinimo(x, dec){
+  const v = (x === null || x === undefined || x === '') ? NaN : +x, k = Math.pow(10, dec === undefined ? 2 : dec);
+  return Number.isFinite(v) ? Math.ceil(v * k - 1e-4) / k + 0 : null;   // + 0: niente «-0» da uno zero
+}
+/* e la gemella per un MASSIMO, per difetto: la capienza di un foro da 60,6 kg scritta «al massimo 61 kg» promette un
+   chilo che non entra. Stessa tolleranza, verso opposto. */
+export function requisitoMassimo(x, dec){
+  const v = (x === null || x === undefined || x === '') ? NaN : +x, k = Math.pow(10, dec === undefined ? 2 : dec);
+  return Number.isFinite(v) ? Math.floor(v * k + 1e-4) / k + 0 : null;
 }
 
 /* ⛔ 14/12 — `formaCumulo` è salita dalla pagina parola per parola (era `muckShape`): forma, direzione e

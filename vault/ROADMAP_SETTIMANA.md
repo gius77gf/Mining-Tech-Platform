@@ -4931,6 +4931,11 @@
   nessuna soglia toccate. Misurato nel browser su una volata 6×3 a 250, 300, 350 e 500 m: «≥ 2,88 / 2,01», «≥ 2,6 /
   1,88», «≥ 2,39 / 1,77» con «NON li rispetta» su un borraggio di 2,25, «≥ 1,95 / 1,54» con «rispetta». Prove 3.968,
   funzioni 358/358, giro 47/47.
+  La gemella per i **massimi**: la capienza del foro nelle finestre «Obiettivo x50» e «Confronta burden» era scritta
+  al chilo più vicino («al massimo 61 kg/foro» per 60,6 — un chilo che non entra). Ora `requisitoMassimo` (per difetto,
+  un decimale, come la carica scritta accanto), e borraggio e profondità ripetuti con le loro cifre anche lì e nella
+  legenda dei raggi X del 3D. Letto nel browser: «(Ø102 mm, 10,0 m, borraggio 2,2 m) contiene al massimo 58,0 kg/foro».
+  Sei banchi che aprono quelle finestre girati su una copia: tutti verdi. Funzioni 359/359.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

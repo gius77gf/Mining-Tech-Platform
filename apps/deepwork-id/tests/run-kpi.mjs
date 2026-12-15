@@ -50178,6 +50178,12 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes("const _rS=requisitoMinimo(inv.minStem), _rB=requisitoMinimo(inv.minB);") && pag.includes("okS=(_Sinv!==null)&&_Sinv>=_rS-1e-9")
       && pag.includes("'borr. ≥ '+cifreFedeli(_rS,1)+' <span>m</span>") && !/inv\.minStem-0\.01|gfix\(inv\.min(Stem|B),1\)/.test(pag),
       "la riga «Flyrock inverso» mostra e confronta lo STESSO numero");
+    const X = genesi.requisitoMassimo;
+    eq([R(60.61, 1), X(60.69, 1), X(60.6, 1), X(60.6000001, 1), X(59.99999, 1), X(0, 1), X(null, 1), X(3.249)], [60.7, 60.6, 60.6, 60.6, 60, 0, null, 3.24]);
+    ok(pag.includes("contiene al massimo <b>'+gfix(requisitoMassimo(r.capacitaForo,1),1)+' kg/foro</b>") && pag.includes("(capacità massima '+gfix(requisitoMassimo(r.capacitaForo,1),1)+' kg/foro)")
+      && pag.includes("massimo '+gfix(requisitoMassimo(_capForoB,1),1)+' kg/foro)") && !/gfix\((r\.capacitaForo|_capForoB),0\)/.test(pag),
+      "la capienza massima del foro si scrive per difetto: 60,6 kg non diventa «al massimo 61»");
+    ok(!/gfix\(D2\.(stem|prof),1\)/.test(pag), "borraggio e profondità ripetuti con le loro cifre (2,25 non è «2,3»)");
   });
   test("Genesi · trattiScalati con fattore 1 non cambia i valori (ma resta una copia)", () => {
     const T = [{ pts: [{ x: 3.5, y: -2.1 }] }];
