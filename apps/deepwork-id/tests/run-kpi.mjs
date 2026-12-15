@@ -34419,6 +34419,13 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(/c\.verificati===1\?'della capienza':'il più pieno'/.test(srcG15) && /c\.verificati===1\?' \('\+nomeForo\(pieno\)\+'\), al '/.test(srcG15),
       "⛔ (15/12) un foro verificato solo: niente «il più pieno è il foro 1»");
   });
+  test("⛔ Genesi · la Home non promette uno scambio col gestionale che non esiste (15/12)", () => {
+    /* il gestionale (index.html) non ha nessun campo file che legga un .json, e non scrive volate: il bottone scarica e basta */
+    const core = readFileSync(join(HERE, "../../../index.html"), "utf8");
+    ok(!/accept="[^"]*\.json/.test(core) && !/volata-deepwork/.test(core), "il gestionale non legge né scrive .volata.json (se un giorno lo farà, questa prova va rifatta: decisione 100)");
+    ok(!/importa là, o viceversa/.test(srcG15) && !/>⬆ Invia a Deepwork</.test(srcG15) && /id="hgEsporta">⬆ Scarica la volata</.test(srcG15),
+      "⛔ la Home dice che il gestionale oggi non legge le volate, e il bottone si chiama per quello che fa");
+  });
   test("⛔ Genesi · `nessunaFilaConDueFori`: un foro, un foro per fila, file vere — e null se una posizione non si legge (15/12)", () => {
     const F = gz15.nessunaFilaConDueFori;
     eq([F([{ my: 3 }]), F([{ my: 3 }, { my: 6.5 }]), F([{ my: 3 }, { my: 3.2 }]), F([{ my: 3 }, { my: 3 }, { my: 6.5 }])],
