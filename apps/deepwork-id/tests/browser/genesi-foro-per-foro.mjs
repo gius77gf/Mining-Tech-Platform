@@ -136,7 +136,7 @@ const DIFETTI = [
   [PAGINA, `diam:numOf(h,'HoleDiameter'), incl:numOf(h,'Inclination') };`, `diam:numOf(h,'HoleDiameter') };`],
   [PAGINA, `...(('incl' in suoi)?{ inclinazione_gradi:suoi.incl }:{}),`, ``],
   [PAGINA, `borraggio_m:D2.stem, inclinazione_gradi:D2.incl, file:`, `borraggio_m:D2.stem, file:`],
-  [PAGINA, `D2.incl = valoreCampo(parseFloat(geom.inclinazione_gradi), D2.incl, 0, 30);`, ``],
+  [PAGINA, `D2.incl = valoreCampo(numeroDiFile(geom.inclinazione_gradi,'°'), D2.incl, 0, 30);`, ``],
   [PAGINA, `.ft-incl{display:none!important}`, `.ft-incl{}`],
   [PAGINA, `grid-template-columns:44px 44px 44px 54px repeat(5,minmax(50px,1fr));gap:4px`, `grid-template-columns:44px 44px 44px 54px repeat(4,minmax(50px,1fr));gap:4px`],
   [PAGINA, `(Object.values(r.propri).some(Boolean)?'<i title="Ha valori suoi`, `((r.propri.kg||r.propri.prof||r.propri.stem)?'<i title="Ha valori suoi`],

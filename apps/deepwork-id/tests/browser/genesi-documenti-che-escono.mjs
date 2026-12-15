@@ -170,12 +170,12 @@ const DIFETTI = [
   /* ⏱️ 14/12 — riancorata: la volata salvata la compone `istantaneaVolata` nel modulo, dove il progetto è `d` */
   [`holes:(d.holes||[]).map(h=>({ id:h.id||null,`, `holes:[].map(h=>({ id:h.id||null,`],
   // 11 · G21 (17/09): la geometria del .volata.json letta e mai scritta
-  [`SPALLA = valoreCampo(parseFloat(geom.spalla_m), SPALLA, 1.5, 8);`, ``],
-  [`INTERASSE = valoreCampo(parseFloat(geom.interasse_m), INTERASSE, 1.5, 8);`, ``],
-  [`P.diam = valoreCampo(parseFloat(def.diametro_mm), P.diam, 50, 160, true);`, ``],
+  [`SPALLA = valoreCampo(numeroDiFile(geom.spalla_m,'m'), SPALLA, 1.5, 8);`, ``],
+  [`INTERASSE = valoreCampo(numeroDiFile(geom.interasse_m,'m'), INTERASSE, 1.5, 8);`, ``],
+  [`P.diam = valoreCampo(numeroDiFile(def.diametro_mm,'mm'), P.diam, 50, 160, true);`, ``],
   // 12 · e il borraggio, la quarta metà di G21 mancata al primo giro (17/09,
   //      secondo giro di deep-pass): usciva nel file da mesi, nessuno lo rileggeva
-  [`D2.stem = valoreCampo(parseFloat(geom.borraggio_m), D2.stem, 0.5, 6);`, ``],
+  [`D2.stem = valoreCampo(numeroDiFile(geom.borraggio_m,'m'), D2.stem, 0.5, 6);`, ``],
   // 13 · il .volata.json su multi-fila: "file:1" a prescindere dalle file vere
   //      (18/09, secondo giro di deep-pass) — dedicata, prima esercitata solo
   //      di riflesso dal difetto 4 (lo scatter dell'export)

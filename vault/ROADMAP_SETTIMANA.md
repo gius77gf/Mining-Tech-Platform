@@ -4802,6 +4802,14 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — anche la geometria del file della volata si legge con la virgola (spalla «12,5» → 12, borraggio «0,2» → 0)** *(15/12)*
+  Le ultime sei letture dell'import con `parseFloat` (spalla, interasse, diametro, borraggio, inclinazione, profondità
+  foro per foro) e la frase «fuori dai limiti» che le racconta passano da `numeroDiFile` con la loro unità: la frase
+  diceva «la spalla del file (12 m)» di una spalla scritta «12,5», e «il borraggio del file (0 m)» di uno «0,2».
+  Banco `genesi-import-fuori-limite` +1 (17/0, controprova 9/9 iniezioni); riancorate le iniezioni di
+  `genesi-documenti-che-escono` (109/0, 19/19) e `genesi-foro-per-foro` (73/73).
+  Decisione 99 completata con la ricerca del giorno (`research_notes/Due scale nella foto del cumulo/mondo.md`): nessun
+  programma del mestiere documenta che cosa fa fuori dai due riferimenti, quindi la soglia proposta è prudenza, non fonte.
 - [x] **Genesi — la carica dei fori scritta come testo nel file della volata perdeva i decimali («12,5» → 12)** *(15/12)*
   Stessa famiglia della riga qui sotto, trovata cercando chi altro il core scrive come testo libero: nel core `kg`
   resta testo (`aggiornaForo` converte solo x, y, prof, diam, sequenza, incl), e l'import della scena 3D di Genesi lo

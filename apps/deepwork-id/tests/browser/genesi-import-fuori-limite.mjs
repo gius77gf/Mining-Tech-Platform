@@ -47,6 +47,7 @@ const DIFETTI = [
   [PAGINA, "+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')", ""],
   /* (15/12) il ritardo vuoto letto come zero, e la virgola cancellata */
   ["apps/genesi/genesi-data.js", "  if (t === '') return null;\n  const n = numIt(t);", "  if (t === '') return 0;\n  const n = numIt(t);"],
+  [PAGINA, "['la spalla',numeroDiFile(geom.spalla_m,'m'),SPALLA,'m',2]", "['la spalla',parseFloat(geom.spalla_m),SPALLA,'m',2]"],
   ["apps/genesi/genesi-data.js", "  const n = numeroDiFile(v, 'ms');", "  const n = parseFloat(String(v == null ? '' : v).replace(/[^\\d.]/g, '')) || 0;   /* la lettura di prima, intera */"],
 ];
 const colpiti = new Set();
@@ -188,6 +189,11 @@ else {
 const a8 = await importa(fileTesto("virgola", (i) => String(17.5 * i).replace(".", ",") + "ms"));
 if (!/Volata importata/.test(a8.msg)) nonMisurati.push(`il file a «17,5ms» non è stato importato («${a8.msg.slice(0, 120)}»)`);
 else dice(/il passo fra i fori del file \(17,5 ms\)/.test(a8.msg), "⛔ «17,5ms» fra un foro e l'altro: il passo letto è 17,5 ms (prima 70)", a8.msg);
+/* ⏱️ 15/12 — la geometria scritta come TESTO con la virgola: «12,5» e «0,2» erano 12 e 0 per `parseFloat` */
+const a9 = await importa(fileVolata(58, 10, { spalla_m: "12,5", borraggio_m: "0,2" }));
+if (!/Volata importata/.test(a9.msg)) nonMisurati.push(`il file con la geometria scritta come testo non è stato importato («${a9.msg.slice(0, 120)}»)`);
+else dice(/spalla del file \(12,5 m\) è fuori dai limiti: uso 8 m/.test(a9.msg) && /borraggio del file \(0,2 m\) è fuori dai limiti: uso 0,5 m/.test(a9.msg),
+  "⛔ spalla «12,5» e borraggio «0,2» scritti come testo: letti 12,5 e 0,2 (prima 12 e 0)", a9.msg);
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
 
@@ -231,7 +237,7 @@ await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 16;
+const ATTESE = 17;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
