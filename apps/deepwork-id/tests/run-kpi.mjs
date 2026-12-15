@@ -29237,6 +29237,18 @@ console.log("\n— Campo: i file che escono —");
     eq(v.tempiDetonazione({ perRow: 12, file: 1, ritardo: -5, ritardoFila: 42 }), null, "un ritardo negativo non è un piano");
     eq(v.tempiDetonazione(null), null, "niente progetto: null");
   });
+  /* ⛔ 15/12 — `csvOndaComposita` è salita dalla pagina (bottone «Esporta» della firma d'onda): era l'ultimo file che
+     Genesi componeva nella pagina. */
+  test("Genesi · `csvOndaComposita`: una riga per campione, tempo con due decimali e ampiezza con quattro, col punto", () => {
+    const onda = _onda(5, 0.5, (i) => [0, 1, -2, 1, 0][i]);
+    const r = v.sommaRitardata(onda, [0, 0.5]);
+    const righe = v.csvOndaComposita(r).split("\n");
+    eq([righe[0], righe.length, righe[righe.length - 1]], ["tempo_ms;ampiezza", r.steps + 2, ""], "intestazione, un campione per riga, un a capo in fondo");
+    eq(righe.slice(1, 4), ["0.00;0.0000", "0.50;1.0000", "1.00;-1.0000"], "le due onde sommate, col punto: è un file per un altro programma");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/csvOndaComposita\(_sigComp\)/.test(pag) && !/'tempo_ms;ampiezza\\n'/.test(pag), "la pagina lo chiama, e la sua intestazione non vive più in casa");
+  });
+
   test("⛔ Genesi · sommaRitardata: l'onda del foro singolo sommata sui tempi del piano di tiro", () => {
     const onda = _onda(5, 1, (i) => [0, 1, -2, 1, 0][i]);   // un impulso di 4 ms, picco 2
     const r = v.sommaRitardata(onda, [0]);

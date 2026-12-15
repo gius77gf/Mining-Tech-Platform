@@ -1755,7 +1755,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
-         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, _sigSpark, _ppvBaseHtml, shade,
+         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, csvOndaComposita, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
          LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
@@ -5642,8 +5642,7 @@ if($('sigImport')) $('sigImport').onclick=()=>$('sigFile').click();
 if($('sigFile')) $('sigFile').onchange=async(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const _sigTesto=await f.text(), sig=ondaDaCsv(_sigTesto); e.target.value=''; if(!sig){ toast(ondaPercheNo(_sigTesto), 'err'); return; } _sigData=sig; _sigNome=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,40); sigRender(); };
 if($('sigExport')) $('sigExport').onclick=()=>{
   if(!_sigComp){ toast('Importa prima un’onda'); return; }
-  const c=_sigComp; let csv='tempo_ms;ampiezza\n';
-  for(let i=0;i<c.steps;i++) csv+=(i*c.dt).toFixed(2)+';'+c.comp[i].toFixed(4)+'\n';
+  const csv=csvOndaComposita(_sigComp);   /* il file lo compone il modulo (15/12) */
   const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
   /* la volata la conosciamo (fori e ritardo), l'onda la nominiamo con il file
      da cui viene: due confronti diversi non si sovrascrivono più */
@@ -5656,7 +5655,7 @@ if($('sigExport')) $('sigExport').onclick=()=>{
   const _rit=(D2.ritardo===null||D2.ritardo===undefined||D2.ritardo===''||!Number.isFinite(+D2.ritardo)) ? 'ritardo-ignoto' : (+D2.ritardo)+'ms';
   const _pezzo=[(_sigNome||'onda'), (tempiDetonazione(D2)||[]).length+'fori', _rit].join('_');
   a.download='genesi_composito_'+_pezzo+'.csv'; a.click();
-  toast('✓ Onda composita esportata: '+_ricPlur(c.steps,'campione','campioni'));
+  toast('✓ Onda composita esportata: '+_ricPlur(_sigComp.steps,'campione','campioni'));
 };
 
 /* ═══════════ G3 — interfaccia della legge di sito ═══════════

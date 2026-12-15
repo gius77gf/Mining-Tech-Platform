@@ -5712,6 +5712,16 @@ export function sommaRitardata(sig,times){
   return {comp,dt,ppv,singolo,steps};
 }
 
+/* `csvOndaComposita(c)` — il CSV dell'onda composita (bottone «Esporta» della finestra della firma d'onda), da ciò che
+   risponde `sommaRitardata`: una riga per campione, tempo in ms con due decimali e ampiezza con quattro, col PUNTO
+   (è un file per un altro programma). Salito dalla pagina il 15/12 parola per parola: era l'ultimo file che Genesi
+   componeva nella pagina. */
+export function csvOndaComposita(c){
+  let csv='tempo_ms;ampiezza\n';
+  for(let i=0;i<c.steps;i++) csv+=(i*c.dt).toFixed(2)+';'+c.comp[i].toFixed(4)+'\n';
+  return csv;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    G24 · LA GEOMETRIA DELLA PIANTA — la cresta importata, il burden vero, la
    spaziatura tipica, il campo dei tempi e il passo delle isocrone (10/09,

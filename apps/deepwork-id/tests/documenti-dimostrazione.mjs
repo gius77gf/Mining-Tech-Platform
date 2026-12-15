@@ -236,6 +236,8 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,
      e senza questo «Altri 1 gruppi» passerebbe (controprova del 27/11: rimesso il difetto, la prova restava verde) */
   doc("genesi", "fraseFinestraMic due gruppi alla pari", () => genesi.fraseFinestraMic(genesi.finestraDellaMic([0, 0, 42, 84, 84].map((t, i) => ({ tDet: t, seq: i })), 58)));
+  /* 15/12 — l'onda composita: era l'ultimo file che Genesi componeva nella pagina. Un'onda piccola, due fori a mezzo passo. */
+  doc("genesi", "csvOndaComposita", () => genesi.csvOndaComposita(genesi.sommaRitardata({ t: [0, 0.5, 1, 1.5, 2], a: [0, 1.2, -2.4, 0.8, 0], dt: 0.5 }, [0, 0.5])));
   doc("genesi", "csvLeggeDiSito", () => genesi.csvLeggeDiSito([{ d: 300, w: 58, ppv: 6.4, nome: "Recettore Est", ts: "2026-07-12", fonte: "mano" }, { d: 180, w: 116, ppv: 14.2, nome: "Cascina", ts: "2026-07-19", fonte: "csv" }, { d: 420, w: 58, ppv: 3.1, nome: "Strada", ts: "2026-07-26", fonte: "mano" }]));
   { const kpi = (q) => ({ maglia: "3,0 × 3,5 m", setup: "ANFO standard · Nonel", nf: 16, qtot: 928, pf: 0.55, x20: 13, x50: 28, x80: 50, ppv: 6.4, lim: 15, norma: "DIN residenziale @ 25 Hz",
       ppvBase: { fonte: "manuale", K: 1906, beta: 1.55, referti: 0, testo: "K≈1.906/β≈1,55 stimati da Calcare", provvisoria: false }, fly: 101, presplit: false, cost: 2234, foriPropri: 0, flyTipo: 0, fragTipo: 0, ...q });
