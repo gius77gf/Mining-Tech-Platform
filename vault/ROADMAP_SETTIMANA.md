@@ -4826,6 +4826,11 @@
   180 fori rifiutava «il massimo è 24: 180 è troppo» — un numero scritto dalla pagina (succedeva già con più di 24 fori per
   fila): ora lo porta nei limiti. `genesi-griglie-limite` ha i due casi nel 3D (15/15, controprova 7/7); pannello-3d,
   pannello-3d-limiti, import-fuori-limite e 3d-valori-assenti a posto con le controprove.
+  ⛔ **E il commit `6720c489` è uscito ROSSO**: il giro `node` aveva 3 caduti e il commit era sulla stessa catena di
+  comandi, senza leggere l'esito — la trappola che CLAUDE.md descrive («si legge l'esito prima del passo successivo»).
+  Il caduto vero era una prova statica che contava le chiamate a `rimettiParametri3D` (2 → 3, la terza è quella nuova e
+  legittima); le altre due erano i numeri a valle (prove, e una funzione della pagina passata da «una o due» variabili a
+  «da tre a cinque» nel censimento di `genesi-estraibili`). Corretti nel commit dopo, letto l'esito: 47/47.
 - [x] **Genesi — giro completo `giro-genesi-18` su `462b8f7a`: interrotto dal riavvio del contenitore dopo ~230 passate su 308, pulite** *(15/12)*
   Partito alle 14:33Z, morto col contenitore alle 16:18Z. `leggi-giro` sul registro tronco: 464 passate lette (242
   controprove, 208 sane), **0 KO veri**, **0 «non ho guardato»**, e lo dice: «il giro NON è arrivato in fondo». Non

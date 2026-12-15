@@ -46505,8 +46505,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
        chiamate — e nessun campo del pannello scritto altrove a mano. */
     const dr = pag.indexOf("function rimettiParametri3D(){"), cr = pag.slice(dr, pag.indexOf("\n}", dr));
     ok(dr > 0 && /selMostra\(\$\('pRit'\), P\.ritardo\)/.test(cr) && /gsv\('pProf',P\.prof,1\)/.test(cr) && /gsv\('pKg',P\.kg,0\)/.test(cr) && /gsv\('pVento',P\.vento,1\)/.test(cr), "la funzione scrive fori, ritardo, verso, profondità, carica e vento");
-    eq([(pag.match(/rimettiParametri3D\(\);/g) || []).length, (pag.match(/gsv\('pKg',P\.kg,0\)/g) || []).length, (pag.match(/gsv\('pProf',P\.prof,1\)/g) || []).length], [2, 1, 1],
-      "chiamata nei due posti dove quelle righe stavano scritte, e la carica e la profondità del pannello non sono più scritte altrove");
+    eq([(pag.match(/rimettiParametri3D\(\);/g) || []).length, (pag.match(/gsv\('pKg',P\.kg,0\)/g) || []).length, (pag.match(/gsv\('pProf',P\.prof,1\)/g) || []).length], [3, 1, 1],
+      "chiamata nei due posti dove quelle righe stavano scritte più il terzo (15/12: il «Numero fori» toccato su una scena del progetto torna al suo numero), e la carica e la profondità del pannello non sono più scritte altrove");
     ok(/function liveApply\(ev\)\{[\s\S]{0,200}guardiaVuoto\(_el, rimettiParametri3D\)[\s\S]{0,60}guardiaDecimale\(_el, rimettiParametri3D\)/.test(pag) && /\(rimetti\|\|syncDesignInputs\)\(\)/.test(pag),
       "e le due guardie del 2D servono anche il pannello del 3D: chi chiama dice chi rimette i campi (di serie, il 2D)");
   });
