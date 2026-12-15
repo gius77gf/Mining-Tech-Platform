@@ -4354,7 +4354,9 @@ export function rigaDellaScena(fori, minimo = 6, massimo = 24){
    sinistra a destra il file, da destra a sinistra la scena.
    `ritardoScritto`: un numero ≥ 0, oppure `null` se non c'è o non si legge (si toglie un «ms» in fondo e si legge con
    `numIt`, la regola di casa per i numeri scritti a mano). `versoDellaScena`: il verso dai fori col ritardo, ordinati
-   lungo il fronte (con la stessa ascissa che usava la pagina: `+x || i`); `null` se meno di due fori ce l'hanno. */
+   lungo il fronte (con la stessa ascissa che usava la pagina: `+x || i`); `null` se meno di due fori ce l'hanno.
+   ⚠️ Il core OGGI non esporta un file di volata: il suo modello di dati scrive così, ma un file come questo arriva da
+   chi lo scrive a mano, da un altro programma o dal formato «legacy» che l'import accetta. Il caso misurato è costruito. */
 /* `numeroDiFile(v, unita)`: un numero com'è scritto in un file che può averlo scritto una persona — un numero, oppure
    testo con la virgola italiana e l'unità in fondo («12,5», «12,5 kg»). `null` se manca o non si legge. È una LETTURA,
    non un giudizio: un negativo resta negativo, i limiti li mette chi usa il valore. Il core scrive come testo libero

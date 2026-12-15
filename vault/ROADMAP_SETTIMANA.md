@@ -4812,6 +4812,15 @@
   forma nuova (73/73 iniezioni, controprova cade di 120); `genesi-import-fuori-limite` di nuovo 8/8 col difetto intero.
   ⚠️ **Fuori mandato, non toccato**: lo stesso lettore debole sta nel CORE (`index.html`, `rms` nel calcolo dei tempi:
   `parseFloat(String(f.ritardo||'').replace(/[^\d.]/g,''))||0`). Da fare quando il mandato torna sul core.
+  ⛔ **Correzione, lo stesso giorno, a questa riga e a quella qui sotto: il core OGGI NON ESPORTA un file di volata**
+  (scarica solo il CSV dei fori del fronte e un'immagine), e Genesi non legge le volate del core dall'organizzazione.
+  Quindi «il core scrive il ritardo come testo» descrive il suo modello di dati, non un file che arriva a Genesi: un
+  file così arriva da chi lo scrive a mano, da un altro programma o dal formato «legacy» che l'import dichiara di
+  accettare. Le due correzioni restano giuste (un file di volata è testo che può scrivere chiunque), ma il caso misurato
+  «sulla forma della dimostrazione del core» è un caso costruito, non uno successo.
+  ⚠️ E se un giorno il core esporterà una volata, i nomi non combaciano: il core scrive la carica di progetto in
+  `default.kg_per_foro` e la maglia in `maglia:{B,S,file}`, Genesi legge `default.carica_kg` e `geometria:{spalla_m,
+  interasse_m,…}`. Non è un difetto oggi (nessun file passa), è una cosa da sapere quel giorno.
 - [x] **Genesi — un file di volata coi ritardi scritti come testo: un ritardo vuoto capovolgeva il verso di sparo** *(15/12)*
   Il core scrive il ritardo di ogni foro come testo libero («25ms», e vuoto per i fori che non ce l'hanno: la sua
   dimostrazione ne ha sette su dodici). L'import della scena 3D di Genesi lo leggeva con
