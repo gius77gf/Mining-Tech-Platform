@@ -4818,6 +4818,17 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — la scheda della volata più fitta (30 × 6) a 390 px, guardata negli scatti: due frasi ricominciavano minuscole** *(15/12)*
+  Scattate riga per riga le righe con elenchi e bottoni (gittata, relief, energia, carica nel foro, rete d'innesco, MIC).
+  Gli elenchi vanno a capo bene; il diagramma della MIC a 390 px è più largo del suo spazio (320 su 272) e **scorre di
+  lato** — scelta già scritta nel banco (`genesi-scheda-al-foro`: «a 320 scorre di lato invece di stringersi»), non
+  toccata. Le spiegazioni si compongono a pezzi, e due pezzi scritti per stare in testa finivano dopo un punto: «…valgono
+  per il foro tipo. **m**eccanismo dominante» (solo quando c'è l'avviso del foro tipo) e «JF 80. **b**rillabilità media».
+  Corrette; e `genesi-parole-del-codice`, che legge già tutta la scheda, ha una domanda nuova — *nessuna frase ricomincia
+  minuscola dopo un punto*, sulle 29 righe, con le sigle che finiscono col punto dichiarate (es., ecc., Sottoperf.,
+  Confin.) — controprova: rimessa la minuscola, cade proprio lì. ⚠️ Il righello ha sbagliato due volte prima di reggere:
+  le abbreviazioni delle etichette, e `textContent` che incolla il valore alla spiegazione («(0,30·B)sottoperf.»), per cui
+  la parola prima del punto si prende dalle sue ultime lettere.
 - [x] **Genesi — la scheda di una volata a un foro per fila: «Timing inter-foro» non si applica, «1 collegamento»** *(15/12)*
   Stessa lettura riga per riga sulla veste opposta (`perRow:1, file:2`): la correzione di poco prima guardava «un foro
   solo» in tutto, ma il ritardo FRA I FORI si giudica dentro una fila — con un foro per fila la riga diceva ancora «12,0

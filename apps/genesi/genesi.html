@@ -8594,7 +8594,7 @@ function renderScheda2D(){
          succede nel caso vero in cui il numero è certo ma il nome del
          meccanismo dipende dalla spalla che non c'è (vedi `gittataSenzaSpalla`):
          allora il meccanismo non si nomina invece di nominarne uno a caso. */
-      why:(_flyTipo?'<b>⚠ '+_rEsc(_flyTipo)+'</b> Le distanze di sgombero qui sopra valgono per il foro tipo. ':'')+(F.mech0?'meccanismo dominante: '+F.mech0[0]+' (k='+gnum(F.kf,0)+'). ':'quale dei meccanismi domini dipende dalla spalla, che qui non c\'è: la gittata invece non ne dipende, ed è quella scritta qui sopra. ')+'Sgombero consigliato: mezzi 2× ('+gnum(Dmez,0)+' m), persone 4× ('+gnum(Dper,0)+' m) — '
+      why:(_flyTipo?'<b>⚠ '+_rEsc(_flyTipo)+'</b> Le distanze di sgombero qui sopra valgono per il foro tipo. ':'')+/* 15/12: dopo l'avviso la frase comincia DOPO UN PUNTO, quindi maiuscola */(_flyTipo?(s)=>s.charAt(0).toUpperCase()+s.slice(1):String)(F.mech0?'meccanismo dominante: '+F.mech0[0]+' (k='+gnum(F.kf,0)+'). ':'quale dei meccanismi domini dipende dalla spalla, che qui non c\'è: la gittata invece non ne dipende, ed è quella scritta qui sopra. ')+'Sgombero consigliato: mezzi 2× ('+gnum(Dmez,0)+' m), persone 4× ('+gnum(Dper,0)+' m) — '
         +(_flySd?'<b>non si può dire se il recettore è al sicuro</b>: '+_rEsc(_flySd.che)+'. '+_rEsc(_flySd.come):'recettore a '+gnum(D2.recDist,0)+' m.')
         +' STIMA INDICATIVA (Richards&Moore/McKenzie/Lundborg): NON sostituisce il calcolo normativo delle aree di sgombero né il giudizio del responsabile del tiro.'});
   })();
@@ -8931,7 +8931,7 @@ function renderScheda2D(){
   const _sc=scatterDellaVolata(D2), _sd=_sc.ms, _Rs=_sc.quota;   // scatter: unica formula, condivisa col relief per foro; `null` quando non si conta
   rows.push(!_cb.calcolabile ? nonCalcolabile('Brillabilità (BI/A)', _rfNo.che+'. '+_rfNo.come)
    : {lab:'Brillabilità (BI/A)',valStr:gfix(_A,1)+' <span>A · BI '+gnum(_rf.BI,0)+'</span>',cls:_cb.cls,
-    why:'rock factor A=0,06·(RMD+JF+RDI+HF) (Lilly/Cunningham): '+_rk.nome+', UCS '+_rkT.ucs+', E '+_rkT.eMod+', fratturazione '+_rkT.frat+'. RDI '+_rf.RDI+', HF '+_rf.HF+', JF '+_rf.JF+'. '+({facile:'roccia facile: frammenta bene con PF moderato.',media:'brillabilità media: cura PF e timing per evitare oversize.',dura:'roccia dura/massiccia: serve PF alto, Ø piccolo o esplosivo ad alta VOD.'})[_cb.chiave]});
+    why:'rock factor A=0,06·(RMD+JF+RDI+HF) (Lilly/Cunningham): '+_rk.nome+', UCS '+_rkT.ucs+', E '+_rkT.eMod+', fratturazione '+_rkT.frat+'. RDI '+_rf.RDI+', HF '+_rf.HF+', JF '+_rf.JF+'. '+({facile:'Roccia facile: frammenta bene con PF moderato.',media:'Brillabilità media: cura PF e timing per evitare oversize.',dura:'Roccia dura/massiccia: serve PF alto, Ø piccolo o esplosivo ad alta VOD.'})[_cb.chiave]});   // 15/12: maiuscola, viene dopo un punto
   rows.push(_x50===null
     ? nonCalcolabile('X50 prevista', _fg.che+'. '+_fg.come)
     : {lab:'X50 prevista',valStr:Math.round(_x50)+' <span>cm</span>'+(_penE>0?' <span>↑bagnato</span>':'')+(_nPropri?' <span id="x50-foro-tipo">foro tipo</span>':''),cls:'sv-info',

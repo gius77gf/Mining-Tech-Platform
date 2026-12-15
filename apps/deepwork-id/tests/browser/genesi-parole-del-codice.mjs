@@ -39,6 +39,8 @@ const DIFETTI = [
   [MODULO, `  if (typeof A !== 'number' || !Number.isFinite(A)) return { calcolabile:false, chiave:null, nome:'', pf:null, cls:null };\n`, ``],
   [MODULO, `ucs:_sceltaRoccia(D2.ucs, r.ucs), eMod:_sceltaRoccia(D2.eMod, r.eMod),`, `ucs:D2.ucs||r.ucs, eMod:D2.eMod||r.eMod,`],   // ⏱️ 14/12: la scelta sta in `rocciaUsata`, che `fattoreRoccia` legge
   [MODULO, `HF=(Number.isNaN(E)||Number.isNaN(ucs)) ? NaN : (E<50?E/3:ucs/5),`, `HF=E<50?E/3:ucs/5,`],
+  // 15/12 · la frase che dopo un punto ricomincia minuscola («JF 80. brillabilità media: …»)
+  [PAGINA, `media:'Brillabilità media: cura PF e timing per evitare oversize.'`, `media:'brillabilità media: cura PF e timing per evitare oversize.'`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -125,7 +127,17 @@ async function apri(nome, ritocchi) {
       if (i >= 0) trovate.push("FOGLIO · " + t.slice(Math.max(0, i - 70), i + 40));
     }
     const riga = (lab) => { const el = document.querySelector(`#d2-scheda .sv-row[data-lab="${lab}"]`); return el ? (el.querySelector(".sv-val")?.textContent || "").replace(/\s+/g, " ").trim() + " ¦ " + el.textContent.replace(/\s+/g, " ").trim() : null; };
-    return { trovate: [...new Set(trovate)], letti, foglio: (window.__doc || "").length, spalla: riga("Spalla / Ø"), brill: riga("Brillabilità (BI/A)"), consigliata: riga("Carica consigliata (regola)") };
+    /* ⛔ 15/12 — UNA FRASE CHE DOPO UN PUNTO RICOMINCIA MINUSCOLA. Nella scheda le spiegazioni si compongono a pezzi
+       («… JF 80. » + «brillabilità media: …»), e il pezzo scritto per stare in testa finisce dopo un punto. Le sigle che
+       finiscono col punto (es., ecc., def.) non sono una fine di frase. */
+    const SIGLE = new Set(["es", "ecc", "def", "cfr", "n", "vs", "ca", "sez", "art", "pag", "tab", "fig", "nr", "rif",
+      "confin", "sottoperf", "perf", "det", "incl", "borr", "espl"]), minuscole = [];
+    // ⚠️ la parola prima del punto si prende dalle sue ULTIME lettere: `textContent` incolla il valore alla spiegazione («(0,30·B)sottoperf.»)   // le ultime sono abbreviazioni delle etichette della scheda («Confin. colletto», «Sottoperf.»)
+    let righeScheda = 0;
+    for (const el of document.querySelectorAll("#d2-scheda .sv-row")) { righeScheda++;
+      const t = el.textContent.replace(/\s+/g, " ");
+      for (const m of t.matchAll(/(\S+)\. ([a-zà-ù])/g)) if (!SIGLE.has(((m[1].match(/[A-Za-zà-ù]+$/) || [""])[0]).toLowerCase())) minuscole.push((el.dataset.lab || "?") + " · …" + t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 25)); }
+    return { trovate: [...new Set(trovate)], letti, minuscole, righeScheda, foglio: (window.__doc || "").length, spalla: riga("Spalla / Ø"), brill: riga("Brillabilità (BI/A)"), consigliata: riga("Carica consigliata (regola)") };
   }, PAROLA);
   await pg.close();
   return { ...r, errori };
@@ -137,7 +149,8 @@ console.log(`\n════════ Genesi: nessuna parola del codice sullo 
 const sana = await apri("la volata sana", {});
 if (sana) {
   dice(sana.errori.length === 0 && sana.trovate.length === 0 && sana.letti > 3000 && sana.foglio > 2000, `volata sana: nessuna parola del codice in ${sana.letti} caratteri di schermo e nel foglio, nessun errore di pagina`, JSON.stringify([sana.errori[0], sana.trovate[0], sana.letti, sana.foglio]));
-  dice(/^8,1 A/.test(sana.brill || "") && /brillabilità media: cura PF e timing/.test(sana.brill || "") && /^~50 kg\/foro \(PF 0,40–0,55\)/.test(sana.consigliata || "") && sana.spalla !== null && !/non calcolabile/.test(sana.spalla),
+  dice(sana.righeScheda > 20 && sana.minuscole.length === 0, `⛔ (15/12) nessuna frase della scheda ricomincia minuscola dopo un punto (${sana.righeScheda} righe lette)`, sana.minuscole.slice(0, 3).join(" ‖ "), "maiuscola");
+  dice(/^8,1 A/.test(sana.brill || "") && /Brillabilità media: cura PF e timing/.test(sana.brill || "") && /^~50 kg\/foro \(PF 0,40–0,55\)/.test(sana.consigliata || "") && sana.spalla !== null && !/non calcolabile/.test(sana.spalla),
     "volata sana: brillabilità 8,1 «media», carica consigliata ~50 kg/foro (PF 0,40–0,55), «Spalla / Ø» col suo badge — i numeri di prima", JSON.stringify([sana.brill, sana.consigliata, sana.spalla]).slice(0, 300));
 }
 
@@ -164,16 +177,16 @@ if (up) {
 if (ep) dice(/^non calcolabile/.test(ep.brill || "") && /modulo elastico/.test(ep.brill || ""),
   "⛔ una parola nel modulo elastico: «Brillabilità» dice «non calcolabile» (prima: 8,1 pieno, dal ramo sbagliato della durezza)", ep.brill, "emod");
 
-const ATTESE = 2 + CAMPI.length * 2 + 4;
+const ATTESE = 3 + CAMPI.length * 2 + 4;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato parole del codice di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 sulla sana, ${CAMPI.length} campi × 2 modi, 4 sulle righe)`);
+console.log(`\nRisultato parole del codice di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sulla sana, ${CAMPI.length} campi × 2 modi, 4 sulle righe)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["diametro", "spalla-diam", "ucs", "brill", "consigliata", "emod"];
+  const VOLUTI = ["diametro", "spalla-diam", "ucs", "brill", "consigliata", "emod", "maiuscola"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;
