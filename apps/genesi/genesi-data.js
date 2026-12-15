@@ -4355,12 +4355,21 @@ export function rigaDellaScena(fori, minimo = 6, massimo = 24){
    `ritardoScritto`: un numero ≥ 0, oppure `null` se non c'è o non si legge (si toglie un «ms» in fondo e si legge con
    `numIt`, la regola di casa per i numeri scritti a mano). `versoDellaScena`: il verso dai fori col ritardo, ordinati
    lungo il fronte (con la stessa ascissa che usava la pagina: `+x || i`); `null` se meno di due fori ce l'hanno. */
-export function ritardoScritto(v){
-  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : null;
-  const t = String(v == null ? '' : v).trim().replace(/\s*ms$/i, '');
+/* `numeroDiFile(v, unita)`: un numero com'è scritto in un file che può averlo scritto una persona — un numero, oppure
+   testo con la virgola italiana e l'unità in fondo («12,5», «12,5 kg»). `null` se manca o non si legge. È una LETTURA,
+   non un giudizio: un negativo resta negativo, i limiti li mette chi usa il valore. Il core scrive come testo libero
+   anche la CARICA di ogni foro, e `parseFloat("12,5")` fa 12 senza dire niente. */
+export function numeroDiFile(v, unita){
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  let t = String(v == null ? '' : v).trim();
+  if (unita) t = t.replace(new RegExp('\\s*' + String(unita).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), '');
   if (t === '') return null;
   const n = numIt(t);
-  return Number.isFinite(n) && n >= 0 ? n : null;
+  return Number.isFinite(n) ? n : null;
+}
+export function ritardoScritto(v){
+  const n = numeroDiFile(v, 'ms');
+  return n !== null && n >= 0 ? n : null;
 }
 export function versoDellaScena(riga, ritardi){
   const p = (Array.isArray(riga) ? riga : []).map((x, i) => ({ x: +(x && x.x) || i, r: Array.isArray(ritardi) ? ritardi[i] : null }))

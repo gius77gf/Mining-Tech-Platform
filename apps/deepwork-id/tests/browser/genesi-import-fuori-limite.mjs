@@ -47,7 +47,7 @@ const DIFETTI = [
   [PAGINA, "+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')", ""],
   /* (15/12) il ritardo vuoto letto come zero, e la virgola cancellata */
   ["apps/genesi/genesi-data.js", "  if (t === '') return null;\n  const n = numIt(t);", "  if (t === '') return 0;\n  const n = numIt(t);"],
-  ["apps/genesi/genesi-data.js", "const t = String(v == null ? '' : v).trim().replace(/\\s*ms$/i, '');", "const t = String(v == null ? '' : v).trim().replace(/[^\\d.]/g, '');"],
+  ["apps/genesi/genesi-data.js", "  const n = numeroDiFile(v, 'ms');", "  const n = parseFloat(String(v == null ? '' : v).replace(/[^\\d.]/g, '')) || 0;   /* la lettura di prima, intera */"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {

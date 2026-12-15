@@ -34433,6 +34433,16 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
   });
 
   /* ⛔ 15/12 — il ritardo di un foro scritto come testo nel file della volata (il core lo scrive libero: «25ms») */
+  test("⛔ Genesi · numeroDiFile: la carica di un foro scritta come testo nel file («12,5», «12,5 kg») non perde i decimali", () => {
+    const N = gz15.numeroDiFile;
+    eq([N("12,5", "kg"), N("12,5 kg", "kg"), N("12,5 KG", "kg"), N(58, "kg"), N("10.5 m", "m"), N("1.250,5", "kg")], [12.5, 12.5, 12.5, 58, 10.5, 1250.5], "la virgola italiana e l'unità in fondo");
+    eq([N("", "kg"), N(null, "kg"), N(undefined), N("abc", "kg"), N("5 kgx", "kg"), N(NaN), N(Infinity)], [null, null, null, null, null, null, null], "vuoto o illeggibile: `null`");
+    eq(N("-3", "kg"), -3, "è una lettura, non un giudizio: i limiti li mette chi usa il valore");
+    const media = gz15.valoreProgettoDaFile(null, ["12,5", "12,5", ""].map((x) => N(x, "kg")));
+    eq([media.valore, media.fonte, media.senza], [12.5, "media", 1], "⛔ la carica del progetto da tre fori «12,5», «12,5» e vuoto: 12,5 (con `parseFloat` era 12), e uno senza");
+    ok(/fori\.map\(x=>numeroDiFile\(x\.kg,'kg'\)\)/.test(srcG15) && !/fori\.map\(x=>parseFloat\(x\.kg\)\)/.test(srcG15), "la pagina legge la carica dei fori del file con `numeroDiFile`");
+  });
+
   test("⛔ Genesi · ritardoScritto + versoDellaScena: un ritardo vuoto non è «spara per primo», e «17,5ms» non è 175", () => {
     const R = gz15.ritardoScritto, V = gz15.versoDellaScena;
     eq(["42", "42ms", "42 MS", "17,5ms", " 25 ms ", 0, "0", 33.3].map(R), [42, 42, 42, 17.5, 25, 0, 0, 33.3], "il numero, con o senza «ms», e la virgola italiana");
@@ -39745,7 +39755,8 @@ test("⛔ shared · avanzamentoDaUltimoRilievo non va più in RangeError su un r
        quindi si prova CHIAMANDOLA, non leggendo com'è scritta la pagina */
     eq(genesi.valoreProgettoDaFile(null, [30, 30, 30, NaN, 30, null, 30, "", 30, undefined, NaN, NaN]), { valore: 30, fonte: "media", senza: 6, diversi: 0 },
       "l'importatore fa la media sui fori che il dato ce l'hanno (30, non 40), e conta quanti non ce l'avevano (6)");
-    eq(/valoreProgettoDaFile\(parseFloat\(def\.carica_kg\), fori\.map\(x=>parseFloat\(x\.kg\)\)\)/.test(CODICE_G20), true,
+    /* 15/12: le due letture passano da `numeroDiFile` («12,5» non è più 12) — la domanda resta la stessa */
+    eq(/valoreProgettoDaFile\(numeroDiFile\(def\.carica_kg,'kg'\), fori\.map\(x=>numeroDiFile\(x\.kg,'kg'\)\)\)/.test(CODICE_G20), true,
       "la pagina chiede al modulo, col valore dichiarato dal file e le cariche dei fori");
     eq(/_dKg\.senza \? _ricPlur\(_dKg\.senza,'foro','fori'\)\+' senza carica dichiarata'/.test(CODICE_G20), true,
       "⛔ e la bandiera è LETTA da qualcuno: il messaggio dell'import la dice (regola 20 di run-stile)");

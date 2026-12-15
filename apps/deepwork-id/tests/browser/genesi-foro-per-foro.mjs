@@ -144,7 +144,7 @@ const DIFETTI = [
      del progetto, il lettore torna a usare sempre la media, e il messaggio
      tace sui fori diversi */
   [PAGINA, `default:{ diametro_mm:P.diam, profondita_m:P.prof, carica_kg:P.kg, esplosivo:`, `default:{ diametro_mm:P.diam, profondita_m:P.prof, esplosivo:`],
-  [PAGINA, `valoreProgettoDaFile(parseFloat(def.carica_kg), fori.map(x=>parseFloat(x.kg)))`, `valoreProgettoDaFile(NaN, fori.map(x=>parseFloat(x.kg)))`],
+  [PAGINA, `valoreProgettoDaFile(numeroDiFile(def.carica_kg,'kg'), fori.map(x=>numeroDiFile(x.kg,'kg')))`, `valoreProgettoDaFile(NaN, fori.map(x=>numeroDiFile(x.kg,'kg')))`],
   [PAGINA, `(_diversi?' — '+_diversi:'')`, `''`],
   /* la gittata sul foro tipo (26/11): l'etichetta sparisce, la riga torna verde,
      la frase tace sullo schermo e nel CSV, e conta fuori anche chi non c'entra */
