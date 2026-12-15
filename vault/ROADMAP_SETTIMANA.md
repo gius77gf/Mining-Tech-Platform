@@ -4818,6 +4818,12 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — i giri del browser dopo il riavvio: tutto Genesi coperto, 0 KO** *(15/12)*
+  `giro-mirato-19` su `bbd0895c` (i 38 file che `giro-genesi-18` non aveva raggiunto più i 12 toccati dopo): **104 banchi
+  a posto, 0 KO veri, 0 «non ho guardato»**, arrivato in fondo (16:20→17:02Z). Poi `giro-mirato-20` su `d1ddfce5`, i
+  cinque banchi toccati ancora dopo (griglie-limite, pannello-3d, pannello-3d-limiti, import-fuori-limite,
+  3d-valori-assenti): **11 a posto, 0 KO**. Insieme alle ~230 passate pulite di `giro-genesi-18`, ogni banco di Genesi
+  ha girato almeno una volta sul codice di oggi.
 - [x] **Genesi — nel 3D il «Numero fori» sostituiva in silenzio la scena del progetto con una fila sola** *(15/12)*
   Misurato su una volata 12 × 2 portata nel 3D: il campo diceva **12** su una scena di **24**, e scriverci 14 cambiava la
   scena in **una fila di 14 fori** — col 2D ancora a 24 e il titolo che continuava a dire «Volata dal progetto 2D · 14
