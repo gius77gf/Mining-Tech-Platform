@@ -4818,6 +4818,11 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — il foglio stampato con un consuntivo di un foro: «1/1 foro registrato», non «1/1 fori registrati»** *(15/12)*
+  Cercati nel modulo e nella pagina i numeri seguiti da un plurale senza la guardia da uno: tutti protetti tranne la riga
+  «Misfire dichiarati: Nessuno (consuntivo tracciato, 1/1 fori registrati)» del foglio, che ora accorda il nome col totale
+  come già fa lo storico della riconciliazione. `documenti-dimostrazione` ha il caso nuovo (un foro solo col consuntivo di
+  un foro: 354 documenti, Genesi 212) e il suo setaccio dei plurali lo prende col difetto rimesso.
 - [x] **Genesi — le tre promesse dei ponti sulla Home, verificate dal codice delle altre app: vere tutte e tre** *(15/12)*
   Dopo la frase falsa sul gestionale, le altre tre della stessa scheda («la manda al registro», «lo manda a Campo»,
   «arriva a Terra da solo»). Genesi scrive nelle SUE collezioni (`previste`, `piani`, `nuvole`); chi le legge, cercato

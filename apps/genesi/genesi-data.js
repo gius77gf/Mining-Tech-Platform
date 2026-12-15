@@ -6753,7 +6753,8 @@ export function foglioReportVolata(progetto, daPagina){
       ? [['Tracciato', 'Il consuntivo importato non porta la colonna «esito»: non si sa se ci sono stati colpi ciechi (misfire).']]
       : _ricCampo.nMisfire
         ? [['<b style="color:#c0392b">Misfire dichiarati</b>', '<b style="color:#c0392b">'+_ricPlur(_ricCampo.nMisfire,'foro','fori')+'</b>: '+_ricCampo.foriMisfire.map(esc).join(', ')+'. Prima di avvicinarsi, seguire la procedura di sicurezza per un colpo inesploso.']]
-        : [['Misfire dichiarati', 'Nessuno (consuntivo tracciato, '+gnum(_ricCampo.foriReg,0)+'/'+gnum(_ricCampo.foriTot,0)+' fori registrati).']]);
+        /* 15/12: il nome si accorda col totale, come nello storico della riconciliazione («1/1 foro», non «1/1 fori») */
+        : [['Misfire dichiarati', 'Nessuno (consuntivo tracciato, '+gnum(_ricCampo.foriReg,0)+'/'+gnum(_ricCampo.foriTot,0)+' '+plurale(_ricCampo.foriTot,'foro registrato','fori registrati')+').']]);
   /* ⏱️ 09/12 — LA PEZZATURA MISURATA SUL CUMULO, se c'è. Stessa ragione dell'esito da Campo qui sopra: è un dato già
      in casa (il confronto con le misure del cumulo, scritte o tracciate sulle foto) e un rapporto ristampato DOPO la
      misura non può tacerlo. Silenziosa quando non ci sono misure: è il rapporto stampato prima dello sparo. Lo scarto

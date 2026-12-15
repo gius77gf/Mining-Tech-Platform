@@ -223,6 +223,8 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   }
   const NIENTE = { kg: null, recDist: null, cExpl: null };
   doc("genesi", "foglioReportVolata dove niente si conta", () => genesi.foglioReportVolata(progettoIntero(VESTI[1][1], NIENTE), daPaginaFoglio(VESTI[1][1], NIENTE)));
+  /* 15/12 — un foro solo, consuntivo di un foro senza misfire: «1/1 fori registrati» era la frase da uno del foglio */
+  doc("genesi", "foglioReportVolata un foro col consuntivo di un foro", () => genesi.foglioReportVolata(progettoIntero(VESTI[4][1]), daPaginaFoglio(VESTI[4][1], null, { campo: { colonnaEsito: true, nMisfire: 0, foriMisfire: [], foriReg: 1, foriTot: 1 } })));
   doc("genesi", "foglioReportVolata col consuntivo di Campo", () => genesi.foglioReportVolata(progettoIntero(VESTI[0][1]), daPaginaFoglio(VESTI[0][1], null, { larghezza: 358, campo: { colonnaEsito: true, nMisfire: 1, foriMisfire: ["F-07"], foriReg: 16, foriTot: 16 } })));
   doc("genesi", "xmlPianoInnesco dove niente si conta", () => genesi.xmlPianoInnesco({ ...progettoIntero(VESTI[1][1], NIENTE), innesco: { id: "nonel", nome: "Nonel (tubo d'urto)" },
     lastDet: 0, mic: null, fori: VESTI[1][1].holes }));
