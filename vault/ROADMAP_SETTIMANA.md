@@ -4962,6 +4962,9 @@
   decimale, cade). Restano fuori, dichiarati: la distanza del recettore (`gnum(…,0)`, un intero) e la frequenza;
   `_sitoNum` della legge di sito scrive tre cifre significative di proposito (letture di strumento, non campi appena
   scritti); i messaggi della finestra del relief restano a un decimale come la legenda accanto.
+  Giro del browser sulla copia di `a7051631` con gli undici banchi che leggono legende del 3D, raggi X, riga in alto,
+  foro che esce dalla parete, import del piano e valori assenti: **26 passate, 0 KO veri, 0 «non ho guardato»**. E i file
+  che escono: il DXF scrive solo i tempi, l'XML i parametri grezzi o a due decimali, il piano di carico grezzi.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
