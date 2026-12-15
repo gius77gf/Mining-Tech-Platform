@@ -4802,6 +4802,15 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — la sonda «un campo vuoto per volta» è diventata una prova: 95 documenti in più, e la cella mozza** *(15/12)*
+  Le sonde di oggi stavano nello scratchpad; CLAUDE.md vuole gli strumenti di misura nei test. `documenti-dimostrazione`
+  svuotava tre campi soli: adesso svuota ognuno dei diciannove campi del progetto, uno per volta, e compone i cinque
+  file che escono da Genesi (CSV della scheda, foglio, piano d'innesco, piano di carico, DXF) — **302 documenti invece
+  di 207**, tutti puliti. E c'è una domanda nuova, per tutte le app: nessuna cella comincia con l'apostrofo di guardia
+  di `csvCell` davanti a «@» o a uno spazio (vuol dire che mancava il pezzo che doveva stare davanti). Controprova: con
+  la normativa vecchia rimessa la prova cade sulla riga «Norma PPV;' @ 25 Hz», e nessun'altra; la controprova propria
+  del file resta verde.
+
 - [x] **Genesi — la ragione del fattore roccia non calcolabile decideva «scritto» con una sua copia della regola** *(15/12)*
   `fattoreRocciaSenzaConto` nomina i campi «scritti e illeggibili»; «scritto» lo decideva una sua copia del contrario
   di «vuoto», senza il NaN. Il conto invece legge un NaN come vuoto (e usa quello della litologia), quindi con un NaN la

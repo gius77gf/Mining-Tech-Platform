@@ -20,6 +20,10 @@
         parola «null» come testo (il CSV di Conti l'ha già scritta una volta);
      3. nessun singolare sbagliato: «1 rilievi», «1 fermi», «1 giorni»… (la
         famiglia delle 32 frasi corrette il 03/08, letta sui documenti veri).
+     4. (15/12) nessuna cella che comincia con l'apostrofo di guardia davanti a
+        «@» o a uno spazio: il testo partiva da un pezzo mancante («' @ 25 Hz»
+        con la normativa assente). E Genesi entra con ogni campo del progetto
+        svuotato uno per volta, su cinque file: 95 documenti.
    CHE COSA MISURA E STAMPA, senza giudicare (candidati, non verdetti):
      · quante celle «tranquille» ci sono (€ 0,00 · 0% · 0 m³ · ;0;) per
        documento — un numero tranquillo dove non è stato misurato niente è il
@@ -206,6 +210,22 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     doc("genesi", "csvSchedaVolata " + nome, () => genesi.csvSchedaVolata(progettoIntero(VESTI[0][1], q), kpiScheda(VESTI[0][1], q)));
     doc("genesi", "foglioReportVolata " + nome, () => genesi.foglioReportVolata(progettoIntero(VESTI[0][1], q), daPaginaFoglio(VESTI[0][1], q)));
   }
+  /* ⏱️ 15/12 — OGNI CAMPO DEL PROGETTO SVUOTATO UNO PER VOLTA, sui cinque file di Genesi che escono (CSV della scheda,
+     foglio, piano d'innesco, piano di carico, DXF). Prima c'erano tre campi soli (qui sopra): svuotando gli altri a mano
+     il 15/12 sono usciti «UCS 0 MPa» sul foglio accanto a previsioni fatte con 100, e la cella «' @ 25 Hz» nel CSV con la
+     normativa assente — nessuno dei due era un «null» a testo, quindi la prova 2 non li avrebbe visti comunque: il
+     secondo lo prende la prova 5 qui sotto (una cella che comincia con l'apostrofo di guardia davanti a «@» o a uno
+     spazio), il primo resta una domanda di significato che si fa leggendo, e la sua prova sta in run-kpi. */
+  { const D0 = VESTI[0][1], INN = { id: "nonel", nome: "Nonel (tubo d'urto)" };
+    for (const k of ["B", "S", "diam", "prof", "kg", "stem", "sub", "incl", "ritardo", "ritardoFila", "recNorma", "recFreq", "recDist", "cPerf", "cExpl", "cInnesco", "frat", "ucs", "eMod"]) {
+      const q = { [k]: null }, p = () => progettoIntero(D0, q);
+      doc("genesi", "csvSchedaVolata senza " + k, () => genesi.csvSchedaVolata(p(), kpiScheda(D0, q)));
+      doc("genesi", "foglioReportVolata senza " + k, () => genesi.foglioReportVolata(p(), daPaginaFoglio(D0, q)));
+      doc("genesi", "xmlPianoInnesco senza " + k, () => genesi.xmlPianoInnesco({ ...p(), innesco: INN, lastDet: Math.max(0, ...D0.holes.map((h) => h.tDet || 0)),
+        mic: genesi.micDaMostrareDi(p()).mic, fori: D0.holes }));
+      doc("genesi", "piano di carico senza " + k, () => pontiG.pianoCsvGenesi(genesi.righePianoDiCarico(D0.holes, p())));
+      doc("genesi", "dxfPianoFori senza " + k, () => genesi.dxfPianoFori(D0.holes, p().diam, D0.profilo, p()));
+    } }
   /* due gruppi alla pari: l'unico caso in cui la frase dice «Un altro gruppo» — nelle cinque vesti gli altri gruppi sono zero o molti,
      e senza questo «Altri 1 gruppi» passerebbe (controprova del 27/11: rimesso il difetto, la prova restava verde) */
   doc("genesi", "fraseFinestraMic due gruppi alla pari", () => genesi.fraseFinestraMic(genesi.finestraDellaMic([0, 0, 42, 84, 84].map((t, i) => ({ tDet: t, seq: i })), 58)));
@@ -234,6 +254,11 @@ const testoDi = (x, out = []) => {
    documenti di questa casa, non un dizionario */
 const PLURALI = "valori|fori|gruppi|istanti|rilievi|fermi|giorni|righe|persone|dispositivi|addestramenti|rapportini|squadre|mesi|ore|minuti|volate|consegne|fatture|scadenze|mezzi|interventi|fronti|banchi|lotti|azioni|infortuni|letture|punti|indicativi|presenti|assenti|viaggi|turni|voci|ricambi|controlli|documenti|anomalie|riprese|cumuli|note di credito|near-miss registrati|mancati infortuni|clienti|ordini|preventivi|pesate|incassi|costi|manutenzioni|verifiche|ispezioni|lavoratori|operatori|reclami|ricettori|monitoraggi|superamenti|attività concluse|ore lavorate|euro|tonnellate|metri";
 const SINGOLARE = new RegExp("(^|[^\\d.,])1 (" + PLURALI + ")\\b", "g");
+/* ⏱️ 15/12 — una cella che comincia con l'apostrofo di guardia di `csvCell` seguito da «@» o da uno spazio: il testo di
+   partenza cominciava con un simbolo da formula o con un vuoto, cioè mancava il pezzo che doveva stargli davanti. Il caso
+   vero: «' @ 25 Hz», la normativa assente davanti alla frequenza. «'-12,5» (un negativo) e «'=…» (un nome scritto così
+   da chi compila) sono legittimi e restano fuori. */
+const CELLA_MOZZA = /(^|;)'[ \t@]/m;
 const SPORCO = /\bundefined\b|\bNaN\b|\[object Object\]|(^|[;\s"(])null([;\s")]|$)/;
 const TRANQUILLO = /€ 0,00|(^|[^\d,.])0%|(^|[^\d,.])0 m³|;0(;|$)/gm;
 
@@ -246,7 +271,7 @@ if (CONTROPROVA) {
   console.log("  ⚠️ CONTROPROVA: sette documenti sporcati in memoria (il primo di ogni app, Genesi compresa) — qui sotto il rosso è quello VOLUTO");
 }
 const perApp = {};
-let chiamabili = 0, caratteri = 0, singolari = [], sporchi = [], vuoti = [], rotti = [], tranquilli = 0, contesti = [];
+let chiamabili = 0, caratteri = 0, singolari = [], sporchi = [], vuoti = [], rotti = [], tranquilli = 0, contesti = [], mozze = [];
 const tranqPer = [];
 for (const d of DOC) {
   let out;
@@ -258,6 +283,7 @@ for (const d of DOC) {
   perApp[d.app] = (perApp[d.app] || 0) + 1;
   if (testo.trim().length < 20) vuoti.push(d.app + " · " + d.nome);
   for (const t of testi) {
+    if (CELLA_MOZZA.test(t)) { const i = t.search(CELLA_MOZZA); mozze.push(d.app + " · " + d.nome + " → «" + t.slice(Math.max(0, i - 30), i + 40).replace(/\n/g, " ⏎ ") + "»"); }
     let m; SINGOLARE.lastIndex = 0;
     while ((m = SINGOLARE.exec(t))) singolari.push(d.app + " · " + d.nome + " → «1 " + m[2] + "» in «" + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ") + "»");
     if (SPORCO.test(t)) sporchi.push(d.app + " · " + d.nome + " → «" + t.slice(0, 120).replace(/\n/g, " ") + "»");
@@ -275,6 +301,7 @@ ok(rotti.length === 0, "ogni documento della dimostrazione si compone senza soll
 ok(vuoti.length === 0, "e nessuno è vuoto", vuoti.join(", "));
 ok(sporchi.length === 0, "⛔ nessun documento scrive «undefined», «NaN», «[object Object]» o la parola «null»", sporchi.join("\n      "));
 ok(singolari.length === 0, "⛔ nessun documento dice «1 rilievi», «1 fermi», «1 giorni»… (" + PLURALI.split("|").length + " plurali cercati)", singolari.join("\n      "));
+ok(mozze.length === 0, "⛔ nessuna cella comincia con l'apostrofo di guardia davanti a «@» o a uno spazio (manca il pezzo che le stava davanti)", mozze.join("\n      "));
 ok(chiamabili >= 60 && caratteri > 50000, "il controllo ha guardato abbastanza soggetti da voler dire qualcosa: " + denominatore);
 console.log(`  [misura] celle «tranquille» (€ 0,00 · 0% · 0 m³ · ;0;): ${tranquilli} in ${tranqPer.length} documenti — CANDIDATI, non verdetti: se lo zero sia misurato lo sa solo chi apre il documento` + (DIMMI ? "\n      " + tranqPer.map(([n, k]) => n + " (" + k + ")").join("\n      ") : " (--dimmi per l'elenco)"));
 if (DIMMI && contesti.length) { console.log("  [dimmi] dove stanno le celle tranquille:"); for (const c of contesti) console.log("      " + c); }
