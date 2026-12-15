@@ -4818,6 +4818,12 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — il foglio stampabile coi nomi più lunghi del catalogo, guardato a 390 px: a posto** *(15/12)*
+  Il foglio di `genesi-foglio-in-cava` rifatto con l'esplosivo dal nome più lungo («Emulsione incartucciata (Powermite
+  Pro / Senatel Powerfrag)», 59 caratteri) e l'innesco «Miccia detonante (cordtex)»: il foglio sta nella larghezza della
+  carta (718 px CSS), il nome va a capo dentro la sua colonna, la carica per foro dice «85 kg del progetto — 1 foro ne ha
+  una sua», il diagramma delle cariche nel tempo lascia vuoto il foro a 0 kg. Nessun difetto. (I 3 KO di quel giro
+  erano i numeri attesi dal banco, scritti per l'ANFO: un'altra carica dà un'altra PPV.)
 - [x] **Genesi — anche i quattro messaggi «Foro spostato a x … m» tengono numero e unità insieme** *(15/12)*
   Cercati i messaggi della pagina che compongono `numero + ' ' + unità` dentro un `toast(`: erano quattro, tutti dello
   spostamento di un foro (≈ 41 caratteri, quanto una riga del messaggio a 320 px). Spazio che non si spezza; riancorata
