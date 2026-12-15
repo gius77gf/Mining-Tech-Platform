@@ -34393,7 +34393,7 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     /* `(D2.ritardo||0)+'ms'`: con il ritardo illeggibile il file si chiamava «…_0ms», un ritardo di zero mai scritto */
     eq(/\(D2\.ritardo\|\|0\)\+'ms'/.test(srcG15), false, "la forma che inventava lo zero non c'è più");
     eq(/const _rit=\(D2\.ritardo===null\|\|D2\.ritardo===undefined\|\|D2\.ritardo===''\|\|!Number\.isFinite\(\+D2\.ritardo\)\) \? 'ritardo-ignoto'/.test(srcG15), true, "un ritardo che non si legge si chiama «ritardo-ignoto»");
-    eq(/\(tempiDetonazione\(D2\)\|\|\[\]\)\.length\+'fori', _rit\]/.test(srcG15), true, "ed è quello che entra nel nome del file");
+    eq(/\(\(tempiDetonazione\(D2\)\|\|\[\]\)\.length\), _rit\]/.test(srcG15), true, "ed è quello che entra nel nome del file (15/12: «1foro» con un foro solo)");
   });
 
   test("Genesi · un punto della cresta importato senza quota non entra a quota zero (10/12)", () => {
@@ -50377,6 +50377,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/profondità 10,25 m/.test(t2) && /carica 58,25 kg/.test(t2) && /borraggio 2,25 m/.test(t2), "⛔ i valori propri del foro con le loro cifre: " + t2);
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(pag.includes("spalla&nbsp;'+gfix(h.my,2)+'&nbsp;m") && !pag.includes("spalla&nbsp;'+gfix(h.my,1)"), "e nella scheda 2D la spalla del foro ha due decimali come la x accanto (3,25 non è «3,3»)");
+    ok(!pag.includes("'Tratto chiuso — '+t.pts.length+' punti'") && pag.includes("'Tratto chiuso — '+_ricPlur(t.pts.length,'punto','punti')")
+      && !pag.includes(".length+'fori'"), "le frasi da uno della pianta: «Tratto chiuso — 1 punto», e il nome del file dell'onda «1foro»");
   });
   test("⛔ Genesi · schedaForo3D: un tempo che manca non è «0 ms», e un valore che manca è «—» senza unità (15/12)", () => {
     const pr = { kg: 58, prof: 10, stem: 2.2, diam: 102, spalla: 3 }, testo = (f, p) => genesi.schedaForo3D(f, p).replace(/<[^>]+>/g, " ").replace(/ +/g, " ");

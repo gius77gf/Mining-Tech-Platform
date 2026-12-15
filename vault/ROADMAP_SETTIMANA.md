@@ -4969,6 +4969,11 @@
   borraggio di 2,25 «**2,3** m» — ora `cifreFedeli`; nella pianta 2D la spalla del foro scelto era a un decimale
   («spalla 3,3 m» per 3,25) accanto a una x a due: ora due anche lei, come la tabella dei fori. Prova node con
   controprova (rimessa la carica a zero decimali: cade).
+- [x] **Genesi — due frasi da uno rimaste nella pianta** *(15/12)*
+  Scansione statica dei messaggi che scrivono «N parola-al-plurale» senza la regola del singolare: tredici candidati,
+  undici già giusti (scelgono la frase col numero). Due no: chiudendo un tratto con un punto solo il messaggio diceva
+  «Tratto chiuso — **1 punti**», e il file dell'onda prevista di un foro solo si chiamava «…_**1fori**_…». Corretti, con
+  un'asserzione sul sorgente. Giro 47/47.
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

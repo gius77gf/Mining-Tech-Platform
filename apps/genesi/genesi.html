@@ -5609,7 +5609,7 @@ if($('sigExport')) $('sigExport').onclick=()=>{
   /* ⛔ 10/12: con il ritardo della volata illeggibile (succede con un piano importato i cui fori portano tempi loro)
      il nome diceva «_0ms», cioè un ritardo di zero che nessuno ha scritto. Un ritardo che non c'è lo dice il nome. */
   const _rit=(D2.ritardo===null||D2.ritardo===undefined||D2.ritardo===''||!Number.isFinite(+D2.ritardo)) ? 'ritardo-ignoto' : (+D2.ritardo)+'ms';
-  const _pezzo=[(_sigNome||'onda'), (tempiDetonazione(D2)||[]).length+'fori', _rit].join('_');
+  const _pezzo=[(_sigNome||'onda'), ((n)=>n+(n===1?'foro':'fori'))((tempiDetonazione(D2)||[]).length), _rit].join('_');
   a.download='genesi_composito_'+_pezzo+'.csv'; a.click();
   toast('✓ Onda composita esportata: '+_ricPlur(_sigComp.steps,'campione','campioni'));
 };
@@ -9915,7 +9915,7 @@ if($('dtTrattoFine')) $('dtTrattoFine').onclick=()=>{
   if(!t || !t.aperto) return;
   if(D2.strati.tratti.bloccato){ toast('I tratti sono bloccati — sblocca dal pannello sopra la tela'); return; }
   d2PushUndo(); t.aperto=false; syncTrattoUI(); drawDesign2D();
-  toast('Tratto chiuso — '+t.pts.length+' punti');
+  toast('Tratto chiuso — '+_ricPlur(t.pts.length,'punto','punti'));   // 15/12: chiuso con un punto solo era «1 punti»
 };
 /* G49 — il bottone di eliminazione batch compare solo quando c'è
    qualcosa da eliminare, sullo stesso schema di "Fine tratto". */
