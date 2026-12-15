@@ -4818,6 +4818,11 @@
   in un giro mirato sulla copia di `1f834564`. ✅ *Corretto subito dopo: avevo scritto che `campione-scappato.mjs` «non
   è registrato e il giro non lo lancia mai». Non è un banco: è la regola che `csv-dimostrazione` e
   `genesi-documenti-che-escono` importano, e la sua intestazione lo dice in prima riga. Nessun buco.*
+- [x] **Genesi — anche i quattro messaggi «Foro spostato a x … m» tengono numero e unità insieme** *(15/12)*
+  Cercati i messaggi della pagina che compongono `numero + ' ' + unità` dentro un `toast(`: erano quattro, tutti dello
+  spostamento di un foro (≈ 41 caratteri, quanto una riga del messaggio a 320 px). Spazio che non si spezza; riancorata
+  l'iniezione di `genesi-input-relativo` (a posto, controprova cade). ⚠️ Imparato scrivendola: dentro un `` `…` `` del
+  banco `\u00a0` diventa il carattere vero, mentre nella pagina è scritto come testo — l'iniezione va scritta `\\u00a0`.
 - [x] **Genesi — il messaggio dell'import sul telefono: «uso 8» in fondo a una riga e «m» sotto** *(15/12)*
   Scatto a 320 px del messaggio più lungo che l'import sa dire (fori senza ritardo, carica media, spalla fuori dai
   limiti: 326 caratteri): ci sta, ma numero e unità si separavano andando a capo. Nelle frasi dei limiti e della carica

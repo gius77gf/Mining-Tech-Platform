@@ -8320,14 +8320,14 @@ function renderInspector(){
       if(rel.errore){ toast(rel.errore); dx.value=gfix(h.mx,2); return; }
       if(!(rel.my>=0.3)){ toast('La spalla è la distanza dal fronte: un numero da 0,3 m in su'); dx.value=gfix(h.mx,2); return; }
       d2PushUndo(); h.mx=+rel.mx.toFixed(2); h.my=+rel.my.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
-      toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
+      toast('Foro spostato a x '+gfix(h.mx,2)+'\u00a0m, spalla '+gfix(h.my,2)+'\u00a0m');
       return;
     }
     const _rx=gEsito(dx.value, { migliaia:false });
     if(!_rx.ok){ toast(messaggioNumero(_rx, 'la posizione lungo la fila', { unita:'m' })); dx.value=gfix(h.mx,2); return; }
     const v=_rx.valore;
     d2PushUndo(); h.mx=+v.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
-    toast('Foro spostato a x '+gfix(h.mx,2)+' m');
+    toast('Foro spostato a x '+gfix(h.mx,2)+'\u00a0m');
   };
   const dy=$('diY');
   if(dy) dy.onchange=()=>{
@@ -8337,14 +8337,14 @@ function renderInspector(){
       if(rel.errore){ toast(rel.errore); dy.value=gfix(h.my,2); return; }
       if(!(rel.my>=0.3)){ toast('La spalla è la distanza dal fronte: un numero da 0,3 m in su'); dy.value=gfix(h.my,2); return; }
       d2PushUndo(); h.mx=+rel.mx.toFixed(2); h.my=+rel.my.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
-      toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
+      toast('Foro spostato a x '+gfix(h.mx,2)+'\u00a0m, spalla '+gfix(h.my,2)+'\u00a0m');
       return;
     }
     const _ly={ migliaia:false, min:0.3, unita:'m' }, _ry=gEsito(dy.value, _ly);
     if(!_ry.ok){ toast(_ry.motivo==='sotto-minimo' ? 'La spalla è la distanza dal fronte: un numero da 0,3 m in su' : messaggioNumero(_ry, 'la spalla del foro', _ly)); dy.value=gfix(h.my,2); return; }
     const v=_ry.valore;
     d2PushUndo(); h.my=+v.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
-    toast('Foro spostato a spalla '+gfix(h.my,2)+' m');
+    toast('Foro spostato a spalla '+gfix(h.my,2)+'\u00a0m');
   };
   const da=$('diAllinea');
   if(da) da.onclick=()=>{

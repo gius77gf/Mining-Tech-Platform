@@ -33,12 +33,12 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    toast: il foro finisce su un punto che nessuno ha chiesto). */
 const DIFETTI = [
   [`d2PushUndo(); h.mx=+rel.mx.toFixed(2); h.my=+rel.my.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
-      toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
+      toast('Foro spostato a x '+gfix(h.mx,2)+'\\u00a0m, spalla '+gfix(h.my,2)+'\\u00a0m');
       return;
     }
     const _rx=gEsito(dx.value, { migliaia:false });`,
    `d2PushUndo(); h.mx=+rel.mx.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
-      toast('Foro spostato a x '+gfix(h.mx,2)+' m, spalla '+gfix(h.my,2)+' m');
+      toast('Foro spostato a x '+gfix(h.mx,2)+'\\u00a0m, spalla '+gfix(h.my,2)+'\\u00a0m');
       return;
     }
     const _rx=gEsito(dx.value, { migliaia:false });`],
