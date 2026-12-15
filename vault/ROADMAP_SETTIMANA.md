@@ -4802,6 +4802,14 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — la ragione del fattore roccia non calcolabile decideva «scritto» con una sua copia della regola** *(15/12)*
+  `fattoreRocciaSenzaConto` nomina i campi «scritti e illeggibili»; «scritto» lo decideva una sua copia del contrario
+  di «vuoto», senza il NaN. Il conto invece legge un NaN come vuoto (e usa quello della litologia), quindi con un NaN la
+  ragione accusava un campo che il conto non aveva nemmeno usato. Adesso «scritto» è `!_vuotoRoccia`. Provato prima su
+  1.792 combinazioni (sette rocce × sedici valori × sedici valori): cambiano solo le 29 con un NaN, tutte nel verso
+  giusto. +asserzioni nella prova di `rocciaUsata`; controprova: cade. Un NaN numerico non arriva dai campi (che danno
+  numeri veri) né da un file JSON: è il caso limite, chiuso perché la regola sia una.
+
 - [x] **Genesi — «fratturazione sconosciuta = media» era scritta due volte (`||1` e `|| 1.0`)** *(15/12)*
   Il fattore roccia e il blocco in situ della curva KCO decidevano ognuno per conto suo che una fratturazione assente o
   sconosciuta vale «media». Adesso lo decide `fratturazioneUsata`, e la usano tutt'e due (`rocciaUsata`,

@@ -27468,6 +27468,13 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     eq([u({}).ucs, u({}).ucsDaLitologia, u({ ucs: 0 }).ucs, u({ ucs: 0 }).ucsDaLitologia, u({ ucs: "" }).ucs, u({ ucs: 150 }).ucs, u({ ucs: 150 }).ucsDaLitologia],
       [100, true, 100, true, 100, 150, false], "vuoto, zero e stringa vuota valgono «quella della litologia», com'era; un valore scritto vale sé stesso");
     eq([Number.isNaN(u({ ucs: "abc" }).ucs), u({ ucs: "abc" }).ucsDaLitologia], [true, false], "⛔ un valore SCRITTO e illeggibile non torna alla litologia: resta illeggibile");
+    /* ⏱️ 15/12: e la ragione del «non calcolabile» decide «scritto» con la stessa regola: un NaN è vuoto per il conto, e
+       non si accusa. Sulla roccia che non porta valori propri, NaN + parola: si nomina solo la parola */
+    { const SENZA = { nome: "senza valori" }, r = (q) => genesi.fattoreRocciaSenzaConto(SENZA, q);
+      eq([r({ ucs: NaN, eMod: "abc" }).che, r({ ucs: "abc", eMod: NaN }).che, r({ ucs: NaN, eMod: NaN }).che, r({ ucs: "abc", eMod: "xyz" }).che],
+        ["un valore non si legge: modulo elastico, e il fattore roccia parte da lì", "un valore non si legge: resistenza della roccia, e il fattore roccia parte da lì",
+         "questa litologia non porta la resistenza e il modulo elastico da cui parte il fattore roccia", "due valori non si leggono: resistenza della roccia, modulo elastico, e il fattore roccia parte da lì"],
+        "⛔ un NaN il conto lo legge «vuoto»: la ragione non lo accusa come «non si legge»"); }
     eq([u({}).frat, u({}).fratNonIndicata, u({ frat: "xyz" }).frat, u({ frat: "xyz" }).fratNonIndicata, u({ frat: "compatta" }).frat, u({ frat: "compatta" }).fratNonIndicata],
       ["media", true, "media", true, "compatta", false], "la fratturazione assente o sconosciuta è letta «media» — ed è DETTO che non era indicata");
     const T = genesi.testoRocciaUsata;

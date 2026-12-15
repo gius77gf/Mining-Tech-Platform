@@ -5202,7 +5202,10 @@ export function classeBrillabilita(A){
 /* la ragione, coi nomi dei campi, quando il fattore roccia non si calcola; `null` se si calcola */
 export function fattoreRocciaSenzaConto(roccia, scelte){
   if (Number.isFinite(fattoreRoccia(roccia, scelte).A)) return null;
-  const D2 = scelte || {}, scritto = (v) => !(v === undefined || v === null || v === '' || v === 0);
+  /* ⏱️ 15/12 — «scritto» è il contrario di «vuoto», e il vuoto lo decide `_vuotoRoccia`, la stessa regola del conto: qui
+     stava una sua copia senza il NaN, quindi con un NaN numerico la ragione accusava il campo che il conto aveva letto
+     «vuoto» (e sostituito con quello della litologia). Provato su 1.792 combinazioni: cambiano solo le 29 col NaN. */
+  const D2 = scelte || {}, scritto = (v) => !_vuotoRoccia(v);
   const nomi = ['ucs', 'eMod'].filter((k) => scritto(D2[k]) && !Number.isFinite(+D2[k])).map((k) => CAMPI_VOLATA[k] || k);
   if (!nomi.length) return { che:'questa litologia non porta la resistenza e il modulo elastico da cui parte il fattore roccia',
     come:'Scrivi la resistenza della roccia e il modulo elastico nei parametri della roccia.' };
