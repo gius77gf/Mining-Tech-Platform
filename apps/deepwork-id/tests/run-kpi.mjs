@@ -27384,6 +27384,13 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     const riga = (frat) => { const p = genesi.parametriSwebrec(27.4, 3.0, 3.5, frat);
       return [p.xmax, Math.round(genesi.swebrecDimensione(p, 0.2)), Math.round(genesi.swebrecDimensione(p, 0.8))]; };
     eq(riga("media"), [100, 4, 60], "media: blocco 1 m, massello massimo 100 cm, x20/x80 4/60 (i numeri che la scheda mostrava)");
+    /* ⏱️ 15/12: assente o sconosciuta vale «media», con la stessa regola del fattore roccia (`fratturazioneUsata`) */
+    eq([null, undefined, "", "xyz", "fratturata"].map((f) => genesi.parametriSwebrec(27.4, 3.0, 3.5, f).blocco), [1, 1, 1, 1, 1],
+      "una fratturazione assente o sconosciuta dà il blocco della media, come prima del 15/12");
+    eq([genesi.fratturazioneUsata(null), genesi.fratturazioneUsata("compatta")], [{ frat: "media", nonIndicata: true }, { frat: "compatta", nonIndicata: false }],
+      "e la regola che lo decide è una, la stessa di `rocciaUsata`");
+    ok(/BLOCCO_IN_SITU\[fratturazioneUsata\(frat\)\.frat\]/.test(_corpoDelModulo("parametriSwebrec")) && /fratturazioneUsata\(D2\.frat\)/.test(_corpoDelModulo("rocciaUsata")),
+      "⛔ i due consumatori chiedono a `fratturazioneUsata`: nessuno dei due si riscrive il ripiego");
     eq(riga("fessurata"), [40, 15, 34], "fessurata: blocco 0,4 m, la coda grossa si accorcia");
     eq(riga("compatta"), [200, 5, 68], "compatta: blocco 2 m, ma la maglia (3 m) non limita");
     eq(genesi.parametriSwebrec(27.4, 0.8, 3.5, "media").xmax, 80, "con una spalla di 0,8 m è la maglia a limitare il massello (80 cm), non il blocco");

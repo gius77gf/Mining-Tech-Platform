@@ -2931,7 +2931,7 @@ export function indiceUniformita(v){
    `log(xmax/x50)`. Si tiene la forma della scheda: cambia qualcosa solo con un x50 sotto il centimetro. */
 export const BLOCCO_IN_SITU = { compatta:2.0, media:1.0, fessurata:0.4 };   // m, tipico — `fessurata` come la tendina `dFrat`, vedi G18
 export function parametriSwebrec(x50, B, S, frat){
-  const blocco = BLOCCO_IN_SITU[frat] || 1.0;
+  const blocco = BLOCCO_IN_SITU[fratturazioneUsata(frat).frat];   // ⏱️ 15/12: «sconosciuta = media» deciso in un posto solo
   const xmax = Math.max(x50*1.2, Math.min(B, S, blocco)*100);                       // cm, mai sotto x50
   const b = Math.max(1.5, 0.5*Math.pow(Math.max(1,x50),0.25)*Math.log(xmax/x50));    // ondulazione (fit Swebrec)
   return { x50, xmax, b, blocco };
@@ -5153,11 +5153,17 @@ const _sceltaRoccia = (v, catalogo) => _vuotoRoccia(v) ? catalogo : +v;
    fratturazione assente, che il conto legge come «media» (`||1` è il moltiplicatore della media). Nessun numero cambia:
    cambia che il foglio e la scheda dicono il valore che il conto ha davvero usato, e da dove viene. */
 const FRATTURAZIONI = ['fessurata', 'media', 'compatta'];
+/* ⏱️ 15/12 — e la regola «fratturazione assente o sconosciuta = media» la usano in due (il fattore roccia e il blocco in
+   situ della curva KCO): stava scritta due volte (`||1` e `|| 1.0`), adesso è questa. */
+export function fratturazioneUsata(frat){
+  const ok = FRATTURAZIONI.includes(frat);
+  return { frat:ok ? frat : 'media', nonIndicata:!ok };
+}
 export function rocciaUsata(roccia, scelte){
-  const r = roccia || {}, D2 = scelte || {}, fratOk = FRATTURAZIONI.includes(D2.frat);
+  const r = roccia || {}, D2 = scelte || {}, _f = fratturazioneUsata(D2.frat);
   return { ucs:_sceltaRoccia(D2.ucs, r.ucs), eMod:_sceltaRoccia(D2.eMod, r.eMod),
     ucsDaLitologia:_vuotoRoccia(D2.ucs), eModDaLitologia:_vuotoRoccia(D2.eMod),
-    frat:fratOk ? D2.frat : 'media', fratNonIndicata:!fratOk };
+    frat:_f.frat, fratNonIndicata:_f.nonIndicata };
 }
 /* la stessa cosa scritta per chi legge: «100 MPa (quella della litologia: il campo è vuoto)» */
 export function testoRocciaUsata(u){

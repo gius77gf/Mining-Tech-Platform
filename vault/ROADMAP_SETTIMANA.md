@@ -4802,6 +4802,13 @@
   numero di un altro foro (2 e 2) — oggi solo con dati danneggiati. Banchi verdi: ispettore 11, scheda al foro 13,
   colonna incollata 7, documenti che escono 109, fori che si toccano 6, allineamento 16, caselle allineate 4.
 
+- [x] **Genesi — «fratturazione sconosciuta = media» era scritta due volte (`||1` e `|| 1.0`)** *(15/12)*
+  Il fattore roccia e il blocco in situ della curva KCO decidevano ognuno per conto suo che una fratturazione assente o
+  sconosciuta vale «media». Adesso lo decide `fratturazioneUsata`, e la usano tutt'e due (`rocciaUsata`,
+  `parametriSwebrec`). Nessun numero cambia (provato su assente, vuota, sconosciuta, e sulle tre voci della tendina).
+  Prova nella prova di `parametriSwebrec`; controprova a due difetti (ripiego riscritto nel blocco, ripiego sbagliato):
+  cadono tutti e due.
+
 - [x] **Genesi — le due gittate del flyrock sceglievano la resistenza della roccia con una loro copia della regola** *(15/12)*
   `stimaGittata` e `flyrockInverso` scrivevano `ucs || roccia.ucs` in casa, mentre il fattore roccia, il foglio e la
   scheda passano da `rocciaUsata`. Provato prima di toccarle, su 120 ingressi (sei rocce × venti valori: vuoti, zeri,
