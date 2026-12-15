@@ -1755,7 +1755,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
-         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, csvOndaComposita, _sigSpark, _ppvBaseHtml, shade,
+         ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, csvOndaComposita, ritardoScritto, versoDellaScena, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
          LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
@@ -4595,13 +4595,14 @@ $('fileIn').onchange = async e=>{
     /* 10/12 — la fila della scena e quanti fori, decisi in un posto solo (`rigaDellaScena`), e detti nel messaggio;
        il passo e la direzione si leggono da QUELLA fila (`passoDellaScena`): su più file i tempi si intrecciano */
     const _scena = rigaDellaScena(fori);
-    const ritardi = _scena.riga.map(x=>parseFloat(String(x.ritardo??'').replace(/[^\d.]/g,''))||0);
+    /* ⛔ 15/12 — il ritardo scritto si legge con `ritardoScritto` (un vuoto non è «0 ms», «17,5ms» non è 175) e il verso
+       con `versoDellaScena`, sui soli fori che il ritardo ce l'hanno: prima uno zero in fondo alla fila lo capovolgeva */
+    const ritardi = _scena.riga.map(x=>ritardoScritto(x.ritardo));
     const _passo = passoDellaScena(ritardi), step = _passo.passo;
-    const byX = _scena.riga.map((x,i)=>({ x:+x.x||i, r:ritardi[i] })).sort((a,b)=>a.x-b.x);
-    const dir = (byX[0].r <= byX[byX.length-1].r) ? 'sx' : 'dx';
+    const _verso = versoDellaScena(_scena.riga, ritardi), _senzaRit = ritardi.filter(r=>r===null).length;
     P.fori = _scena.n;
     P.ritardo = step;
-    P.dir = dir;
+    if(_verso) P.dir = _verso;
     /* ⛔ G20 · IL GIRO DI ANDATA E RITORNO PERDEVA PROPRIO L'ONESTÀ DEL FILE.
        L'esportatore, quattrocento righe più su, scrive `prof: null` e
        `kg: P.kg` (che può essere `null`) quando il dato non c'è, e il suo
@@ -4684,7 +4685,7 @@ $('fileIn').onchange = async e=>{
       ["l'inclinazione",_fNum(geom.inclinazione_gradi),D2.incl,'°',1]]
       .filter(([,v,u,,,intero])=>Number.isFinite(v) && Number.isFinite(u) && Math.abs((intero?Math.round(v):v)-u)>1e-9)   // un intero arrotondato non è «fuori dai limiti»
       .map(([n,v,u,un,d])=>{ const sp=un==='°'?'':' '; return n+' del file ('+gnum(v,d)+sp+un+') è fuori dai limiti: uso '+gnum(u,d)+sp+un; });
-    toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_scena.nota?' — '+_scena.nota:'')+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
+    toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_scena.nota?' — '+_scena.nota:'')+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')+(_senzaRit?' — '+_ricPlur(_senzaRit,'foro','fori')+' della fila '+(_senzaRit===1?'non ha':'non hanno')+' un ritardo che si legga: '+(_verso?'passo e verso vengono dagli altri':'il verso di sparo resta quello di prima'):'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
   }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }
   e.target.value='';
 };

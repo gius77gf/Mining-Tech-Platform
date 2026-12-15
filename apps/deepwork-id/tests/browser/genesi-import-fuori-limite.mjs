@@ -45,6 +45,9 @@ const DIFETTI = [
   /* (10/12) il passo letto da TUTTI i fori, e il passo fuori catalogo taciuto */
   [PAGINA, "    const ritardi = _scena.riga.map(", "    const ritardi = fori.map("],
   [PAGINA, "+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')", ""],
+  /* (15/12) il ritardo vuoto letto come zero, e la virgola cancellata */
+  ["apps/genesi/genesi-data.js", "  if (t === '') return null;\n  const n = numIt(t);", "  if (t === '') return 0;\n  const n = numIt(t);"],
+  ["apps/genesi/genesi-data.js", "const t = String(v == null ? '' : v).trim().replace(/\\s*ms$/i, '');", "const t = String(v == null ? '' : v).trim().replace(/[^\\d.]/g, '');"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -169,6 +172,22 @@ const a6 = await importa(filePassi(35, 0, 1));
 if (!/Volata importata/.test(a6.msg)) nonMisurati.push(`il file a 35 ms non è stato importato («${a6.msg.slice(0, 120)}»)`);
 else dice(/il passo fra i fori del file \(35 ms\) non è fra quelli della scena \(17, 25, 42, 65 ms\): uso 25 ms/.test(a6.msg),
   "⛔ un passo di 35 ms, che la scena non sa disegnare: il messaggio lo dice e dice che cosa usa", a6.msg);
+/* ⏱️ 15/12 — il ritardo scritto come TESTO, come lo scrive il core («42ms», e vuoto per i fori senza): sette fori col
+   ritardo e cinque vuoti in fondo. Letti «0 ms», i vuoti capovolgevano il verso di sparo; e «17,5ms» diventava 175. */
+const fileTesto = (nome, rit) => { const fori = []; for (let i = 0; i < 12; i++) fori.push({ id: "f1-" + (i + 1), x: i * 3.5, y: 3, kg: 58, prof: 10, ritardo: rit(i) });
+  const fl = join(TMP, nome + ".volata.json");
+  scrivi(fl, JSON.stringify({ schemaV: 1, volata: { fori, default: { carica_kg: 58, profondita_m: 10, diametro_mm: 102 }, geometria: { spalla_m: 3, interasse_m: 3.5, file: 1 } } }));
+  return fl; };
+const a7 = await importa(fileTesto("core-vuoti", (i) => (i < 7 ? 42 * (i + 1) + "ms" : "")));
+if (!/Volata importata/.test(a7.msg)) nonMisurati.push(`il file coi ritardi vuoti non è stato importato («${a7.msg.slice(0, 120)}»)`);
+else {
+  const dir = await pg.evaluate(() => (document.getElementById("pDir") || {}).value);
+  dice(dir === "sx" && /5 fori della fila non hanno un ritardo che si legga: passo e verso vengono dagli altri/.test(a7.msg),
+    "⛔ cinque fori senza ritardo in fondo alla fila: il verso resta da sinistra, e il messaggio li conta", `${dir} · ${a7.msg}`);
+}
+const a8 = await importa(fileTesto("virgola", (i) => String(17.5 * i).replace(".", ",") + "ms"));
+if (!/Volata importata/.test(a8.msg)) nonMisurati.push(`il file a «17,5ms» non è stato importato («${a8.msg.slice(0, 120)}»)`);
+else dice(/il passo fra i fori del file \(17,5 ms\)/.test(a8.msg), "⛔ «17,5ms» fra un foro e l'altro: il passo letto è 17,5 ms (prima 70)", a8.msg);
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 await ctx.close();
 
@@ -212,7 +231,7 @@ await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 14;
+const ATTESE = 16;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato import fuori dai limiti di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {

@@ -34432,6 +34432,24 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
     ok(/_scena\.nota\?' — '\+_scena\.nota:''/.test(srcG15), "il messaggio dell'import scrive la nota della scena");
   });
 
+  /* ⛔ 15/12 — il ritardo di un foro scritto come testo nel file della volata (il core lo scrive libero: «25ms») */
+  test("⛔ Genesi · ritardoScritto + versoDellaScena: un ritardo vuoto non è «spara per primo», e «17,5ms» non è 175", () => {
+    const R = gz15.ritardoScritto, V = gz15.versoDellaScena;
+    eq(["42", "42ms", "42 MS", "17,5ms", " 25 ms ", 0, "0", 33.3].map(R), [42, 42, 42, 17.5, 25, 0, 0, 33.3], "il numero, con o senza «ms», e la virgola italiana");
+    eq(["", null, undefined, "abc", "-5", -5, NaN, Infinity, "∞"].map(R), [null, null, null, null, null, null, null, null, null], "vuoto, illeggibile o negativo: `null`, mai 0");
+    /* la forma della dimostrazione del core: sette fori col ritardo, gli altri vuoti */
+    const demo = Array.from({ length: 12 }, (_, i) => ({ x: i * 3.5, ritardo: i < 7 ? 42 * (i + 1) : "" }));
+    const rd = demo.map((f) => R(f.ritardo));
+    eq([V(demo, rd), gz15.passoDellaScena(rd).passo], ["sx", 42], "⛔ i cinque vuoti in fondo NON capovolgono il verso (prima, letti 0, davano «dx»)");
+    const destra = Array.from({ length: 6 }, (_, i) => ({ x: i * 3.5, ritardo: 42 * (5 - i) + "ms" }));
+    eq(V(destra, destra.map((f) => R(f.ritardo))), "dx", "da destra a sinistra resta da destra");
+    eq([V(demo, demo.map(() => null)), V([{ x: 0 }], [42]), V(null, null)], [null, null, null], "meno di due fori col ritardo: il verso non si legge");
+    const dec = Array.from({ length: 6 }, (_, i) => ({ x: i, ritardo: String(17.5 * i).replace(".", ",") + "ms" }));
+    eq(gz15.passoDellaScena(dec.map((f) => R(f.ritardo))).letto, 17.5, "«17,5ms» fra un foro e l'altro: il passo letto è 17,5 (prima 70)");
+    ok(/const ritardi = _scena\.riga\.map\(x=>ritardoScritto\(x\.ritardo\)\)/.test(srcG15) && /versoDellaScena\(_scena\.riga, ritardi\)/.test(srcG15) && /if\(_verso\) P\.dir = _verso;/.test(srcG15),
+      "la pagina legge i ritardi e il verso dal modulo, e senza verso tiene quello di prima");
+  });
+
   test("⛔ Genesi · passoDellaScena: il passo fra i fori si legge dalla fila che la scena mostra, e un passo che non sa disegnare si dice (10/12)", () => {
     const P = gz15.passoDellaScena, R = gz15.rigaDellaScena;
     /* il caso misurato: 3 file da 10 fori, 42 ms fra i fori, 65 fra le file */

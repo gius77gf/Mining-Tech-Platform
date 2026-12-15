@@ -4346,6 +4346,28 @@ export function rigaDellaScena(fori, minimo = 6, massimo = 24){
    una parola: `fuori` lo segnala, perché il messaggio lo dica.
    `letto` è la mediana delle differenze fra i ritardi distinti, `null` se il file non ne dà almeno due; `passo` è
    quello che la scena usa (`letto` se è fra gli `ammessi`, se no il `ripiego`). */
+/* ⛔ 15/12 — IL RITARDO DI UN FORO COM'È SCRITTO IN UN FILE DI VOLATA, E IL VERSO CHE NE ESCE. Il core scrive il ritardo
+   come TESTO libero («es. 25ms, 42ms», e vuoto per i fori senza), e l'import della scena lo leggeva con
+   `parseFloat(s.replace(/[^\d.]/g,''))||0`: misurato il 15/12, «17,5ms» diventava **175** (la virgola cancellata),
+   «-5» diventava 5, e un ritardo VUOTO diventava **0** — cioè «spara per primo». Sulla forma della dimostrazione del
+   core (sette fori col ritardo, gli altri vuoti) quello zero in fondo alla fila capovolgeva il VERSO di sparo: da
+   sinistra a destra il file, da destra a sinistra la scena.
+   `ritardoScritto`: un numero ≥ 0, oppure `null` se non c'è o non si legge (si toglie un «ms» in fondo e si legge con
+   `numIt`, la regola di casa per i numeri scritti a mano). `versoDellaScena`: il verso dai fori col ritardo, ordinati
+   lungo il fronte (con la stessa ascissa che usava la pagina: `+x || i`); `null` se meno di due fori ce l'hanno. */
+export function ritardoScritto(v){
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : null;
+  const t = String(v == null ? '' : v).trim().replace(/\s*ms$/i, '');
+  if (t === '') return null;
+  const n = numIt(t);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+export function versoDellaScena(riga, ritardi){
+  const p = (Array.isArray(riga) ? riga : []).map((x, i) => ({ x: +(x && x.x) || i, r: Array.isArray(ritardi) ? ritardi[i] : null }))
+    .filter((q) => typeof q.r === 'number' && Number.isFinite(q.r)).sort((a, b) => a.x - b.x);
+  if (p.length < 2) return null;
+  return p[0].r <= p[p.length - 1].r ? 'sx' : 'dx';
+}
 export function passoDellaScena(ritardi, ammessi = [17, 25, 42, 65], ripiego = 25){
   const rset = [...new Set((Array.isArray(ritardi) ? ritardi : []).filter((r) => Number.isFinite(r)))].sort((a, b) => a - b);
   let letto = null;
