@@ -5073,6 +5073,13 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [ ] **Genesi — quattro campi del Progetto 2D si scrivono anche quando non valgono, e non fanno niente** ⏸️ *decisione 108*
+  Dal censimento dei campi che nessun banco nomina (17 su 97): cambiati uno per uno nella pagina, tutti aggiornano lo
+  stato; 13 cambiano subito lo schermo, il «passo dello snap» agisce solo trascinando (giusto), la norma dei ricettori
+  vive in una sezione chiusa. I quattro da decidere: «Borraggio tra deck» con una carica sola, distanza e carica del
+  pre-taglio a pre-taglio spento, colonna d'acqua a foro asciutto — si scrivono e non cambiano niente. Spegnerli,
+  nasconderli o annotarli è una scelta d'aspetto per tutto il pannello: decisione 108 (consigliata: spenti, con il
+  perché). Non toccato.
 - [x] **Genesi — i sei bottoni che aprono un file, premuti davvero** *(16/12)*
   Contati i 111 bottoni con un id della pagina: 105 li nomina almeno un banco, **6 nessuno** — «Importa» e «Fronte 3D»
   della schermata 3D, «Importa DXF» del 2D, «Importa volata» e «Scarica la volata» della Home, «Importa onda» della
@@ -7718,6 +7725,7 @@ grep -n "^- \[ \] \*\*" vault/ROADMAP_SETTIMANA.md
 - `Genesi → Campo — il piano di carico CSV non protegge l'id del foro`
 - `Genesi — «Annulla» dopo un import XML o un campo cambiato rimette fori vecchi sotto valori nuovi` ⏸️ *decisione 106*
 - `Genesi — il resoconto dell'import della volata JSON sparisce prima di poterlo leggere` ⏸️ *decisione 107*
+- `Genesi — quattro campi del Progetto 2D si scrivono anche quando non valgono, e non fanno niente` ⏸️ *decisione 108*
 - `Genesi — il piede che esce dalla faccia`
 - `F1. \`vitaComponenti\` non distingue un componente sostituito da`
 - `F2. La rampa sequenziale dei grafici (\`--dwg-s1\`) non raggiunge`
