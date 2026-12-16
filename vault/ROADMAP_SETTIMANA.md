@@ -5036,6 +5036,10 @@
   tutt'e due — quelle di prima non li vedevano), e i sei banchi del visore verdi.
   ⏸️ *Resta: la lettura blocca la pagina per qualche secondo (sul telefono di più), senza un avanzamento. Portarla in
   un lavoratore a parte è un cantiere vero, non fatto qui.*
+  ⏱️ *Stesso giorno, il PLY scritto in testo: stessa forma (l'elenco di tutte le righe), 5 milioni di vertici morivano
+  sotto i 500 MB; ora legge con 250 e 2,7 volte più in fretta (0,7 s contro 1,9), identico su 58 casi compresi i file
+  scritti da `plyfile`. PLY binario e LAS erano già a posto: sanno dall'intestazione quanti punti ci sono e tengono solo
+  quelli da mostrare.*
 - [x] **Genesi — due famiglie nuove guardate: un telefono in un'altra lingua, e la stampa del browser** *(16/12)*
   **Lingua**: tutte le formattazioni di numeri e date di Genesi dichiarano l'italiano (`toLocaleString('it-IT')`, nove
   punti in pagina, modulo e visore), nessun ordinamento dipende dalla lingua, e pagina, visore e foglio stampato

@@ -611,6 +611,13 @@ test("⛔ parseXYZ legge una nuvola grande senza tenerla tutta in memoria due vo
   eq([c.pos.slice(3, 6), c.col.slice(3, 6)], [[10, 20, 30], [10 / 255, 70 / 255, 1]], "e il secondo punto tenuto è il decimo, col suo colore");
   const corpo = readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8").match(/export function parseXYZ\([\s\S]*?\n\}/)[0];
   ok(!/\.split\(\/\\r\?\\n\/\)/.test(corpo) && /new Float64Array\(cap \* 3\)/.test(corpo) && !/pos\.push\(/.test(corpo), "⛔ nel lettore non c'è più l'elenco delle righe né le liste che crescono un numero alla volta");
+  /* e il PLY scritto in testo, stessa forma (5 milioni di vertici: moriva sotto i 500 MB, ora legge con 250) */
+  const ply = readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8").match(/export function parsePLY\([\s\S]*?\n\}/)[0];
+  ok(!/decode\(bytes\.subarray\(hdrEnd\)\)\.split\(/.test(ply) && /body\.indexOf\('\\n', a\)/.test(ply), "⛔ il PLY in testo non fa l'elenco di tutte le righe del file");
+  const enc = (s) => { const u = new TextEncoder().encode(s); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); };
+  const testa = "ply\r\nformat ascii 1.0\r\nelement vertex 2\r\nproperty float x\r\nproperty float y\r\nproperty float z\r\nelement face 1\r\nproperty list uchar int vertex_indices\r\nend_header\r\n";
+  const q = pc.parsePLY(enc(testa + "1 2 3\r\n\r\n4.5 5 6\r\n3 0 1 0\r\n"));
+  eq([q.count, q.pos], [2, [1, 2, 3, 4.5, 5, 6]], "a capo di Windows, una riga vuota in mezzo e le facce dopo: due vertici, letti giusti");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

@@ -179,9 +179,13 @@ export function parsePLY(buf, maxpts = MAXPTS) {
   const troncato = (letti) => new Error('PLY troncato: l\'intestazione dichiara ' + vcount + ' punti, nel file ce ne sono ' + letti);
   const step = Math.max(1, Math.ceil(vcount / maxpts)); const pos = [], col = [];
   if (format === 'ascii') {
-    const body = new TextDecoder().decode(bytes.subarray(hdrEnd)).split(/\r?\n/); let vi = 0;
+    /* 16/12 — come `parseXYZ`: una riga alla volta, senza l'elenco di tutte le righe del file (con 5 milioni di vertici
+       l'elenco da solo pesava centinaia di MB), e ci si ferma appena letti i vertici. Stesso risultato. */
+    const body = new TextDecoder().decode(bytes.subarray(hdrEnd)); let vi = 0;
     let salta = 0; for (const e of prima) salta += (e.n > 0 ? e.n : 0);
-    for (const ln of body) {
+    for (let a = 0, L = body.length; a <= L; ) {
+      let e = body.indexOf('\n', a); if (e < 0) e = L;
+      const ln = body.slice(a, e); a = e + 1;
       if (vi >= vcount) break; const s = ln.trim(); if (!s) continue;
       if (salta > 0) { salta--; continue; }
       if (vi % step === 0) { const v = s.split(/\s+/).map(Number); pos.push(v[idx.x], v[idx.y], v[idx.z]); if (hasCol) col.push(v[idx.red], v[idx.green], v[idx.blue]); }
