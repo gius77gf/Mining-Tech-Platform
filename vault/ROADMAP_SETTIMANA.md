@@ -5024,6 +5024,15 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Genesi — file grandi nella pagina: misurati, uno lasciato con la ragione** *(16/12)*
+  **DXF** (rilievo da 29 MB, un milione di vertici in duemila curve): letto in 0,8 s con 300 MB, e la pianta resta
+  fluida col rilievo dentro (16 ms per movimento). Niente da fare.
+  **Fronte 3D importato** (OBJ da 78 MB, un milione di vertici): due blocchi da ~3 s in cui la pagina non risponde.
+  Col profilo: 2,1 s sono il lettore OBJ di three.js (codice di terzi, in `vendor/`), ~1 s la prima preparazione della
+  grafica, e la parte di Genesi è 0,6 s. Spostarlo in un lavoratore come per il visore non si può senza riscriverlo:
+  il lettore di three.js importa `three` per nome e nei lavoratori le mappe di import non valgono. ⏸️ *Lasciato: un
+  fronte da fotogrammetria si esporta di solito ridotto; se servirà, la strada è un fronte letto da `pointcloud.js`
+  (che è nostro) invece che da three.js.*
 - [x] **Genesi — giro completo `giro-genesi-24` su `a002cfc9`: 317 banchi a posto su 318** *(16/12)*
   Lanciato dopo i colori forzati (`tutti.mjs --solo=genesi-`, 318 passate, 2h22, arrivato in fondo). L'unico «da
   guardare» è `genesi-colori-forzati` sui pallini della scheda: il banco era stato esteso DOPO la partenza del giro, e

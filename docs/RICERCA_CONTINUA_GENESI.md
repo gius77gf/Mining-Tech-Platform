@@ -6706,3 +6706,27 @@ Ambito: solo ricerca sul mondo, nessuna lettura o ricerca nel codice del reposit
 > con le loro cifre (`cifreFedeli`), che è coerente con «il valore di progetto si scrive com'è»; il minimo per eccesso
 > e il massimo per difetto restano una scelta **dedotta**, dichiarata come tale nella decisione 101. Lo «0.0000» per un
 > valore mancante è il contrario del nostro principio (l'assenza non si scrive come zero): non si copia.
+
+## 16/12 — Come i programmi di volata segnano l'esito di un controllo (per la decisione 103)
+
+Ricerca solo sul mondo (nessuna lettura del repository). Marcature: [letto] = pagina aperta e passaggio letto; [seconda mano] = solo da snippet di ricerca; [dedotto] = inferenza mia; «non trovato» = termini cercati indicati.
+
+| Software | Come segna l'esito | Fonte | Marcatura |
+|---|---|---|---|
+| Maptek BlastLogic, validazione foratura | Solo colore: rosso = fuori tolleranza e non validato; arancione = fuori tolleranza ma validato. Load-by-shift: rosso «nessun dato validato», giallo «alcuni», verde «tutti». Accanto: etichette testuali «Validated» / «Drilled», contatore tra parentesi sulla linguetta | help.maptek.com/blastlogic/2022/topics/menus-and-tools/drilling/validation.htm | [letto] |
+| Maptek BlastLogic, visualizzazione fori | Colori da «Hole properties» (Home > Setup > Site); nessun simbolo o forma descritta per lo stato | help.maptek.com/blastlogic/2025/topics/key-concepts/visualisation.htm | [letto] |
+| Orica/BlastIQ (SHOTPlus, mappa mobile) | Anelli colorati per foro, stato deciso dalle legende SHOTPlus; stati testuali (Non-Viable, Drilled, Partially Charged, Designed, Prepped, Charged, Fired), senza colori indicati | support.blastiq.com/hc/en-us/articles/360009890573 e .../41362222035097 | [seconda mano] (snippet) |
+| Orica SHOTPlus, legenda di controllo progetto | non trovato. Termini: «SHOTPlus blast design check status colour symbol warning», «BlastIQ hole status colours legend» | — | non letto |
+| DataMine DataBlast, foratura eseguita | Rosso = foro corto sotto la tolleranza inferiore; verde = entro tolleranza | docs.dataminesoftware.com/DataBlast/Pro/2.14/E-Drill-Module/Drilled-Hole-Data-Analysis.htm | [seconda mano] (snippet) |
+| O-Pitblast | non trovato per esiti di controllo. Solo una vista di burden blu/rosso su banco | ume.rgf.bg.ac.rs/index.php/ume/article/download/132/122 | [seconda mano] |
+| Kirra | non trovato per stati/colori. Docs: misure reali conservate accanto al progetto | brentbuffham.github.io/kirra-docs/ | [seconda mano] |
+| Dyno Nobel DynoConsult / Nobel Fire | non trovato simboli di allerta; brochure generiche | dynonobel.com (brochure Nobel Fire) | [seconda mano], non letto nel dettaglio |
+| Aquila/MinePlan, Blast-IT | non cercati in questa passata | — | — |
+
+Risultato sui programmi: nei due manuali aperti (Maptek) l'esito è dato **solo dal colore**, senza forma o testo che lo sostenga sul foro; il testo di supporto compare solo come etichetta di stato sulla tabella di validazione. Per SHOTPlus non ho trovato la legenda di controllo. [dedotto] Quindi lo standard del settore visibile dalla ricerca è colore più (talvolta) etichetta, non colore più simbolo.
+
+**Norma WCAG.** SC 1.4.1 Use of Color (livello A) [letto: w3.org/WAI/WCAG22/Understanding/use-of-color.html]: il requisito dice che il colore «non è usato come unico mezzo visivo per trasmettere informazioni», e richiede una alternativa visibile al colore; l'esempio citato è un campo obbligatorio in rosso segnato anche da un'icona. Per la 1.4.11 Non-text Contrast [letto: w3.org/WAI/WCAG22/Understanding/non-text-contrast.html]: le parti grafiche necessarie a capire il contenuto devono avere contrasto di almeno 3:1 con i colori adiacenti; l'esempio dice che le icone di stato in una dashboard senza testo associato hanno un minimo di 3:1. [dedotto] Un pallino solo colorato non soddisfa 1.4.1; un pallino più una forma o una parola sì. Il 3:1 della 1.4.11 riguarda il contrasto del pallino/icona con lo sfondo, non la differenza fra gli stati tra loro. Un indicatore solo colore fuori da 1.4.1 non è nemmeno un «fallimento tecnico» della 1.4.11, che non si pronuncia sul significato del colore.
+
+**Daltonismo.** Birch J., «Worldwide prevalence of red-green color deficiency», JOSA A 29(3), 313-320, 2012, doi 10.1364/JOSAA.29.000313 [letto: opg.optica.org/abstract.cfm?URI=josaa-29-3-313]. Dall'abstract: circa l'8% degli uomini di origine europea; 4%-6,5% degli uomini cinesi e giapponesi. Nelle tabelle delle indagini europee gli uomini stanno quasi tutti fra 7,8% e 9% [letto, riassunto del fetch]. Le donne (circa 0,4%) e il dato africano [seconda mano]: l'abstract dice che l'africano è in crescita ma senza percentuale. La pagina PubMed 22472762 non è stata letta (muro di cookie). Medical News Today e Wikipedia non usati come fonte.
+
+Conclusione per la decisione 103 [dedotto]: un esito dato solo dal colore non regge né la 1.4.1 né la lettura di circa 8 uomini su 100 europei; serve forma o parola accanto al colore. Verificare il manuale SHOTPlus o un'app reale prima di copiare una convenzione di settore: non l'ho trovata.
