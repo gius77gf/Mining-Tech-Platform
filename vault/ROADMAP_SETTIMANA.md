@@ -5094,6 +5094,10 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-31` letto: 351 a posto, 1 da guardare, nessun difetto del prodotto** *(16/12)*
+  Attesta `3117fcae`, 2h46, arrivato in fondo; nessuna riga «non ho guardato». L'unico KO (il lettore della nuvola
+  grande, 468 ms contro 463) era la soglia del banco, corretta nella riga qui sotto. Lanciato `giro-genesi-32`
+  `--solo=genesi-` su `ac6491ec`: la prima misura del Progetto 2D largo e dei banchi nuovi di oggi.
 - [x] **Genesi — il banco del lettore della nuvola grande accusava il prodotto per una soglia scelta a occhio** *(16/12)*
   `genesi-visore-lettore` ha dato l'unico KO del giro 31 (a metà): blocco più lungo 468 ms contro una soglia di 463 —
   «un terzo della lettura in node». Riletto: anche col lavoratore la pagina fa un blocco suo, la costruzione della
