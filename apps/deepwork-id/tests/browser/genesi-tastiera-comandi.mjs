@@ -33,6 +33,10 @@ const DIFETTI = [
     '<label class="btn" id="carica">Carica 3D<input type="file" id="file" accept=".ply,.xyz,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none"></label>'],
   ["apps/genesi/genesi.html", '<div class="card" data-go="design" role="button" tabindex="0">', '<div class="card" data-go="design">'],
   ["apps/genesi/genesi.html", '<div class="card sim" data-go="sim" role="button" tabindex="0">', '<div class="card sim" data-go="sim">'],
+  /* le righe della scheda del Progetto 2D che si aprivano solo col clic */
+  ["apps/genesi/genesi.html", `+'" role="button" tabindex="0" aria-expanded="'+(SVOPEN.has(r.lab)?'true':'false')+'">`, `+'">`],
+  /* i tasti della scena che ascoltavano su ogni schermo, e Spazio che non premeva il bottone col fuoco */
+  ["apps/genesi/genesi.html", `  if(!document.body.classList.contains('scr-sim')) return;\n  if(e.code==='Space' && e.target.closest && e.target.closest('button,a[href],[role="button"],summary')) return;\n`, ""],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -85,6 +89,25 @@ const fuoriDalTab = () => {
   }
   return { guardati, fuori };
 };
+/* la seconda domanda, che prende anche i gestori messi con addEventListener: chi mostra la MANINA del mouse (e non la
+   eredita dal genitore) deve stare dentro un comando raggiungibile col Tab */
+const conManina = (sel) => {
+  const R = sel ? document.querySelector(sel) : document.body; let guardati = 0; const fuori = [];
+  for (const e of R.querySelectorAll("*")) {
+    const rc = e.getBoundingClientRect(); if (rc.width < 2 || rc.height < 2) continue;
+    const c = getComputedStyle(e); if (c.visibility === "hidden" || c.cursor !== "pointer") continue;
+    if (e.parentElement && getComputedStyle(e.parentElement).cursor === "pointer") continue;
+    guardati++;
+    let a = e, dentro = false;
+    while (a && a !== document.body) { if (a.matches("a[href],button,input,select,textarea,summary,label") || (a.tabIndex >= 0 && a.hasAttribute("tabindex"))) { dentro = true; break; } a = a.parentElement; }
+    if (e.querySelector("input,button,select")) dentro = true;
+    if (!dentro) fuori.push(`${e.tagName}${e.id ? "#" + e.id : ""}.${String(e.className).split(" ")[0]} «${(e.innerText || "").trim().replace(/\s+/g, " ").slice(0, 28)}»`);
+  }
+  return { guardati, fuori };
+};
+/* ⚠️ DICHIARATO: la barra del tempo del 3D si trascina col mouse e non si raggiunge col Tab — da tastiera la governano
+   ← e → (un ritardo fra fori per volta) e R, provati da `genesi-tasti-3d`. */
+const DICHIARATI = ["DIV#track."];
 const schermi = (pg) => pg.evaluate(() => document.body.className.split(" ").filter((c) => c.startsWith("scr-")).join(","));
 
 console.log(`\n════════ Genesi: ogni comando che si clicca si raggiunge anche con la tastiera${CONTROPROVA ? " · controprova" : ""} ════════`);
@@ -122,14 +145,75 @@ else {
   }
 }
 
+if (pronta) {
+  /* 1. la manina, schermo per schermo */
+  for (const s of ["home", "design", "sim"]) {
+    await pg.click(`#bottomnav button[data-scr="${s}"]`).catch(() => {}); await pg.waitForTimeout(800);
+    const r = await pg.evaluate(conManina, null);
+    const veri = r.fuori.filter((x) => !DICHIARATI.some((d) => x.startsWith(d)));
+    dice(veri.length === 0 && r.guardati > 0, `Genesi · ${s}: ${r.guardati} elementi con la manina del mouse, nessuno fuori dal Tab${r.fuori.length > veri.length ? ` (dichiarata: la barra del tempo, governata da ← →)` : ""}`, veri.join(" · ") || "zero elementi guardati");
+  }
+  /* 2. le righe della scheda del Progetto 2D */
+  await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(800);
+  const nRighe = await pg.evaluate(() => document.querySelectorAll("#d2-scheda .sv-row").length);
+  const viste = new Set();
+  for (let i = 0; i < 260 && viste.size < nRighe; i++) { await pg.keyboard.press("Tab"); const l = await pg.evaluate(() => document.activeElement && document.activeElement.classList.contains("sv-row") ? document.activeElement.dataset.lab : null); if (l) viste.add(l); }
+  dice(nRighe > 0 && viste.size === nRighe, `⛔ le ${nRighe} righe della scheda del Progetto 2D si raggiungono tutte col Tab (${viste.size})`, `${viste.size} su ${nRighe}`);
+  await pg.focus("#d2-scheda .sv-row").catch(() => {});
+  const riga = () => pg.evaluate(() => { const r = document.querySelector("#d2-scheda .sv-row"); return { fuoco: document.activeElement === r, aperta: r.classList.contains("open"), aria: r.getAttribute("aria-expanded"), why: getComputedStyle(r.querySelector(".sv-why")).display }; });
+  const r0 = await riga(); await pg.keyboard.press("Enter"); await pg.waitForTimeout(200);
+  const r1 = await riga(); await pg.keyboard.press(" "); await pg.waitForTimeout(200);
+  const r2 = await riga();
+  dice(r0.fuoco && !r0.aperta && r1.aperta && r1.aria === "true" && r1.why === "block" && !r2.aperta && r2.aria === "false",
+    `⛔ Invio apre la spiegazione di una riga (e lo dice: aria-expanded), Spazio la richiude`, JSON.stringify([r0, r1, r2]));
+  /* 3. Spazio: nel Progetto 2D non fa partire la volata nascosta; nel 3D, sul bottone di una camera, preme la camera */
+  const play = () => pg.evaluate(() => document.getElementById("play").textContent);
+  const fermo = await play();
+  const bott = await pg.evaluate(() => { const b = [...document.querySelectorAll("#scr-design button")].find((x) => x.offsetParent && x.id === "d2-mat"); return b ? b.id : null; });
+  if (bott) { await pg.focus("#" + bott); await pg.keyboard.press(" "); await pg.waitForTimeout(400); }
+  const dopo2D = await play();
+  await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+  dice(bott && fermo === "▶" && dopo2D === "▶", `⛔ nel Progetto 2D Spazio su un bottone non fa partire la volata nascosta (${fermo} → ${dopo2D})`, `bottone: ${bott}`);
+  await pg.click('#bottomnav button[data-scr="sim"]'); await pg.waitForTimeout(900);
+  await pg.evaluate(() => { if (document.getElementById("play").textContent !== "▶") document.getElementById("play").click(); });
+  const camere = () => pg.evaluate(() => [...document.querySelectorAll("[data-cam]")].findIndex((x) => x.classList.contains("on")));
+  await pg.evaluate(() => document.querySelector('[data-cam="0"]').click()); await pg.waitForTimeout(300);
+  await pg.focus('[data-cam="2"]'); const c0 = await camere(); await pg.keyboard.press(" "); await pg.waitForTimeout(500);
+  const c1 = await camere(), p1 = await play();
+  dice(c0 === 0 && c1 === 2 && p1 === "▶", `⛔ nel 3D Spazio sul bottone «camera 3» preme la camera e non avvia la volata (camera ${c0 + 1} → ${c1 + 1}, «${p1}»)`, JSON.stringify({ c0, c1, p1 }));
+  /* 4. le finestre */
+  await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(800);
+  const esiti = [];
+  for (const [apri, m] of [["cmpShow", "cmpModal"], ["riconOpen", "riconModal"], ["sigOpen", "sigModal"], ["fotoOpen", "fotoModal"], ["sitoOpen", "sitoModal"], ["sentOpen", "sentModal"]]) {
+    const aperta = await pg.evaluate(([a, mm]) => { const e = document.getElementById(a); if (!e) return false; e.click(); return getComputedStyle(document.getElementById(mm)).display !== "none"; }, [apri, m]);
+    await pg.waitForTimeout(600);
+    const r = aperta ? await pg.evaluate(conManina, "#" + m) : { guardati: 0, fuori: ["non aperta"] };
+    esiti.push(`${m} ${r.guardati}${r.fuori.length ? " ✗ " + r.fuori.join(", ") : ""}`);
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
+    await pg.evaluate((mm) => { document.getElementById(mm).style.display = "none"; }, m);
+  }
+  dice(esiti.every((x) => !x.includes("✗") && !/ 0$/.test(x)), `le sei finestre del Progetto 2D: nessun elemento con la manina fuori dal Tab (${esiti.join(" · ")})`, esiti.join(" · "));
+}
+
 const v = await b.newPage({ viewport: { width: 1280, height: 900 } });
 v.on("pageerror", (e) => errori.push("visore: " + e.message));
+/* ⚠️ l'ascolto della scelta del file si accende SUBITO: accendendolo solo al momento di premere Invio, il browser
+   poteva aprire la scelta prima che Playwright la intercettasse — una volta su quattro, misurato, con la macchina carica */
+const scelte = []; v.on("filechooser", (fc) => scelte.push(fc));
 await v.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "load" }); await v.waitForTimeout(1200);
+/* ⚠️ LA PRECONDIZIONE: il programma del visore è un modulo che importa three.js, e con la macchina carica (un giro che
+   gira accanto) non è ancora partito dopo 1,2 s — allora «Carica 3D» non ha il suo gestore e Invio non apre niente.
+   Misurato: una volta su tre. Si aspetta il gestore (sul bottone vero o, nella controprova, sul campo); se non arriva,
+   NON MISURATO invece di un'accusa. */
+const visorePronto = await v.waitForFunction(() => { const c = document.getElementById("carica"), f = document.getElementById("file");
+  return (c && typeof c.onclick === "function") || (c && c.tagName === "LABEL" && f && !!document.getElementById("info")); }, null, { timeout: 20000 }).then(() => true, () => false);
+if (!visorePronto) nonMisurati.push("il programma del visore non è partito in 20 s: «Carica 3D» senza gestore");
 const vuoto = await v.evaluate(fuoriDalTab);
 dice(vuoto.fuori.length === 0 && vuoto.guardati > 0, `visore vuoto: ${vuoto.guardati} comandi cliccabili visibili, nessuno fuori dal Tab`, vuoto.fuori.join(" · ") || "zero comandi guardati");
 let suCarica = false;
 for (let i = 0; i < 6 && !suCarica; i++) { await v.keyboard.press("Tab"); suCarica = await v.evaluate(() => { const e = document.activeElement; return !!e && e !== document.body && e.children.length === 0 && /carica 3d/i.test(e.textContent || ""); }); }
-const scelta = suCarica ? await Promise.all([v.waitForEvent("filechooser", { timeout: 3000 }).then(() => true, () => false), v.keyboard.press("Enter")]).then(([x]) => x) : false;
+let scelta = false;
+if (suCarica) { const prima = scelte.length; await v.keyboard.press("Enter"); for (let i = 0; i < 50 && !scelta; i++) { scelta = scelte.length > prima; if (!scelta) await v.waitForTimeout(100); } }
 dice(suCarica && scelta, `⛔ nel visore il Tab arriva a «Carica 3D» e Invio apre la scelta del file`, `raggiunto: ${suCarica}, scelta aperta: ${scelta}`);
 const F = join(tmpdir(), `genesi-tastiera-${process.pid}.xyz`);
 writeFileSync(F, Array.from({ length: 200 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n"));
@@ -141,14 +225,15 @@ dice(carico.fuori.length === 0 && carico.guardati > 0, `visore con una nuvola: $
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 9;
+const ATTESE = 17;
 console.log(`\nRisultato tastiera sui comandi di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  /* cadono: lo schermo Home (le schede fuori dal Tab), le due schede da tastiera, il visore vuoto, il Tab su «Carica 3D», il visore carico */
-  const buona = colpiti.size === DIFETTI.length && ko >= 5 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 5 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  /* cadono: lo schermo Home (le schede fuori dal Tab), le due schede da tastiera, il visore vuoto, il Tab su «Carica 3D», il visore carico; e dal
+     secondo giro la manina su Home e 2D, le righe (raggiunte e aperte), Spazio nel 2D e sulla camera */
+  const buona = colpiti.size === DIFETTI.length && ko >= 10 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 10 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

@@ -847,6 +847,7 @@ body.scr-sim #tl{bottom:80px}
 .sv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px}
 .sv-row{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.015);border:1px solid var(--line);border-radius:11px;padding:9px 10px;cursor:pointer;transition:border-color .16s,background .16s}
 .sv-row:hover{border-color:rgba(255,213,79,.32);background:rgba(255,255,255,.03)}
+.sv-row:focus-visible{outline:2px solid var(--cu);outline-offset:2px;border-color:rgba(255,213,79,.32)}
 .sv-chev{flex:none;margin-left:auto;margin-top:4px;color:var(--mut2);font-size:9px;transition:transform .18s}
 .sv-row.open .sv-chev{transform:rotate(180deg);color:var(--cu)}
 .sv-dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px;box-shadow:0 0 8px currentColor}
@@ -3855,7 +3856,13 @@ document.querySelectorAll('[data-cam]').forEach((b,k)=> b.onclick = ()=>applyCam
 
 /* ============ tastiera ============ */
 addEventListener('keydown', e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
+  /* ⏱️ 16/12 — i tasti della scena valgono SOLO sullo schermo 3D. Prima ascoltavano ovunque: nel Progetto 2D, premendo
+     Spazio su un bottone, partiva la volata nascosta dietro (con gli scoppi), e «1»–«4» cambiavano una camera che
+     nessuno vedeva. E Spazio su un comando lo PREME, come ogni bottone: sullo schermo 3D, col fuoco su «camera 3»,
+     partiva la volata invece della camera. Col fuoco su ▶ il risultato non cambia (il bottone è lui). */
+  if(!document.body.classList.contains('scr-sim')) return;
+  if(e.code==='Space' && e.target.closest && e.target.closest('button,a[href],[role="button"],summary')) return;
   /* ⏱️ 09/12 — con una finestra sopra la scena i tasti della scena tacciono: con la «Misura dalla foto» aperta, uno
      spazio faceva partire lo sparo dietro, e «1»–«4» cambiavano camera senza che nessuno la vedesse */
   if(_finestraSopraLaScena()) return;
@@ -8389,10 +8396,22 @@ const SVOPEN=new Set();
     const tg=e.target.closest('.sv-tempi');
     if(tg){ scegliFinestraDelGrafico(tg, e.clientX); return; }   // 03/12: il tocco sul grafico è per i fori, non per la riga   // 03/12: non apre né chiude la riga — il tocco era per il foro
     const row=e.target.closest('.sv-row'); if(!row) return;
+    apriChiudiRiga(row);
+  });
+  /* 16/12: le righe si aprivano solo col clic — col Tab non si raggiungevano, e la spiegazione di ogni numero restava
+     chiusa per chi lavora da tastiera. Ora sono bottoni (role, tabindex, aria-expanded) e Invio o Spazio le aprono. Solo
+     sulla riga stessa: Invio su un bottone «foro N» dentro la riga resta quello del bottone. */
+  el.addEventListener('keydown',e=>{
+    if(!(e.key==='Enter'||e.key===' ')) return;
+    if(!e.target.classList || !e.target.classList.contains('sv-row')) return;
+    e.preventDefault(); apriChiudiRiga(e.target);
+  });
+  function apriChiudiRiga(row){
     const lab=row.getAttribute('data-lab')||'';
     if(SVOPEN.has(lab)){ SVOPEN.delete(lab); row.classList.remove('open'); }
     else { SVOPEN.add(lab); row.classList.add('open'); }
-  });
+    row.setAttribute('aria-expanded', SVOPEN.has(lab)?'true':'false');
+  }
 })();
 /* 03/12 — DALLA SCHEDA AL FORO. Le righe che nominano dei fori («fori 3–4», «foro 7: non entra») li danno anche come
    bottoni: toccarne uno lo sceglie sulla pianta come un clic sul foro, apre la sua scheda e porta la tela in vista.
@@ -9257,7 +9276,7 @@ function renderScheda2D(){
   { const _sch=$('d2-scheda'), _larghezzaTempi=Math.max(320, Math.floor(((_sch && _sch.clientWidth) || 380) - 118));   // la colonna del testo nella riga aperta: la scheda meno 118 px (margini della scheda, bordo e spazi della riga, pallino, freccia — misurati il 03/12: 560→442 e 320→202)
     const _rm=rows.find(x=>x.lab==='MIC (carica/ritardo)'), _g=_rm ? diagrammaTempiPerFoglio(D2.holes, D2.kg, { larghezza:_larghezzaTempi }) : '';
     if(_g) _rm.why+='<div class="sv-tempi">'+_g+'<div class="sv-tempi-n">Tocca vicino a una barra per scegliere i suoi fori sulla pianta.</div></div>'; }
-  const rowsHtml=rows.map(r=>'<div class="sv-row'+(SVOPEN.has(r.lab)?' open':'')+'" data-lab="'+r.lab.replace(/"/g,'&quot;')+'"><span class="sv-dot '+r.cls+'"'+(esitoSchedaAParole(r.cls)?' role="img" aria-label="'+esitoSchedaAParole(r.cls)+'"':'')+'></span><div class="sv-tx"><div class="sv-lab">'+r.lab+'</div><div class="sv-val">'+r.valStr+'</div><div class="sv-why">'+r.why+'</div></div><span class="sv-chev">▼</span></div>').join('');
+  const rowsHtml=rows.map(r=>'<div class="sv-row'+(SVOPEN.has(r.lab)?' open':'')+'" data-lab="'+r.lab.replace(/"/g,'&quot;')+'" role="button" tabindex="0" aria-expanded="'+(SVOPEN.has(r.lab)?'true':'false')+'"><span class="sv-dot '+r.cls+'"'+(esitoSchedaAParole(r.cls)?' role="img" aria-label="'+esitoSchedaAParole(r.cls)+'"':'')+'></span><div class="sv-tx"><div class="sv-lab">'+r.lab+'</div><div class="sv-val">'+r.valStr+'</div><div class="sv-why">'+r.why+'</div></div><span class="sv-chev">▼</span></div>').join('');
   /* G45 (14/09, da docs/RICERCA_CONTINUA_GENESI.md, "Controlli automatici
      di validazione"): un verdetto di SINTESI sopra le decine di badge della
      scheda, la forma (a) già scelta in vault/ROADMAP_SETTIMANA.md.

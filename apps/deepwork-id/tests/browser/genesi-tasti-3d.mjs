@@ -26,9 +26,11 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   /* ⏱️ 09/12 riancorata: fra la guardia sui campi e lo spazio è entrata quella sulle finestre sopra la scena; il
-     difetto resta lo stesso — togliere la guardia sui campi, così scrivere uno spazio in un campo fa partire lo sparo */
-  [PAGINA, `  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
-  /* ⏱️ 09/12 — con una finestra sopra la scena`, `  /* ⏱️ 09/12 — con una finestra sopra la scena`],
+     difetto resta lo stesso — togliere la guardia sui campi, così scrivere uno spazio in un campo fa partire lo sparo.
+     ⏱️ 16/12 riancorata di nuovo, sul solo inizio della guardia (la riga ha preso anche TEXTAREA, e dopo di lei sono
+     entrate le guardie sullo schermo 3D): `false&&` spegne la parte sui campi INPUT — quella che la prova usa — e il
+     pezzo cercato esiste uguale prima e dopo il 16/12, così un giro partito prima non trova un'iniezione scaduta */
+  [PAGINA, `if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'`, `if(false&&e.target.tagName==='INPUT'||e.target.tagName==='SELECT'`],
   [PAGINA, `else if(e.key==='ArrowRight'){ setPlaying(false); setSimT(simT+P.ritardo, true); }`, `else if(e.key==='ArrowRight'){ setPlaying(false); setSimT(simT+1, true); }`],
 ];
 

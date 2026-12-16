@@ -5054,6 +5054,24 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — Spazio faceva partire lo sparo nascosto dal Progetto 2D; e le 29 righe della scheda ora si aprono da tastiera** *(16/12)*
+  Allargando la domanda della tastiera agli elementi con la **manina del mouse** (che prende anche i gestori messi con
+  `addEventListener`, che il primo banco dichiarava di non vedere) sono usciti due difetti veri, tutt'e due di prima:
+  1. **Spazio e i tasti della scena ascoltavano su OGNI schermo.** Nel Progetto 2D, premendo Spazio su un bottone,
+     partiva la volata nascosta dietro — con gli scoppi — e «1»–«4» cambiavano una camera che nessuno vedeva. E sullo
+     schermo 3D Spazio sul bottone «camera 3» faceva partire la volata invece di premere la camera. Ora i tasti della
+     scena valgono solo sul 3D, e Spazio su un comando lo preme (col fuoco su ▶ il risultato è lo stesso di prima);
+     anche un `<textarea>` è un campo in cui si scrive.
+  2. **Le 29 righe della scheda del Progetto 2D** (S/B, flyrock, PPV, MIC…) si aprivano solo col clic: la spiegazione
+     di ogni numero era chiusa per chi lavora da tastiera. Ora sono bottoni con `aria-expanded`, Invio e Spazio le
+     aprono e le chiudono, e il fuoco si vede (guardato nello scatto).
+  Le sei finestre del Progetto 2D erano già a posto (il fuoco vi resta dentro dal 10/12; nessun elemento con la
+  manina fuori dal Tab). Dichiarata per nome: la barra del tempo del 3D, governata da ← → e R.
+  Il banco `genesi-tastiera-comandi` passa da 9 a **17** prove, stabile su **5 passate su 5** dopo aver tolto due
+  intermittenze SUE (Invio premuto prima che il programma del visore fosse partito; l'ascolto della scelta del file
+  acceso troppo tardi): la controprova, con cinque forme vecchie rimesse, fa cadere **12** righe. `genesi-tasti-3d`
+  riancorata in un punto che esiste prima e dopo il 16/12 (provata sulle due versioni: il giro in corso misura il
+  commit vecchio). Funzioni nella pagina di Genesi 184 → **185**.
 - [x] **Genesi — tre comandi che si potevano solo cliccare ora si usano anche da tastiera** *(16/12)*
   Girando il visore col solo Tab, «Carica 3D» non arrivava mai: era un `<label>` attorno al campo del file nascosto,
   e un `<label>` non entra nell'ordine del Tab — chi lavora da tastiera non poteva aprire un file. Cercando la stessa
