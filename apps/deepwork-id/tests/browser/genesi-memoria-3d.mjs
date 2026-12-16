@@ -84,6 +84,19 @@ const scadenza = Date.now() + 30000;
 while (await pg.evaluate(() => !!document.getElementById("splash")) && Date.now() < scadenza) await pg.waitForTimeout(300);
 await pg.waitForTimeout(500);
 await pg.click('#bottomnav button[data-scr="sim"]'); await pg.waitForTimeout(2500);
+/* ⚠️ 16/12 — LA PRECONDIZIONE: un buffer grafico nasce quando la scena si DISEGNA, non quando la si costruisce. Nel giro
+   del 16/12, sotto carico, il tocco sul 3D era arrivato prima che l'app fosse pronta: «prima» contava 12 buffer (la
+   scena non disegnata) e «dopo» 287, e il banco accusava una perdita di 275. Si aspetta lo schermo 3D e una scena con i
+   suoi buffer (al più 20 s, ritoccando il 3D); se non arrivano, nessun verdetto. */
+let pronta3d = false;
+for (let i = 0; i < 40 && !pronta3d; i++) {
+  pronta3d = await pg.evaluate(() => document.body.classList.contains("scr-sim") && window.__gl.buf > 50).catch(() => false);
+  if (!pronta3d) { if (i % 6 === 5) await pg.click('#bottomnav button[data-scr="sim"]').catch(() => {}); await pg.waitForTimeout(500); }
+}
+if (!pronta3d) {
+  console.log(`\n⚠️ NON MISURATO: dopo 20 s lo schermo 3D non è disegnato (buffer ${await pg.evaluate(() => window.__gl.buf).catch(() => "?")}): nessun verdetto.`);
+  await b.close(); srv.close(); process.exit(2);
+}
 /* ⚠️ la memoria del programma si legge dal protocollo di debug DOPO una raccolta forzata: `performance.memory` di Chromium
    senza un'opzione apposita è approssimato e aggiornato di rado — misurato: fermo a 19,3 MB per sessanta ricostruzioni
    in una sonda, e ballerino di 6–27 MB fra due giri identici in un'altra. Un numero che non si muove non è una misura. */

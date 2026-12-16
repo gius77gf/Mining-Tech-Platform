@@ -5054,6 +5054,18 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — `giro-genesi-27` letto: 325 a posto, 3 da guardare, nessun difetto del prodotto** *(16/12)*
+  Il giro (commit `94693391`, 2h34, arrivato in fondo). I tre «da guardare»:
+  1. **`genesi-tastiera-comandi` e la sua controprova**: il banco, letto dalla cartella viva, faceva già le domande
+     delle correzioni committate DOPO la partenza del giro (immagini con nome, fisarmoniche, vista del visore), e le
+     faceva al prodotto di prima. È la trappola scritta nelle regole («un banco migliorato a metà giro accusa il
+     prodotto di ieri»): sul commit attuale passa 22/22;
+  2. **`genesi-memoria-3d`: «si stanno contando davvero i buffer (12)»** e la perdita di 275 che ne seguiva. La misura
+     «prima» era stata presa con la scena non ancora DISEGNATA (un buffer nasce al disegno): sotto carico il tocco sul
+     3D era arrivato prima che l'app fosse pronta. Da solo passa 2 su 2 (287 → 287). Ora il banco aspetta lo schermo 3D
+     con la scena disegnata (al più 20 s) e, se non arriva, dichiara **NON MISURATO** — provato nei due versi (senza
+     mai aprire il 3D: «non misurato», uscita 2; controprova della perdita: cade ancora).
+  ⏭️ `giro-genesi-28` su HEAD, con i banchi nuovi di oggi dentro l'elenco.
 - [x] **Genesi — il suono degli scoppi spento resta spento** *(16/12)*
   La casella «Boato + scossa camera» del 3D tornava accesa a ogni apertura: chi la spegne in ufficio doveva
   rispegnerla ogni volta. Ora la scelta si ricorda sul dispositivo (`genesiSuono`); senza una scelta salvata resta
