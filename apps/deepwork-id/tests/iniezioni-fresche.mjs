@@ -173,18 +173,43 @@ const coppieDi = (v, chiave) => {
 
 let totali = 0, conFile = 0, senzaFile = 0;
 const banchiConTerzo = new Set();
+/* dove si chiude la parentesi aperta in `i` (indice del carattere DOPO la chiusa), saltando stringhe, template e commenti;
+   -1 se non si chiude. Basta per le tabelle dei banchi: niente regex letterali con parentesi dentro. */
+export function chiusuraDi(src, i) {
+  const apre = src[i], chiude = apre === "[" ? "]" : apre === "{" ? "}" : null; if (!chiude) return -1;
+  let prof = 0;
+  for (let k = i; k < src.length; k++) {
+    const c = src[k];
+    if (c === "/" && src[k + 1] === "/") { const e = src.indexOf("\n", k); if (e < 0) return -1; k = e; continue; }
+    if (c === "/" && src[k + 1] === "*") { const e = src.indexOf("*/", k + 2); if (e < 0) return -1; k = e + 1; continue; }
+    if (c === '"' || c === "'" || c === "`") { for (k++; k < src.length && src[k] !== c; k++) if (src[k] === "\\") k++; continue; }
+    if (c === "[" || c === "{" || c === "(") prof++;
+    else if (c === "]" || c === "}" || c === ")") { prof--; if (prof === 0) return k + 1; }
+  }
+  return -1;
+}
 const scadute = [], illeggibili = [], tabelle = [], fuoriVocabolario = [], fuoriPosto = [];
+let derivate = 0;   // tabelle fatte di altre tabelle (vedi sotto): contate, non controllate due volte
 const testiPer = Object.fromEntries(SORGENTI.map((p, i) => [p, testi[i]]));
 const banchiVisti = new Set();
 for (const f of readdirSync(BANCHI).filter((x) => x.endsWith(".mjs")).sort()) {
   const src = readFileSync(join(BANCHI, f), "utf8");
   for (const m of src.matchAll(/^const ([A-Z_][A-Z0-9_]*)\s*=\s*([[{])/gm)) {
-    const [, nome, apre] = m;
-    const fine = src.indexOf(apre === "[" ? "\n];" : "\n};", m.index);
-    if (fine < 0) continue;
+    const [, nome] = m;
+    /* ⛔ 16/12 — LA TABELLA FINISCE DOVE SI CHIUDE LA SUA PARENTESI, non al primo «\n];». Prima si cercava la chiusura
+       su una riga a sé, e una tabella chiusa in fondo all'ultima riga (`…"]];`) dava -1 ed era SALTATA IN SILENZIO —
+       né controllata né contata fra le illeggibili. Misurato: 20 tabelle col nome giusto in 20 banchi, e dentro una ci
+       stava un aggancio davvero scaduto (`genesi-colonna-esiti`, la regola dei riquadri allargata la mattina stessa). */
+    const fine = chiusuraDi(src, m.index + m[0].length - 1) - 2;
+    if (fine < 0) { if (VOCABOLARIO.test(nome)) illeggibili.push(`${f} · ${nome} (parentesi che non si chiude)`); continue; }
     let val;
-    try { val = eval(costantiDi(src, m.index) + "\n(" + src.slice(m.index, fine + 2).replace(/^const [A-Z_][A-Z0-9_]*\s*=\s*/, "") + ")"); }
-    catch { if (VOCABOLARIO.test(nome)) illeggibili.push(`${f} · ${nome}`); continue; }
+    const corpo = src.slice(m.index, fine + 2).replace(/^const [A-Z_][A-Z0-9_]*\s*=\s*/, "");
+    /* una tabella VUOTA (`= []`, si riempie mentre il banco gira) non ha niente da controllare da ferma; una DERIVATA
+       (`[...DIFETTI_PAGINA.map(…), …]`) è fatta di tabelle che si controllano per conto loro */
+    if (/^\[\s*\]$/.test(corpo.trim())) continue;
+    try { val = eval(costantiDi(src, m.index) + "\n(" + corpo + ")"); }
+    catch { if (/\.\.\.\s*(DIFETT|INIEZION|GUARDIE)\w*/.test(corpo)) { derivate++; continue; }
+      if (VOCABOLARIO.test(nome)) illeggibili.push(`${f} · ${nome}`); continue; }
     const coppie = coppieDi(val);
     if (!coppie || !coppie.length) { if (VOCABOLARIO.test(nome)) illeggibili.push(`${f} · ${nome} (forma non riconosciuta)`); continue; }
     if (!VOCABOLARIO.test(nome)) { fuoriVocabolario.push([f, nome, coppie.length]); continue; }
@@ -275,6 +300,17 @@ const dice = (ok, testo, extra) => {
 };
 
 console.log("\n════════ le iniezioni delle controprove sono ancora sul bersaglio? ════════");
+/* il righello della chiusura (16/12), sui punti che lo ingannerebbero: la tabella chiusa sull'ultima riga, una «]» dentro
+   una stringa, un commento con una parentesi, un template */
+{ const prova = (src) => { const i = src.indexOf("["); const k = chiusuraDi(src, i); return k < 0 ? null : src.slice(i, k); };
+  const casi = [
+    ['const DIFETTI = [["a", "b"]];\nconst X = [1];', '[["a", "b"]]'],
+    ['const DIFETTI = [["a]", "b"]];', '[["a]", "b"]]'],
+    ['const DIFETTI = [ // un commento con ]\n  ["a", "b"],\n];', '[ // un commento con ]\n  ["a", "b"],\n]'],
+    ['const DIFETTI = [[`x ${"]"}`, "b"]];', '[[`x ${"]"}`, "b"]]'],
+    ['const DIFETTI = [["a", "b"]', null]];
+  const sbagli = casi.filter(([src, atteso]) => prova(src) !== atteso).map(([src]) => src.slice(0, 40));
+  dice(sbagli.length === 0, `il righello trova la chiusura vera della tabella (${casi.length - sbagli.length} casi su ${casi.length}, anche chiusa sull'ultima riga)`, sbagli.join(" · ")); }
 dice(scadute.length === 0,
   "ogni iniezione trova ancora il suo pezzo nel codice",
   scadute.length ? scadute.map(([f, n, c]) => `\n      ${f} · ${n} cerca ${JSON.stringify(c.slice(0, 90))}`).join("") : "");

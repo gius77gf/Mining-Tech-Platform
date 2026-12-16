@@ -5073,6 +5073,17 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [x] **Controllo delle iniezioni: venti tabelle di controprova erano invisibili, e una era scaduta per colpa mia** *(16/12)*
+  `iniezioni-fresche` cercava la fine di una tabella su una riga a sé (`\n];`): una tabella chiusa in fondo all'ultima
+  riga (`…"]];`) dava -1 ed era **saltata in silenzio**, né controllata né contata fra le illeggibili. Misurato: **20
+  tabelle in 20 banchi**, otto scritte da me oggi. Dentro una ce n'era una davvero scaduta: l'aggancio di
+  `genesi-colonna-esiti` citava la regola CSS dei riquadri com'era prima che la mattina ci aggiungessi
+  `#d2-xml-import-esito` — la sua controprova non mordeva più e il controllo diceva «tutte sul bersaglio». E la passata
+  sana di quel banco sarebbe caduta nel giro 31, perché pretendeva **esattamente 5** riquadri mentre l'elenco si deriva
+  dalla pagina e da quella mattina sono 6 (tutti allineati: il prodotto era a posto). Corretti: il controllo chiude la
+  tabella dove si chiude la parentesi (saltando stringhe, template e commenti; 5 casi di prova), riconosce le tabelle
+  vuote e quelle derivate da altre; l'aggancio e il conteggio di `genesi-colonna-esiti` (valgono sia per il commit del
+  giro 31 sia per il disco). Ora: **1295 iniezioni su 1295 sul bersaglio, 326 tabelle** (prima 1265 e 307).
 - [x] **Giri del browser di Genesi del 16/12, letti con `leggi-giro`** *(16/12)*
   Giro 29 su `055e86e5`: 338 banchi a posto, **0 KO veri**, 0 righe «non ho guardato». Giro 30 su `470f3d90` (con i
   banchi nuovi del mattino: fronte 3D in UTM, campi XML illeggibili, file di volata rovinato esteso): **342 a posto, 0
@@ -10709,6 +10720,13 @@ numero scritto dove non era stato misurato niente**.*
       Resta fuori la modellazione del fronte nella scena 3D, che sul
       telefono non c'è. E7 resta aperta per ciò che NON è una
       misura di bordo o di dito: l'aspetto delle parti 2D accanto al core.*
+      ⏱️ *16/12 sera — la LARGHEZZA su schermo largo, misurata accanto al core: il core da 768 px in su porta i suoi
+      contenuti a 860 px, il Progetto 2D restava una colonna da telefono di 560 px anche su un tablet in orizzontale
+      (lati vuoti, pianta piccola sotto i parametri). Ora da 768 px i contenitori del 2D vanno a 860 e la griglia dei
+      campi si ferma a 4 colonne (a 6 «Errore al colletto (m)» andava a capo e la tendina del decking si tagliava).
+      La tela ha una risoluzione propria di 960×600 e i tocchi sono in proporzione: niente sfocato, niente tocchi
+      spostati. Scatti a 800, 1024 e 1280 guardati; nessun comando fuori, nessuna etichetta nuova su due righe.
+      `genesi-colonna-progetto` legge adesso la colonna dalla pagina invece di scriverla (560 → 560 o 860).*
 - [ ] **E8.** Verifica finale: le sette pagine affiancate devono sembrare la
       stessa famiglia.
       ✅ **La METÀ misurabile è chiusa l'09/08 ed è dentro il giro**:

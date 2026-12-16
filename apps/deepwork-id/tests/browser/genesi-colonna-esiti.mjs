@@ -28,7 +28,9 @@ const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const PAGINA = "apps/genesi/genesi.html";
-const DIFETTI = [[PAGINA, "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}", "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}"],
+/* ⏱️ 16/12: l'aggancio porta anche `#d2-xml-import-esito`, aggiunto alla regola la mattina stessa — fino a sera la
+   controprova non mordeva più, e `iniezioni-fresche` non lo vedeva perché questa tabella si chiude sull'ultima riga. */
+const DIFETTI = [[PAGINA, "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito,#d2-xml-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}", "#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}"],
   // l'unità di nuovo nella cella della carica, e le celle libere di andare a capo: la tabella di prima
   [PAGINA, "gfix(r.kg,1)+(r.superaCapacitaForo?' ⚠':'')", "gfix(r.kg,1)+' kg/foro'+(r.superaCapacitaForo?' ⚠':'')"],
   [PAGINA, ".cb-tab td{padding:2px 4px;white-space:nowrap}", ".cb-tab td{padding:2px 4px}"]];
@@ -77,7 +79,9 @@ for (const W of [320, 768, 1366]) {
     }
     return { ids, fuori, scheda: `${Math.round(s.left)}–${Math.round(s.right)}` };
   });
-  dice(r.ids.length === 5 && r.fuori.length === 0, `⛔ ${W} px: i ${r.ids.length} riquadri di risultato hanno i bordi della scheda (${r.scheda})`, JSON.stringify(r));
+  /* «almeno 5», non «5»: l'elenco si deriva dalla pagina, e il 16/12 è nato il sesto (`#d2-xml-import-esito`) — col numero
+     fisso il banco accusava sei riquadri tutti allineati */
+  dice(r.ids.length >= 5 && r.fuori.length === 0, `⛔ ${W} px: i ${r.ids.length} riquadri di risultato hanno i bordi della scheda (${r.scheda})`, JSON.stringify(r));
   // ── il confronto spalla: la tabella sta nel margine, e ogni numero resta su una riga
   await pg.evaluate(() => document.getElementById("btn-confronta-burden").click());
   const campo = await pg.waitForSelector("#modal-campo", { state: "visible", timeout: 8000 }).catch(() => null);

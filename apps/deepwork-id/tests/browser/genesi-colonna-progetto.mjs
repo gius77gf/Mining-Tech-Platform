@@ -177,8 +177,12 @@ await pg.waitForTimeout(300);
 await pg.click('#bottomnav button[data-scr="design"]');
 await pg.waitForTimeout(700);
 
-const MARGINE = 12, COLONNA = 560;
-const misura = () => pg.evaluate(({ MARGINE, COLONNA }) => {
+/* ⏱️ 16/12: la colonna NON è più un numero scritto qui. Da quel giorno, come il core, da 768 px in su il Progetto 2D si
+   allarga a 860 px: la colonna si legge dalla pagina (la larghezza massima del pannello dei parametri), e il banco
+   pretende che sia una colonna vera (fra 560 e 900 px) — così vale prima e dopo l'allargamento. */
+const MARGINE = 12;
+const misura = () => pg.evaluate(({ MARGINE }) => {
+  const COLONNA = parseFloat(getComputedStyle(document.getElementById("d2-ctrl")).maxWidth);
   const vw = window.innerWidth, S = document.getElementById("scr-design"); let n = 0; const bordo = [], larghi = [];
   const aperta = !!S && getComputedStyle(S).display !== "none";
   for (const e of (S ? S.querySelectorAll("button, input, select, textarea, a[href]") : [])) {
@@ -189,15 +193,15 @@ const misura = () => pg.evaluate(({ MARGINE, COLONNA }) => {
     if (r.left < MARGINE - 0.5 || r.right > vw - MARGINE + 0.5) bordo.push(`${nome} [${Math.round(r.left)} px a sinistra, ${Math.round(vw - r.right)} a destra]`);
     if (r.width > COLONNA + 0.5) larghi.push(`${nome} largo ${Math.round(r.width)} px`);
   }
-  return { aperta, n, bordo, larghi };
-}, { MARGINE, COLONNA });
+  return { aperta, n, bordo, larghi, COLONNA };
+}, { MARGINE });
 
 for (const w of [320, 430, 768, 1280]) {
   await pg.setViewportSize({ width: w, height: 900 }); await pg.waitForTimeout(400);
   const q = await misura();
   dice(q.aperta && q.n >= 60, `a ${w} px il Progetto 2D è aperto e i comandi misurati sono ${q.n} (almeno 60)`, q.n);
   dice(q.bordo.length === 0, `⛔ a ${w} px nessun comando sta a meno di ${MARGINE} px dai bordi dello schermo`, q.bordo.join(" · "));
-  dice(q.larghi.length === 0, `⛔ a ${w} px nessun comando è più largo della colonna (${COLONNA} px)`, q.larghi.join(" · "));
+  dice(q.COLONNA >= 560 && q.COLONNA <= 900 && q.larghi.length === 0, `⛔ a ${w} px nessun comando è più largo della colonna (${q.COLONNA} px, letta dalla pagina)`, q.larghi.join(" · ") || q.COLONNA);
 }
 
 /* i sette comandi che hanno fatto nascere il banco, detti per nome: stanno nella stessa colonna della scheda */

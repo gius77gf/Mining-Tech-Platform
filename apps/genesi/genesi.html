@@ -836,6 +836,19 @@ body.scr-sim #tl{bottom:80px}
    toccavano i due lati dello schermo, a 1280 px erano bottoni larghi 1280 px sotto una colonna
    di 560. Stanno nella stessa colonna di tutto il resto, con lo stesso margine. */
 #d2-altri{width:100%;max-width:560px;margin:8px auto 0;padding:0 14px}
+/* ⛔ 16/12 — SU SCHERMO LARGO IL PROGETTO 2D SI ALLARGA COME IL CORE. Il core, da 768 px in su, porta i suoi contenuti
+   a 860 px (`.hcontent,.fcontent,.sc,.apanel{max-width:860px}`); qui il 2D restava una colonna da telefono di 560 px
+   anche su un tablet in orizzontale o un computer, con i lati vuoti e la pianta piccola sotto i parametri. La tela ha
+   una risoluzione propria di 960×600 e i tocchi si calcolano in proporzione alla larghezza a schermo
+   (`d2EvtToCanvas`), quindi allargarla non la sfoca e non sposta i tocchi. Una regola sola, dopo tutte le altre. */
+@media(min-width:768px){
+  #d2-vista,#d2-canvas,#d2-ctrl,#d2-tools,#d2-strati,#d2-layers,#d2-insp,#d2-tabella,#d2-scheda,#d2-altri,
+  #d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito,#d2-xml-import-esito{max-width:860px}
+  /* e la griglia dei campi non si riempie fino a 6 colonne (misurato a 1024 px: «Errore al colletto (m)» andava a capo e
+     sfasava la riga, la tendina del decking si tagliava): colonne da almeno 180 px, cioè 4 a 860 px, come le griglie
+     più fitte del core (`.kpi-grid`) */
+  #scr-design .dc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
 #d2-altri .d2-ab{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 /* e i comandi centrati sopra (figli diretti della schermata) non superano la colonna: a 320 px
    «Confronta spalla (burden) per lo stesso obiettivo» arrivava a 4 px dai due bordi. Oltre la
