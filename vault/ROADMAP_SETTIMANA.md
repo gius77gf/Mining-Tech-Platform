@@ -5054,6 +5054,11 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — dentro le finestre: la foto della «Misura dalla foto» ha un nome** *(16/12)*
+  Aperte le sei finestre del Progetto 2D, l'unica immagine grande senza nome era la tela della foto del cumulo. Ora
+  `role="img"` con «Foto del cumulo con la scala e i blocchi tracciati: il risultato, in parole, è scritto qui sotto»
+  (sotto c'è davvero: x50, numero dei blocchi, blocchi tagliati dal bordo). Il giro delle finestre del banco
+  `genesi-tastiera-comandi` ora guarda anche le immagini; controprova con 10 forme vecchie (17 righe cadono).
 - [x] **Genesi — anche la vista 3D del visore del rilievo ha un nome** *(16/12)*
   La stessa domanda sul visore: la sua tela non aveva nome. Ora `role="img"` con «Vista 3D della nuvola o della mesh
   caricata, col riquadro del ritaglio: i numeri sono nel pannello». Banco `genesi-tastiera-comandi` a **21** prove,

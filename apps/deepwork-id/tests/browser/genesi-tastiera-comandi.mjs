@@ -40,6 +40,8 @@ const DIFETTI = [
   /* il numero del foro nella tabella senza un nome: premuto da tastiera, la tabella si ridisegna e il fuoco si perde */
   ["apps/genesi/genesi.html", `class="ft-num" id="ft-num-'+r.i+'" data-sel=`, `class="ft-num" data-sel=`],
   ["apps/genesi/genesi.html", `'<button type="button" id="ft-ord-'+c+'" data-ord="'`, `'<button type="button" data-ord="'`],
+  /* la tela della foto nella «Misura dalla foto» senza un nome */
+  ["apps/genesi/genesi.html", `<canvas id="fotoCan" role="img" aria-label="Foto del cumulo con la scala e i blocchi tracciati: il risultato, in parole, è scritto qui sotto." style=`, `<canvas id="fotoCan" style=`],
   /* la vista del visore senza un nome */
   ["apps/genesi/nuvola-poc.html", `<canvas id="c" role="img" aria-label="Vista 3D della nuvola o della mesh caricata, col riquadro del ritaglio: i numeri sono nel pannello.">`, `<canvas id="c">`],
   /* la pianta 2D senza un nome per chi usa un lettore di schermo */
@@ -212,11 +214,13 @@ if (pronta) {
     const aperta = await pg.evaluate(([a, mm]) => { const e = document.getElementById(a); if (!e) return false; e.click(); return getComputedStyle(document.getElementById(mm)).display !== "none"; }, [apri, m]);
     await pg.waitForTimeout(600);
     const r = aperta ? await pg.evaluate(conManina, "#" + m) : { guardati: 0, fuori: ["non aperta"] };
+    /* e le immagini dentro la finestra (la tela della foto): un nome, o nascoste ai lettori */
+    if (aperta) for (const x of await pg.evaluate((mm) => [...document.getElementById(mm).querySelectorAll("svg, canvas, img")].filter((e) => { const q = e.getBoundingClientRect(); return q.width >= 60 && q.height >= 40 && !(e.parentElement && e.parentElement.closest("svg")) && !e.closest('[aria-hidden="true"]') && !(e.getAttribute("aria-label") || e.getAttribute("alt") || "").trim(); }).map((e) => "immagine senza nome " + e.tagName + "#" + e.id), m)) r.fuori.push(x);
     esiti.push(`${m} ${r.guardati}${r.fuori.length ? " ✗ " + r.fuori.join(", ") : ""}`);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
     await pg.evaluate((mm) => { document.getElementById(mm).style.display = "none"; }, m);
   }
-  dice(esiti.every((x) => !x.includes("✗") && !/ 0$/.test(x)), `le sei finestre del Progetto 2D: nessun elemento con la manina fuori dal Tab (${esiti.join(" · ")})`, esiti.join(" · "));
+  dice(esiti.every((x) => !x.includes("✗") && !/ 0$/.test(x)), `le sei finestre del Progetto 2D: nessun elemento con la manina fuori dal Tab, nessuna immagine senza nome (${esiti.join(" · ")})`, esiti.join(" · "));
   /* 5. la tabella dei fori: da tastiera si sceglie un foro (Invio sul suo numero) e se ne aggiungono altri (Maiusc+Invio),
      e il fuoco resta sul numero premuto — la tabella si ridisegna, e prima il fuoco finiva sul corpo della pagina */
   const tabella = await pg.evaluate(() => { const b = [...document.querySelectorAll("button,summary")].find((x) => /tabella dei fori/i.test(x.textContent) && x.offsetParent); if (!b) return false; if (document.getElementById("ft-sec").classList.contains("closed")) b.click(); return true; });
