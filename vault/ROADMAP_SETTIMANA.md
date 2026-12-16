@@ -5024,6 +5024,14 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Genesi — due famiglie nuove guardate: un telefono in un'altra lingua, e la stampa del browser** *(16/12)*
+  **Lingua**: tutte le formattazioni di numeri e date di Genesi dichiarano l'italiano (`toLocaleString('it-IT')`, nove
+  punti in pagina, modulo e visore), nessun ordinamento dipende dalla lingua, e pagina, visore e foglio stampato
+  dichiarano `lang="it"` (un lettore di schermo li pronuncia in italiano). L'unico campo data è quello nativo, che il
+  telefono mostra nel suo formato e salva comunque giusto. Niente da correggere.
+  **Stampa (Ctrl+P) sulla schermata del progetto**: una pagina sola tagliata allo schermo, la barra in basso sopra i
+  campi, la pianta assente, i valori quasi invisibili su carta bianca. Il foglio giusto c'è («🖨 Report volata»): che
+  cosa debba stampare Ctrl+P è la **decisione 104**.
 - [x] **Il lettore del giro diceva «nessun commit tocca le superfici» se lanciato dalla cartella dei banchi** *(16/12)*
   Trovato leggendo il giro `giro-genesi-24`: «il branch è avanti di 1 commit, ma NESSUNO tocca le superfici misurate:
   i KO valgono ancora» — e quel commit aveva cambiato proprio la pagina di Genesi. `leggi-giro.mjs` contava i commit
