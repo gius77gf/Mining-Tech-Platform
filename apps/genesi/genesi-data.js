@@ -4437,6 +4437,15 @@ export function numeroDiFile(v, unita){
   const n = numIt(t);
   return Number.isFinite(n) ? n : null;
 }
+/* ⛔ 16/12 — UN CAMPO DEL FILE CHE C'È MA NON SI LEGGE. Importando una volata, un valore fuori dai limiti si diceva già
+   (10/12); uno SCRITTO MA ILLEGGIBILE no: «spalla_m: "tre"» faceva tenere la spalla di prima, e il messaggio diceva
+   solo «12 fori importati» (misurato rovinando un file vero). Un dato presente e illeggibile non è un dato assente:
+   chi importa deve sapere che il file voleva dire qualcosa. Ogni voce è `{ nome, grezzo, unita }`; esce l'elenco di
+   quelle col valore scritto (non vuoto) che `numeroDiFile` non sa leggere, nell'ordine in cui entrano. */
+export function campiIllegibili(voci){
+  return (Array.isArray(voci) ? voci : []).filter((v) => v && v.grezzo != null && String(v.grezzo).trim() !== ''
+    && numeroDiFile(v.grezzo, v.unita) === null);
+}
 export function ritardoScritto(v){
   const n = numeroDiFile(v, 'ms');
   return n !== null && n >= 0 ? n : null;

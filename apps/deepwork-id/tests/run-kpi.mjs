@@ -50232,6 +50232,15 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
+  test("⛔ Genesi · campiIllegibili: un campo del file scritto ma illeggibile si dice, uno vuoto no (16/12)", () => {
+    const nomi = (v) => genesi.campiIllegibili(v).map((c) => c.nome);
+    eq(nomi([{ nome: "spalla", grezzo: "tre", unita: "m" }, { nome: "interasse", grezzo: 3.5, unita: "m" }]), ["spalla"], "⛔ «tre» non si legge: si dice; 3,5 sì");
+    eq(nomi([{ nome: "a", grezzo: "", unita: "m" }, { nome: "b", grezzo: null }, { nome: "c", grezzo: undefined }, { nome: "d", grezzo: "   " }]), [], "⛔ un campo vuoto è ASSENTE, non illeggibile: non si dice");
+    eq(nomi([{ nome: "a", grezzo: "3,5 m", unita: "m" }, { nome: "b", grezzo: "102 mm", unita: "mm" }, { nome: "c", grezzo: "12°", unita: "°" }]), [], "un numero con la virgola o con l'unità si legge");
+    eq(nomi([{ nome: "a", grezzo: Infinity }, { nome: "b", grezzo: NaN }, { nome: "c", grezzo: "1e400" }]), ["a", "b", "c"], "un numero che non è finito non si legge");
+    eq(nomi([{ nome: "x", grezzo: "a" }, null, { nome: "y", grezzo: "b" }]), ["x", "y"], "l'ordine è quello d'entrata, e un vuoto in mezzo non rompe");
+    eq(genesi.campiIllegibili(null), [], "niente in entrata: niente");
+  });
   test("⛔ Genesi · ordineLungoIlFronte: una posizione illeggibile non mescola la skyline di una volata importata (16/12)", () => {
     const F = (x, prof) => ({ x, prof });
     const prof = (o) => o.ordinati.map((f) => f && f.prof);
