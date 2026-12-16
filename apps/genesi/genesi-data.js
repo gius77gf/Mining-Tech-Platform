@@ -4446,6 +4446,19 @@ export function campiIllegibili(voci){
   return (Array.isArray(voci) ? voci : []).filter((v) => v && v.grezzo != null && String(v.grezzo).trim() !== ''
     && numeroDiFile(v.grezzo, v.unita) === null);
 }
+/* ⛔ 16/12 — IL PROFILO DEL FRONTE DI UNA VOLATA IMPORTATA. Dal 10/12 un punto della cresta senza quota (o senza x) si
+   lascia fuori invece di entrare a quota 0 — giusto — ma in SILENZIO: misurato rovinando un file vero, 2 punti su 5
+   sparivano senza una parola, e con TUTTI i punti illeggibili il fronte sagomato del file diventava dritto con il
+   messaggio «12 fori importati». Qui il filtro di prima, identico (x e y leggibili, x scalata per `xs`, quota stretta
+   fra −8 e 12, ordinati per x), e in più quanti punti sono stati lasciati fuori, perché il messaggio lo dica.
+   Un profilo che non è un elenco è «nessun profilo», non un profilo rotto: `scartati` 0. */
+export function profiloDelFronte(profilo, xs = 1){
+  if (!Array.isArray(profilo)) return { punti: [], scartati: 0 };
+  const leggibile = (v) => v != null && v !== '' && Number.isFinite(+v);
+  const buoni = profilo.filter((p) => p && leggibile(p.x) && leggibile(p.y));
+  const punti = buoni.map((p) => ({ x: (+p.x) * xs, z: Math.max(-8, Math.min(12, +p.y)) })).sort((a, b) => a.x - b.x);
+  return { punti, scartati: profilo.length - buoni.length };
+}
 export function ritardoScritto(v){
   const n = numeroDiFile(v, 'ms');
   return n !== null && n >= 0 ? n : null;

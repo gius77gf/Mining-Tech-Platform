@@ -29,6 +29,7 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const DIFETTI = [
   ["apps/genesi/genesi.html", "+((_ordine.senzaPosizione&&P.foriH)?", "+((false)?"],
   ["apps/genesi/genesi.html", "+(_illeggibili.length?' — ⚠️ '+_illeggibili.join('; '):'')", ""],
+  ["apps/genesi/genesi.html", "+(_profilo.scartati?", "+(false?"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -102,18 +103,22 @@ else {
   dice(/la spalla del file \(«tre»\) non si legge: resta [\d,]+\s?m/.test(spalla.msg), `⛔ con la spalla «tre», il messaggio dice che non si legge e che resta quella di prima`, spalla.msg);
   const vuota = await importa("spalla-vuota", muta((v) => { v.geometria.spalla_m = ""; }));
   dice(/Volata importata/.test(vuota.msg) && !/non si legge/.test(vuota.msg), `con la spalla vuota non dice niente: un campo assente non è illeggibile`, vuota.msg);
+  const prof = await importa("profilo-rotto", muta((v) => { v.fronte.profilo = [{ x: 0, y: 0 }, { x: 10, y: "su" }, { x: 20, y: 2 }, { x: "qui", y: 1 }, { x: 42, y: 0 }]; }));
+  dice(/2 punti del profilo del fronte non si leggono: lasciati fuori/.test(prof.msg), `⛔ con due punti della cresta illeggibili, il messaggio dice che sono stati lasciati fuori`, prof.msg);
+  const profTutto = await importa("profilo-tutto-rotto", muta((v) => { v.fronte.profilo = [{ x: "a", y: "b" }, { y: 3 }]; }));
+  dice(/il profilo del fronte del file non si legge \(2 punti\): il fronte resta dritto/.test(profTutto.msg), `⛔ e con tutti illeggibili dice che il fronte resta dritto`, profTutto.msg);
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 6;
+const ATTESE = 8;
 console.log(`\nRisultato import di file rovinati in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  /* cadono le due frasi; l'ordine delle profondità resta giusto (lo decide il modulo, non la frase) */
-  const buona = colpiti.size === DIFETTI.length && ko === 2 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: con le frasi tolte cadono le due righe che le pretendono ✔" : `✗ CONTROPROVA FALLITA: attesi 2 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  /* cadono le frasi (posizione, spalla, profilo in parte e tutto); l'ordine delle profondità resta giusto (lo decide il modulo, non la frase) */
+  const buona = colpiti.size === DIFETTI.length && ko === 4 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: con le frasi tolte cadono le quattro righe che le pretendono ✔" : `✗ CONTROPROVA FALLITA: attesi 4 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

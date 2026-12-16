@@ -34421,7 +34421,9 @@ test("TIPI_ATTREZZATURA e DEMO.attrezzature: le tre verifiche periodiche già in
 
   test("Genesi · un punto della cresta importato senza quota non entra a quota zero (10/12)", () => {
     eq(/z:Math\.max\(-8,Math\.min\(12,\+\(p\.y\|\|0\)\)\)/.test(srcG15), false, "la forma che metteva a zero la quota mancante non c'è più");
-    eq(/fr\.profilo\.filter\(p=>p&&p\.x!=null&&p\.x!==''&&Number\.isFinite\(\+p\.x\)&&p\.y!=null&&p\.y!==''&&Number\.isFinite\(\+p\.y\)\)/.test(srcG15), true, "un punto senza x o senza quota leggibile si lascia fuori");
+    /* ⏱️ 16/12: il filtro è salito nel modulo (`profiloDelFronte`, che conta anche gli scartati e la sua prova lo guarda
+       sul comportamento); qui si pretende che la pagina lo usi davvero, e che i punti del profilo vengano da lì */
+    eq(/const _profilo = profiloDelFronte\(fr\.profilo, xs\);\s*P\.profilo = _profilo\.punti;/.test(srcG15), true, "un punto senza x o senza quota leggibile si lascia fuori (lo decide profiloDelFronte)");
   });
 
   test("Genesi · elencoNumeriFori: i numeri dei fori in un avviso sono in ordine, e «e altri N» sono i seguenti (10/12)", () => {
@@ -50231,6 +50233,18 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/el\.setAttribute\('aria-pressed', t===p\[1\]\?'true':'false'\)/.test(pag) && /id="dtFori" class="on" aria-pressed="true"/.test(pag), "gli strumenti della pianta dicono quale è scelto");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
+  });
+  test("⛔ Genesi · profiloDelFronte: i punti illeggibili della cresta si lasciano fuori E si contano (16/12)", () => {
+    const P = (x, y) => ({ x, y });
+    const r = genesi.profiloDelFronte([P(0, 0), P(10, "su"), P(20, 2), P("qui", 1), P(42, 0)]);
+    eq(r.punti, [{ x: 0, z: 0 }, { x: 20, z: 2 }, { x: 42, z: 0 }], "i punti buoni, come li prendeva il filtro di prima");
+    eq(r.scartati, 2, "⛔ e quanti sono stati lasciati fuori: è quello che il messaggio dice");
+    const tutti = genesi.profiloDelFronte([P("a", "b"), { y: 3 }, null]);
+    eq([tutti.punti.length, tutti.scartati], [0, 3], "⛔ tutti illeggibili: nessun punto, e lo si sa (il fronte resta dritto e lo si dice)");
+    eq(genesi.profiloDelFronte([P(10, 1), P(0, 20), P(5, -30)], 2).punti, [{ x: 0, z: 12 }, { x: 10, z: -8 }, { x: 20, z: 1 }], "x scalata, quota stretta fra -8 e 12, ordinati per x");
+    eq(genesi.profiloDelFronte([P("", 1), P(1, "")]).scartati, 2, "un vuoto non è un punto: si lascia fuori");
+    eq(genesi.profiloDelFronte(undefined), { punti: [], scartati: 0 }, "nessun profilo non è un profilo rotto");
+    eq(genesi.profiloDelFronte([]), { punti: [], scartati: 0 }, "un profilo vuoto, niente da dire");
   });
   test("⛔ Genesi · campiIllegibili: un campo del file scritto ma illeggibile si dice, uno vuoto no (16/12)", () => {
     const nomi = (v) => genesi.campiIllegibili(v).map((c) => c.nome);
