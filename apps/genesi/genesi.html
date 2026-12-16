@@ -7792,7 +7792,7 @@ function d2Move(e){
       d2HoverOrto=_o ? { da:_daH, x:_o.asse==='x' ? _snapXY(D2, _o.x) : _o.x, y:_o.asse==='y' ? _snapXY(D2, _o.y) : _o.y } : null; }
     drawDesign2D();
   }
-  if(d2dragPt>=0 && D2._m){ if(!d2dragPushed){ d2PushUndo(); d2dragPushed=true; } e.preventDefault(); const p=d2EvtToCanvas(e); const arr=activeProf(D2); let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale; my=Math.max(-D2.B*1.2,Math.min(D2.B*1.6,my)); mx=_snapXY(D2, mx); my=_snapXY(D2, my); if(arr[d2dragPt]) arr[d2dragPt]={x:+mx.toFixed(2),y:+my.toFixed(2)}; drawDesign2D(); renderScheda2D(); return; }
+  if(d2dragPt>=0 && D2._m){ if(!d2dragPushed){ d2PushUndo(); d2dragPushed=true; } e.preventDefault(); const p=d2EvtToCanvas(e); const arr=activeProf(D2); let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale; my=Math.max(-D2.B*1.2,Math.min(D2.B*1.6,my)); mx=_snapXY(D2, mx); my=_snapXY(D2, my); if(arr[d2dragPt]) arr[d2dragPt]={x:+mx.toFixed(2),y:+my.toFixed(2)}; drawDesign2D(); schedaDopoIlGesto(); return; }
   if(d2drag<0||!D2._m) return; if(!d2dragPushed){ d2PushUndo(); d2dragPushed=true; } e.preventDefault(); const p=d2EvtToCanvas(e); let mx=(p.x-D2._m.startX)/D2._m.scale, my=(p.y-D2._m.faceY)/D2._m.scale; my=Math.max(0.3,my); mx=Math.max(-3,Math.min(D2.perRow*D2.S+5,mx)); mx=_snapXY(D2, mx); my=Math.max(0.3,_snapXY(D2, my));
   /* G56 — la guida cerca la fila più vicina fra gli ALTRI fori (mai sé
      stesso: si trascinerebbe sempre "allineato a sé"), tolleranza in px
@@ -7802,8 +7802,18 @@ function d2Move(e){
   for(let k=0;k<D2.holes.length;k++){ if(k===d2drag) continue; const oy=D2.holes[k].my; if(Math.abs(oy-my)<=tolAY){ d2AlignGuide=oy; break; } }
   d2AlignGuideX=null;
   for(let k=0;k<D2.holes.length;k++){ if(k===d2drag) continue; const ox=D2.holes[k].mx; if(Math.abs(ox-mx)<=tolAY){ d2AlignGuideX=ox; break; } }
-  D2.holes[d2drag].mx=+mx.toFixed(2); D2.holes[d2drag].my=+my.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspector(); }
-function d2Up(){ if(d2AlignGuide!=null || d2AlignGuideX!=null){ d2AlignGuide=null; d2AlignGuideX=null; drawDesign2D(); } d2drag=-1; d2dragPt=-1; }
+  D2.holes[d2drag].mx=+mx.toFixed(2); D2.holes[d2drag].my=+my.toFixed(2); computeSeq2D(); drawDesign2D(); schedaDopoIlGesto(); renderInspector(); }
+function d2Up(){ if(d2AlignGuide!=null || d2AlignGuideX!=null){ d2AlignGuide=null; d2AlignGuideX=null; drawDesign2D(); } d2drag=-1; d2dragPt=-1; schedaSeInAttesa(); }
+/* ⛔ 16/12 — DURANTE IL TRASCINAMENTO LA PIANTA SI RIDISEGNA SUBITO, LA SCHEDA QUANDO IL GESTO SI FERMA. Misurato su 180
+   fori (30 per fila × 6 file, il massimo della maglia) trascinando un foro (e lo stesso per un punto del fronte o del piede): ogni movimento rifaceva tutta la scheda, e
+   dentro la scheda la stima della precisione di perforazione rifà la volata 300 volte. Profilo: 1,8 s su 2,2 di
+   trascinamento erano quella stima; a processore rallentato 4 volte (un telefono comune) ~0,4 s per movimento, 30
+   movimenti in 13,7 s, cioè un foro che segue il dito a scatti di mezzo secondo. Il disegno costa ~2 ms e resta a ogni
+   movimento; la scheda si rifà 180 ms dopo l'ultimo movimento (se il dito si ferma) e comunque al rilascio, così
+   quando il dito si alza la scheda dice i numeri della posizione finale, come prima. Prova: `genesi-trascina-grande`. */
+var _schedaInAttesa=null;   // `var`: la scheda si rifà anche prima che il modulo arrivi a questa riga
+function schedaDopoIlGesto(){ if(_schedaInAttesa) clearTimeout(_schedaInAttesa); _schedaInAttesa=setTimeout(()=>{ _schedaInAttesa=null; renderScheda2D(); }, 180); }
+function schedaSeInAttesa(){ if(_schedaInAttesa) renderScheda2D(); }
 /* ⛔ 27/11 — I TOCCHI SULLA PIANTA: UN DITO CONDUCE, IL SECONDO FERMA TUTTO, E COL DITO SI
    CREA ALZANDOLO. Fino a oggi ogni dito che si posava sulla tela era un `d2Down` a sé, e ogni
    movimento di QUALUNQUE dito un `d2Move`. Misurato sul telefono, coi tocchi veri:
@@ -8389,6 +8399,7 @@ function vaiAlForo(i){
   const c=$('d2-canvas'); if(c && typeof c.scrollIntoView==='function') c.scrollIntoView({block:'center'});
 }
 function renderScheda2D(){
+  if(_schedaInAttesa){ clearTimeout(_schedaInAttesa); _schedaInAttesa=null; }   // 16/12: chi la rifà adesso toglie quella in attesa del gesto
   const el=$('d2-scheda'); if(!el) return;
   tabellaForiDaRifare();   // F4: ogni volta che la scheda si ricalcola i fori possono essere cambiati (qui in cima: sotto ci sono uscite anticipate)
   /* G37 — con la maglia dichiarata assente non si calcola nessun badge: B ed

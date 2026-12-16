@@ -50198,6 +50198,20 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
   });
+  test("⛔ Genesi · trascinando un foro o un punto la scheda si rifà quando il gesto si ferma, non a ogni movimento (16/12)", () => {
+    /* misurato il 16/12 su 180 fori: la scheda rifatta a ogni movimento (con la stima della precisione di perforazione,
+       300 volate per volta) faceva ~0,4 s per movimento su un telefono comune. Il browser lo prova col dito
+       (`genesi-trascina-grande`); qui si sorveglia il sorgente, in tre secondi. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const muove = pag.slice(pag.indexOf("function d2Move(e){"), pag.indexOf("function d2Up(){"));
+    ok(muove.length > 500 && !/renderScheda2D\(\)/.test(muove) && (muove.match(/schedaDopoIlGesto\(\)/g) || []).length === 2,
+      "nel movimento (foro e punto del fronte) la scheda non si rifà: si mette in attesa, due volte su due");
+    const su = pag.slice(pag.indexOf("function d2Up(){"), pag.indexOf("\n", pag.indexOf("function d2Up(){")));
+    ok(/schedaSeInAttesa\(\)/.test(su), "e al rilascio la scheda in attesa si rifà subito: il dito si alza e i numeri sono già quelli finali");
+    ok(/function renderScheda2D\(\)\{\n  if\(_schedaInAttesa\)\{ clearTimeout\(_schedaInAttesa\); _schedaInAttesa=null; \}/.test(pag),
+      "e chi rifà la scheda prima toglie quella in attesa: niente seconda scheda uguale 180 ms dopo");
+    ok(/var _schedaInAttesa=null;/.test(pag), "la variabile è `var`: la scheda si può rifare prima che il modulo arrivi alla sua riga");
+  });
   test("⛔ Genesi · la fascia «sei senza rete» solo nell'organizzazione: sul dispositivo Genesi salva anche senza rete (15/12)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(pag.includes("dwUiAggancia({ alone: '.hg-item', senzaRete: GDB.mode === 'live' });") && (pag.match(/dwUiAggancia\(/g) || []).length === 1,
