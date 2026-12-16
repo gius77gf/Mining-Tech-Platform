@@ -169,7 +169,19 @@ window.__visore = { rettangolo(){
 addEventListener('resize', ()=>{ renderer.setSize(innerWidth,innerHeight); incornicia(); });
 if(window.ResizeObserver) new ResizeObserver(incornicia).observe($('panel'));
 incornicia();
-(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+/* ⏱️ 16/12 — SI RIDISEGNA SOLO QUANDO QUALCOSA CAMBIA. Il ciclo ridisegnava la nuvola a ogni fotogramma, anche ferma:
+   su un telefono in cava è batteria consumata per niente. Adesso si ridisegna quando la camera si muove (`controls.update()`
+   lo dice, anche durante lo smorzamento), quando qualcosa entra o esce dalla scena (nuvola, superficie, riquadro del
+   ritaglio: si avvolgono `scene.add`/`scene.remove` invece di inseguire ogni punto che li chiama), al ridimensionamento e a
+   ogni interazione coi comandi. E una volta al secondo comunque, come rete di sicurezza per un cambio che nessuno ha
+   annunciato: costa un fotogramma su sessanta. */
+let _sporco = true, _ultimo = 0;
+const ridisegna = () => { _sporco = true; };
+for (const k of ['add', 'remove']) { const vero = scene[k].bind(scene); scene[k] = (...a) => { _sporco = true; return vero(...a); }; }
+controls.addEventListener('change', ridisegna);
+for (const ev of ['input', 'change', 'click', 'pointerup', 'keyup', 'resize']) addEventListener(ev, ridisegna, true);
+(function loop(t){ requestAnimationFrame(loop); const mosso = controls.update(), ora = t || 0;
+  if (mosso || _sporco || ora - _ultimo > 1000) { renderer.render(scene, camera); _sporco = false; _ultimo = ora; } })();
 
 $('file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) loadFile(f); });
 const drop=$('drop');

@@ -5035,6 +5035,17 @@
   E il bottone entra nel banco che preme ogni bottone di Genesi che produce un file (`genesi-documenti-che-escono`):
   formato, sette collezioni, nessuna mancante, la volata appena salvata dentro, conteggi uguali alle righe. 113/113; la
   controprova ha un difetto in più (una collezione tolta dal file) e cade, 20 iniezioni su 20.
+- [x] **Genesi — il visore della nuvola ridisegnava 60 volte al secondo anche fermo** *(16/12)*
+  Contando le chiamate di disegno con una nuvola caricata e nessuno che la tocca: **540 in 3 secondi**, cioè batteria
+  consumata per niente su un telefono in cava. Ora il visore ridisegna solo quando la camera si muove (`controls.update()`
+  di three r160 lo dice, anche durante lo smorzamento), quando qualcosa entra o esce dalla scena (avvolti `scene.add` e
+  `scene.remove` invece di inseguire i sei punti che li chiamano), al ridimensionamento e a ogni interazione, più uno al
+  secondo come rete di sicurezza. Misurato: **9 disegni in 3 s da ferma** (prima 540), **180 nel secondo dopo un
+  trascinamento** (come prima: in movimento ridisegna a ogni fotogramma, quindi lo schermo non resta indietro). Gli otto
+  banchi del visore verdi su copia. Nuovo banco `genesi-visore-batteria` con le due domande, che contano disegni e non
+  fotogrammi (un fotogramma da fermi non si può contare); la controprova rimette il ciclo continuo e cade.
+  ⚠️ La prima stesura della sonda trascinava dove c'è il pannello: tre trascinamenti, tre immagini identiche, in TUTTE e
+  due le versioni. Il punto di partenza adesso lo sceglie `elementFromPoint`.
 - [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
   Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
   (`display:inline-flex`) batteva l'attributo. Censito su nove schermate: unico caso. Cura: `[hidden]{display:none!important}`.
@@ -12918,8 +12929,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **668 esecuzioni** che
-  aprono le pagine in un browser vero, da **307** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **670 esecuzioni** che
+  aprono le pagine in un browser vero, da **308** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

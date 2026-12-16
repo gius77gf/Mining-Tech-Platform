@@ -642,6 +642,8 @@ const BANCHI = [
   ['dati salvati rovinati di Genesi · controprova', 'genesi-dati-rovinati.mjs', ['--controprova'], true],
   ['il visore del rilievo di Genesi sul telefono dice solo i gesti che si possono fare', 'genesi-visore-telefono.mjs', []],
   ['visore del rilievo sul telefono · controprova', 'genesi-visore-telefono.mjs', ['--controprova'], true],
+  ['il visore della nuvola non ridisegna da fermo', 'genesi-visore-batteria.mjs', []],
+  ['visore della nuvola da fermo · controprova', 'genesi-visore-batteria.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
   ['movimento ridotto di Genesi · controprova', 'genesi-movimento-ridotto.mjs', ['--controprova'], true],
   ['il tasto «Indietro» di Android in Genesi, come nel core', 'genesi-indietro.mjs', []],
