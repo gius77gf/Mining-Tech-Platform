@@ -5024,6 +5024,12 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Genesi — giro completo `giro-genesi-24` su `a002cfc9`: 317 banchi a posto su 318** *(16/12)*
+  Lanciato dopo i colori forzati (`tutti.mjs --solo=genesi-`, 318 passate, 2h22, arrivato in fondo). L'unico «da
+  guardare» è `genesi-colori-forzati` sui pallini della scheda: il banco era stato esteso DOPO la partenza del giro, e
+  la copia congelata non aveva ancora la correzione — cioè il banco nuovo contro il prodotto vecchio, la trappola
+  scritta in CLAUDE.md («la copia congela il prodotto, non i banchi»). Sul commit che porta la correzione lo stesso banco
+  è 16/16. Nessun altro KO vero; 341 controprove che cadono come devono.
 - [x] **Genesi — una nuvola da drone di 5 milioni di punti faceva morire la lettura con la memoria di un telefono** *(16/12)*
   Seconda passata sulle prestazioni del visore. Il lettore dei file di testo (`.xyz`, `.txt`, `.csv`, `.pts`) spezzava
   tutto il file in un elenco di righe e accumulava i punti in liste generiche, e solo alla fine sfoltiva a 700 mila.
