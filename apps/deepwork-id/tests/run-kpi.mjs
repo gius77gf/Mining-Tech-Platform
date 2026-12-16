@@ -50226,6 +50226,18 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
+  test("⛔ Genesi · il visore: l'ultimo file scelto vince anche col GLB, e il lavoratore legge dallo stesso posto della pagina (16/12)", () => {
+    /* dalla seconda revisione indipendente del 16/12: i richiami del lettore GLB arrivano più tardi e non guardavano se
+       la lettura era superata; e il service worker non sapeva da dove era arrivata la pagina che crea il lavoratore */
+    const v = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+    ok(/new GLTFLoader\(\)\.parse\(buf, '', gltf=>\{ if\(superata\(\)\) return;[^\n]*err=>\{ if\(superata\(\)\) return;/.test(v), "tutt'e due i richiami del GLB guardano se la lettura è stata superata");
+    ok(/if\(_inAttesa\.size\) fermaLettore\(\);/.test(v) && /function fermaLettore\(\)\{[\s\S]{0,200}w\.terminate\(\)/.test(v), "una lettura superata ferma il lavoratore invece di farlo finire per niente");
+    const sw = readFileSync(join(HERE, "../../genesi/genesi-sw.js"), "utf8");
+    ok(/if \(e\.request\.destination === 'worker' && e\.resultingClientId\) origine\.set\(e\.resultingClientId, origine\.get\(e\.clientId\) \|\| 'rete'\);/.test(sw)
+      && sw.indexOf("destination === 'worker'") < sw.indexOf("const da = origine.get(e.clientId)"), "⛔ il lavoratore eredita da dove è arrivata la pagina, PRIMA che si decida da dove servirlo");
+    const lett = readFileSync(join(HERE, "../../genesi/nuvola-lettore.js"), "utf8");
+    ok(/_qui\.postMessage\(\{ id, ok: true, p \}, cedi\);/.test(lett), "e i punti tornano ceduti, non copiati");
+  });
   test("⛔ Genesi · ogni indirizzo temporaneo di un file (createObjectURL) si libera, a poche righe da dove nasce (16/12)", () => {
     /* misurato il 16/12: la foto caricata, il file .volata.json, quello delle volate illeggibili e il ritaglio del visore
        (anche decine di MB) restavano legati alla pagina fino alla chiusura; «Scarica tutto» invece li liberava già. */
