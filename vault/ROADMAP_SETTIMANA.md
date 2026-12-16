@@ -5073,6 +5073,9 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [ ] **Genesi — il resoconto dell'import della volata JSON sparisce prima di poterlo leggere** ⏸️ *decisione 107*
+  Misurato il 16/12 a 360 px: 335 caratteri in un toast da 4,2 s. Il bottone sta nella barra sopra la scena 3D, quindi
+  dove far restare il resoconto è una scelta d'aspetto: decisione 107 (consigliata: in cima al pannello «Parametri»).
 - [x] **Genesi — il resoconto dell'import XML con gli avvisi resta sotto il bottone** *(16/12)*
   Misurato a 360 px: col piano rovinato (due campi illeggibili, un tempo senza foro, un foro senza posizione) il
   messaggio è lungo **286 caratteri** e il toast lo tiene **4,2 secondi** — a lettura normale ne servono circa 15, e le
@@ -7675,6 +7678,7 @@ grep -n "^- \[ \] \*\*" vault/ROADMAP_SETTIMANA.md
 - `Genesi — nel pannello del 3D «Numero fori» mostra i fori PER FILA di una volata a più file`
 - `Genesi → Campo — il piano di carico CSV non protegge l'id del foro`
 - `Genesi — «Annulla» dopo un import XML o un campo cambiato rimette fori vecchi sotto valori nuovi` ⏸️ *decisione 106*
+- `Genesi — il resoconto dell'import della volata JSON sparisce prima di poterlo leggere` ⏸️ *decisione 107*
 - `Genesi — il piede che esce dalla faccia`
 - `F1. \`vitaComponenti\` non distingue un componente sostituito da`
 - `F2. La rampa sequenziale dei grafici (\`--dwg-s1\`) non raggiunge`
