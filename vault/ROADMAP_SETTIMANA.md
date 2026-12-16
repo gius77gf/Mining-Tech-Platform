@@ -5024,6 +5024,23 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Genesi — una revisione indipendente del codice di oggi: quattro difetti veri su cinque, corretti** *(16/12)*
+  Revisione del codice cambiato dal 6a30edf2 (fatta da un'altra istanza, che non ha scritto il codice):
+  1. **vero** — con la lettura nel lavoratore, scegliere un secondo file mentre il primo si legge: quando il primo
+     finiva tornava a sostituire il secondo. Ora ogni lettura ha il suo numero e una superata non tocca lo schermo.
+     Prova nel banco `genesi-visore-lettore`; la controprova ha dovuto essere scritta TRE volte prima di cadere: la
+     prima sceglieva il secondo file prima che il primo arrivasse al lavoratore (lì lo ferma l'altra metà della stessa
+     difesa), la seconda sceglieva di nuovo LO STESSO file — e il browser non segnala una scelta identica, quindi non
+     rileggeva niente. Ora una copia col suo nome, scelta dopo 600 ms: col difetto rimesso resta sullo schermo la grande;
+  2. **vero** — un errore del lavoratore veniva detto sempre come «file troppo grande per la memoria»: ora si dice il
+     motivo vero quando c'è, e la memoria resta il ripiego;
+  3. **vero** — non si ascoltava l'errore di messaggio (`messageerror`): ora sì, come un guasto;
+  4. **falso** — «annullando il trascinamento con un secondo dito la scheda resta vecchia per 180 ms»: il ripristino
+     (`d2ApplySnap`) rifà già la scheda, che toglie quella in attesa;
+  5. **vero** — l'autoverifica del lettore del giro cambiava cartella con un percorso non decodificato (`%20` negli
+     spazi): ora `fileURLToPath`.
+  ⏸️ *Non fatto, detto: un tempo massimo per una lettura nel lavoratore. Una nuvola enorme su un telefono lento può
+  durare minuti, e un limite fisso ucciderebbe letture buone.*
 - [x] **Genesi — file grandi nella pagina: misurati, uno lasciato con la ragione** *(16/12)*
   **DXF** (rilievo da 29 MB, un milione di vertici in duemila curve): letto in 0,8 s con 300 MB, e la pianta resta
   fluida col rilievo dentro (16 ms per movimento). Niente da fare.

@@ -30,6 +30,7 @@
    Uso:  node apps/deepwork-id/tests/browser/leggi-giro.mjs <registro.txt>
          node apps/deepwork-id/tests/browser/leggi-giro.mjs --controprova     */
 
+import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 
@@ -345,7 +346,7 @@ if (process.argv.includes("--controprova")) {
     const radice = execSync("git rev-parse --show-toplevel", { encoding: "utf8" }).trim();
     const ultimo = execSync("git log -1 --format=%H -- apps", { encoding: "utf8", cwd: radice }).trim();
     const prima = ultimo ? execSync(`git rev-parse ${ultimo}~1`, { encoding: "utf8", cwd: radice }).trim() : "";
-    const dove = process.cwd(); process.chdir(new URL(".", import.meta.url).pathname);
+    const dove = process.cwd(); process.chdir(fileURLToPath(new URL(".", import.meta.url)));
     const da = prima ? etaDelGiro(prima) : null; process.chdir(dove);
     if (da && da.noto && !(da.sulleSuperfici >= 1)) male.push(`il commit prima dell'ultimo che ha toccato apps/ dovrebbe risultare superato sulle superfici anche lanciato da qui, dà ${da.sulleSuperfici}`);
     if (!da) console.log("  ⚠️  nessun commit che tocca apps/ nella storia: il conto delle superfici non è stato provato");

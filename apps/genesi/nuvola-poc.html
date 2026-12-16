@@ -198,19 +198,25 @@ $('export').addEventListener('click', exportCrop);
 
 function clearObj(){ if(obj){ scene.remove(obj); obj.traverse&&obj.traverse(o=>{ o.geometry&&o.geometry.dispose(); }); if(obj.geometry)obj.geometry.dispose(); obj=null; } mats=[]; }
 
+/* ⏱️ 16/12 — L'ULTIMO FILE SCELTO VINCE, NON L'ULTIMO CHE FINISCE DI LEGGERSI. Con la lettura nel lavoratore una nuvola
+   grande impiega secondi: se nel frattempo si sceglie un altro file, quando la prima finisce non deve tornare a
+   sostituire la seconda (né scrivere il suo errore sopra di lei). Ogni lettura ha il suo numero, e una lettura superata
+   da una più recente non tocca più lo schermo. Trovato da una revisione del codice, provato in `genesi-visore-lettore`. */
+let _ultimaLettura=0;
 async function loadFile(f){
+  const mia=++_ultimaLettura, superata=()=>mia!==_ultimaLettura;
   /* 16/12 — con un file grande la lettura dura secondi (decine sul telefono): si dice quanto è grande, così chi aspetta
      sa perché. Sotto i 5 MB resta «Lettura…», che dura un attimo. */
   const _mb=(f && f.size>0) ? f.size/1048576 : 0;
   $('err').textContent=''; $('info').textContent=_mb>=5 ? 'Lettura di un file da '+gnum(_mb, _mb<100?1:0)+' MB…' : 'Lettura…'; $('crop').style.display='none';
   try{
     const name=(f.name||'').toLowerCase();
-    if(name.endsWith('.obj')){ const txt=await f.text();
+    if(name.endsWith('.obj')){ const txt=await f.text(); if(superata()) return;
       /* 11/12 — un OBJ senza facce è una nuvola (o niente): si mostra come nuvola, o si dice che è vuoto (`puntiOBJ`) */
       const pv=puntiOBJ(txt);
       if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }
       else { const s=preShiftOBJ(txt); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off); } }
-    else if(name.endsWith('.glb')||name.endsWith('.gltf')){ const buf=await f.arrayBuffer();
+    else if(name.endsWith('.glb')||name.endsWith('.gltf')){ const buf=await f.arrayBuffer(); if(superata()) return;
       /* ⏱️ 05/12 — IL GLB HA Y IN ALTO PER SPECIFICA, IL VISORE HA Z IN ALTO (come LAS, PLY e l'OBJ di ODM). Senza girarlo
          la stessa parete scritta da trimesh (`campioni/mesh-da-trimesh/fronte.glb`) usciva sdraiata: «42,0 L × 2,0 H ×
          11,5 P». Si gira di 90° attorno a X (Y → Z) prima di misurarlo, e l'export ritaglio segue lo stesso verso. */
@@ -218,16 +224,17 @@ async function loadFile(f){
          dire che cosa fare. La ragione si legge dal file (`gltfNonLeggibile`, nel modulo) e si dice come riesportarlo. */
       const no=gltfNonLeggibile(buf); if(no) throw new Error(no);
       new GLTFLoader().parse(buf, '', gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ $('info').textContent=''; $('err').textContent='Modello 3D non letto: '+((err&&err.message)||err); }); }
-    else { const buf=await f.arrayBuffer();
+    else { const buf=await f.arrayBuffer(); if(superata()) return;
       /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
          LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —
          anche quando il file compresso si chiama .las.
          ⏱️ 16/12 — la lettura si fa in un lavoratore a parte (`nuvola-lettore.js`), così con una nuvola da drone la
          pagina non resta ferma per secondi; se il lavoratore non parte si legge qui, con le stesse funzioni. */
       const p = await leggiFuoriPagina(f.name, buf);
+      if(superata()) return;
       if(!p||!p.count) throw new Error('nessun punto letto');
       placeCloud(p, f.name); }
-  }catch(err){ $('info').textContent=''; $('err').textContent='Errore: '+err.message; }
+  }catch(err){ if(superata()) return; $('info').textContent=''; $('err').textContent='Errore: '+err.message; }
 }
 
 /* ⏱️ 16/12 — IL LAVORATORE CHE LEGGE LE NUVOLE. Misurato con una nuvola da 2 milioni di punti: nella pagina la lettura
@@ -244,8 +251,13 @@ function _lettorePronto(){
     const t=setTimeout(()=>{ try{ w.terminate(); }catch(e){} ok(null); }, 8000);
     /* se muore DOPO essere partito (la memoria del telefono finita a metà di una nuvola enorme) chi aspetta riceve un
        errore detto a parole — se no «Lettura…» resterebbe sullo schermo per sempre — e il prossimo file ne avrà uno nuovo */
-    w.addEventListener('error', ()=>{ clearTimeout(t); try{ w.terminate(); }catch(e){} ok(null); _lettore=null;
-      for(const [k,cb] of _inAttesa){ _inAttesa.delete(k); cb.no(new Error('la lettura si è interrotta prima della fine: probabilmente il file è troppo grande per la memoria di questo dispositivo')); } });
+    /* la frase della memoria è il ripiego: se il lavoratore dice perché si è fermato, si dice quello (16/12, revisione) */
+    const guasto=(ev)=>{ clearTimeout(t); try{ w.terminate(); }catch(e){} ok(null); _lettore=null;
+      const perche=(ev && ev.message) ? 'la lettura si è interrotta: '+ev.message
+        : 'la lettura si è interrotta prima della fine: probabilmente il file è troppo grande per la memoria di questo dispositivo';
+      for(const [k,cb] of _inAttesa){ _inAttesa.delete(k); cb.no(new Error(perche)); } };
+    w.addEventListener('error', guasto);
+    w.addEventListener('messageerror', guasto);   // una risposta che non si riesce a ricevere: stesso trattamento
     w.addEventListener('message', ev=>{
       const d=ev.data||{};
       if(d.pronto){ clearTimeout(t); ok(w); return; }

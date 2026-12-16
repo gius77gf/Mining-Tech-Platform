@@ -2,7 +2,9 @@
    ────────────────────────────────────────────────────────────────────────
    Uso:
      node genesi-visore-lettore.mjs [--porta=9406]
-     node genesi-visore-lettore.mjs --controprova   (il lavoratore non parte: la lettura torna nella pagina, DEVE cadere)
+     node genesi-visore-lettore.mjs --controprova   (i due difetti: DEVE cadere)
+     node genesi-visore-lettore.mjs --controprova --difetto=1   (il lavoratore non parte: la lettura torna nella pagina)
+     node genesi-visore-lettore.mjs --controprova --difetto=2   (una lettura superata torna a sostituire la più recente)
 
    PERCHÉ ESISTE. Una nuvola da drone di qualche milione di punti si leggeva nella pagina: secondi (decine sul telefono)
    in cui niente rispondeva, e Android propone di chiudere una pagina che non risponde. Dal 16/12 la lettura si fa in un
@@ -28,9 +30,13 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".webmanifest": "application/manifest+json" };
 
 /* IL DIFETTO DA RIMETTERE: il lavoratore che non parte (la pagina legge da sola, come prima del 16/12) */
-const DIFETTI = [
+const TUTTI = [
   ["new Worker(new URL('./nuvola-lettore.js', import.meta.url)", "new Worker(new URL('./nuvola-lettore-assente.js', import.meta.url)", "apps/genesi/nuvola-poc.html"],
+  /* 2 (16/12, dalla revisione): la lettura superata da una più recente torna a sostituirla quando finisce */
+  ["      const p = await leggiFuoriPagina(f.name, buf);\n      if(superata()) return;\n", "      const p = await leggiFuoriPagina(f.name, buf);\n", "apps/genesi/nuvola-poc.html"],
 ];
+const SOLO = Number((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1]) || 0;
+const DIFETTI = SOLO ? [TUTTI[SOLO - 1]] : TUTTI;
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -101,6 +107,23 @@ dice(!fine.err && numeri.includes(rif.count) && numeri.includes(rif.total), `la 
 const MB = Buffer.byteLength(TESTO) / 1048576;
 dice(/^Lettura di un file da [\d,]+ MB…$/.test(mentre) && Math.abs(+mentre.match(/([\d,]+) MB/)[1].replace(",", ".") - MB) < 0.06, `mentre legge dice quanto è grande il file («${mentre}», il file è ${MB.toFixed(1)} MB)`, mentre);
 dice(massimo < tNode / 3, `⛔ durante la lettura la pagina non resta ferma: il blocco più lungo (${Math.round(massimo)} ms) è sotto un terzo della lettura (${Math.round(tNode)} ms)`, massimo);
+/* ⛔ L'ULTIMO FILE SCELTO VINCE: la nuvola grande, e subito dopo una da tre punti. Quando la grande finisce di leggersi
+   sullo schermo deve restare la piccola. Senza il controllo restava la grande (misurato con la controprova). */
+/* ⚠️ un'ALTRA copia col suo nome: scegliere di nuovo lo stesso file non fa partire niente (il campo non cambia), e la
+   prima stesura di questa prova misurava la nuvola caricata prima — verde col difetto rimesso. */
+const FILE2 = FILE.replace(/\.xyz$/, "-bis.xyz"); writeFileSync(FILE2, TESTO);
+await pg.setInputFiles("#file", FILE2);
+/* 600 ms: il file è già passato al lavoratore (letto dal disco in ~50 ms) e la lettura (~1,3 s) non è finita. Prima,
+   lo ferma il controllo dopo la lettura dal disco — l'altra metà della stessa difesa: misurato, con 150 ms la
+   controprova non distingueva. */
+await pg.waitForTimeout(600);
+console.log(`  [misura] quando si sceglie la piccola, il visore dice: «${(await info()).info.replace(/\s+/g, " ").slice(0, 60)}»`);
+/* un OBJ di tre vertici: si legge NELLA pagina (non dal lavoratore, che lavora in fila), quindi finisce prima della grande */
+await pg.setInputFiles("#file", { name: "piccola.obj", mimeType: "text/plain", buffer: Buffer.from("v 1 2 3\nv 4 5 6\nv 7 8 10\n") });
+await pg.waitForTimeout(Math.max(4000, tNode * 3));
+const dopo = await info();
+const nDopo = (dopo.info.match(/[\d.]+/g) || []).map((x) => +x.replace(/\./g, ""));
+dice(/piccola\.obj/.test(dopo.info) && nDopo.includes(3) && !nDopo.includes(rif.total), `⛔ scelta una nuvola grande e subito dopo una piccola, quando la grande finisce resta la piccola («${dopo.info.replace(/\s+/g, " ").slice(0, 90)}»)`, dopo.info);
 await pg.setInputFiles("#file", { name: "vuota.xyz", mimeType: "text/plain", buffer: Buffer.from("# niente\nsolo testo\n") });
 const vuota = await attendi((x) => x.err.length > 0, 15000);
 dice(vuota.err === "Errore: nessun punto letto", "un file senza punti dice ancora «nessun punto letto»", vuota.err);
@@ -112,7 +135,7 @@ dice(err.length === 0, "la pagina non solleva errori", err.slice(0, 2));
 if (CONTROPROVA) dice(colpiti.size === DIFETTI.length, `l'iniezione ha trovato il suo pezzo (${colpiti.size}/${DIFETTI.length})`, [...colpiti]);
 
 console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
-await b.close(); srv.close(); try { unlinkSync(FILE); } catch (e) {}
+await b.close(); srv.close(); try { unlinkSync(FILE); unlinkSync(FILE2); } catch (e) {}
 if (CONTROPROVA) {
   const riuscita = colpiti.size === DIFETTI.length && ko > 0;
   console.log(riuscita ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
