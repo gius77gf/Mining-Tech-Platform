@@ -5054,6 +5054,16 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — la pianta, la scena e la curva hanno un nome per chi usa un lettore di schermo** *(16/12)*
+  Le quattro immagini grandi di Home, 2D e 3D non avevano nessun nome: la pianta 2D, la scena 3D, la curva
+  granulometrica (anche quella del confronto previsto/misurato) e il marchio. Ora le prime tre sono `role="img"` con
+  un nome che dice che cosa sono e dove stanno gli stessi dati in parole; il marchio, che sta accanto al titolo, è
+  nascosto ai lettori **sul contenitore** — il disegno non è toccato. Nel banco `genesi-tastiera-comandi` (20 prove)
+  la domanda copre Home, 2D e 3D; controprova con la pianta senza nome (15 righe cadono).
+  ✅ **Misurato e a posto, senza cantiere**: un nome di volata da 107 caratteri senza spazi va a capo su due righe e
+  si tronca coi puntini nella Home, a 390 e a 320 px, e non compare altrove sugli schermi; nel Progetto 2D non c'è
+  nessun campo di testo libero (sono tutti numerici); le sei finestre e la scheda del foro non hanno niente fuori dal
+  Tab.
 - [x] **Genesi — al telefono la frase della scheda grafica tolta finiva fuori dallo schermo: ora è una striscia in cima** *(16/12)*
   Facendo a quella frase la domanda «il testo c'è, ma si vede?»: sul telefono il pannello del visore sta in basso e
   scorre, e la riga finiva **sotto la sua parte visibile** (riga a 871–923 px, pannello fino a 792, schermo 844). Ora

@@ -5685,7 +5685,9 @@ export function _fragCurveSVG(fr, sw, meas){
   const legend=`<rect x="${padL}" y="${legY-3}" width="12" height="2" fill="url(#fragG)"/><text x="${padL+15}" y="${legY}" fill="#9b8a60" font-size="7">Kuz-Ram</text>`
     + (dsw?`<line x1="${padL+58}" y1="${legY-2}" x2="${padL+70}" y2="${legY-2}" stroke="#ffd54f" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${padL+73}" y="${legY}" fill="#9b8a60" font-size="7">KCO/Swebrec</text>`:'')
     + (dmeas?`<line x1="${padL+140}" y1="${legY-2}" x2="${padL+152}" y2="${legY-2}" stroke="#4fc3f7" stroke-width="1.6"/><text x="${padL+155}" y="${legY}" fill="#9b8a60" font-size="7">Misurato</text>`:'');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:2px;overflow:visible">`
+  /* 16/12: un nome per chi usa un lettore di schermo — i numeri della curva (x20, x50, x80, i fini) sono scritti in parole
+     accanto a lei, quindi il nome dice che cos'è e non li ripete */
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:2px;overflow:visible" role="img" aria-label="Curva granulometrica: percentuale di materiale passante per dimensione, in centimetri su scala logaritmica${meas ? ', prevista e misurata' : ''}">`
     + `<defs><linearGradient id="fragG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6d00"/><stop offset="1" stop-color="#ffd54f"/></linearGradient></defs>`
     + gridY + gridX
     + `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,255,255,.14)"/><line x1="${padL}" y1="${(padT+ih).toFixed(1)}" x2="${(W-padR).toFixed(1)}" y2="${(padT+ih).toFixed(1)}" stroke="rgba(255,255,255,.14)"/>`

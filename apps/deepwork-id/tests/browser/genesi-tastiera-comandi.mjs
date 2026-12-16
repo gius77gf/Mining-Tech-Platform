@@ -13,6 +13,8 @@
      · le due schede della Home si raggiungono col Tab e si aprono con Invio e con Spazio, sullo stesso schermo che apre
        il click;
      · nel visore il Tab arriva a «Carica 3D», e Invio apre la scelta del file.
+   E DAL 16/12 (stesso giro di domande, per chi usa un lettore di schermo): le immagini grandi di Home, 2D e 3D — la
+   pianta, la scena, la curva granulometrica — hanno un nome, e il marchio, che sta accanto al titolo, gli è nascosto.
    ⚠️ IL LIMITE, dichiarato: un gestore messo con `addEventListener('click')` non si vede da fuori, quindi un <div>
    cliccabile così sfugge alla prima domanda. Le finestre (modali) e i menu a tendina non sono aperti qui. */
 import { createServer } from "node:http";
@@ -38,6 +40,8 @@ const DIFETTI = [
   /* il numero del foro nella tabella senza un nome: premuto da tastiera, la tabella si ridisegna e il fuoco si perde */
   ["apps/genesi/genesi.html", `class="ft-num" id="ft-num-'+r.i+'" data-sel=`, `class="ft-num" data-sel=`],
   ["apps/genesi/genesi.html", `'<button type="button" id="ft-ord-'+c+'" data-ord="'`, `'<button type="button" data-ord="'`],
+  /* la pianta 2D senza un nome per chi usa un lettore di schermo */
+  ["apps/genesi/genesi.html", `<canvas id="d2-canvas" width="960" height="600" role="img" aria-label="Pianta della volata: i fori e la sequenza di sparo. Gli stessi dati, in parole, sono nella tabella dei fori.">`, `<canvas id="d2-canvas" width="960" height="600">`],
   /* i tasti della scena che ascoltavano su ogni schermo, e Spazio che non premeva il bottone col fuoco */
   ["apps/genesi/genesi.html", `  if(!document.body.classList.contains('scr-sim')) return;\n  if(e.code==='Space' && e.target.closest && e.target.closest('button,a[href],[role="button"],summary')) return;\n`, ""],
 ];
@@ -156,6 +160,21 @@ if (pronta) {
     const veri = r.fuori.filter((x) => !DICHIARATI.some((d) => x.startsWith(d)));
     dice(veri.length === 0 && r.guardati > 0, `Genesi · ${s}: ${r.guardati} elementi con la manina del mouse, nessuno fuori dal Tab${r.fuori.length > veri.length ? ` (dichiarata: la barra del tempo, governata da ← →)` : ""}`, veri.join(" · ") || "zero elementi guardati");
   }
+  /* 1b. le immagini (grafici, tele, il marchio): ognuna ha un nome per chi usa un lettore di schermo, o gli è nascosta */
+  const senzaNome = [];
+  let immagini = 0;
+  for (const s of ["home", "design", "sim"]) {
+    await pg.click(`#bottomnav button[data-scr="${s}"]`).catch(() => {}); await pg.waitForTimeout(900);
+    const r = await pg.evaluate(() => { const o = []; let n = 0;
+      for (const e of document.querySelectorAll("svg, canvas")) { const q = e.getBoundingClientRect(); if (q.width < 60 || q.height < 40 || getComputedStyle(e).visibility === "hidden") continue;
+        if (e.parentElement && e.parentElement.closest("svg")) continue; n++;
+        let a = e, nascosta = false; while (a) { if (a.getAttribute && a.getAttribute("aria-hidden") === "true") { nascosta = true; break; } a = a.parentElement; }
+        const nome = (e.getAttribute("aria-label") || "").trim() || (e.querySelector && e.querySelector(":scope > title") ? e.querySelector(":scope > title").textContent.trim() : "");
+        if (!nascosta && !(nome.length >= 10 && e.getAttribute("role") === "img")) o.push(`${e.tagName}${e.id ? "#" + e.id : ""} ${Math.round(q.width)}×${Math.round(q.height)}`); }
+      return { n, o }; });
+    immagini += r.n; for (const x of r.o) senzaNome.push(s + ": " + x);
+  }
+  dice(immagini >= 4 && senzaNome.length === 0, `le ${immagini} immagini di Home, 2D e 3D (grafici, tele, marchio) hanno un nome per chi usa un lettore di schermo, o gli sono nascoste`, senzaNome.join(" · ") || `immagini guardate: ${immagini}`);
   /* 2. le righe della scheda del Progetto 2D */
   await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(800);
   const nRighe = await pg.evaluate(() => document.querySelectorAll("#d2-scheda .sv-row").length);
@@ -249,15 +268,15 @@ dice(carico.fuori.length === 0 && carico.guardati > 0, `visore con una nuvola: $
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 19;
+const ATTESE = 20;
 console.log(`\nRisultato tastiera sui comandi di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* cadono: lo schermo Home (le schede fuori dal Tab), le due schede da tastiera, il visore vuoto, il Tab su «Carica 3D», il visore carico; e dal
      secondo giro la manina su Home e 2D, le righe (raggiunte e aperte), Spazio nel 2D e sulla camera */
-  const buona = colpiti.size === DIFETTI.length && ko >= 12 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 12 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko >= 13 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 13 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

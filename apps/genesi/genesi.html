@@ -1122,7 +1122,7 @@ body.scr-sim #tl{bottom:80px}
   <div class="logo-stage">
     <div class="bloom"></div>
     <div class="ring"></div>
-    <div class="h-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-13.01 -18.85 24.67 28.25"><use href="#glogoG"/></svg></div>
+    <div class="h-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-13.01 -18.85 24.67 28.25"><use href="#glogoG"/></svg></div>
   </div>
   <h1>DEEPWORK <b>GENESI</b></h1>
   <div class="cards">
@@ -1296,7 +1296,7 @@ body.scr-sim #tl{bottom:80px}
       <input type="text" inputmode="decimal" id="dlRelLo" data-nome="limite basso della finestra del relief" step="0.5" min="0.5" max="60" value="5" title="Sotto questo valore il foro spara senza spazio libero sufficiente">
       <input type="text" inputmode="decimal" id="dlRelHi" data-nome="limite alto della finestra del relief" step="0.5" min="1" max="99" value="15" title="Sopra questo valore il relief è eccessivo"></label>
   </div>
-  <div id="d2-wrap"><canvas id="d2-canvas" width="960" height="600"></canvas></div>
+  <div id="d2-wrap"><canvas id="d2-canvas" width="960" height="600" role="img" aria-label="Pianta della volata: i fori e la sequenza di sparo. Gli stessi dati, in parole, sono nella tabella dei fori."></canvas></div>
   <div id="d2-vista" role="group" aria-label="Ingrandimento della pianta">
     <button type="button" class="btn sm" id="dvMeno" title="Rimpicciolisci la pianta" aria-label="Rimpicciolisci la pianta">−</button>
     <span id="dvQuanto" aria-live="polite">100%</span>
@@ -2119,6 +2119,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.domElement.setAttribute('role','img');
+renderer.domElement.setAttribute('aria-label','Scena 3D della volata sul fronte: i numeri che la riassumono sono nei pannelli accanto.');
 view.appendChild(renderer.domElement);
 /* 16/12 — LA SCHEDA GRAFICA TOLTA. Su un telefono il sistema può togliere la scheda grafica a una pagina (memoria
    stretta, un'altra app pesante, lo schermo spento): three.js la riprende da sé quando torna, e la scena è di nuovo
