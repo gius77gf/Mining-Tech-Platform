@@ -5091,6 +5091,10 @@
 - [ ] **Genesi — il resoconto dell'import della volata JSON sparisce prima di poterlo leggere** ⏸️ *decisione 107*
   Misurato il 16/12 a 360 px: 335 caratteri in un toast da 4,2 s. Il bottone sta nella barra sopra la scena 3D, quindi
   dove far restare il resoconto è una scelta d'aspetto: decisione 107 (consigliata: in cima al pannello «Parametri»).
+  ⏱️ *Censimento dei messaggi lunghi chiuso lo stesso giorno: XML e DXF (resoconto sotto il bottone), legge di sito e
+  Signature-hole (nelle loro finestre) fatti; la misura dalla foto ha messaggi corti e la finestra mostra già i
+  risultati; l'avviso del «Fronte 3D» (~215 caratteri) sta nella stessa barra della volata JSON ed è entrato nella
+  stessa decisione 107.*
 - [x] **Genesi — il resoconto dell'import XML con gli avvisi resta sotto il bottone** *(16/12)*
   Misurato a 360 px: col piano rovinato (due campi illeggibili, un tempo senza foro, un foro senza posizione) il
   messaggio è lungo **286 caratteri** e il toast lo tiene **4,2 secondi** — a lettura normale ne servono circa 15, e le
