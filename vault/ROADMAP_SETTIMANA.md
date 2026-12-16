@@ -5054,6 +5054,21 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — `giro-genesi-26` letto: i suoi 2 «da guardare» erano il righello della memoria, non il prodotto** *(16/12)*
+  Il giro (commit `2d6dd6f3`, 2h31, arrivato in fondo) dice **320 banchi a posto, 2 da guardare**, tutti e due su
+  `genesi-memoria-3d`. Rimisurati uno per uno:
+  1. **«la memoria del programma resta ferma (7,69 MB)» — falso allarme.** Subito dopo l'ultima ricostruzione restano
+     per un attimo pezzi della scena precedente ancora raggiungibili: la lettura dava 13,6 MB e due secondi dopo
+     **11,1, sotto il «prima» di 11,9**. Tre letture di fila davano 3,5, 5,9 e 6,9 MB, e sul commit in cui il banco è
+     nato 1,6 MB: un numero che balla di due volte. Ora la memoria si legge **assestata** (ogni secondo, finché due
+     letture distano meno di 0,15 MB), e dà −0,06, −0,09, −0,07 MB: la soglia scende da 3 MB a **1 MB**. Nessuna
+     perdita nel prodotto: ferma, la pagina perde 1 MB nei primi 8 s, e trenta ricostruzioni ne aggiungono 0,7 in tutto.
+  2. **«la controprova non sa fallire» — il contesto grafico si era perso.** Nel giro i buffer erano scesi da 304 a 120
+     e i programmi grafici da 21 a 14: una ricostruzione non può togliere programmi. È SwiftShader che, sotto carico,
+     perde il contesto. Facendolo perdere apposta: programmi **da 22 a 14**, la stessa firma. Ora il banco ascolta la
+     perdita del contesto e, se succede, **non giudica**: lo dice ed esce 2 (provato con la perdita forzata).
+  ⏭️ La domanda di prodotto che ne viene: Genesi non ascolta `webglcontextlost` — su un telefono che lo perde, la
+  scena si riprende? Prossima unità.
 - [x] **Genesi — nella tabella dei fori, premuto il numero di un foro da tastiera, il fuoco non si perde più** *(16/12)*
   Da tastiera un foro si sceglie davvero: Invio sul suo numero nella tabella apre la sua scheda, Maiusc+Invio lo
   aggiunge ai fori scelti (misurato: 1, poi 2). Ma la tabella si ridisegna, e il fuoco finiva sul **corpo della

@@ -74,6 +74,8 @@ const err = []; pg.on("pageerror", (e) => err.push(e.message));
 await pg.route("https://www.gstatic.com/**", (r) => r.abort());
 await pg.addInitScript(() => { try { localStorage.setItem("genesiDisclaimerV1", "1"); } catch (e) {}
   window.__gl = { buf: 0, tex: 0, prog: 0 };
+  /* il contesto grafico perso (succede a SwiftShader sotto carico): da lì i conti non parlano più della scena */
+  window.__persi = 0; addEventListener("webglcontextlost", () => { window.__persi++; }, true);
   for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) { const P = C.prototype;
     for (const [cr, del, k] of [["createBuffer", "deleteBuffer", "buf"], ["createTexture", "deleteTexture", "tex"], ["createProgram", "deleteProgram", "prog"]]) {
       const c0 = P[cr], d0 = P[del]; P[cr] = function (...a) { const r = c0.apply(this, a); if (r) window.__gl[k]++; return r; }; P[del] = function (o) { if (o) window.__gl[k]--; return d0.call(this, o); }; } } });
@@ -89,18 +91,39 @@ const cdp = await pg.context().newCDPSession(pg);
 const stato = async () => { await cdp.send("HeapProfiler.collectGarbage"); await pg.waitForTimeout(300); await cdp.send("HeapProfiler.collectGarbage");
   const { usedSize } = await cdp.send("Runtime.getHeapUsage");
   return { ...(await pg.evaluate(() => window.__gl)), heap: usedSize }; };
+/* ⚠️ 16/12 — LA MEMORIA SI LEGGE ASSESTATA. Subito dopo l'ultima ricostruzione restano per un attimo pezzi della scena
+   precedente ancora raggiungibili (lavoro in volo, timer), e la lettura cade su un picco che due secondi dopo non c'è
+   più: misurato, «dopo» 13,6 MB e due secondi più tardi 11,1 — SOTTO il «prima» di 11,9. Il giro del 16/12 ha accusato
+   il prodotto di 7,69 MB per questo, e tre letture di fila davano 3,5, 5,9 e 6,9 MB: un numero che balla di due volte
+   non è una perdita, è un righello che legge al momento sbagliato. Si legge ogni secondo finché due letture di fila
+   distano meno di 0,15 MB (al più 15 s), e si DICHIARA se non si è assestata. */
+let nonAssestata = 0;
+const assestato = async () => { let s = await stato();
+  for (let k = 0; k < 15; k++) { await pg.waitForTimeout(1000); const s2 = await stato(); if (Math.abs(s2.heap - s.heap) < 1.5e5) return s2; s = s2; }
+  nonAssestata++; return s; };
 const ricostruisci = async (n) => { for (let i = 0; i < n; i++) { await pg.evaluate(() => window.__genesi.rebuild()); await pg.waitForTimeout(250); } };
 await ricostruisci(5);
-const prima = await stato();
+const prima = await assestato();
 await ricostruisci(30);
-const dopo = await stato();
+const dopo = await assestato();
+if (nonAssestata) console.log(`  ⚠️ la memoria non si è assestata in 15 s (${nonAssestata} letture su 2): la riga sulla memoria del programma vale meno`);
 console.log(`\n════════ Genesi: la scena 3D non si mangia la memoria grafica${CONTROPROVA ? " · controprova" : ""} ════════`);
 console.log(`  [misura] dopo 5 ricostruzioni: buffer ${prima.buf}, texture ${prima.tex}, programmi ${prima.prog} · dopo altre 30: ${dopo.buf}, ${dopo.tex}, ${dopo.prog} · memoria del programma ${(prima.heap / 1e6).toFixed(1)} → ${(dopo.heap / 1e6).toFixed(1)} MB`);
 dice(err.length === 0, "la pagina non solleva errori", err.slice(0, 2));
 dice(prima.buf > 50, `si stanno contando davvero i buffer della scena (${prima.buf})`, prima.buf);
 dice(dopo.buf - prima.buf <= 2, `⛔ trenta ricostruzioni non lasciano buffer sulla scheda grafica (${dopo.buf - prima.buf} in più; prima del 16/12 erano tre per ricostruzione)`, dopo.buf - prima.buf);
 dice(dopo.tex - prima.tex <= 1 && dopo.prog - prima.prog <= 1, `né texture né programmi (${dopo.tex - prima.tex} e ${dopo.prog - prima.prog} in più)`, [dopo.tex - prima.tex, dopo.prog - prima.prog]);
-dice(dopo.heap - prima.heap < 3e6, `e la memoria del programma resta ferma (${((dopo.heap - prima.heap) / 1e6).toFixed(2)} MB)`, dopo.heap - prima.heap);
+/* ⚠️ 16/12 — NEL GIRO IL CONTESTO GRAFICO SI È PERSO e la controprova ha detto «non distingue»: buffer da 304 a 120 e
+   programmi da 21 a 14 in trenta ricostruzioni, cioè oggetti che SPARISCONO — una ricostruzione non può togliere
+   programmi. Con la scheda grafica simulata sotto carico (un giro che gira) il contesto si perde, e da lì i conti
+   misurano il crollo, non la scena. Allora il banco non giudica: lo dichiara ed esce 2. */
+const persi = await pg.evaluate(() => window.__persi);
+if (persi > 0 || dopo.prog < prima.prog - 2) {
+  console.log(`\n⚠️ NON MISURATO: il contesto grafico si è perso (${persi} volte; programmi ${prima.prog} → ${dopo.prog}). I conti di buffer e programmi non parlano più della scena: nessun verdetto.`);
+  await b.close(); srv.close(); process.exit(2);
+}
+/* soglia stretta a 1 MB il 16/12: con la memoria letta assestata, tre giri di fila danno -0,06, -0,09 e -0,07 MB */
+dice(dopo.heap - prima.heap < 1e6, `e la memoria del programma resta ferma (${((dopo.heap - prima.heap) / 1e6).toFixed(2)} MB)`, dopo.heap - prima.heap);
 if (CONTROPROVA) dice(colpiti.size === DIFETTI.length, `l'iniezione ha trovato il suo pezzo (${colpiti.size}/${DIFETTI.length})`, [...colpiti]);
 
 console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
