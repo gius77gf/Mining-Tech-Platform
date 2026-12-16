@@ -40,6 +40,8 @@ const DIFETTI = [
   /* il numero del foro nella tabella senza un nome: premuto da tastiera, la tabella si ridisegna e il fuoco si perde */
   ["apps/genesi/genesi.html", `class="ft-num" id="ft-num-'+r.i+'" data-sel=`, `class="ft-num" data-sel=`],
   ["apps/genesi/genesi.html", `'<button type="button" id="ft-ord-'+c+'" data-ord="'`, `'<button type="button" data-ord="'`],
+  /* la vista del visore senza un nome */
+  ["apps/genesi/nuvola-poc.html", `<canvas id="c" role="img" aria-label="Vista 3D della nuvola o della mesh caricata, col riquadro del ritaglio: i numeri sono nel pannello.">`, `<canvas id="c">`],
   /* la pianta 2D senza un nome per chi usa un lettore di schermo */
   ["apps/genesi/genesi.html", `<canvas id="d2-canvas" width="960" height="600" role="img" aria-label="Pianta della volata: i fori e la sequenza di sparo. Gli stessi dati, in parole, sono nella tabella dei fori.">`, `<canvas id="d2-canvas" width="960" height="600">`],
   /* i tasti della scena che ascoltavano su ogni schermo, e Spazio che non premeva il bottone col fuoco */
@@ -252,6 +254,8 @@ const visorePronto = await v.waitForFunction(() => { const c = document.getEleme
   return (c && typeof c.onclick === "function") || (c && c.tagName === "LABEL" && f && !!document.getElementById("info")); }, null, { timeout: 20000 }).then(() => true, () => false);
 if (!visorePronto) nonMisurati.push("il programma del visore non è partito in 20 s: «Carica 3D» senza gestore");
 const vuoto = await v.evaluate(fuoriDalTab);
+const telaVisore = await v.evaluate(() => { const c = document.getElementById("c"); return c && c.getAttribute("role") === "img" && (c.getAttribute("aria-label") || "").length >= 10 ? c.getAttribute("aria-label").slice(0, 40) : null; });
+dice(!!telaVisore, `e la vista 3D del visore ha un nome per chi usa un lettore di schermo («${telaVisore}…»)`, telaVisore);
 dice(vuoto.fuori.length === 0 && vuoto.guardati > 0, `visore vuoto: ${vuoto.guardati} comandi cliccabili visibili, nessuno fuori dal Tab`, vuoto.fuori.join(" · ") || "zero comandi guardati");
 let suCarica = false;
 for (let i = 0; i < 6 && !suCarica; i++) { await v.keyboard.press("Tab"); suCarica = await v.evaluate(() => { const e = document.activeElement; return !!e && e !== document.body && e.children.length === 0 && /carica 3d/i.test(e.textContent || ""); }); }
@@ -268,15 +272,15 @@ dice(carico.fuori.length === 0 && carico.guardati > 0, `visore con una nuvola: $
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 20;
+const ATTESE = 21;
 console.log(`\nRisultato tastiera sui comandi di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* cadono: lo schermo Home (le schede fuori dal Tab), le due schede da tastiera, il visore vuoto, il Tab su «Carica 3D», il visore carico; e dal
      secondo giro la manina su Home e 2D, le righe (raggiunte e aperte), Spazio nel 2D e sulla camera */
-  const buona = colpiti.size === DIFETTI.length && ko >= 13 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 13 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko >= 14 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 14 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

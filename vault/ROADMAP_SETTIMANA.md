@@ -5054,6 +5054,10 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — anche la vista 3D del visore del rilievo ha un nome** *(16/12)*
+  La stessa domanda sul visore: la sua tela non aveva nome. Ora `role="img"` con «Vista 3D della nuvola o della mesh
+  caricata, col riquadro del ritaglio: i numeri sono nel pannello». Banco `genesi-tastiera-comandi` a **21** prove,
+  controprova con 9 forme vecchie (16 righe cadono).
 - [x] **Genesi — la pianta, la scena e la curva hanno un nome per chi usa un lettore di schermo** *(16/12)*
   Le quattro immagini grandi di Home, 2D e 3D non avevano nessun nome: la pianta 2D, la scena 3D, la curva
   granulometrica (anche quella del confronto previsto/misurato) e il marchio. Ora le prime tre sono `role="img"` con
