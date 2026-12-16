@@ -184,6 +184,8 @@ const DIFETTI = [
   // 14 · (10/12) le file prese dal progetto 2D aperto invece che dalla scena che esce: una volata a 3 file aperta e
   //      portata nel 3D SENZA simularla usciva con `file:3` e 12 fori tutti sulla fila 1
   [`inclinazione_gradi:D2.incl, file:_fileScena },`, `inclinazione_gradi:D2.incl, file:Math.max(1, D2.file||1) },`],
+  // 15 · (16/12) «Scarica tutto» che dimentica una collezione: il file esce, ma senza le volate
+  [`esportaTutto(GENESI_COLLEZIONI, await lettureGenesi(GDB)`, `esportaTutto(GENESI_COLLEZIONI.slice(1), await lettureGenesi(GDB)`],
 ];
 
 const colpiti = new Set();
@@ -715,6 +717,17 @@ console.log("\n· i fori salvati col progetto: salva → riapri, stessi id e rit
   dice(Array.isArray(salvati) && salvati.length === 3 && salvati.map((h) => h.id).sort().join() === "f1-1,f1-3,m1"
        && (salvati.find((h) => h.id === "f1-3") || {}).tMano === 99,
     "⛔ «Salva» scrive i fori nel design — id, posizione, ritardo a mano — così la volata riaperta è quella salvata", JSON.stringify(salvati));
+  /* ⏱️ 16/12 — «Scarica tutto (JSON)» della Home: il file di tutte le app, con le sette collezioni di Genesi */
+  const tutto = await esce(pg, "hgScaricaTutto", "tutti i dati di Genesi (JSON)");
+  let pac = null; try { pac = JSON.parse(tutto); } catch (e) { pac = null; }
+  dice(!!pac && pac.formato === "deepwork/esporta-tutto/1" && pac.app === "genesi" && pac.completo === true && pac.mancanti.length === 0
+       && pac.elenco.join() === "volate,confronti,riconciliazioni,sito,nuvole,previste,piani",
+    "⛔ «Scarica tutto» esce nel formato di tutte le app, con le sette collezioni di Genesi e nessuna mancante",
+    pac ? JSON.stringify({ formato: pac.formato, app: pac.app, elenco: pac.elenco, mancanti: pac.mancanti }) : tutto.slice(0, 120));
+  dice(!!pac && (pac.collezioni.volate || []).some((v) => v.nome === "Volata con fori") && pac.conteggi.volate === (pac.collezioni.volate || []).length
+       && (pac.collezioni.sito || []).length === 1,
+    "e dentro c'è la volata appena salvata, il conto delle volate è quello delle righe, la legge di sito è una riga",
+    pac ? JSON.stringify(pac.conteggi) : "");
   dice(pg.__err.length === 0, "la pagina non solleva errori", pg.__err[0]);
   await pg.close();
 }

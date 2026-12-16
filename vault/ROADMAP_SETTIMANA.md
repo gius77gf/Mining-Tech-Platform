@@ -5032,6 +5032,9 @@
   `lettureGenesi` (una lettura rotta è «mancante», non vuota; la legge di sito, che è un documento, entra come una riga) e
   la frase `fraseScaricaTutto`; nel modo organizzazione il file porta `orgId`. Premuto nel browser e aperto il file: 7
   collezioni, 2 volate + la legge di sito, nessuna mancante, «Scaricato …: 3 righe in 7 collezioni».
+  E il bottone entra nel banco che preme ogni bottone di Genesi che produce un file (`genesi-documenti-che-escono`):
+  formato, sette collezioni, nessuna mancante, la volata appena salvata dentro, conteggi uguali alle righe. 113/113; la
+  controprova ha un difetto in più (una collezione tolta dal file) e cade, 20 iniezioni su 20.
 - [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
   Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
   (`display:inline-flex`) batteva l'attributo. Censito su nove schermate: unico caso. Cura: `[hidden]{display:none!important}`.
