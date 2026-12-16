@@ -17616,6 +17616,11 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/\{ const _b=\$\('sitoBody'\); if\(_b && \/ · \/\.test\(_msgSito\)\) _b\.insertAdjacentHTML\('afterbegin','<div class="ricamp-warn" id="sito-import-esito"/.test(pag) && /\+_rEsc\(_msgSito\)\.replace\(\/ · \/g,'<br>'\)/.test(pag),
       "e resta in cima alla finestra, solo quando c'è qualcosa oltre al conto, col testo neutralizzato");
   });
+  test("⛔ Genesi · la ragione del rifiuto di un'onda resta nella finestra della Signature-hole (16/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/if\(!sig\)\{ const _perche=ondaPercheNo\(_sigTesto\); toast\(_perche, 'err'\); sigRifiuto\(_perche, f\.name\); return; \}/.test(pag), "il rifiuto passa anche dalla finestra, non solo dal toast");
+    ok(/function sigRifiuto\(perche, nome\)\{[\s\S]{0,200}const v=\$\('sig-rifiuto'\); if\(v\) v\.remove\(\);[\s\S]{0,300}\+_rEsc\(perche\)/.test(pag), "un riquadro solo, col testo neutralizzato");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */

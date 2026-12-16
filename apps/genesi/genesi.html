@@ -5637,6 +5637,15 @@ let _sigData=null, _sigComp=null, _sigNome="";
    `D2`, già la forma esatta che vuole — nessun valore nel tenerlo, i suoi
    due chiamanti lo chiamano direttamente. */
 /* ⛔ la miniatura del composito (`_sigSpark`) è salita in `./genesi-data.js`, blocco G27 (10/09). */
+/* ⛔ 16/12 — LA RAGIONE DEL RIFIUTO RESTA NELLA FINESTRA. Un'onda con un buco si rifiuta con una frase di 265 caratteri
+   (dove salta il tempo, di quanto, che cosa fare) e il toast rosso la teneva 4,2 secondi. Resta in cima alla finestra
+   finché non si importa un'onda buona (che ridisegna la finestra), come il consuntivo di Campo nella sua. */
+function sigRifiuto(perche, nome){
+  const body=$('sigBody'); if(!body) return;
+  const v=$('sig-rifiuto'); if(v) v.remove();
+  body.insertAdjacentHTML('afterbegin','<div class="ricamp-warn" id="sig-rifiuto" style="margin:0 0 12px"><b>Onda non importata'
+    +(nome?' («'+_rEsc(String(nome).slice(0,60))+'»)':'')+'.</b><br>'+_rEsc(perche)+'</div>');
+}
 function sigRender(){
   const body=$('sigBody');
   if(!_sigData){ body.innerHTML='<div style="color:var(--mut);font-size:12px;">Importa la <b>registrazione di un foro singolo</b> (CSV: <code>tempo_ms;ampiezza</code>, es. mm/s). Genesi la <b>somma ritardata</b> secondo i tempi di detonazione della volata corrente e stima il <b>PPV composito</b> — il metodo dei big (Orica AVM), più preciso della sola legge di Devine perché usa l&rsquo;onda reale del tuo sito.</div>'; _sigComp=null; return; }
@@ -5699,7 +5708,7 @@ function sigRender(){
 if($('sigOpen')) $('sigOpen').onclick=()=>{ sigRender(); $('sigModal').style.display='flex'; };
 if($('sigClose')) $('sigClose').onclick=()=>{ $('sigModal').style.display='none'; };
 if($('sigImport')) $('sigImport').onclick=()=>$('sigFile').click();
-if($('sigFile')) $('sigFile').onchange=async(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const _sigTesto=await f.text(), sig=ondaDaCsv(_sigTesto); e.target.value=''; if(!sig){ toast(ondaPercheNo(_sigTesto), 'err'); return; } _sigData=sig; _sigNome=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,40); sigRender(); };
+if($('sigFile')) $('sigFile').onchange=async(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const _sigTesto=await f.text(), sig=ondaDaCsv(_sigTesto); e.target.value=''; if(!sig){ const _perche=ondaPercheNo(_sigTesto); toast(_perche, 'err'); sigRifiuto(_perche, f.name); return; } _sigData=sig; _sigNome=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,40); sigRender(); };
 if($('sigExport')) $('sigExport').onclick=()=>{
   if(!_sigComp){ toast('Importa prima un’onda'); return; }
   const csv=csvOndaComposita(_sigComp);   /* il file lo compone il modulo (15/12) */
