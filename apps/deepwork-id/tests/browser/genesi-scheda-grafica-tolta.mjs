@@ -1,6 +1,7 @@
 /* GENESI — QUANDO IL TELEFONO TOGLIE LA SCHEDA GRAFICA, LO SI DICE (16/12).
      node genesi-scheda-grafica-tolta.mjs [--porta=9478]
      node genesi-scheda-grafica-tolta.mjs --controprova   (gli avvisi tolti: DEVE cadere)
+     node genesi-scheda-grafica-tolta.mjs --controprova --difetto=4   (la frase nella riga degli errori: cade una riga)
 
    PERCHÉ ESISTE. Un telefono può togliere la scheda grafica a una pagina (memoria stretta, un'altra app pesante, lo
    schermo spento). three.js la riprende da sé quando torna, e la scena è di nuovo quella di prima — misurato il 16/12.
@@ -27,11 +28,16 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".glb": "model/gltf-binary", ".wasm": "application/wasm" };
 
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — gli ascolti spenti (l'evento che non arriva mai) */
-const DIFETTI = [
+const TUTTI = [
   ["apps/genesi/genesi.html", "renderer.domElement.addEventListener('webglcontextlost',", "renderer.domElement.addEventListener('webglcontextlost-spento',"],
   ["apps/genesi/genesi.html", "renderer.domElement.addEventListener('webglcontextrestored',", "renderer.domElement.addEventListener('webglcontextrestored-spento',"],
   ["apps/genesi/nuvola-poc.html", "$('c').addEventListener('webglcontextlost',", "$('c').addEventListener('webglcontextlost-spento',"],
+  /* la frase rimessa nella riga degli errori, che il caricamento di un file svuota */
+  ["apps/genesi/nuvola-poc.html", "$('schedaTolta').textContent=SCHEDA_TOLTA; $('schedaTolta').hidden=false;", "$('schedaTolta').textContent=SCHEDA_TOLTA; $('schedaTolta').hidden=false; $('err').textContent=SCHEDA_TOLTA; $('schedaTolta').hidden=true;"],
 ];
+/* `--difetto=4`: il solo quarto (la frase rimessa nella riga degli errori), che con gli ascolti spenti non si eserciterebbe */
+const SOLO = ((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1] || "").split(",").map(Number).filter(Boolean);
+const DIFETTI = SOLO.length ? SOLO.map((k) => TUTTI[k - 1]) : TUTTI;
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -148,27 +154,39 @@ try { unlinkSync(F); } catch (e) {}
 if (!aperta) nonMisurati.push("il visore non ha aperto la nuvola di prova in 20 s");
 else {
   await scheda(v, "loseContext"); await v.waitForTimeout(800);
-  const err1 = await v.evaluate(() => document.getElementById("err").textContent);
-  const vista = await siVede(v, "#err");
-  dice(/scheda grafica/.test(err1) && vista === "sì", `⛔ nel visore, tolta la scheda, la riga degli errori lo dice e si vede (${vista})`, err1);
+  const riga = () => v.evaluate(() => { const e = document.getElementById("schedaTolta"); return e && !e.hidden ? e.textContent : ""; });
+  const err1 = await riga();
+  const vista = await siVede(v, "#schedaTolta");
+  dice(/scheda grafica/.test(err1) && vista === "sì", `⛔ nel visore, tolta la scheda, una riga lo dice e si vede (${vista})`, err1);
+  /* un file aperto MENTRE la scheda manca: il caricamento svuota la riga degli errori, e la frase stava lì (misurato) */
+  const F2 = join(tmpdir(), `genesi-scheda-tolta-${process.pid}-bis.xyz`);
+  writeFileSync(F2, Array.from({ length: 300 }, (_, i) => `${(i % 15) * 0.5} ${Math.floor(i / 15) * 0.5} ${(i % 5) * 0.3}`).join("\n"));
+  await v.setInputFiles("#file", F2);
+  await v.waitForFunction(() => /Elementi\s*300\b/.test(document.getElementById("info").innerText), null, { timeout: 20000 }).catch(() => {});
+  try { unlinkSync(F2); } catch (e) {}
+  const err15 = await riga();
+  dice(/scheda grafica/.test(err15), `⛔ e un file aperto mentre la scheda manca non cancella la frase (la vista è ancora bianca)`, err15 || "frase sparita");
   await scheda(v, "restoreContext"); await v.waitForTimeout(1500);
-  const err2 = await v.evaluate(() => document.getElementById("err").textContent);
+  const err2 = await riga();
+  const vuoto = await quantoBianco(v, { x: 500, y: 250, width: 400, height: 250 });
   dice(err2 === "", `e restituita, la frase se ne va`, err2);
+  dice(vuoto < 0.5, `e la nuvola aperta durante la perdita è disegnata (riquadro bianco ${(vuoto * 100).toFixed(0)}%)`, vuoto);
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 11;
+const ATTESE = 13;
 console.log(`\nRisultato scheda grafica tolta in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  /* cadono: l'avviso alla perdita, la sua visibilità (non c'è), la volata fermata, la barra che lo dice ancora, l'avviso
-     al ritorno, la riga del visore. Restano verdi
+  /* cadono (tutti i difetti): l'avviso alla perdita, la sua visibilità (non c'è), la volata fermata, la barra che lo
+     dice ancora, l'avviso al ritorno, la riga del visore, la frase che resta col file aperto. Col solo 4: le ultime due (la riga sua è vuota, e la frase sparisce col file). Restano verdi
      — ed è giusto — la scena ridisegnata e la ricostruzione: le fa three.js, non l'avviso. La frase del visore che «se ne
      va» passa anche lei: non è mai arrivata. */
-  const buona = colpiti.size === DIFETTI.length && ko === 6 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con gli ascolti spenti cadono le ${ko} righe degli avvisi ✔` : `✗ CONTROPROVA FALLITA: attesi 6 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const attesi = SOLO.length ? 2 : 7;   // col solo 4 la frase va nella riga degli errori: vuota la riga sua, e poi sparisce col file
+  const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

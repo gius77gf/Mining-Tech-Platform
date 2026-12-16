@@ -5054,6 +5054,12 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — nel visore, un file aperto mentre manca la scheda grafica non cancella più la frase** *(16/12)*
+  La frase del visore stava nella riga degli errori, e aprire un file la svuota: con la vista ancora bianca la
+  spiegazione spariva (misurato). Ora ha una riga **sua** (`#schedaTolta`, `role="alert"`), che solo il ritorno della
+  scheda toglie. E la nuvola aperta durante la perdita, al ritorno, è disegnata (0% di bianco, guardato nello scatto).
+  Banco a **13** prove; controprova piena (7 righe) e una col solo difetto della frase nel posto sbagliato
+  (`--difetto=4`, 2 righe) registrata nel giro: esecuzioni **687**.
 - [x] **Genesi — con la scheda grafica tolta la volata si ferma, e la barra del tempo lo dice finché dura** *(16/12)*
   Seconda passata sull'unità qui sotto, chiudendo il limite che dichiarava. Due cose:
   1. **la volata correva invisibile**: tolta la scheda a metà sparo, la simulazione andava avanti (misurato con gli
@@ -13223,7 +13229,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **686 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **687 esecuzioni** che
   aprono le pagine in un browser vero, da **315** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
