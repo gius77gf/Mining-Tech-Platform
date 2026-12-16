@@ -5153,6 +5153,10 @@
   ⏸️ *Per chi distingue male rosso e verde, nel modo normale il pallino resta solo colore: simulata la deuteranopia, il
   verde e il rosso diventano due gialli-oliva a differenza 13 (contro 103). Mettere il segno anche lì cambia l'aspetto
   per tutti: è la **decisione 103**.*
+  ⏱️ *E sulla carta: il report stampato in scala di grigi (come da una stampante in bianco e nero) dice gli esiti a
+  parole («sotto soglia ma vicino — monitora», «sotto il limite USBM/OSM di 133 dB(L)»). L'unico segno di solo colore è
+  la barra «in arancio» della MIC nelle cariche nel tempo, ma la stessa cosa la dicono la linea tratteggiata con scritto
+  «MIC 120 kg» e l'altezza delle barre. A posto.*
 - [x] **Genesi — coi colori forzati (contrasto elevato di Windows) non si vedeva che cosa era acceso** *(16/12)*
   Famiglia nuova, mai guardata in nessuna app (`forced-colors`: zero occorrenze in tutto il repository). Il sistema
   sostituisce colori, sfondi, bordi e ombre coi suoi: sette famiglie di comandi di Genesi dicevano «acceso / scelto»
