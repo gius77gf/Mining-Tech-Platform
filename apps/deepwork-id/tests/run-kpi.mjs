@@ -50234,6 +50234,19 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
+  test("⛔ Genesi · ondaDaCsv: un buco nei campioni non si stira, si rifiuta, e ondaPercheNo dice dove (16/12)", () => {
+    const rotta = "t_ms;v_mm_s\n0;0\n1;2,5\n2;x\n3;-1,2\n4\n5;0,4\n";
+    /* prima: {t:[0,1,3,5], dt:1,67} — l'onda stirata, letta come se i campioni fossero a passo regolare */
+    eq(genesi.ondaDaCsv(rotta), null, "⛔ due righe illeggibili in mezzo: l'onda non si legge, non si stira");
+    const perche = genesi.ondaPercheNo(rotta);
+    ok(/mancano dei campioni: fra 1 e 3 ms il tempo salta di 2 ms, mentre il passo è di 1 ms/.test(perche), "e la ragione dice dove sta il buco e qual è il passo");
+    const sana = "t_ms;v\n" + Array.from({ length: 50 }, (_, i) => (i / 3).toFixed(3).replace(".", ",") + ";" + Math.sin(i / 3).toFixed(3).replace(".", ",")).join("\n");
+    const s = genesi.ondaDaCsv(sana);
+    ok(s && s.t.length === 50 && Math.abs(s.dt - 1 / 3) < 1e-3, "un'onda con i tempi arrotondati a tre decimali (passi da 0,333 e 0,334) non è un buco");
+    const bordi = genesi.ondaDaCsv("t;v\nx;y\n0;1\n1;2\n2;3\n3;1\nz;w\n");
+    ok(bordi && bordi.t.length === 4 && bordi.dt === 1, "righe illeggibili ai BORDI non lasciano buchi: l'onda si legge");
+    eq(genesi.ondaPercheNo(sana), "", "di un'onda che si legge non si dice niente");
+  });
   test("⛔ Genesi · profiloDelFronte: i punti illeggibili della cresta si lasciano fuori E si contano (16/12)", () => {
     const P = (x, y) => ({ x, y });
     const r = genesi.profiloDelFronte([P(0, 0), P(10, "su"), P(20, 2), P("qui", 1), P(42, 0)]);

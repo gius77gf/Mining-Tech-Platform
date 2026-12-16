@@ -5826,6 +5826,11 @@ export function ondaDaCsv(testo){
      Trovato dal banco, non dalla prova a tre campioni (0,1/2 fa 0,05 giusto). */
   const passo=(t[t.length-1]-t[0])/(t.length-1);
   if(passo<ONDA_PASSO_MIN_MS*(1-1e-6)) return null;
+  /* ⛔ 16/12: UN BUCO NEI CAMPIONI NON SI STIRA, SI RIFIUTA. Le righe illeggibili si saltano, e fin qui in silenzio:
+     ma la somma ritardata legge l'onda a passo REGOLARE (`dt`, la media), quindi una riga mancante in mezzo faceva
+     slittare tutti i campioni dopo di lei — misurato: 0·1·2·3·4·5 ms con le righe 2 e 4 illeggibili diventava un'onda
+     «a 1,67 ms», cioè stirata, e la pagina mostrava il composito come se niente fosse. `ondaBuco` dice dove. */
+  if(ondaBuco(t)) return null;
   const dt=Math.max(ONDA_PASSO_MIN_MS,passo);
   return {t,a,dt};
 }
@@ -5833,6 +5838,17 @@ export function ondaDaCsv(testo){
    mano. Stringa vuota se l'onda si legge. Non è un secondo lettore: chiama
    quello, e solo se rifiuta guarda la forma del testo per dire quale dei
    tre casi è. */
+/* il primo salto di tempo più largo di una volta e mezza il passo di campionamento, o `null`. Il passo è il PIÙ
+   PICCOLO fra due campioni vicini, non la mediana: con due righe mancanti su cinque la mediana era il buco stesso
+   (misurato: passi 1·2·2, mediana 2, nessun buco trovato) */
+function ondaBuco(t){
+  if(t.length<3) return null;
+  const passi=[]; for(let i=1;i<t.length;i++) passi.push(t[i]-t[i-1]);
+  const pos=passi.filter((p)=>p>0); if(!pos.length) return null;
+  const passo=Math.min(...pos);
+  for(let i=0;i<passi.length;i++) if(passi[i]>passo*1.5) return { da:t[i], a:t[i+1], salto:passi[i], passo };
+  return null;
+}
 export function ondaPercheNo(testo){
   if(ondaDaCsv(testo)) return '';
   const s=String(testo==null?'':testo);
@@ -5845,6 +5861,8 @@ export function ondaPercheNo(testo){
     if(cresce){
       const passo=(tt[tt.length-1]-tt[0])/(tt.length-1), hz=Math.round(1000/passo);
       const n=(v,d)=>v.toLocaleString('it-IT',{maximumFractionDigits:d,useGrouping:true});
+      const buco=ondaBuco(tt);
+      if(buco) return 'Nel file mancano dei campioni: fra '+n(buco.da,3)+' e '+n(buco.a,3)+' ms il tempo salta di '+n(buco.salto,3)+' ms, mentre il passo è di '+n(buco.passo,3)+' ms (una riga illeggibile o tolta). Genesi somma l’onda a passo regolare, e con un buco la stirerebbe: correggi le righe che mancano, o esporta di nuovo l’onda dal sismografo.';
       return 'Il tempo avanza di '+n(passo,6)+' per campione: letto in millisecondi sarebbe un campionamento a '+n(hz,0)+' Hz, e Genesi legge fino a '+n(1000/ONDA_PASSO_MIN_MS,0)+' Hz (un passo di '+n(ONDA_PASSO_MIN_MS,2)+' ms). Se la colonna del tempo è in secondi, moltiplicala per 1000 e reimporta: Genesi vuole il tempo in ms.';
     }
     return 'La prima colonna non è un tempo: non cresce dall’inizio alla fine. Servono due colonne, tempo in ms e ampiezza (tempo_ms;ampiezza).';
