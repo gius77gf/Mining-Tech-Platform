@@ -13,6 +13,7 @@
      · il riepilogo della deviazione è sui 3 fori che hanno trovato il loro foro (media 0,25, massima 0,30 m), non sui
        4 del file;
      · la riga di testa dice la riga scartata al singolare e che il foro senza progetto è lasciato fuori dalla media;
+     · (16/12) sotto, quale riga è rimasta fuori e perché: «riga 4» perché dx_m non si legge («boh») — prima solo il conto;
      · i fori senza una riga di rilievo restano «senza rilievo» (nessun burden inventato);
      · l'avviso rosso «Da verificare prima dell'uso in cava» c'è (la convenzione degli assi non è confermata);
      · nessun errore di pagina. */
@@ -31,6 +32,8 @@ const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "deviazioneStatistiche(r.usate);", "deviazioneStatistiche(csv.righe);"],
   [PAGINA, "' · '+_ricPlur(csv.scartate,'riga scartata','righe scartate')", "' · '+csv.scartate+' righe scartate'"],
+  /* 16/12 — la riga che dice QUALE riga è rimasta fuori, e perché, spenta */
+  [PAGINA, "+((csv.persi||[]).length?'<div", "+(false&&(csv.persi||[]).length?'<div"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -94,19 +97,20 @@ if (!m || !/Rilievo importato/.test(m.testo)) nonMisurati.push("il rilievo non �
 else {
   dice(/media 0,25 m · massima 0,30 m su 3 fori/.test(m.stat), "⛔ il riepilogo della deviazione è sui 3 fori che hanno trovato il loro foro (media 0,25, massima 0,30 m), non sui 4 del file", m.stat);
   dice(/4 fori misurati · 1 riga scartata · 1 senza foro nel progetto, lasciato fuori dalla media/.test(m.testo), "⛔ la riga di testa: «1 riga scartata» al singolare, e il foro senza progetto lasciato fuori dalla media", m.testo.slice(0, 400));
+  dice(/1 riga del file non è entrata: «riga 4» perché dx_m non si legge \(«boh»\)/.test(m.testo), "⛔ (16/12) e quale riga è rimasta fuori, col suo numero nel file e la cella che la ferma (prima solo «1 riga scartata»)", m.testo.slice(0, 400));
   dice(m.senza === 21, "i 21 fori senza una riga di rilievo restano «senza rilievo» (nessun burden inventato)", m.senza);
   dice(/Da verificare prima dell'uso in cava/.test(m.testo), "l'avviso rosso sulla convenzione degli assi c'è", m.testo.slice(0, 120));
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 5;
+const ATTESE = 6;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato rilievo di deviazione in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
-  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= 2 && ok + ko === ATTESE;
+  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko >= 3 && ok + ko === ATTESE;
   console.log(buona ? `✔ CONTROPROVA OK: con la forma vecchia il banco cade (${ko} prove)` : `✗ CONTROPROVA NON RIUSCITA: il banco non distingue`);
   process.exit(buona ? 0 : 1);
 }

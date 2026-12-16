@@ -49,7 +49,7 @@ import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
    Due volte la risposta era già in casa. */
 /* ⛔ E DAL 06/08 ANCHE `conta`: `_ricPlur` era la sua copia più debole — vedi
    la sua riga, più in giù. */
-import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
+import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale, frasePersi } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -784,8 +784,16 @@ export function _rEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').repl
 // Legge il file e restituisce { righe, ... } oppure { errore } con una frase
 // che dice COSA non va e cosa fare: un file sbagliato non deve mai rompere
 // la pagina, deve spiegarsi.
+/* ⏱️ 16/12 — PERCHÉ UNA RIGA È RIMASTA FUORI, detto per la cella che la ferma: vuota → «manca X», scritta ma
+   illeggibile → «X non si legge («…»)». Prima i due import CSV di Genesi dicevano solo QUANTE righe avevano scartato,
+   e su un file di duecento righe non c'era modo di trovarle. La frase intera la compone `frasePersi` di shared/, la
+   stessa di Campo, Conti, Flotta e Terra. */
+export function _ragioneCella(nome, grezzo){
+  const s = String(grezzo == null ? '' : grezzo).trim();
+  return s === '' ? 'manca ' + nome : nome + ' non si legge («' + s.slice(0, 24) + '»)';
+}
 export function _riconParseCampo(testo){
-  const { righe: tutte } = leggiCsv(testo);
+  const { righe: tutte, nRighe } = leggiCsv(testo);
   if(!tutte.length) return { errore:'Il file è vuoto: non c’è nessuna riga da leggere.' };
   const testa=tutte[0].map(s=>String(s).toLowerCase());
   const haIntestazione = testa.indexOf('foro')>=0 || testa.some(c=>c.indexOf('carica')>=0);
@@ -821,11 +829,14 @@ export function _riconParseCampo(testo){
      diventavano null come la cella vuota, e su un file scritto tutto così la pagina diceva «nessuna carica reale è
      registrata dentro» — falso, il fochino le aveva scritte. Si contano a parte, coi fori e il primo esempio. */
   const realiIlleggibili=[]; let esempioIlleggibile='';
-  const righe=[]; let scartate=0;
-  for(const r of dati){
-    const c=r;
+  const righe=[]; let scartate=0; const persi=[];
+  for(let k=0;k<dati.length;k++){
+    const c=dati[k];
     const foro=numIt(c[iForo]), prog=numIt(c[iProg]);
-    if(!(foro>0)||!(prog>0)){ scartate++; continue; }
+    if(!(foro>0)||!(prog>0)){ scartate++;
+      persi.push({ nome:'riga '+nRighe[k+(haIntestazione?1:0)],
+        ragione: !(foro>0) ? _ragioneCella('il numero del foro', c[iForo]) : _ragioneCella('la carica di progetto', iProg>=0?c[iProg]:'') });
+      continue; }
     const grezzo = iReale>=0 ? String(c[iReale]==null?'':c[iReale]).trim() : '';
     const reale = grezzo === '' ? null : numIt(grezzo);
     if(grezzo !== '' && !(reale!=null && isFinite(reale) && reale>=0)){ realiIlleggibili.push(foro); if(!esempioIlleggibile) esempioIlleggibile=grezzo.slice(0,24); }
@@ -843,7 +854,7 @@ export function _riconParseCampo(testo){
   }
   if(!righe.length) return { errore:'Nessuna riga leggibile: servono almeno il numero del foro e la carica di progetto in chili'
     +(scartate?' (ho scartato '+scartate+(scartate===1?' riga':' righe')+').':'.') };
-  return { righe, scartate, colonneDaNome:haIntestazione, colonnaEsito: iEsito>=0, realiIlleggibili, esempioIlleggibile };
+  return { righe, scartate, persi, colonneDaNome:haIntestazione, colonnaEsito: iEsito>=0, realiIlleggibili, esempioIlleggibile };
 }
 
 /* IL CONFRONTO FORO PER FORO (05/09) — quello che fino a oggi NON c'era:
@@ -1099,7 +1110,8 @@ export function riconCampoHtml(campo, live, kpiDi, foriDi){
   else if(!c.foriReg) avvisi.push('Nel file <b>nessun foro ha la carica reale</b>: è il piano appena importato in Campo, non ancora caricato. I chili reali qui restano a zero finché il fochino non li registra.');
   else if(_ill) avvisi.push(_ricPlur(_ill,'foro ha','fori hanno')+' la carica reale <b>scritta ma illeggibile</b>'+_illFori+': '+(_ill===1?'è contato':'sono contati')+' fra quelli senza carica reale.');
   if(c.foriReg&&c.foriReg<c.foriTot) avvisi.push('Attenzione: '+_ricPlur(c.foriTot-c.foriReg,'foro','fori')+' su '+c.foriTot+' non '+(c.foriTot-c.foriReg===1?'ha':'hanno')+' la carica reale. I totali qui sopra contano <b>solo i fori registrati</b>, non l’intera volata.');
-  if(c.scartate) avvisi.push('Ho saltato <b>'+_ricPlur(c.scartate,'riga illeggibile','righe illeggibili')+'</b> (numero del foro o carica di progetto mancanti).');
+  if(c.scartate && (c.persi||[]).length) avvisi.push(_rEsc(frasePersi(c).trim()));
+  else if(c.scartate) avvisi.push('Ho saltato <b>'+_ricPlur(c.scartate,'riga illeggibile','righe illeggibili')+'</b> (numero del foro o carica di progetto mancanti).');
   /* ⏱️ 14/12 — «qui sotto» era sbagliato: le righe «Carica prevista da Genesi» e «Reale contro il previsto» stanno
      SOPRA gli avvisi (letto spostando il riquadro nel modulo e componendolo in una prova). */
   if(k&&k.nf&&c.foriTot!==k.nf) avvisi.push('Il consuntivo ha <b>'+_ricPlur(c.foriTot,'foro','fori')+'</b>, il progetto aperto adesso in Genesi ne ha <b>'+k.nf+'</b>: potrebbe essere <b>un’altra volata</b>. Il confronto con il previsto qui sopra ha senso solo se è la stessa.');
@@ -1122,7 +1134,7 @@ export function riconCampoHtml(campo, live, kpiDi, foriDi){
    ricopiato). Senza intestazione, l'ordine posizionale è foro;dx_m;dy_m —
    lo stesso schema del consuntivo di Campo. */
 export function deviazioneForiDaCsv(testo){
-  const { righe: tutte } = leggiCsv(testo);
+  const { righe: tutte, nRighe } = leggiCsv(testo);
   if (!tutte.length) return { errore: 'Il file è vuoto: non c’è nessuna riga da leggere.' };
   const testa = tutte[0].map(s => String(s).toLowerCase());
   const haIntestazione = testa.indexOf('foro') >= 0 || testa.some(c => c.indexOf('dx') >= 0 || c.indexOf('id_foro') >= 0);
@@ -1156,19 +1168,22 @@ export function deviazioneForiDaCsv(testo){
       return { errore: 'Questo file ha ' + [...larghezze][0] + ' colonne e nessuna intestazione: ha la forma di un export di coordinate di una sonda (tipo Boretrak: foro, fila, X, Y, Z…), non di un rilievo di deviazioni. '
         + 'Genesi per ora legge tre colonne — foro; dx_m; dy_m — cioè di quanto il fondo foro si è spostato lungo il fronte e verso il fronte. Le coordinate per stazione non le legge ancora.' };
   }
-  const righe = []; let scartate = 0;
-  for (const r of dati) {
-    const c = r;
+  const righe = []; let scartate = 0; const persi = [];
+  const riga = (k) => 'riga ' + nRighe[k + (haIntestazione ? 1 : 0)];
+  for (let k = 0; k < dati.length; k++) {
+    const c = dati[k];
     const foro = iForo >= 0 ? numIt(c[iForo]) : NaN;
     const idForo = iId >= 0 ? String(c[iId] == null ? '' : c[iId]).trim() : '';
-    if (!(foro > 0) && !idForo) { scartate++; continue; }
+    if (!(foro > 0) && !idForo) { scartate++; persi.push({ nome: riga(k), ragione: _ragioneCella('il numero del foro', iForo >= 0 ? c[iForo] : '') }); continue; }
     const dx = numIt(c[iDx]), dy = numIt(c[iDy]);
-    if (!Number.isFinite(dx) || !Number.isFinite(dy)) { scartate++; continue; }
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) { scartate++;
+      persi.push({ nome: riga(k), ragione: !Number.isFinite(dx) ? _ragioneCella('dx_m', iDx >= 0 ? c[iDx] : '') : _ragioneCella('dy_m', iDy >= 0 ? c[iDy] : '') });
+      continue; }
     righe.push({ foro: foro > 0 ? foro : null, idForo, dx, dy });
   }
   if (!righe.length) return { errore: 'Nessuna riga leggibile: servono il numero (o l’id) del foro e le due deviazioni dx_m/dy_m'
     + (scartate ? ` (ho scartato ${scartate} ${scartate === 1 ? 'riga' : 'righe'}).` : '.') };
-  return { righe, scartate, colonneDaNome: haIntestazione };
+  return { righe, scartate, persi, colonneDaNome: haIntestazione };
 }
 
 /* G59 (19/09) — statistica di QC sulla deviazione di perforazione, dalle
@@ -1308,7 +1323,7 @@ export function _riconRiassuntoCampo(p, nomeFile){
      il principio del fondatore, applicato al dato più pericoloso di questa
      schermata invece che a un chilo. */
   const misfire = p.colonnaEsito ? p.righe.filter(r=>r.esito==='misfire') : null;
-  return { file:nomeFile||'', scartate:p.scartate||0,
+  return { file:nomeFile||'', scartate:p.scartate||0, persi:(p.persi||[]).slice(),
     realiIlleggibili:(p.realiIlleggibili||[]).slice(), esempioIlleggibile:p.esempioIlleggibile||'',
     date:uniche(r=>r.data), turni:uniche(r=>r.turno),
     chi:uniche(r=>r.operatore), squadre:uniche(r=>r.squadra),

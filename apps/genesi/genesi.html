@@ -1839,7 +1839,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
    (`_sentCell`). Misurato aprendo la pagina: un referto chiamato `=SUM(1+1)` e
    un fronte chiamato `=cmd|'/c calc'!A1` uscivano NUDI da tutt'e due. */
 import { previstaDaGenesi, normalizzaPiano, pianoConsuntivoCsv, pianoCsvGenesi, pianoDaGenesi } from '../../shared/dw-ponti.js';
-import { messaggioNumero, perCampo, montaGuardiaInteri, oggiISO, timbroLocale, numIt, plurale, esportaTutto, nomeFileEsportaTutto } from '../../shared/deepwork-id-client/dw-shell.js';
+import { messaggioNumero, perCampo, montaGuardiaInteri, oggiISO, timbroLocale, numIt, plurale, esportaTutto, nomeFileEsportaTutto, frasePersi } from '../../shared/deepwork-id-client/dw-shell.js';
   // I campi INTERI restano `type=number` per lo spinner: la guardia rifiuta la
   // virgola, che lì non serve e che il browser scarterebbe in silenzio.
   montaGuardiaInteri((m) => toast(m, "err"));
@@ -5295,6 +5295,9 @@ if($('rilievoDevFile')) $('rilievoDevFile').onchange=async(e)=>{
     +'<div style="margin-bottom:8px;padding:8px 10px;border:1px solid rgba(239,83,80,.4);border-radius:8px;background:rgba(239,83,80,.08);color:#ef5350;font-size:12px;"><b>⚠️ Da verificare prima dell\'uso in cava.</b> La corrispondenza fra gli assi dx/dy del tuo rilievo boretrack e gli assi di Genesi non è ancora stata confermata su un caso reale: se non coincidono, il verso del confronto qui sotto (più o meno roccia davanti al foro) può risultare invertito. Non usare questo pannello da solo per decidere le distanze di sgombero: verifica prima con un tecnico, confrontando un rilievo vero con quanto costruito.</div>'
     +'<div style="color:var(--mut);font-size:12px;margin-bottom:6px;">Rilievo importato: '+_ricPlur(csv.righe.length,'foro','fori')+' misurati'
       +(csv.scartate?' · '+_ricPlur(csv.scartate,'riga scartata','righe scartate'):'')+(r.orfane.length?' · '+r.orfane.length+' senza foro nel progetto, '+(r.orfane.length>1?'lasciati':'lasciato')+' fuori dalla media':'')+'</div>'
+    /* ⏱️ 16/12 — e QUALI righe sono rimaste fuori, e perché (`frasePersi`, la frase di shared/): «1 riga scartata» da
+       sola non diceva dove guardare in un file di duecento righe */
+    +((csv.persi||[]).length?'<div style="color:var(--mut);font-size:12px;margin-bottom:6px;">'+_rEsc(frasePersi(csv).trim())+'</div>':'')
     +(dstat?'<div style="margin-bottom:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.03);font-size:12px;"><b style="color:var(--cu)">Deviazione dal punto di progetto</b><span style="color:var(--mut2)"> — media '+gfix(dstat.media,2)+' m · massima '+gfix(dstat.massima,2)+' m su '+_ricPlur(dstat.n,'foro','fori')+'</span></div>':'')
     +'<div style="display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px;">'+righeHtml+'</div>'
     +(r.misurabile?'':'<div style="margin-top:6px;color:var(--mut);font-size:12px;">Nessun foro del rilievo trova un foro nel progetto aperto: controlla che i numeri o gli id corrispondano.</div>')

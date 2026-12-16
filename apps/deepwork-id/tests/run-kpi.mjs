@@ -27346,7 +27346,7 @@ test("⛔ etichettaStatoDocumento: la mappa esce dalla pagina e la leggono in du
     ok(t.includes("Carica reale totale 37,3 kg") && t.includes("Carica di progetto (stessi fori) 37,5 kg"), "i totali sugli STESSI fori");
     ok(t.includes("Scostamento complessivo −0,2 kg (−0,5%)") && t.includes("Scostamento medio per foro 1,1 kg (8,5%)"), "scostamento complessivo e medio");
     ok(t.includes("Il foro più lontano dal progetto è il 2 : 10,8 kg caricati sui 12,5 previsti, 1,7 kg in meno"), "il foro peggiore per nome");
-    ok(t.includes("Attenzione: 1 foro su 4 non ha la carica reale") && t.includes("Ho saltato 1 riga illeggibile"), "avvisi: il foro senza carica e la riga illeggibile");
+    ok(t.includes("Attenzione: 1 foro su 4 non ha la carica reale") && t.includes("1 riga del file non è entrata: «riga 6» perché il numero del foro non si legge («pippo»)"), "avvisi: il foro senza carica e la riga illeggibile, col suo numero nel file e la cella che la ferma (16/12)");
   });
 
   test("⛔ Genesi · `riconCampoHtml`: il confronto col previsto solo quando è la stessa volata, e mai su un previsto che non c'è", () => {
@@ -45371,6 +45371,34 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       "⛔ un'intestazione che non parla di fori/dx non fa credere a un rilievo: scarta tutto e lo dice");
     eq(v.deviazioneForiDaCsv("foro;dx_m;dy_m\n1;abc;0\n2;0.1;0.1\n").righe.length, 1, "una deviazione illeggibile scarta SOLO quella riga");
     eq(v.deviazioneForiDaCsv("foro;dx_m;dy_m\n").errore, "Il file ha solo l’intestazione: dentro non c’è nessun foro.");
+  });
+  test("⛔ Genesi · le righe che i due import CSV lasciano fuori si dicono per numero e per cella (16/12)", () => {
+    const v = genesi;
+    /* prima `deviazioneForiDaCsv` e `_riconParseCampo` dicevano solo QUANTE: «1 riga scartata» su un file di duecento */
+    eq(v._ragioneCella("dx_m", ""), "manca dx_m", "cella vuota → «manca»");
+    eq(v._ragioneCella("dx_m", null), "manca dx_m", "cella assente → «manca»");
+    eq(v._ragioneCella("dx_m", "  boh "), "dx_m non si legge («boh»)", "scritta ma illeggibile → «non si legge», col testo");
+    eq(v._ragioneCella("x", "a".repeat(40)), "x non si legge («" + "a".repeat(24) + "»)", "il testo citato si tronca a 24 caratteri");
+    /* il numero è quello del FILE: la riga vuota (la 4) non sposta il conto, e l'intestazione è la riga 1 */
+    const d = v.deviazioneForiDaCsv("foro;dx_m;dy_m\n1;0,2;0,1\n;0,1;0\n\n3;abc;0\n4;0,1;\n5;0;0\n");
+    eq(d.scartate, 3, "tre righe scartate");
+    eq(d.persi, [{ nome: "riga 3", ragione: "manca il numero del foro" }, { nome: "riga 5", ragione: "dx_m non si legge («abc»)" },
+      { nome: "riga 6", ragione: "manca dy_m" }], "e per ognuna la riga del file e la cella che la ferma");
+    eq(v.deviazioneForiDaCsv("2;abc;0\n1;0;0\n").persi, [{ nome: "riga 1", ragione: "dx_m non si legge («abc»)" }], "senza intestazione la prima riga del file è la 1");
+    const c = v._riconParseCampo("foro;carica_prog_kg;carica_reale_kg\n1;12;12\nx;12;1\n3;;4\n\n5;12;\n");
+    eq(c.persi, [{ nome: "riga 3", ragione: "il numero del foro non si legge («x»)" }, { nome: "riga 4", ragione: "manca la carica di progetto" }],
+      "il consuntivo di Campo: stesse due forme, e la riga con la carica reale vuota NON è scartata");
+    const r = v._riconRiassuntoCampo(c, "c.csv");
+    eq(r.persi, c.persi, "il riassunto porta l'elenco");
+    ok(r.persi !== c.persi, "come copia, non come lo stesso oggetto");
+    const h = v.riconCampoHtml(r, false, () => null, () => []);
+    ok(h.includes("2 righe del file non sono entrate: «riga 3» perché il numero del foro non si legge («x»); «riga 4» perché manca la carica di progetto."),
+      "l'avviso è la frase di shared/ (`frasePersi`), non una quinta copia — " + (h.match(/righe del file[^<]*/) || [""])[0]);
+    ok(!h.includes("Ho saltato"), "e non ripete il conto con la frase vecchia");
+    /* un riassunto scritto prima del 16/12 (dallo storico) non ha `persi`: resta la frase col solo conto */
+    const vecchio = { ...r }; delete vecchio.persi;
+    ok(v.riconCampoHtml(vecchio, false, () => null, () => []).includes("Ho saltato <b>2 righe illeggibili</b>"), "un riassunto senza elenco dice ancora il conto");
+    ok(v.riconCampoHtml({ ...r, persi: [{ nome: "riga 2", ragione: "<b>" }] }, false, () => null, () => []).includes("perché &lt;b&gt;"), "il testo del file non entra come HTML");
   });
   test("⛔ Genesi · deviazioneStatistiche (G59): media e massima della deviazione RADIALE, non del dx/dy con segno", () => {
     const v = genesi;
