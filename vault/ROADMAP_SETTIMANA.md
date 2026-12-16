@@ -5080,6 +5080,11 @@
   il lettore di three.js importa `three` per nome e nei lavoratori le mappe di import non valgono. ⏸️ *Lasciato: un
   fronte da fotogrammetria si esporta di solito ridotto; se servirà, la strada è un fronte letto da `pointcloud.js`
   (che è nostro) invece che da three.js.*
+- [x] **Genesi — giro completo `giro-genesi-25` su `115b814d`: 318 banchi a posto su 320** *(16/12)*
+  2h23, arrivato in fondo. I due «da guardare» sono la passata normale e la controprova di `genesi-visore-lettore`,
+  esteso DOPO la partenza (la dimensione del file mentre legge, la lettura superata, la seconda iniezione): la copia
+  congelata non aveva ancora quel codice. Sul codice attuale lo stesso banco è 7/7 e le sue controprove cadono. Nessun
+  altro KO vero, 344 controprove che cadono come devono.
 - [x] **Genesi — giro completo `giro-genesi-24` su `a002cfc9`: 317 banchi a posto su 318** *(16/12)*
   Lanciato dopo i colori forzati (`tutti.mjs --solo=genesi-`, 318 passate, 2h22, arrivato in fondo). L'unico «da
   guardare» è `genesi-colori-forzati` sui pallini della scheda: il banco era stato esteso DOPO la partenza del giro, e
