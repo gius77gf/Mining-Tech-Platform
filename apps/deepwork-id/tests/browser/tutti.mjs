@@ -652,6 +652,8 @@ const BANCHI = [
   ['visore che legge fuori dalla pagina · controprova', 'genesi-visore-lettore.mjs', ['--controprova'], true],
   ['il lettore delle nuvole prende i suoi file da dove è arrivata la pagina', 'genesi-visore-lettore-cache.mjs', []],
   ['lettore delle nuvole dalla cache · controprova', 'genesi-visore-lettore-cache.mjs', ['--controprova'], true],
+  ['ogni comando di Genesi che si clicca si raggiunge anche con la tastiera', 'genesi-tastiera-comandi.mjs', []],
+  ['tastiera sui comandi di Genesi · controprova', 'genesi-tastiera-comandi.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],

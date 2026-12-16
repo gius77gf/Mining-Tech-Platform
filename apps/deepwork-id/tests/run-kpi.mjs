@@ -49911,7 +49911,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
   test("Genesi · il visore della nuvola: «Carica 3D» alto quanto un dito (01/12)", () => {
     /* Misurato a 390 e 320 px nel visore (`nuvola-poc.html`): l'unico comando sotto i 44 px era «Carica 3D», 39. */
     const v = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-    ok(/\n  \.btn\{ display:flex; align-items:center; justify-content:center; min-height:44px;/.test(v), "i bottoni del visore sono alti almeno 44 px");
+    ok(/\n  \.btn\{ font-family:inherit; display:flex; align-items:center; justify-content:center; min-height:44px;/.test(v), "i bottoni del visore sono alti almeno 44 px");
+    /* 16/12: «Carica 3D» era un <label> attorno al campo nascosto, fuori dal Tab; ora è un bottone vero (banco
+       `genesi-tastiera-comandi`), e il carattere ereditato gli serve perché un <button> non lo eredita da sé */
+    ok(v.includes('<button type="button" class="btn" id="carica">Carica 3D</button>') && v.includes("$('carica').onclick=()=>$('file').click();"), "«Carica 3D» è un bottone vero, raggiungibile col Tab, che apre la scelta del file");
     /* con una nuvola caricata: i sei cursori del ritaglio erano alti 16 px e «Lato cella» 29 (sul telefono) */
     ok(v.includes("@media(pointer:coarse){ .cf input[type=range]{ height:44px; margin:0; } #cella{ min-height:44px; } }"), "sul telefono anche i cursori del ritaglio e «Lato cella» sono alti 44 px");
     /* e il pannello finisce sopra il suggerimento dei gesti, fisso in basso: a 320 × 640 ne copriva l'ultima riga */

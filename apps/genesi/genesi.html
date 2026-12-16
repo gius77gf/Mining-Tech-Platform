@@ -597,6 +597,8 @@ body.scr-sim #tl{bottom:80px}
 #scr-home .card .glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(255,196,110,.22),rgba(255,150,30,.07) 40%,transparent 66%);mix-blend-mode:screen}
 #scr-home .card:hover{transform:translateY(-4px);border-color:rgba(255,196,120,.42);box-shadow:0 22px 54px rgba(0,0,0,.5),0 0 0 1px rgba(255,171,0,.28),0 0 40px rgba(255,150,30,.2),0 1px 0 rgba(255,245,220,.3) inset}
 #scr-home .card:hover .glow{opacity:1}
+#scr-home .card:focus-visible{outline:2px solid var(--cu);outline-offset:3px;border-color:rgba(255,196,120,.42)}
+#scr-home .card:focus-visible .glow{opacity:1}
 #scr-home .card:active{transform:translateY(-1px) scale(.995)}
 #scr-home .card .ci-wrap{flex:none;width:50px;height:50px;border-radius:14px;display:grid;place-items:center;position:relative;background:linear-gradient(155deg,rgba(255,221,150,.16),rgba(255,140,30,.06));border:1px solid rgba(255,210,150,.28);box-shadow:0 4px 16px rgba(0,0,0,.35),0 1px 0 rgba(255,245,220,.25) inset}
 #scr-home .card .ci{width:26px;height:26px;color:var(--cu);filter:drop-shadow(2px 3px 6px rgba(120,55,0,.55));transition:filter .12s linear,transform .12s linear}
@@ -1122,13 +1124,13 @@ body.scr-sim #tl{bottom:80px}
   </div>
   <h1>DEEPWORK <b>GENESI</b></h1>
   <div class="cards">
-    <div class="card" data-go="design">
+    <div class="card" data-go="design" role="button" tabindex="0">
       <span class="glow"></span>
       <div class="ci-wrap"><svg class="ci" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="7" r="1.7"/><circle cx="12" cy="7" r="1.7"/><circle cx="18" cy="7" r="1.7"/><circle cx="6" cy="13" r="1.7"/><circle cx="12" cy="13" r="1.7"/><circle cx="18" cy="13" r="1.7"/><circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="19" r="1.7"/></svg></div>
       <div class="txt"><h3>Progetto 2D</h3><small>Disegna la maglia dei fori e la sequenza di sparo in pianta.</small></div>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
     </div>
-    <div class="card sim" data-go="sim">
+    <div class="card sim" data-go="sim" role="button" tabindex="0">
       <span class="glow"></span>
       <div class="ci-wrap"><svg class="ci" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></div>
       <div class="txt"><h3>Simulazione 3D</h3><small>Guarda la volata in 3D sul fronte reale, fase per fase.</small></div>
@@ -6276,7 +6278,10 @@ if($('dEsplInfo')) $('dEsplInfo').onclick=e=>{ e.preventDefault(); showEsplInfo(
 if($('dInnInfo')) $('dInnInfo').onclick=e=>{ e.preventDefault(); showEsplInfo('innesco'); };
 if($('pEsplInfo')) $('pEsplInfo').onclick=e=>{ e.preventDefault(); showEsplInfo('esplosivo'); };
 if($('pEspl')) $('pEspl').addEventListener('change',()=>{ D2.esplosivo=$('pEspl').value; deriveCharge(); fillEsplSelects(); });
-document.querySelectorAll('#scr-home .card').forEach(c=> c.onclick=()=>setScreen(c.dataset.go));
+/* 16/12: le due schede della Home erano solo da cliccare — col tasto Tab non si raggiungevano. Ora sono bottoni per la
+   tastiera (role, tabindex) e Invio o Spazio le aprono, come un bottone vero. */
+document.querySelectorAll('#scr-home .card').forEach(c=>{ c.onclick=()=>setScreen(c.dataset.go);
+  c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setScreen(c.dataset.go); } }; });
 /* ============ HOME = centro di comando (fondatore 25/07): storico volate,
    rilievi drone, ponte Deepwork ============ */
 /* `_lsGet`/`_lsSet` non ci sono più (unità 3): le cinque chiavi passano da GDB. */

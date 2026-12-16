@@ -31,7 +31,7 @@
   #panel h1{ font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:17px; letter-spacing:.05em; text-transform:uppercase; color:var(--cu2); margin:0 0 2px; }
   .sub{ color:var(--mut); font-size:11.5px; margin-bottom:10px; }
   /* ⏱️ 01/12 — alto quanto un dito: «Carica 3D» era 39 px, sotto i 44 che il resto della casa pretende */
-  .btn{ display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#ffc12e,#ff8c1d); color:#3a1e00; border:none; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:10px; border-radius:10px; font-size:12.5px; }
+  .btn{ font-family:inherit; display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#ffc12e,#ff8c1d); color:#3a1e00; border:none; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:10px; border-radius:10px; font-size:12.5px; }
   .btn:hover{ filter:brightness(1.06); }
   .btn.sec{ background:none; border:1px solid var(--line); color:var(--cu2); font-weight:700; }
   #drop{ margin-top:10px; border:1px dashed var(--line); border-radius:10px; padding:12px; text-align:center; color:var(--mut2); font-size:11.5px; }
@@ -65,7 +65,9 @@
   <a class="torna" href="./genesi.html">← Torna a Genesi</a>
   <h1>3D → fronte · prova</h1>
   <div class="sub">Carica la nuvola o la mesh (dal drone/ODM), isola il fronte col ritaglio, esportalo.</div>
-  <label class="btn">Carica 3D<input type="file" id="file" accept=".ply,.xyz,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none"></label>
+  <!-- 16/12: era un <label> che avvolgeva il campo nascosto, e col tasto Tab non si raggiungeva: chi usa la tastiera
+       non poteva aprire un file. Ora è un bottone vero, come i caricamenti di Genesi (che premono il campo nascosto). -->
+  <button type="button" class="btn" id="carica">Carica 3D</button><input type="file" id="file" accept=".ply,.xyz,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none">
   <div id="drop">…oppure trascina qui il file (LAS, PLY, XYZ, CSV, PTS, OBJ, GLB)</div>
   <div id="info"></div>
   <div id="crop">
@@ -184,6 +186,7 @@ for (const ev of ['input', 'change', 'click', 'pointerup', 'keyup', 'resize']) a
 (function loop(t){ requestAnimationFrame(loop); const mosso = controls.update(), ora = t || 0;
   if (mosso || _sporco || ora - _ultimo > 1000) { renderer.render(scene, camera); _sporco = false; _ultimo = ora; } })();
 
+$('carica').onclick=()=>$('file').click();
 $('file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) loadFile(f); });
 const drop=$('drop');
 ['dragover','dragenter'].forEach(ev=>document.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add('hot'); }));

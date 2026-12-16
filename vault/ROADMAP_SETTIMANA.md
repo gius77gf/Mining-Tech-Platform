@@ -5054,6 +5054,18 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — tre comandi che si potevano solo cliccare ora si usano anche da tastiera** *(16/12)*
+  Girando il visore col solo Tab, «Carica 3D» non arrivava mai: era un `<label>` attorno al campo del file nascosto,
+  e un `<label>` non entra nell'ordine del Tab — chi lavora da tastiera non poteva aprire un file. Cercando la stessa
+  forma in Genesi: le due schede della Home («Progetto 2D», «Simulazione 3D»), `<div>` col solo gestore del click.
+  Ora «Carica 3D» è un bottone vero che preme il campo nascosto (come i caricamenti di Genesi), e le schede hanno
+  `role="button"`, `tabindex="0"`, Invio e Spazio, e un segno del fuoco visibile (guardato nello scatto).
+  Banco nuovo `genesi-tastiera-comandi.mjs` (9 prove, stabile su tre giri): su Home, 2D e 3D **68** comandi
+  cliccabili visibili guardati, nessuno fuori dal Tab; le schede si aprono da tastiera sullo stesso schermo del click;
+  nel visore Tab arriva a «Carica 3D» e Invio apre la scelta del file. Controprova (le tre forme vecchie): cadono 6
+  righe su 9, 3/3 difetti rimessi. ⚠️ Limite dichiarato nel banco: un gestore messo con `addEventListener` non si vede
+  da fuori, e le finestre non sono aperte. La guardia del 01/12 sull'altezza dei bottoni del visore pretende ora anche
+  il bottone vero. Esecuzioni **682**, file di banco **314**, giro `node` 47/47 e **4.867** asserzioni.
 - [x] **Genesi — banco nuovo: il lettore delle nuvole prende i suoi file da dove è arrivata la pagina** *(16/12)*
   `genesi-visore-lettore-cache.mjs`: Genesi aperta una volta con la rete, poi la rete diventa LENTA (20 s per
   risposta) e si riapre il visore, che arriva dalla cache in ~3,1 s. Una nuvola piccola si legge in **118 ms** e
@@ -13141,8 +13153,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **680 esecuzioni** che
-  aprono le pagine in un browser vero, da **313** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **682 esecuzioni** che
+  aprono le pagine in un browser vero, da **314** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
