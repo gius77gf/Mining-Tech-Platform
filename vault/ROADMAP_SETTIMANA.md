@@ -5108,6 +5108,8 @@
   nuvola arriva lo stesso, il blocco lungo torna). ⚠️ La prima stesura del banco misurava un blocco da 3,2 s in tutt'e
   due i casi: era Playwright, che passando il file come dati lo ricostruisce nella pagina (`atob` di 50 MB) — trovato
   col profilo; ora il file si passa da disco.*
+  ⏱️ *Prova finale sul caso da cui era partito tutto: la nuvola da 5 milioni di punti (165 MB) aperta nel visore — 8 s
+  dalla scelta alla nuvola sullo schermo, la pagina mai ferma più di 0,6 s, nessun errore («625.000 di 5.000.000»).*
   ⏱️ *E mentre legge il visore dice quanto è grande il file («Lettura di un file da 30,1 MB…», sopra i 5 MB): con la
   pagina viva chi aspetta vede perché ci vuole tempo. Una prova in più nello stesso banco. Lo sparo 3D con 180 fori
   portati dal progetto: il nostro JavaScript resta piccolo (0,3 s su 6 s), il resto è grafica, che qui è simulata in
