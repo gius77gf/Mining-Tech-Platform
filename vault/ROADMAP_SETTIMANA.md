@@ -5054,6 +5054,14 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **⛔ CORREZIONE della riga qui sotto: la diagnosi era falsa, e il banco è tornato com'era** *(16/12)*
+  Letto `giro-genesi-28` finito (commit `ef832466`, 2h41): **334 banchi a posto, 0 da guardare, nessun KO nelle
+  passate vere**. Il KO «e dice che cosa si è perso» che avevo visto mentre il giro girava sta alla riga 7127, cioè
+  nella **controprova** di `genesi-foro-per-foro` — dove il rosso è VOLUTO; la passata vera, riga 6867, dice «ok».
+  L'avevo preso con un `grep` sulla frase, senza guardare in quale sezione cadeva: è esattamente la trappola scritta in
+  CLAUDE.md («il rosso di una controprova è il verde del banco, e nel registro del giro i due si scrivono uguali»), e
+  lo strumento che la evita (`leggi-giro.mjs`) l'avevo davanti. Non c'era nessuna intermittenza: la modifica al banco
+  (aspettare 15 s invece di 450 ms) è tolta, perché nasceva da un difetto che non esiste.
 - [x] **Genesi — `genesi-foro-per-foro` aspetta il messaggio invece di leggerlo a tempo fisso** *(16/12)*
   Visto nel registro di `giro-genesi-28` mentre girava: «⛔ e dice che cosa si è perso: il ritardo a mano E il foro con
   valori suoi» — KO con il messaggio **vuoto**. Rilanciato da solo: 215 su 215 sul commit attuale E su quello del giro.

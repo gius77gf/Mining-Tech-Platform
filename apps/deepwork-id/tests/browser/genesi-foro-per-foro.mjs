@@ -460,10 +460,6 @@ if (prima && prima.colonneTrovate) {
   const sPrima = await pg.evaluate(() => window.__genesi.D2.S);
   await cambia("dS", String(sPrima + 0.5).replace(".", ","));
   const dopoS = await fotografia();
-  /* ⏱️ 16/12 — il messaggio si ASPETTA (al più 15 s), non si legge a 450 ms: nel giro del 16/12, sotto carico, era
-     ancora vuoto al momento della lettura ("") e il banco accusava il prodotto; da solo, 215 su 215 sui due commit.
-     Il messaggio può uscire dopo (aspetta che se ne vada quello prima): una lettura a tempo fisso è un'intermittenza. */
-  await pg.waitForFunction(() => /ritardo messo a mano non vale più/.test(window.__toasts.join(" | ")) && /foro con valori suoi è tornato/.test(window.__toasts.join(" | ")), null, { timeout: 15000 }).catch(() => {});
   const detto = await pg.evaluate(() => window.__toasts.join(" | "));
   dice(dopoS.n === D2.n && dopoS.aMano === 0 && dopoS.conKg === 0, `cambiato l'interasse, la maglia si rigenera: i fori non sono più quelli (${dopoS.n} fori, nessuno a mano)`, dopoS);
   dice(/ritardo messo a mano non vale più/.test(detto) && /foro con valori suoi è tornato a quelli del progetto/.test(detto),
