@@ -7767,6 +7767,15 @@ export function verdettoValidatore(x, lo, hi, wlo, whi){
   if(x>hi) return { cls:(x>whi?'sv-bad':'sv-warn'), quale:'alto' };
   return { cls:'sv-ok', quale:'ok' };
 }
+/* ⛔ 16/12 — L'ESITO DI UNA RIGA DELLA SCHEDA DETTO A PAROLE. Il pallino accanto a ogni riga («Rapporto S/B», «Borraggio /
+   B»…) diceva l'esito solo col colore: un lettore di schermo non diceva niente, e coi colori forzati (il contrasto
+   elevato di Windows) il pallino spariva del tutto. Le parole sono quelle della sintesi in cima alla stessa scheda
+   («nella fascia consigliata», «fuori fascia»); «da guardare» è il giallo, che comprende anche il «non calcolabile»
+   (`verdettoValidatore` lo dà giallo apposta: non sappiamo che sia sbagliato). Una classe che non conosce: `null`, e la
+   pagina non mette nessun nome — meglio niente che un esito inventato. */
+export const ESITO_SCHEDA_PAROLE = Object.freeze({ 'sv-ok':'nella fascia consigliata', 'sv-warn':'da guardare',
+  'sv-bad':'fuori fascia', 'sv-info':'solo un\'informazione' });
+export function esitoSchedaAParole(cls){ return Object.prototype.hasOwnProperty.call(ESITO_SCHEDA_PAROLE, cls) ? ESITO_SCHEDA_PAROLE[cls] : null; }
 /* la riga di un validatore della scheda: etichetta, valore, classe e spiegazione. Il verdetto lo decide
    `verdettoValidatore` (G29); un rapporto che non è un numero (0/0) non è «a posto»: lo dice. Viveva dentro
    `renderScheda2D` (sale il 30/11: il censimento delle estraibili la dava pura, aperta a mano e confermata). */

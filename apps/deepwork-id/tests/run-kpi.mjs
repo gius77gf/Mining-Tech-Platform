@@ -50198,6 +50198,18 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
   });
+  test("⛔ Genesi · esitoSchedaAParole: il pallino di ogni riga della scheda ha un nome, con le parole della sintesi (16/12)", () => {
+    eq(["sv-ok", "sv-warn", "sv-bad", "sv-info"].map(genesi.esitoSchedaAParole), ["nella fascia consigliata", "da guardare", "fuori fascia", "solo un'informazione"]);
+    eq([genesi.esitoSchedaAParole("sv-altro"), genesi.esitoSchedaAParole(undefined), genesi.esitoSchedaAParole(null), genesi.esitoSchedaAParole("toString"), genesi.esitoSchedaAParole("")], [null, null, null, null, null],
+      "⛔ una classe che non conosce non riceve un esito inventato: null (anche «toString», che un oggetto qualunque avrebbe)");
+    ok(Object.isFrozen(genesi.ESITO_SCHEDA_PAROLE), "il vocabolario non si cambia da fuori");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(pag.includes(`<span class="sv-dot '+r.cls+'"'+(esitoSchedaAParole(r.cls)?' role="img" aria-label="'+esitoSchedaAParole(r.cls)+'"':'')+'></span>`), "la pagina dà al pallino il nome del modulo, e nessun nome dove il modulo non ne ha");
+    ok(pag.includes("indicatori</b> sono nella fascia consigliata") && pag.includes("'indicatore','indicatori')+' fuori fascia</b>"), "le parole sono quelle che la sintesi in cima alla scheda usa già");
+    const forz = (pag.match(/@media \(forced-colors:active\)\{([\s\S]*?)\n\}/) || [])[1] || "";
+    ok(/\.sv-dot\.sv-ok::before\{content:"✓"\}\.sv-dot\.sv-warn::before\{content:"!"\}\.sv-dot\.sv-bad::before\{content:"✕"\}\.sv-dot\.sv-info::before\{content:"i"\}/.test(forz),
+      "coi colori forzati ogni esito ha un segno suo: ✓ ! ✕ i");
+  });
   test("⛔ Genesi · ogni comando acceso lo dice anche a chi non vede, e coi colori forzati ha un contorno (16/12)", () => {
     /* misurato il 16/12 coi colori forzati (il contrasto elevato di Windows): sette famiglie di comandi accese e spente
        identiche al pixel, e cinque di loro senza nessuno stato dichiarato per un lettore di schermo. Il browser lo prova

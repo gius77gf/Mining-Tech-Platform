@@ -134,6 +134,35 @@ if (!righe) { nonMisurati.push("la tabella dei fori non si è aperta"); console.
 else await caso("la riga scelta della tabella dei fori", '#ft-corpo .ft-r[data-i="2"]',
   async () => { await pg.evaluate(() => { const D = window.__genesi.D2; D.sel = 2; window.__genesi.renderScheda2D(); }); await pg.waitForTimeout(350); },
   async () => { await pg.evaluate(() => { const D = window.__genesi.D2; D.sel = -1; window.__genesi.renderScheda2D(); }); await pg.waitForTimeout(350); }, null);
+/* il pallino dell'esito di ogni riga della scheda: coi colori forzati spariva (era solo colore e alone). Qui si
+   confrontano fra loro i pallini di quattro esiti diversi, e ognuno deve avere il suo nome a parole. */
+{
+  await pg.evaluate(() => { for (const [id, v] of [["dStem", "1"], ["dKg", "120"]]) { const e = document.getElementById(id); e.value = v;
+    e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); } });
+  await pg.waitForTimeout(900);
+  const CLASSI = ["sv-ok", "sv-warn", "sv-bad", "sv-info"];
+  const scatti = {};
+  for (const c of CLASSI) {
+    const sel = `#d2-scheda .sv-row > .sv-dot.${c}`;
+    const n = await pg.evaluate((sel) => document.querySelectorAll(sel).length, sel);
+    if (!n) { nonMisurati.push(`nessuna riga della scheda con esito ${c}`); continue; }
+    /* lo scatto si fa alla riga intera ritagliata sui primi 24 px (il pallino e un po' d'aria), così ha sempre la stessa misura */
+    const box = await pg.evaluate((sel) => { const d = document.querySelector(sel); d.closest(".sv-row").scrollIntoView({ block: "center" });
+      const r = d.closest(".sv-row").getBoundingClientRect(); return { x: r.x + 2, y: r.y + 2, width: 24, height: 24 }; }, sel);
+    await pg.waitForTimeout(150);
+    const png = await pg.screenshot({ clip: box });
+    scatti[c] = await lettore.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode();
+      const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height; const g = cv.getContext("2d"); g.drawImage(im, 0, 0);
+      return { w: im.width, h: im.height, d: Array.from(g.getImageData(0, 0, im.width, im.height).data) }; }, png.toString("base64"));
+  }
+  const coppie = [["sv-ok", "sv-warn"], ["sv-ok", "sv-bad"], ["sv-warn", "sv-bad"], ["sv-ok", "sv-info"]].filter(([a, z]) => scatti[a] && scatti[z]);
+  const dif = coppie.map(([a, z]) => [a + "/" + z, diversi(scatti[a], scatti[z])]);
+  console.log(`  [misura] pallini della scheda, pixel diversi fra due esiti: ${dif.map(([k, n]) => k + " " + n).join(" · ")}`);
+  dice(coppie.length === 4 && dif.every(([, n]) => n >= 20), "⛔ coi colori forzati i pallini di esiti diversi si distinguono fra loro (ognuno ha il suo segno, almeno 20 pixel diversi)", JSON.stringify(dif));
+  const nomi = await pg.evaluate(() => { const o = {}; for (const c of ["sv-ok", "sv-warn", "sv-bad", "sv-info"]) { const d = document.querySelector(`#d2-scheda .sv-row > .sv-dot.${c}`); o[c] = d ? [d.getAttribute("role"), d.getAttribute("aria-label")] : null; } return o; });
+  dice(nomi["sv-ok"] && nomi["sv-ok"][0] === "img" && nomi["sv-ok"][1] === "nella fascia consigliata" && nomi["sv-warn"][1] === "da guardare" && nomi["sv-bad"][1] === "fuori fascia" && nomi["sv-info"][1] === "solo un'informazione",
+    "e ogni pallino dice il suo esito a parole, con le parole della sintesi in cima alla scheda", JSON.stringify(nomi));
+}
 await premi(NAV("sim")); await pg.waitForTimeout(1500);
 await caso("la camera del 3D («Drone»)", '[data-cam="1"]', () => premi('[data-cam="1"]'), () => premi('[data-cam="0"]'), ["aria-pressed", "true", "false"]);
 /* ⚠️ «Modella fronte» acceso apre i suoi strumenti sotto, e il bottone cambia larghezza (170 px acceso, 103 spento: la
