@@ -15,6 +15,7 @@
      · PLY ascii con 1 vertice rovinato su 5 → «1 vertice» (singolare);
      · OBJ con 1 vertice rovinato usato da 1 faccia su 3 → «1 vertice … : 1 faccia che lo usa lasciata fuori», e
        i triangoli contati sono 2;
+     · OBJ senza facce (si mostra come nuvola) con 1 vertice rovinato su 4 → «Elementi 3» e «1 vertice»;
      · OBJ in cui TUTTE le facce usano vertici rovinati → l'errore lo dice, invece di «controlla il modello»;
      · XYZ sano → nessuna riga «Scartati».
    ⚠️ La precondizione: se il visore non scrive il riepilogo (né un errore), il banco lo dichiara e non esce zero. */
@@ -46,6 +47,8 @@ const PLY_ROTTO = scrivi("rotto.ply", ["ply", "format ascii 1.0", "element verte
 /* quattro vertici buoni (1-4) e uno rovinato (5); tre facce, l'ultima usa il 5 */
 const OBJ_ROTTO = scrivi("rotto.obj", ["v 0 0 0", "v 10 0 1", "v 10 10 2", "v 0 10 3", "v x 5 5",
   "f 1 2 3", "f 1 3 4", "f 3 4 5", ""].join("\n"));
+/* un OBJ senza facce è una nuvola: il vertice rovinato si conta lo stesso */
+const OBJ_NUVOLA = scrivi("nuvola.obj", ["v 0 0 0", "v 10 0 1", "v 1e 2 3", "v 10 10 2", ""].join("\n"));
 /* tutte le facce usano il vertice rovinato */
 const OBJ_TUTTO = scrivi("tutto.obj", ["v 0 0 0", "v 10 0 1", "v 10 10 2", "v x 5 5",
   "f 1 2 4", "f 2 3 4", ""].join("\n"));
@@ -124,6 +127,10 @@ const riga = (info) => (info.match(/Scartati (.*?)(?= Dimensioni|$)/) || [])[1] 
     dice(riga(r.info) === "1 vertice senza tre coordinate che si leggano: 1 faccia che lo usa lasciata fuori",
       `⛔ ${OBJ_ROTTO}: la riga dice il vertice E la faccia tolta, al singolare («…: 1 faccia che lo usa lasciata fuori»)`, riga(r.info) || r.info);
   } }
+{ const r = await apri(OBJ_NUVOLA);
+  if (!/Dimensioni/.test(r.info)) nonMisurati.push(`${OBJ_NUVOLA}: il visore non ha scritto il riepilogo («${r.err || r.info.slice(0, 80)}»)`);
+  else dice(/Elementi 3\b/.test(r.info) && riga(r.info) === "1 vertice senza tre coordinate che si leggano",
+    `⛔ ${OBJ_NUVOLA}: l'OBJ senza facce entra come nuvola di 3 punti e dice il vertice lasciato fuori`, riga(r.info) || r.info); }
 { const r = await apri(OBJ_TUTTO);
   if (!r.err) nonMisurati.push(`${OBJ_TUTTO}: il visore non ha scritto nessun errore («${r.info.slice(0, 80)}»)`);
   else dice(/tutte le facce del modello usano vertici senza tre coordinate che si leggano \(1 vertice\)/.test(r.err),
@@ -133,13 +140,13 @@ const riga = (info) => (info.match(/Scartati (.*?)(?= Dimensioni|$)/) || [])[1] 
   else dice(!/Scartati/.test(r.info) && /Elementi 4\b/.test(r.info), `${XYZ_SANO}: su un file sano la riga «Scartati» non c'è`, r.info.slice(0, 200)); }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 8;
+const ATTESE = 9;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato righe scartate nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 XYZ rotto, 1 PLY, 2 OBJ, 1 OBJ tutto rotto, 1 XYZ sano, più gli errori)`);
+console.log(`\nRisultato righe scartate nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 XYZ rotto, 1 PLY, 2 OBJ, 1 OBJ senza facce, 1 OBJ tutto rotto, 1 XYZ sano, più gli errori)`);
 await b.close(); srv.close(); rmSync(DIR, { recursive: true, force: true });
 if (CONTROPROVA) {
-  /* quattro mirate devono cadere: XYZ «Scartati», PLY, OBJ «Scartati», OBJ tutto rotto */
-  const buona = colpiti.size === DIFETTI.length && ko >= 4 && !nonMisurati.length;
+  /* cinque mirate devono cadere: XYZ «Scartati», PLY, OBJ «Scartati», OBJ senza facce, OBJ tutto rotto */
+  const buona = colpiti.size === DIFETTI.length && ko >= 5 && !nonMisurati.length;
   console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
     : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
   process.exit(buona ? 0 : 3);

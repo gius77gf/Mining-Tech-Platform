@@ -5121,6 +5121,8 @@
   8 su 8; controprova con la riga spenta e l'errore specifico tolto: cadono le 4 mirate. Scatto a 360 px guardato:
   la riga va a capo su due righe dentro il riquadro, plurale «li usano» giusto, niente esce.
   Esecuzioni **710**, file di banco **326**.
+  ⏱️ *16/12, un'ora dopo:* un caso in più — l'OBJ senza facce, che il visore mostra come nuvola, con un vertice
+  rovinato («Elementi 3», «1 vertice…»). 9 su 9; controprova 5 cadute.
 - [ ] **Genesi — quattro campi del Progetto 2D si scrivono anche quando non valgono, e non fanno niente** ⏸️ *decisione 108*
   Dal censimento dei campi che nessun banco nomina (17 su 97): cambiati uno per uno nella pagina, tutti aggiornano lo
   stato; 13 cambiano subito lo schermo, il «passo dello snap» agisce solo trascinando (giusto), la norma dei ricettori
