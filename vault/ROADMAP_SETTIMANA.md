@@ -5201,6 +5201,11 @@
   15/15. Prova in `run-kpi` con controprova su copia (6 iniezioni, 6 cadute); banchi della riconciliazione
   (`-sintesi`, `esito-detonazione`, `frasi-limite`, `report-misfire`) verdi; pagina vera guardata. Prove **3.988**,
   **4.882** asserzioni.
+  ⏭️ *Provato e lasciato, 16/12 sera: una colonna in fondo al CSV della riconciliazione con i fori a carica
+  illeggibile. Funzionava, ma l'intestazione di quel file è dichiarata nel censimento delle intestazioni in
+  `shared/deepwork-id-client/dw-shell.js` (prova B8), e toccare `shared/` per una colonna in più è fuori dal mandato
+  «solo Genesi». Il file oggi dice «fori registrati 0 su 2»: dice meno, non il falso. Da riprendere quando il mandato
+  torna su `shared/`.*
 - [x] **Genesi — il «Fronte 3D» della scena passa dalla stessa lettura del visore: precisione UTM e vertici rovinati** *(16/12)*
   Cercando chi altro legge un OBJ: il bottone «Fronte 3D» (schermata 3D) lo dava dritto al lettore di three, senza
   la correzione del visore. Misurato nella pagina con lo stesso fronte scritto due volte: in coordinate locali e in
