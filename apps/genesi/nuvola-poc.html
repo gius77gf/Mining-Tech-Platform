@@ -233,7 +233,7 @@ async function loadFile(f){
       /* 11/12 — un OBJ senza facce è una nuvola (o niente): si mostra come nuvola, o si dice che è vuoto (`puntiOBJ`) */
       const pv=puntiOBJ(txt);
       if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }
-      else { const s=preShiftOBJ(txt); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off); } }
+      else { const s=preShiftOBJ(txt); const g=new OBJLoader().parse(s.shifted); placeMesh(g, f.name, s.off, s); } }
     else if(name.endsWith('.glb')||name.endsWith('.gltf')){ const buf=await f.arrayBuffer(); if(superata()) return;
       /* ⏱️ 05/12 — IL GLB HA Y IN ALTO PER SPECIFICA, IL VISORE HA Z IN ALTO (come LAS, PLY e l'OBJ di ODM). Senza girarlo
          la stessa parete scritta da trimesh (`campioni/mesh-da-trimesh/fronte.glb`) usciva sdraiata: «42,0 L × 2,0 H ×
@@ -322,9 +322,12 @@ function placeCloud(p, fname){
 }
 
 // ---------- posiziona mesh ----------
-function placeMesh(group, fname, off){
+function placeMesh(group, fname, off, scarti){
   /* 11/12 — un modello senza triangoli non si apre come «superficie da 0 triangoli» e non entra nella Home */
   let tri=0; group.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.attributes.position) tri+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; });
+  /* 16/12 — se le facce sono sparite perché usavano vertici rovinati, l'errore lo dice invece di «controlla il modello» */
+  if(!(tri>=1) && scarti && scarti.facceTolte){ $('info').textContent=''; $('err').textContent='Errore: tutte le facce del modello usano vertici senza tre coordinate che si leggano ('
+    +gnum(scarti.verticiIlleggibili,0)+(scarti.verticiIlleggibili===1?' vertice':' vertici')+'): non resta niente da mostrare.'; return; }
   if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }
   clearObj(); off=off||{x:0,y:0,z:0};
   const box=new THREE.Box3().setFromObject(group); const c=box.getCenter(new THREE.Vector3());
@@ -338,7 +341,7 @@ function placeMesh(group, fname, off){
   const diag=diagOf(bb);
   /* ⏱️ 05/12 — per una mesh si contano i TRIANGOLI, uguali in OBJ e GLB (i vertici no: l'OBJLoader scioglie gli
      indici, e la stessa parete dava 10.080 in OBJ e 1.785 in GLB). */
-  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli');
+  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte);
 }
 
 function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy=-Infinity,mxz=-Infinity;
@@ -346,7 +349,7 @@ function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy
   return { min:{x:mnx,y:mny,z:mnz}, max:{x:mxx,y:mxy,z:mxz} }; }
 function diagOf(bb){ return Math.hypot(bb.max.x-bb.min.x, bb.max.y-bb.min.y, bb.max.z-bb.min.z)||1; }
 
-function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili){
+function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte){
   bounds=bb;
   /* storico lavorazioni per la home di Genesi (localStorage condiviso, max 30) */
   /* ⛔ `punti` qui è quello che si VEDE della nuvola intera — spesso
@@ -377,10 +380,13 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, ill
     +'<div class="row"><span>'+(etichetta||'Elementi')+'</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
     /* 16/12 — le righe (o i vertici del PLY) senza tre coordinate che si leggano restano fuori, e si dice: prima un file
        con due righe su tre rovinate si apriva come «1 punto» senza una parola */
-    +(illeggibili>0?(()=>{ const ply=/\.ply$/i.test(String(fname||''));   // il PLY sfoltito guarda solo i vertici che legge; il testo tutte le righe
+    +(illeggibili>0?(()=>{ const ply=/\.ply$/i.test(String(fname||'')), vert=ply||/\.obj$/i.test(String(fname||''));
+      /* il PLY sfoltito guarda solo i vertici che legge; il testo tutte le righe; l'OBJ dice anche le facce tolte */
       return '<div class="row"><span>Scartati</span><b style="color:#ff9a70">'+gnum(illeggibili,0)+' '
-      +(ply?(illeggibili===1?'vertice':'vertici'):(illeggibili===1?'riga':'righe'))
-      +' senza tre coordinate che si leggano'+(ply&&step>1?' (fra i vertici letti, uno ogni '+gnum(step,0)+')':'')+'</b></div>'; })():'')
+      +(vert?(illeggibili===1?'vertice':'vertici'):(illeggibili===1?'riga':'righe'))
+      +' senza tre coordinate che si leggano'+(ply&&step>1?' (fra i vertici letti, uno ogni '+gnum(step,0)+')':'')
+      +(facceTolte>0?': '+gnum(facceTolte,0)+(facceTolte===1?' faccia che '+(illeggibili===1?'lo':'li')+' usa lasciata fuori':' facce che '+(illeggibili===1?'lo':'li')+' usano lasciate fuori'):'')
+      +'</b></div>'; })():'')
     +'<div class="row"><span>Dimensioni</span><b>'+gfix(bb.max.x-bb.min.x,1)+' × '+gfix(bb.max.z-bb.min.z,1)+' × '+gfix(bb.max.y-bb.min.y,1)+(georef?' m':'')+'</b></div>'
     +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>'
     +(_storicoNo?'<div class="row"><span>Home</span><b style="color:#ff9a70">non entra nell’elenco dei rilievi: '

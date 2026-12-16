@@ -684,5 +684,26 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 
+test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui e le facce che lo usano escono, e si contano", () => {
+  /* Prima: un OBJ da due triangoli con un solo «v 10 abc 2» si apriva «Triangoli 2 · Dimensioni — × — × —» (il NaN
+     passava nel lettore di three e la scatola del modello diventava NaN), senza una parola. */
+  const r = pc.preShiftOBJ("v 0 0 0\nv 10 0 0\nv 0 10 1\nv 10 abc 2\nf 1 2 3\nf 2 4 3\n");
+  eq([r.verticiIlleggibili, r.facceTolte], [1, 1], "un vertice rovinato, una faccia che lo usa");
+  ok(!/NaN/.test(r.shifted) && /^f 1 2 3$/m.test(r.shifted) && !/^f 2 4 3$/m.test(r.shifted), "nel testo per three non c'è NaN, la faccia sana resta e quella rotta no");
+  eq(r.shifted.split("\n").filter((l) => l.startsWith("v ")).length, 4, "il vertice resta al suo POSTO (come «v 0 0 0»): le facce lo chiamano per numero");
+  eq(pc.preShiftOBJ("v 0 0 0\nv 10 0 0\nv 0 10 1\nv 10 abc 2\nf -4 -3 -2\nf -3 -1 -2\n").facceTolte, 1, "anche coi numeri NEGATIVI (relativi all'ultimo vertice letto)");
+  eq(pc.preShiftOBJ("v 0 0 0\nv 1 x 0\nv 0 1 0\nf 1/1/1 2/2/2 3//3\nl 1 2\np 3\n").facceTolte, 2, "con v/vt/vn, e anche le linee (il punto sano resta)");
+  const primo = pc.preShiftOBJ("v x 0 0\nv 512345 5043210 100\nv 512346 5043211 101\nf 2 3 1\n");
+  eq([primo.off, primo.facceTolte], [{ x: 512345, y: 5043210, z: 100 }, 1], "se il PRIMO vertice è rovinato l'origine è il primo che si legge (prima: niente spostamento, coordinate UTM in Float32)");
+  const sano = "v 1000 2000 3000\nv 1001 2000 3000\nv 1000 2001 3000\nf 1 2 3\n";
+  const rs = pc.preShiftOBJ(sano);
+  eq([rs.shifted, rs.verticiIlleggibili, rs.facceTolte], ["v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", 0, 0], "un file sano esce come prima, con zero e zero");
+  eq(pc.puntiOBJ("v 1 2 3\nv a b c\nv 4 5 6\n").illeggibili, 1, "un OBJ senza facce (una nuvola) conta anche lui le righe rovinate");
+  const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte\);/.test(pag)
+    && /lasciata fuori/.test(pag) && /tutte le facce del modello usano vertici senza tre coordinate/.test(pag),
+    "e il visore lo dice nel riepilogo, o nell'errore se non resta nessuna faccia");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

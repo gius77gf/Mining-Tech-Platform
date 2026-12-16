@@ -486,7 +486,7 @@ export const MESH_VUOTA = 'nel modello non c’è nessuna superficie da mostrare
    (confrontato su 125 casi). */
 export function puntiOBJ(txt, maxpts = MAXPTS) {
   txt = String(txt || '');
-  let facce = 0, total = 0, conColore = true, tetto = 1;
+  let facce = 0, total = 0, conColore = true, tetto = 1, illeggibili = 0;
   let cap = 1 << 16, pos3 = new Float64Array(cap * 3), col3 = new Float64Array(cap * 3);
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
@@ -494,7 +494,8 @@ export function puntiOBJ(txt, maxpts = MAXPTS) {
     if (t[0] === 'f' && (t[1] === ' ' || t[1] === '\t')) facce++;
     else if (t[0] === 'v' && (t[1] === ' ' || t[1] === '\t')) {
       const p = t.split(/\s+/).slice(1).map(Number);
-      if (p.length >= 3 && p.slice(0, 3).every(Number.isFinite)) {
+      if (!(p.length >= 3 && p.slice(0, 3).every(Number.isFinite))) illeggibili++;
+      else {
         if (total === cap) { cap *= 2; const q = new Float64Array(cap * 3); q.set(pos3); pos3 = q; const c = new Float64Array(cap * 3); c.set(col3); col3 = c; }
         pos3[total * 3] = p[0]; pos3[total * 3 + 1] = p[1]; pos3[total * 3 + 2] = p[2];
         if (conColore && p.length >= 6 && p.slice(3, 6).every(Number.isFinite)) { col3[total * 3] = p[3]; col3[total * 3 + 1] = p[4]; col3[total * 3 + 2] = p[5]; for (let k = 3; k < 6; k++) if (p[k] > 1) tetto = 255; }
@@ -506,31 +507,54 @@ export function puntiOBJ(txt, maxpts = MAXPTS) {
   if (!total) conColore = false;
   const step = Math.max(1, Math.ceil(total / maxpts)); const pos = [], col = [];
   for (let i = 0; i < total; i += step) { pos.push(pos3[i * 3], pos3[i * 3 + 1], pos3[i * 3 + 2]); if (conColore) col.push(col3[i * 3] / tetto, col3[i * 3 + 1] / tetto, col3[i * 3 + 2] / tetto); }
-  return { facce, count: pos.length / 3, pos, col: conColore ? col : null, total, step };
+  return { facce, count: pos.length / 3, pos, col: conColore ? col : null, total, step, illeggibili };
 }
 /* ⏱️ 16/12 — senza l'elenco di tutte le righe né un secondo elenco riscritto: si copiano i tratti che non cambiano
    (le facce) e si riscrivono solo i vertici. Stesso testo in uscita, a capo di Windows compresi (diventano «\n» come
    prima). Sul file da un milione di vertici 2,1 s → 1,6 s. */
+/* ⛔ 16/12 — UN VERTICE ROVINATO NON DEVE ROVINARE TUTTA LA SUPERFICIE. Misurato nel visore: un OBJ da due triangoli con
+   un solo «v 10 abc 2» si apriva come «Triangoli 2 · Dimensioni — × — × —», con la scatola del modello NaN e niente
+   che dicesse perché (il NaN passava dentro il lettore di three). Il vertice non si può togliere — le facce lo
+   chiamano per NUMERO, e togliendolo si sposterebbero tutti quelli dopo — quindi resta al suo posto come «v 0 0 0»,
+   che nessuno usa più, e le facce (e le linee e i punti) che lo chiamano escono dal testo. Si contano tutt'e due:
+   `verticiIlleggibili` e `facceTolte`. L'origine è il primo vertice che si LEGGE. Un file sano fa la strada di prima. */
+const _objElemento = (riga) => { const t = riga.trimStart(); return (t[0] === 'f' || t[0] === 'l' || t[0] === 'p') && (t[1] === ' ' || t[1] === '\t'); };
 export function preShiftOBJ(txt) {
   let ox = null, oy = 0, oz = 0;
+  const vNum = (p) => [+p[1], +p[2], +p[3]];
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
-    if (txt[a] === 'v' && txt[a + 1] === ' ') { let f = e; if (f < L && txt[f - 1] === '\r') f--; const p = txt.slice(a, f).trim().split(/\s+/); ox = +p[1]; oy = +p[2]; oz = +p[3]; break; }
+    if (txt[a] === 'v' && txt[a + 1] === ' ') { let f = e; if (f < L && txt[f - 1] === '\r') f--; const c = vNum(txt.slice(a, f).trim().split(/\s+/)); if (c.every(Number.isFinite)) { [ox, oy, oz] = c; break; } }
     a = e + 1;
   }
-  if (ox == null || !isFinite(ox)) return { shifted: txt, off: { x: 0, y: 0, z: 0 } };
-  const out = []; let dal = 0;
+  if (ox == null) return { shifted: txt, off: { x: 0, y: 0, z: 0 }, verticiIlleggibili: 0, facceTolte: 0 };
+  const out = []; let dal = 0, nv = 0; const rotti = new Set();
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
     if (txt[a] === 'v' && txt[a + 1] === ' ') {
       let f = e; if (f < L && txt[f - 1] === '\r') f--;
-      const p = txt.slice(a, f).trim().split(/\s+/);
+      const p = txt.slice(a, f).trim().split(/\s+/), c = vNum(p); nv++;
       if (a > dal) out.push(txt.slice(dal, a).replace(/\r\n/g, '\n'));
-      out.push('v ' + (+p[1] - ox) + ' ' + (+p[2] - oy) + ' ' + (+p[3] - oz) + (p.length > 4 ? ' ' + p.slice(4).join(' ') : '') + (e < L ? '\n' : ''));
+      if (!c.every(Number.isFinite)) { rotti.add(nv); out.push('v 0 0 0' + (e < L ? '\n' : '')); }
+      else out.push('v ' + (c[0] - ox) + ' ' + (c[1] - oy) + ' ' + (c[2] - oz) + (p.length > 4 ? ' ' + p.slice(4).join(' ') : '') + (e < L ? '\n' : ''));
       dal = e + 1;
     }
     a = e + 1;
   }
   if (dal < txt.length) out.push(txt.slice(dal).replace(/\r\n/g, '\n'));
-  return { shifted: out.join(''), off: { x: ox, y: oy, z: oz } };
+  let shifted = out.join(''), facceTolte = 0;
+  if (rotti.size) {
+    /* seconda passata SOLO se c'è un vertice rovinato: le facce possono chiamarlo prima o dopo, e coi numeri negativi
+       (relativi all'ultimo vertice letto fin lì) */
+    const righe = shifted.split('\n'); let visti = 0;
+    for (let i = 0; i < righe.length; i++) {
+      const r = righe[i];
+      if (r[0] === 'v' && r[1] === ' ') { visti++; continue; }
+      if (!_objElemento(r)) continue;
+      const usa = r.trim().split(/\s+/).slice(1).some((tok) => { const k = parseInt(tok, 10); return rotti.has(k < 0 ? visti + k + 1 : k); });
+      if (usa) { righe[i] = ''; facceTolte++; }
+    }
+    shifted = righe.join('\n');
+  }
+  return { shifted, off: { x: ox, y: oy, z: oz }, verticiIlleggibili: rotti.size, facceTolte };
 }
