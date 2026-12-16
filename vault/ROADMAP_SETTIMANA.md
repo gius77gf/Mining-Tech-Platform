@@ -5054,6 +5054,12 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — `genesi-foro-per-foro` aspetta il messaggio invece di leggerlo a tempo fisso** *(16/12)*
+  Visto nel registro di `giro-genesi-28` mentre girava: «⛔ e dice che cosa si è perso: il ritardo a mano E il foro con
+  valori suoi» — KO con il messaggio **vuoto**. Rilanciato da solo: 215 su 215 sul commit attuale E su quello del giro.
+  Era il banco: leggeva i messaggi 450 ms dopo il cambio, e sotto carico il messaggio non era ancora uscito (può
+  aspettare che se ne vada quello prima). Ora lo aspetta, al più 15 s; passata vera 215/215, controprova che cade.
+  Un'accusa intermittente è peggio di una stabile: la si incontra da sola, senza le volte in cui è passata.
 - [x] **Genesi — banco nuovo per il verso di sparo del piano XML** *(16/12)*
   `genesi-xml-ritardi-mancanti.mjs` (4 prove): una volata da destra esportata dalla pagina, il ritardo tolto al foro
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
