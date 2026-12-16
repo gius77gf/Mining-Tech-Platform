@@ -27,6 +27,7 @@ const CORE = [
      navigazione) senza una parola. Adesso pagina e lettore sono qui dal primo avvio. Prova: `genesi-visore-senza-rete`. */
   './nuvola-poc.html',
   './pointcloud.js',
+  './nuvola-lettore.js',
   '../../shared/dw-app-ui.js',
   '../../shared/dw-ponti.js',
   '../../shared/deepwork-id-client/dw-shell.js',

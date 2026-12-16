@@ -11,6 +11,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { mostra } from "./mostra.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const pc = await import(join(HERE, "../../genesi/pointcloud.js"));
+const lettore = await import(join(HERE, "../../genesi/nuvola-lettore.js"));
 import { fronteDiCava, scriviLAS } from "./nuvola-di-prova.mjs";
 
 let passed = 0, failed = 0;
@@ -638,6 +639,21 @@ test("⛔ OBJ grande: puntiOBJ e preShiftOBJ una riga alla volta, stesso risulta
   const corpo = (n) => sorg.match(new RegExp("export function " + n + "\\([\\s\\S]*?\\n\\}"))[0];
   ok(!/split\(\/\\r\?\\n\/\)/.test(corpo("puntiOBJ")) && !/split\(\/\\r\?\\n\/\)/.test(corpo("preShiftOBJ")) && !/v\.push\(p\)/.test(corpo("puntiOBJ")),
     "⛔ né l'elenco delle righe né una lista per vertice");
+});
+
+test("leggiNuvola: il lavoratore del visore sceglie il lettore come lo sceglieva la pagina (16/12)", () => {
+  const enc = (s) => { const u = new TextEncoder().encode(s); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); };
+  const xyz = lettore.leggiNuvola("Rilievo.XYZ", enc("1 2 3\n4 5 6"));
+  eq([xyz.count, xyz.pos], [2, [1, 2, 3, 4, 5, 6]], "un .xyz (anche col nome in maiuscolo) va al lettore di testo");
+  const pts = lettore.leggiNuvola("scan.pts", enc("1\n1 2 3 -100 10 20 30"));
+  eq(pts.col, [10 / 255, 20 / 255, 30 / 255], "un .pts di Leica salta l'intensità, come nella pagina");
+  const ply = lettore.leggiNuvola("a.ply", enc("ply\nformat ascii 1.0\nelement vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\n7 8 9\n"));
+  eq(ply.pos, [7, 8, 9], "un .ply va al lettore PLY");
+  let msg = ""; try { const z = new Uint8Array(400); z.set([76, 65, 83, 70]); z[104] = 0x83; lettore.leggiNuvola("rilievo.las", z.buffer); } catch (e) { msg = e.message; }
+  ok(msg === pc.LAZ_NON_LETTO, "un LAZ chiamato .las si riconosce dal contenuto e dice la sua frase");
+  const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/const p = await leggiFuoriPagina\(f\.name, buf\);/.test(pag) && /return leggiNuvola\(nome, buf\);/.test(pag), "⛔ il visore legge fuori dalla pagina, e se il lavoratore non parte legge con la STESSA funzione");
+  ok(/'\.\/nuvola-lettore\.js',/.test(readFileSync(join(HERE, "../../genesi/genesi-sw.js"), "utf8")), "e il lavoratore è fra i file tenuti per lavorare senza rete");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

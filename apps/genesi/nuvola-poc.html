@@ -106,7 +106,8 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
-import { parseXYZ, parsePLY, parseLAS, preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio } from './pointcloud.js';
+import { leggiNuvola } from './nuvola-lettore.js';
+import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -217,13 +218,45 @@ async function loadFile(f){
     else { const buf=await f.arrayBuffer();
       /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
          LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —
-         anche quando il file compresso si chiama .las */
-      const p = (name.endsWith('.las')||name.endsWith('.laz')) ? parseLAS(buf)
-              : name.endsWith('.ply') ? parsePLY(buf)
-              : parseXYZ(new TextDecoder().decode(buf), undefined, { pts: name.endsWith('.pts') });
+         anche quando il file compresso si chiama .las.
+         ⏱️ 16/12 — la lettura si fa in un lavoratore a parte (`nuvola-lettore.js`), così con una nuvola da drone la
+         pagina non resta ferma per secondi; se il lavoratore non parte si legge qui, con le stesse funzioni. */
+      const p = await leggiFuoriPagina(f.name, buf);
       if(!p||!p.count) throw new Error('nessun punto letto');
       placeCloud(p, f.name); }
   }catch(err){ $('info').textContent=''; $('err').textContent='Errore: '+err.message; }
+}
+
+/* ⏱️ 16/12 — IL LAVORATORE CHE LEGGE LE NUVOLE. Misurato con una nuvola da 2 milioni di punti: nella pagina la lettura
+   era un solo blocco di alcuni secondi in cui la pagina non rispondeva. Il file si manda al lavoratore solo dopo che ha
+   detto «pronto» (e glielo si cede, senza copiarlo): se non parte (un browser vecchio, un errore di caricamento) il file
+   è ancora qui e si legge nella pagina, con `leggiNuvola` — la stessa funzione che usa lui. Prova:
+   `genesi-visore-lettore`. */
+let _lettore=null, _lettoreId=0;
+const _inAttesa=new Map();
+function _lettorePronto(){
+  if(_lettore) return _lettore;
+  _lettore=new Promise(ok=>{
+    let w; try{ w=new Worker(new URL('./nuvola-lettore.js', import.meta.url), { type:'module' }); }catch(e){ ok(null); return; }
+    const t=setTimeout(()=>{ try{ w.terminate(); }catch(e){} ok(null); }, 8000);
+    /* se muore DOPO essere partito (la memoria del telefono finita a metà di una nuvola enorme) chi aspetta riceve un
+       errore detto a parole — se no «Lettura…» resterebbe sullo schermo per sempre — e il prossimo file ne avrà uno nuovo */
+    w.addEventListener('error', ()=>{ clearTimeout(t); try{ w.terminate(); }catch(e){} ok(null); _lettore=null;
+      for(const [k,cb] of _inAttesa){ _inAttesa.delete(k); cb.no(new Error('la lettura si è interrotta prima della fine: probabilmente il file è troppo grande per la memoria di questo dispositivo')); } });
+    w.addEventListener('message', ev=>{
+      const d=ev.data||{};
+      if(d.pronto){ clearTimeout(t); ok(w); return; }
+      const cb=_inAttesa.get(d.id); if(!cb) return; _inAttesa.delete(d.id);
+      d.ok ? cb.ok(d.p) : cb.no(new Error(d.messaggio));
+    });
+  });
+  return _lettore;
+}
+async function leggiFuoriPagina(nome, buf){
+  const w=await _lettorePronto();
+  if(!w){ _lettore=null; return leggiNuvola(nome, buf); }
+  const id=++_lettoreId;
+  return new Promise((ok, no)=>{ _inAttesa.set(id, { ok, no }); w.postMessage({ id, nome, buf }, [buf]); });
 }
 
 // ---------- posiziona nuvola ----------

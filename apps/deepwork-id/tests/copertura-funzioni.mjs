@@ -391,6 +391,9 @@ const CONDIVISI = [
     perche: "gli aiuti che tutte le app importano (numeri, date, CSV)" },
   { file: "apps/genesi/pointcloud.js", fondo: 5,
     perche: "il calcolo del volume dal drone: da lì passano i m³ che consumano la concessione" },
+  /* 16/12: il lavoratore che legge le nuvole fuori dalla pagina — la sua scelta del lettore è quella della pagina */
+  { file: "apps/genesi/nuvola-lettore.js", fondo: 1,
+    perche: "quale lettore legge la nuvola del drone (testo, PLY, LAS), dentro e fuori dalla pagina" },
   /* ⛔ IL PRIMO PEZZO DI GENESI USCITO DA `genesi.html` (01/08). Genesi era
      l'unica parte del prodotto con ZERO prove pure — le sue 192 funzioni
      stanno dentro un file `.html`, che `node` non importa. Queste sei

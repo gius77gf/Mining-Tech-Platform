@@ -964,10 +964,17 @@ test("docs/DEVELOPMENT.md: la scomposizione del codice condiviso è quella vera,
   ok(perModulo.length >= 5, `solo ${perModulo.length} moduli letti dall'uscita: il controllo non sta leggendo la scomposizione`);
   const testo = readFileSync(join(RADICE, "docs/DEVELOPMENT.md"), "utf8");
   const storte = [];
-  const tot = sorveglia("docs/DEVELOPMENT.md", /\*\*(\d+) su (\d+)\*\* in cinque\nmoduli/).exec(testo);
-  if (!tot) storte.push("non trovo la frase «**N su M** in cinque moduli»");
-  else if (+tot[1] !== +mCondivisi[1] || +tot[2] !== +mCondivisi[2])
-    storte.push(`il totale dice ${tot[1]}/${tot[2]}, il censimento conta ${mCondivisi[1]}/${mCondivisi[2]}`);
+  /* ⏱️ 16/12 — il numero dei moduli è scritto a PAROLE («in cinque moduli») e qui era cercato alla lettera: il giorno
+     in cui è nato il sesto modulo la frase non si trovava più. Adesso si legge la parola e la si confronta col conto
+     vero dei moduli — cioè il controllo guarda una cosa in più, non una in meno. */
+  const PAROLE = { tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10 };
+  const tot = sorveglia("docs/DEVELOPMENT.md", /\*\*(\d+) su (\d+)\*\* in (tre|quattro|cinque|sei|sette|otto|nove|dieci)\nmoduli/).exec(testo);
+  if (!tot) storte.push("non trovo la frase «**N su M** in <quanti> moduli»");
+  else {
+    if (+tot[1] !== +mCondivisi[1] || +tot[2] !== +mCondivisi[2])
+      storte.push(`il totale dice ${tot[1]}/${tot[2]}, il censimento conta ${mCondivisi[1]}/${mCondivisi[2]}`);
+    if (PAROLE[tot[3]] !== +mCondivisi[3]) storte.push(`il documento dice «in ${tot[3]} moduli», il censimento ne conta ${mCondivisi[3]}`);
+  }
   /* ⚠️ i moduli dei quali il documento parla: si cerca il NOME nel testo, così
      un modulo nuovo non fa fallire il controllo per il solo fatto di esistere —
      ma se il documento lo nomina con un conto, quel conto deve essere vero. */

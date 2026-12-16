@@ -47,6 +47,8 @@ const MODULI = [
      è cieco lì. Misurato il 02/09 prima di aggiungerlo: 768 funzioni al posto di
      717, e UN allarme nuovo — genesiData, dichiarata qui sotto da collegare. */
   "apps/genesi/genesi-data.js",
+  /* 16/12: il lavoratore del visore — i tre lettori delle nuvole li chiama lui, non la pagina */
+  "apps/genesi/nuvola-lettore.js",
 ];
 
 /* ⛔ LE ECCEZIONI, DICHIARATE UNA PER UNA CON LA RAGIONE E CON LA DECISIONE.

@@ -648,6 +648,8 @@ const BANCHI = [
   ['foro trascinato su una volata grande · controprova', 'genesi-trascina-grande.mjs', ['--controprova'], true],
   ['coi colori forzati si vede che cosa è acceso', 'genesi-colori-forzati.mjs', []],
   ['colori forzati · controprova', 'genesi-colori-forzati.mjs', ['--controprova'], true],
+  ['il visore legge una nuvola grande senza fermare la pagina', 'genesi-visore-lettore.mjs', []],
+  ['visore che legge fuori dalla pagina · controprova', 'genesi-visore-lettore.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
   ['movimento ridotto di Genesi · controprova', 'genesi-movimento-ridotto.mjs', ['--controprova'], true],
   ['il tasto «Indietro» di Android in Genesi, come nel core', 'genesi-indietro.mjs', []],

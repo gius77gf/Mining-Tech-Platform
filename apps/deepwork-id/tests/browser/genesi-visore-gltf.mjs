@@ -36,7 +36,8 @@ const DIFETTI = [
   [PAGINA, "const no=gltfNonLeggibile(buf); if(no) throw new Error(no);", ""],
   [PAGINA, "if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }\n      else {", "{"],
   [PAGINA, "if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }", ""],
-  [PAGINA, "parseXYZ(new TextDecoder().decode(buf), undefined, { pts: name.endsWith('.pts') })", "parseXYZ(new TextDecoder().decode(buf))"],
+  /* 16/12: la scelta del lettore è salita nel lavoratore del visore (`nuvola-lettore.js`), che la usa anche come ripiego */
+  ["apps/genesi/nuvola-lettore.js", "parseXYZ(new TextDecoder().decode(buf), undefined, { pts: n.endsWith('.pts') })", "parseXYZ(new TextDecoder().decode(buf))"],
   [PAGINA, 'accept=".ply,.xyz,.txt,.csv,.pts,', 'accept=".ply,.xyz,.txt,.pts,'],
 ];
 const colpiti = new Set();

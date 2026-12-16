@@ -1,0 +1,118 @@
+/* IL VISORE LEGGE UNA NUVOLA GRANDE SENZA FERMARE LA PAGINA (16/12).
+   ────────────────────────────────────────────────────────────────────────
+   Uso:
+     node genesi-visore-lettore.mjs [--porta=9406]
+     node genesi-visore-lettore.mjs --controprova   (il lavoratore non parte: la lettura torna nella pagina, DEVE cadere)
+
+   PERCHÉ ESISTE. Una nuvola da drone di qualche milione di punti si leggeva nella pagina: secondi (decine sul telefono)
+   in cui niente rispondeva, e Android propone di chiudere una pagina che non risponde. Dal 16/12 la lettura si fa in un
+   lavoratore a parte (`nuvola-lettore.js`) con le stesse funzioni, e la pagina resta viva.
+   LE DOMANDE. (1) la nuvola arriva intera e uguale: i punti mostrati e il totale del file sono quelli di una lettura
+   fatta in `node` con le stesse funzioni; (2) durante la lettura la pagina non resta ferma: il blocco più lungo
+   (`longtask`) è sotto un terzo della lettura misurata in `node` sullo stesso file — chi blocca davvero la pagina
+   impiega TUTTO il tempo della lettura; (3) un file senza punti dice ancora «nessun punto letto», e un file che il
+   lettore rifiuta dice la stessa frase di prima (il LAZ), passando dal lavoratore.
+   La controprova punta il lavoratore a un file che non c'è: la pagina deve leggere da sola (la nuvola arriva lo
+   stesso: è il ripiego) e il blocco lungo deve tornare — cioè cade solo la domanda (2), ed è giusto così. */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+import { tmpdir } from "node:os";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9406;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
+  ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
+  ".glb": "model/gltf-binary", ".obj": "text/plain", ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json" };
+
+/* IL DIFETTO DA RIMETTERE: il lavoratore che non parte (la pagina legge da sola, come prima del 16/12) */
+const DIFETTI = [
+  ["new Worker(new URL('./nuvola-lettore.js', import.meta.url)", "new Worker(new URL('./nuvola-lettore-assente.js', import.meta.url)", "apps/genesi/nuvola-poc.html"],
+];
+
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    /* ogni difetto si applica al SUO file */
+    let t = corpo.toString("utf8"), toccato = false;
+    for (const [a, b, f] of DIFETTI) {
+      if (!p.endsWith(f || "apps/genesi/genesi.html")) continue;
+      if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); toccato = true; }
+    }
+    if (toccato) corpo = Buffer.from(t, "utf8");
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+
+/* ⛔ IL CONTRASSEGNO COL PROPRIO PID: un banco che trova la porta occupata e la RIUSA non fallisce, misura la copia
+   di qualcun altro. */
+const SEGNO = join(R, "__genesi-visore-lettore-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-visore-lettore-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) {
+    console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server: misurerei la sua copia.`);
+    process.exit(2);
+  }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+/* la nuvola di prova, e la lettura di riferimento in `node` con le stesse funzioni */
+const N = 1500000;
+let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const parti = []; for (let i = 0; i < N; i++) parti.push((rnd() * 200).toFixed(3) + " " + (rnd() * 100).toFixed(3) + " " + (rnd() * 30).toFixed(3));
+const TESTO = parti.join("\n"); parti.length = 0;
+const { parseXYZ } = await import(join(R, "apps/genesi/pointcloud.js"));
+const t0 = performance.now(); const rif = parseXYZ(TESTO); const tNode = performance.now() - t0;
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+let ok = 0, ko = 0, prove = 0;
+const dice = (c, t, x) => { prove++; if (c) { ok++; console.log(`  ok  ${t}`); } else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); } };
+
+const pg = await b.newPage({ viewport: { width: 1280, height: 800 } });
+const err = []; pg.on("pageerror", (e) => err.push(e.message));
+await pg.addInitScript(() => { window.__lunghi = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lunghi.push(e.duration); }).observe({ type: "longtask", buffered: true }); });
+await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "domcontentloaded" }); await pg.waitForTimeout(1500);
+const info = () => pg.evaluate(() => ({ info: document.getElementById("info").innerText, err: document.getElementById("err").textContent }));
+const attendi = async (pred, ms = 60000) => { const fine = Date.now() + ms; let x; while (Date.now() < fine) { x = await info(); if (pred(x)) return x; await pg.waitForTimeout(200); } return x; };
+
+console.log(`\n════════ Genesi: il visore legge una nuvola grande senza fermare la pagina${CONTROPROVA ? " · controprova" : ""} ════════`);
+await pg.evaluate(() => { window.__lunghi = []; });
+/* ⚠️ il file si passa DA DISCO: passato come dati, Playwright lo ricostruisce dentro la pagina (`atob` di 50 MB) e quel
+   blocco — 3,2 s, misurato col profilo — è suo, non di Genesi: copriva la differenza fra le due letture. */
+const FILE = join(tmpdir(), `genesi-visore-lettore-${process.pid}.xyz`); writeFileSync(FILE, TESTO);
+await pg.setInputFiles("#file", FILE);
+const fine = await attendi((x) => !/Lettura/.test(x.info) && (x.info.length > 0 || x.err.length > 0));
+const lunghi = await pg.evaluate(() => window.__lunghi.slice());
+const massimo = Math.max(0, ...lunghi);
+const numeri = (fine.info.match(/[\d.]+/g) || []).map((x) => +x.replace(/\./g, ""));
+console.log(`  [misura] ${N} punti · lettura in node ${Math.round(tNode)} ms · blocco più lungo della pagina ${Math.round(massimo)} ms (${lunghi.length} blocchi)`);
+dice(!fine.err && numeri.includes(rif.count) && numeri.includes(rif.total), `la nuvola arriva come la legge node: ${rif.count} punti mostrati di ${rif.total}`, fine.info.slice(0, 200) + " " + fine.err);
+dice(massimo < tNode / 3, `⛔ durante la lettura la pagina non resta ferma: il blocco più lungo (${Math.round(massimo)} ms) è sotto un terzo della lettura (${Math.round(tNode)} ms)`, massimo);
+await pg.setInputFiles("#file", { name: "vuota.xyz", mimeType: "text/plain", buffer: Buffer.from("# niente\nsolo testo\n") });
+const vuota = await attendi((x) => x.err.length > 0, 15000);
+dice(vuota.err === "Errore: nessun punto letto", "un file senza punti dice ancora «nessun punto letto»", vuota.err);
+const laz = Buffer.alloc(400); laz.write("LASF", 0); laz[104] = 0x83;
+await pg.setInputFiles("#file", { name: "rilievo.laz", mimeType: "application/octet-stream", buffer: laz });
+const compresso = await attendi((x) => x.err.length > 0, 15000);
+dice(/LAZ/.test(compresso.err) && /^Errore: /.test(compresso.err), "e la frase con cui il lettore rifiuta un LAZ arriva dal lavoratore com'era", compresso.err);
+dice(err.length === 0, "la pagina non solleva errori", err.slice(0, 2));
+if (CONTROPROVA) dice(colpiti.size === DIFETTI.length, `l'iniezione ha trovato il suo pezzo (${colpiti.size}/${DIFETTI.length})`, [...colpiti]);
+
+console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
+await b.close(); srv.close(); try { unlinkSync(FILE); } catch (e) {}
+if (CONTROPROVA) {
+  const riuscita = colpiti.size === DIFETTI.length && ko > 0;
+  console.log(riuscita ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
+    : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : "col difetto rimesso non cade nessuna prova — il banco non distingue"}`);
+  process.exitCode = riuscita ? 0 : 3;
+} else process.exitCode = ko > 0 ? 1 : 0;
