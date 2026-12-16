@@ -5055,6 +5055,12 @@
   I due lettori di file 3D (GLTF e OBJ, ~30 kB compressi) si potrebbero caricare al momento, ma **non si fa**: il service
   worker tiene in copia quello che la pagina carica, e un lettore caricato al bisogno, in cava senza segnale, non ci
   sarebbe — importare un fronte fallirebbe. Per un'app che deve lavorare senza rete, 30 kB non valgono quel rischio.
+  ⚠️ **Correzione, verificata subito dopo: quella ragione è FALSA.** Il service worker (`genesi-sw.js`) mette in copia i
+  due lettori **per nome**, nell'elenco `CORE`, al primo avvio — come three.js e tutto il resto — indipendentemente da
+  come la pagina li carica. Quindi caricarli al bisogno funzionerebbe anche senza rete. La scelta di lasciarli resta, ma
+  per il motivo vero: il guadagno è piccolo (~30 kB compressi da scaricare una volta, e la lettura di 127 kB di codice
+  all'avvio, non misurata) contro una modifica all'avvio della pagina. Se un giorno si misura l'avvio sul telefono e
+  quella lettura pesa, si fa.
   E niente timer ricorrenti (`setInterval` o `setTimeout` che si richiama): con la pagina nascosta non gira niente.
 - [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
   Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
