@@ -45,6 +45,8 @@ const DIFETTI = [
   ['<input id="ric-fly" class="ric-in" aria-label="Gittata flyrock reale, in m"', '<input id="ric-fly" class="ric-in"'],
   /* e il visore della nuvola: i cursori del ritaglio, che compaiono solo con una nuvola caricata */
   ['<input type="range" id="zmax" aria-label="Altezza massima del ritaglio" ', '<input type="range" id="zmax" ', "apps/genesi/nuvola-poc.html"],
+  /* e un elemento nascosto che si vede lo stesso (15/12: «Porta nell'organizzazione» sul dispositivo) */
+  ['[hidden]{display:none!important}', '[hidden]{}'],
 ];
 
 const colpiti = new Set();
@@ -110,6 +112,8 @@ await pg.waitForTimeout(1500);
 const senzaNome = (dove) => pg.evaluate(([dove, veri]) => {
   const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 1 && r.height > 1 && cs.visibility !== "hidden" && cs.display !== "none"; };
   const fuori = []; let n = 0;
+  /* ⏱️ 15/12 — un comando con `hidden` che si vede lo stesso: non dovrebbe esserci, e un lettore di schermo lo salta */
+  for (const e of document.querySelectorAll("[hidden]")) if (getComputedStyle(e).display !== "none") fuori.push(e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + " «nascosto ma visualizzato»");
   for (const e of document.querySelectorAll('button, [role="button"], a[href], select, textarea, input:not([type="hidden"]):not([type="file"])')) {
     if (!vis(e)) continue; n++;
     const aria = (e.getAttribute("aria-label") || "").trim();

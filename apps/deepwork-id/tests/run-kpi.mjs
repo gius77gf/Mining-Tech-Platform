@@ -22680,6 +22680,26 @@ console.log("\n— Scudo: il ciclo di vita del DSS (D.Lgs 624/96 art. 6) —");
    dell'`await Promise.all(inVolo)` — messo in fondo al file non verrebbe
    aspettato (CLAUDE.md, la terza avvertenza sui test).
    ══════════════════════════════════════════════════════════════════════ */
+/* ⏱️ 15/12 — «SCARICA TUTTO» IN GENESI: le letture del modulo e la frase. Asincrona, quindi sta qui, prima dell'attesa. */
+inVolo.push((async () => {
+  const sh = await import("../../../shared/deepwork-id-client/dw-shell.js");
+  const vere = { volate: async () => [{ id: "v1" }, { id: "v2" }], confronti: async () => [{ slot: "A" }], riconciliazioni: async () => [],
+    sito: async () => ({ punti: [{ d: 300 }], usa: true }), nuvole: async () => [], previste: async () => { throw new Error("rotta"); }, piani: async () => [{ id: "p" }] };
+  const L = await genesi.lettureGenesi(vere);
+  eq(Object.keys(L), [...genesi.GENESI_COLLEZIONI], "una lettura per ogni collezione dichiarata, nell'ordine dichiarato");
+  eq([L.sito, L.previste, L.volate.length], [[{ punti: [{ d: 300 }], usa: true }], null, 2], "la legge di sito è UNA riga; una lettura rotta è null, non una lista vuota");
+  const p = sh.esportaTutto(genesi.GENESI_COLLEZIONI, L, { app: "genesi", organizzazione: null, quando: "2026-12-15T10:00:00.000Z" });
+  eq([p.totale, p.mancanti, p.completo, p.app], [5, ["previste"], false, "genesi"], "il file conta le righe vere e dichiara la collezione mancante");
+  const nome = sh.nomeFileEsportaTutto(p);
+  eq(nome, "deepwork-genesi-senza-org-20261215-1000.json", "il nome del file è quello di tutte le app");
+  eq(genesi.fraseScaricaTutto(p, nome), "Scaricato " + nome + ": 5 righe in 6 collezioni. NON letta: previste — nel file risulta «mancante», non vuota",
+    "la frase dice quante righe, quante collezioni, e quale non si è letta");
+  const uno = sh.esportaTutto(["volate"], { volate: [{ id: 1 }] }, { app: "genesi" });
+  ok(genesi.fraseScaricaTutto(uno, "f.json").includes(": 1 riga in 1 collezione"), "al singolare: " + genesi.fraseScaricaTutto(uno, "f.json"));
+  const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+  ok(pag.includes('id="hgScaricaTutto"') && pag.includes("esportaTutto(GENESI_COLLEZIONI, await lettureGenesi(GDB), { app:'genesi', organizzazione: GDB.orgId || null })"),
+    "la Home di Genesi ha il bottone e compone il file con la funzione di tutte le app");
+})());
 {
   const mappa = () => { const m = new Map(); return { m, st: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) } }; };
   const { senzaCommenti } = await import("./tokenizza.mjs");   // i commenti della pagina citano le chiavi: non contano

@@ -1034,6 +1034,10 @@ body.scr-sim #tl{bottom:80px}
    quattro righe accanto ai bottoni. */
 .hg-item button{min-height:44px;min-width:44px}
 .hg-actions .btn{min-height:44px;display:inline-flex;align-items:center}
+/* ⏱️ 15/12 — E UN BOTTONE NASCOSTO RESTA NASCOSTO. La riga sopra dà `display:inline-flex`, che batte l'attributo `hidden`
+   (il suo `display:none` viene dal browser, e una regola dell'autore vince): «Porta nell'organizzazione» compariva nella
+   Home anche sul dispositivo, dove premuto risponde solo «Non si può». Misurato su nove schermate: era l'unico caso. */
+[hidden]{display:none!important}
 @media(max-width:560px){ .hg-item{flex-wrap:wrap} .hg-item .t{flex:1 1 100%} .hg-item .t+button{margin-left:auto} }
 /* E LE FINESTRE E LA SCENA 3D, stessa misura (27/11, E7): 35 comandi su 74 sotto i 44 px —
    i bottoni piccoli delle finestre (riconciliazione, foro singolo, legge di sito, Sentinella,
@@ -1125,6 +1129,8 @@ body.scr-sim #tl{bottom:80px}
         <!-- compare SOLO con un'organizzazione (modalità live): porta nelle sue
              collezioni ciò che questo browser ha salvato da solo, una volta -->
         <button class="btn" id="hgPorta" hidden title="Copia nell'organizzazione le volate, gli scatti A/B, le riconciliazioni, la legge di sito e le lavorazioni salvate in questo browser. Una volta sola; qui non si cancella niente.">🏢 Porta nell'organizzazione</button>
+        <!-- 15/12: tutte le collezioni di Genesi in un file, come nelle altre app (decisione dell'11/09) -->
+        <button class="btn" id="hgScaricaTutto" title="Un file JSON con tutte le collezioni di Genesi — volate, scatti A/B, riconciliazioni, legge di sito, rilievi, volate previste e lavorazioni — così come stanno nell'archivio: la copia che tieni tu.">⬇ Scarica tutto (JSON)</button>
       </div>
     </div>
     <div class="hg-panel">
@@ -1769,7 +1775,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
          ENECOL, ENELAB, pfCls, RELCOL, reliefCls, codiceVolataGenesi, csvVolataPerSentinella, volataDaScena, fraseNessunForoLibero, eAltri, tuttiI, nessunaFilaConDueFori, intervalloScritto, fraOppureA, csvOndaComposita, ritardoScritto, versoDellaScena, numeroDiFile, _sigSpark, _ppvBaseHtml, shade,
          INNESCHI, ROCCE, scegliDaCatalogo, esplCardHtml, innCardHtml,
          quotaColore, activeProf, d2HitTest, d2HitTestPt,
-         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, fraseTrattiRuotati, fraseTrattiScalati, cifreFedeli, requisitoMinimo, requisitoMassimo, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
+         LEGENDA_ENERGIA, periodoReferti, frasePeriodoReferti, quotaShockDaVod, cellaNonScattata, normaSenzaACapo, rettangoloRuotato, poligonoSovrapposto, postoMenoAffollato, elencoNumeriFori, nomeRiconciliazione, realeScritto, senzaFrammenti, nomeSequenza, rigaDellaScena, passoDellaScena, ragioneMagliaDaPiano, ritardiAManoDaPiano, scattoProfili, altezzeForiDaPiede, caricaForoDaGeometria, capienzaFrase, rigaRilievoSalvato, dxfPianoFori, dxfLeggi, dxfFraseNonLette, fraseMagliaAssente, scalaTestoTela, raggioForoTela, raggioPresaTela, righeDiVoci, eUnTocco, vistaLimitata, vistaApplica, vistaZoomAttorno, gestoDueDita, VISTA_ZOOM_MAX, valoriPropriDiForo, valoreDiForo, scostamentoPiedeForo, righePianoDiCarico, valoreProgettoDaFile, foriFuoriDalForoTipo, avvisoForoTipo, CAMPI_DELLA_GITTATA, CAMPI_DELLA_PEZZATURA, LIMITI_PER_FORO, foriConValoreProprio, foriSenzaValoriPropri, righeIncollate, foriConColonna, fraseIlleggibili, testoIlleggibili, valoreComuneDiFori, contaValoriPropri, tabellaFori, valoriPerForoDaPiano, capienzaFori, MARGINE_CAPIENZA_FORO, scartoCaricheProprie, scartoProfonditaProprie, caricaProgettoDaTotale, firmaMaglia, _snapXY, puntoSnapDisegno, puntoOrtogonale, foriCheSiToccano, tintaPolvere, foriSenzaId, foriRiflessi, trattiRuotati, trattiScalati, fraseTrattiRuotati, fraseTrattiScalati, cifreFedeli, requisitoMinimo, requisitoMassimo, GENESI_COLLEZIONI, lettureGenesi, fraseScaricaTutto, coordinataRelativa, measureGeom2D, magliaAssenteMotivo, curvaBurdenCarica, computeInnesco2D, computeRelief2D, computeEnergia2D, sequenzaSuMaglia, generaMaglia, vibrazionePerBurden, badgeValidatore, _dxfBilancioHtml, _borraggioTroppoLungo, aperturaCamera, APERTURA_CAMERA_DEG, versoDellaSequenza, diagrammaTempiPerFoglio, foriDellaFinestra, FINESTRA_MIC_MS, dissolvenzaFinale, spallaLungoIlForo, foriFuoriParete, schedaForo3D, legaUnita } from './genesi-data.js';
 /* ⛔ «ha una data» si decide con l'ESISTENZA, non con la forma: «2026-02-30» ha
    la forma giusta e non esiste. Il modulo di Genesi questa regola l'ha imparata
    il 03/08 — il commento in cima a `genesi-data.js` lo racconta — e la pagina
@@ -1798,7 +1804,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
    (`_sentCell`). Misurato aprendo la pagina: un referto chiamato `=SUM(1+1)` e
    un fronte chiamato `=cmd|'/c calc'!A1` uscivano NUDI da tutt'e due. */
 import { previstaDaGenesi, normalizzaPiano, pianoConsuntivoCsv, pianoCsvGenesi, pianoDaGenesi } from '../../shared/dw-ponti.js';
-import { messaggioNumero, perCampo, montaGuardiaInteri, oggiISO, timbroLocale, numIt, plurale } from '../../shared/deepwork-id-client/dw-shell.js';
+import { messaggioNumero, perCampo, montaGuardiaInteri, oggiISO, timbroLocale, numIt, plurale, esportaTutto, nomeFileEsportaTutto } from '../../shared/deepwork-id-client/dw-shell.js';
   // I campi INTERI restano `type=number` per lo spinner: la guardia rifiuta la
   // virgola, che lì non serve e che il browser scarterebbe in silenzio.
   montaGuardiaInteri((m) => toast(m, "err"));
@@ -6337,6 +6343,19 @@ if($('hgSalva')) $('hgSalva').onclick=()=>salvaVolata();
    una volta sola, per browser, e non cancella niente dal browser: chi lavora
    senza rete continua ad avere le sue chiavi. Il conto di quello che è stato
    copiato si dice nel toast, e «già fatto» si dice come «già fatto». */
+/* ⏱️ 15/12 — «Scarica tutto»: le letture e la frase le decide il modulo (`lettureGenesi`, `fraseScaricaTutto`), il file lo
+   compone la funzione condivisa di tutte le app (`esportaTutto`), così il formato è lo stesso. */
+if($('hgScaricaTutto')) $('hgScaricaTutto').onclick = async ()=>{
+  const b=$('hgScaricaTutto'); b.disabled=true;
+  try{
+    const pacchetto=esportaTutto(GENESI_COLLEZIONI, await lettureGenesi(GDB), { app:'genesi', organizzazione: GDB.orgId || null });
+    const nome=nomeFileEsportaTutto(pacchetto);
+    const blob=new Blob([JSON.stringify(pacchetto, null, 1)], { type:'application/json' });
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    toast(fraseScaricaTutto(pacchetto, nome), pacchetto.mancanti.length ? 'warn' : undefined);
+  } finally { b.disabled=false; }
+};
 if($('hgPorta')){
   $('hgPorta').hidden = GDB.mode !== 'live';
   $('hgPorta').onclick = async ()=>{

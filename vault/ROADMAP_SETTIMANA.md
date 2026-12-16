@@ -5024,6 +5024,19 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Genesi — «Scarica tutto (JSON)», come nelle altre app** *(15-16/12)*
+  La decisione dell'11/09 dice «un bottone Scarica tutto in ogni app», e Genesi era rimasta fuori pur dichiarando le sue
+  7 collezioni (`GENESI_COLLEZIONI`). Ora c'è, nella Home accanto a «Salva la volata attuale», con lo stile dei bottoni di
+  Genesi (che non carica il foglio delle sei app) ma con le **stesse** funzioni pure condivise (`esportaTutto`,
+  `nomeFileEsportaTutto`): il file ha il formato `deepwork/esporta-tutto/1` di tutte le app. Le letture le fa
+  `lettureGenesi` (una lettura rotta è «mancante», non vuota; la legge di sito, che è un documento, entra come una riga) e
+  la frase `fraseScaricaTutto`; nel modo organizzazione il file porta `orgId`. Premuto nel browser e aperto il file: 7
+  collezioni, 2 volate + la legge di sito, nessuna mancante, «Scaricato …: 3 righe in 7 collezioni».
+- [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
+  Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
+  (`display:inline-flex`) batteva l'attributo. Censito su nove schermate: unico caso. Cura: `[hidden]{display:none!important}`.
+  E il banco `genesi-locale` era verde perché chiedeva la PROPRIETÀ `hidden`, non che cosa si vede: ora
+  `genesi-nomi-comandi` chiede anche «nessun elemento nascosto si vede», con l'iniezione che toglie la regola (cade).
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo

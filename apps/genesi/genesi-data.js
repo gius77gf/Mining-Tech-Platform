@@ -4769,6 +4769,27 @@ export function chiEsceDalTetto(nome, elenco, modo) {
 const GENESI_SLOT = Object.freeze(["A", "B"]);
 const GENESI_SITO_VUOTO = () => ({ punti: [], usa: false });
 export const GENESI_COLLEZIONI = Object.freeze(["volate", "confronti", "riconciliazioni", "sito", "nuvole", "previste", "piani"]);
+/* ⏱️ 15/12 — «SCARICA TUTTO» ANCHE IN GENESI. Dall'11/09 ogni app ha un file con TUTTE le sue collezioni (`esportaTutto`
+   di `dw-shell.js`, formato «deepwork/esporta-tutto/1»); Genesi dichiarava l'elenco ma il bottone non l'aveva. Le letture
+   si fanno qui: una collezione che non si legge resta `null` — il compositore la scrive fra le «mancanti» invece di farla
+   passare per vuota — e la legge di sito, che è UN documento e non un elenco, entra come una riga sola. */
+export async function lettureGenesi(db) {
+  const out = {};
+  for (const nome of GENESI_COLLEZIONI) {
+    try {
+      const f = db && db[nome];
+      if (typeof f !== "function") { out[nome] = null; continue; }
+      const v = await f.call(db);
+      out[nome] = nome === "sito" ? ((v && typeof v === "object" && !Array.isArray(v)) ? [v] : (Array.isArray(v) ? v : null)) : (Array.isArray(v) ? v : null);
+    } catch (e) { out[nome] = null; }
+  }
+  return out;
+}
+export function fraseScaricaTutto(p, nomeFile) {
+  const q = p || {}, man = Array.isArray(q.mancanti) ? q.mancanti : [], n = Object.keys(q.collezioni || {}).length;
+  return "Scaricato " + nomeFile + ": " + conta(q.totale || 0, "riga", "righe") + " in " + conta(n, "collezione", "collezioni")
+    + (man.length ? ". NON " + (man.length === 1 ? "letta" : "lette") + ": " + man.join(", ") + " — nel file " + (man.length === 1 ? "risulta" : "risultano") + " «mancante», non vuota" : "");
+}
 
 /* ⛔ 11/12 — IL BROWSER CHE NON LASCIA NEMMENO GUARDARE. Con l'archiviazione bloccata (Safari con «Blocca tutti i
    cookie», certe navigazioni private, le impostazioni di un'azienda) già LEGGERE `localStorage` solleva un
@@ -4894,6 +4915,7 @@ export async function genesiData(opzioni) {
         const slotDi = (x) => { const s = String((x && x.slot) || x || "").toUpperCase(); return GENESI_SLOT.includes(s) ? s : null; };
         const db = {
           mode: "live",
+          orgId: id.orgId || null,   // 15/12: lo scrive «Scarica tutto» nell'intestazione e nel nome del file, come le altre app
           // chi sta lavorando: serve a firmare ciò che si porta nell'organizzazione
           utente: { uid: id.user.uid, email: id.user.email || null },
           volate: () => read("volate"),
