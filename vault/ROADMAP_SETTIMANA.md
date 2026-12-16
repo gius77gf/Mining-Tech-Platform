@@ -5032,6 +5032,9 @@
   fino alla chiusura. «Scarica tutto» invece lo liberava già, due secondi dopo il clic: ora tutti fanno così (la foto
   appena l'immagine è caricata). Guardia node: ogni `createObjectURL` ha la sua liberazione entro sei righe (la
   controprova la fa cadere). I diciassette banchi che scaricano o caricano quei file: verdi.
+  ⏱️ *E per chiudere la famiglia: trenta giri Home → 2D → 3D e novanta aperture delle finestre, contati memoria, nodi
+  e ascoltatori. Fermi: le finestre disegnano il loro contenuto la prima volta (+290 nodi, +7 ascoltatori) e poi non
+  crescono più.*
 - [x] **Genesi — la scena 3D perdeva tre buffer della scheda grafica a ogni ricostruzione** *(16/12)*
   Famiglia nuova: le perdite di memoria. Contando i buffer, le texture e i programmi VIVI sulla scheda grafica (si
   avvolgono `createBuffer`/`deleteBuffer` di WebGL) mentre la scena si ricostruisce: **tre buffer in più a ogni
