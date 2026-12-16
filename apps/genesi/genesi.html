@@ -816,7 +816,7 @@ body.scr-sim #tl{bottom:80px}
    scheda): a 1366 px il riquadro dell'import DXF andava da bordo a bordo dello
    schermo, righe di 1.300 px, e a 320 px toccava i bordi senza margine. Visto
    nello scatto, misurato con getBoundingClientRect (banco genesi-colonna-esiti). */
-#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}
+#d2-obiettivo-esito,#d2-confronta-esito,#d2-burden-esito,#d2-rilievo-esito,#d2-dxf-import-esito,#d2-xml-import-esito{width:100%;max-width:560px;margin:0 auto;padding:0 14px}
 /* la tabella del confronto spalla: unità nell'intestazione, celle su una riga (vedi il commento nel suo onclick) */
 .cb-tab{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
 .cb-tab caption{caption-side:top;text-align:left;color:var(--mut);font-size:12px;padding:0 4px 4px}
@@ -1326,6 +1326,7 @@ body.scr-sim #tl{bottom:80px}
   <button class="btn" id="btn-innesco-xml" style="display:block;margin:8px auto 0;" title="Piano di innesco per detonatori elettronici / software terzi (formato XML in stile IREDES)">🧨 Esporta piano di innesco (XML IREDES-like)</button>
   <button class="btn" id="btn-innesco-xml-in" style="display:block;margin:8px auto 0;" title="Rileggi un piano XML in stile IREDES esportato da Genesi (round-trip: geometria, sequenza, ritardi)">📥 Importa piano di innesco (XML)</button>
   <input type="file" id="fileXmlIn" accept=".xml,application/xml,text/xml" style="display:none">
+  <div id="d2-xml-import-esito"></div>
   <button class="btn cu" id="d2-cta">▶ Simula questa volata</button>
   <div id="d2-altri">
   <div class="d2-ab">
@@ -6902,7 +6903,18 @@ if($('fileXmlIn')) $('fileXmlIn').onchange=async e=>{
       +(D2.holes.length!==pos.length ? ' — la pianta ha '+_ricPlur(D2.holes.length,'foro','fori')+': la maglia si rigenera con '+_ricPlur(D2.file,'fila','file')+' da '+D2.perRow+' ('+(ragioneMagliaDaPiano(rows.length, pos.length)||'la maglia del progetto')+')' : '')
       +(_strettiXml.length ? ' — ⚠️ '+_strettiXml.join('; ') : ''),
       (_pfPersi||_senzaPos||_verso.senzaTempo) ? 'err' : undefined);
-  }catch(err){ if(typeof toast==='function') toast('Import XML fallito: '+err.message); }
+    /* ⛔ 16/12 — IL RESOCONTO CON GLI AVVISI RESTA SOTTO IL BOTTONE. Misurato a 360 px: con due campi illeggibili, un
+       tempo senza foro e un foro senza posizione il messaggio è lungo 286 caratteri e il toast lo tiene 4,2 secondi — a
+       lettura normale ne servono circa 15, e le note «⚠» sono proprio la parte da leggere. Come l'import DXF
+       (`#d2-dxf-import-esito`) e il consuntivo di Campo, il testo resta qui finché non arriva un altro import. Si legge
+       dal toast appena scritto (il toast condiviso scrive il messaggio così com'è in `textContent`): la riga del
+       messaggio resta intatta, ed è l'aggancio della controprova di `genesi-frasi-limite`. */
+    { const _b=$('d2-xml-import-esito'), _m=($('toast')&&$('toast').textContent)||'';
+      if(_b) _b.innerHTML = /⚠/.test(_m) ? '<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,202,40,.35);border-radius:8px;background:rgba(255,202,40,.07);color:#ffca28;font-size:12px;line-height:1.5;">'
+        +_rEsc(_m).replace(/ — /g,'<br>')+'</div>' : ''; }
+  }catch(err){ if(typeof toast==='function') toast('Import XML fallito: '+err.message);
+    /* un import fallito non lascia sotto il bottone il resoconto di quello di prima */
+    if($('d2-xml-import-esito')) $('d2-xml-import-esito').innerHTML=''; }
   e.target.value='';
 };
 $('btnParams').onclick=()=>document.body.classList.toggle('show-params');

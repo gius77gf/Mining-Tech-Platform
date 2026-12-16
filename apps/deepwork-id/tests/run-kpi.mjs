@@ -17603,6 +17603,13 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
       ts: sh.dataISOEsiste(String(r[m.data] || "").trim()) ? String(r[m.data]).trim() : null, fonte: genesi._sitoFonteDaTesto(r[m.org]) }));
     eq(rientro, punti, "distanze, cariche, PPV, riferimenti (anche col punto e virgola e con l'apostrofo di guardia), date e origine tornano identici");
   });
+  test("⛔ Genesi · il resoconto dell'import XML con gli avvisi resta sotto il bottone (16/12)", () => {
+    /* 286 caratteri in un toast da 4,2 secondi: le note «⚠» sparivano prima di poterle leggere. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/<input type="file" id="fileXmlIn"[^>]*>\s*<div id="d2-xml-import-esito"><\/div>/.test(pag), "il riquadro sta sotto il bottone dell'import XML");
+    ok(/if\(_b\) _b\.innerHTML = \/⚠\/\.test\(_m\) \?/.test(pag) && /\+_rEsc\(_m\)\.replace\(\/ — \/g,'<br>'\)/.test(pag), "e lo riempie solo quando il messaggio porta un avviso, col testo neutralizzato");
+    ok(/toast\('Import XML fallito: '\+err\.message\);\s*\/\*[^*]*\*\/\s*if\(\$\('d2-xml-import-esito'\)\) \$\('d2-xml-import-esito'\)\.innerHTML='';/.test(pag), "un import fallito svuota il resoconto di prima");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */
