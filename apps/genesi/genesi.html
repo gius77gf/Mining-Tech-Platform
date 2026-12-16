@@ -8108,9 +8108,12 @@ function renderTabellaFori(){
   if(cnt) cnt.textContent = nf ? ('· '+nf+' '+plurale(nf,'foro','fori')+(vp.fori ? ' · '+vp.fori+' con valori '+(vp.fori===1?'suoi':'loro') : '')+(ns ? ' · '+ns+' '+plurale(ns,'scelto','scelti') : '')) : '· nessun foro';
   if(sec.classList.contains('closed')) return;
   if(!nf){ corpo.innerHTML='<div class="ft-nota">Nessun foro in pianta: cambia i parametri della maglia o clicca sulla tela per aggiungerne uno.</div>'; return; }
+  /* 16/12: anche i bottoni della tabella (il numero del foro, l'intestazione che ordina) hanno un nome, così chi li preme
+     da tastiera ritrova il fuoco lì dopo che la tabella si è ridisegnata — prima finiva sul corpo della pagina, e il Tab
+     ripartiva dall'inizio */
   const att=document.activeElement, fuoco=(att && att.id && corpo.contains(att)) ? att.id : '';
   const testa=_FT_COL.map(([c,nome,u,lungo])=>{ const on=_ftOrdine.campo===c;
-    return '<button type="button" data-ord="'+c+'" class="'+((c==='x'||c==='spalla')?'ft-pos':(_FT_LARGA[c]||''))+(on?' on':'')+'" title="Ordina per '+lungo+(on?(_ftOrdine.verso==='giu'?' (ora dal più grande)':' (ora dal più piccolo)'):'')+'">'
+    return '<button type="button" id="ft-ord-'+c+'" data-ord="'+c+'" class="'+((c==='x'||c==='spalla')?'ft-pos':(_FT_LARGA[c]||''))+(on?' on':'')+'" title="Ordina per '+lungo+(on?(_ftOrdine.verso==='giu'?' (ora dal più grande)':' (ora dal più piccolo)'):'')+'">'
       +'<span>'+nome+'</span><small>'+u+(on?((u?' ':'')+(_ftOrdine.verso==='giu'?'▼':'▲')):'')+'</small></button>'; }).join('');
   const _cap=capienzaD2(), _nonEntra=new Map(_cap.nonEntra.map(q=>[q.i,q]));
   const cella=(r,campo,lungo,fem)=>{ const no=(campo==='kg' && _nonEntra.has(r.i));
@@ -8119,7 +8122,7 @@ function renderTabellaFori(){
     +' aria-label="'+lungo+' del foro '+r.n+(r.propri[campo]?(fem?', sua':', suo'):', dal progetto')+(no?', non entra nel foro':'')+'">'; };
   corpo.innerHTML='<div class="ft-scorri"><div class="ft-h">'+testa+'</div>'
     +tabellaFori(D2.holes, D2, _ftOrdine).map(r=>'<div class="ft-r'+(r.i===D2.sel?' sel':'')+(_scelti.has(r.id)?' multi':'')+'" data-i="'+r.i+'">'
-      +'<button type="button" class="ft-num" data-sel="'+r.i+'" title="Apri la scheda del foro '+r.n+' e mostralo sulla pianta · Maiusc+clic: aggiungilo o toglilo dai fori scelti">'+r.n+(Object.values(r.propri).some(Boolean)?'<i title="Ha valori suoi, diversi da quelli del progetto">◆</i>':'')+(_nonEntra.has(r.i)?'<i class="ft-no" title="La carica non entra in questo foro">⚠</i>':'')+'</button>'
+      +'<button type="button" class="ft-num" id="ft-num-'+r.i+'" data-sel="'+r.i+'" title="Apri la scheda del foro '+r.n+' e mostralo sulla pianta · Maiusc+clic: aggiungilo o toglilo dai fori scelti">'+r.n+(Object.values(r.propri).some(Boolean)?'<i title="Ha valori suoi, diversi da quelli del progetto">◆</i>':'')+(_nonEntra.has(r.i)?'<i class="ft-no" title="La carica non entra in questo foro">⚠</i>':'')+'</button>'
       +'<span class="ft-v ft-pos">'+(r.x===null?'—':gfix(r.x,2))+'</span>'
       +'<span class="ft-v ft-pos">'+(r.spalla===null?'—':gfix(r.spalla,2))+'</span>'
       +'<span class="ft-v">'+(r.tDet===null?'—':fmtMs(r.tDet))+(r.aMano?'<i title="Ritardo messo a mano">✎</i>':'')+'</span>'

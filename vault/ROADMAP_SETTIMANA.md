@@ -5054,6 +5054,13 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — nella tabella dei fori, premuto il numero di un foro da tastiera, il fuoco non si perde più** *(16/12)*
+  Da tastiera un foro si sceglie davvero: Invio sul suo numero nella tabella apre la sua scheda, Maiusc+Invio lo
+  aggiunge ai fori scelti (misurato: 1, poi 2). Ma la tabella si ridisegna, e il fuoco finiva sul **corpo della
+  pagina**: il Tab dopo ripartiva dall'inizio, e chi lavora da tastiera perdeva il segno a ogni foro scelto. Lo stesso
+  succedeva sull'intestazione che ordina le colonne. La tabella sapeva già ridare il fuoco ai suoi campi (per nome);
+  ai bottoni mancava il nome. Ora il numero del foro e l'intestazione hanno un `id`, e il fuoco resta lì. Nel banco
+  `genesi-tastiera-comandi`: **19** prove, 3 passate su 3, controprova con **7** forme vecchie e **14** righe che cadono.
 - [x] **Genesi — la prova nel browser del lavoratore fermato, e una difesa doppia scoperta dalla controprova** *(16/12)*
   `genesi-visore-lettore` ora sceglie di nuovo la nuvola grande e dopo 300 ms una piccola: la piccola arriva in
   **234 ms**; col lavoratore NON fermato (difetto 3) aspetta in fila e arriva dopo **1.048 ms**. La soglia si ricava

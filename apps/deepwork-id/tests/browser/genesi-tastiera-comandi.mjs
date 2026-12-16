@@ -35,6 +35,9 @@ const DIFETTI = [
   ["apps/genesi/genesi.html", '<div class="card sim" data-go="sim" role="button" tabindex="0">', '<div class="card sim" data-go="sim">'],
   /* le righe della scheda del Progetto 2D che si aprivano solo col clic */
   ["apps/genesi/genesi.html", `+'" role="button" tabindex="0" aria-expanded="'+(SVOPEN.has(r.lab)?'true':'false')+'">`, `+'">`],
+  /* il numero del foro nella tabella senza un nome: premuto da tastiera, la tabella si ridisegna e il fuoco si perde */
+  ["apps/genesi/genesi.html", `class="ft-num" id="ft-num-'+r.i+'" data-sel=`, `class="ft-num" data-sel=`],
+  ["apps/genesi/genesi.html", `'<button type="button" id="ft-ord-'+c+'" data-ord="'`, `'<button type="button" data-ord="'`],
   /* i tasti della scena che ascoltavano su ogni schermo, e Spazio che non premeva il bottone col fuoco */
   ["apps/genesi/genesi.html", `  if(!document.body.classList.contains('scr-sim')) return;\n  if(e.code==='Space' && e.target.closest && e.target.closest('button,a[href],[role="button"],summary')) return;\n`, ""],
 ];
@@ -193,6 +196,27 @@ if (pronta) {
     await pg.evaluate((mm) => { document.getElementById(mm).style.display = "none"; }, m);
   }
   dice(esiti.every((x) => !x.includes("✗") && !/ 0$/.test(x)), `le sei finestre del Progetto 2D: nessun elemento con la manina fuori dal Tab (${esiti.join(" · ")})`, esiti.join(" · "));
+  /* 5. la tabella dei fori: da tastiera si sceglie un foro (Invio sul suo numero) e se ne aggiungono altri (Maiusc+Invio),
+     e il fuoco resta sul numero premuto — la tabella si ridisegna, e prima il fuoco finiva sul corpo della pagina */
+  const tabella = await pg.evaluate(() => { const b = [...document.querySelectorAll("button,summary")].find((x) => /tabella dei fori/i.test(x.textContent) && x.offsetParent); if (!b) return false; if (document.getElementById("ft-sec").classList.contains("closed")) b.click(); return true; });
+  await pg.waitForTimeout(600);
+  const numeri = await pg.evaluate(() => [...document.querySelectorAll(".ft-r")].filter((x) => x.offsetParent).length);
+  if (!tabella || numeri < 10) nonMisurati.push(`la tabella dei fori non si è aperta (righe visibili: ${numeri})`);
+  else {
+    const premi = async (k, tasto) => {
+      await pg.evaluate((k) => [...document.querySelectorAll(".ft-r")].filter((x) => x.offsetParent)[k].querySelector(".ft-num").focus(), k);
+      await pg.keyboard.press(tasto); await pg.waitForTimeout(500);
+      return pg.evaluate(() => ({ sel: window.__genesi.D2.sel, multi: window.__genesi.D2.selMulti.length, fuoco: document.activeElement.classList.contains("ft-num") ? document.activeElement.textContent.trim().match(/^\d+/)[0] : (document.activeElement.id || document.activeElement.tagName) }));
+    };
+    const a1 = await premi(3, "Enter"), n3 = await pg.evaluate(() => [...document.querySelectorAll(".ft-r")].filter((x) => x.offsetParent)[3].querySelector(".ft-num").textContent.trim().match(/^\d+/)[0]);
+    const a2 = await premi(7, "Shift+Enter");
+    dice(a1.sel >= 0 && a1.fuoco === n3 && a2.multi === 1 && /^\d+$/.test(a2.fuoco),
+      `⛔ nella tabella dei fori Invio sul numero sceglie il foro (e il fuoco resta lì: ${a1.fuoco}), Maiusc+Invio lo aggiunge ai scelti (${a2.multi})`, JSON.stringify([a1, a2]));
+    await pg.evaluate(() => document.querySelector("[data-ord]").focus());
+    await pg.keyboard.press("Enter"); await pg.waitForTimeout(500);
+    const ord = await pg.evaluate(() => document.activeElement.dataset ? document.activeElement.dataset.ord || document.activeElement.tagName : "?");
+    dice(ord === "n", `e Invio sull'intestazione che ordina lascia il fuoco sull'intestazione (${ord})`, ord);
+  }
 }
 
 const v = await b.newPage({ viewport: { width: 1280, height: 900 } });
@@ -225,15 +249,15 @@ dice(carico.fuori.length === 0 && carico.guardati > 0, `visore con una nuvola: $
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 17;
+const ATTESE = 19;
 console.log(`\nRisultato tastiera sui comandi di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* cadono: lo schermo Home (le schede fuori dal Tab), le due schede da tastiera, il visore vuoto, il Tab su «Carica 3D», il visore carico; e dal
      secondo giro la manina su Home e 2D, le righe (raggiunte e aperte), Spazio nel 2D e sulla camera */
-  const buona = colpiti.size === DIFETTI.length && ko >= 10 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 10 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko >= 12 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 12 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
