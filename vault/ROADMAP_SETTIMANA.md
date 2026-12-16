@@ -5024,6 +5024,18 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Il lettore del giro diceva «nessun commit tocca le superfici» se lanciato dalla cartella dei banchi** *(16/12)*
+  Trovato leggendo il giro `giro-genesi-24`: «il branch è avanti di 1 commit, ma NESSUNO tocca le superfici misurate:
+  i KO valgono ancora» — e quel commit aveva cambiato proprio la pagina di Genesi. `leggi-giro.mjs` contava i commit
+  con percorsi nudi (`apps`, `shared`), che git legge rispetto alla cartella da cui si lancia: dalla cartella dei banchi
+  `apps` non esiste e il conto era **0** (dalla radice **1**, stesso commit). Cioè diceva «fresco» proprio nel caso in
+  cui serve dire «vecchio». Ora i percorsi sono ancorati alla radice (`:(top)`), e l'autoverifica del lettore (in
+  `npm test`) prova il conto delle superfici lanciandosi dalla propria cartella: col difetto rimesso cade. Fuori da
+  Genesi, ma è lo strumento con cui si leggono i giri di Genesi: dichiarato. E il singolare: «avanti di 1 commit, e
+  tocca le superfici» invece di «di cui 1 toccano».
+  ⏱️ *Colori forzati, fine della passata: le sei finestre, la mappa dell'energia e il 3D guardati coi colori forzati —
+  si leggono, i comandi accesi hanno il contorno, le barrette dei numeri spariscono ma i numeri restano scritti; la
+  Riconciliazione colora lo scarto ma lo scrive anche in percentuale, con le soglie nella legenda. Niente da correggere.*
 - [x] **Genesi — l'esito di ogni riga della scheda era solo il colore di un pallino** *(16/12)*
   Seguito della passata sui colori forzati. Nella scheda accanto alla pianta (trenta righe: «Rapporto S/B»,
   «Borraggio / B», «PPV al recettore»…) l'esito è un pallino da 9 px verde, giallo, rosso o azzurro, e basta: un lettore

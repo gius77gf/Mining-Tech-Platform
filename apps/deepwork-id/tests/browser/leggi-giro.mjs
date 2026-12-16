@@ -180,7 +180,12 @@ export function etaDelGiro(commit) {
   catch { return { noto: false, perche: `il commit ${commit} non è in questa storia di git` }; }
   try {
     const tutti = git(`git rev-list --count ${commit}..HEAD`);
-    const superfici = git(`git rev-list --count ${commit}..HEAD -- index.html apps shared`);
+    /* ⛔ 16/12 — I PERCORSI SI ANCORANO ALLA RADICE (`:(top)`). Scritti nudi (`apps`, `shared`) git li legge rispetto alla
+       cartella da cui si lancia il lettore: dalla cartella dei banchi — cioè da dove lo si lancia di solito — `apps` non
+       esiste, il conto veniva **0**, e il lettore stampava «nessuno tocca le superfici misurate: i KO valgono ancora» su
+       un giro superato da un commit che aveva cambiato proprio la pagina misurata. Misurato: 0 dalla cartella dei
+       banchi, 1 dalla radice, sullo stesso commit. */
+    const superfici = git(`git rev-list --count ${commit}..HEAD -- ':(top)index.html' ':(top)apps' ':(top)shared'`);
     return { noto: true, commit, dopo: +tutti, sulleSuperfici: +superfici };
   } catch (e) {
     return { noto: false, perche: "git non risponde: " + String(e.message || e).slice(0, 80) };
@@ -333,6 +338,18 @@ if (process.argv.includes("--controprova")) {
   if (uno && cinque && uno.noto && cinque.noto && !(cinque.dopo > uno.dopo))
     male.push(`andando indietro il conto deve CRESCERE: HEAD~1 dà ${uno.dopo}, HEAD~5 dà ${cinque.dopo}`);
   if (!uno) console.log("  ⚠️  storia troppo corta (o clone superficiale): il verso «vecchio» non è stato provato");
+  /* ⛔ 16/12 — E IL CONTO DELLE SUPERFICI NON DIPENDE DA DOVE SI È: il genitore dell'ultimo commit che ha toccato
+     `apps/` deve risultare superato da ALMENO un commit sulle superfici, lanciato dalla cartella di questo file (dove
+     `apps` relativo non c'è: è lì che il conto diceva zero). */
+  try {
+    const radice = execSync("git rev-parse --show-toplevel", { encoding: "utf8" }).trim();
+    const ultimo = execSync("git log -1 --format=%H -- apps", { encoding: "utf8", cwd: radice }).trim();
+    const prima = ultimo ? execSync(`git rev-parse ${ultimo}~1`, { encoding: "utf8", cwd: radice }).trim() : "";
+    const dove = process.cwd(); process.chdir(new URL(".", import.meta.url).pathname);
+    const da = prima ? etaDelGiro(prima) : null; process.chdir(dove);
+    if (da && da.noto && !(da.sulleSuperfici >= 1)) male.push(`il commit prima dell'ultimo che ha toccato apps/ dovrebbe risultare superato sulle superfici anche lanciato da qui, dà ${da.sulleSuperfici}`);
+    if (!da) console.log("  ⚠️  nessun commit che tocca apps/ nella storia: il conto delle superfici non è stato provato");
+  } catch (e) { console.log("  ⚠️  il conto delle superfici non è stato provato: " + String(e.message || e).slice(0, 80)); }
 
   console.log(male.length ? "⛔ NON DISTINGUE:\n  " + male.join("\n  ") : "controprova: il lettore separa il rosso VOLUTO da quello VERO, la sotto-intestazione non lo inganna, e l'ETÀ del giro sa dire «vecchio», «fresco» e «non lo so»");
   process.exit(male.length ? 1 : 0);
@@ -375,7 +392,7 @@ if (!eta.noto) {
     + `ma NESSUNO tocca le superfici misurate: i KO valgono ancora.`);
 } else {
   console.log(`  ⛔ attesta \`${eta.commit}\` · il branch è avanti di ${eta.dopo} commit, `
-    + `di cui ${eta.sulleSuperfici} toccano le superfici misurate (core, app, shared).`);
+    + `${eta.dopo === 1 ? "e tocca" : "di cui " + (eta.sulleSuperfici === 1 ? "uno tocca" : eta.sulleSuperfici + " toccano")} le superfici misurate (core, app, shared).`);
   console.log("      Ogni KO qui sotto è vero A QUEL COMMIT, non adesso: si riverifica prima di aprire un cantiere.");
 }
 
