@@ -4152,7 +4152,9 @@ if($('fotoCarica')) $('fotoCarica').onclick=async ()=>{
 if($('fotoFile')) $('fotoFile').onchange=e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   const url=URL.createObjectURL(f), im=new Image();
-  im.onload=()=>{ _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala';
+  /* 16/12: l'indirizzo temporaneo si libera appena l'immagine è caricata (l'immagine resta): se no ogni foto aperta
+     restava legata alla pagina fino alla chiusura */
+  im.onload=()=>{ URL.revokeObjectURL(url); _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala';
     _foto.zoom=1; _foto.analisi=null; _foto.proposta=null; _foto.id++; $('fotoCan').style.width='100%'; _fotoDisegna(); };
   im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine'); };
   im.src=url;
@@ -4498,6 +4500,7 @@ $('btnExport').onclick = ()=>{
   /* ⛔ il nome porta la volata, se no due volate esportate si sovrascrivono:
      è la stessa famiglia del report del core a periodo aperto, chiusa il 07/08 */
   a.download = 'Volata_' + (out.volata.numero || 1) + '_' + out.volata.data + '.volata.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);   // 16/12: come «Scarica tutto», l'indirizzo temporaneo si libera
   /* e il messaggio dice CHE COSA è uscito: la scena del 3D, che può non essere il progetto aperto nel 2D.
      ⛔ 15/12 — i conti li legge DAL FILE (`out`), non da `fori`/`_fileScena`, che sono saliti nel modulo con lui: alla
      prima stesura del trasloco erano rimasti qui, e il gestore scaricava il file e poi moriva senza messaggio (l'ha preso
@@ -6301,7 +6304,7 @@ async function renderHome(){
     const sc=document.createElement('button'); sc.type='button'; sc.className='btn sm'; sc.id='hgIllScarica'; sc.textContent='Scarica il testo'; sc.style.cssText='display:block;margin-top:8px'; d.append(sc);
     $('hgVolate').before(d);
     $('hgIllScarica').onclick=()=>{ const t=testoIlleggibili(_ill,'genesiVolate'); const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download='genesi-volate-illeggibili.txt'; a.click(); };
+      a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download='genesi-volate-illeggibili.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); };
   }
   const list=$('hgVolate');
   if(list) list.innerHTML = arr.length

@@ -529,6 +529,7 @@ function exportCrop(){
   if(!r.n){ $('err').textContent='Ritaglio vuoto: allarga i cursori.'; return; }
   const blob=new Blob([r.testo], {type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='fronte_ritaglio.xyz'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);   // 16/12: un ritaglio può essere decine di MB, e restava in memoria fino alla chiusura
   $('err').textContent=''; $('exportNota').textContent=r.nota;
 }
 function escq(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

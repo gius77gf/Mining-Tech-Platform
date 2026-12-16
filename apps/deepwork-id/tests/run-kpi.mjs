@@ -50226,6 +50226,20 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
+  test("⛔ Genesi · ogni indirizzo temporaneo di un file (createObjectURL) si libera, a poche righe da dove nasce (16/12)", () => {
+    /* misurato il 16/12: la foto caricata, il file .volata.json, quello delle volate illeggibili e il ritaglio del visore
+       (anche decine di MB) restavano legati alla pagina fino alla chiusura; «Scarica tutto» invece li liberava già. */
+    const senza = (testo) => { const righe = testo.split("\n"), fuori = [];
+      righe.forEach((r, i) => { if (/URL\.createObjectURL\(/.test(r) && !/URL\.revokeObjectURL\(/.test(righe.slice(i, i + 6).join("\n"))) fuori.push(i + 1); });
+      return fuori; };
+    for (const f of ["genesi.html", "nuvola-poc.html"]) {
+      const testo = readFileSync(join(HERE, "../../genesi/" + f), "utf8");
+      const nati = (testo.match(/URL\.createObjectURL\(/g) || []).length;
+      ok(nati >= 1 && senza(testo).length === 0, `${f}: ${nati} indirizzi creati, tutti liberati entro sei righe (senza: righe ${senza(testo).join(", ")})`);
+    }
+    const finto = "a.href=URL.createObjectURL(b); a.click();\nuno\ndue\ntre\nquattro\ncinque\nURL.revokeObjectURL(a.href);";
+    eq([senza(finto).length, senza("x=URL.createObjectURL(b); setTimeout(()=>URL.revokeObjectURL(x), 2000);").length], [1, 0], "la guardia vede un indirizzo non liberato (e non accusa quello liberato)");
+  });
   test("⛔ Genesi · trascinando un foro o un punto la scheda si rifà quando il gesto si ferma, non a ogni movimento (16/12)", () => {
     /* misurato il 16/12 su 180 fori: la scheda rifatta a ogni movimento (con la stima della precisione di perforazione,
        300 volate per volta) faceva ~0,4 s per movimento su un telefono comune. Il browser lo prova col dito
