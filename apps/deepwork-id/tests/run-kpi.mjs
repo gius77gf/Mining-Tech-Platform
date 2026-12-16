@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
    il totale si stampa senza aspettarla (misurato il 07/08: 1842 prima e 1842
    dopo). Più giù ci sono dei `const { readFileSync } = await import(...)`
    locali: sono ombre dentro blocchi async, e restano valide. */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { mostra } from "./mostra.mjs";
 import * as _tok from "./tokenizza.mjs";
 
@@ -17620,6 +17620,19 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/if\(!sig\)\{ const _perche=ondaPercheNo\(_sigTesto\); toast\(_perche, 'err'\); sigRifiuto\(_perche, f\.name\); return; \}/.test(pag), "il rifiuto passa anche dalla finestra, non solo dal toast");
     ok(/function sigRifiuto\(perche, nome\)\{[\s\S]{0,200}const v=\$\('sig-rifiuto'\); if\(v\) v\.remove\(\);[\s\S]{0,300}\+_rEsc\(perche\)/.test(pag), "un riquadro solo, col testo neutralizzato");
+  });
+  test("⛔ Genesi · ogni bottone con un id della pagina lo nomina almeno un banco del browser (16/12)", () => {
+    /* Il 16/12 erano 6 su 111: i banchi davano il file al campo nascosto e saltavano il bottone, quindi un bottone
+       staccato dal suo campo non l'avrebbe visto nessuno (`genesi-bottoni-file` li preme adesso). Un bottone nuovo
+       nasce con la domanda «chi lo preme?». Misura sorella, NON regola: i campi (input/select) non nominati sono 19 su
+       97 (16/12) e quasi tutti sono provati in blocco dai banchi che girano tutti i campi. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const nonNominati = (pagina, banchi) => [...new Set([...pagina.matchAll(/<button[^>]*\bid="([^"]+)"/g)].map((m) => m[1]))].filter((id) => !banchi.includes(id));
+    const dir = join(HERE, "browser"), banchi = readdirSync(dir).filter((f) => f.endsWith(".mjs")).map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+    const ids = [...pag.matchAll(/<button[^>]*\bid="([^"]+)"/g)].length;
+    ok(ids >= 100, "il righello ha visto i bottoni (" + ids + ")");
+    eq(nonNominati(pag, banchi), [], "nessun bottone che nessun banco nomina");
+    eq(nonNominati(pag + '<button id="bottoneDiProvaMaiPremuto">', banchi), ["bottoneDiProvaMaiPremuto"], "e il righello vede un bottone nuovo che nessuno preme");
   });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
