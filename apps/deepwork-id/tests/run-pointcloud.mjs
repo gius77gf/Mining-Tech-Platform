@@ -705,5 +705,20 @@ test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui 
     "e il visore lo dice nel riepilogo, o nell'errore se non resta nessuna faccia");
 });
 
+test("⛔ 16/12 — un LAS troncato o con l'intestazione rovinata si rifiuta con la sua frase, come il PLY", () => {
+  /* Prima: tagliato di un terzo si apriva con 39.998 punti su 60.000 senza una parola; con la scala X a zero tutti i
+     punti avevano la stessa X; con la scala Y non numerica tutte le Y erano NaN. */
+  const b = scriviLAS(fronteDiCava()), ab = b.buffer ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : b;
+  eq(pc.parseLAS(ab, 1e9).count, 60000, "il file sano si legge per intero");
+  const err = (x) => { try { pc.parseLAS(x, 1e9); return ""; } catch (e) { return e.message; } };
+  ok(/^LAS troncato: l'intestazione dichiara 60\.000 punti, nel file ce ne sono 39\.997/.test(err(ab.slice(0, ab.byteLength - Math.floor(ab.byteLength / 3)))), "troncato: si rifiuta e dice quanti punti mancano");
+  ok(err(ab.slice(0, ab.byteLength - 1)).startsWith("LAS troncato"), "anche se manca UN byte all'ultimo punto");
+  const conScala = (off, v) => { const z = ab.slice(0); new DataView(z).setFloat64(off, v, true); return z; };
+  ok(/coordinate X non è un numero valido/.test(err(conScala(131, 0))), "scala X a zero: rifiutata");
+  ok(/coordinate Y non è un numero valido/.test(err(conScala(139, NaN))), "scala Y non numerica: rifiutata");
+  ok(/coordinate Z non è un numero valido/.test(err(conScala(171, Infinity))), "spostamento Z infinito: rifiutato");
+  eq(err(conScala(131, -0.01)), "", "una scala negativa è strana ma lecita (specchia l'asse): non si rifiuta");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

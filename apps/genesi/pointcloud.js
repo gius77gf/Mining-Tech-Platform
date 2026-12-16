@@ -275,6 +275,17 @@ export function parseLAS(buf, maxpts = MAXPTS) {
   if (recLen < 12) throw new Error('LAS: record punto troppo corto');
   const sx = dv.getFloat64(131, true), sy = dv.getFloat64(139, true), sz = dv.getFloat64(147, true);
   const ox = dv.getFloat64(155, true), oy = dv.getFloat64(163, true), oz = dv.getFloat64(171, true);
+  /* ⛔ 16/12 — L'INTESTAZIONE ROVINATA E IL FILE TRONCATO, come per il PLY (27/11). Misurato con un LAS da 60.000 punti
+     scritto dalle prove: tagliato di un terzo si apriva con 39.998 punti e nessuna parola (il visore scriveva solo
+     «39.998», e il volume di metà nuvola sembrava quello di tutta); con la scala della X a zero tutti i punti avevano la
+     stessa X, con quella della Y non numerica tutte le Y erano NaN. Una scala deve essere un numero diverso da zero (negativa è
+     strana ma lecita: specchia l'asse) e una posizione un numero; i punti dichiarati devono esserci. */
+  const _assi = [['X', sx, ox], ['Y', sy, oy], ['Z', sz, oz]].filter(([, sc, of]) => !(Number.isFinite(sc) && sc !== 0) || !Number.isFinite(of));
+  if (_assi.length) throw new Error('LAS con l\'intestazione rovinata: la scala o lo spostamento delle coordinate ' + _assi.map((a) => a[0]).join(', ') + ' non ' + (_assi.length === 1 ? 'è un numero valido' : 'sono numeri validi') + ': riesporta la nuvola dal programma che l\'ha scritta');
+  if (ptOffset + count * recLen > buf.byteLength) {
+    const ci = Math.max(0, Math.floor((buf.byteLength - ptOffset) / recLen));
+    throw new Error('LAS troncato: l\'intestazione dichiara ' + gnum(count, 0) + ' punti, nel file ce ne sono ' + gnum(ci, 0) + ' — il file si è interrotto (un download o una copia a metà): rifallo');
+  }
   const rgbOff = LAS_RGB_OFF[ptFormat];
   const hasCol = rgbOff != null && ptOffset + (count - 1) * recLen + rgbOff + 6 <= buf.byteLength;
   const step = Math.max(1, Math.ceil(count / maxpts));
