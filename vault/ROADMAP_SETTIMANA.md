@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il banco del lettore della nuvola grande accusava il prodotto per una soglia scelta a occhio** *(16/12)*
+  `genesi-visore-lettore` ha dato l'unico KO del giro 31 (a metà): blocco più lungo 468 ms contro una soglia di 463 —
+  «un terzo della lettura in node». Riletto: anche col lavoratore la pagina fa un blocco suo, la costruzione della
+  scena dei 500.000 punti mostrati, che non dipende da chi legge. Rapporto blocco/lettura da sano, misurato cinque
+  volte: 0,19 · 0,20 · 0,25 · 0,28 · 0,34; col difetto rimesso 1,36, e non può scendere sotto 1. Soglia portata al
+  60%, con la ragione scritta accanto: fra le due famiglie con margine da tutt'e due le parti. Il prodotto non è stato
+  toccato. Banco 9/9, controprova cade (1989 ms contro 1609).
 - [x] **Genesi — nella frase del campo XML illeggibile il numero e l'unità non si separano più a capo** *(16/12)*
   `fraseCampiXmlIlleggibili` metteva uno spazio normale fra «3,25» e «m»: in un toast stretto l'unità poteva
   cominciare la riga dopo. Ora è uno spazio che non va a capo (`\u00a0`, la forma già usata nel modulo). La prova

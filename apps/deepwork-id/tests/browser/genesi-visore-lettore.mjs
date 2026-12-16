@@ -13,7 +13,7 @@
    lavoratore a parte (`nuvola-lettore.js`) con le stesse funzioni, e la pagina resta viva.
    LE DOMANDE. (1) la nuvola arriva intera e uguale: i punti mostrati e il totale del file sono quelli di una lettura
    fatta in `node` con le stesse funzioni; (2) durante la lettura la pagina non resta ferma: il blocco più lungo
-   (`longtask`) è sotto un terzo della lettura misurata in `node` sullo stesso file — chi blocca davvero la pagina
+   (`longtask`) è sotto il 60% della lettura misurata in `node` sullo stesso file — chi blocca davvero la pagina
    impiega TUTTO il tempo della lettura; (3) un file senza punti dice ancora «nessun punto letto», e un file che il
    lettore rifiuta dice la stessa frase di prima (il LAZ), passando dal lavoratore.
    La controprova punta il lavoratore a un file che non c'è: la pagina deve leggere da sola (la nuvola arriva lo
@@ -115,7 +115,13 @@ console.log(`  [misura] ${N} punti · lettura in node ${Math.round(tNode)} ms ·
 dice(!fine.err && numeri.includes(rif.count) && numeri.includes(rif.total), `la nuvola arriva come la legge node: ${rif.count} punti mostrati di ${rif.total}`, fine.info.slice(0, 200) + " " + fine.err);
 const MB = Buffer.byteLength(TESTO) / 1048576;
 dice(/^Lettura di un file da [\d,]+ MB…$/.test(mentre) && Math.abs(+mentre.match(/([\d,]+) MB/)[1].replace(",", ".") - MB) < 0.06, `mentre legge dice quanto è grande il file («${mentre}», il file è ${MB.toFixed(1)} MB)`, mentre);
-dice(massimo < tNode / 3, `⛔ durante la lettura la pagina non resta ferma: il blocco più lungo (${Math.round(massimo)} ms) è sotto un terzo della lettura (${Math.round(tNode)} ms)`, massimo);
+/* ⏱️ 16/12 — LA SOGLIA ERA «UN TERZO», SCELTA A OCCHIO, E CADEVA IN MEZZO AI VALORI SANI. Anche col lavoratore la pagina
+   fa un blocco suo: costruisce la scena dei 500.000 punti mostrati (`placeCloud`), e quello non dipende da chi legge.
+   Misurato: da sano il rapporto blocco/lettura è stato 0,19 · 0,20 · 0,25 · 0,28 · 0,34 — e il giro 31 ha accusato il
+   prodotto su 468 ms contro 463, con altri banchi accesi sulla stessa macchina. Col difetto rimesso il rapporto è 1,36,
+   e NON può scendere sotto 1: chi legge dentro la pagina la blocca per tutta la lettura, più la scena. Il 60% sta fra le
+   due famiglie con margine da tutt'e due le parti; non è più permissivo verso il difetto, che resta oltre il doppio. */
+dice(massimo < tNode * 0.6, `⛔ durante la lettura la pagina non resta ferma: il blocco più lungo (${Math.round(massimo)} ms) è sotto il 60% della lettura (${Math.round(tNode)} ms; da sano è fra il 19 e il 34%, col difetto oltre il 100%)`, massimo);
 /* ⛔ L'ULTIMO FILE SCELTO VINCE: la nuvola grande, e subito dopo una da tre punti. Quando la grande finisce di leggersi
    sullo schermo deve restare la piccola. Senza il controllo restava la grande (misurato con la controprova). */
 /* ⚠️ un'ALTRA copia col suo nome: scegliere di nuovo lo stesso file non fa partire niente (il campo non cambia), e la
