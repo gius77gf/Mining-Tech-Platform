@@ -1,7 +1,8 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-16 15:21:12 UTC (ciclo delle 12:47 del 16/12, consegnato alla sessione alle 15:21 insieme a quello delle 09:47; la
-  sessione stava già lavorando senza interruzioni)
-- **Commit di partenza:** 055e86e5
-- **Cosa sto per fare:** riprendere dal checkpoint più recente (giro-genesi-28 letto): giro-genesi-29 sta girando su
-  055e86e5; nel frattempo seconde passate su Genesi (robustezza dei lettori, accessibilità). SOLO GENESI.
+- **Avviato:** 2026-12-16 21:49:18 UTC (ciclo delle 21:47 del 16/12; i cicli delle 15:47 e delle 18:47 sono arrivati alla sessione solo
+  adesso, in coda, insieme a questo: la sessione stava lavorando senza interruzioni dalle 15:21)
+- **Commit di partenza:** 5beff510
+- **Cosa sto per fare:** riprendere dal checkpoint più recente: giro-genesi-31 sta girando su 3117fcae; quando finisce
+  lo leggo con leggi-giro e faccio lo spazio che non va a capo in fraseCampiXmlIlleggibili. Nel frattempo seconde
+  passate su Genesi. SOLO GENESI.
