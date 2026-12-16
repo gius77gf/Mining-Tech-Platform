@@ -620,5 +620,25 @@ test("⛔ parseXYZ legge una nuvola grande senza tenerla tutta in memoria due vo
   eq([q.count, q.pos], [2, [1, 2, 3, 4.5, 5, 6]], "a capo di Windows, una riga vuota in mezzo e le facce dopo: due vertici, letti giusti");
 });
 
+test("⛔ OBJ grande: puntiOBJ e preShiftOBJ una riga alla volta, stesso risultato (16/12)", () => {
+  /* un OBJ da fotogrammetria ha milioni di righe: qui si attraversa il raddoppio dei vettori (65.536 vertici) */
+  const N = 70000, righe = ["# superficie"];
+  for (let i = 0; i < N; i++) righe.push(`v ${500000 + i} ${4500000 + 2 * i} ${i % 50} ${i % 256} ${(3 * i) % 256} 10`);
+  righe.push("f 1 2 3", "f\t2 3 4");
+  const txt = righe.join("\r\n");
+  const p = pc.puntiOBJ(txt, 1e6);
+  eq([p.facce, p.total, p.count, p.step], [2, N, N, 1], "settantamila vertici e due facce, contate");
+  eq([p.pos.slice(3 * 65535, 3 * 65537), p.col.slice(3 * 65536, 3 * 65536 + 3)], [[565535, 4631070, 35, 565536, 4631072, 36], [0, 0, 10 / 255]], "⛔ a cavallo del raddoppio: i vertici e il colore sono quelli scritti");
+  ok(Array.isArray(p.pos) && Array.isArray(p.col), "liste normali, come prima");
+  const unoSenza = ["v 500000 4500000 0"].concat(righe.slice(2)).join("\r\n");   // il primo vertice senza colore
+  eq(pc.puntiOBJ(unoSenza, 1e6).col, null, "basta un vertice senza colore e il colore non c'è (come prima)");
+  const s = pc.preShiftOBJ("# testa\r\nv 500000 4500000 100 1 2 3\r\nvn 0 0 1\r\nv 500001.5 4500002 101\r\nf 1 2 2\r\n");
+  eq([s.shifted, s.off], ["# testa\nv 0 0 0 1 2 3\nvn 0 0 1\nv 1.5 2 1\nf 1 2 2\n", { x: 500000, y: 4500000, z: 100 }], "⛔ i vertici spostati, il resto copiato, gli a capo di Windows diventano «\\n» come prima");
+  const sorg = readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8");
+  const corpo = (n) => sorg.match(new RegExp("export function " + n + "\\([\\s\\S]*?\\n\\}"))[0];
+  ok(!/split\(\/\\r\?\\n\/\)/.test(corpo("puntiOBJ")) && !/split\(\/\\r\?\\n\/\)/.test(corpo("preShiftOBJ")) && !/v\.push\(p\)/.test(corpo("puntiOBJ")),
+    "⛔ né l'elenco delle righe né una lista per vertice");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);
