@@ -9,6 +9,8 @@
    LE DOMANDE (la perdita si provoca con l'estensione WEBGL_lose_context, che fa la stessa cosa del telefono):
      · nella scena 3D di Genesi, tolta la scheda: la scena si svuota (se no non c'è niente da misurare: NON MISURATO),
        l'avviso compare e SI VEDE — nessun elemento gli si dipinge sopra;
+     · e la volata, se correva, si ferma, e la barra del tempo dice «scena ferma» finché la scheda non torna — l'avviso
+       se ne va dopo qualche secondo, la condizione può durare;
      · restituita: l'avviso dice che è ripartita, e la scena è di nuovo disegnata (i pixel, non l'impressione);
      · nel visore del rilievo, con una nuvola aperta: la frase compare nella riga degli errori e se ne va al ritorno;
      · nessun errore di pagina (gli avvisi del driver grafico sulla console non contano: sono suoi). */
@@ -105,7 +107,11 @@ await pg.click('#bottomnav button[data-scr="sim"]'); await pg.waitForTimeout(300
 /* il riquadro della scena da leggere: il fronte, in mezzo allo schermo, lontano dai pannelli */
 const SCENA = { x: 380, y: 300, width: 400, height: 120 };
 const prima = await quantoBianco(pg, SCENA);
+/* la volata parte, e la scheda si toglie a metà: deve fermarsi, non correre invisibile fino in fondo */
+await pg.evaluate(() => { if (document.getElementById("play").textContent !== "❚❚") document.getElementById("play").click(); });
+await pg.waitForTimeout(150);
 await scheda(pg, "loseContext"); await pg.waitForTimeout(1200);
+const statoPerso = await pg.evaluate(() => ({ play: document.getElementById("play").textContent, st: document.getElementById("tstate").textContent, t: Math.round(window.__genesi.simT) }));
 const durante = await quantoBianco(pg, SCENA);
 const testoPerso = await pg.evaluate(() => document.getElementById("toast").textContent);
 const vistoPerso = await siVede(pg, "#toast");
@@ -114,8 +120,14 @@ if (!(prima < 0.2 && durante > 0.8)) nonMisurati.push(`la perdita della scheda n
 else {
   dice(/scheda grafica/.test(testoPerso) && /ricarica la pagina/.test(testoPerso), `⛔ tolta la scheda, Genesi lo dice («${testoPerso.slice(0, 70)}…»)`, testoPerso);
   dice(vistoPerso === "sì", `e l'avviso si vede: nessun elemento gli si dipinge sopra (${vistoPerso})`, vistoPerso);
+  dice(statoPerso.play === "▶" && statoPerso.st === "scena ferma", `⛔ e la volata partita si ferma, con la barra del tempo che dice «${statoPerso.st}» finché manca la scheda (fermata a ${statoPerso.t} ms)`, JSON.stringify(statoPerso));
+  await pg.waitForTimeout(3000);
+  const ancora = await pg.evaluate(() => ({ st: document.getElementById("tstate").textContent, t: Math.round(window.__genesi.simT) }));
+  dice(ancora.st === "scena ferma" && ancora.t === statoPerso.t, `e tre secondi dopo (l'avviso può essere sparito) la barra lo dice ancora, e la volata non è andata avanti (${ancora.t} ms)`, JSON.stringify(ancora));
   await scheda(pg, "restoreContext"); await pg.waitForTimeout(2500);
   const dopo = await quantoBianco(pg, SCENA);
+  const statoTornato = await pg.evaluate(() => document.getElementById("tstate").textContent);
+  if (statoTornato === "scena ferma") { ko++; console.log(`  KO  restituita la scheda, la barra del tempo dice ancora «scena ferma»`); } else { ok++; console.log(`  ok  restituita la scheda, la barra del tempo torna a dire «${statoTornato}»`); }
   const testoTornato = await pg.evaluate(() => document.getElementById("toast").textContent);
   console.log(`  [misura] restituita: bianco ${(dopo * 100).toFixed(0)}%`);
   dice(/ripartita/.test(testoTornato), `⛔ restituita, dice che è ripartita («${testoTornato}»)`, testoTornato);
@@ -146,16 +158,17 @@ else {
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 8;
+const ATTESE = 11;
 console.log(`\nRisultato scheda grafica tolta in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  /* cadono: l'avviso alla perdita, la sua visibilità (non c'è), l'avviso al ritorno, la riga del visore. Restano verdi
+  /* cadono: l'avviso alla perdita, la sua visibilità (non c'è), la volata fermata, la barra che lo dice ancora, l'avviso
+     al ritorno, la riga del visore. Restano verdi
      — ed è giusto — la scena ridisegnata e la ricostruzione: le fa three.js, non l'avviso. La frase del visore che «se ne
      va» passa anche lei: non è mai arrivata. */
-  const buona = colpiti.size === DIFETTI.length && ko === 4 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con gli ascolti spenti cadono le ${ko} righe degli avvisi ✔` : `✗ CONTROPROVA FALLITA: attesi 4 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 6 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con gli ascolti spenti cadono le ${ko} righe degli avvisi ✔` : `✗ CONTROPROVA FALLITA: attesi 6 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

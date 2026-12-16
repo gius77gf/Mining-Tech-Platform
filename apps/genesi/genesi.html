@@ -178,6 +178,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
   min-width:108px;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.03em}
 #tclock small{font-size:12px;color:var(--mut)}
 #tstate{font-size:11.5px;color:var(--mut);min-width:86px}
+#tstate.ferma{color:#ef9a9a;font-weight:700}
 #fps{font-size:11px;color:var(--mut2);margin-left:auto}
 #track{position:relative;height:26px;cursor:pointer;touch-action:none}
 /* 28/11 — la barra del tempo col DITO. Misurato sul telefono coi tocchi veri (390 e 320 px): trascinando, il browser si
@@ -2123,8 +2124,10 @@ view.appendChild(renderer.domElement);
    stretta, un'altra app pesante, lo schermo spento): three.js la riprende da sé quando torna, e la scena è di nuovo
    quella di prima (misurato). Ma nel frattempo la scena è BIANCA, senza una parola — e se il telefono non la restituisce
    resta bianca per sempre. Adesso lo si dice, e si dice quando è tornata. */
-renderer.domElement.addEventListener('webglcontextlost', ()=>{ toast('La scena 3D si è fermata: il telefono ha tolto la scheda grafica a Genesi. Riparte da sola appena la restituisce; se non riparte, ricarica la pagina (il progetto salvato resta).', 'err'); });
-renderer.domElement.addEventListener('webglcontextrestored', ()=>{ toast('La scena 3D è ripartita.'); });
+/* e finché manca la volata si FERMA: prima continuava a correre invisibile, scoppi compresi, e al ritorno era finita */
+let schedaTolta=false;
+renderer.domElement.addEventListener('webglcontextlost', ()=>{ schedaTolta=true; if(typeof setPlaying==='function' && playing) setPlaying(false); scriviStatoTempo(); toast('La scena 3D si è fermata: il telefono ha tolto la scheda grafica a Genesi. Riparte da sola appena la restituisce; se non riparte, ricarica la pagina (il progetto salvato resta).', 'err'); });
+renderer.domElement.addEventListener('webglcontextrestored', ()=>{ schedaTolta=false; scriviStatoTempo(); toast('La scena 3D è ripartita.'); });
 /* IBL — illuminazione d'ambiente procedurale (direttiva estetica fondatore 23/07):
    PMREM da una mini-scena cielo/orizzonte/suolo generata al volo (zero asset esterni,
    solo core Three.js). Dà ai materiali PBR riflessi ambientali coerenti col cielo:
@@ -3777,6 +3780,13 @@ function _measUpdate(){
     + `<div style="font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:3px">Confronto qualitativo: campione pesato per volume (d³). Serve un campione rappresentativo e ben misurato; non sostituisce un'analisi granulometrica strumentale.</div>`;
 }
 /* ⛔ `fmtT` (il tempo sull'orologio della scena) è salita in `./genesi-formato.js` il 10/09 (G27). */
+/* 16/12: la parola di stato della barra del tempo. Con la scheda grafica tolta dice «scena ferma» finché non torna:
+   l'avviso è un messaggio che se ne va, la condizione invece può durare. */
+function scriviStatoTempo(){
+  const st=$('tstate'); if(!st) return;
+  st.classList.toggle('ferma', schedaTolta);
+  st.textContent = schedaTolta ? 'scena ferma' : (simT===0 ? 'pronto' : (simT>=SIM.tEnd ? 'fine' : (playing?'in corsa':'pausa')));
+}
 function setSimT(t, fromScrub){
   ultimoCambio = performance.now();
   const prev = simT;
@@ -3785,7 +3795,7 @@ function setSimT(t, fromScrub){
   $('trackfill').style.width = (simT/SIM.tEnd*100)+'%';
   $('thumb').style.left = (simT/SIM.tEnd*100)+'%';
   $('tclock').innerHTML = fmtT(simT);
-  $('tstate').textContent = simT===0 ? 'pronto' : (simT>=SIM.tEnd ? 'fine' : (playing?'in corsa':'pausa'));
+  scriviStatoTempo();
   renderSim(simT);
 }
 function setPlaying(p){

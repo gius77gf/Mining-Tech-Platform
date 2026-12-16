@@ -5054,6 +5054,13 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — con la scheda grafica tolta la volata si ferma, e la barra del tempo lo dice finché dura** *(16/12)*
+  Seconda passata sull'unità qui sotto, chiudendo il limite che dichiarava. Due cose:
+  1. **la volata correva invisibile**: tolta la scheda a metà sparo, la simulazione andava avanti (misurato con gli
+     ascolti spenti: da 1.333 a 4.383 ms in tre secondi, scoppi compresi) e al ritorno era finita. Ora si ferma;
+  2. **l'avviso se ne andava, la condizione no**: la barra del tempo ora dice **«scena ferma»** (in rosso chiaro) finché
+     la scheda non torna, e poi torna a «pausa».
+  Banco `genesi-scheda-grafica-tolta` a **11** prove, controprova con 6 righe che cadono. Funzioni nella pagina 186.
 - [x] **Genesi — quando il telefono toglie la scheda grafica, la scena non resta più bianca senza una parola** *(16/12)*
   Un telefono può togliere la scheda grafica a una pagina (memoria stretta, un'altra app pesante, lo schermo spento).
   Misurato: three.js la riprende da sé quando torna, e la scena è **identica a prima** (anche dopo una ricostruzione).
