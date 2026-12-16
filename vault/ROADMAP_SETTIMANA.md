@@ -5073,6 +5073,10 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [x] **Giri del browser di Genesi del 16/12, letti con `leggi-giro`** *(16/12)*
+  Giro 29 su `055e86e5`: 338 banchi a posto, **0 KO veri**, 0 righe «non ho guardato». Giro 30 su `470f3d90` (con i
+  banchi nuovi del mattino: fronte 3D in UTM, campi XML illeggibili, file di volata rovinato esteso): **342 a posto, 0
+  KO veri**. Giro 31 lanciato su `3117fcae` con i banchi del pomeriggio (resoconti, onda rifiutata, bottoni, campi).
 - [x] **Genesi — ogni campo del pannello del Progetto 2D arriva nello stato del progetto** *(16/12)*
   Dalla stessa sonda del censimento: tutti i 36 campi delle etichette del pannello, cambiati a un valore diverso e
   ammesso, aggiornano lo stato del progetto. Nessun difetto; un campo staccato dallo stato non l'avrebbe però visto
