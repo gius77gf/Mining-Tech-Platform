@@ -595,5 +595,23 @@ test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie 
   ok(/OBJ/.test(pc.OBJ_VUOTO) && /superficie/.test(pc.MESH_VUOTA), "i due messaggi del modello vuoto esistono e parlano del file");
 });
 
+test("⛔ parseXYZ legge una nuvola grande senza tenerla tutta in memoria due volte, e il risultato non cambia (16/12)", () => {
+  /* misurato il 16/12: 5 milioni di punti chiedevano ~700 MB e con un tetto da telefono (600 MB) la lettura moriva.
+     I vettori raddoppiano a 65.536 punti: qui si attraversa il raddoppio con valori che si sanno, uno per uno. */
+  const N = 70000, righe = [];
+  for (let i = 0; i < N; i++) righe.push(i % 2 ? `${i} ${2 * i} ${3 * i}` : `${i} ${2 * i} ${3 * i} ${i % 256} ${(i * 7) % 256} 255`);
+  const p = pc.parseXYZ(righe.join("\r\n"), 1e6);
+  eq([p.count, p.pos.length, p.col.length, p.step], [N, 3 * N, 3 * N, undefined], "settantamila punti, tutti, con un colore per punto");
+  const punto = (k) => [p.pos[3 * k], p.pos[3 * k + 1], p.pos[3 * k + 2]], colore = (k) => [p.col[3 * k], p.col[3 * k + 1], p.col[3 * k + 2]];
+  eq([punto(0), punto(65535), punto(65536), punto(N - 1)], [[0, 0, 0], [65535, 131070, 196605], [65536, 131072, 196608], [N - 1, 2 * (N - 1), 3 * (N - 1)]], "⛔ i punti a cavallo del raddoppio sono quelli scritti");
+  eq([colore(65534), colore(65535), colore(65536)], [[254 / 255, ((65534 * 7) % 256) / 255, 1], [0.6, 0.6, 0.6], [0, 0, 1]], "e i colori pure: le righe senza colore prendono il grigio, le altre il loro");
+  ok(Array.isArray(p.pos) && Array.isArray(p.col), "si restituiscono liste normali, come prima");
+  const c = pc.parseXYZ(righe.join("\n"), 7000);
+  eq([c.count, c.step, c.total, c.pos.slice(0, 3)], [7000, 10, N, [0, 0, 0]], "sopra il tetto si campiona un punto ogni dieci");
+  eq([c.pos.slice(3, 6), c.col.slice(3, 6)], [[10, 20, 30], [10 / 255, 70 / 255, 1]], "e il secondo punto tenuto è il decimo, col suo colore");
+  const corpo = readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8").match(/export function parseXYZ\([\s\S]*?\n\}/)[0];
+  ok(!/\.split\(\/\\r\?\\n\/\)/.test(corpo) && /new Float64Array\(cap \* 3\)/.test(corpo) && !/pos\.push\(/.test(corpo), "⛔ nel lettore non c'è più l'elenco delle righe né le liste che crescono un numero alla volta");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

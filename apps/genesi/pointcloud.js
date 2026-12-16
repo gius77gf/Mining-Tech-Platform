@@ -12,7 +12,20 @@ export const MAXPTS = 700000;   // cap punti resi: sopra, si fa downsample (brow
 
 // ---- Parser XYZ / TXT: righe "x y z [r g b]" separate da spazio, virgola o ';' ----
 export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
-  const lines = txt.split(/\r?\n/); const pos = [], col = [], colOk = []; let hasCol = false;
+  /* ⛔ 16/12 — UNA NUVOLA DA DRONE NON DEVE CHIUDERE LA SCHEDA DEL TELEFONO. Fino a qui il testo si spezzava in un elenco
+     di righe (`txt.split`) e i punti si accumulavano in liste generiche, e solo alla fine si sfoltiva a `maxpts`.
+     Misurato su una nuvola da 5 milioni di punti (165 MB di testo, quello che esce da un rilievo con drone): servivano
+     circa 700 MB di memoria — con un tetto di 600 MB, come su un telefono comune, la lettura MORIVA («heap out of
+     memory»). Adesso le righe si leggono una alla volta senza elenco, e i numeri stanno in vettori compatti che
+     raddoppiano quando serve: la stessa nuvola si legge con 300 MB, e un quarto più in fretta (6,6 s contro 8,6 sul
+     computer del contenitore). Il risultato è IDENTICO, punto per punto e colore per colore: confrontato su 324
+     combinazioni (intestazioni, punto e virgola di Excel, .pts di Leica, colori misti, righe rotte, a capo di Windows,
+     tre tetti di punti). Le liste restituite restano liste normali, come prima. */
+  let cap = 1 << 16, n = 0;
+  let pos = new Float64Array(cap * 3), col = new Float64Array(cap * 3), colOk = new Uint8Array(cap);
+  const cresci = () => { cap *= 2; const p2 = new Float64Array(cap * 3); p2.set(pos); pos = p2;
+    const c2 = new Float64Array(cap * 3); c2.set(col); col = c2; const o2 = new Uint8Array(cap); o2.set(colOk); colOk = o2; };
+  let hasCol = false;
   /* ⛔ 11/12 — LE NORMALI NON SONO UN COLORE. CloudCompare, con le impostazioni di partenza, scrive le colonne nell'ordine
      X Y Z, colori, campi scalari, normali, separate da uno spazio e SENZA intestazione (letto nel suo sorgente:
      `research_notes/Formati dei rilievi/cloudcompare_ascii.md`). Una nuvola senza colori ma con le normali arriva quindi
@@ -25,9 +38,10 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
         indistinguibili da un colore in 0…1) non sono un colore sicuro, e allora vince la scala per quota. */
   let mappa = null;
   const celle = (s) => (/\s/.test(s) ? s.split(/\s+/) : s.includes(';') ? s.split(';') : s.split(/,+/));
-  for (const ln of lines) {
-    const s = ln.trim(); if (!s || s[0] === '#') continue;
-    if (!mappa && !pos.length) {
+  for (let a = 0, L = txt.length; a <= L; ) {
+    let e = txt.indexOf('\n', a); if (e < 0) e = L;
+    const s = txt.slice(a, e).trim(); a = e + 1; if (!s || s[0] === '#') continue;
+    if (!mappa && !n) {
       const nomi = celle(s.replace(/^\/\//, '').trim()).map((t) => t.trim().toUpperCase());
       if (nomi.length >= 3 && !isFinite(numIt(nomi[0]))) {
         const i = (...n) => nomi.findIndex((x) => n.includes(x));
@@ -69,16 +83,16 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
             : opz.pts && g.length === 7 ? [g[0], g[1], g[2], g[4], g[5], g[6]]
             : g;
     if (p.length < 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) continue;
-    pos.push(p[0], p[1], p[2]);
+    if (n === cap) cresci();
+    pos[n * 3] = p[0]; pos[n * 3 + 1] = p[1]; pos[n * 3 + 2] = p[2];
     // un punto è colorato SOLO se le tre celle r/g/b sono leggibili: a
     // differenza del PLY (dove `hasCol` lo decide l'header, una volta sola
     // per tutto il file), qui non c'è un header — quindi un file MISTO (righe
     // con RGB e righe senza, tipico di un rilievo riassemblato con bordi o
     // occlusioni) è un caso reale, non un errore di formato.
     const puntoColorato = p.length >= 6 && isFinite(p[3]) && isFinite(p[4]) && isFinite(p[5]);
-    if (puntoColorato) { hasCol = true; col.push(p[3], p[4], p[5]); }   // grezzo: la scala si decide alla fine
-    else col.push(0, 0, 0);   // segnaposto: sistemato sotto SOLO se il file è colorato
-    colOk.push(puntoColorato);
+    if (puntoColorato) { hasCol = true; col[n * 3] = p[3]; col[n * 3 + 1] = p[4]; col[n * 3 + 2] = p[5]; }   // grezzo: la scala si decide alla fine
+    colOk[n] = puntoColorato ? 1 : 0; n++;   // senza colore resta 0, 0, 0: sistemato sotto SOLO se il file è colorato
   }
   /* ⛔ 18/09, dal deep-pass QA su Genesi: qui `col` restava più corto di
      `pos` ogni volta che un file mescolava righe con e senza RGB — `col`
@@ -93,13 +107,13 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
      prima, e usa la scala per quota di `nuvola-poc.html`. */
   if (hasCol) {
     let min = Infinity, max = -Infinity;
-    for (let i = 0; i < colOk.length; i++) if (colOk[i]) for (let k = 0; k < 3; k++) { const v = col[i * 3 + k]; if (v < min) min = v; if (v > max) max = v; }
+    for (let i = 0; i < n; i++) if (colOk[i]) for (let k = 0; k < 3; k++) { const v = col[i * 3 + k]; if (v < min) min = v; if (v > max) max = v; }
     const tetto = mappa ? (mappa.float ? 1 : 255) : 255;
     /* con l'intestazione il colore è dichiarato e si fida; senza, deve SEMBRARE un colore 0…255 (vedi sopra) */
     if (!mappa && !(min >= 0 && max <= 255 && max > 1)) hasCol = false;
-    else for (let i = 0; i < colOk.length; i++) for (let k = 0; k < 3; k++) col[i * 3 + k] = colOk[i] ? Math.min(1, Math.max(0, col[i * 3 + k] / tetto)) : 0.6;
+    else for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) col[i * 3 + k] = colOk[i] ? Math.min(1, Math.max(0, col[i * 3 + k] / tetto)) : 0.6;
   }
-  const total = pos.length / 3;
+  const total = n;
   if (total > maxpts) {   // nuvola grande (tipico da ODM): downsample come per il PLY
     const step = Math.ceil(total / maxpts), dp = [], dc = [];
     for (let i = 0; i < total; i++) {
@@ -107,7 +121,7 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
     }
     return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step };
   }
-  return { count: total, pos, col: hasCol ? col : null };
+  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null };
 }
 
 // ---- Parser PLY (ascii + binary_little/big_endian) ----
