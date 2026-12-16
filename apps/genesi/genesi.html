@@ -1804,6 +1804,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
 import { dataISOEsiste } from '../../shared/deepwork-id-client/dw-shell.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { preShiftOBJ } from './pointcloud.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -4739,7 +4740,12 @@ function sampleFront(group, nbins){
   for(let b=0;b<nbins;b++){ skyline.push(sky[b]===-Infinity?12:sky[b]); crest.push(zcnt[b]?zsum[b]/zcnt[b]:0); }
   return { skyline, crest, W };
 }
-function loadFrontMeshObject(obj){
+function loadFrontMeshObject(obj, scarti){
+  /* la nota sui vertici rovinati dell'OBJ (vedi `fronteDaOBJ`), da appendere a qualunque frase esca da qui */
+  const _nv = (scarti && scarti.verticiIlleggibili) || 0, _nf = (scarti && scarti.facceTolte) || 0;
+  const _lo = _nv===1 ? 'lo' : 'li';
+  const _notaScarti = _nv ? ' — ⚠️ '+_ricPlur(_nv,'vertice','vertici')+' del file senza tre coordinate che si leggano: '
+    +(_nf ? (_nf===1 ? '1 faccia che '+_lo+' usa lasciata fuori' : _nf+' facce che '+_lo+' usano lasciate fuori') : 'nessuna faccia '+_lo+' usava') : '';
   try{
     clearFrontMesh();
     let box = new THREE.Box3().setFromObject(obj);
@@ -4747,7 +4753,7 @@ function loadFrontMeshObject(obj){
     obj.updateMatrixWorld(true);
     box = new THREE.Box3().setFromObject(obj);
     const W = box.max.x - box.min.x;
-    if(!(W>1)){ toast('Mesh non valida o vuota'); return; }
+    if(!(W>1)){ toast(_nv && _nf ? 'Mesh non valida: tolte le facce che usano vertici rovinati, non resta un fronte'+_notaScarti : 'Mesh non valida o vuota'); return; }
     applyRockMaterial(obj);
     frontMeshGroup = new THREE.Group(); frontMeshGroup.add(obj); scene.add(frontMeshGroup); frontMesh = frontMeshGroup;
     const nbins = 64;
@@ -4774,17 +4780,25 @@ function loadFrontMeshObject(obj){
        diceva «12 fori sulla geometria vera» mentre la scena ne disegnava 24. */
     const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;
     if(_forzate>0){ toast('⚠ Fronte 3D importato, ma '+(_forzate===n ? (n===1?"l'unica quota d'altezza è":'tutte le '+n+" quote d'altezza sono") : _forzate+' quote d\'altezza su '+n+' sono')
-      +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'); return; }
-    toast(_nProg>0
+      +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'+_notaScarti); return; }
+    toast((_nProg>0
       ? '✓ Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
-      : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera');
+      : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera') + _notaScarti);
   }catch(err){ console.warn('fronte 3D:', err); toast('Import fronte fallito: il modello si è letto, ma non se ne ricava un fronte'); }
 }
+/* ⛔ 16/12 — IL FRONTE 3D PASSA DALLA STESSA LETTURA DEL VISORE. Fin qui l'OBJ andava dritto al lettore di three, e
+   misurato nella pagina costava due cose: (1) in coordinate UTM il profilo della cresta usciva diverso fino a 11 cm
+   da quello dello STESSO fronte in coordinate locali — il lettore mette le coordinate in Float32, che a 5 milioni di
+   metri ha un passo di mezzo metro; (2) un solo vertice rovinato su 533 faceva rifiutare tutto il fronte con «Mesh
+   non valida o vuota». `preShiftOBJ` sposta i vertici in doppia precisione prima del lettore (lo spostamento qui non
+   serve rimetterlo: il fronte si porta comunque a minimo zero) e toglie il vertice rovinato con le facce che lo
+   usano, contandoli. */
+function fronteDaOBJ(txt){ const s=preShiftOBJ(String(txt||'')); return { gruppo:new OBJLoader().parse(s.shifted), verticiIlleggibili:s.verticiIlleggibili, facceTolte:s.facceTolte }; }
 function loadFrontMeshFile(file){
   const ext = (file.name.split('.').pop()||'').toLowerCase();
   const reader = new FileReader();
   reader.onload = ()=>{ try{
-    if(ext==='obj'){ loadFrontMeshObject(new OBJLoader().parse(reader.result)); }
+    if(ext==='obj'){ const s=fronteDaOBJ(reader.result); loadFrontMeshObject(s.gruppo, s); }
     else { new GLTFLoader().parse(reader.result, '', g=>loadFrontMeshObject(g.scene), err=>toast('GLB non valido')); }
   /* ⏱️ 30/11 — un file rovinato mostrava il messaggio del caricatore, in inglese («Invalid typed array length»):
      a chi importa serve sapere che il file non si legge e quali file si leggono. Il messaggio vero va nella console. */
@@ -10411,7 +10425,7 @@ if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){
             for(let i=0,j=0;i<pa.length;i+=3,j+=2){ banco++; const x=pa[i]+o.x, y=pa[i+1]+o.y, z=pa[i+2]+o.z, ax=Math.abs(na[i]), ay=Math.abs(na[i+1]), az=Math.abs(na[i+2]);
               const w = az>=ax && az>=ay ? [x,y] : (ax>=ay ? [z,y] : [x,z]); if(Math.hypot(uv[j]*TEXM-w[0], uv[j+1]*TEXM-w[1])>0.05) bancoFuori++; } }
           return { blocchi:panels.length, coppie, salti, banco, bancoFuori }; })() }; },
-    loadFrontUrl: async (url)=>{ const t=await (await fetch(url)).text(); loadFrontMeshObject(new OBJLoader().parse(t)); return P.fori; },
+    loadFrontUrl: async (url)=>{ const t=await (await fetch(url)).text(); const s=fronteDaOBJ(t); loadFrontMeshObject(s.gruppo, s); return P.fori; },
     setParam:(k,v)=>{ P[k]=v; const el=$('p'+k.charAt(0).toUpperCase()+k.slice(1)); if(el)el.value=v; },
     setQuality:(q)=>{ if(QUALITA[q]){ qLevel=q; $('qlab').textContent=q; rebuild(); } return qLevel; }
   };

@@ -17538,6 +17538,16 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const lwUnPunto = "0\nLWPOLYLINE\n90\n1\n70\n0\n10\n1.0\n20\n1.0\n";
     eq(genesi.dxfLeggi(lwUnPunto).tratti.length, 0, "una LWPOLYLINE con un solo vertice non è un tratto");
   });
+  test("⛔ Genesi · il FRONTE 3D (OBJ) passa dalla stessa lettura del visore: precisione UTM e vertici rovinati (16/12)", () => {
+    /* Misurato nella pagina: in UTM il profilo della cresta sbagliava fino a 11 cm (Float32 a 5 milioni di metri), e
+       un solo vertice rovinato su 533 faceva rifiutare tutto il fronte con «Mesh non valida o vuota». */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/import \{ preShiftOBJ \} from '\.\/pointcloud\.js';/.test(pag), "la pagina prende preShiftOBJ dal modulo del visore (non una copia)");
+    ok(/function fronteDaOBJ\(txt\)\{ const s=preShiftOBJ\(String\(txt\|\|''\)\); return \{ gruppo:new OBJLoader\(\)\.parse\(s\.shifted\)/.test(pag), "il testo arriva al lettore di three già spostato in doppia precisione");
+    eq((pag.match(/new OBJLoader\(\)\.parse\(/g) || []).length, 1, "e non resta nessun'altra strada che dia l'OBJ grezzo al lettore (il bottone e il gancio di prova passano da fronteDaOBJ)");
+    ok(/if\(ext==='obj'\)\{ const s=fronteDaOBJ\(reader\.result\); loadFrontMeshObject\(s\.gruppo, s\); \}/.test(pag), "il bottone «Fronte 3D» passa di lì");
+    ok(/sulla geometria vera'\) \+ _notaScarti\);/.test(pag) && /fuori da 5–20 m e portate al limite[^;]*\+_notaScarti\); return; \}/.test(pag), "e la frase d'esito dice i vertici rovinati, anche quando avvisa delle quote al limite");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */
