@@ -5054,6 +5054,13 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — al telefono la frase della scheda grafica tolta finiva fuori dallo schermo: ora è una striscia in cima** *(16/12)*
+  Facendo a quella frase la domanda «il testo c'è, ma si vede?»: sul telefono il pannello del visore sta in basso e
+  scorre, e la riga finiva **sotto la sua parte visibile** (riga a 871–923 px, pannello fino a 792, schermo 844). Ora
+  è una striscia fissa in cima alla vista (a destra del pannello sul computer, a tutta larghezza sul telefono), con la
+  stessa veste del pannello — guardata nello scatto. Il messaggio dell'esportazione («Ritaglio vuoto…») invece si vede
+  già (il bottone è portato in vista dal dito). Banco a **14** prove; una controprova nuova rimette la frase in fondo
+  al pannello e ricade esattamente sul difetto (909–1004 px su 844). Esecuzioni **688**.
 - [x] **Genesi — nel visore, un file aperto mentre manca la scheda grafica non cancella più la frase** *(16/12)*
   La frase del visore stava nella riga degli errori, e aprire un file la svuota: con la vista ancora bianca la
   spiegazione spariva (misurato). Ora ha una riga **sua** (`#schedaTolta`, `role="alert"`), che solo il ritorno della
@@ -13229,7 +13236,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **687 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **688 esecuzioni** che
   aprono le pagine in un browser vero, da **315** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

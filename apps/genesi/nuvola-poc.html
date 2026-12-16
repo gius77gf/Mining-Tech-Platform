@@ -48,7 +48,9 @@
   @media(pointer:coarse){ .cf input[type=range]{ height:44px; margin:0; } #cella{ min-height:44px; } }
   .note{ margin-top:10px; font-size:10px; color:var(--mut); line-height:1.4; border-top:1px solid rgba(255,255,255,.08); padding-top:8px; }
   #err{ color:#ffa726; font-size:11.5px; margin-top:8px; }
-  #schedaTolta{ color:#ffa726; font-size:11.5px; margin-top:8px; font-weight:700; }
+  #schedaTolta{ position:fixed; top:14px; left:328px; right:14px; z-index:30; color:#ffa726; font-size:12.5px; font-weight:700; line-height:1.45; background:var(--panel); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:12px; padding:10px 14px; box-shadow:0 10px 34px rgba(0,0,0,.5); }
+  #schedaTolta[hidden]{ display:none; }
+  @media(max-width:560px){ #schedaTolta{ left:12px; right:12px; } }
   #hint{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 28px); text-align:center; color:var(--mut); font-size:11px; z-index:10; background:rgba(16,13,7,.7); padding:5px 12px; border-radius:20px; border:1px solid var(--line); }
   /* 29/11 — su un telefono il suggerimento parlava di mouse, rotella e tasto destro. I gesti sono quelli di
      serie dei comandi d'orbita: un dito ruota, due dita avvicinano e spostano. */
@@ -62,6 +64,9 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<!-- 16/12: la scheda grafica tolta si dice in una striscia FISSA sopra la vista, non nel pannello: sul telefono il
+     pannello sta in basso e scorre, e la riga finiva sotto la parte visibile (misurato: a 871 px, pannello fino a 792) -->
+<div id="schedaTolta" role="alert" hidden></div>
 <div id="panel">
   <a class="torna" href="./genesi.html">← Torna a Genesi</a>
   <h1>3D → fronte · prova</h1>
@@ -98,7 +103,6 @@
     <div id="exportNota" style="font-size:10.5px;color:var(--mut2);margin-top:4px"></div>
   </div>
   <div id="err"></div>
-  <div id="schedaTolta" role="alert" hidden></div>
   <div class="note">Prova. Formati: nuvola LAS (il formato con cui ODM esporta la nuvola), PLY (ascii/binario) o XYZ/TXT/CSV (anche quello di Excel, col punto e virgola) o PTS di Leica; mesh OBJ o GLB/glTF non compressi e in un file solo (ODM esporta la mesh in OBJ). Il LAZ (compresso) va prima riesportato in LAS/PLY. Il ritaglio isola la faccia della cava per progettarci la volata. Scala da drone consumer: approssimativa — buona per progettare, non per misure certificate.</div>
 </div>
 <div id="hint"><span class="h-mouse">Mouse: ruota · rotella: zoom · tasto destro: sposta</span><span class="h-tocco">Un dito: ruota · due dita: zoom e sposta</span></div>

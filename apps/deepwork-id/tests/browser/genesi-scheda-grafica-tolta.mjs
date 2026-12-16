@@ -1,7 +1,8 @@
 /* GENESI — QUANDO IL TELEFONO TOGLIE LA SCHEDA GRAFICA, LO SI DICE (16/12).
      node genesi-scheda-grafica-tolta.mjs [--porta=9478]
      node genesi-scheda-grafica-tolta.mjs --controprova   (gli avvisi tolti: DEVE cadere)
-     node genesi-scheda-grafica-tolta.mjs --controprova --difetto=4   (la frase nella riga degli errori: cade una riga)
+     node genesi-scheda-grafica-tolta.mjs --controprova --difetto=4   (la frase nella riga degli errori: cadono tre righe)
+     node genesi-scheda-grafica-tolta.mjs --controprova --difetto=5,6,7   (la frase in fondo al pannello: cade la riga del telefono)
 
    PERCHÉ ESISTE. Un telefono può togliere la scheda grafica a una pagina (memoria stretta, un'altra app pesante, lo
    schermo spento). three.js la riprende da sé quando torna, e la scena è di nuovo quella di prima — misurato il 16/12.
@@ -34,6 +35,10 @@ const TUTTI = [
   ["apps/genesi/nuvola-poc.html", "$('c').addEventListener('webglcontextlost',", "$('c').addEventListener('webglcontextlost-spento',"],
   /* la frase rimessa nella riga degli errori, che il caricamento di un file svuota */
   ["apps/genesi/nuvola-poc.html", "$('schedaTolta').textContent=SCHEDA_TOLTA; $('schedaTolta').hidden=false;", "$('schedaTolta').textContent=SCHEDA_TOLTA; $('schedaTolta').hidden=false; $('err').textContent=SCHEDA_TOLTA; $('schedaTolta').hidden=true;"],
+  /* 5-7 insieme: la frase rimessa IN FONDO AL PANNELLO, dove stava prima del 16/12 — sul telefono sotto la parte visibile */
+  ["apps/genesi/nuvola-poc.html", `<div id="schedaTolta" role="alert" hidden></div>\n`, ""],
+  ["apps/genesi/nuvola-poc.html", `  <div id="err"></div>\n`, `  <div id="err"></div>\n  <div id="schedaTolta" role="alert" hidden></div>\n`],
+  ["apps/genesi/nuvola-poc.html", "#schedaTolta{ position:fixed;", "#schedaTolta{ position:static;"],
 ];
 /* `--difetto=4`: il solo quarto (la frase rimessa nella riga degli errori), che con gli ascolti spenti non si eserciterebbe */
 const SOLO = ((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1] || "").split(",").map(Number).filter(Boolean);
@@ -172,10 +177,26 @@ else {
   dice(err2 === "", `e restituita, la frase se ne va`, err2);
   dice(vuoto < 0.5, `e la nuvola aperta durante la perdita è disegnata (riquadro bianco ${(vuoto * 100).toFixed(0)}%)`, vuoto);
 }
+/* la stessa frase a larghezza di telefono, col pannello scorso sul riquadro del file (dove lo porta il caricamento) */
+const tel = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+tel.on("pageerror", (e) => errori.push("visore al telefono: " + e.message));
+await tel.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "load" }); await tel.waitForTimeout(1200);
+const F3 = join(tmpdir(), `genesi-scheda-tolta-${process.pid}-tel.xyz`);
+writeFileSync(F3, Array.from({ length: 400 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n"));
+await tel.setInputFiles("#file", F3);
+const telAperta = await tel.waitForFunction(() => /Elementi/.test(document.getElementById("info").innerText), null, { timeout: 20000 }).then(() => true, () => false);
+try { unlinkSync(F3); } catch (e) {}
+if (!telAperta) nonMisurati.push("al telefono il visore non ha aperto la nuvola di prova in 20 s");
+else {
+  await scheda(tel, "loseContext"); await tel.waitForTimeout(800);
+  const dove = await tel.evaluate(() => { const e = document.getElementById("schedaTolta"); const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), alta: innerHeight }; });
+  const vistaTel = await siVede(tel, "#schedaTolta");
+  dice(vistaTel === "sì" && dove.top >= 0 && dove.bottom <= dove.alta, `⛔ al telefono (390 px) la frase sta dentro lo schermo e si vede (${dove.top}–${dove.bottom} px su ${dove.alta}: ${vistaTel})`, JSON.stringify(dove) + " " + vistaTel);
+}
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 13;
+const ATTESE = 14;
 console.log(`\nRisultato scheda grafica tolta in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
@@ -184,7 +205,7 @@ if (CONTROPROVA) {
      dice ancora, l'avviso al ritorno, la riga del visore, la frase che resta col file aperto. Col solo 4: le ultime due (la riga sua è vuota, e la frase sparisce col file). Restano verdi
      — ed è giusto — la scena ridisegnata e la ricostruzione: le fa three.js, non l'avviso. La frase del visore che «se ne
      va» passa anche lei: non è mai arrivata. */
-  const attesi = SOLO.length ? 2 : 7;   // col solo 4 la frase va nella riga degli errori: vuota la riga sua, e poi sparisce col file
+  const attesi = SOLO.length ? (SOLO.includes(4) ? 3 : 1) : 8;   // col solo 4 cade anche il telefono: la riga sua resta vuota   // col solo 4 la frase va nella riga degli errori: vuota la riga sua, e poi sparisce col file
   const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
   console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
