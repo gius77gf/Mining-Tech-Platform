@@ -42,6 +42,8 @@ const DIFETTI = [
   ["apps/genesi/genesi.html", `'<button type="button" id="ft-ord-'+c+'" data-ord="'`, `'<button type="button" data-ord="'`],
   /* la tela della foto nella «Misura dalla foto» senza un nome */
   ["apps/genesi/genesi.html", `<canvas id="fotoCan" role="img" aria-label="Foto del cumulo con la scala e i blocchi tracciati: il risultato, in parole, è scritto qui sotto." style=`, `<canvas id="fotoCan" style=`],
+  /* le sezioni a fisarmonica che dicono «aperta/chiusa» solo con la freccia */
+  ["apps/genesi/genesi.html", "dici(); b.addEventListener('click', ()=>{ b.parentElement.classList.toggle('closed'); dici(); }); });", "b.addEventListener('click', ()=>{ b.parentElement.classList.toggle('closed'); }); });"],
   /* la vista del visore senza un nome */
   ["apps/genesi/nuvola-poc.html", `<canvas id="c" role="img" aria-label="Vista 3D della nuvola o della mesh caricata, col riquadro del ritaglio: i numeri sono nel pannello.">`, `<canvas id="c">`],
   /* la pianta 2D senza un nome per chi usa un lettore di schermo */
@@ -179,6 +181,17 @@ if (pronta) {
     immagini += r.n; for (const x of r.o) senzaNome.push(s + ": " + x);
   }
   dice(immagini >= 4 && senzaNome.length === 0, `le ${immagini} immagini di Home, 2D e 3D (grafici, tele, marchio) hanno un nome per chi usa un lettore di schermo, o gli sono nascoste`, senzaNome.join(" · ") || `immagini guardate: ${immagini}`);
+  /* 1c. le sezioni a fisarmonica del Progetto 2D dicono se sono aperte, e lo cambiano con Invio; la barra ha un nome */
+  await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(700);
+  const fis = await pg.evaluate(() => [...document.querySelectorAll(".dc-sec-h")].filter((b) => b.offsetParent).map((b) => ({ t: b.textContent.trim().slice(0, 18), aria: b.getAttribute("aria-expanded"), aperta: !b.parentElement.classList.contains("closed") })));
+  const storte = fis.filter((x) => x.aria !== String(x.aperta));
+  const chiusa = await pg.evaluate(() => { const b = [...document.querySelectorAll(".dc-sec-h")].find((x) => x.offsetParent && x.parentElement.classList.contains("closed")); if (!b) return null; b.focus(); return b.textContent.trim().slice(0, 18); });
+  if (chiusa) { await pg.keyboard.press("Enter"); await pg.waitForTimeout(200); }
+  const dopoInvio = await pg.evaluate(() => { const b = document.activeElement; return b && b.classList.contains("dc-sec-h") ? { aria: b.getAttribute("aria-expanded"), aperta: !b.parentElement.classList.contains("closed") } : null; });
+  if (chiusa) { await pg.keyboard.press("Enter"); await pg.waitForTimeout(200); }
+  const nav = await pg.evaluate(() => document.getElementById("bottomnav").getAttribute("aria-label"));
+  dice(fis.length >= 6 && storte.length === 0 && dopoInvio && dopoInvio.aria === "true" && dopoInvio.aperta && !!nav,
+    `⛔ le ${fis.length} sezioni a fisarmonica del Progetto 2D dicono se sono aperte (aria-expanded), Invio su «${chiusa}» la apre e lo dice; la barra in basso si chiama «${nav}»`, JSON.stringify({ storte, dopoInvio, nav }));
   /* 2. le righe della scheda del Progetto 2D */
   await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(800);
   const nRighe = await pg.evaluate(() => document.querySelectorAll("#d2-scheda .sv-row").length);
@@ -276,15 +289,15 @@ dice(carico.fuori.length === 0 && carico.guardati > 0, `visore con una nuvola: $
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 21;
+const ATTESE = 22;
 console.log(`\nRisultato tastiera sui comandi di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* cadono: lo schermo Home (le schede fuori dal Tab), le due schede da tastiera, il visore vuoto, il Tab su «Carica 3D», il visore carico; e dal
      secondo giro la manina su Home e 2D, le righe (raggiunte e aperte), Spazio nel 2D e sulla camera */
-  const buona = colpiti.size === DIFETTI.length && ko >= 14 && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 14 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko >= 15 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con le forme vecchie cadono ${ko} righe ✔` : `✗ CONTROPROVA FALLITA: attesi almeno 15 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

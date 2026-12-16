@@ -1180,7 +1180,7 @@ body.scr-sim #tl{bottom:80px}
 </div>
 
 <div id="scr-design">
-  <div id="d2-head"><span class="d2-title">Progetto 2D</span><span class="d2-chip">Pianta</span></div>
+  <div id="d2-head"><span class="d2-title" role="heading" aria-level="2">Progetto 2D</span><span class="d2-chip">Pianta</span></div>
   <div id="d2-ctrl">
     <div class="dc-card">
       <div class="dc-h"><b>Parametri volata</b><button type="button" id="d2-mat" class="dc-mat">⛏ materiali</button></div>
@@ -1463,7 +1463,7 @@ body.scr-sim #tl{bottom:80px}
   </div>
 </div>
 
-<nav id="bottomnav">
+<nav id="bottomnav" aria-label="Schermate di Genesi">
   <button data-scr="home" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
   <button data-scr="design"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="7" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="18" cy="7" r="1.6"/><circle cx="6" cy="13" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="18" cy="13" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>2D</button>
   <button data-scr="sim"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>3D</button>
@@ -9830,7 +9830,11 @@ if($('dlSnapPasso')) $('dlSnapPasso').addEventListener('change', ()=>{ D2.snapPa
     toast('Il limite basso ('+fmtMs(D2.relLo)+' ms/m) superava l’alto: l’alto deve stare almeno 0,5 sopra, e l’ho portato da '+fmtMs(altoPrima)+' a '+fmtMs(D2.relHi)+' ms/m.');
   drawDesign2D(); renderScheda2D(); renderInspector(); }); });
 syncLayerUI();
-document.querySelectorAll('.dc-sec-h').forEach(b=>{ b.addEventListener('click', ()=>b.parentElement.classList.toggle('closed')); });
+/* 16/12: le sezioni a fisarmonica dicevano «aperta» o «chiusa» solo agli occhi (la freccia ruotata): un lettore di
+   schermo sentiva un bottone e basta. Ora `aria-expanded` segue lo stato — come già faceva la tabella dei fori. */
+document.querySelectorAll('.dc-sec-h').forEach(b=>{
+  const dici=()=>b.setAttribute('aria-expanded', b.parentElement.classList.contains('closed')?'false':'true');
+  dici(); b.addEventListener('click', ()=>{ b.parentElement.classList.toggle('closed'); dici(); }); });
 /* F4 — i gesti della tabella dei fori. Un ascoltatore solo sul contenitore
    (le righe si ridisegnano): scrivere in una cella, ordinare per una colonna
    (un secondo tocco sulla stessa inverte il verso), toccare il numero per

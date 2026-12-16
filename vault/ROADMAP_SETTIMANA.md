@@ -5054,6 +5054,15 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — le sezioni a fisarmonica dicono se sono aperte, e la barra in basso ha un nome** *(16/12)*
+  Navigando come un lettore di schermo: le otto sezioni a fisarmonica del Progetto 2D (Geometria, Carica, Roccia…)
+  dicevano «aperta/chiusa» solo con la freccia ruotata — tranne la tabella dei fori. Ora `aria-expanded` segue lo
+  stato (anche con Invio). La barra in basso è «Schermate di Genesi», e «Progetto 2D» in testa allo schermo è un
+  titolo (prima nel 2D l'unico titolo era il marchio). Banco `genesi-tastiera-comandi` a **22** prove, controprova con
+  11 forme vecchie (18 righe cadono).
+  ⏭️ Lasciato, dichiarato: nella Home ci sono due H1 (quello della Home e quello del marchio in alto) e i livelli
+  saltano da H1 a H3; le sezioni del 2D sono bottoni e non titoli. Correggerlo vuol dire cambiare la struttura delle
+  sezioni, che 19 punti dei banchi e il gestore leggono: non vale il rischio per ora.
 - [x] **Genesi — dentro le finestre: la foto della «Misura dalla foto» ha un nome** *(16/12)*
   Aperte le sei finestre del Progetto 2D, l'unica immagine grande senza nome era la tela della foto del cumulo. Ora
   `role="img"` con «Foto del cumulo con la scala e i blocchi tracciati: il risultato, in parole, è scritto qui sotto»
