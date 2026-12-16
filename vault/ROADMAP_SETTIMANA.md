@@ -5121,6 +5121,8 @@
   banco (54/0) e `genesi-signature-hole-file` (7/0) restano verdi. Banco nuovo `genesi-onda-rifiuto` (4 prove,
   controprova 2/2); guardia in `run-kpi` con controprova. Prove **3.994**, **4.892** asserzioni, esecuzioni **704**,
   file di banco **323**.
+  ⏱️ *Riguardato a 320 px lo stesso giorno: niente sporge (riquadri da 238 px dentro lo schermo); un nome di file
+  lungo veniva tagliato a metà parola senza puntini («…della-c»): ora «…della-…».*
 - [x] **Genesi — il resoconto dell'import dei referti resta nella finestra della legge di sito** *(16/12)*
   Stessa misura sui messaggi lunghi: importando i referti del sismografo il messaggio conta doppioni, righe non valide,
   letture sotto soglia e date illeggibili — fino a 230 caratteri in 4,2 secondi. Qui il posto c'è già, ed è lo stesso

@@ -5644,7 +5644,7 @@ function sigRifiuto(perche, nome){
   const body=$('sigBody'); if(!body) return;
   const v=$('sig-rifiuto'); if(v) v.remove();
   body.insertAdjacentHTML('afterbegin','<div class="ricamp-warn" id="sig-rifiuto" style="margin:0 0 12px"><b>Onda non importata'
-    +(nome?' («'+_rEsc(String(nome).slice(0,60))+'»)':'')+'.</b><br>'+_rEsc(perche)+'</div>');
+    +(nome?' («'+_rEsc(String(nome).length>60 ? String(nome).slice(0,59)+'…' : String(nome))+'»)':'')+'.</b><br>'+_rEsc(perche)+'</div>');
 }
 function sigRender(){
   const body=$('sigBody');
