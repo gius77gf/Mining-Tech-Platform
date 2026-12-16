@@ -4459,6 +4459,30 @@ export function profiloDelFronte(profilo, xs = 1){
   const punti = buoni.map((p) => ({ x: (+p.x) * xs, z: Math.max(-8, Math.min(12, +p.y)) })).sort((a, b) => a.x - b.x);
   return { punti, scartati: profilo.length - buoni.length };
 }
+/* ⛔ 16/12 — IL VERSO DI SPARO DI UN PIANO XML, DECISO DAI TEMPI CHE IL FILE DICE DAVVERO. L'import leggeva il tempo
+   di ogni foro con `parseFloat(Delay||'0')`: un foro SENZA `<Delay>` valeva 0 ms, e il verso si decideva confrontando il
+   tempo più basso dei fori dell'estremo sinistro con quello dell'estremo destro. Misurato su una volata che parte da
+   DESTRA (il foro più a sinistra a 462 ms): tolto il suo `<Delay>`, valeva 0, il verso diventava SINISTRA e 11 fori
+   restavano «ritardi a mano» — con il messaggio «piano importato». Qui la stessa regola di prima (estremo sinistro
+   contro estremo destro, a parità «sx»), ma SOLO sui fori il cui tempo si legge; se un estremo non ne ha, decide il
+   foro che spara per primo (il più vicino dei due estremi); se nessun foro ha un tempo, `verso` è `null` e il verso
+   resta quello che c'era. `senzaTempo` conta i fori a cui il tempo manca, perché il messaggio lo dica.
+   Ogni posizione è `{ x, t }` con `t` numero o `null`. */
+export function versoDaPiano(pos){
+  const tutti = (Array.isArray(pos) ? pos : []).filter((o) => o && Number.isFinite(o.x));
+  const conT = tutti.filter((o) => Number.isFinite(o.t));
+  const senzaTempo = tutti.length - conT.length;
+  if (!conT.length) return { verso: null, senzaTempo };
+  const xs = tutti.map((o) => o.x), minx = Math.min(...xs), maxx = Math.max(...xs);
+  const sx = conT.filter((o) => o.x <= minx + 0.01), dx = conT.filter((o) => o.x >= maxx - 0.01);
+  if (sx.length && dx.length) {
+    const tMin = Math.min(...sx.map((o) => o.t)), tMax = Math.min(...dx.map((o) => o.t));
+    return { verso: tMin <= tMax ? 'sx' : 'dx', senzaTempo };
+  }
+  const t0 = Math.min(...conT.map((o) => o.t)), primi = conT.filter((o) => o.t === t0);
+  const xm = primi.reduce((s, o) => s + o.x, 0) / primi.length;
+  return { verso: (xm - minx) <= (maxx - xm) ? 'sx' : 'dx', senzaTempo };
+}
 export function ritardoScritto(v){
   const n = numeroDiFile(v, 'ms');
   return n !== null && n >= 0 ? n : null;

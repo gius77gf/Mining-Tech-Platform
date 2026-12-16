@@ -50234,6 +50234,18 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
+  test("⛔ Genesi · versoDaPiano: un foro senza ritardo non vale 0 ms, e non capovolge il verso di sparo (16/12)", () => {
+    const fila = (tempi) => tempi.map((t, i) => ({ x: i * 3.5, t }));
+    eq(genesi.versoDaPiano(fila([0, 42, 84, 126])), { verso: "sx", senzaTempo: 0 }, "parte da sinistra: sx");
+    eq(genesi.versoDaPiano(fila([126, 84, 42, 0])), { verso: "dx", senzaTempo: 0 }, "parte da destra: dx");
+    /* prima: il foro senza tempo valeva 0, e una volata da destra diventava «sx» */
+    eq(genesi.versoDaPiano(fila([null, 84, 42, 0])), { verso: "dx", senzaTempo: 1 }, "⛔ al foro di sinistra manca il ritardo: il verso resta dx, e lo si conta");
+    eq(genesi.versoDaPiano(fila([0, 42, 84, null])), { verso: "sx", senzaTempo: 1 }, "e al contrario: decide il foro che spara per primo");
+    eq(genesi.versoDaPiano(fila([null, null, null])), { verso: null, senzaTempo: 3 }, "⛔ nessun tempo: il verso non si sa (resta quello di prima)");
+    eq(genesi.versoDaPiano(fila([42, 0, 0, 42])).verso, "sx", "a parità fra i due estremi, sx — come prima");
+    eq(genesi.versoDaPiano([{ x: NaN, t: 0 }, { x: 0, t: 5 }, { x: 7, t: 1 }]).verso, "dx", "un foro senza posizione non conta");
+    eq(genesi.versoDaPiano(null), { verso: null, senzaTempo: 0 }, "niente in entrata: niente");
+  });
   test("⛔ Genesi · ondaDaCsv: un buco nei campioni non si stira, si rifiuta, e ondaPercheNo dice dove (16/12)", () => {
     const rotta = "t_ms;v_mm_s\n0;0\n1;2,5\n2;x\n3;-1,2\n4\n5;0,4\n";
     /* prima: {t:[0,1,3,5], dt:1,67} — l'onda stirata, letta come se i campioni fossero a passo regolare */
