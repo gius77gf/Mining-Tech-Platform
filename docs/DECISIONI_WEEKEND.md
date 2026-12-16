@@ -4856,6 +4856,11 @@ telefoni con poca memoria succede), si perdono anche le misure già mandate al c
 scegli la bozza salvata da sola, dentro ci andrebbero anche quelle (il testo del confronto e quante foto lo fanno),
 così una serie di foto non si perde a metà.
 
+⏱️ **16/12 — e Ctrl+S.** Chi viene da un programma CAD salva con Ctrl+S per abitudine: in Genesi (e nel core) quel
+tasto non è preso da nessuno, quindi il browser apre «Salva pagina con nome» e salva **la pagina web**, non la volata —
+chi lo fa crede di aver salvato. Misurato (nessun gestore di Ctrl+S in Genesi né nel core). Se scegli la B, Ctrl+S
+potrebbe salvare subito la bozza; con la D lo si può comunque legare a «💾 Salva la volata attuale».
+
 ## 79. Genesi: da dove vengono i numeri della sovrappressione d'aria
 
 **Che cosa c'è oggi.** Genesi stima il «rumore d'aria» della volata al ricettore con una sola formula,
