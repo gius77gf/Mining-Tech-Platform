@@ -5054,6 +5054,16 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — la prova nel browser del lavoratore fermato, e una difesa doppia scoperta dalla controprova** *(16/12)*
+  `genesi-visore-lettore` ora sceglie di nuovo la nuvola grande e dopo 300 ms una piccola: la piccola arriva in
+  **234 ms**; col lavoratore NON fermato (difetto 3) aspetta in fila e arriva dopo **1.048 ms**. La soglia si ricava
+  dalla lettura grande misurata nella stessa pagina (metà di quello che le resterebbe in fila), non da un numero fisso.
+  ⚠️ **La scoperta**: rimesso da solo il difetto 2 (la lettura superata che torna sullo schermo) il banco non cade più
+  — e non è un buco, è una **difesa doppia**: dal 16/12 la lettura superata ha il lavoratore fermato, quindi non torna
+  mai. Il danno si vede togliendo tutto lo strato: la controprova `--difetto=2,3` fa cadere le due righe giuste (resta
+  sullo schermo la grande). Registrate in `tutti.mjs` le controprove `--difetto=2,3` e `--difetto=3`: esecuzioni
+  682 → **684**. Il GLB superato resta con la sola guardia sul sorgente (una corsa fra due letture dipende dalla
+  decodifica asincrona delle immagini: una prova di tempi che va e viene è peggio di nessuna).
 - [x] **Genesi — Spazio faceva partire lo sparo nascosto dal Progetto 2D; e le 29 righe della scheda ora si aprono da tastiera** *(16/12)*
   Allargando la domanda della tastiera agli elementi con la **manina del mouse** (che prende anche i gestori messi con
   `addEventListener`, che il primo banco dichiarava di non vedere) sono usciti due difetti veri, tutt'e due di prima:
@@ -13171,7 +13181,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **682 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **684 esecuzioni** che
   aprono le pagine in un browser vero, da **314** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

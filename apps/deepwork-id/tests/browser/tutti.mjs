@@ -650,6 +650,8 @@ const BANCHI = [
   ['colori forzati · controprova', 'genesi-colori-forzati.mjs', ['--controprova'], true],
   ['il visore legge una nuvola grande senza fermare la pagina', 'genesi-visore-lettore.mjs', []],
   ['visore che legge fuori dalla pagina · controprova', 'genesi-visore-lettore.mjs', ['--controprova'], true],
+  ['visore: la lettura superata non torna sullo schermo · controprova', 'genesi-visore-lettore.mjs', ['--controprova', '--difetto=2,3'], true],
+  ['visore: la lettura superata ferma il lavoratore · controprova', 'genesi-visore-lettore.mjs', ['--controprova', '--difetto=3'], true],
   ['il lettore delle nuvole prende i suoi file da dove è arrivata la pagina', 'genesi-visore-lettore-cache.mjs', []],
   ['lettore delle nuvole dalla cache · controprova', 'genesi-visore-lettore-cache.mjs', ['--controprova'], true],
   ['ogni comando di Genesi che si clicca si raggiunge anche con la tastiera', 'genesi-tastiera-comandi.mjs', []],

@@ -4,7 +4,9 @@
      node genesi-visore-lettore.mjs [--porta=9406]
      node genesi-visore-lettore.mjs --controprova   (i due difetti: DEVE cadere)
      node genesi-visore-lettore.mjs --controprova --difetto=1   (il lavoratore non parte: la lettura torna nella pagina)
-     node genesi-visore-lettore.mjs --controprova --difetto=2   (una lettura superata torna a sostituire la più recente)
+     node genesi-visore-lettore.mjs --controprova --difetto=2,3 (una lettura superata torna a sostituire la più recente:
+                                                                 le due guardie insieme, perché una sola regge da sé)
+     node genesi-visore-lettore.mjs --controprova --difetto=3   (una lettura superata non ferma il lavoratore: la nuova aspetta in fila)
 
    PERCHÉ ESISTE. Una nuvola da drone di qualche milione di punti si leggeva nella pagina: secondi (decine sul telefono)
    in cui niente rispondeva, e Android propone di chiudere una pagina che non risponde. Dal 16/12 la lettura si fa in un
@@ -34,9 +36,14 @@ const TUTTI = [
   ["new Worker(new URL('./nuvola-lettore.js', import.meta.url)", "new Worker(new URL('./nuvola-lettore-assente.js', import.meta.url)", "apps/genesi/nuvola-poc.html"],
   /* 2 (16/12, dalla revisione): la lettura superata da una più recente torna a sostituirla quando finisce */
   ["      const p = await leggiFuoriPagina(f.name, buf);\n      if(superata()) return;\n", "      const p = await leggiFuoriPagina(f.name, buf);\n", "apps/genesi/nuvola-poc.html"],
+  /* 3 (16/12, dalla seconda revisione): una lettura superata non ferma il lavoratore, e il file nuovo aspetta in fila */
+  ["if(_inAttesa.size) fermaLettore();", "", "apps/genesi/nuvola-poc.html"],
 ];
-const SOLO = Number((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1]) || 0;
-const DIFETTI = SOLO ? [TUTTI[SOLO - 1]] : TUTTI;
+/* `--difetto=2,3`: più difetti insieme. Dal 16/12 il 2 da solo NON fa cadere niente, ed è giusto: la lettura superata
+   ha due guardie indipendenti (il controllo dopo la lettura, e il lavoratore fermato — il 3), e il danno vero si vede
+   solo togliendo tutto lo strato. */
+const SOLO = ((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1] || "").split(",").map(Number).filter(Boolean);
+const DIFETTI = SOLO.length ? SOLO.map((k) => TUTTI[k - 1]) : TUTTI;
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -96,9 +103,11 @@ await pg.evaluate(() => { window.__lunghi = []; });
 /* ⚠️ il file si passa DA DISCO: passato come dati, Playwright lo ricostruisce dentro la pagina (`atob` di 50 MB) e quel
    blocco — 3,2 s, misurato col profilo — è suo, non di Genesi: copriva la differenza fra le due letture. */
 const FILE = join(tmpdir(), `genesi-visore-lettore-${process.pid}.xyz`); writeFileSync(FILE, TESTO);
+const tScelta = Date.now();
 await pg.setInputFiles("#file", FILE);
 const mentre = (await info()).info;
 const fine = await attendi((x) => !/Lettura/.test(x.info) && (x.info.length > 0 || x.err.length > 0));
+const msGrande = Date.now() - tScelta;
 const lunghi = await pg.evaluate(() => window.__lunghi.slice());
 const massimo = Math.max(0, ...lunghi);
 const numeri = (fine.info.match(/[\d.]+/g) || []).map((x) => +x.replace(/\./g, ""));
@@ -124,6 +133,22 @@ await pg.waitForTimeout(Math.max(4000, tNode * 3));
 const dopo = await info();
 const nDopo = (dopo.info.match(/[\d.]+/g) || []).map((x) => +x.replace(/\./g, ""));
 dice(/piccola\.obj/.test(dopo.info) && nDopo.includes(3) && !nDopo.includes(rif.total), `⛔ scelta una nuvola grande e subito dopo una piccola, quando la grande finisce resta la piccola («${dopo.info.replace(/\s+/g, " ").slice(0, 90)}»)`, dopo.info);
+/* ⛔ UNA LETTURA SUPERATA FERMA IL LAVORATORE: di nuovo la grande, e dopo 300 ms una .xyz piccola — che passa anche lei
+   dal lavoratore. Senza fermarlo la piccola aspetterebbe in fila la fine della grande (su un telefono, decine di
+   secondi); fermandolo ne parte uno fresco e la piccola arriva subito. La soglia si ricava dalla lettura della grande misurata
+   in QUESTA pagina (metà di quello che le resterebbe in fila): misurato 218 ms con la correzione, 1.249 e 1.495 senza. */
+const ATTESA = 300;
+await pg.setInputFiles("#file", FILE);
+await pg.waitForTimeout(ATTESA);
+const FILE3 = FILE.replace(/\.xyz$/, "-piccola.xyz"); writeFileSync(FILE3, "1 2 3\n4 5 6\n7 8 10\n");
+const tPiccola = Date.now();
+await pg.setInputFiles("#file", FILE3);
+const arrivata = await attendi((x) => /piccola\.xyz/.test(x.info), 30000);
+const msPiccola = Date.now() - tPiccola;
+console.log(`  [misura] la piccola .xyz scelta mentre la grande si legge arriva dopo ${msPiccola} ms (la grande, da sola, ${msGrande} ms nella pagina: in fila arriverebbe dopo circa ${msGrande - ATTESA} ms)`);
+dice(/piccola\.xyz/.test(arrivata.info) && msPiccola < (msGrande - ATTESA) / 2, `⛔ la piccola non aspetta in fila la grande: arriva in ${msPiccola} ms, sotto la metà dei ${msGrande - ATTESA} che le resterebbero in fila`, arrivata.info);
+await pg.waitForTimeout(Math.max(3000, tNode * 2));
+dice(/piccola\.xyz/.test((await info()).info), "e quando la grande avrebbe finito, sullo schermo resta la piccola", (await info()).info);
 await pg.setInputFiles("#file", { name: "vuota.xyz", mimeType: "text/plain", buffer: Buffer.from("# niente\nsolo testo\n") });
 const vuota = await attendi((x) => x.err.length > 0, 15000);
 dice(vuota.err === "Errore: nessun punto letto", "un file senza punti dice ancora «nessun punto letto»", vuota.err);
@@ -135,7 +160,7 @@ dice(err.length === 0, "la pagina non solleva errori", err.slice(0, 2));
 if (CONTROPROVA) dice(colpiti.size === DIFETTI.length, `l'iniezione ha trovato il suo pezzo (${colpiti.size}/${DIFETTI.length})`, [...colpiti]);
 
 console.log(`\n════════ RIEPILOGO ════════\n  ${ok} passati, ${ko} falliti · ${prove} prove`);
-await b.close(); srv.close(); try { unlinkSync(FILE); unlinkSync(FILE2); } catch (e) {}
+await b.close(); srv.close(); try { unlinkSync(FILE); unlinkSync(FILE2); unlinkSync(FILE3); } catch (e) {}
 if (CONTROPROVA) {
   const riuscita = colpiti.size === DIFETTI.length && ko > 0;
   console.log(riuscita ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
