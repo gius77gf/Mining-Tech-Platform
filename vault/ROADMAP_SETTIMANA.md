@@ -5037,6 +5037,14 @@
   (`display:inline-flex`) batteva l'attributo. Censito su nove schermate: unico caso. Cura: `[hidden]{display:none!important}`.
   E il banco `genesi-locale` era verde perché chiedeva la PROPRIETÀ `hidden`, non che cosa si vede: ora
   `genesi-nomi-comandi` chiede anche «nessun elemento nascosto si vede», con l'iniezione che toglie la regola (cade).
+- [x] **Genesi — le domande dei banchi «sei app» rifatte su Genesi: chiuse** *(16/12)*
+  Dei sette banchi scritti per le sei app verticali, quattro domande valevano anche per Genesi e sono state rifatte a
+  mano: **senza rete** (difetto vero, corretto sopra), **scarica tutto** (mancava, aggiunto sopra), **salvataggio muto**
+  (gli otto punti che scrivono hanno tutti il loro avviso d'errore: a posto), **modali** (a 320 px nelle cinque
+  finestre nessun elemento e nessun nodo di testo esce dalla scheda — righello provato su una parola piantata, che
+  trova), **note di stato** (nella scheda 2D `sv-ok/warn/bad/info` hanno un colore ciascuna, distinti, su 1×1, 6×3,
+  30×6). Restano fuori, perché Genesi non ha la cosa misurata: i grafici a tacche del motore condiviso e la pillola di
+  navigazione delle sei app (Genesi ha la sua barra, già coperta da `genesi-indietro` e `genesi-nomi-comandi`).
 - [x] **Genesi — la MIC di una volata di un foro: «C'è un foro solo», non «Ogni foro parte da solo: nessun altro…»** *(15/12)*
   La frase della MIC (scheda e foglio, `fraseFinestraMic`) su un foro solo diceva «**Ogni** foro parte da solo: **nessun
   altro** entro 8 ms». Il risultato di `finestraDellaMic` non distingue «un foro solo» da «tanti fori soli con un solo
