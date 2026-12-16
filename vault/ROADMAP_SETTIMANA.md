@@ -5054,6 +5054,18 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — banco nuovo: il lettore delle nuvole prende i suoi file da dove è arrivata la pagina** *(16/12)*
+  `genesi-visore-lettore-cache.mjs`: Genesi aperta una volta con la rete, poi la rete diventa LENTA (20 s per
+  risposta) e si riapre il visore, che arriva dalla cache in ~3,1 s. Una nuvola piccola si legge in **118 ms** e
+  nessun file va in rete; con la correzione tolta dal service worker la stessa nuvola arriva dopo **8.076 ms** (il
+  visore aspetta 8 s il lavoratore e poi legge da solo) e il lavoratore chiede `pointcloud.js` alla rete. Controprova
+  registrata: cadono le due righe della lettura, 1/1 difetto rimesso. Banco NUOVO, quindi non tocca `giro-genesi-26`
+  che sta girando. Esecuzioni 678 → **680**, file di banco 312 → **313**, giro `node` 47/47 e **4.866** asserzioni.
+  ⏸️ Restano: la prova nel browser del lavoratore fermato (prototipo pronto in scratchpad: 218 ms contro ≥1.249 col
+  difetto, soglia ricavata dalla lettura grande nella stessa pagina) si mette in `genesi-visore-lettore` finito
+  `giro-genesi-26`, che quel banco non l'ha ancora fatto; il GLB superato resta con la sola guardia sul sorgente: una
+  corsa fra due letture GLB e OBJ dipende dalla decodifica asincrona delle immagini, e una prova di tempi che va e
+  viene è peggio di nessuna.
 - [x] **Genesi — le correzioni della seconda revisione del visore hanno la loro guardia sul sorgente** *(16/12)*
   Mentre `giro-genesi-26` gira (i banchi non si toccano) una prova in `run-kpi` pretende le quattro cose che la
   revisione ha corretto: tutt'e due i richiami del GLB guardano se la lettura è superata; una lettura superata ferma il
@@ -13129,8 +13141,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **678 esecuzioni** che
-  aprono le pagine in un browser vero, da **312** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **680 esecuzioni** che
+  aprono le pagine in un browser vero, da **313** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

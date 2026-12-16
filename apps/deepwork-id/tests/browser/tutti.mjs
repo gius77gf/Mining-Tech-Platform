@@ -650,6 +650,8 @@ const BANCHI = [
   ['colori forzati · controprova', 'genesi-colori-forzati.mjs', ['--controprova'], true],
   ['il visore legge una nuvola grande senza fermare la pagina', 'genesi-visore-lettore.mjs', []],
   ['visore che legge fuori dalla pagina · controprova', 'genesi-visore-lettore.mjs', ['--controprova'], true],
+  ['il lettore delle nuvole prende i suoi file da dove è arrivata la pagina', 'genesi-visore-lettore-cache.mjs', []],
+  ['lettore delle nuvole dalla cache · controprova', 'genesi-visore-lettore-cache.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
