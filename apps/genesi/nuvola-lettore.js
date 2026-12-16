@@ -22,7 +22,14 @@ const _qui = globalThis;
 if (typeof _qui.WorkerGlobalScope === 'function' && _qui instanceof _qui.WorkerGlobalScope) {
   _qui.onmessage = (ev) => {
     const { id, nome, buf } = ev.data || {};
-    try { _qui.postMessage({ id, ok: true, p: leggiNuvola(nome, buf) }); }
+    try {
+      /* (16/12, revisione) le liste tornano come vettori CEDUTI, non copiati: una lista di 2 milioni di numeri copiata
+         alla pagina era di nuovo un blocco, e per un momento la memoria doppia */
+      const p = leggiNuvola(nome, buf), cedi = [];
+      if (p && p.pos && !ArrayBuffer.isView(p.pos)) { p.pos = Float64Array.from(p.pos); cedi.push(p.pos.buffer); }
+      if (p && p.col && !ArrayBuffer.isView(p.col)) { p.col = Float64Array.from(p.col); cedi.push(p.col.buffer); }
+      _qui.postMessage({ id, ok: true, p }, cedi);
+    }
     catch (e) { _qui.postMessage({ id, ok: false, messaggio: String((e && e.message) || e) }); }
   };
   _qui.postMessage({ pronto: true });

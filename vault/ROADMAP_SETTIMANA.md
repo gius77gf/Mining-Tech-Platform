@@ -5054,6 +5054,20 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — seconda revisione indipendente, sul visore intero: cinque punti, tutti veri, corretti** *(16/12)*
+  1. un GLB vecchio poteva ancora tornare sopra un file scelto dopo (i richiami del lettore GLB arrivano più tardi e
+     non guardavano se la lettura era superata);
+  2. i punti tornavano dal lavoratore come liste copiate: ora come vettori CEDUTI — sulla nuvola da 5 milioni il blocco
+     più lungo della pagina scende da 0,64 a 0,35 s, l'apertura da 8,0 a 6,9 s;
+  3. l'indirizzo temporaneo dei file scaricati (ritaglio, volata, illeggibili, «Scarica tutto») vive un minuto invece
+     di due secondi: un browser che chiede «scaricare?» lo legge dopo la risposta [dedotto, non provato su Safari];
+  4. una lettura superata non tiene più occupato il lavoratore: lo si ferma e il file nuovo ne ha uno fresco (prima
+     aspettava la fine di quello vecchio, decine di secondi su un telefono);
+  5. il service worker non sapeva da dove era arrivata la pagina che crea il lavoratore, e i file del lavoratore
+     andavano in rete senza limite d'attesa anche con la pagina aperta dalla cache: ora il lavoratore lo eredita.
+  Verdi: i banchi del visore, `genesi-aggiornamento`, `genesi-documenti-che-escono`. ⏸️ *Le prove nel browser dei
+  punti 1, 4 e 5 si aggiungono finito `giro-genesi-26` (un banco cambiato mentre un giro gira accusa il prodotto di
+  ieri).*
 - [x] **Genesi — una revisione indipendente del codice di oggi: quattro difetti veri su cinque, corretti** *(16/12)*
   Revisione del codice cambiato dal 6a30edf2 (fatta da un'altra istanza, che non ha scritto il codice):
   1. **vero** — con la lettura nel lavoratore, scegliere un secondo file mentre il primo si legge: quando il primo

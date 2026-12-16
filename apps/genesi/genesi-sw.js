@@ -86,6 +86,10 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  /* ⏱️ 16/12 (revisione) — un LAVORATORE (il lettore delle nuvole del visore) è un cliente nuovo: eredita da dove è
+     arrivata la pagina che lo crea, se no i suoi file andavano in rete senza limite d'attesa anche con la pagina aperta
+     dalla cache (segnale debole), e il visore aspettava 8 s prima di leggere nella pagina. */
+  if (e.request.destination === 'worker' && e.resultingClientId) origine.set(e.resultingClientId, origine.get(e.clientId) || 'rete');
   const da = origine.get(e.clientId) || 'rete';
   if (da === 'cache') {
     e.respondWith(dallaCache(e.request).then(r => r || fetch(e.request).then(resp => metti(e.request, resp))).catch(() => new Response('', { status: 504 })));

@@ -205,6 +205,9 @@ function clearObj(){ if(obj){ scene.remove(obj); obj.traverse&&obj.traverse(o=>{
 let _ultimaLettura=0;
 async function loadFile(f){
   const mia=++_ultimaLettura, superata=()=>mia!==_ultimaLettura;
+  /* (16/12, revisione) se il lavoratore sta ancora leggendo un file che adesso non serve più, lo si ferma: lavora in
+     fila, e il file nuovo aspetterebbe la fine di quello vecchio (decine di secondi su un telefono) per niente */
+  if(_inAttesa.size) fermaLettore();
   /* 16/12 — con un file grande la lettura dura secondi (decine sul telefono): si dice quanto è grande, così chi aspetta
      sa perché. Sotto i 5 MB resta «Lettura…», che dura un attimo. */
   const _mb=(f && f.size>0) ? f.size/1048576 : 0;
@@ -223,7 +226,7 @@ async function loadFile(f){
       /* 11/12 — compresso (Draco, meshopt) o coi dati in un .bin a parte: prima rispondeva three.js, in inglese e senza
          dire che cosa fare. La ragione si legge dal file (`gltfNonLeggibile`, nel modulo) e si dice come riesportarlo. */
       const no=gltfNonLeggibile(buf); if(no) throw new Error(no);
-      new GLTFLoader().parse(buf, '', gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ $('info').textContent=''; $('err').textContent='Modello 3D non letto: '+((err&&err.message)||err); }); }
+      new GLTFLoader().parse(buf, '', gltf=>{ if(superata()) return; gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ if(superata()) return; $('info').textContent=''; $('err').textContent='Modello 3D non letto: '+((err&&err.message)||err); }); }
     else { const buf=await f.arrayBuffer(); if(superata()) return;
       /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
          LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —
@@ -242,12 +245,13 @@ async function loadFile(f){
    detto «pronto» (e glielo si cede, senza copiarlo): se non parte (un browser vecchio, un errore di caricamento) il file
    è ancora qui e si legge nella pagina, con `leggiNuvola` — la stessa funzione che usa lui. Prova:
    `genesi-visore-lettore`. */
-let _lettore=null, _lettoreId=0;
+let _lettore=null, _lettoreId=0, _lavoratore=null;
 const _inAttesa=new Map();
 function _lettorePronto(){
   if(_lettore) return _lettore;
   _lettore=new Promise(ok=>{
     let w; try{ w=new Worker(new URL('./nuvola-lettore.js', import.meta.url), { type:'module' }); }catch(e){ ok(null); return; }
+    _lavoratore=w;
     const t=setTimeout(()=>{ try{ w.terminate(); }catch(e){} ok(null); }, 8000);
     /* se muore DOPO essere partito (la memoria del telefono finita a metà di una nuvola enorme) chi aspetta riceve un
        errore detto a parole — se no «Lettura…» resterebbe sullo schermo per sempre — e il prossimo file ne avrà uno nuovo */
@@ -266,6 +270,11 @@ function _lettorePronto(){
     });
   });
   return _lettore;
+}
+function fermaLettore(){
+  const w=_lavoratore; _lavoratore=null; _lettore=null;
+  if(w){ try{ w.terminate(); }catch(e){} }
+  for(const [k,cb] of _inAttesa){ _inAttesa.delete(k); cb.no(new Error('lettura sostituita da un file più recente')); }
 }
 async function leggiFuoriPagina(nome, buf){
   const w=await _lettorePronto();
@@ -529,7 +538,7 @@ function exportCrop(){
   if(!r.n){ $('err').textContent='Ritaglio vuoto: allarga i cursori.'; return; }
   const blob=new Blob([r.testo], {type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='fronte_ritaglio.xyz'; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);   // 16/12: un ritaglio può essere decine di MB, e restava in memoria fino alla chiusura
+  setTimeout(()=>URL.revokeObjectURL(a.href), 60000);   // 16/12: un ritaglio può essere decine di MB e restava in memoria fino alla chiusura; un minuto, perché un browser che chiede «scaricare?» lo legge dopo la risposta
   $('err').textContent=''; $('exportNota').textContent=r.nota;
 }
 function escq(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

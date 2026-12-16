@@ -4500,7 +4500,7 @@ $('btnExport').onclick = ()=>{
   /* ⛔ il nome porta la volata, se no due volate esportate si sovrascrivono:
      è la stessa famiglia del report del core a periodo aperto, chiusa il 07/08 */
   a.download = 'Volata_' + (out.volata.numero || 1) + '_' + out.volata.data + '.volata.json'; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);   // 16/12: come «Scarica tutto», l'indirizzo temporaneo si libera
+  setTimeout(()=>URL.revokeObjectURL(a.href), 60000);   // 16/12: come «Scarica tutto», l'indirizzo temporaneo si libera
   /* e il messaggio dice CHE COSA è uscito: la scena del 3D, che può non essere il progetto aperto nel 2D.
      ⛔ 15/12 — i conti li legge DAL FILE (`out`), non da `fori`/`_fileScena`, che sono saliti nel modulo con lui: alla
      prima stesura del trasloco erano rimasti qui, e il gestore scaricava il file e poi moriva senza messaggio (l'ha preso
@@ -6304,7 +6304,7 @@ async function renderHome(){
     const sc=document.createElement('button'); sc.type='button'; sc.className='btn sm'; sc.id='hgIllScarica'; sc.textContent='Scarica il testo'; sc.style.cssText='display:block;margin-top:8px'; d.append(sc);
     $('hgVolate').before(d);
     $('hgIllScarica').onclick=()=>{ const t=testoIlleggibili(_ill,'genesiVolate'); const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download='genesi-volate-illeggibili.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); };
+      a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download='genesi-volate-illeggibili.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 60000); };
   }
   const list=$('hgVolate');
   if(list) list.innerHTML = arr.length
@@ -6376,7 +6376,7 @@ if($('hgScaricaTutto')) $('hgScaricaTutto').onclick = async ()=>{
     const nome=nomeFileEsportaTutto(pacchetto);
     const blob=new Blob([JSON.stringify(pacchetto, null, 1)], { type:'application/json' });
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
     toast(fraseScaricaTutto(pacchetto, nome), pacchetto.mancanti.length ? 'warn' : undefined);
   } finally { b.disabled=false; }
 };

@@ -31,7 +31,8 @@ const PAGINA = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
   [PAGINA, `window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};`, `window._crop={x0,x1,y0,y1,z0,z1};`],
   /* 05/12 — il GLB non girato da Y a Z: la parete esce sdraiata */
-  [PAGINA, `gltf=>{ gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }`, `gltf=>{ placeMesh(gltf.scene, f.name); }`],
+  /* 16/12: ancorata DOPO l'apertura del richiamo, che ora controlla la lettura superata — stesso effetto (il GLB non si gira) */
+  [PAGINA, `gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }`, `placeMesh(gltf.scene, f.name); }`],
   /* 05/12 — la mesh contata in vertici del buffer (10.080 in OBJ, 1.785 in GLB) invece che in triangoli */
   [PAGINA, `nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3;`, `nv+=o.geometry.attributes.position.count;`],
   /* 10/12 — il volume che sotto i 30 punti spariva senza dirlo */
