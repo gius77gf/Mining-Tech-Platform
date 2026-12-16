@@ -4280,11 +4280,17 @@ function readParams(){
   P.profilo = []; P.foriH = null; P.holes = null; // demo manuale = fronte dritto, una fila, griglia regolare
   clearFrontMesh();                               // rimuove l'eventuale fronte 3D reale caricato
 }
+/* 16/12 — IL SUONO SPENTO RESTA SPENTO. «Boato + scossa camera» tornava acceso a ogni apertura: chi lo spegne in
+   ufficio doveva rispegnerlo ogni volta. Si ricorda solo questa casella (gli altri livelli servono a guardare la
+   volata, e sono il punto di partenza giusto per tutti); senza una scelta salvata resta com'era, acceso. */
+try{ const _s=localStorage.getItem('genesiSuono'); if(_s==='0'||_s==='1'){ layers.lAudio=(_s==='1'); if($('lAudio')) $('lAudio').checked=layers.lAudio; } }catch(e){}
 for(const id of Object.keys(layers)){
   $(id).onchange = e=>{ layers[id] = e.target.checked; if(id==='lQuote') quotaApplica();
     if(id==='lXray' && !layers.lXray) holeInfoHide();   // 21/09: senza i raggi-X il foro selezionato non è più visibile, il popup non deve restare orfano
     renderSim(simT, true); if(id==='lAudio'&&playing){ cancelAudio(); if(layers.lAudio) scheduleBooms(); } };
 }
+/* e la scelta si salva con un ascolto suo, dopo quello che aggiorna il livello (il gestore sopra resta com'era) */
+if($('lAudio')) $('lAudio').addEventListener('change', ()=>{ try{ localStorage.setItem('genesiSuono', layers.lAudio?'1':'0'); }catch(e){} });
 if($('xrOp')) $('xrOp').oninput = e=>{ xrayOp = (+e.target.value||32)/100;
   if(!layers.lXray){ layers.lXray=true; if($('lXray')) $('lXray').checked=true; }   // il cursore mostra i fori da solo (fondatore 25/07)
   renderSim(simT, true); };

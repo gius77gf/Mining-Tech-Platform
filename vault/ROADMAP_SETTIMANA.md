@@ -5054,6 +5054,14 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — il suono degli scoppi spento resta spento** *(16/12)*
+  La casella «Boato + scossa camera» del 3D tornava accesa a ogni apertura: chi la spegne in ufficio doveva
+  rispegnerla ogni volta. Ora la scelta si ricorda sul dispositivo (`genesiSuono`); senza una scelta salvata resta
+  accesa come prima. È, come il consenso, una preferenza del dispositivo e non un dato del progetto: la prova che
+  elenca le chiavi lasciate al browser la dichiara con la ragione. Il salvataggio è un ascolto a parte, così il
+  gestore dei livelli resta com'era (è l'ancora della controprova di `genesi-selezione-foro-3d`, che il giro in corso
+  non ha ancora fatto). Banco nuovo `genesi-suono-ricordato.mjs` (4 prove) con controprova: esecuzioni **690**, file
+  di banco **316**.
 - [x] **Genesi — decisione 105 scritta: Genesi non segue il tema chiaro o «sole» dell'ecosistema** *(16/12)*
   Il tema si sceglie una volta e vale per tutte le pagine (`shared/dw-tema.js`): lo caricano sei app su sei, e il
   core ha i suoi due temi; Genesi no, quindi chi in cava ha acceso il sole nel core trova Genesi scura. Non fatto di
@@ -13271,8 +13279,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **688 esecuzioni** che
-  aprono le pagine in un browser vero, da **315** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **690 esecuzioni** che
+  aprono le pagine in un browser vero, da **316** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

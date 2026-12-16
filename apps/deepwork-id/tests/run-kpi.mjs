@@ -22770,7 +22770,10 @@ inVolo.push((async () => {
        modulo (`genesiSent`) e il consenso del dispositivo (`genesiDisclaimerV1`). */
     const srcModulo = readFileSync(new URL("../../genesi/genesi-data.js", import.meta.url), "utf8");
     const chiaviPagina = [...senzaCommenti(srcPagina).matchAll(/localStorage\.(?:get|set|remove)Item\(\s*'([A-Za-z0-9]+)'/g)].map((m) => m[1]);
-    eq([...new Set(chiaviPagina)].sort(), ["genesiDisclaimerV1", "genesiSent"], "le sole chiavi toccate dalla pagina sono le due lasciate al browser");
+    /* ⏱️ 16/12: + `genesiSuono` — la scelta del suono degli scoppi è, come il consenso, una preferenza del DISPOSITIVO
+       (chi la spegne in ufficio non la vuole spenta sul telefono di cava per forza), non un dato del progetto: resta al
+       browser. Un nome nuovo qui va dichiarato con la sua ragione, non aggiunto per far tornare il conto. */
+    eq([...new Set(chiaviPagina)].sort(), ["genesiDisclaimerV1", "genesiSent", "genesiSuono"], "le sole chiavi toccate dalla pagina sono le tre lasciate al browser");
     for (const k of ["genesiVolate", "genesiCmp", "genesiRicon", "genesiSito", "genesiNuvole"]) ok(srcModulo.includes('"' + k), "la chiave " + k + " vive nel modulo");
     ok(srcPagina.includes("await GDB.volate()") && srcPagina.includes("GDB.aggiungi('volate'") && srcPagina.includes("GDB.rimuovi('volate'"), "volate: legge, aggiunge e rimuove dalla porta");
     ok(srcPagina.includes("GDB.aggiungi('confronti'") && srcPagina.includes("await GDB.confronti()"), "confronti A/B: dalla porta");
