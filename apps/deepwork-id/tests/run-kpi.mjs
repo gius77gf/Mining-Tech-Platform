@@ -17590,6 +17590,19 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/\{nome:'la carica di progetto',grezzo:def\.carica_kg,unita:'kg',usato:P\.kg/.test(lista) && /\{nome:'la profondità di progetto',grezzo:def\.profondita_m,unita:'m',usato:P\.prof/.test(lista), "le due voci del progetto sono nell'elenco dei campi illeggibili");
     eq(genesi.campiIllegibili([{ nome: "la carica di progetto", grezzo: "tanta", unita: "kg" }, { nome: "la profondità di progetto", grezzo: "12,5", unita: "m" }]).map((c) => c.nome), ["la carica di progetto"], "e l'elenco prende quella illeggibile, non quella scritta all'italiana");
   });
+  test("⛔ Genesi · legge di sito: il CSV che Genesi scrive lo rilegge identico il suo stesso import (andata e ritorno, 16/12)", () => {
+    /* Non c'era: il file usciva dal modulo e rientrava dalla pagina, e nessuna prova li metteva uno dopo l'altro. */
+    const sh = shell;
+    const punti = [{ d: 120.125, w: 1.25, ppv: 0.125, nome: "Casa Rossi; lato nord", ts: "2026-11-03", fonte: "csv" },
+      { d: 1250, w: 42, ppv: 3, nome: "=SOMMA(1)", ts: null, fonte: "mano" }, { d: 1.5, w: 2.375, ppv: 1.004, nome: "", ts: "2026-12-01", fonte: "sentinella" }];
+    const testo = genesi.csvLeggeDiSito(punti);
+    ok(/;120\.125;1\.25;0\.125;/.test(testo) && /;1250;42;3;/.test(testo), "il file scrive i numeri col punto e senza separatore delle migliaia");
+    const letto = genesi._sitoParseCsv(testo), m = genesi._sitoMappaColonne(letto.intest);
+    /* la pagina legge ogni cella con `numIt` e il testo con trim (`sitoImportaConferma`): qui lo stesso lettore */
+    const rientro = letto.righe.map((r) => ({ d: sh.numIt(r[m.d]), w: sh.numIt(r[m.w]), ppv: sh.numIt(r[m.p]), nome: String(r[m.rif] || "").trim(),
+      ts: sh.dataISOEsiste(String(r[m.data] || "").trim()) ? String(r[m.data]).trim() : null, fonte: genesi._sitoFonteDaTesto(r[m.org]) }));
+    eq(rientro, punti, "distanze, cariche, PPV, riferimenti (anche col punto e virgola e con l'apostrofo di guardia), date e origine tornano identici");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */
