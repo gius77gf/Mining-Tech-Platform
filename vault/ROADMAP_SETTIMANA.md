@@ -5054,6 +5054,11 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — banco nuovo per il verso di sparo del piano XML** *(16/12)*
+  `genesi-xml-ritardi-mancanti.mjs` (4 prove): una volata da destra esportata dalla pagina, il ritardo tolto al foro
+  più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
+  ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
+  di banco **318**, **4.876** asserzioni.
 - [x] **Genesi — nel piano XML, un foro senza ritardo non capovolge più il verso di sparo** *(16/12)*
   Stessa prova sui lettori: il CSV della legge di sito era già blindato riga per riga (non valide, doppioni, sotto
   soglia, senza data). Il piano d'innesco XML no: un foro senza `<Delay>` valeva **0 ms**, e il verso si decide
@@ -13350,8 +13355,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **692 esecuzioni** che
-  aprono le pagine in un browser vero, da **317** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **694 esecuzioni** che
+  aprono le pagine in un browser vero, da **318** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
