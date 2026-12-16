@@ -4416,6 +4416,19 @@ export function rigaDellaScena(fori, minimo = 6, massimo = 24){
    testo con la virgola italiana e l'unità in fondo («12,5», «12,5 kg»). `null` se manca o non si legge. È una LETTURA,
    non un giudizio: un negativo resta negativo, i limiti li mette chi usa il valore. Il core scrive come testo libero
    anche la CARICA di ogni foro, e `parseFloat("12,5")` fa 12 senza dire niente. */
+/* ⛔ 16/12 — L'ORDINE DEI FORI LUNGO IL FRONTE, IN UNA VOLATA IMPORTATA. L'import ordinava la fila con
+   `+x.x||i`: una posizione illeggibile («abc») o uguale a zero diventava LA POSIZIONE NELL'ELENCO, e la profondità di
+   quel foro finiva a un altro foro della skyline — misurato rovinando un file vero: [10,11,12] diventava [11,10,12],
+   e il messaggio diceva solo «12 fori importati». Qui: se ogni foro ha una `x` che si legge, si ordinano per x (a
+   parità, l'ordine del file); se anche uno solo non ce l'ha, NON si mescola niente — l'ordine resta quello del file —
+   e `senzaPosizione` dice quanti sono, perché il messaggio lo dica. `xMax` è la più lontana, `null` se non si sa. */
+export function ordineLungoIlFronte(riga){
+  const elenco = Array.isArray(riga) ? riga : [];
+  const conX = elenco.map((f, i) => ({ f, i, x: f && typeof f === 'object' && !Array.isArray(f) ? numeroDiFile(f.x, 'm') : null }));
+  const senza = conX.filter((o) => o.x === null).length;
+  const ordinati = senza ? conX : [...conX].sort((a, b) => a.x - b.x || a.i - b.i);
+  return { ordinati: ordinati.map((o) => o.f), senzaPosizione: senza, xMax: senza || !conX.length ? null : Math.max(...conX.map((o) => o.x)) };
+}
 export function numeroDiFile(v, unita){
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
   let t = String(v == null ? '' : v).trim();

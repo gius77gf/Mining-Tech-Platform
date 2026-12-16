@@ -50232,6 +50232,24 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
       && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
+  test("⛔ Genesi · ordineLungoIlFronte: una posizione illeggibile non mescola la skyline di una volata importata (16/12)", () => {
+    const F = (x, prof) => ({ x, prof });
+    const prof = (o) => o.ordinati.map((f) => f && f.prof);
+    const sano = genesi.ordineLungoIlFronte([F(5.25, 11), F(1.75, 10), F(8.75, 12)]);
+    eq(prof(sano), [10, 11, 12], "con tutte le x leggibili si ordina lungo il fronte");
+    eq([sano.senzaPosizione, sano.xMax], [0, 8.75], "nessuno senza posizione, e la x più lontana");
+    const rotto = genesi.ordineLungoIlFronte([F(1.75, 10), F("abc", 11), F(8.75, 12)]);
+    /* il codice di prima (`+x.x||i`) dava [11, 10, 12]: la profondità del secondo foro finiva al primo posto */
+    eq(prof(rotto), [10, 11, 12], "⛔ una x illeggibile: l'ordine resta quello del file, non si mescola");
+    eq([rotto.senzaPosizione, rotto.xMax], [1, null], "⛔ e si dice quanti fori non hanno posizione; la x più lontana non si sa");
+    eq(prof(genesi.ordineLungoIlFronte([F(1.75, 10), F(0, 11), F(8.75, 12)])), [11, 10, 12], "uno zero è una posizione vera, non un buco");
+    eq(prof(genesi.ordineLungoIlFronte([F("5,25 m", 11), F("1,75", 10)])), [10, 11], "la x si legge come un numero di un file (virgola, unità)");
+    const strano = genesi.ordineLungoIlFronte([F(1, 10), [1, 2], null]);
+    eq([strano.senzaPosizione, strano.ordinati.length], [2, 3], "un elenco o un vuoto al posto di un foro non ha posizione, e non sparisce");
+    eq(prof(genesi.ordineLungoIlFronte([F(3, 1), F(3, 2)])), [1, 2], "a parità di x, l'ordine del file");
+    const vuoto = genesi.ordineLungoIlFronte(null);
+    eq([vuoto.ordinati.length, vuoto.senzaPosizione, vuoto.xMax], [0, 0, null], "niente in entrata: niente, e la x più lontana non si sa");
+  });
   test("⛔ Genesi · il visore: l'ultimo file scelto vince anche col GLB, e il lavoratore legge dallo stesso posto della pagina (16/12)", () => {
     /* dalla seconda revisione indipendente del 16/12: i richiami del lettore GLB arrivano più tardi e non guardavano se
        la lettura era superata; e il service worker non sapeva da dove era arrivata la pagina che crea il lavoratore */
