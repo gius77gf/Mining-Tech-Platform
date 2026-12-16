@@ -2824,7 +2824,12 @@ function xrayLegSync(){
 }
 let backWall=null;
 
-function disposeGroup(g){ if(!g) return; g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.map)m.map.dispose(); m.dispose(); }); } }); scene.remove(g); }
+/* ⛔ 16/12 — UNA MESH ISTANZIATA SI LIBERA ANCHE DA SÉ. I frammenti di roccia sono tre `InstancedMesh` (una geometria
+   ripetuta migliaia di volte): le posizioni delle copie stanno in un buffer della MESH (`instanceMatrix`), non della
+   geometria, e three.js lo libera solo quando si chiama `dispose()` sulla mesh. Qui si liberavano geometria e materiale
+   e basta: misurato contando i buffer vivi sulla scheda grafica, **tre in più a ogni ricostruzione della scena** (289 →
+   470 dopo sessanta), cioè la memoria grafica che si riempie un parametro dopo l'altro. Prova: `genesi-memoria-3d`. */
+function disposeGroup(g){ if(!g) return; g.traverse(o=>{ if(o.isInstancedMesh) o.dispose(); if(o.geometry)o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.map)m.map.dispose(); m.dispose(); }); } }); scene.remove(g); }
 
 function softTexture(){
   const c = document.createElement('canvas'); c.width=c.height=64;
@@ -3179,7 +3184,7 @@ function buildScene(){
     dynGroup.add(xrayGroup);
   }
   /* chunk: 3 InstancedMesh con geometrie icosaedro diverse */
-  chunkMeshes.forEach(im=>{ im.geometry.dispose(); im.material.dispose(); dynGroup.remove(im); }); chunkMeshes=[];
+  chunkMeshes.forEach(im=>{ im.dispose(); im.geometry.dispose(); im.material.dispose(); dynGroup.remove(im); }); chunkMeshes=[];   // `im.dispose()`: il buffer delle copie (16/12)
   /* tre sassi diversi = tre semi diversi; il corpo è quello di `jitterGeo`,
      che adesso il seme lo prende come argomento invece di tenerlo inchiodato */
   const geos = [0,1,2].map(k=>jitterGeo(new THREE.IcosahedronGeometry(0.6,0), 0.26, 11+k));

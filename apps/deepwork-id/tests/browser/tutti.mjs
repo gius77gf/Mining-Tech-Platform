@@ -650,6 +650,8 @@ const BANCHI = [
   ['colori forzati · controprova', 'genesi-colori-forzati.mjs', ['--controprova'], true],
   ['il visore legge una nuvola grande senza fermare la pagina', 'genesi-visore-lettore.mjs', []],
   ['visore che legge fuori dalla pagina · controprova', 'genesi-visore-lettore.mjs', ['--controprova'], true],
+  ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
+  ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
   ['movimento ridotto di Genesi · controprova', 'genesi-movimento-ridotto.mjs', ['--controprova'], true],
   ['il tasto «Indietro» di Android in Genesi, come nel core', 'genesi-indietro.mjs', []],

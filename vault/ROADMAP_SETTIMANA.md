@@ -5024,6 +5024,17 @@
   dispositivo Genesi lavora senza rete, quindi la fascia diceva il falso, nel verso che spaventa. Ora Genesi la monta
   solo nel modo organizzazione (`GDB.mode === 'live'`), dove i dati vanno su Firestore e il salvataggio può davvero non
   riuscire. Rimisurato: senza rete, sul dispositivo, nessuna fascia e la volata si salva. Prova node (3.970), giro 47/47.
+- [x] **Genesi — la scena 3D perdeva tre buffer della scheda grafica a ogni ricostruzione** *(16/12)*
+  Famiglia nuova: le perdite di memoria. Contando i buffer, le texture e i programmi VIVI sulla scheda grafica (si
+  avvolgono `createBuffer`/`deleteBuffer` di WebGL) mentre la scena si ricostruisce: **tre buffer in più a ogni
+  ricostruzione**, lineari (289 → 470 dopo sessanta) — e la scena si ricostruisce a ogni parametro cambiato. La causa:
+  i frammenti di roccia sono tre `InstancedMesh`, il buffer con le posizioni delle copie è della MESH e three.js lo
+  libera solo con `dispose()` sulla mesh; noi liberavamo geometria e materiale. Corretto in `disposeGroup` e dove si
+  rifanno i frammenti: fermi a 287 per sessanta ricostruzioni. Memoria del programma ferma (11,3–11,9 MB per ottanta),
+  il fronte importato si libera, il visore della nuvola resta a 5 buffer per ottanta file. Banco `genesi-memoria-3d`
+  (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
+  ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
+  fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
 - [x] **Genesi — una revisione indipendente del codice di oggi: quattro difetti veri su cinque, corretti** *(16/12)*
   Revisione del codice cambiato dal 6a30edf2 (fatta da un'altra istanza, che non ha scritto il codice):
   1. **vero** — con la lettura nel lavoratore, scegliere un secondo file mentre il primo si legge: quando il primo
@@ -13068,8 +13079,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **676 esecuzioni** che
-  aprono le pagine in un browser vero, da **311** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **678 esecuzioni** che
+  aprono le pagine in un browser vero, da **312** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
