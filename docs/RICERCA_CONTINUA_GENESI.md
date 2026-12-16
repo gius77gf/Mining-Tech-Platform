@@ -6730,3 +6730,49 @@ Risultato sui programmi: nei due manuali aperti (Maptek) l'esito è dato **solo 
 **Daltonismo.** Birch J., «Worldwide prevalence of red-green color deficiency», JOSA A 29(3), 313-320, 2012, doi 10.1364/JOSAA.29.000313 [letto: opg.optica.org/abstract.cfm?URI=josaa-29-3-313]. Dall'abstract: circa l'8% degli uomini di origine europea; 4%-6,5% degli uomini cinesi e giapponesi. Nelle tabelle delle indagini europee gli uomini stanno quasi tutti fra 7,8% e 9% [letto, riassunto del fetch]. Le donne (circa 0,4%) e il dato africano [seconda mano]: l'abstract dice che l'africano è in crescita ma senza percentuale. La pagina PubMed 22472762 non è stata letta (muro di cookie). Medical News Today e Wikipedia non usati come fonte.
 
 Conclusione per la decisione 103 [dedotto]: un esito dato solo dal colore non regge né la 1.4.1 né la lettura di circa 8 uomini su 100 europei; serve forma o parola accanto al colore. Verificare il manuale SHOTPlus o un'app reale prima di copiare una convenzione di settore: non l'ho trovata.
+
+## 16/12 — Tolleranze del foro eseguito contro il progetto (ricerca in sottofondo)
+
+**Riassunto (cinque righe)**
+1. Non ho trovato nessuna tolleranza standard universale in cava per collare, profondità, inclinazione o deviazione al piede. Le cifre dipendono dal sito e dal contratto di perforazione.
+2. L'unico numero concreto di tolleranza al collare che ho trovato è un redrill di 0,50 m in un caso di studio di una miniera metallifera a cielo aperto [seconda mano, da un riassunto di ricerca, pagina non aperta].
+3. Il vendor BlastIQ (Orica) documenta un tolleranza «Collar XY» in metri, con un esempio di foro fuori di 0,4 m contro 0,3 m di tolleranza [seconda mano: la pagina di supporto risponde 403 al fetch].
+4. Un solo software ha una descrizione letta per intero che parla di semafori (traffic light) basati su «criteri di tolleranza predefiniti»: il riferimento è il lavoro di Enaex (Henríquez, Torres, Morales), che però non dà né i valori né i colori [letto].
+5. Sulle fonti primarie (ISEE, MDPI, Trimble) non ci sono cifre di tolleranza; il ReSpec whitepaper, che ne dovrebbe avere, non si legge nel contenitore (PDF compresso). Le cifre vanno quindi rimisurate da fonte primaria prima di entrare in qualunque documento.
+
+**Che cosa NON riportare come fatto**
+- «10% della lunghezza del foro» come deviazione tipica: viene da un riassunto che dice «another source», senza nome; marca [seconda mano, fonte non identificata].
+- «Più del 50% della deviazione è colpa dell'operatore» (Harris 1999, citato in ReSpec): [seconda mano, non letto].
+
+**Tabella fonti**
+
+| fonte | che cosa dice | marca | URL |
+|---|---|---|---|
+| ReSpec, «Drilling Inaccuracy in Blast Patterns» (whitepaper) | Il PDF è binario compresso, non leggibile dallo strumento. Dai riassunti: errore di collare (marcatura, allineamento, traiettoria); cause: topografia, setup, usura attrezzatura, banco mal preparato; un errore di inclinazione con lunghezza giusta cambia la profondità effettiva. Cita Harris 1999 (più di metà dell'errore dall'operatore). | seconda mano (PDF non letto) | https://www.respec.com/content/uploads/2020/04/Drilling-Inaccuracy-in-Blast-Patterns-Whitepaper_Final.pdf |
+| BlastIQ (Orica), «Hole Types - Hole Type Tolerances» | Tolleranze per tipo di foro: Collar XY (distanza fra coordinate reali e di progetto), limiti separati per lunghezza (overdrill/underdrill) e per backfill/redrill. Esempio: foro a 0,4 m contro tolleranza 0,3 m = fuori tolleranza. Compliance riportata in percentuale. | seconda mano (pagina 403) | https://support.blastiq.com/hc/en-us/articles/900006385443 |
+| Trimble Field Systems (help as-drilled) | I foro «as-drilled» si confrontano col pianificato per posizione, orientamento e inclinazione per vedere se rispettano le tolleranze; sono solo importabili, non modificabili. Nessun numero, nessun colore. | letto | https://help.fieldsystems.trimble.com/tbc/12961.htm |
+| Enaex / Henríquez, Torres, Morales (ACG) | Parametri: inclinazione, azimut, posizione collare, lunghezza, deviazione spaziale. Confronto vettoriale col progetto. Segnalazione a semaforo «basata su criteri di tolleranza predefiniti». Nessun valore, nessun colore, nessun nome di software. | letto | https://papers.acg.uwa.edu.au/p/2645_16_Henriquez/ |
+| ISEE, «Straight Holes, Safer Blasts» (giugno 2025) | Nessuna cifra. Raccomanda un drill log, da rivedere col blaster prima del caricamento. | letto | https://isee.org/news-landing/2025/06/05/straight-holes--safer-blasts--the-link-between-drilling-accuracy-and-blasting-safety |
+| MDPI, drone + ML per deviazione dei collari (2024) | Dichiara che la deviazione dei collari è «considerevole e in gran parte sconosciuta». Nessuna soglia, nessun valore. Il rilevamento GPS/rilievo è definito «accurato ma impraticabile». | letto | https://www.mdpi.com/2079-9292/13/7/1291/html |
+| Caso di studio, miniera metallifera a cielo aperto (redrill 0,50 m) | Tolleranza di redrill 0,50 m, confronto collare progetto/reale, varianze giudicate trascurabili. | seconda mano (da ricerca, fonte non aperta) | non identificato; da riassunto di ricerca |
+| Dyno Nobel, caso Boretrak (abstract) | Foro può essere fino a 10 piedi più profondo del progettato; misura ogni 2 m mentre la sonda risale. | seconda mano (da riassunto) | https://www.dynonobel.com:443/apac/~/media/Files/Dyno/ResourceHub/Case Studies and Abstracts/Boretrak Used to Detect Hole Deviation and Toe Burden- Abstract.pdf |
+| Boretrak (RESPEC) | Sensori con accuratezza ±0,1 grado. | seconda mano | https://www.respec.com/?p=19798 |
+| IMDEX, «Closing the accuracy gap» | Nessuna cifra; spiega che un foro fuori tolleranza altera burden, spaziatura e distribuzione dell'esplosivo. | seconda mano (pagina 403) | https://www.imdex.com/news-knowledge/articles/closing-the-accuracy-gap-in-production-drilling |
+| AusIMM 1992, «Facing up to deviant blastholes» | Deviazione prevedibile e correggibile cambiando angolo o posizione di perforazione. Pagina 403, non letta. | seconda mano (titolo e snippet) | https://www.ausimm.com/publications/conference-proceedings/fifth-underground-operators-conference-1992/facing-up-to-deviant-blastholes/ |
+| AusIMM EXPLO 2011, Century Mine (deviazione presplit, 67 fori) | Parametro «drill hole deviation» = deviazione media della posizione rilevata dal progetto. Pagina 403, non letta. | seconda mano | https://ausimm.com/publications/conference-proceedings/explo-2011/quantification-of-drill-hole-deviation---century-mine-case-study |
+| ISEE Blasters' Handbook | Non trovato nei risultati di ricerca; nessun testo letto. | non letto | (nessun URL) |
+| SME (store.smenet.org/23c8kse/386) | Dati di boretracking presplit con lunghezza finale e «bottom walk» per banco da 90 piedi: deviazione maggiore nella parte bassa. | seconda mano | https://store.smenet.org/23c8kse/386 |
+
+**Che cosa NON ho potuto leggere**
+- ReSpec whitepaper: il PDF arriva come dati compressi; non ho estratto il testo. È la fonte più probabile di cifre, da rileggere con uno strumento PDF.
+- BlastIQ support e IMDEX: 403 al fetch. Le tolleranze BlastIQ sono solo nel riassunto di ricerca.
+- O-Pitblast, Datamine BlastPad, Minnovare, Leica/Carlson, Epiroc/Sandvik: nessun documento trovato con soglie o colori di fuori-tolleranza. Non ho trovato niente; non ho inventato nulla.
+- Konya / ISEE Blasters' Handbook: non trovati nel contenitore.
+- AusIMM 1992 e Century Mine: 403 al fetch.
+- Harris 1999: non letto.
+- Il colore dei semafori non è documentato in nessuna fonte letta.
+
+**Tre righe su che cosa ho aggiunto**
+1. Questa sezione in coda a `docs/RICERCA_CONTINUA_GENESI.md`, senza toccare righe esistenti.
+2. Nessuna cifra di tolleranza è marcata come certa: le uniche con numero sono di seconda mano o da fonte non letta.
+3. Non ho fatto commit né toccato altri file.

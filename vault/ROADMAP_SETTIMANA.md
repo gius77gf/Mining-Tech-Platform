@@ -5073,6 +5073,18 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [ ] **Genesi — «Annulla» dopo un import XML o un campo cambiato rimette fori vecchi sotto valori nuovi** ⏸️ *decisione 106*
+  Misurato il 16/12 nella pagina: foro spostato a mano → import di un piano XML (spalla 4, interasse 5) → la maglia si
+  rigenera e lo spostamento è perso senza chiedere; «Annulla» rimette i 12 fori della maglia di prima (interasse 3,5)
+  con i campi che dicono ancora 4 e 5. Uguale cambiando l'interasse nel campo. Causa: la fotografia di «Annulla»
+  (`istantaneaProgetto`) porta solo fori e disegni, e né l'import né il cambio di campo ne mettono una. Come
+  comportarsi è una scelta di prodotto (che cosa fa Ctrl+Z dopo un campo): scritta come **decisione 106**, consigliata
+  (a) fotografia con i valori del progetto + conferma prima di un import sopra fori spostati a mano. Non toccato.
+- [x] **Ricerca in sottofondo — tolleranze del foro eseguito contro il progetto** *(16/12)*
+  Solo la metà sul mondo, in coda a `docs/RICERCA_CONTINUA_GENESI.md`. Esito onesto: **nessuna tolleranza standard**
+  trovata; l'unico numero concreto (ri-perforare oltre 0,50 m dal collare) e la tolleranza XY di BlastIQ sono di
+  seconda mano; nessun programma documenta pubblicamente soglie o colori del fuori tolleranza. Nessun numero da
+  scrivere in una schermata: il delta, se servirà, parte dal meccanismo (`deviazioneStatistiche`).
 - [x] **Genesi — volata JSON: anche la carica e la profondità DI PROGETTO illeggibili si dicono** *(16/12)*
   Seconda passata sulla volata JSON, dopo i campi della geometria: i due valori del progetto (`default.carica_kg`,
   `default.profondita_m`), scritti ma illeggibili, facevano ripiegare in silenzio sulla media dei fori. Ora sono
