@@ -5094,6 +5094,16 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il visore delle nuvole dice quante righe del file ha lasciato fuori: ora c'è un banco che apre il file** *(16/12)*
+  La riga «Scartati» del riepilogo del visore (nata oggi con i lettori che contano le righe XYZ, i vertici PLY e i
+  vertici OBJ rovinati) era provata solo nei CONTI dei lettori (`run-pointcloud.mjs`): nessun banco apriva un file
+  rovinato nel visore. Banco nuovo `genesi-visore-scartati`, su cinque file scritti dentro il banco (nessun dato vero):
+  XYZ con 2 righe rotte su 6 («2 righe…»), PLY con 1 vertice rotto («1 vertice», singolare), OBJ con un vertice
+  rotto usato da una faccia su tre («…: 1 faccia che lo usa lasciata fuori», e restano 2 triangoli), OBJ in cui ogni
+  faccia usa il vertice rotto (l'errore dice perché invece di «controlla il modello»), XYZ sano (nessuna riga).
+  8 su 8; controprova con la riga spenta e l'errore specifico tolto: cadono le 4 mirate. Scatto a 360 px guardato:
+  la riga va a capo su due righe dentro il riquadro, plurale «li usano» giusto, niente esce.
+  Esecuzioni **710**, file di banco **326**.
 - [ ] **Genesi — quattro campi del Progetto 2D si scrivono anche quando non valgono, e non fanno niente** ⏸️ *decisione 108*
   Dal censimento dei campi che nessun banco nomina (17 su 97): cambiati uno per uno nella pagina, tutti aggiornano lo
   stato; 13 cambiano subito lo schermo, il «passo dello snap» agisce solo trascinando (giusto), la norma dei ricettori
@@ -13574,8 +13584,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **708 esecuzioni** che
-  aprono le pagine in un browser vero, da **325** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **710 esecuzioni** che
+  aprono le pagine in un browser vero, da **326** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
