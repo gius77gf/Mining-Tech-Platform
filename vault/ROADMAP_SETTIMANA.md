@@ -5035,6 +5035,11 @@
   ⏱️ *E per chiudere la famiglia: trenta giri Home → 2D → 3D e novanta aperture delle finestre, contati memoria, nodi
   e ascoltatori. Fermi: le finestre disegnano il loro contenuto la prima volta (+290 nodi, +7 ascoltatori) e poi non
   crescono più.*
+  ⏱️ *E nel 3D gli altri due punti che rifanno oggetti: novanta cambi di qualità (Base → Media → Piena) e trenta
+  aperture di «Modella fronte» — buffer, texture e programmi fermi. La memoria del programma sale di ~12 KB per cambio
+  di qualità (2 MB su novanta): annotato, non toccato, perché la qualità si cambia una volta ogni tanto.*
+  ⏱️ *Tabella dei fori con 180 righe (900 campi): ogni valore confermato in una cella costa ~0,4 s su un telefono
+  simulato (la scheda si rifà). Una volta per valore, non a ogni tasto: annotato.*
 - [x] **Genesi — la scena 3D perdeva tre buffer della scheda grafica a ogni ricostruzione** *(16/12)*
   Famiglia nuova: le perdite di memoria. Contando i buffer, le texture e i programmi VIVI sulla scheda grafica (si
   avvolgono `createBuffer`/`deleteBuffer` di WebGL) mentre la scena si ricostruisce: **tre buffer in più a ogni
