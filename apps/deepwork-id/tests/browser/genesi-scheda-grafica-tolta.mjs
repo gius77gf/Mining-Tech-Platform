@@ -1,0 +1,161 @@
+/* GENESI — QUANDO IL TELEFONO TOGLIE LA SCHEDA GRAFICA, LO SI DICE (16/12).
+     node genesi-scheda-grafica-tolta.mjs [--porta=9478]
+     node genesi-scheda-grafica-tolta.mjs --controprova   (gli avvisi tolti: DEVE cadere)
+
+   PERCHÉ ESISTE. Un telefono può togliere la scheda grafica a una pagina (memoria stretta, un'altra app pesante, lo
+   schermo spento). three.js la riprende da sé quando torna, e la scena è di nuovo quella di prima — misurato il 16/12.
+   Ma nel frattempo la scena di Genesi era BIANCA senza una parola, e se il telefono non la restituisce resta bianca per
+   sempre. Trovato leggendo il giro del browser del 16/12, dove SwiftShader sotto carico aveva perso il contesto.
+   LE DOMANDE (la perdita si provoca con l'estensione WEBGL_lose_context, che fa la stessa cosa del telefono):
+     · nella scena 3D di Genesi, tolta la scheda: la scena si svuota (se no non c'è niente da misurare: NON MISURATO),
+       l'avviso compare e SI VEDE — nessun elemento gli si dipinge sopra;
+     · restituita: l'avviso dice che è ripartita, e la scena è di nuovo disegnata (i pixel, non l'impressione);
+     · nel visore del rilievo, con una nuvola aperta: la frase compare nella riga degli errori e se ne va al ritorno;
+     · nessun errore di pagina (gli avvisi del driver grafico sulla console non contano: sono suoi). */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, extname } from "node:path";
+import { tmpdir } from "node:os";
+
+const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
+const CONTROPROVA = process.argv.includes("--controprova");
+const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 9478;
+const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json",
+  ".glb": "model/gltf-binary", ".wasm": "application/wasm" };
+
+/* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — gli ascolti spenti (l'evento che non arriva mai) */
+const DIFETTI = [
+  ["apps/genesi/genesi.html", "renderer.domElement.addEventListener('webglcontextlost',", "renderer.domElement.addEventListener('webglcontextlost-spento',"],
+  ["apps/genesi/genesi.html", "renderer.domElement.addEventListener('webglcontextrestored',", "renderer.domElement.addEventListener('webglcontextrestored-spento',"],
+  ["apps/genesi/nuvola-poc.html", "$('c').addEventListener('webglcontextlost',", "$('c').addEventListener('webglcontextlost-spento',"],
+];
+const colpiti = new Set();
+const srv = createServer((q, s) => {
+  let p = join(R, decodeURIComponent(q.url.split("?")[0]));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+  if (!existsSync(p)) { s.writeHead(404); return s.end("no"); }
+  let corpo = readFileSync(p);
+  if (CONTROPROVA) {
+    const perQui = DIFETTI.filter(([file]) => p.endsWith(file));
+    if (perQui.length) {
+      let t = corpo.toString("utf8");
+      for (const [, a, b] of perQui) if (t.includes(a)) { colpiti.add(a); t = t.split(a).join(b); }
+      corpo = Buffer.from(t, "utf8");
+    }
+  }
+  s.writeHead(200, { "content-type": TIPI[extname(p)] || "application/octet-stream", "cache-control": "no-store" });
+  s.end(corpo);
+});
+await new Promise((r, x) => { srv.once("error", x); srv.listen(PORTA, r); });
+/* il contrassegno col proprio pid, riletto DAL SERVER */
+const SEGNO = join(R, "__genesi-scheda-tolta-" + process.pid);
+writeFileSync(SEGNO, String(process.pid));
+try {
+  const eco = await (await fetch(`http://127.0.0.1:${PORTA}/__genesi-scheda-tolta-${process.pid}`)).text();
+  if (eco.trim() !== String(process.pid)) { console.error(`✗ sulla porta ${PORTA} risponde un ALTRO server: misurerei la sua copia.`); process.exit(2); }
+} finally { try { unlinkSync(SEGNO); } catch (e) {} }
+
+const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
+  args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--no-proxy-server"] });
+let ok = 0, ko = 0; const nonMisurati = [];
+const dice = (c, t, x) => {
+  if (c) { ok++; console.log(`  ok  ${t}`); }
+  else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); }
+};
+/* quanto di un riquadro è (quasi) bianco: lo scatto si legge in una pagina a parte, pixel per pixel */
+const lettore = await b.newPage();
+const quantoBianco = async (pg, clip) => {
+  const png = await pg.screenshot({ clip });
+  return lettore.evaluate(async (u) => {
+    const im = new Image(); im.src = u; await im.decode();
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+    let b = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245) b++;
+    return b / (d.length / 4);
+  }, "data:image/png;base64," + png.toString("base64"));
+};
+/* toglie o restituisce la scheda grafica alla tela più grande della pagina */
+const scheda = (pg, cosa) => pg.evaluate((cosa) => {
+  const c = [...document.querySelectorAll("canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  const g = c.getContext("webgl2") || c.getContext("webgl"); window.__lc = window.__lc || g.getExtension("WEBGL_lose_context");
+  window.__lc[cosa]();
+}, cosa);
+const siVede = (pg, sel) => pg.evaluate((sel) => {
+  const e = document.querySelector(sel); if (!e) return "non c'è";
+  const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || getComputedStyle(e).visibility === "hidden" || getComputedStyle(e).opacity === "0") return "non visibile";
+  /* chi si dipinge SOPRA al centro della frase: si chiede all'hit-test, con l'elemento reso toccabile per un attimo */
+  const pe = e.style.pointerEvents; e.style.pointerEvents = "auto";
+  const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  e.style.pointerEvents = pe;
+  return t && (t === e || e.contains(t)) ? "sì" : "coperta da " + (t ? t.tagName + "#" + t.id + "." + String(t.className).split(" ")[0] : "niente");
+}, sel);
+
+console.log(`\n════════ Genesi: quando il telefono toglie la scheda grafica, lo si dice${CONTROPROVA ? " · controprova" : ""} ════════`);
+const errori = [];
+const pg = await b.newPage({ viewport: { width: 1100, height: 750 } });
+pg.on("pageerror", (e) => errori.push("genesi: " + e.message));
+await pg.addInitScript(() => { try { localStorage.setItem("genesiDisclaimerV1", "1"); } catch (e) {} });
+await pg.route("https://www.gstatic.com/**", (r) => r.abort());
+await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+const fine = Date.now() + 30000;
+while (await pg.evaluate(() => !!document.getElementById("splash")) && Date.now() < fine) await pg.waitForTimeout(300);
+await pg.click('#bottomnav button[data-scr="sim"]'); await pg.waitForTimeout(3000);
+/* il riquadro della scena da leggere: il fronte, in mezzo allo schermo, lontano dai pannelli */
+const SCENA = { x: 380, y: 300, width: 400, height: 120 };
+const prima = await quantoBianco(pg, SCENA);
+await scheda(pg, "loseContext"); await pg.waitForTimeout(1200);
+const durante = await quantoBianco(pg, SCENA);
+const testoPerso = await pg.evaluate(() => document.getElementById("toast").textContent);
+const vistoPerso = await siVede(pg, "#toast");
+console.log(`  [misura] riquadro della scena bianco: ${(prima * 100).toFixed(0)}% prima, ${(durante * 100).toFixed(0)}% con la scheda tolta`);
+if (!(prima < 0.2 && durante > 0.8)) nonMisurati.push(`la perdita della scheda non ha svuotato la scena (bianco ${(prima * 100).toFixed(0)}% → ${(durante * 100).toFixed(0)}%): non c'è niente da misurare`);
+else {
+  dice(/scheda grafica/.test(testoPerso) && /ricarica la pagina/.test(testoPerso), `⛔ tolta la scheda, Genesi lo dice («${testoPerso.slice(0, 70)}…»)`, testoPerso);
+  dice(vistoPerso === "sì", `e l'avviso si vede: nessun elemento gli si dipinge sopra (${vistoPerso})`, vistoPerso);
+  await scheda(pg, "restoreContext"); await pg.waitForTimeout(2500);
+  const dopo = await quantoBianco(pg, SCENA);
+  const testoTornato = await pg.evaluate(() => document.getElementById("toast").textContent);
+  console.log(`  [misura] restituita: bianco ${(dopo * 100).toFixed(0)}%`);
+  dice(/ripartita/.test(testoTornato), `⛔ restituita, dice che è ripartita («${testoTornato}»)`, testoTornato);
+  dice(dopo < 0.2, `e la scena è di nuovo disegnata: il riquadro bianco è ${(dopo * 100).toFixed(0)}% (prima ${(prima * 100).toFixed(0)}%)`, dopo);
+  await pg.evaluate(() => window.__genesi.rebuild()); await pg.waitForTimeout(1500);
+  const ricostruita = await quantoBianco(pg, SCENA);
+  dice(ricostruita < 0.2, `e una ricostruzione dopo il ritorno disegna ancora (${(ricostruita * 100).toFixed(0)}% bianco)`, ricostruita);
+}
+
+const v = await b.newPage({ viewport: { width: 1100, height: 750 } });
+v.on("pageerror", (e) => errori.push("visore: " + e.message));
+await v.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "load" }); await v.waitForTimeout(1200);
+const F = join(tmpdir(), `genesi-scheda-tolta-${process.pid}.xyz`);
+writeFileSync(F, Array.from({ length: 400 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n"));
+await v.setInputFiles("#file", F);
+const aperta = await v.waitForFunction(() => /Elementi/.test(document.getElementById("info").innerText), null, { timeout: 20000 }).then(() => true, () => false);
+try { unlinkSync(F); } catch (e) {}
+if (!aperta) nonMisurati.push("il visore non ha aperto la nuvola di prova in 20 s");
+else {
+  await scheda(v, "loseContext"); await v.waitForTimeout(800);
+  const err1 = await v.evaluate(() => document.getElementById("err").textContent);
+  const vista = await siVede(v, "#err");
+  dice(/scheda grafica/.test(err1) && vista === "sì", `⛔ nel visore, tolta la scheda, la riga degli errori lo dice e si vede (${vista})`, err1);
+  await scheda(v, "restoreContext"); await v.waitForTimeout(1500);
+  const err2 = await v.evaluate(() => document.getElementById("err").textContent);
+  dice(err2 === "", `e restituita, la frase se ne va`, err2);
+}
+dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
+await b.close(); srv.close();
+
+const ATTESE = 8;
+console.log(`\nRisultato scheda grafica tolta in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
+if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
+if (CONTROPROVA) {
+  console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
+  /* cadono: l'avviso alla perdita, la sua visibilità (non c'è), l'avviso al ritorno, la riga del visore. Restano verdi
+     — ed è giusto — la scena ridisegnata e la ricostruzione: le fa three.js, non l'avviso. La frase del visore che «se ne
+     va» passa anche lei: non è mai arrivata. */
+  const buona = colpiti.size === DIFETTI.length && ko === 4 && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: con gli ascolti spenti cadono le ${ko} righe degli avvisi ✔` : `✗ CONTROPROVA FALLITA: attesi 4 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  process.exit(buona ? 0 : 1);
+}
+process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

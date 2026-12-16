@@ -2119,6 +2119,12 @@ renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 view.appendChild(renderer.domElement);
+/* 16/12 — LA SCHEDA GRAFICA TOLTA. Su un telefono il sistema può togliere la scheda grafica a una pagina (memoria
+   stretta, un'altra app pesante, lo schermo spento): three.js la riprende da sé quando torna, e la scena è di nuovo
+   quella di prima (misurato). Ma nel frattempo la scena è BIANCA, senza una parola — e se il telefono non la restituisce
+   resta bianca per sempre. Adesso lo si dice, e si dice quando è tornata. */
+renderer.domElement.addEventListener('webglcontextlost', ()=>{ toast('La scena 3D si è fermata: il telefono ha tolto la scheda grafica a Genesi. Riparte da sola appena la restituisce; se non riparte, ricarica la pagina (il progetto salvato resta).', 'err'); });
+renderer.domElement.addEventListener('webglcontextrestored', ()=>{ toast('La scena 3D è ripartita.'); });
 /* IBL — illuminazione d'ambiente procedurale (direttiva estetica fondatore 23/07):
    PMREM da una mini-scena cielo/orizzonte/suolo generata al volo (zero asset esterni,
    solo core Three.js). Dà ai materiali PBR riflessi ambientali coerenti col cielo:

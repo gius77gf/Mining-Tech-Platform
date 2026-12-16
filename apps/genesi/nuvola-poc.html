@@ -114,6 +114,11 @@ import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_
 const $ = id => document.getElementById(id);
 
 const renderer = new THREE.WebGLRenderer({ canvas:$('c'), antialias:true });
+/* 16/12 — la scheda grafica tolta dal telefono: three.js la riprende da sé, ma nel frattempo la vista è bianca senza una
+   parola. Lo si dice nella riga degli errori, e la frase si toglie quando torna (solo se è ancora la nostra). */
+const SCHEDA_TOLTA='La vista 3D si è fermata: il telefono ha tolto la scheda grafica al visore. Riparte da sola appena la restituisce; se non riparte, ricarica la pagina e riapri il file.';
+$('c').addEventListener('webglcontextlost', ()=>{ $('err').textContent=SCHEDA_TOLTA; });
+$('c').addEventListener('webglcontextrestored', ()=>{ if($('err').textContent===SCHEDA_TOLTA) $('err').textContent=''; });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
 renderer.setSize(innerWidth, innerHeight);
 renderer.localClippingEnabled = true;

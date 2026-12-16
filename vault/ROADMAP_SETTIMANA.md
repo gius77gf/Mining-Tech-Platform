@@ -5054,6 +5054,19 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — quando il telefono toglie la scheda grafica, la scena non resta più bianca senza una parola** *(16/12)*
+  Un telefono può togliere la scheda grafica a una pagina (memoria stretta, un'altra app pesante, lo schermo spento).
+  Misurato: three.js la riprende da sé quando torna, e la scena è **identica a prima** (anche dopo una ricostruzione).
+  Ma nel frattempo la scena era **bianca e muta**, e se il telefono non la restituisce resta bianca per sempre. Ora
+  Genesi lo dice («La scena 3D si è fermata… se non riparte, ricarica la pagina (il progetto salvato resta)») e dice
+  quando è ripartita; il visore lo scrive nella sua riga degli errori e lo toglie al ritorno. Guardato nello scatto.
+  Banco nuovo `genesi-scheda-grafica-tolta.mjs` (8 prove): la perdita si provoca con `WEBGL_lose_context`, la scena si
+  legge **nei pixel** (bianco 0% → 100% → 0%), l'avviso si vede (nessuno gli si dipinge sopra); controprova con gli
+  ascolti spenti: cadono le 4 righe degli avvisi e restano verdi — giustamente — quelle che fa three.js. Esecuzioni
+  **686**, file di banco **315**. ⚠️ Limite dichiarato: l'avviso è un messaggio che se ne va dopo qualche secondo; se
+  il telefono non restituisce mai la scheda, la scena resta bianca senza che l'avviso sia ancora lì.
+  ⚠️ Trovato leggendo il giro: la stessa perdita, provocata da SwiftShader sotto carico, era la causa della controprova
+  che «non distingueva» nel banco della memoria.
 - [x] **Genesi — `giro-genesi-26` letto: i suoi 2 «da guardare» erano il righello della memoria, non il prodotto** *(16/12)*
   Il giro (commit `2d6dd6f3`, 2h31, arrivato in fondo) dice **320 banchi a posto, 2 da guardare**, tutti e due su
   `genesi-memoria-3d`. Rimisurati uno per uno:
@@ -13203,8 +13216,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **684 esecuzioni** che
-  aprono le pagine in un browser vero, da **314** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **686 esecuzioni** che
+  aprono le pagine in un browser vero, da **315** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
