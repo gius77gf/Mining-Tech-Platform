@@ -5073,6 +5073,12 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [x] **Genesi — ogni campo del pannello del Progetto 2D arriva nello stato del progetto** *(16/12)*
+  Dalla stessa sonda del censimento: tutti i 36 campi delle etichette del pannello, cambiati a un valore diverso e
+  ammesso, aggiornano lo stato del progetto. Nessun difetto; un campo staccato dallo stato non l'avrebbe però visto
+  nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
+  (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
+  Esecuzioni **708**, file di banco **325**.
 - [ ] **Genesi — quattro campi del Progetto 2D si scrivono anche quando non valgono, e non fanno niente** ⏸️ *decisione 108*
   Dal censimento dei campi che nessun banco nomina (17 su 97): cambiati uno per uno nella pagina, tutti aggiornano lo
   stato; 13 cambiano subito lo schermo, il «passo dello snap» agisce solo trascinando (giusto), la norma dei ricettori
@@ -13536,8 +13542,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **706 esecuzioni** che
-  aprono le pagine in un browser vero, da **324** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **708 esecuzioni** che
+  aprono le pagine in un browser vero, da **325** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

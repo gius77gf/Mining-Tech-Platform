@@ -678,6 +678,8 @@ const BANCHI = [
   ['rifiuto dell\'onda · controprova', 'genesi-onda-rifiuto.mjs', ['--controprova'], true],
   ['i sei bottoni di Genesi che aprono un file, premuti davvero', 'genesi-bottoni-file.mjs', []],
   ['bottoni che aprono un file · controprova', 'genesi-bottoni-file.mjs', ['--controprova'], true],
+  ['ogni campo del pannello del Progetto 2D arriva nello stato del progetto', 'genesi-campi-arrivano.mjs', []],
+  ['campi che arrivano nello stato · controprova', 'genesi-campi-arrivano.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
