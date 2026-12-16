@@ -6776,3 +6776,45 @@ Conclusione per la decisione 103 [dedotto]: un esito dato solo dal colore non re
 1. Questa sezione in coda a `docs/RICERCA_CONTINUA_GENESI.md`, senza toccare righe esistenti.
 2. Nessuna cifra di tolleranza è marcata come certa: le uniche con numero sono di seconda mano o da fonte non letta.
 3. Non ho fatto commit né toccato altri file.
+
+## 16/12 — Annulla dopo un import o un parametro che rigenera i fori (per la decisione 106)
+
+Ricerca solo sul mondo, senza toccare codice. Domanda: dopo un import (piano di tiro, DXF, CSV di fori) si può annullare con Annulla/Ctrl+Z? Cambiando un parametro che rigenera la griglia (spalla, interasse), Annulla rimette anche il parametro? Il programma chiede conferma prima di sovrascrivere fori spostati a mano?
+
+**Riassunto in cinque righe**
+1. Per O-Pitblast, SHOTPlus, MineSight e Orica non ho trovato documentazione pubblica su annulla dopo import o rigenerazione: le ricerche hanno trovato solo pagine di prodotto.
+2. Datamine DataBlast Pro (BlastPad) ha Annulla/Ripeti nella barra rapida, ma la guida lo dice valido solo per la modifica di pattern, superfici e simili, e non dice se un import sia un passo annullabile.
+3. Maptek BlastLogic (aggiornamento del progetto): la guida descrive i fori abbinati per posizione o per ID e avverte che i fori non abbinati del progetto originale vengono «abbandonati»; non parla di conferma per fori spostati a mano. Annulla è citato solo come Ctrl+Z generico.
+4. AutoCAD (UNDO, documentazione ufficiale) annulla per operazione e gruppi; non ho trovato una frase che dica se un INSERT di DXF sia un solo passo. LibreCAD dichiara Annulla (Ctrl+Z) ma nessuna fonte dice se l'import sia un passo unico.
+5. Per la domanda sul parametro (Annulla rimette il parametro?) e sulla conferma prima di sovrascrivere i fori a mano: nessuna fonte trovata per nessuno dei programmi. Serve provare nel programma reale o chiedere al fornitore.
+
+**Tabella: programma | che cosa dice | marca | URL**
+
+| programma | che cosa dice | marca | URL |
+|---|---|---|---|
+| Datamine DataBlast Pro 2.10 (Barra rapida) | Annulla «Undo changes», valido solo per modifica di mine block, linee di progetto, superfici, strati e pattern di foratura; Abbandona «Discard all unsaved changes». Nessuna parola su import o parametri. | [letto] | https://docs.dataminesoftware.com/DataBlast/Pro/2.10/C-User-Interface/Quick-Access-Toolbar.htm |
+| Datamine DataBlast Pro (Importa un pattern di foratura) | Pagina letta: non dice nulla su sovrascrittura, annullamento o conferma. Solo «I nomi dei pattern non si possono riusare». | [letto] | https://docs.dataminesoftware.com/DataBlast/Pro/2.10/D-Design-Module/Import-a-Drill-Pattern.htm |
+| Datamine DataBlast Pro 2.13 (ricerca) | Import di un file di interscambio «sostituisce i dati del pattern attivo»; il pulsante Aggiorna si colora se ci sono modifiche fatte in un altro client o in BlastPad. | [seconda mano] | https://docs.dataminesoftware.com/DataBlast/Pro/2.14/D-Design-Module/Import-a-Drill-Pattern.htm (citata nei risultati di ricerca; la pagina 2.13 non è stata aperta) |
+| Maptek BlastLogic 2026 (Aggiornamento progetto di foratura) | Abbinamento dei fori per posizione del collare o per ID; opzione «Remove holes»: «these holes from the original blast will be abandoned»; «Add holes» aggiunge i fori nuovi al progetto originale. Nessuna parola su annulla, conferma o fori spostati a mano. | [letto] | https://help.maptek.com/blastlogic/2026/topics/menus-and-tools/context-menus/blast-update.htm |
+| Maptek BlastLogic (interfaccia, Annulla) | Annulla ripristina l'ultima operazione (Ctrl+Z), Ripeti la riapplica. Pagina non aperta. | [seconda mano] | https://help.maptek.com/blastlogic/2026/topics/menus-and-tools/home/blast.htm (citata nei risultati) |
+| Maptek BlastLogic (snapshot) | Al pubblicare un blast viene creato in automatico uno snapshot «Initial Design»; non è chiaro se si possa ripristinarlo nel blast vivo. | [seconda mano] | stessa guida di BlastLogic citata sopra (risultati di ricerca) |
+| Maptek Vulcan (Sposta fori, Elimina fori) | Undo citato per le modifiche recenti; la finestra di conferma citata riguarda il sottosuolo (ring design), non BlastLogic. | [seconda mano] | https://help.maptek.com/vulcan/2026/topics/Drill_and_Blast/Edit/DrillandBlast_MoveHole.htm |
+| AutoCAD LT (comando UNDO) | Annulla per numero di operazioni, con Mark/Back e Begin/End per raggruppare una sequenza in un solo passo. Non si annullano le operazioni che aprono, chiudono o salvano il disegno. Nessuna frase su DXF o INSERT. | [letto] | https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-LT/files/GUID-2729A466-B199-4840-B92B-4D8A38A8ADB8.htm |
+| AutoCAD (forum, Ctrl+Z dopo INSERT) | In un thread, ogni oggetto inserito con codice diventa un passo a sé; la risposta non riguarda DXF. | [seconda mano] | https://forums.autodesk.com/t5/net/ctrl-z-behavior/m-p/12495827 |
+| LibreCAD (manuale utente) | Annulla con Ctrl+Z (u, undo, oo). Nessuna frase su import. | [seconda mano] | https://docs.librecad.org/en/latest/ref/menu.html (citata nei risultati; non aperta) |
+| LibreCAD (forum, 2018, mailing list Debian) | Lamentela su annullamento «a più passi» non chiaro; datata. | [seconda mano] | https://lists.debian.org/debian-user/2018/12/msg00262.html |
+| O-Pitblast / O-PitSurface (Mining Technology) | Solo pagine di prodotto: importazione di dati topografici e pianificazione. Nessuna parola su annulla o rigenerazione. | [seconda mano] | https://www.mining-technology.com/products/o-pitsurface-drill-blast-design-software/ |
+| Orica SHOTPlus (knowledge base BlastIQ) | Strumenti «Pack Rows» (burden tra file, manuale o automatico) e «Blast Optimiser» (sposta i fori in riga); articolo «Reapply Loading Rules» citato ma non letto. Nessun annulla o rigenerazione documentati. | [seconda mano] | https://support.blastiq.com/hc/en-us/articles/31888828878745-Using-the-Pack-Rows-Function |
+
+**Che cosa NON ho potuto leggere**
+- Manuali o guide di O-Pitblast e di SHOTPlus: nessuna pagina trovata che parli di annulla, di rigenerazione o di conferma; la knowledge base di Orica è accessibile solo in parte e quello che è stato trovato non parla di questo.
+- MineSight/Hexagon e Maptek Vulcan/BlastLogic: non ho trovato nessuna pagina che dica se un parametro che rigenera la griglia è annullabile o se i fori spostati a mano chiedono conferma. Non ho cercato le guide in PDF e i forum utenti chiusi.
+- BricsCAD e QCAD: non cercati in questa tornata.
+- Le pagine segnate [seconda mano] non sono state aperte: i contenuti sono quelli dei riassunti di ricerca.
+- Nessuna fonte dice se un import DXF in AutoCAD o LibreCAD sia un passo unico di annullamento: va provato nella versione in uso con UNDO.
+- Documentazione per versione: il comportamento può cambiare fra versioni; le pagine lette sono di DataBlast 2.10, BlastLogic 2026 e AutoCAD LT 2026.
+
+**Tre righe su che cosa ho aggiunto**
+1. Questa sezione in coda a `/home/user/Mining-Tech-Platform/docs/RICERCA_CONTINUA_GENESI.md`, senza toccare righe esistenti.
+2. Per le domande su parametri e conferma di fori spostati a mano: nessuna fonte trovata; la risposta resta da verificare nel programma reale.
+3. Nessun commit, nessun altro file toccato, nessun delta sul codice.
