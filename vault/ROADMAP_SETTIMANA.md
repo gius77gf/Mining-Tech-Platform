@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — nella frase del campo XML illeggibile il numero e l'unità non si separano più a capo** *(16/12)*
+  `fraseCampiXmlIlleggibili` metteva uno spazio normale fra «3,25» e «m»: in un toast stretto l'unità poteva
+  cominciare la riga dopo. Ora è uno spazio che non va a capo (`\u00a0`, la forma già usata nel modulo). La prova
+  `run-kpi` pretende il carattere esatto; il banco `genesi-xml-campi-illeggibili` (già eseguito dal giro 31 prima della
+  modifica) ora accetta tutt'e due gli spazi con `\s` — 5 su 5, controprova cade.
 - [x] **Genesi — i due import CSV dicono QUALI righe hanno lasciato fuori, e perché** *(16/12)*
   Il rilievo di deviazione dei fori e il consuntivo di Campo nella riconciliazione dicevano solo il conto («1 riga
   scartata», «Ho saltato 2 righe illeggibili»): su un file di duecento righe non c'era modo di trovarle. Adesso

@@ -86,8 +86,8 @@ else {
   await pg.evaluate(() => { window.__genesi.D2.B = 3.25; window.__genesi.D2.diam = 102; });
   const rotto = await importa("rovinato", xml.replace(/(<MeshBurden\b[^>]*>)[^<]*(<\/MeshBurden>)/, "$1abc$2").replace(/(<HoleDiameter\b[^>]*>)[^<]*(<\/HoleDiameter>)/, "$1—$2"));
   dice(rotto.B === 3.25 && rotto.diam === 102, `rovinati spalla e diametro, restano i valori di prima (B ${rotto.B}, diametro ${rotto.diam})`, JSON.stringify(rotto));
-  dice(/la spalla del file \(«abc»\) non si legge: resta 3,25 m/.test(rotto.msg), "⛔ e il messaggio dice la spalla, col testo del file e il valore che resta", rotto.msg);
-  dice(/il diametro del file \(«—»\) non si legge: resta 102 mm/.test(rotto.msg), "⛔ e il diametro", rotto.msg);
+  dice(/la spalla del file \(«abc»\) non si legge: resta 3,25\sm/.test(rotto.msg), "⛔ e il messaggio dice la spalla, col testo del file e il valore che resta", rotto.msg);
+  dice(/il diametro del file \(«—»\) non si legge: resta 102\smm/.test(rotto.msg), "⛔ e il diametro", rotto.msg);
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();

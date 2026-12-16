@@ -17572,7 +17572,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
   });
   test("⛔ Genesi · fraseCampiXmlIlleggibili: un campo del piano XML scritto ma illeggibile si dice, col valore che resta (16/12)", () => {
     const f = genesi.fraseCampiXmlIlleggibili;
-    eq(f([{ nome: "la spalla", testo: "abc", usato: 3.25, u: "m", d: 2 }]), ["la spalla del file («abc») non si legge: resta 3,25 m"], "testo illeggibile: la frase col valore che resta");
+    eq(f([{ nome: "la spalla", testo: "abc", usato: 3.25, u: "m", d: 2 }]), ["la spalla del file («abc») non si legge: resta 3,25\u00a0m"], "testo illeggibile: la frase col valore che resta");
     eq(f([{ nome: "la spalla", testo: "3.5", usato: 3.5, u: "m", d: 2 }, { nome: "il diametro", testo: "", usato: 102, u: "mm" }, { nome: "x", testo: null }]), [], "un numero, un vuoto e un assente non sono illeggibili");
     eq(f([{ nome: "la spalla", testo: "3,5", usato: 3.5, u: "m", d: 2 }]), [], "la virgola si legge come la legge il lettore XML");
     eq(f([{ nome: "l'inclinazione", testo: "x", usato: 10.5, u: "°", d: 1 }]), ["l'inclinazione del file («x») non si legge: resta 10,5°"], "i gradi senza spazio");

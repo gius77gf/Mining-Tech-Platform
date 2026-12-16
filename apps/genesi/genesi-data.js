@@ -4472,11 +4472,13 @@ export function numeroDiFile(v, unita){
    «illeggibile» vuol dire: l'elemento c'è, il testo non è vuoto, e non ne esce un numero. Ogni voce è
    `{ nome, testo, usato, u, d }` (`usato`: il valore che resta in Genesi); escono le frasi, nell'ordine. */
 export function fraseCampiXmlIlleggibili(voci){
+  /* 16/12 — fra il numero e l'unità uno spazio che non va a capo: in un toast stretto «3,25» restava in fondo a una
+     riga e «m» cominciava la successiva */
   return (Array.isArray(voci) ? voci : []).filter((v) => {
     const t = v && v.testo != null ? String(v.testo).trim() : '';
     return t !== '' && !Number.isFinite(parseFloat(t.replace(',', '.')));
   }).map((v) => v.nome + ' del file («' + String(v.testo).trim().slice(0, 20) + '») non si legge: resta '
-    + (Number.isFinite(v.usato) ? gnum(v.usato, v.d || 0) + (v.u === '°' ? '' : ' ') + (v.u || '') : 'quello di prima'));
+    + (Number.isFinite(v.usato) ? gnum(v.usato, v.d || 0) + (v.u === '°' ? '' : '\u00a0') + (v.u || '') : 'quello di prima'));
 }
 export function campiIllegibili(voci){
   return (Array.isArray(voci) ? voci : []).filter((v) => v && v.grezzo != null && String(v.grezzo).trim() !== ''
