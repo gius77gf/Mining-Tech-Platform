@@ -699,6 +699,9 @@ test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui 
   const rs = pc.preShiftOBJ(sano);
   eq([rs.shifted, rs.verticiIlleggibili, rs.facceTolte], ["v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", 0, 0], "un file sano esce come prima, con zero e zero");
   eq(pc.puntiOBJ("v 1 2 3\nv a b c\nv 4 5 6\n").illeggibili, 1, "un OBJ senza facce (una nuvola) conta anche lui le righe rovinate");
+  /* e la seconda passata va a scorrimento, come la prima: misurato su un OBJ da 74 MB con un vertice rovinato, l'elenco
+     di tutte le righe teneva 341 MB, lo scorrimento 201 (e 2,5 s invece di 4,1) */
+  ok(!/shifted\.split\(/.test(readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8")), "la passata che toglie le facce non spezza il file in un elenco di righe");
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte\);/.test(pag)
     && /lasciata fuori/.test(pag) && /tutte le facce del modello usano vertici senza tre coordinate/.test(pag),

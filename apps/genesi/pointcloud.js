@@ -557,15 +557,24 @@ export function preShiftOBJ(txt) {
   if (rotti.size) {
     /* seconda passata SOLO se c'è un vertice rovinato: le facce possono chiamarlo prima o dopo, e coi numeri negativi
        (relativi all'ultimo vertice letto fin lì) */
-    const righe = shifted.split('\n'); let visti = 0;
-    for (let i = 0; i < righe.length; i++) {
-      const r = righe[i];
-      if (r[0] === 'v' && r[1] === ' ') { visti++; continue; }
-      if (!_objElemento(r)) continue;
-      const usa = r.trim().split(/\s+/).slice(1).some((tok) => { const k = parseInt(tok, 10); return rotti.has(k < 0 ? visti + k + 1 : k); });
-      if (usa) { righe[i] = ''; facceTolte++; }
+    /* a scorrimento, come la prima passata: niente elenco di tutte le righe (su un OBJ da un milione di vertici
+       sarebbe di nuovo centinaia di MB, proprio sul file rovinato) — si copiano i tratti buoni e si svuotano le
+       righe tolte, lasciando il loro a capo */
+    const pezzi = []; let visti = 0, da = 0;
+    for (let a = 0, L = shifted.length; a <= L; ) {
+      let e = shifted.indexOf('\n', a); if (e < 0) e = L;
+      if (shifted[a] === 'v' && shifted[a + 1] === ' ') visti++;
+      else {
+        const r = shifted.slice(a, e);
+        if (_objElemento(r) && r.trim().split(/\s+/).slice(1).some((tok) => { const k = parseInt(tok, 10); return rotti.has(k < 0 ? visti + k + 1 : k); })) {
+          if (a > da) pezzi.push(shifted.slice(da, a));
+          da = e; facceTolte++;
+        }
+      }
+      a = e + 1;
     }
-    shifted = righe.join('\n');
+    if (da < shifted.length) pezzi.push(shifted.slice(da));
+    shifted = pezzi.join('');
   }
   return { shifted, off: { x: ox, y: oy, z: oz }, verticiIlleggibili: rotti.size, facceTolte };
 }

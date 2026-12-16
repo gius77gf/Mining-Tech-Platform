@@ -5232,6 +5232,9 @@
   rovinate. Un file sano fa la stessa strada di prima, byte per byte. Prova in `run-pointcloud` con controprova su
   copia (6 iniezioni, 6 cadute); il punto d'aggancio della controprova di `genesi-visore-gltf` è rimasto identico
   (controprova rilanciata: 5/5). Banchi `genesi-visore-las`, `-lettore`, `-gltf` verdi. Prove **3.986**, **4.879**.
+  ⏱️ *Riletto la sera: la seconda passata (solo col vertice rovinato) spezzava il file in un elenco di righe, proprio
+  ciò che il mattino era stato tolto per la memoria del telefono. Rifatta a scorrimento: su un OBJ da 74 MB (un milione
+  di vertici) **201 MB invece di 341, 2,5 s invece di 4,1**, stesso risultato; una guardia in `run-pointcloud` lo tiene.*
 - [x] **Genesi — nel visore, le righe e i vertici senza coordinate si contano e si dicono** *(16/12)*
   Stessa prova sul lettore delle nuvole. Due silenzi, misurati: un file di testo (XYZ, CSV, PTS) con righe rovinate
   le saltava senza una parola — 2 righe su 3 con una sola coordinata davano «1 punto» e basta; e un PLY con un vertice
