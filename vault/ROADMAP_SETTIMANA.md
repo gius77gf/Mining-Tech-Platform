@@ -5061,6 +5061,11 @@
   per il motivo vero: il guadagno è piccolo (~30 kB compressi da scaricare una volta, e la lettura di 127 kB di codice
   all'avvio, non misurata) contro una modifica all'avvio della pagina. Se un giorno si misura l'avvio sul telefono e
   quella lettura pesa, si fa.
+  ✅ **E misurata, lo stesso giorno**: profilo dell'avvio su un telefono simulato con processore rallentato 4×. I lettori
+  GLTF e OBJ non entrano nemmeno nei primi dodici file per tempo di processore (sotto i 4 ms): caricarli al bisogno non
+  serve a niente, chiuso. Il profilo ha mostrato invece un'altra cosa — 1,8 s su 3,8 di attesa a vuoto, perché la
+  schermata d'avvio resta 1,25 s fissi dopo che l'app è pronta (il core la toglie appena pronto): è una scelta
+  d'immagine oltre che di dinamica, quindi è andata al fondatore come **decisione 102**.
   E niente timer ricorrenti (`setInterval` o `setTimeout` che si richiama): con la pagina nascosta non gira niente.
 - [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
   Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
