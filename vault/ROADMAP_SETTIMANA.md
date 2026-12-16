@@ -5054,6 +5054,13 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — banco nuovo: un file di volata rovinato si dice, non si subisce** *(16/12)*
+  `genesi-import-rovinato.mjs` (6 prove) tiene chiuse le due frasi nuove dell'importazione, partendo da un file
+  ESPORTATO DALLA PAGINA (i nomi dei campi non si indovinano: la prima sonda li aveva sbagliati): il file sano entra
+  senza avvisi; con la x di un foro a parole lo dice e le profondità restano [8,9,10] (il codice di prima dava
+  [9,8,10]); con la spalla «tre» lo dice; con la spalla vuota no. Controprova con le due frasi tolte: cadono le due
+  righe che le pretendono, e l'ordine resta giusto perché lo decide il modulo. Esecuzioni **692**, file di banco
+  **317**, giro `node` con **4.872** asserzioni.
 - [x] **Genesi — importando una volata, un valore scritto ma illeggibile si dice** *(16/12)*
   Stessa prova di robustezza: un valore **fuori dai limiti** si diceva già (10/12), uno **scritto ma illeggibile** no —
   «spalla_m: "tre"» faceva tenere la spalla di prima con il messaggio «12 fori importati». Un dato presente e
@@ -13312,8 +13319,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **690 esecuzioni** che
-  aprono le pagine in un browser vero, da **316** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **692 esecuzioni** che
+  aprono le pagine in un browser vero, da **317** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

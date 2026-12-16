@@ -662,6 +662,8 @@ const BANCHI = [
   ['scheda grafica tolta: al telefono la frase sta nello schermo · controprova', 'genesi-scheda-grafica-tolta.mjs', ['--controprova', '--difetto=5,6,7'], true],
   ['il suono spento di Genesi resta spento', 'genesi-suono-ricordato.mjs', []],
   ['suono ricordato · controprova', 'genesi-suono-ricordato.mjs', ['--controprova'], true],
+  ['un file di volata rovinato si dice, non si subisce', 'genesi-import-rovinato.mjs', []],
+  ['file di volata rovinato · controprova', 'genesi-import-rovinato.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],
