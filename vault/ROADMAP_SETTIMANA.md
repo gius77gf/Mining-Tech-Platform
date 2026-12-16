@@ -5073,6 +5073,17 @@
   più a sinistra; il verso resta «dx», nessun foro diventa «a mano», e il messaggio lo dice. La controprova rimette il
   ritardo mancante a 0 ms e ricade sul difetto tale e quale (verso «sx», 11 ritardi a mano). Esecuzioni **694**, file
   di banco **318**, **4.876** asserzioni.
+- [x] **Genesi — i sei bottoni che aprono un file, premuti davvero** *(16/12)*
+  Contati i 111 bottoni con un id della pagina: 105 li nomina almeno un banco, **6 nessuno** — «Importa» e «Fronte 3D»
+  della schermata 3D, «Importa DXF» del 2D, «Importa volata» e «Scarica la volata» della Home, «Importa onda» della
+  Signature-hole. Ciò che fanno era provato, ma i banchi danno il file al campo nascosto saltando il bottone: un
+  bottone staccato dal suo campo non l'avrebbe visto nessuno. Banco nuovo `genesi-bottoni-file`: li preme col mouse e
+  pretende la scelta del file (o il file che esce). Tutti e sei funzionano. ⚠️ Scrivendolo, i due della schermata 3D
+  hanno risposto «niente» UNA VOLTA SÌ E UNA NO: non è il prodotto, è il contenitore — la scena si disegna senza GPU,
+  un fotogramma ferma la pagina per secondi e il permesso del gesto scade prima del click (misurato: gli eventi
+  arrivano tutti, nessuno li annulla, e con più attesa la scelta si apre). Il banco aspetta che la pagina scenda sotto
+  i 250 ms per fotogramma e, se non succede, dichiara il bottone NON MISURATO invece di accusarlo. Due giri su due
+  verdi; controprova 3/3. Esecuzioni **706**, file di banco **324**.
 - [x] **Genesi — nel visore, un LAS troncato o con l'intestazione rovinata si rifiuta e si dice, come il PLY** *(16/12)*
   Misurato con un LAS da 60.000 punti scritto dalle prove: tagliato di un terzo si apriva con **39.998 punti e nessuna
   parola** (il visore scriveva «39.998» e basta, e il volume di metà nuvola sembrava quello di tutta) — il PLY troncato
@@ -13514,8 +13525,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **704 esecuzioni** che
-  aprono le pagine in un browser vero, da **323** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **706 esecuzioni** che
+  aprono le pagine in un browser vero, da **324** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
