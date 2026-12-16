@@ -1,6 +1,6 @@
 # Ultimo ciclo
 
-- **Avvio:** 2026-12-15 16:14:35 UTC (letta da `date -u`)
-- **Ciclo:** routine «SOLO GENESI» delle 15:47 (consegnata in ritardo, insieme a quella delle 12:47: il lavoro non si era fermato fra le due)
-- **Commit di partenza:** 5abab23a
-- **Cosa sto per fare:** leggere il giro completo `giro-genesi-18` quando finisce (su 462b8f7a), poi portare avanti la cartella viva e lanciare il giro mirato sui banchi toccati oggi dopo quel commit; intanto seconde passate su Genesi in una copia.
+- **Avvio:** 2026-12-16 00:56:54 UTC (letta da `date -u`)
+- **Ciclo:** routine «SOLO GENESI» delle 00:47 (consegnata insieme a quelle delle 18:47 e 21:47, arrivate in ritardo: il lavoro non si era fermato fra l'una e l'altra)
+- **Commit di partenza:** 6a30edf2
+- **Cosa sto per fare:** riprendere dal checkpoint più recente (profilo dell'avvio, decisione 102): stessa misura del profilo sul visore della nuvola, poi seconde passate su altre famiglie di Genesi.
