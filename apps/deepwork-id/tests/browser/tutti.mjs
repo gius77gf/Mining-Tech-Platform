@@ -668,6 +668,8 @@ const BANCHI = [
   ['ritardi mancanti nel piano XML · controprova', 'genesi-xml-ritardi-mancanti.mjs', ['--controprova'], true],
   ['il fronte 3D di Genesi in coordinate UTM e con un vertice rovinato', 'genesi-fronte-obj-utm.mjs', []],
   ['fronte 3D UTM e rovinato · controprova', 'genesi-fronte-obj-utm.mjs', ['--controprova'], true],
+  ['un campo del piano XML scritto ma illeggibile si dice', 'genesi-xml-campi-illeggibili.mjs', []],
+  ['campi illeggibili del piano XML · controprova', 'genesi-xml-campi-illeggibili.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],

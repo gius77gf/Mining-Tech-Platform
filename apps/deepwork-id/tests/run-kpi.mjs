@@ -42,6 +42,7 @@ function _corpoDelModulo(nome) {
    col codice mascherato (commenti e stringhe non sono un uso; il contenuto di un ${…} sì), e le clausole di import
    tolte, se no ogni nome «si usa» da sé. */
 let _paginaG_importUso = null;
+const _usoRe = (n) => new RegExp("(?<![\\w$])(?<!(?:^|[^.])\\.)" + n.replace(/\$/g, "\\$") + "(?![\\w$])");
 function _importUsoG() {
   if (_paginaG_importUso) return _paginaG_importUso;
   const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
@@ -54,7 +55,9 @@ function _importUsoG() {
     for (const a of dentro.split(",")) { const n = a.trim().split(/\s+as\s+/).pop().trim(); if (n) importati.add(n); }
     return " ".repeat(tutto.length);
   });
-  const usato = (n) => new RegExp("(?<![\\w$.])" + n.replace(/\$/g, "\\$") + "(?![\\w$])").test(codice);
+  /* 16/12: un punto SOLO davanti al nome è una proprietà (`x.nome`); tre punti sono lo spread (`...nome`), cioè un uso
+     vero — prima il righello lo prendeva per proprietà e accusava d'inerzia un import usato così (`fraseCampiXmlIlleggibili`) */
+  const usato = (n) => _usoRe(n).test(codice);
   return (_paginaG_importUso = { importati, usato, lunghezza: blocco.length });
 }
 /* i nomi dell'elenco per cui le due risposte NON coincidono: importato e mai usato, oppure usato e non importato */
@@ -17566,6 +17569,18 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(!/scritto «/.test(H("2026-12-01;A;1;25;<b>x\n").replace(/scritto «&lt;b&gt;x»/, "")), "e quello che è scritto nel file entra nel riquadro con i caratteri neutralizzati");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/if\(!_ricCampo\.foriReg && \(_ricCampo\.realiIlleggibili\|\|\[\]\)\.length\)\{\s*toast\('File letto \('\+_ricPlur\(_ricCampo\.foriTot,'foro','fori'\)\+'\), ma la carica reale è scritta in un modo che non si legge come chili \(per esempio «'\+_ricCampo\.esempioIlleggibile\+'»\)'\);\s*return;/.test(pag), "e il messaggio dopo l'import non dice «nessuna carica reale è registrata» quando c'è ma non si legge");
+  });
+  test("⛔ Genesi · fraseCampiXmlIlleggibili: un campo del piano XML scritto ma illeggibile si dice, col valore che resta (16/12)", () => {
+    const f = genesi.fraseCampiXmlIlleggibili;
+    eq(f([{ nome: "la spalla", testo: "abc", usato: 3.25, u: "m", d: 2 }]), ["la spalla del file («abc») non si legge: resta 3,25 m"], "testo illeggibile: la frase col valore che resta");
+    eq(f([{ nome: "la spalla", testo: "3.5", usato: 3.5, u: "m", d: 2 }, { nome: "il diametro", testo: "", usato: 102, u: "mm" }, { nome: "x", testo: null }]), [], "un numero, un vuoto e un assente non sono illeggibili");
+    eq(f([{ nome: "la spalla", testo: "3,5", usato: 3.5, u: "m", d: 2 }]), [], "la virgola si legge come la legge il lettore XML");
+    eq(f([{ nome: "l'inclinazione", testo: "x", usato: 10.5, u: "°", d: 1 }]), ["l'inclinazione del file («x») non si legge: resta 10,5°"], "i gradi senza spazio");
+    eq(f([{ nome: "la carica", testo: "?", usato: null, u: "kg" }]), ["la carica del file («?») non si legge: resta quello di prima"], "senza un valore da dire non se ne inventa uno");
+    eq(f([{ nome: "a", testo: "x".repeat(40), usato: 1, u: "m" }])[0].length < 70, true, "un testo lunghissimo si accorcia");
+    eq(f(null), [], "niente voci, niente frasi");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/_strettiXml\.push\(\.\.\.fraseCampiXmlIlleggibili\(\[/.test(pag) && /testo:_t\(plan,'MeshBurden'\), usato:D2\.B/.test(pag), "e la pagina le mette fra le note del messaggio dell'import XML");
   });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
@@ -47212,6 +47227,8 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(importati.size >= 200, "e gli import sono stati visti (" + importati.size + "): un elenco vuoto direbbe «nessun inerte» senza aver guardato");
     ok(importati.has("stimaGittata") && usato("stimaGittata"), "il righello su un caso che DEVE trovare: stimaGittata è importata e chiamata");
     ok(!usato("csvCell") && !usato("misuraGeom2D"), "e su due che NON deve trovare: csvCell e misuraGeom2D stanno solo nei commenti della pagina");
+    { const r = (n, testo) => _usoRe(n).test(testo);
+      ok(r("f", "a(...f(x))") && !r("f", "a.f(x)") && r("f", "f(x)") && !r("f", "af(x)"), "e il righello sa che `...f` è un uso e `a.f` no (16/12)"); }
     eq([...importati].filter((n) => !usato(n)), [], "nessun import inerte");
   });
 

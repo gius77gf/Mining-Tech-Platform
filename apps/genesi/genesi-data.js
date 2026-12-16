@@ -4451,6 +4451,18 @@ export function numeroDiFile(v, unita){
    solo «12 fori importati» (misurato rovinando un file vero). Un dato presente e illeggibile non è un dato assente:
    chi importa deve sapere che il file voleva dire qualcosa. Ogni voce è `{ nome, grezzo, unita }`; esce l'elenco di
    quelle col valore scritto (non vuoto) che `numeroDiFile` non sa leggere, nell'ordine in cui entrano. */
+/* ⛔ 16/12 — LO STESSO PER IL PIANO XML. Un `<MeshBurden>abc</MeshBurden>` faceva tenere la spalla di prima, e il
+   messaggio diceva «B 3,50» come se l'avesse letta dal file. Qui i numeri si leggono come li legge quel lettore
+   (`parseFloat` dopo aver cambiato la prima virgola in punto: è un formato per macchine, decisione del 16/12), e
+   «illeggibile» vuol dire: l'elemento c'è, il testo non è vuoto, e non ne esce un numero. Ogni voce è
+   `{ nome, testo, usato, u, d }` (`usato`: il valore che resta in Genesi); escono le frasi, nell'ordine. */
+export function fraseCampiXmlIlleggibili(voci){
+  return (Array.isArray(voci) ? voci : []).filter((v) => {
+    const t = v && v.testo != null ? String(v.testo).trim() : '';
+    return t !== '' && !Number.isFinite(parseFloat(t.replace(',', '.')));
+  }).map((v) => v.nome + ' del file («' + String(v.testo).trim().slice(0, 20) + '») non si legge: resta '
+    + (Number.isFinite(v.usato) ? gnum(v.usato, v.d || 0) + (v.u === '°' ? '' : ' ') + (v.u || '') : 'quello di prima'));
+}
 export function campiIllegibili(voci){
   return (Array.isArray(voci) ? voci : []).filter((v) => v && v.grezzo != null && String(v.grezzo).trim() !== ''
     && numeroDiFile(v.grezzo, v.unita) === null);
