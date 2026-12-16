@@ -1027,6 +1027,19 @@ body.scr-sim #tl{bottom:80px}
    andava a capo da solo): gli strumenti prendono la riga intera, e annulla, ripeti e «Reset
    fronte» stanno insieme su quella sotto. */
 @media(max-width:340px){ #d2-tools .dt-seg{flex:1 1 100%;display:flex} #d2-tools .dt-seg button{flex:1;padding-left:4px;padding-right:4px} }
+/* ⛔ 16/12 — CON I COLORI FORZATI (il contrasto elevato di Windows, che chi legge male usa per leggere) LO STATO «ACCESO»
+   SPARIVA. Il sistema sostituisce colori, sfondi, bordi e ombre con i suoi due o tre colori: qui sette famiglie di comandi dicevano
+   «sono acceso / sono quello scelto» SOLO con quelle cose — la sezione aperta nella barra in basso, lo strumento della
+   pianta (Fori/Fronte/Piede/Tratto), i livelli (Isocrone, Energia…), la camera del 3D, «Modella fronte», i modi della
+   misura dalla foto (Blocco/Scala/Tocco/Togli) e la riga scelta della tabella dei fori. Misurato nel browser coi colori forzati: acceso e spento
+   identici, al pixel. Il contorno resta (il sistema lo ridipinge ma non lo toglie) e `Highlight` è il colore che il
+   sistema stesso usa per «scelto»: si vede in qualunque tavolozza l'utente abbia. Fuori da questa modalità non cambia
+   niente. Prova: `genesi-colori-forzati`. */
+@media (forced-colors:active){
+  #bottomnav button.on,.btn.on,.dt-seg button.on,.dl-tog.on{outline:3px solid Highlight;outline-offset:-3px}
+  .ft-r.sel{outline:2px solid Highlight;outline-offset:-2px}
+  #bottomnav button.on::before{display:none}
+}
 /* E LA HOME, stessa misura (27/11): i tre comandi di ogni volata salvata erano 34×19, 49×19 e
    24×19 px — con «✕» (elimina) a 8 px da «Duplica» — e i comandi sotto gli elenchi 30 px. Sul
    telefono i tre comandi vanno sotto il nome, così la riga che descrive la volata («12 fori ·
@@ -1240,7 +1253,7 @@ body.scr-sim #tl{bottom:80px}
     </div>
   </div>
   <div id="d2-tools">
-    <div class="dt-seg"><button type="button" id="dtFori" class="on">Fori</button><button type="button" id="dtFronte">Fronte</button><button type="button" id="dtPiede">Piede</button><button type="button" id="dtTratto">Tratto</button></div>
+    <div class="dt-seg"><button type="button" id="dtFori" class="on" aria-pressed="true">Fori</button><button type="button" id="dtFronte" aria-pressed="false">Fronte</button><button type="button" id="dtPiede" aria-pressed="false">Piede</button><button type="button" id="dtTratto" aria-pressed="false">Tratto</button></div>
     <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l'ultima modifica (Ctrl+Z)">↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled aria-label="Ripristina (Ctrl+Y)">↪</button></span>
     <button type="button" id="dtTrattoFine" class="dt-reset" hidden>✓ Fine tratto</button>
     <button type="button" id="dtEliminaSel" class="dt-reset" hidden title="Elimina tutti i fori selezionati con Maiusc+clic">✕ Elimina selezionati</button>
@@ -1258,13 +1271,13 @@ body.scr-sim #tl{bottom:80px}
     <div class="ds-chip"><span>Tratti</span><button type="button" class="ds-occhio" data-strato="tratti" title="Mostra/nascondi i tratti liberi" aria-label="Mostra/nascondi i tratti liberi">👁</button><button type="button" class="ds-lucchetto" data-strato="tratti" title="Blocca/sblocca i tratti liberi" aria-label="Blocca/sblocca i tratti liberi">🔓</button></div>
   </div>
   <div id="d2-layers">
-    <button type="button" id="dlIso" class="dl-tog" title="Isolinee dei tempi di sparo: uniscono i punti che detonano nello stesso istante"><i></i>Isocrone</button>
-    <button type="button" id="dlRel" class="dl-tog" title="Millisecondi disponibili a ogni foro per metro di roccia da liberare (ms/m)"><i></i>Relief</button>
-    <button type="button" id="dlEne" class="dl-tog" title="Consumo specifico foro per foro: quanta energia tocca al blocco di roccia che ciascun foro serve davvero"><i></i>Energia</button>
-    <button type="button" id="dlInn" class="dl-tog" title="Rete di innesco: quale foro accende quale, e con che ritardo di raccordo"><i></i>Innesco</button>
-    <button type="button" id="dlMic" class="dl-tog" title="Cerchia i fori dei gruppi che arrivano alla carica massima per ritardo (MIC): quelli che partono entro 8 ms l'uno dall'altro"><i></i>MIC</button>
-    <button type="button" id="dlSnap" class="dl-tog" title="Aggancia alla griglia il posizionamento manuale di fori, fronte e piede — un aiuto opzionale, non tocca i punti già posizionati"><i></i>Griglia</button>
-    <button type="button" id="dlOrto" class="dl-tog" title="Ortogonale (il modo «orto» dei CAD): il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente — un aggancio a un punto già disegnato vince comunque"><i></i>Ortogonale</button>
+    <button type="button" id="dlIso" class="dl-tog" aria-pressed="false" title="Isolinee dei tempi di sparo: uniscono i punti che detonano nello stesso istante"><i></i>Isocrone</button>
+    <button type="button" id="dlRel" class="dl-tog" aria-pressed="false" title="Millisecondi disponibili a ogni foro per metro di roccia da liberare (ms/m)"><i></i>Relief</button>
+    <button type="button" id="dlEne" class="dl-tog" aria-pressed="false" title="Consumo specifico foro per foro: quanta energia tocca al blocco di roccia che ciascun foro serve davvero"><i></i>Energia</button>
+    <button type="button" id="dlInn" class="dl-tog" aria-pressed="false" title="Rete di innesco: quale foro accende quale, e con che ritardo di raccordo"><i></i>Innesco</button>
+    <button type="button" id="dlMic" class="dl-tog" aria-pressed="false" title="Cerchia i fori dei gruppi che arrivano alla carica massima per ritardo (MIC): quelli che partono entro 8 ms l'uno dall'altro"><i></i>MIC</button>
+    <button type="button" id="dlSnap" class="dl-tog" aria-pressed="false" title="Aggancia alla griglia il posizionamento manuale di fori, fronte e piede — un aiuto opzionale, non tocca i punti già posizionati"><i></i>Griglia</button>
+    <button type="button" id="dlOrto" class="dl-tog" aria-pressed="false" title="Ortogonale (il modo «orto» dei CAD): il prossimo punto di un tratto resta in orizzontale o in verticale rispetto al precedente — un aggancio a un punto già disegnato vince comunque"><i></i>Ortogonale</button>
     <label class="dl-f" id="dlSnapPassoF"><span>passo <u class="uni">m</u></span><select id="dlSnapPasso">
       <option value="0.1">0,10</option><option value="0.25" selected>0,25</option>
       <option value="0.5">0,50</option><option value="1">1,00</option></select></label>
@@ -1444,7 +1457,7 @@ body.scr-sim #tl{bottom:80px}
 </div>
 
 <nav id="bottomnav">
-  <button data-scr="home" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+  <button data-scr="home" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
   <button data-scr="design"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="7" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="18" cy="7" r="1.6"/><circle cx="6" cy="13" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="18" cy="13" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>2D</button>
   <button data-scr="sim"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>3D</button>
 </nav>
@@ -1490,11 +1503,11 @@ body.scr-sim #tl{bottom:80px}
 </div>
 
 <div class="hud" id="cams">
-  <button class="btn sm on" data-cam="0">Da terra 50 m<span class="k">1</span></button>
-  <button class="btn sm" data-cam="1">Drone<span class="k">2</span></button>
-  <button class="btn sm" data-cam="2">Laterale<span class="k">3</span></button>
-  <button class="btn sm" data-cam="3">Libera<span class="k">4 / mouse</span></button>
-  <button class="btn sm" id="btnModella" style="margin-top:8px;border-color:rgba(255,171,0,.4)">✋ Modella fronte</button>
+  <button class="btn sm on" data-cam="0" aria-pressed="true">Da terra 50 m<span class="k">1</span></button>
+  <button class="btn sm" data-cam="1" aria-pressed="false">Drone<span class="k">2</span></button>
+  <button class="btn sm" data-cam="2" aria-pressed="false">Laterale<span class="k">3</span></button>
+  <button class="btn sm" data-cam="3" aria-pressed="false">Libera<span class="k">4 / mouse</span></button>
+  <button class="btn sm" id="btnModella" aria-pressed="false" style="margin-top:8px;border-color:rgba(255,171,0,.4)">✋ Modella fronte</button>
   <!-- 10/12: un fondo come i bottoni sopra di lui; senza, legenda e «Raggio d'influenza» stavano sul cielo a 1,1–2,1:1 (banco genesi-nome-sulla-scena) -->
   <div id="mdlTools" style="display:none;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px">
     <div style="font-size:10px;color:#d8cbb0;line-height:1.55;margin-bottom:7px;text-align:left;background:rgba(0,0,0,.28);border-radius:7px;padding:6px 8px">
@@ -3811,7 +3824,7 @@ const CAMS = [
 ];
 function applyCamera(i, force){
   camIdx = i;
-  document.querySelectorAll('[data-cam]').forEach((b,k)=>b.classList.toggle('on', k===i));
+  document.querySelectorAll('[data-cam]').forEach((b,k)=>{ b.classList.toggle('on', k===i); b.setAttribute('aria-pressed', k===i?'true':'false'); });
   const c = CAMS[i];
   if(c.pos){
     cam.position.set(...c.pos(SIM));
@@ -4429,7 +4442,7 @@ addEventListener('pointerup', ()=>{
   const t0=simT; rebuild(); setSimT(Math.min(t0, SIM.tEnd), true);
   mdlBuild(); toast('✓ Fronte modellato '+gseg(dzFin,2)+' m (sincronizzato col 2D)');
 });
-if($('btnModella')) $('btnModella').onclick=()=>{ modella=!modella; $('btnModella').classList.toggle('on', modella); if(modella && playing) setPlaying(false);
+if($('btnModella')) $('btnModella').onclick=()=>{ modella=!modella; $('btnModella').classList.toggle('on', modella); $('btnModella').setAttribute('aria-pressed', modella?'true':'false'); if(modella && playing) setPlaying(false);
   const tl=$('mdlTools'); if(tl) tl.style.display=modella?'block':'none';
   if(!modella) mdlQuoteHide();
   mdlBuild(); mdlBtnSync();
@@ -6191,7 +6204,7 @@ function setScreen(name, daIndietro){
   if(name!=='sim') setPlaying(false);
   document.body.classList.remove('scr-home','scr-design','scr-sim','show-params');
   document.body.classList.add('scr-'+name);
-  document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on', b.dataset.scr===name));
+  document.querySelectorAll('#bottomnav button').forEach(b=>{ const on=b.dataset.scr===name; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });   // 16/12: la sezione aperta detta anche a chi non vede
   if(name==='design'){ deriveCharge(); syncDesignInputs(); draw2D(); }
   if(name==='home' && typeof renderHome==='function') renderHome();
   /* I parametri si aprono da soli solo dove sono un pannello LATERALE: su
@@ -9711,6 +9724,7 @@ function syncLayerUI(){
   if($('dlSnap')) $('dlSnap').classList.toggle('on', !!D2.snap);
   if($('dlSnapPassoF')) $('dlSnapPassoF').classList.toggle('on', !!D2.snap);
   if($('dlOrto')) $('dlOrto').classList.toggle('on', !!D2.ortho);
+  document.querySelectorAll('.dl-tog').forEach(b=>b.setAttribute('aria-pressed', b.classList.contains('on')?'true':'false'));   // 16/12: acceso o spento detto anche a chi non vede
 }
 if($('dlIso')) $('dlIso').addEventListener('click', ()=>{ D2.iso=!D2.iso; syncLayerUI(); drawDesign2D();
   if(typeof toast==='function') toast(D2.iso?('Isocrone attive — passo '+isoPasso(D2)+' ms: ogni curva unisce i punti che sparano nello stesso istante'):'Isocrone disattivate'); });
@@ -9873,7 +9887,7 @@ if($('dKgTot')) $('dKgTot').addEventListener('change', ()=>{
     applyDesign();
   }
 });
-function setTool(t){ D2.tool=t; D2.selPt=-1; if(t!=='fori' && D2.selMulti.length) D2.selMulti=[]; [['dtFori','fori'],['dtFronte','fronte'],['dtPiede','piede'],['dtTratto','tratto']].forEach(p=>{ const el=$(p[0]); if(el) el.classList.toggle('on',t===p[1]); }); const rb=$('dtReset'); if(rb) rb.textContent='↺ Reset '+(t==='tratto'?'tratti':(t==='piede'?'piede':'fronte')); drawDesign2D(); renderInspector(); syncTrattoUI(); syncSelMultiUI(); }
+function setTool(t){ D2.tool=t; D2.selPt=-1; if(t!=='fori' && D2.selMulti.length) D2.selMulti=[]; [['dtFori','fori'],['dtFronte','fronte'],['dtPiede','piede'],['dtTratto','tratto']].forEach(p=>{ const el=$(p[0]); if(el){ el.classList.toggle('on',t===p[1]); el.setAttribute('aria-pressed', t===p[1]?'true':'false'); } }); const rb=$('dtReset'); if(rb) rb.textContent='↺ Reset '+(t==='tratto'?'tratti':(t==='piede'?'piede':'fronte')); drawDesign2D(); renderInspector(); syncTrattoUI(); syncSelMultiUI(); }
 if($('dtFori')) $('dtFori').onclick=()=>setTool('fori');
 if($('dtFronte')) $('dtFronte').onclick=()=>setTool('fronte');
 if($('dtPiede')) $('dtPiede').onclick=()=>setTool('piede');

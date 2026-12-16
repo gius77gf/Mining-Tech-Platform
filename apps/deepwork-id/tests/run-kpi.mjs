@@ -46125,7 +46125,7 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/const _nellaMic=D2\.micCerchi \? new Set\(foriNellaMic\(H, D2\.kg\)\) : null;/.test(pag), "⛔ la tela chiede gli indici al modulo, sugli stessi fori e la stessa carica della MIC — e solo a bottone acceso");
     ok(/if\(_nellaMic && _nellaMic\.has\(i\)\)\{\n      ctx\.save\(\); ctx\.strokeStyle='#ff8c1d';[^\n]*\n      ctx\.beginPath\(\); ctx\.arc\(cx,cy,17\.5\*rr,0,7\); ctx\.stroke\(\); ctx\.restore\(\); \}/.test(pag), "l'anello è il più largo di tutti (17,5) e segue il raggio del pallino come gli altri");
-    ok(/<button type="button" id="dlMic" class="dl-tog" title="Cerchia i fori dei gruppi che arrivano alla carica massima per ritardo \(MIC\)[^"]*"><i><\/i>MIC<\/button>/.test(pag) && /if\(\$\('dlMic'\)\) \$\('dlMic'\)\.classList\.toggle\('on', !!D2\.micCerchi\);/.test(pag), "il bottone c'è, accanto agli altri livelli di lettura, e mostra se è acceso");
+    ok(/<button type="button" id="dlMic" class="dl-tog" aria-pressed="false" title="Cerchia i fori dei gruppi che arrivano alla carica massima per ritardo \(MIC\)[^"]*"><i><\/i>MIC<\/button>/.test(pag) && /if\(\$\('dlMic'\)\) \$\('dlMic'\)\.classList\.toggle\('on', !!D2\.micCerchi\);/.test(pag), "il bottone c'è, accanto agli altri livelli di lettura, e mostra se è acceso");
     ok(/: \('MIC '\+gnum\(_mm\.mic,1\)\+' kg — niente da cerchiare\. '\+_mm\.chi\)\)\); \}\);/.test(pag) && /\('MIC non calcolabile: '\+_mm\.che\+'\. Niente da cerchiare\.'\)/.test(pag), "⛔ acceso senza niente da cerchiare lo DICE, e dice perché: un livello acceso e vuoto sembrerebbe rotto");
     eq(/micCerchi/.test((() => { const _m = readFileSync(join(HERE, "../../genesi/genesi-data.js"), "utf8").match(/export function istantaneaVolata\([^]*?\n\}/); if (!_m || _m[0].length < 1500) throw new Error("il corpo di istantaneaVolata non si trova: la prova non guarderebbe niente"); return _m[0]; })()), false, "il bottone è un modo di guardare: non entra nella volata salvata");
   });
@@ -50197,6 +50197,22 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes("dal punto segnato ('+cifreFedeli(D2.errColl,1)+' m)") && pag.includes("asse ('+cifreFedeli(D2.dev,1)+'% della lunghezza)")
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
+  });
+  test("⛔ Genesi · ogni comando acceso lo dice anche a chi non vede, e coi colori forzati ha un contorno (16/12)", () => {
+    /* misurato il 16/12 coi colori forzati (il contrasto elevato di Windows): sette famiglie di comandi accese e spente
+       identiche al pixel, e cinque di loro senza nessuno stato dichiarato per un lettore di schermo. Il browser lo prova
+       sui pixel (`genesi-colori-forzati`); qui si sorveglia il sorgente. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const forz = (pag.match(/@media \(forced-colors:active\)\{([\s\S]*?)\n\}/) || [])[1] || "";
+    for (const s of ["#bottomnav button.on", ".btn.on", ".dt-seg button.on", ".dl-tog.on", ".ft-r.sel"])
+      ok(forz.includes(s) && /outline:[23]px solid Highlight/.test(forz), `coi colori forzati «${s}» ha il contorno nel colore «scelto» del sistema`);
+    ok(/b\.classList\.toggle\('on', on\); if\(on\) b\.setAttribute\('aria-current','page'\); else b\.removeAttribute\('aria-current'\);/.test(pag)
+      && /data-scr="home" class="on" aria-current="page"/.test(pag), "la sezione aperta della barra in basso è dichiarata (aria-current), anche all'avvio");
+    ok(/b\.classList\.toggle\('on', k===i\); b\.setAttribute\('aria-pressed', k===i\?'true':'false'\);/.test(pag), "le camere del 3D dicono quale è accesa");
+    ok(/\$\('btnModella'\)\.setAttribute\('aria-pressed', modella\?'true':'false'\)/.test(pag) && /id="btnModella" aria-pressed="false"/.test(pag), "«Modella fronte» dice se è acceso");
+    ok(/el\.setAttribute\('aria-pressed', t===p\[1\]\?'true':'false'\)/.test(pag) && /id="dtFori" class="on" aria-pressed="true"/.test(pag), "gli strumenti della pianta dicono quale è scelto");
+    ok(/document\.querySelectorAll\('\.dl-tog'\)\.forEach\(b=>b\.setAttribute\('aria-pressed', b\.classList\.contains\('on'\)/.test(pag)
+      && (pag.match(/class="dl-tog" aria-pressed="false"/g) || []).length === 7, "i sette livelli della pianta dicono se sono accesi, anche prima del primo disegno");
   });
   test("⛔ Genesi · trascinando un foro o un punto la scheda si rifà quando il gesto si ferma, non a ogni movimento (16/12)", () => {
     /* misurato il 16/12 su 180 fori: la scheda rifatta a ogni movimento (con la stima della precisione di perforazione,
