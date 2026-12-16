@@ -17538,6 +17538,29 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const lwUnPunto = "0\nLWPOLYLINE\n90\n1\n70\n0\n10\n1.0\n20\n1.0\n";
     eq(genesi.dxfLeggi(lwUnPunto).tratti.length, 0, "una LWPOLYLINE con un solo vertice non è un tratto");
   });
+  test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
+    /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
+       nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */
+    const f = (...ent) => ["0","SECTION","2","ENTITIES",...ent,"0","ENDSEC","0","EOF"].join("\n");
+    const rotta = genesi.dxfLeggi(f("0","LINE","10","0","20","0","11","abc","21","5"));
+    eq([rotta.tratti.length, rotta.nonLette, rotta.nNonLette], [0, {"LINE (estremi illeggibili)":1}, 1], "una LINE con un estremo scritto male resta fuori e si conta");
+    eq(genesi.dxfFraseNonLette(rotta.nonLette), "1 linea con un estremo che non si legge", "e la frase la nomina");
+    eq(genesi.dxfLeggi(f("0","LINE","10","0","20","0")).nonLette, {"LINE (estremi illeggibili)":1}, "anche quando l'estremo MANCA");
+    eq(genesi.dxfLeggi(f("0","LINE","10","1","20","1","11","1","21","1")).nNonLette, 0, "la lunghezza zero resta silenziosa: in pianta è un punto, non un dato perso");
+    const lwP = genesi.dxfLeggi(f("0","LWPOLYLINE","90","3","70","0","10","0","20","0","10","x","20","1","10","2","20","0"));
+    eq([lwP.tratti.length, lwP.tratti[0].pts.length, lwP.verticiPersi, lwP.nNonLette], [1, 2, 1, 0], "LWPOLYLINE con un vertice rovinato: entra senza, e il vertice perso si conta");
+    const bil = genesi._dxfBilancioHtml(lwP, "");
+    ok(/1 vertice di polilinea non si legge/.test(bil) && /dritta dove il disegno forse piega/.test(bil), "il bilancio dell'import lo dice, con la conseguenza sulla pianta");
+    const lwT = genesi.dxfLeggi(f("0","LWPOLYLINE","90","2","70","0","10","x","20","0","10","y","20","1"));
+    eq([lwT.tratti.length, lwT.nonLette, lwT.verticiPersi], [0, {"LWPOLYLINE (vertici illeggibili)":1}, 0], "LWPOLYLINE senza due vertici leggibili: resta fuori e si conta (non anche fra i vertici persi)");
+    const pP = genesi.dxfLeggi(f("0","POLYLINE","70","0","0","VERTEX","10","0","20","0","0","VERTEX","10","q","20","0","0","VERTEX","10","3","20","1","0","SEQEND"));
+    eq([pP.tratti[0].pts.length, pP.verticiPersi], [2, 1], "POLYLINE con un VERTEX rovinato: stesso conto");
+    const pT = genesi.dxfLeggi(f("0","POLYLINE","70","0","0","VERTEX","10","q","20","0","0","VERTEX","10","r","20","0","0","SEQEND"));
+    eq(genesi.dxfFraseNonLette(pT.nonLette), "1 polilinea senza due vertici che si leggano", "POLYLINE senza vertici leggibili: la stessa frase della sorella LW");
+    const due = genesi.dxfLeggi(f("0","POLYLINE","70","0","0","VERTEX","10","q","20","0","0","SEQEND","0","LWPOLYLINE","90","1","70","0","10","z","20","0"));
+    eq(genesi.dxfFraseNonLette(due.nonLette), "2 polilinee senza due vertici che si leggano", "le due sorelle si sommano in una frase sola");
+    eq(genesi.dxfLeggi(f("0","POLYLINE","70","0","0","VERTEX","10","1","20","0","0","SEQEND")).nNonLette, 0, "una POLYLINE con un solo vertice SANO resta silenziosa come prima: non ha perso niente");
+  });
 
   test("Genesi · dxfLeggi (26/11): legge il DISEGNO, non il file — e dichiara ciò che lascia fuori", () => {
     /* La prova vera sta in dxf-da-cad.mjs, su 40 file scritti da un altro

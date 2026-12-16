@@ -8642,7 +8642,10 @@ const _DXF_PROFONDITA_BLOCCHI = 8;
 const _DXF_MAX_ESPANSIONI = 20000;
 export function dxfLeggi(testo){
   const st = _dxfStruttura(testo);
-  const esito = { tratti:[], nonLette:{}, nNonLette:0, spazioCarta:0, archiSpezzati:0, blocchiEspansi:0, binario:st.binario, unita:null, ingombro:null };
+  /* `verticiPersi` (16/12): i vertici di una polilinea che non si leggono. La linea entra senza di loro — e chi
+     guarda la pianta lo deve sapere, perché un vertice tolto in mezzo raddrizza un tratto che nel disegno è
+     spezzato. Prima spariva in silenzio, come la LINE con un estremo illeggibile. */
+  const esito = { tratti:[], nonLette:{}, nNonLette:0, spazioCarta:0, archiSpezzati:0, blocchiEspansi:0, verticiPersi:0, binario:st.binario, unita:null, ingombro:null };
   if(st.insunits!=null && _DXF_UNITA[st.insunits]) esito.unita = { codice:st.insunits, nome:_DXF_UNITA[st.insunits].nome, inMetri:_DXF_UNITA[st.insunits].inMetri };
   const nonLetta = (tipo)=>{ esito.nonLette[tipo]=(esito.nonLette[tipo]||0)+1; esito.nNonLette++; };
   let espansioni = 0;
@@ -8659,7 +8662,7 @@ export function dxfLeggi(testo){
         const fv=parseInt(e.campi['70'],10)||0;
         if((fv&128) && !(fv&64)) continue;                         // record-faccia di una mesh: non è un punto
         let p={x:+e.campi['10'], y:+e.campi['20']};
-        if(!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+        if(!Number.isFinite(p.x) || !Number.isFinite(p.y)){ poli.persi++; continue; }
         const bv=+e.campi['42'];
         poli.verts.push({x:p.x, y:p.y, bulge:(poli.piana && Number.isFinite(bv)) ? bv : 0});
         continue;
@@ -8673,8 +8676,9 @@ export function dxfLeggi(testo){
         if(poli && poli.verts.length>=2 && !unPunto){
           const r=_dxfPoliConArchi(poli.verts, poli.chiusa, scala);
           esito.archiSpezzati += r.archi;
+          esito.verticiPersi += poli.persi;
           metti(poli.ocs ? r.pts.map(q=>poli.ocs(q)) : r.pts);
-        }
+        } else if(poli && poli.verts.length<2 && poli.persi) nonLetta('POLYLINE (vertici illeggibili)');
         poli=null; appesa=0; continue;
       }
       if(e.tipo==='ATTRIB' && appesa){
@@ -8688,7 +8692,10 @@ export function dxfLeggi(testo){
       if(String(e.campi['67']||'').trim()==='1'){ esito.spazioCarta++; continue; }
       if(e.tipo==='LINE'){
         const a={x:+e.campi['10'], y:+e.campi['20']}, b={x:+e.campi['11'], y:+e.campi['21']};
-        if([a.x,a.y,b.x,b.y].every(Number.isFinite) && (a.x!==b.x || a.y!==b.y)) metti([a,b]);
+        /* un estremo che non si legge (scritto male o mancante) non è un tratto di lunghezza zero: è una linea
+           del disegno che resta fuori, e si dice (16/12). La lunghezza zero resta silenziosa: in pianta è un punto. */
+        if(![a.x,a.y,b.x,b.y].every(Number.isFinite)) nonLetta('LINE (estremi illeggibili)');
+        else if(a.x!==b.x || a.y!==b.y) metti([a,b]);
       } else if(e.tipo==='POLYLINE'){
         const f=parseInt(e.campi['70'],10)||0;
         /* 16 = maglia di poligoni, 64 = mesh a facce (il TIN di un rilievo):
@@ -8696,7 +8703,7 @@ export function dxfLeggi(testo){
            Unirli in fila disegnerebbe uno scarabocchio che nel file non c'è. */
         if(f&(16|64)){ nonLetta('POLYLINE (superficie)'); continue; }
         /* 8 = polilinea 3D: i suoi vertici sono già nel mondo e la curvatura non ha senso */
-        poli={ verts:[], chiusa:!!(f&1), piana:!(f&8), ocs:(f&8)?null:_dxfOcs(e.campi, e.campi['30']) };
+        poli={ verts:[], persi:0, chiusa:!!(f&1), piana:!(f&8), ocs:(f&8)?null:_dxfOcs(e.campi, e.campi['30']) };
       } else if(e.tipo==='LWPOLYLINE'){
         /* ⛔ 19/09, dal quarto giro di deep-pass QA: LWPOLYLINE è l'entità
            polilinea di DEFAULT scritta da AutoCAD (dal R14/1997), LibreCAD e
@@ -8706,9 +8713,12 @@ export function dxfLeggi(testo){
            LINE o POLYLINE leggibili": falso, il file la geometria ce l'aveva. */
         const f=parseInt(e.campi['70'],10)||0, chiusa=!!(f&1), ocs=_dxfOcs(e.campi, e.campi['38']);
         const buoni=e.verts.filter(p=>Number.isFinite(p.x) && Number.isFinite(p.y));
+        const persi=e.verts.length-buoni.length;
+        if(buoni.length<2 && persi) nonLetta('LWPOLYLINE (vertici illeggibili)');
         if(buoni.length>=2){
           const r=_dxfPoliConArchi(buoni, chiusa, scala);
           esito.archiSpezzati += r.archi;
+          esito.verticiPersi += persi;
           metti(ocs ? r.pts.map(q=>ocs(q)) : r.pts);
         }
       } else if(e.tipo==='ARC' || e.tipo==='CIRCLE'){
@@ -8800,7 +8810,10 @@ const _DXF_NOMI = {
   POINT:['punto','punti'], HATCH:['retino','retini'], DIMENSION:['quota','quote'], '3DFACE':['faccia 3D','facce 3D'],
   SOLID:['campitura','campiture'], 'POLYLINE (superficie)':['superficie a maglia','superfici a maglia'],
   'SPLINE (punti di adattamento)':['spline definita solo dai punti di adattamento','spline definite solo dai punti di adattamento'],
-  ATTRIB:['testo','testi'], ATTDEF:['testo','testi'], 'INSERT (riferimento esterno)':['riferimento a un altro file','riferimenti ad altri file']
+  ATTRIB:['testo','testi'], ATTDEF:['testo','testi'], 'INSERT (riferimento esterno)':['riferimento a un altro file','riferimenti ad altri file'],
+  'LINE (estremi illeggibili)':['linea con un estremo che non si legge','linee con un estremo che non si legge'],
+  'LWPOLYLINE (vertici illeggibili)':['polilinea senza due vertici che si leggano','polilinee senza due vertici che si leggano'],
+  'POLYLINE (vertici illeggibili)':['polilinea senza due vertici che si leggano','polilinee senza due vertici che si leggano']
 };
 /* 26/11 — il bilancio dell'import DXF: quanto è grande ciò che è entrato, in che unità il file DICE di essere,
    e che cosa è rimasto fuori. Le unità non si convertono da sole (la ragione è sopra `dxfLeggi`): si prepara il
@@ -8813,6 +8826,7 @@ export function _dxfBilancioHtml(letto, fuori){
   /* la spline scritta coi soli punti di adattamento non ha la sua curva nel
      file: dirlo non basta, serve la strada per farla entrare */
   if(letto.nonLette && letto.nonLette['SPLINE (punti di adattamento)']) righe.push('Una spline definita solo dai punti di adattamento non porta nel file la sua curva (ogni programma la ridisegna a modo suo): per farla entrare, nel CAD convertila in polilinea prima di esportare.');
+  if(letto.verticiPersi) righe.push(_ricPlur(letto.verticiPersi,'vertice di polilinea non si legge: la linea è entrata senza quel punto, quindi lì è dritta dove il disegno forse piega','vertici di polilinea non si leggono: le linee sono entrate senza quei punti, quindi lì sono dritte dove il disegno forse piega')+'.');
   if(letto.spazioCarta) righe.push(_ricPlur(letto.spazioCarta,'entità del foglio di stampa (cartiglio) lasciata fuori','entità del foglio di stampa (cartiglio) lasciate fuori')+'.');
   /* dal 26/11 archi, cerchi, ellissi e spline ENTRANO (prima un tratto ad arco
      entrava come corda dritta): come spezzate, e lo si dice con lo scarto
