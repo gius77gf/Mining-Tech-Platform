@@ -17582,6 +17582,14 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/_strettiXml\.push\(\.\.\.fraseCampiXmlIlleggibili\(\[/.test(pag) && /testo:_t\(plan,'MeshBurden'\), usato:D2\.B/.test(pag), "e la pagina le mette fra le note del messaggio dell'import XML");
   });
+  test("⛔ Genesi · volata JSON: anche la carica e la profondità DI PROGETTO scritte ma illeggibili si dicono (16/12)", () => {
+    /* Illeggibili, si ripiegava in silenzio sulla media dei fori (`valoreProgettoDaFile`). Il banco
+       `genesi-import-rovinato` lo misura nella pagina; qui la guardia che gira sempre. */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const lista = (pag.match(/const _illeggibili=campiIllegibili\(\[([\s\S]*?)\]\)/) || [, ""])[1];
+    ok(/\{nome:'la carica di progetto',grezzo:def\.carica_kg,unita:'kg',usato:P\.kg/.test(lista) && /\{nome:'la profondità di progetto',grezzo:def\.profondita_m,unita:'m',usato:P\.prof/.test(lista), "le due voci del progetto sono nell'elenco dei campi illeggibili");
+    eq(genesi.campiIllegibili([{ nome: "la carica di progetto", grezzo: "tanta", unita: "kg" }, { nome: "la profondità di progetto", grezzo: "12,5", unita: "m" }]).map((c) => c.nome), ["la carica di progetto"], "e l'elenco prende quella illeggibile, non quella scritta all'italiana");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */

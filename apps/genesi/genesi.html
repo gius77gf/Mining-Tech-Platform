@@ -4700,7 +4700,9 @@ $('fileIn').onchange = async e=>{
     /* 16/12: e un valore SCRITTO ma illeggibile si dice anch'esso: resta quello di prima, ma chi importa lo sa */
     const _illeggibili=campiIllegibili([{nome:'la spalla',grezzo:geom.spalla_m,unita:'m',usato:SPALLA,u:'m',d:2},{nome:"l'interasse",grezzo:geom.interasse_m,unita:'m',usato:INTERASSE,u:'m',d:2},
       {nome:'il borraggio',grezzo:geom.borraggio_m,unita:'m',usato:D2.stem,u:'m',d:1},{nome:"l'inclinazione",grezzo:geom.inclinazione_gradi,unita:'°',usato:D2.incl,u:'°',d:1},
-      {nome:'il diametro',grezzo:def.diametro_mm,unita:'mm',usato:P.diam,u:'mm',d:0}])
+      {nome:'il diametro',grezzo:def.diametro_mm,unita:'mm',usato:P.diam,u:'mm',d:0},
+      /* 16/12: anche i due valori del PROGETTO (`default`): illeggibili, si ripiegava in silenzio sulla media dei fori */
+      {nome:'la carica di progetto',grezzo:def.carica_kg,unita:'kg',usato:P.kg,u:'kg',d:1},{nome:'la profondità di progetto',grezzo:def.profondita_m,unita:'m',usato:P.prof,u:'m',d:1}])
       .map(c=>c.nome+' del file («'+String(c.grezzo).slice(0,20)+'») non si legge'+(Number.isFinite(c.usato)?': resta '+gnum(c.usato,c.d)+(c.u==='°'?'':'\u00a0')+c.u:''));
     const _stretti=[['la carica',_dKg.valore,P.kg,'kg',1],['la profondità',_dProf.valore,P.prof,'m',1],
       ['la spalla',numeroDiFile(geom.spalla_m,'m'),SPALLA,'m',2],["l'interasse",numeroDiFile(geom.interasse_m,'m'),INTERASSE,'m',2],

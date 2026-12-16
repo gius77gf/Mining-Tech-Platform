@@ -101,6 +101,9 @@ else {
   dice(JSON.stringify(xRotta.h) === JSON.stringify([8, 9, 10]), `e le profondità restano nell'ordine del file (${JSON.stringify(xRotta.h)}; il codice di prima dava [9, 8, 10])`, JSON.stringify(xRotta.h));
   const spalla = await importa("spalla-a-parole", muta((v) => { v.geometria.spalla_m = "tre"; }));
   dice(/la spalla del file \(«tre»\) non si legge: resta [\d,]+\s?m/.test(spalla.msg), `⛔ con la spalla «tre», il messaggio dice che non si legge e che resta quella di prima`, spalla.msg);
+  /* 16/12, seconda passata: anche i due valori del PROGETTO (`default`) — illeggibili, si ripiegava in silenzio sulla media dei fori */
+  const kgProg = await importa("carica-di-progetto-a-parole", muta((v) => { v.default = { ...(v.default || {}), carica_kg: "tanta" }; }));
+  dice(/la carica di progetto del file \(«tanta»\) non si legge: resta [\d,]+\s?kg/.test(kgProg.msg), `⛔ con la carica di progetto «tanta», il messaggio lo dice e dice quella che resta`, kgProg.msg);
   const vuota = await importa("spalla-vuota", muta((v) => { v.geometria.spalla_m = ""; }));
   dice(/Volata importata/.test(vuota.msg) && !/non si legge/.test(vuota.msg), `con la spalla vuota non dice niente: un campo assente non è illeggibile`, vuota.msg);
   const prof = await importa("profilo-rotto", muta((v) => { v.fronte.profilo = [{ x: 0, y: 0 }, { x: 10, y: "su" }, { x: 20, y: 2 }, { x: "qui", y: 1 }, { x: 42, y: 0 }]; }));
@@ -111,14 +114,14 @@ else {
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 8;
+const ATTESE = 9;
 console.log(`\nRisultato import di file rovinati in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* cadono le frasi (posizione, spalla, profilo in parte e tutto); l'ordine delle profondità resta giusto (lo decide il modulo, non la frase) */
-  const buona = colpiti.size === DIFETTI.length && ko === 4 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: con le frasi tolte cadono le quattro righe che le pretendono ✔" : `✗ CONTROPROVA FALLITA: attesi 4 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 5 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: con le frasi tolte cadono le cinque righe che le pretendono ✔" : `✗ CONTROPROVA FALLITA: attesi 5 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
