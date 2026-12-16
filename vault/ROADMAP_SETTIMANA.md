@@ -5056,6 +5056,10 @@
   nuvola arriva lo stesso, il blocco lungo torna). ⚠️ La prima stesura del banco misurava un blocco da 3,2 s in tutt'e
   due i casi: era Playwright, che passando il file come dati lo ricostruisce nella pagina (`atob` di 50 MB) — trovato
   col profilo; ora il file si passa da disco.*
+  ⏱️ *E mentre legge il visore dice quanto è grande il file («Lettura di un file da 30,1 MB…», sopra i 5 MB): con la
+  pagina viva chi aspetta vede perché ci vuole tempo. Una prova in più nello stesso banco. Lo sparo 3D con 180 fori
+  portati dal progetto: il nostro JavaScript resta piccolo (0,3 s su 6 s), il resto è grafica, che qui è simulata in
+  software e non si può giudicare.*
   ⏱️ *Stesso giorno, il PLY scritto in testo: stessa forma (l'elenco di tutte le righe), 5 milioni di vertici morivano
   sotto i 500 MB; ora legge con 250 e 2,7 volte più in fretta (0,7 s contro 1,9), identico su 58 casi compresi i file
   scritti da `plyfile`. PLY binario e LAS erano già a posto: sanno dall'intestazione quanti punti ci sono e tengono solo

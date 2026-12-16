@@ -91,12 +91,15 @@ await pg.evaluate(() => { window.__lunghi = []; });
    blocco — 3,2 s, misurato col profilo — è suo, non di Genesi: copriva la differenza fra le due letture. */
 const FILE = join(tmpdir(), `genesi-visore-lettore-${process.pid}.xyz`); writeFileSync(FILE, TESTO);
 await pg.setInputFiles("#file", FILE);
+const mentre = (await info()).info;
 const fine = await attendi((x) => !/Lettura/.test(x.info) && (x.info.length > 0 || x.err.length > 0));
 const lunghi = await pg.evaluate(() => window.__lunghi.slice());
 const massimo = Math.max(0, ...lunghi);
 const numeri = (fine.info.match(/[\d.]+/g) || []).map((x) => +x.replace(/\./g, ""));
 console.log(`  [misura] ${N} punti · lettura in node ${Math.round(tNode)} ms · blocco più lungo della pagina ${Math.round(massimo)} ms (${lunghi.length} blocchi)`);
 dice(!fine.err && numeri.includes(rif.count) && numeri.includes(rif.total), `la nuvola arriva come la legge node: ${rif.count} punti mostrati di ${rif.total}`, fine.info.slice(0, 200) + " " + fine.err);
+const MB = Buffer.byteLength(TESTO) / 1048576;
+dice(/^Lettura di un file da [\d,]+ MB…$/.test(mentre) && Math.abs(+mentre.match(/([\d,]+) MB/)[1].replace(",", ".") - MB) < 0.06, `mentre legge dice quanto è grande il file («${mentre}», il file è ${MB.toFixed(1)} MB)`, mentre);
 dice(massimo < tNode / 3, `⛔ durante la lettura la pagina non resta ferma: il blocco più lungo (${Math.round(massimo)} ms) è sotto un terzo della lettura (${Math.round(tNode)} ms)`, massimo);
 await pg.setInputFiles("#file", { name: "vuota.xyz", mimeType: "text/plain", buffer: Buffer.from("# niente\nsolo testo\n") });
 const vuota = await attendi((x) => x.err.length > 0, 15000);

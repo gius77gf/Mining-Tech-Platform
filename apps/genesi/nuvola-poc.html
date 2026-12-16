@@ -199,7 +199,10 @@ $('export').addEventListener('click', exportCrop);
 function clearObj(){ if(obj){ scene.remove(obj); obj.traverse&&obj.traverse(o=>{ o.geometry&&o.geometry.dispose(); }); if(obj.geometry)obj.geometry.dispose(); obj=null; } mats=[]; }
 
 async function loadFile(f){
-  $('err').textContent=''; $('info').textContent='Lettura…'; $('crop').style.display='none';
+  /* 16/12 — con un file grande la lettura dura secondi (decine sul telefono): si dice quanto è grande, così chi aspetta
+     sa perché. Sotto i 5 MB resta «Lettura…», che dura un attimo. */
+  const _mb=(f && f.size>0) ? f.size/1048576 : 0;
+  $('err').textContent=''; $('info').textContent=_mb>=5 ? 'Lettura di un file da '+gnum(_mb, _mb<100?1:0)+' MB…' : 'Lettura…'; $('crop').style.display='none';
   try{
     const name=(f.name||'').toLowerCase();
     if(name.endsWith('.obj')){ const txt=await f.text();
