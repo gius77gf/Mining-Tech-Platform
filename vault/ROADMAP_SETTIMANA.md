@@ -5049,6 +5049,13 @@
   La stessa domanda sulla scena 3D della pagina: lì il riposo c'era già (`aRiposo`, dopo 2 s senza input un ridisegno
   ogni 150 ms). Letto dai contatori della pagina (`__genesi.disegno`): 20 ridisegni in 3 s a riposo contro ~35 giri al
   secondo del ciclo, ognuno da ~224 chiamate perché la scena è ricca. Niente da cambiare.
+- [x] **Genesi — il peso del primo avvio, misurato, e una scelta di NON cambiare** *(16/12)*
+  Aprendo la Home: 24 file, **3,3 MB non compressi**; in rete (gzip) circa un megabyte — three.js 250 kB, la pagina 296,
+  il modulo 236. Caricare il 3D solo quando serve vorrebbe dire riorganizzare l'avvio (la scena si costruisce subito).
+  I due lettori di file 3D (GLTF e OBJ, ~30 kB compressi) si potrebbero caricare al momento, ma **non si fa**: il service
+  worker tiene in copia quello che la pagina carica, e un lettore caricato al bisogno, in cava senza segnale, non ci
+  sarebbe — importare un fronte fallirebbe. Per un'app che deve lavorare senza rete, 30 kB non valgono quel rischio.
+  E niente timer ricorrenti (`setInterval` o `setTimeout` che si richiama): con la pagina nascosta non gira niente.
 - [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
   Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
   (`display:inline-flex`) batteva l'attributo. Censito su nove schermate: unico caso. Cura: `[hidden]{display:none!important}`.
