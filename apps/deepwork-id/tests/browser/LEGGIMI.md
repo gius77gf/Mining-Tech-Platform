@@ -1210,3 +1210,23 @@ figli; a mano si fa così:
     env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy node conti-frasi.mjs
 
 Misurato: con le variabili i dati arrivano dopo 12.680 ms, senza dopo 260.
+
+## Tre trappole delle misure di prestazioni e memoria *(16/12)*
+
+Pagate tutte e tre in un giorno scrivendo `genesi-visore-lettore`, `genesi-memoria-3d` e `genesi-trascina-grande`.
+
+1. **`performance.memory` non è una misura.** Chromium, senza un'opzione apposita, lo restituisce approssimato e
+   aggiornato di rado: in una sonda è rimasto fermo a 19,3 MB per sessanta ricostruzioni della scena, in un'altra è
+   oscillato di 27 MB fra due giri identici. La memoria del programma si legge dal protocollo di debug, dopo una
+   raccolta forzata: `HeapProfiler.collectGarbage` (due volte) e poi `Runtime.getHeapUsage`. Nodi e ascoltatori:
+   `Memory.getDOMCounters`. La memoria della scheda grafica non la dice nessuno: si avvolgono `createBuffer` /
+   `deleteBuffer` (e texture, programmi) di WebGL in `addInitScript` e si contano i vivi.
+2. **`setInputFiles` con un file passato come DATI lo ricostruisce dentro la pagina** (`atob` di tutto il contenuto):
+   con 50 MB è un blocco di 3,2 s che appartiene a Playwright, non al prodotto, e copre qualunque differenza si stia
+   misurando. Per misurare tempi o blocchi della pagina il file si scrive su disco e si passa il **percorso**.
+3. **Scegliere di nuovo lo stesso file non fa partire niente**: il campo non cambia, l'evento `change` non arriva, e il
+   banco misura la cosa caricata prima. Una seconda lettura vuole una copia col suo nome.
+
+E una quarta, che non è dello strumento ma va ricordata scrivendo la controprova: **se una correzione sta in due posti,
+il difetto va rimesso in tutti e due** — togliendolo da uno solo, l'altro tiene chiusa la perdita e la controprova
+cade per un motivo diverso da quello che crede (o non cade affatto).
