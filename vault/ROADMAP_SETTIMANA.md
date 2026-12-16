@@ -5046,6 +5046,9 @@
   fotogrammi (un fotogramma da fermi non si può contare); la controprova rimette il ciclo continuo e cade.
   ⚠️ La prima stesura della sonda trascinava dove c'è il pannello: tre trascinamenti, tre immagini identiche, in TUTTE e
   due le versioni. Il punto di partenza adesso lo sceglie `elementFromPoint`.
+  La stessa domanda sulla scena 3D della pagina: lì il riposo c'era già (`aRiposo`, dopo 2 s senza input un ridisegno
+  ogni 150 ms). Letto dai contatori della pagina (`__genesi.disegno`): 20 ridisegni in 3 s a riposo contro ~35 giri al
+  secondo del ciclo, ognuno da ~224 chiamate perché la scena è ricca. Niente da cambiare.
 - [x] **Genesi — «Porta nell'organizzazione» si vedeva anche sul dispositivo** *(16/12)*
   Visto nello scatto del bottone nuovo. `hidden` vero, `display:flex`: la regola dei 44 px dei bottoni della Home
   (`display:inline-flex`) batteva l'attributo. Censito su nove schermate: unico caso. Cura: `[hidden]{display:none!important}`.
