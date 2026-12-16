@@ -6048,8 +6048,14 @@ function sitoImportaConferma(){
     +(scartate?' · '+(scartate===1?'1 riga non valida':scartate+' righe non valide'):'')
     +(nonScattate?' · '+(nonScattate===1?'1 lettura sotto la soglia dello strumento (non entra nella legge: non c’è una PPV da usare)':nonScattate+' letture sotto la soglia dello strumento (non entrano nella legge: non c’è una PPV da usare)'):'')
     +(senzaData?' · '+(senzaData===1?'1 senza una data leggibile (resta senza data)':senzaData+' senza una data leggibile (restano senza data)'):''));
+  const _msgSito=($('toast')&&$('toast').textContent)||'';   // il testo appena scritto, prima che altro lo cambi
   if(typeof draw2D==="function") draw2D();
   sitoRender();
+  /* ⛔ 16/12 — IL RESOCONTO RESTA NELLA FINESTRA quando ha qualcosa da dire oltre al conto (doppioni, righe non valide,
+     letture sotto soglia, date illeggibili): fino a 230 caratteri in un toast da 4,2 secondi. Come il consuntivo di
+     Campo nella sua finestra, sta in cima finché la finestra non si ridisegna. */
+  { const _b=$('sitoBody'); if(_b && / · /.test(_msgSito)) _b.insertAdjacentHTML('afterbegin','<div class="ricamp-warn" id="sito-import-esito" style="margin:0 0 12px"><b>Ultimo import</b><br>'
+      +_rEsc(_msgSito).replace(/ · /g,'<br>')+'</div>'); }
 }
 
 if($('sitoOpen')) $('sitoOpen').onclick=()=>{ _sitoCsv=null; sitoRender(); $('sitoModal').style.display='flex'; };

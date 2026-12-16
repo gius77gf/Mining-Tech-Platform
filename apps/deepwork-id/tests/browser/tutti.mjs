@@ -672,6 +672,8 @@ const BANCHI = [
   ['campi illeggibili del piano XML · controprova', 'genesi-xml-campi-illeggibili.mjs', ['--controprova'], true],
   ['il resoconto dell\'import XML con gli avvisi resta sotto il bottone', 'genesi-xml-resoconto.mjs', []],
   ['resoconto dell\'import XML · controprova', 'genesi-xml-resoconto.mjs', ['--controprova'], true],
+  ['il resoconto dell\'import dei referti resta nella finestra della legge di sito', 'genesi-sito-resoconto.mjs', []],
+  ['resoconto dell\'import dei referti · controprova', 'genesi-sito-resoconto.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],

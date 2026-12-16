@@ -17610,6 +17610,12 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/if\(_b\) _b\.innerHTML = \/⚠\/\.test\(_m\) \?/.test(pag) && /\+_rEsc\(_m\)\.replace\(\/ — \/g,'<br>'\)/.test(pag), "e lo riempie solo quando il messaggio porta un avviso, col testo neutralizzato");
     ok(/toast\('Import XML fallito: '\+err\.message\);\s*\/\*[^*]*\*\/\s*if\(\$\('d2-xml-import-esito'\)\) \$\('d2-xml-import-esito'\)\.innerHTML='';/.test(pag), "un import fallito svuota il resoconto di prima");
   });
+  test("⛔ Genesi · il resoconto dell'import dei referti resta nella finestra della legge di sito (16/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/const _msgSito=\(\$\('toast'\)&&\$\('toast'\)\.textContent\)\|\|'';/.test(pag), "il testo del messaggio si prende subito dopo averlo scritto");
+    ok(/\{ const _b=\$\('sitoBody'\); if\(_b && \/ · \/\.test\(_msgSito\)\) _b\.insertAdjacentHTML\('afterbegin','<div class="ricamp-warn" id="sito-import-esito"/.test(pag) && /\+_rEsc\(_msgSito\)\.replace\(\/ · \/g,'<br>'\)/.test(pag),
+      "e resta in cima alla finestra, solo quando c'è qualcosa oltre al conto, col testo neutralizzato");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */
