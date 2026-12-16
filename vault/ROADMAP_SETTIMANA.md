@@ -5054,6 +5054,13 @@
   (5 prove, controprova che rimette il difetto nei DUE posti: in uno solo l'altro basta a tenerla chiusa).
   ⚠️ *Lo strumento: `performance.memory` di Chromium senza un'opzione apposita è approssimato e aggiornato di rado —
   fermo a 19,3 MB in una sonda, ballerino di 27 MB in un'altra. Si legge dal protocollo di debug dopo una raccolta.*
+- [x] **Genesi — decisione 105 scritta: Genesi non segue il tema chiaro o «sole» dell'ecosistema** *(16/12)*
+  Il tema si sceglie una volta e vale per tutte le pagine (`shared/dw-tema.js`): lo caricano sei app su sei, e il
+  core ha i suoi due temi; Genesi no, quindi chi in cava ha acceso il sole nel core trova Genesi scura. Non fatto di
+  iniziativa: 397 colori scritti nella pagina per il fondo scuro, più la scena 3D — è una scelta di prodotto, con tre
+  strade e una consigliata (tema chiaro e sole sulle schermate di lavoro, scena 3D com'è).
+  ✅ Misurato e a posto nello stesso giro: un valore illeggibile in un campo numerico del 2D torna quello di prima
+  e un avviso dice perché; nessun bottone con la freccia senza il suo stato sui tre schermi.
 - [x] **Genesi — le sezioni a fisarmonica dicono se sono aperte, e la barra in basso ha un nome** *(16/12)*
   Navigando come un lettore di schermo: le otto sezioni a fisarmonica del Progetto 2D (Geometria, Carica, Roccia…)
   dicevano «aperta/chiusa» solo con la freccia ruotata — tranne la tabella dei fori. Ora `aria-expanded` segue lo
