@@ -5040,6 +5040,9 @@
   di qualità (2 MB su novanta): annotato, non toccato, perché la qualità si cambia una volta ogni tanto.*
   ⏱️ *Tabella dei fori con 180 righe (900 campi): ogni valore confermato in una cella costa ~0,4 s su un telefono
   simulato (la scheda si rifà). Una volta per valore, non a ogni tasto: annotato.*
+  ⏱️ *Nitidezza sui telefoni: la pianta ha una tela fissa di 960 punti di larghezza; sui telefoni sono 2,6 punti per
+  pixel (lo schermo ne ha 2,75–3), nitida; su un computer con schermo ad alta densità 1,7 su 2, appena morbida. Il 3D è
+  limitato a 2, come d'uso. Lasciato: legarla alla densità vorrebbe rifare i conti di tutte le misure sulla pianta.*
 - [x] **Genesi — la scena 3D perdeva tre buffer della scheda grafica a ogni ricostruzione** *(16/12)*
   Famiglia nuova: le perdite di memoria. Contando i buffer, le texture e i programmi VIVI sulla scheda grafica (si
   avvolgono `createBuffer`/`deleteBuffer` di WebGL) mentre la scena si ricostruisce: **tre buffer in più a ogni
