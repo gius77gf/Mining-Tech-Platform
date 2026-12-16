@@ -5587,6 +5587,11 @@ if($('riconCampoFile')) $('riconCampoFile').onchange=async(e)=>{
   }
   _ricCampo=_riconRiassuntoCampo(p, file.name); _ricRighe=p.righe;
   riconRender();
+  /* 16/12 — la carica scritta ma illeggibile («24 kg») non è «nessuna carica registrata»: lo dice il riquadro, e qui il messaggio */
+  if(!_ricCampo.foriReg && (_ricCampo.realiIlleggibili||[]).length){
+    toast('File letto ('+_ricPlur(_ricCampo.foriTot,'foro','fori')+'), ma la carica reale è scritta in un modo che non si legge come chili (per esempio «'+_ricCampo.esempioIlleggibile+'»)');
+    return;
+  }
   toast(_ricCampo.foriReg
     ? 'Consuntivo importato: '+_ricPlur(_ricCampo.foriReg,'foro','fori')+', '+_ricKg(_ricCampo.kgReale)+' kg reali'
     : 'File letto ('+_ricPlur(_ricCampo.foriTot,'foro','fori')+'), ma nessuna carica reale è registrata dentro');

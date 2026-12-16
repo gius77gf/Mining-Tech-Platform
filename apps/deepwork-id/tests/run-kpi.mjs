@@ -17548,6 +17548,25 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/if\(ext==='obj'\)\{ const s=fronteDaOBJ\(reader\.result\); loadFrontMeshObject\(s\.gruppo, s\); \}/.test(pag), "il bottone «Fronte 3D» passa di lì");
     ok(/sulla geometria vera'\) \+ _notaScarti\);/.test(pag) && /fuori da 5–20 m e portate al limite[^;]*\+_notaScarti\); return; \}/.test(pag), "e la frase d'esito dice i vertici rovinati, anche quando avvisa delle quote al limite");
   });
+  test("⛔ Genesi · consuntivo da Campo: una carica reale SCRITTA ma illeggibile non è una carica NON registrata (16/12)", () => {
+    /* «25 kg», un negativo: diventavano null come la cella vuota, e su un file scritto tutto così la pagina diceva
+       «nessuna carica reale è registrata dentro» — falso, il fochino le aveva scritte. */
+    const strip = (h) => h.replace(/<[^>]+>/g, "");
+    const T = "data;turno;foro;carica_prog_kg;carica_reale_kg\n";
+    const H = (t) => genesi.riconCampoHtml(genesi._riconRiassuntoCampo(genesi._riconParseCampo(T + t), "x.csv"), false, () => null, () => []);
+    const p = genesi._riconParseCampo(T + "2026-12-01;A;1;25;24,5\n2026-12-01;A;2;25;25 kg\n2026-12-01;A;3;25;-3\n2026-12-01;A;4;25;\n");
+    eq([p.righe.map((r) => r.reale), p.realiIlleggibili, p.esempioIlleggibile, p.scartate], [[24.5, null, null, null], [2, 3], "25 kg", 0], "le due scritte male si contano coi loro fori; la vuota no");
+    const r = genesi._riconRiassuntoCampo(p, "x.csv");
+    eq([r.foriReg, r.realiIlleggibili], [1, [2, 3]], "il riassunto le porta avanti");
+    ok(/2 fori hanno la carica reale scritta ma illeggibile \(fori 2, 3; scritto «25 kg»\): sono contati fra quelli senza carica reale\./.test(strip(H("2026-12-01;A;1;25;24,5\n2026-12-01;A;2;25;25 kg\n2026-12-01;A;3;25;-3\n2026-12-01;A;4;25;\n"))), "il riquadro lo dice, coi fori");
+    const tutte = H("2026-12-01;A;1;25;24 kg\n2026-12-01;A;2;25;25 kg\n");
+    ok(!/nessun foro ha la carica reale/.test(tutte) && /La carica reale nel file <b>è scritta ma non si legge<\/b>/.test(tutte), "tutte scritte male: NON dice «è il piano appena importato, non ancora caricato»");
+    const vuote = H("2026-12-01;A;1;25;\n");
+    ok(/nessun foro ha la carica reale/.test(vuote) && !/scritta ma/.test(vuote), "tutte vuote: la frase di prima, giusta");
+    ok(!/scritto «/.test(H("2026-12-01;A;1;25;<b>x\n").replace(/scritto «&lt;b&gt;x»/, "")), "e quello che è scritto nel file entra nel riquadro con i caratteri neutralizzati");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/if\(!_ricCampo\.foriReg && \(_ricCampo\.realiIlleggibili\|\|\[\]\)\.length\)\{\s*toast\('File letto \('\+_ricPlur\(_ricCampo\.foriTot,'foro','fori'\)\+'\), ma la carica reale è scritta in un modo che non si legge come chili \(per esempio «'\+_ricCampo\.esempioIlleggibile\+'»\)'\);\s*return;/.test(pag), "e il messaggio dopo l'import non dice «nessuna carica reale è registrata» quando c'è ma non si legge");
+  });
   test("Genesi · dxfLeggi (16/12): una LINE con un estremo che non si legge e i vertici rovinati di una polilinea si DICHIARANO", () => {
     /* Prima sparivano in silenzio: `tratti:[]`, `nonLette:{}`, e la pagina diceva «Nessun tratto trovato» senza
        nominare niente — oppure importava la polilinea senza il vertice rovinato, dritta dove il disegno piega. */

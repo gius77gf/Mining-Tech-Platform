@@ -817,6 +817,10 @@ export function _riconParseCampo(testo){
       ? 'Nel file c’è la carica di progetto ma non la colonna «carica_reale_kg»: questo è il PIANO di carico, non il consuntivo. In Campo, dopo aver registrato le cariche, premi «Esporta consuntivo (CSV)».'
       : 'Non trovo la colonna «carica_reale_kg»: questo non sembra il consuntivo di carico di Campo.' };
   if(!dati.length) return { errore:'Il file ha solo l’intestazione: dentro non c’è nessun foro.' };
+  /* ⛔ 16/12 — UNA CARICA REALE SCRITTA MA ILLEGGIBILE NON È UNA CARICA NON REGISTRATA. «25 kg», «25,5kg», un negativo:
+     diventavano null come la cella vuota, e su un file scritto tutto così la pagina diceva «nessuna carica reale è
+     registrata dentro» — falso, il fochino le aveva scritte. Si contano a parte, coi fori e il primo esempio. */
+  const realiIlleggibili=[]; let esempioIlleggibile='';
   const righe=[]; let scartate=0;
   for(const r of dati){
     const c=r;
@@ -824,6 +828,7 @@ export function _riconParseCampo(testo){
     if(!(foro>0)||!(prog>0)){ scartate++; continue; }
     const grezzo = iReale>=0 ? String(c[iReale]==null?'':c[iReale]).trim() : '';
     const reale = grezzo === '' ? null : numIt(grezzo);
+    if(grezzo !== '' && !(reale!=null && isFinite(reale) && reale>=0)){ realiIlleggibili.push(foro); if(!esempioIlleggibile) esempioIlleggibile=grezzo.slice(0,24); }
     /* «sparato»/«misfire» sono i due valori dichiarati; qualunque altra
        cosa scritta nella colonna (un refuso, un valore vecchio) non si
        spaccia per uno dei due — resta '' come una cella vuota, perché un
@@ -838,7 +843,7 @@ export function _riconParseCampo(testo){
   }
   if(!righe.length) return { errore:'Nessuna riga leggibile: servono almeno il numero del foro e la carica di progetto in chili'
     +(scartate?' (ho scartato '+scartate+(scartate===1?' riga':' righe')+').':'.') };
-  return { righe, scartate, colonneDaNome:haIntestazione, colonnaEsito: iEsito>=0 };
+  return { righe, scartate, colonneDaNome:haIntestazione, colonnaEsito: iEsito>=0, realiIlleggibili, esempioIlleggibile };
 }
 
 /* IL CONFRONTO FORO PER FORO (05/09) — quello che fino a oggi NON c'era:
@@ -1089,7 +1094,10 @@ export function riconCampoHtml(campo, live, kpiDi, foriDi){
       +_ricKg(c.peggio.reale)+' kg caricati sui '+_ricKg(c.peggio.prog)+' previsti, '
       +_ricKg(Math.abs(c.peggio.diff))+' kg '+(c.peggio.diff>0?'in più':'in meno')+'.</div>';
   const avvisi=[];
-  if(!c.foriReg) avvisi.push('Nel file <b>nessun foro ha la carica reale</b>: è il piano appena importato in Campo, non ancora caricato. I chili reali qui restano a zero finché il fochino non li registra.');
+  const _ill=(c.realiIlleggibili||[]).length, _illFori=_ill ? ' ('+(_ill===1?'foro ':'fori ')+c.realiIlleggibili.slice(0,6).join(', ')+(_ill>6?'…':'')+'; scritto «'+_rEsc(c.esempioIlleggibile)+'»)' : '';
+  if(!c.foriReg && _ill) avvisi.push('La carica reale nel file <b>è scritta ma non si legge</b> come un numero di chili'+_illFori+': i chili reali restano vuoti. Riesporta il consuntivo da Campo, o scrivi solo il numero (per esempio «24,5»).');
+  else if(!c.foriReg) avvisi.push('Nel file <b>nessun foro ha la carica reale</b>: è il piano appena importato in Campo, non ancora caricato. I chili reali qui restano a zero finché il fochino non li registra.');
+  else if(_ill) avvisi.push(_ricPlur(_ill,'foro ha','fori hanno')+' la carica reale <b>scritta ma illeggibile</b>'+_illFori+': '+(_ill===1?'è contato':'sono contati')+' fra quelli senza carica reale.');
   if(c.foriReg&&c.foriReg<c.foriTot) avvisi.push('Attenzione: '+_ricPlur(c.foriTot-c.foriReg,'foro','fori')+' su '+c.foriTot+' non '+(c.foriTot-c.foriReg===1?'ha':'hanno')+' la carica reale. I totali qui sopra contano <b>solo i fori registrati</b>, non l’intera volata.');
   if(c.scartate) avvisi.push('Ho saltato <b>'+_ricPlur(c.scartate,'riga illeggibile','righe illeggibili')+'</b> (numero del foro o carica di progetto mancanti).');
   /* ⏱️ 14/12 — «qui sotto» era sbagliato: le righe «Carica prevista da Genesi» e «Reale contro il previsto» stanno
@@ -1301,6 +1309,7 @@ export function _riconRiassuntoCampo(p, nomeFile){
      schermata invece che a un chilo. */
   const misfire = p.colonnaEsito ? p.righe.filter(r=>r.esito==='misfire') : null;
   return { file:nomeFile||'', scartate:p.scartate||0,
+    realiIlleggibili:(p.realiIlleggibili||[]).slice(), esempioIlleggibile:p.esempioIlleggibile||'',
     date:uniche(r=>r.data), turni:uniche(r=>r.turno),
     chi:uniche(r=>r.operatore), squadre:uniche(r=>r.squadra),
     foriTot:p.righe.length, foriReg:reg.length, misurabile,
