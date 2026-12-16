@@ -656,5 +656,33 @@ test("leggiNuvola: il lavoratore del visore sceglie il lettore come lo sceglieva
   ok(/'\.\/nuvola-lettore\.js',/.test(readFileSync(join(HERE, "../../genesi/genesi-sw.js"), "utf8")), "e il lavoratore è fra i file tenuti per lavorare senza rete");
 });
 
+test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di sparire (XYZ e PLY)", () => {
+  /* Prima: un XYZ con due righe su tre rovinate si apriva come «1 punto» senza una parola; un PLY con un vertice NaN
+     (le nuvole «ordinate» degli scanner e di PCL scrivono NaN dove il raggio non è tornato) lo portava nella scena. */
+  const x1 = pc.parseXYZ("1 2 3\n4 abc 6\n7 8 9\n");
+  eq([x1.count, x1.illeggibili, x1.pos], [2, 1, [1, 2, 3, 7, 8, 9]], "XYZ: la riga rovinata resta fuori e si conta");
+  eq(pc.parseXYZ("1 2\n3 4\n5 6 7\n").illeggibili, 2, "le righe con due sole coordinate si contano");
+  eq(pc.parseXYZ("1 2 3\n4 5 6\n").illeggibili, 0, "un file sano: zero, non assente");
+  eq(pc.parseXYZ("# commento\n\nX Y Z\n1 2 3\n").illeggibili, 0, "commenti, righe vuote e intestazione non sono righe rovinate");
+  eq(pc.parseXYZ("3\n1 2 3 0 9 9 9\n4 5 6 0 9 9 9\n7 8 9 0 9 9 9\n", undefined, { pts: true }).illeggibili, 0, "il numero dei punti in cima a un .pts non è una riga rovinata");
+  const tanti = []; for (let i = 0; i < 30; i++) tanti.push(i % 3 ? `${i} ${i} ${i}` : `${i} x ${i}`);
+  const xs = pc.parseXYZ(tanti.join("\n"), 5);
+  eq([xs.total, xs.illeggibili], [20, 10], "con la nuvola sfoltita il testo conta lo stesso TUTTE le righe rovinate");
+  const enc = (t) => new TextEncoder().encode(t).buffer;
+  const H = "ply\nformat ascii 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nend_header\n";
+  const pa = pc.parsePLY(enc(H + "1 2 3\n4 nan 6\n7 8 9\n"));
+  eq([pa.count, pa.total, pa.illeggibili, pa.pos], [2, 3, 1, [1, 2, 3, 7, 8, 9]], "PLY di testo: il vertice NaN resta fuori dalla scena e si conta");
+  const hb = new TextEncoder().encode("ply\nformat binary_little_endian 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n");
+  const bb = new ArrayBuffer(hb.length + 3 * 15); new Uint8Array(bb).set(hb); const dv = new DataView(bb, hb.length);
+  [[1, 2, 3, 255, 0, 0], [NaN, NaN, NaN, 0, 255, 0], [7, 8, 9, 0, 0, 255]].forEach((v, i) => { for (let k = 0; k < 3; k++) dv.setFloat32(i * 15 + k * 4, v[k], true); for (let k = 0; k < 3; k++) dv.setUint8(i * 15 + 12 + k, v[3 + k]); });
+  const pb = pc.parsePLY(bb);
+  eq([pb.count, pb.illeggibili, pb.pos, pb.col], [2, 1, [1, 2, 3, 7, 8, 9], [1, 0, 0, 0, 0, 1]], "PLY binario: il vertice NaN esce col SUO colore, e i colori degli altri restano ai loro punti");
+  let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
+  ok(/senza un vertice con coordinate che si leggano \(2 letti/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
+  const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, [^;]*p\.illeggibili\);/.test(pag) && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+    "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

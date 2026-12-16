@@ -36,7 +36,7 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
      2. senza intestazione il colore si accetta solo se TUTTI i valori di colore stanno fra 0 e 255 e almeno uno supera 1:
         un negativo, un'intensità fuori scala o tre numeri tutti sotto l'uno (normali che guardano in su sono
         indistinguibili da un colore in 0…1) non sono un colore sicuro, e allora vince la scala per quota. */
-  let mappa = null;
+  let mappa = null, illeggibili = 0;
   const celle = (s) => (/\s/.test(s) ? s.split(/\s+/) : s.includes(';') ? s.split(';') : s.split(/,+/));
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
@@ -82,7 +82,14 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
     const p = mappa ? [g[mappa.x], g[mappa.y], g[mappa.z], g[mappa.r], g[mappa.g], g[mappa.b]]
             : opz.pts && g.length === 7 ? [g[0], g[1], g[2], g[4], g[5], g[6]]
             : g;
-    if (p.length < 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) continue;
+    /* ⛔ 16/12 — UNA RIGA CHE NON È UN PUNTO SI CONTA. Prima si saltava in silenzio: un file con due righe su tre
+       rovinate (un separatore cambiato a metà, una colonna persa) si apriva come «1 punto» senza una parola. La sola
+       riga che non si conta è il numero dei punti in cima (il .pts di Leica e alcuni XYZ lo scrivono): un intero da
+       solo, prima di ogni punto. */
+    if (p.length < 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) {
+      if (!(n === 0 && g.length === 1 && Number.isInteger(g[0]))) illeggibili++;
+      continue;
+    }
     if (n === cap) cresci();
     pos[n * 3] = p[0]; pos[n * 3 + 1] = p[1]; pos[n * 3 + 2] = p[2];
     // un punto è colorato SOLO se le tre celle r/g/b sono leggibili: a
@@ -119,9 +126,9 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
     for (let i = 0; i < total; i++) {
       if (i % step === 0) { dp.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); if (hasCol) dc.push(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]); }
     }
-    return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step };
+    return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step, illeggibili };
   }
-  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null };
+  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null, illeggibili };
 }
 
 // ---- Parser PLY (ascii + binary_little/big_endian) ----
@@ -178,6 +185,15 @@ export function parsePLY(buf, maxpts = MAXPTS) {
   const hasCol = ('red' in idx) && ('green' in idx) && ('blue' in idx);
   const troncato = (letti) => new Error('PLY troncato: l\'intestazione dichiara ' + vcount + ' punti, nel file ce ne sono ' + letti);
   const step = Math.max(1, Math.ceil(vcount / maxpts)); const pos = [], col = [];
+  /* ⛔ 16/12 — UN VERTICE SENZA COORDINATE NON È UN PUNTO. Gli scanner e la libreria PCL scrivono le nuvole «ordinate»
+     con NaN dove il raggio non è tornato, e in testo può esserci una cella rovinata: quel vertice entrava lo stesso,
+     con NaN dentro, contato fra i punti («3 punti» con uno vuoto) e passato alla scena. Ora resta fuori e si conta
+     (fra i vertici LETTI: con una nuvola sfoltita, uno ogni `step`). */
+  let illeggibili = 0;
+  const metti = (x, y, z, r, g, b) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) { illeggibili++; return; }
+    pos.push(x, y, z); if (hasCol) col.push(r, g, b);
+  };
   if (format === 'ascii') {
     /* 16/12 — come `parseXYZ`: una riga alla volta, senza l'elenco di tutte le righe del file (con 5 milioni di vertici
        l'elenco da solo pesava centinaia di MB), e ci si ferma appena letti i vertici. Stesso risultato. */
@@ -188,7 +204,7 @@ export function parsePLY(buf, maxpts = MAXPTS) {
       const ln = body.slice(a, e); a = e + 1;
       if (vi >= vcount) break; const s = ln.trim(); if (!s) continue;
       if (salta > 0) { salta--; continue; }
-      if (vi % step === 0) { const v = s.split(/\s+/).map(Number); pos.push(v[idx.x], v[idx.y], v[idx.z]); if (hasCol) col.push(v[idx.red], v[idx.green], v[idx.blue]); }
+      if (vi % step === 0) { const v = s.split(/\s+/).map(Number); metti(v[idx.x], v[idx.y], v[idx.z], v[idx.red], v[idx.green], v[idx.blue]); }
       vi++;
     }
     if (vi < vcount) throw troncato(vi);
@@ -211,8 +227,8 @@ export function parsePLY(buf, maxpts = MAXPTS) {
     for (let i = 0; i < vcount; i++) {
       if (i % step === 0) {
         const b = base + i * stride;
-        pos.push(PLY_RD[props[idx.x].type](dv, b + off[idx.x], le), PLY_RD[props[idx.y].type](dv, b + off[idx.y], le), PLY_RD[props[idx.z].type](dv, b + off[idx.z], le));
-        if (hasCol) col.push(PLY_RD[props[idx.red].type](dv, b + off[idx.red], le), PLY_RD[props[idx.green].type](dv, b + off[idx.green], le), PLY_RD[props[idx.blue].type](dv, b + off[idx.blue], le));
+        metti(PLY_RD[props[idx.x].type](dv, b + off[idx.x], le), PLY_RD[props[idx.y].type](dv, b + off[idx.y], le), PLY_RD[props[idx.z].type](dv, b + off[idx.z], le),
+          hasCol ? PLY_RD[props[idx.red].type](dv, b + off[idx.red], le) : 0, hasCol ? PLY_RD[props[idx.green].type](dv, b + off[idx.green], le) : 0, hasCol ? PLY_RD[props[idx.blue].type](dv, b + off[idx.blue], le) : 0);
       }
     }
   }
@@ -223,7 +239,8 @@ export function parsePLY(buf, maxpts = MAXPTS) {
     if (tetti.some((t) => !t)) { let m = 0; for (let i = 0; i < col.length; i++) if (!tetti[i % 3] && col[i] > m) m = col[i]; mobile = m > 1 ? 255 : 1; }
     for (let i = 0; i < col.length; i++) col[i] = col[i] / (tetti[i % 3] || mobile);
   }
-  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step };
+  if (!pos.length && illeggibili) throw new Error('PLY senza un vertice con coordinate che si leggano (' + illeggibili + ' letti, tutti vuoti o rovinati)');
+  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili };
 }
 
 // ---- Parser LAS (nuvola binaria): è il formato PREDEFINITO con cui ODM/WebODM
