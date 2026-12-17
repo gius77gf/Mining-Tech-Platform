@@ -5136,6 +5136,8 @@
   controprova senza la regola: cade la misura a 320 con le tre voci nominate). Esecuzioni **718**, file di banco
   **330**. Lo scatto mostra anche la colonna di bottoni di larghezze diverse (decisione 50) e «Borraggio tra deck»
   con una carica sola (decisione 108), già aperte.
+  *(17/12, dopo)* Il banco guarda anche le tre tendine del pannello ⚙ del 3D, alle stesse tre larghezze: 10 prove,
+  tutte verdi; controprova invariata.
 - [x] **Genesi — decisione 109 scritta: giudicare anche lo scarto di ogni foro, non solo la spalla vera** *(17/12)*
   Dal delta di oggi: il candidato con più peso è una scelta (la soglia decide quando un foro si dichiara «da
   guardare»), quindi va al fondatore e non si costruisce. In `docs/DECISIONI_WEEKEND.md`, riga 109: tre strade —

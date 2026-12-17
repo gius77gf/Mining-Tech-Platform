@@ -12,6 +12,7 @@
    20 px). A 320, 360 e 390 px:
      · nessuna voce più larga della sua casella (con l'elenco delle colpevoli se ce ne sono);
      · le tendine misurate sono almeno 10 (un banco che ne trova zero non ha guardato niente);
+   e le stesse domande sulle tendine del pannello ⚙ del 3D;
    più: nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -71,10 +72,10 @@ for (const W of [320, 360, 390]) {
   await pg.click('#bottomnav button[data-scr="design"]'); await pg.waitForTimeout(900);
   await pg.evaluate(() => document.querySelectorAll(".dc-sec.closed .dc-sec-h").forEach((x) => x.click())); await pg.waitForTimeout(300);
   await pg.evaluate(() => document.fonts && document.fonts.ready);
-  const r = await pg.evaluate(() => {
+  const MISURA = (dove) => {
     const c = document.createElement("canvas").getContext("2d"), tagliate = [];
     let n = 0;
-    for (const s of document.querySelectorAll("#scr-design select")) {
+    for (const s of document.querySelectorAll(dove + " select")) {
       if (!s.getBoundingClientRect().width) continue; n++;
       const cs = getComputedStyle(s);
       c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -82,17 +83,24 @@ for (const W of [320, 360, 390]) {
       for (const o of s.options) { const w = c.measureText(o.text).width; if (w > utile + 0.5) tagliate.push(`${s.id} «${o.text}» ${Math.round(w)} su ${Math.round(utile)} px`); }
     }
     return { n, tagliate };
-  });
+  };
+  const r = await pg.evaluate(MISURA, "#scr-design");
   if (r.n < 10) nonMisurati.push(`${W} px: solo ${r.n} tendine visibili (attese almeno 10): le sezioni non si sono aperte`);
   else {
     dice(r.tagliate.length === 0, `⛔ ${W} px: nessuna voce più larga della sua casella (${r.n} tendine, tutte le voci)`, r.tagliate.join(" · "));
     dice(r.n >= 10, `${W} px: le tendine misurate sono ${r.n}`);
   }
+  /* e le tendine del pannello ⚙ del 3D (esplosivo, direzione d'innesco, ritardo) */
+  await pg.click('#bottomnav button[data-scr="sim"]'); await pg.waitForTimeout(1200);
+  await pg.click("#btnParams").catch(() => {}); await pg.waitForTimeout(500);
+  const r3 = await pg.evaluate(MISURA, "body");
+  if (r3.n < 3) nonMisurati.push(`${W} px: nel pannello ⚙ del 3D solo ${r3.n} tendine visibili (attese almeno 3)`);
+  else dice(r3.tagliate.length === 0, `${W} px: anche nel pannello ⚙ del 3D nessuna voce più larga della sua casella (${r3.n} tendine)`, r3.tagliate.join(" · "));
   await pg.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
-const ATTESE = 7;
+const ATTESE = 10;
 for (const n of nonMisurati) console.log(`  NON MISURATO  ${n}`);
 console.log(`\nRisultato tendine intere del Progetto 2D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
