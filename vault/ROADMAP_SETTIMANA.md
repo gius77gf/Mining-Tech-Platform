@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-33` letto: 356 a posto, 0 da guardare** *(17/12)*
+  Attesta `b2d0f1be`, 2h26 (02:34–05:00Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO. È la prima
+  misura completa della pastiglia «Grafica» del 3D, delle caporali nella guida e degli elenchi della Home sul telefono.
+  Lanciato `giro-genesi-34` su `09fab27e` (360 passate: con i banchi nuovi della griglia del 2D e della provenienza dei
+  referti, e quelli allargati dell'incolla sull'ultimo foro e delle isocrone).
 - [x] **Genesi — il piano diceva «manca lo storico multi-volata delle riconciliazioni»: c'è** *(17/12)*
   Riga del 12/09 in `docs/GENESI_ROADMAP_COMPETITOR.md`. Rimisurata dal meccanismo (`riconSave`, `GENESI_CHIAVI`): le
   riconciliazioni si salvano in un elenco senza tetto, una riga per volata con previsto, reale e riassunto del
