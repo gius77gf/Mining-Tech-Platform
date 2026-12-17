@@ -5094,6 +5094,16 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — nel rilievo di deviazione un valore misurato finiva accanto al nome di un ALTRO foro** *(17/12)*
+  Visto in uno scatto a 390 px del riquadro del rilievo (due fori «senza rilievo» sulla stessa riga), poi capito dal
+  codice e riprodotto. L'elenco dei fori è una griglia a due colonne (nome | «spalla di progetto → spalla vera»), e un
+  foro senza rilievo scriveva UNA cella: da lì tutto scivolava di un posto, e con un numero dispari di fori senza
+  rilievo davanti a uno misurato il suo valore andava sulla riga sotto, accanto al nome del foro dopo — misurato a 390
+  e 1366 px. Lo stesso nel pannello accanto, «Spalla (burden) per foro», col foro «non calcolabile». Adesso ogni foro
+  scrive due celle («senza rilievo» / «non calcolabile» nella colonna dei valori). Banco nuovo `genesi-rilievo-righe`
+  (11 prove: ogni nome a sinistra, ogni valore sulla riga del SUO foro — 2, 5 e 6, quelli del file —, per tutti e due
+  i pannelli); controprova coi due difetti 8 KO, e ciascuno da solo, in una copia separata, fa cadere le sue.
+  Esecuzioni **720**, file di banco **331**. Le altre griglie della pagina (`ricamp-g`) erano già protette.
 - [x] **Genesi — sotto la pianta, «clic sul vuoto» anche sul telefono: ora «tocca», come gli altri strumenti** *(17/12)*
   Il suggerimento scritto in fondo alla pianta 2D diceva, con lo strumento «Fori», «trascina un foro · clic sul vuoto
   per aggiungerne»; con «Tratto», «Fronte» e «Piede» diceva già «tocca». Allineato: «tocca il vuoto per aggiungerne»
@@ -13750,8 +13760,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **718 esecuzioni** che
-  aprono le pagine in un browser vero, da **330** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **720 esecuzioni** che
+  aprono le pagine in un browser vero, da **331** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

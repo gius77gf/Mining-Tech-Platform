@@ -5247,7 +5247,8 @@ if($('btn-burden-foro')) $('btn-burden-foro').onclick=()=>{
   if(!H||!H.length){ box.innerHTML='<div style="margin-top:8px;color:var(--mut);font-size:12px;">Disegna prima la maglia: senza fori non c\'è niente da mostrare.</div>'; return; }
   const righe=burdenPerForo(H);
   const righeHtml=righe.map(x=>{
-    if(!x.misurabile) return '<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span><span style="color:var(--mut);font-size:12px;"> · non calcolabile</span></div>';
+    /* ⛔ 17/12 — due celle, come nel rilievo qui sotto: con una sola il foro dopo scivolava nella colonna dei valori */
+    if(!x.misurabile) return '<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span></div><div class="r" style="color:var(--mut);font-size:12px;">non calcolabile</div>';
     const colore = x.stato==='oltre' ? '#ef5350' : 'var(--mut)';
     return '<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span></div>'
       +'<div class="r">'+gfix(x.burdenProgetto,2)+' → '+gfix(x.burdenVero,2)+' m'
@@ -5291,7 +5292,10 @@ if($('rilievoDevFile')) $('rilievoDevFile').onchange=async(e)=>{
   for(let x=x0;x<=x1+1e-9;x+=passo) faccia.push([x, interpProf(D2.profilo, x)]);
   const r=burdenVeroDaRilievo(H, D2.profilo, faccia, csv.righe);
   const righeHtml=r.righe.map(x=>{
-    if(!x.misurato) return '<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span><span style="color:var(--mut);font-size:12px;"> · senza rilievo</span></div>';
+    /* ⛔ 17/12 — DUE CELLE ANCHE QUI. La griglia ha due colonne (nome | valore): con una cella sola il foro dopo scivolava
+       nella colonna di destra, e con un numero dispari di fori senza rilievo davanti a uno misurato il suo valore finiva
+       sulla riga sotto, accanto al nome di un ALTRO foro. Misurato a 390 e 1366 px (`genesi-rilievo-righe.mjs`). */
+    if(!x.misurato) return '<div><b>'+x.numero+'</b> <span class="mono">'+_rEsc(x.id||'')+'</span></div><div class="r" style="color:var(--mut);font-size:12px;">senza rilievo</div>';
     const bp=x.burdenProgetto, bv=x.burdenVero;
     const scarto = bp!=null ? bv-bp : null;
     const colore = scarto!=null && scarto < -bp*0.15 ? '#ef5350' : (scarto!=null && Math.abs(scarto)>0.15 ? '#9b8a60' : 'var(--mut)');
