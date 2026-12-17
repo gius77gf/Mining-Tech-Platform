@@ -267,15 +267,19 @@ test("parsePLY: un file più corto di quanto dichiara e un tipo sconosciuto sono
   const errore = (buf) => { try { const r = pc.parsePLY(buf, 1e9); return "letto: " + r.count + " punti"; } catch (e) { return e.message; } };
   /* tagliati QUI, da campioni scritti da plyfile: un terzo dei byte dei vertici in meno */
   const intero = bufPly("bin_le_xyz_rgb.ply");
-  eq(errore(intero.slice(0, intero.byteLength - 15 * 30)), "PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono 60", "binario troncato: lo dice, e dice quanti punti interi ci sono davvero");
+  eq(errore(intero.slice(0, intero.byteLength - 15 * 30)), "PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono 60 — il file si è interrotto (un download o una copia a metà): rifallo", "binario troncato: lo dice, e dice quanti punti interi ci sono davvero");
   const conPrima = bufPly("bin_le_facce_prima.ply");
-  ok(/^PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono \d+$/.test(errore(conPrima.slice(0, conPrima.byteLength - 100))), "troncato anche quando i vertici vengono dopo un altro elemento: " + errore(conPrima.slice(0, conPrima.byteLength - 100)));
+  ok(/^PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono \d+ — il file si è interrotto/.test(errore(conPrima.slice(0, conPrima.byteLength - 100))), "troncato anche quando i vertici vengono dopo un altro elemento: " + errore(conPrima.slice(0, conPrima.byteLength - 100)));
   const fineIntestazione = new TextDecoder("latin1").decode(new Uint8Array(conPrima).subarray(0, 400)).indexOf("end_header\n") + 11;
   ok(fineIntestazione > 11, "premessa: l'intestazione del campione finisce dove ce la si aspetta");
-  eq(errore(conPrima.slice(0, fineIntestazione + 10)), "PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono 0", "e quando il taglio cade DENTRO l'elemento che precede i vertici: zero punti, detto");
+  eq(errore(conPrima.slice(0, fineIntestazione + 10)), "PLY troncato: l'intestazione dichiara 90 punti, nel file non ce n'è nessuno — il file si è interrotto (un download o una copia a metà): rifallo", "e quando il taglio cade DENTRO l'elemento che precede i vertici: zero punti, detto");
   const testo = new TextDecoder().decode(new Uint8Array(bufPly("testo_xyz_rgb.ply"))).split("\n");
   const meno = new TextEncoder().encode(testo.slice(0, testo.length - 21).join("\n") + "\n").buffer;
-  eq(errore(meno), "PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono 70", "⛔ testo troncato: prima tornavano 70 punti senza dirlo — una nuvola a metà dà un volume a metà");
+  eq(errore(meno), "PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono 70 — il file si è interrotto (un download o una copia a metà): rifallo", "⛔ testo troncato: prima tornavano 70 punti senza dirlo — una nuvola a metà dà un volume a metà");
+  /* 17/12 — e i singolari: un'intestazione da UN punto e un file con UN punto solo («1 punti» usciva da 1.600 file rovinati) */
+  const H1 = "ply\nformat ascii 1.0\nelement vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\n";
+  eq(errore(new TextEncoder().encode(H1).buffer), "PLY troncato: l'intestazione dichiara 1 punto, nel file non ce n'è nessuno" + " — il file si è interrotto (un download o una copia a metà): rifallo", "un punto dichiarato, nessuno nel file: al singolare");
+  eq(errore(new TextEncoder().encode(H1.replace("vertex 1", "vertex 1200") + "1 2 3\n").buffer), "PLY troncato: l'intestazione dichiara 1.200 punti, nel file ce n'è 1" + " — il file si è interrotto (un download o una copia a metà): rifallo", "milleduecento dichiarati e uno nel file: cifre raggruppate, «ce n'è 1»");
   /* un tipo che il lettore non conosce valeva ZERO byte: tutto ciò che seguiva si leggeva spostato */
   const ignoto = new TextEncoder().encode("ply\nformat binary_little_endian 1.0\nelement vertex 1\nproperty float x\nproperty float y\nproperty float z\nproperty float128 qualita\nend_header\n" + "\0".repeat(28)).buffer;
   eq(errore(ignoto), "nel file PLY c’è un tipo di dato che il visore non conosce («float128»): riesportalo dal programma del rilievo come PLY standard, oppure in LAS o XYZ.", "un tipo sconosciuto è un errore col suo nome, e col rimedio");

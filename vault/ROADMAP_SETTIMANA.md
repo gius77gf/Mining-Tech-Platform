@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — 1.600 file rovinati dati ai lettori: nessun errore in inglese, ma «dichiara 1 punti»** *(17/12)*
+  Prima di avvolgere il `catch` del visore contro gli errori nativi (RangeError, TypeError) ho misurato se arrivano:
+  LAS con byte cambiati e troncati a caso, PLY binari col corpo a caso, PLY con intestazioni a caso — 1.600 casi, e
+  **tutti** finiscono in una frase nostra in italiano. Quindi l'involucro non serve e non è stato scritto. Sono usciti
+  invece tre difetti nella frase del PLY troncato: «l'intestazione dichiara 1 punti», cifre non raggruppate, e niente
+  rimedio (quella del LAS lo dice). Ora una frase sola per PLY e LAS (`_troncato`): «1 punto», «ce n'è 1», «non ce n'è
+  nessuno», «1.200 punti», e «il file si è interrotto (un download o una copia a metà): rifallo». Prove di
+  `run-pointcloud` aggiornate (le quattro sul PLY troncato) e due nuove sui singolari; controprova in worktree.
 - [x] **Genesi — un salvataggio non riuscito nell'organizzazione si mostrava col testo inglese di Firestore** *(17/12)*
   `_salvataggioFallito` scriveva `cosa + ': ' + e.message` per ogni errore: sul dispositivo l'unico è lo spazio pieno,
   con la nostra frase, ma nell'organizzazione sarebbe uscito «Volata NON salvata: Missing or insufficient permissions.».

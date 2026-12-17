@@ -162,6 +162,14 @@ const PLY_RD = {
    tornavano meno punti senza dirlo — una nuvola a metà dà un volume a metà).
    Adesso sono due errori col loro nome. */
 const PLY_COL_MAX = { char: 255, uchar: 255, int8: 255, uint8: 255, short: 65535, ushort: 65535, int16: 65535, uint16: 65535, int: 255, uint: 255, int32: 255, uint32: 255 };
+/* ⏱️ 17/12 — IL FILE TRONCATO, UNA FRASE SOLA PER PLY E LAS. Misurato dando ai lettori 1.600 file rovinati a caso: la
+   frase del PLY diceva «l'intestazione dichiara 1 punti», non raggruppava le cifre e, a differenza di quella del LAS, non
+   diceva il rimedio. Ora una sola, col singolare giusto («1 punto», «ce n'è 1», «non ce n'è nessuno»). */
+function _troncato(fmt, dichiarati, letti) {
+  return new Error(fmt + ' troncato: l\'intestazione dichiara ' + (dichiarati === 1 ? '1 punto' : gnum(dichiarati, 0) + ' punti')
+    + ', nel file ' + (letti === 0 ? 'non ce n\'è nessuno' : letti === 1 ? 'ce n\'è 1' : 'ce ne sono ' + gnum(letti, 0))
+    + ' — il file si è interrotto (un download o una copia a metà): rifallo');
+}
 const _plySz = (t) => { if (!(t in PLY_SZ)) throw new Error('nel file PLY c’è un tipo di dato che il visore non conosce («' + t + '»): riesportalo dal programma del rilievo come PLY standard, oppure in LAS o XYZ.'); return PLY_SZ[t]; };
 export function parsePLY(buf, maxpts = MAXPTS) {
   const bytes = new Uint8Array(buf); let hdrEnd = -1; const tok = 'end_header';
@@ -183,7 +191,7 @@ export function parsePLY(buf, maxpts = MAXPTS) {
   const idx = {}; props.forEach((p, i) => { if (p.name) idx[p.name] = i; });
   for (const n of ['x', 'y', 'z']) if (!(n in idx)) throw new Error('nel file PLY i punti non hanno la coordinata «' + n + '»: riesportalo con le coordinate x, y, z dei vertici.');
   const hasCol = ('red' in idx) && ('green' in idx) && ('blue' in idx);
-  const troncato = (letti) => new Error('PLY troncato: l\'intestazione dichiara ' + vcount + ' punti, nel file ce ne sono ' + letti);
+  const troncato = (letti) => _troncato('PLY', vcount, letti);
   const step = Math.max(1, Math.ceil(vcount / maxpts)); const pos = [], col = [];
   /* ⛔ 16/12 — UN VERTICE SENZA COORDINATE NON È UN PUNTO. Gli scanner e la libreria PCL scrivono le nuvole «ordinate»
      con NaN dove il raggio non è tornato, e in testo può esserci una cella rovinata: quel vertice entrava lo stesso,
@@ -284,7 +292,7 @@ export function parseLAS(buf, maxpts = MAXPTS) {
   if (_assi.length) throw new Error('LAS con l\'intestazione rovinata: la scala o lo spostamento delle coordinate ' + _assi.map((a) => a[0]).join(', ') + ' non ' + (_assi.length === 1 ? 'è un numero valido' : 'sono numeri validi') + ': riesporta la nuvola dal programma che l\'ha scritta');
   if (ptOffset + count * recLen > buf.byteLength) {
     const ci = Math.max(0, Math.floor((buf.byteLength - ptOffset) / recLen));
-    throw new Error('LAS troncato: l\'intestazione dichiara ' + gnum(count, 0) + ' punti, nel file ce ne sono ' + gnum(ci, 0) + ' — il file si è interrotto (un download o una copia a metà): rifallo');
+    throw _troncato('LAS', count, ci);
   }
   const rgbOff = LAS_RGB_OFF[ptFormat];
   const hasCol = rgbOff != null && ptOffset + (count - 1) * recLen + rgbOff + 6 <= buf.byteLength;
