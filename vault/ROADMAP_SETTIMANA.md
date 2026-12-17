@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — Esc non chiudeva la guida «?» del 3D** *(17/12)*
+  Le finestre si chiudono con Esc dal 10/12; la guida no, perché è un riquadro e non una finestra (e giustamente non
+  trattiene il Tab). Ma un riquadro che si apre col tasto si chiude con Esc: adesso lo fa, solo se nessuna finestra
+  aperta sopra ha già preso il tasto, e il fuoco torna sul «?». Prova nel banco dei margini dei pannelli (8 prove;
+  controprova 2 KO, uno per difetto); `genesi-finestre-esc` 13/13 e `genesi-guida-rapida` 13/13 invariati.
 - [x] **Genesi — `docs/STATO_PRODOTTO.md` diceva ancora «Genesi non ha un modulo dati»** *(17/12)*
   Frase dell'agosto, nel documento che il fondatore legge: oggi le funzioni che decidono i numeri stanno in
   `apps/genesi/genesi-data.js` e sono tutte provate. Nota aggiunta che lo dice e rimanda al conto aggiornato in

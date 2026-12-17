@@ -4328,6 +4328,14 @@ if($('xrOp')) $('xrOp').oninput = e=>{ xrayOp = (+e.target.value||32)/100;
   renderSim(simT, true); };
 if($('btnHelp')) $('btnHelp').onclick = ()=>{ const h=$('helpcard'); h.style.display = h.style.display==='none' ? 'block' : 'none'; };
 if($('btnHelpClose')) $('btnHelpClose').onclick = ()=>{ $('helpcard').style.display='none'; };
+/* ⏱️ 17/12 — Esc chiude anche la guida, come le finestre: è un riquadro aperto da un bottone, non una finestra (il Tab non
+   ci resta chiuso dentro), ma un riquadro che si apre col tasto si chiude con Esc. Solo se nessuno ha già usato il
+   tasto (una finestra aperta sopra lo prende prima, in cattura), e il fuoco torna sul «?». */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape' || e.defaultPrevented) return;
+  const h=$('helpcard'); if(!h || h.style.display==='none') return;
+  h.style.display='none'; e.preventDefault(); if($('btnHelp')) $('btnHelp').focus();
+});
 /* ===== interazione col SINGOLO FORO (fondatore 25/07): con la vista fori attiva,
    un clic sul foro apre la sua scheda (n°, fila, tempo, profondità, carica) ===== */
 let holeSel=null;

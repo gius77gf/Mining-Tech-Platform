@@ -9,6 +9,7 @@
      · nessuno dei due margini è sotto gli 8 px;
      · e quando il pannello è largo quasi quanto lo schermo (≥ 85 %), i due margini differiscono al più di 2 px. Più
        stretto, la guida è un riquadro agganciato al suo bottone «?» in alto a destra, e lì stare storta è il disegno;
+   e a 320 px Esc chiude la guida e rimette il fuoco sul «?»;
    più: nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -23,6 +24,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html";
 const DIFETTI = [
   [PAGINA, "@media(max-width:340px){ #helpcard{left:12px!important;right:12px!important;width:auto!important} }", ""],
+  /* 17/12 — Esc che non chiude la guida */
+  [PAGINA, "  if(e.key!=='Escape' || e.defaultPrevented) return;\n  const h=$('helpcard');", "  if(true) return;\n  const h=$('helpcard');"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -80,17 +83,27 @@ for (const W of [320, 360, 390]) {
       `⛔ ${W} px: ${nome} non sta a meno di 8 px da un bordo${largo ? ", e largo com'è sta fra due margini uguali" : " (agganciato al suo bottone)"} (sinistra ${m.sx}, destra ${m.dx})`, JSON.stringify(m));
     await apri(); await pg.waitForTimeout(300);
   }
+  if (W === 320) {
+    /* ⏱️ 17/12 — e Esc chiude la guida, rimettendo il fuoco sul «?» */
+    await pg.evaluate(() => { const x = [...document.querySelectorAll("button")].find((y) => y.textContent.trim() === "?"); if (x) x.click(); });
+    await pg.waitForTimeout(300);
+    const aperta = !!(await margini(pg, "helpcard"));
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
+    const dopo = await pg.evaluate(() => ({ chiusa: getComputedStyle(document.getElementById("helpcard")).display === "none", fuoco: (document.activeElement || {}).id || "" }));
+    if (!aperta) nonMisurati.push("320 px: la guida «?» non si è aperta per provare Esc");
+    else dice(dopo.chiusa && dopo.fuoco === "btnHelp", "⛔ 320 px: Esc chiude la guida «?» e il fuoco torna sul suo bottone", JSON.stringify(dopo));
+  }
   await pg.close();
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
-const ATTESE = 7;
+const ATTESE = 8;
 for (const n of nonMisurati) console.log(`  NON MISURATO  ${n}`);
 console.log(`\nRisultato margini dei pannelli del 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko === 1 && ok + ko === ATTESE;
-  console.log(buona ? "✔ CONTROPROVA OK: senza la regola dei 340 px la guida a 320 è storta e il banco cade" : `✗ CONTROPROVA FALLITA: atteso 1 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ko === 2 && ok + ko === ATTESE;
+  console.log(buona ? "✔ CONTROPROVA OK: senza la regola dei 340 px e senza Esc il banco cade nei due punti" : `✗ CONTROPROVA FALLITA: attesi 2 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (buona ? 0 : 3));
 }
 process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
