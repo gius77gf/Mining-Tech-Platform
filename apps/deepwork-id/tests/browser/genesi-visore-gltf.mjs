@@ -94,10 +94,10 @@ const FILE = [
   { name: "draco.glb", buffer: glb(draco), atteso: /compresso con Draco.*Riesportalo/ },
   { name: "meshopt.glb", buffer: glb(meshopt), atteso: /compresso con meshopt.*Riesportalo/ },
   { name: "esterno.gltf", buffer: Buffer.from(JSON.stringify(esterno)), atteso: /tiene i dati in altri file.*GLB, che è un file solo/ },
-  { name: "solo-vertici.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n")), nuvola: /Elementi\s*200\b/ },
-  { name: "vertici-colore.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 0.6 0.5 0.4`).join("\n")), nuvola: /dal drone[\s\S]*Elementi\s*200\b/ },
+  { name: "solo-vertici.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n")), nuvola: /Tipo\s*nuvola di punti\s*Colore\s*per quota — il file non ne ha\s*Elementi\s*200\b/ },   // 17/12: il tipo è il tipo, il colore ha una riga sua
+  { name: "vertici-colore.obj", buffer: Buffer.from(Array.from({ length: 200 }, (_, i) => `v ${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 0.6 0.5 0.4`).join("\n")), nuvola: /Tipo\s*nuvola di punti\s*Colore\s*quello del file\s*Elementi\s*200\b/ },
   { name: "vuoto.obj", buffer: Buffer.from("# esportato male\n"), atteso: /nel file OBJ non c’è nessuna superficie e nessun punto/ },
-  { name: "scansione.pts", buffer: Buffer.from("200\n" + Array.from({ length: 200 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 90 200 100 50`).join("\n")), nuvola: /dal drone[\s\S]*Elementi\s*200\b/, colore: [0.784, 0.392, 0.196] },
+  { name: "scansione.pts", buffer: Buffer.from("200\n" + Array.from({ length: 200 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 90 200 100 50`).join("\n")), nuvola: /Tipo\s*nuvola di punti\s*Colore\s*quello del file\s*Elementi\s*200\b/, colore: [0.784, 0.392, 0.196] },
   { name: "excel-italiano.csv", buffer: Buffer.from("X;Y;Z\n" + Array.from({ length: 200 }, (_, i) => `${((i % 20) * 0.5).toFixed(1).replace(".", ",")};${(Math.floor(i / 20) * 0.5).toFixed(1).replace(".", ",")};${((i % 7) * 0.3).toFixed(1).replace(".", ",")}`).join("\n")), nuvola: /Elementi\s*200\b[\s\S]*Dimensioni\s*9,5 × 1,8 × 4,5/ },
   /* 17/12 — un file che non è un modello: il caricatore di three.js si ferma subito, e il visore scriveva il suo messaggio
      («Unexpected token 'o', "non sono un glb" is not valid JSON», «Invalid typed array length: 4»). Ora la frase del modulo. */

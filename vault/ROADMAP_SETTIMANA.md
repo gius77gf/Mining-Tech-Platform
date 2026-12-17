@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — nel visore «Tipo: dal drone» per un file di scanner o di Excel** *(17/12)*
+  Per una nuvola la riga «Tipo» diceva la fonte del colore («dal drone» se il file ha colori, «per quota» se no):
+  «dal drone» anche per un `.pts` di uno scanner Leica o un CSV di Excel, e il tipo vero non c'era. Ora «Tipo: nuvola di
+  punti» (o «mesh (superficie)») e una riga «Colore: quello del file» / «per quota — il file non ne ha». Scatto a 390 px
+  guardato. `genesi-visore-gltf` (già eseguito dal giro 37) chiede le due righe sui tre casi di nuvola: 17/0, controprova
+  12 KO; col visore di prima cadono esattamente quelle tre righe.
 - [x] **Genesi — 1.600 file rovinati dati ai lettori: nessun errore in inglese, ma «dichiara 1 punti»** *(17/12)*
   Prima di avvolgere il `catch` del visore contro gli errori nativi (RangeError, TypeError) ho misurato se arrivano:
   LAS con byte cambiati e troncati a caso, PLY binari col corpo a caso, PLY con intestazioni a caso — 1.600 casi, e

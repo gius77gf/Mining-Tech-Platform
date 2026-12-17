@@ -318,7 +318,7 @@ function placeCloud(p, fname){
   const mat=new THREE.PointsMaterial({ size:diag/900, vertexColors:true, clippingPlanes:planes, clipIntersection:false });
   obj=new THREE.Points(geo, mat); mats=[mat]; scene.add(obj);
   campione={step:p.step||1, total:p.total||p.count, coloreDelFile:!!p.col};
-  afterPlace(bb, diag, fname, p.count, p.step, p.total, p.col?'dal drone':'per quota', undefined, p.illeggibili);
+  afterPlace(bb, diag, fname, p.count, p.step, p.total, 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha');
 }
 
 // ---------- posiziona mesh ----------
@@ -349,7 +349,7 @@ function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy
   return { min:{x:mnx,y:mny,z:mnz}, max:{x:mxx,y:mxy,z:mxz} }; }
 function diagOf(bb){ return Math.hypot(bb.max.x-bb.min.x, bb.max.y-bb.min.y, bb.max.z-bb.min.z)||1; }
 
-function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte){
+function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte, colore){
   bounds=bb;
   /* storico lavorazioni per la home di Genesi (localStorage condiviso, max 30) */
   /* ⛔ `punti` qui è quello che si VEDE della nuvola intera — spesso
@@ -376,7 +376,10 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, ill
   const georef = Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000;
   $('info').innerHTML =
     '<div class="row"><span>File</span><b>'+escq(fname)+'</b></div>'
+    /* ⏱️ 17/12 — «Tipo» diceva per una nuvola la FONTE DEL COLORE («dal drone», «per quota»): «dal drone» anche per un
+       .pts di uno scanner o un CSV di Excel. Il tipo è il tipo; da dove viene il colore ha una riga sua. */
     +'<div class="row"><span>Tipo</span><b>'+escq(colInfo)+'</b></div>'
+    +(colore?'<div class="row"><span>Colore</span><b>'+escq(colore)+'</b></div>':'')
     +'<div class="row"><span>'+(etichetta||'Elementi')+'</span><b>'+gnum(shown,0)+(step>1?' <span style="color:var(--mut)">di '+gnum(total,0)+'</span>':'')+'</b></div>'
     /* 16/12 — le righe (o i vertici del PLY) senza tre coordinate che si leggano restano fuori, e si dice: prima un file
        con due righe su tre rovinate si apriva come «1 punto» senza una parola */
