@@ -5094,6 +5094,10 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-38` interrotto a metà dalla pausa della sessione; rilanciato come `giro-genesi-39`** *(17/12)*
+  Partito alle 16:15 su `70b51d9f`, ultima riga alle 16:34: 52 passate sane, nessun KO, nessuna riga «non ho guardato»,
+  poi il processo è morto con la sessione (nessuna riga di fine: `leggi-giro` lo dice). Porta libera, tolta la sua copia
+  di lavoro rimasta, rilanciato su `9025a844` (stesso prodotto) alle 18:49.
 - [x] **Genesi — foto di cumuli con la loro verità: nessuna foto di cava pubblica col vaglio (per la decisione 111)** *(17/12)*
   Ricerca in background, la riga chiave riletta alla fonte: c'è una raccolta gratuita anche commerciale (Mendeley, CC BY
   4.0, 220 foto di cava con 20–80 blocchi contornati a mano — amianto, infrarosso, senza scala né vaglio); foto di cava
