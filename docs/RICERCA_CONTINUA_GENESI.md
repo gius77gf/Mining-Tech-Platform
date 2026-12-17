@@ -6429,7 +6429,7 @@ lette io sul PDF; il resto viene dalle note di ricerca, con la loro marcatura.*
 | regole della scheda (maglia) | le sette fasce «buone» possono essere verdi insieme? | badge della scheda in `genesi.html`: spalla/Ø 23–28 (ANFO), S/B 1,0–1,4, borraggio/B 0,7–1,0, sottoperf./B 0,2–0,4, H/B ≥ 3, consumo 0,30–0,55 | **no**: con ANFO, Ø102 e H 10 m le maglie «buone» danno 0,45–1,13 kg/m³ (misurato con `caricaLineare`); la spalla di Konya con ANFO e roccia 2,6 è circa 26·Ø (conto mio sulla formula letta in riproduzione) → decisione 62. Ritardi: manuale primario non letto, nessuna proposta |
 | ritardi della scheda | per metro di CHE COSA si misura il ritardo fra i fori, e le fasce reggono? | badge «Timing inter-foro» `rit/S` 3–7 ms/m (di INTERASSE) e «Timing inter-fila» `tFila/B` 8–15 ms/m (di SPALLA) | **reggono**: TH di Konya (Austin Powder Blaster's Guide, letto) 0,9–2,1 ms/ft di spaziatura = 3,0–6,9 ms/m; TR di Konya (seconda mano, due fonti concordi) 2–6 ms/ft di burden = 6,6–19,7 ms/m secondo il cumulo voluto. La citazione «ms/m di burden» di Onederra & Esen è la tabella TH col nome sbagliato (`research_notes/Regole di progetto della maglia/ritardi_konya.md`). Altre scuole (USBR, Washington DNR) vogliono fra le file ritardi 2–5 volte più lunghi: dichiarato, non proposto |
 | limiti di vibrazione DIN | come passa il limite da una fascia di frequenza all'altra? | `ppvLimit`: tre gradini col valore ALTO di ogni fascia (abitazioni 5 / 15 / 20 mm/s); frequenza di partenza `D2.recFreq` = 25 Hz scritta dall'utente | **diverso dalla norma**: la DIN 4150-3 sale gradualmente dentro le fasce (a 25 Hz 8,75 contro 15), e con la frequenza non misurata le fonti indicano la fascia bassa (RI 8507 letto) → **decisione 66**, soglia di sicurezza: non toccata |
-| curva KCO/Swebrec (fini) | da dove viene il parametro b della curva Swebrec? | pagina (`_swB`, vicino a «Fini <»): `b = max(1,5; 0,5·x50^0,25·ln(xmax/x50))`, con xmax = min(spalla, interasse, blocco)·100 | due forme in giro: quella empirica che Genesi usa (la ricordo attribuita a Ouchterlony 2005: **da verificare alla fonte**, l'articolo non si è aperto) e quella del modello KCO, che lega b all'uniformità di Kuz-Ram, `b = 2·ln2·ln(xmax/x50)·n` (ricavata dalla ricerca, [dedotto]). Sulla volata d'esempio 1,5 contro 3,1, cioè fini al 17 % contro circa il 4 % (corretto il 03/12: prima c'era «2,7 contro 5,5», calcolato con una dimensione massima di 300 cm che la pagina non usa); la curva si chiama «KCO» ma non usa n. ⏱️ 02/12, seconda ricerca (`research_notes/Modelli predittivi delle volate/swebrec_b.md`): la forma KCO è letta in Fonseca de Castro 2021 (secondaria) ed è il raccordo esatto della pendenza con Rosin-Rammler in x50; la forma di Genesi non si trova in nessuna fonte aperta, e la sua unità di x50 (cm o mm: 1,78 volte) non si sa → **decisione 67** |
+| curva KCO/Swebrec (fini) | da dove viene il parametro b della curva Swebrec? | pagina (`_swB`, vicino a «Fini <»): `b = max(1,5; 0,5·x50^0,25·ln(xmax/x50))`, con xmax = min(spalla, interasse, blocco)·100 | due forme in giro: quella empirica che Genesi usa (la ricordo attribuita a Ouchterlony 2005: **da verificare alla fonte**, l'articolo non si è aperto) e quella del modello KCO, che lega b all'uniformità di Kuz-Ram, `b = 2·ln2·ln(xmax/x50)·n` (ricavata dalla ricerca, [dedotto]). Sulla volata d'esempio 1,5 contro 3,1, cioè fini al 17 % contro circa il 4 % (corretto il 03/12: prima c'era «2,7 contro 5,5», calcolato con una dimensione massima di 300 cm che la pagina non usa); la curva si chiama «KCO» ma non usa n. ⏱️ 02/12, seconda ricerca (`research_notes/Modelli predittivi delle volate/swebrec_b.md`): la forma KCO è letta in Fonseca de Castro 2021 (secondaria) ed è il raccordo esatto della pendenza con Rosin-Rammler in x50; la forma di Genesi non si trova in nessuna fonte aperta, e la sua unità di x50 (cm o mm: 1,78 volte) non si sa → **decisione 67** ⏱️ 17/12 **verificata alla fonte**: è l'eq. (9) di Ouchterlony 2005 (Brighton), con x50 **in mm** — Genesi la usa in cm (sezione del 17/12 in fondo a questo documento, decisione 67) |
 | presplit | la carica «buona» dipende dal diametro? | badge «Presplit»: interasse 8–14·Ø, carica 0,25–0,9 kg/m fissa | interasse **regge**; carica **no**: Konya D²/28 (Austin Powder, letto) dà 0,48–2,24 kg/m fra 76 e 165 mm; Dyno e FHWA (letti) ragionano in kg/m² di parete → **decisione 68** |
 | confinamento al colletto (SDoB) | che cosa vogliono dire le fasce? | badge «Confin. colletto»: ≥ 1,4 verde «disturbo minimo», 0,9–1,4 giallo «cratere parziale», < 0,9 rosso; calcolo con 10 diametri (`confinamentoColletto`) | calcolo **giusto** (caso Orica 1,40 → 1,41); fasce **diverse** dalla scala di Chiappetta a sei classi (0,92–1,40 è la fascia di progetto; «disturbo minimo» da 1,84) → **decisione 69** |
 | precisione di perforazione | la precisione dichiarata entra nella pezzatura? | `simulaPerforazione` usa errore al colletto (0,15 m) e deviazione (2,5 %) per il rischio di burden basso; `indiceUniformita` usa W = 0,3 m fisso | valori di partenza **ragionevoli** (ricerca: GNSS ±5 cm, picchettamento 30 cm; DTH 0,4–1,2 %, martello in testa 2–6 %, di costruttori); W fisso non segue i campi → **decisione 70** |
@@ -7047,3 +7047,35 @@ fascia tipica 1–4; il «1,5» che compare in giro è il valore base di *n* nel
 
 **Nessuna modifica al prodotto**: è una formula di previsione, e la decisione 67 è del fondatore. Aggiornata la sua
 sezione con il fatto nuovo.
+
+## 17/12 — La formula di McKenzie sulla gittata dei sassi: riletta alla fonte, Genesi è coerente
+
+**Perché**: è il termine che più spesso decide la distanza a cui si mandano via le persone, e la lezione della Swebrec
+(stesso giorno, unità sbagliate di dieci volte) diceva di riaprire le formule di previsione una per una.
+⚠️ **Non è una scoperta**: la riga «flyrock» della tabella delle formule (inizio dicembre) dice già «**come le fonti**»,
+compreso il tetto di Lundborg. Quello che aggiunge questa sezione è la **rilettura del testo primario per le unità**
+(Ø in mm, SDoB in m/kg^1/3), che è il punto esatto dove la Swebrec sbagliava.
+
+**Il mondo** (ricerca in background, `research_notes/Formula di McKenzie per il flyrock/mondo.md`). **Riletta da chi
+ha il codice**, con `pdftotext` sul PDF delle slide di C. McKenzie, ISEE Australia, 4ª conferenza annuale, Fremantle,
+08–09/11/2018 (pagina «Flyrock Model Summary»):
+- «Range_max = 10 × SDoB^−2.167 × Ø^0.667 — Ø = hole dia (**mm**), SDoB = Scaled Depth of Burial (**m/kg^1/3**)» [letto];
+- «Dist_clearance = FoS × Range_max» — la distanza di sgombero è la gittata **per un fattore di sicurezza**, cioè la
+  formula dà già un tetto, non una media [letto];
+- la formula del borraggio minimo nella stessa pagina sottrae «0.0005 × m × Ø»: è il centro della carica di *m*
+  diametri, cioè la definizione di profondità di Chiappetta che sta sotto lo SDoB [letto];
+- e nella stessa presentazione Lundborg 1974: «Range = 260 × Dia^2/3», Dia in **pollici** [letto].
+- Di seconda mano, non riletti: costante 11 nella versione 2009 e 9,74 in una del 2022; Szendrei & Tose (2022)
+  trovano gittate reali in media **4,8 volte più corte** della previsione [seconda mano].
+
+**Il delta, partendo dal meccanismo** (`confinamentoColletto` e il calcolo della gittata in
+`apps/genesi/genesi-data.js`):
+- `Rmck = 10*Math.pow(sdob,-2.167)*Math.pow(Dmm,0.667)` — costante, esponenti e **Ø in mm** come nella fonte;
+- `sdob = (s + 5*Dm) / wTop^(1/3)` con `wTop = min(carica, qLin*10*Dm)` — è la forma di Chiappetta con m = 10:
+  0,0005 × 10 × Ø(mm) = 5 × Ø(m), e la carica di dieci diametri in kg. Unità coerenti (m e kg);
+- `Llund = 30.1*Dmm^(2/3)`: 260 / 25,4^(2/3) = **30,1**, cioè la stessa formula di Lundborg portata ai millimetri.
+
+**Nessuna modifica al prodotto**, e non c'è niente da decidere: le unità tornano. Le due cose da sapere, che il
+prodotto già tratta come tali: la costante è cambiata nel tempo (11 → 10 → 9,74) e la formula è un **tetto prudente**,
+non la gittata attesa — è il verso giusto per una distanza di sgombero, e le soglie di sicurezza non si toccano senza il
+fondatore.

@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la formula di McKenzie sulla gittata dei sassi: riletta alla fonte, Genesi è coerente** *(17/12)*
+  Dopo la Swebrec (unità sbagliate), riaperta la formula che più spesso decide la distanza di sgombero. Ricerca in
+  background e rilettura con `pdftotext` delle slide McKenzie (ISEE Australia 2018, «Flyrock Model Summary»):
+  `Range_max = 10 × SDoB^−2,167 × Ø^0,667`, Ø in **mm**, SDoB in m/kg^1/3; la profondità di Chiappetta col centro a
+  0,0005·m·Ø. Genesi: stessa costante, stessi esponenti, Ø in mm, `sdob = (s + 5·Dm)/wTop^(1/3)` con m = 10, e
+  Lundborg `30,1·Dmm^(2/3)` = 260·(pollici)^(2/3). Conferma la riga «flyrock» della tabella di inizio dicembre («come
+  le fonti»), aggiungendo la rilettura delle unità nel testo primario. Nessuna modifica, niente da decidere; sezione 17/12 in
+  `docs/RICERCA_CONTINUA_GENESI.md` (costante cambiata nel tempo, formula = tetto prudente).
 - [x] **Genesi — la formula del parametro b della curva dei fini ha una fonte, e Genesi la usa con l'unità sbagliata** *(17/12)*
   Riga aperta di `docs/RICERCA_CONTINUA_GENESI.md` («da verificare alla fonte», decisione 67). Ricerca in background e
   rilettura nel PDF: è l'equazione (9) di Ouchterlony 2005 (Brighton, EFEE), ricavata da un'equazione «with x50 in mm»;
