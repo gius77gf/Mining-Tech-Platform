@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — seconda passata a occhio su tutto il Progetto 2D a 390 px (sette blocchi): niente di nuovo** *(17/12)*
+  Parametri, barra degli strumenti, pianta, scheda volata con i suoi 26 riquadri, stima economica, comandi: valori,
+  unità e frasi a posto. L'unica cosa che salta all'occhio — i comandi di import/export in una colonna di pillole
+  centrate di larghezze diverse, sopra i bottoni delle finestre a tutta larghezza — è già la **decisione 50**, aperta:
+  è una scelta estetica, e per Genesi una scelta estetica passa da una ricerca e dal fondatore. Non toccata.
 - [x] **Genesi — nella Home, su un telefono, l'elenco delle volate tagliava la seconda a metà dei suoi bottoni** *(17/12)*
   Trovato guardando lo scatto della Home con due volate salvate a 390 px. Gli elenchi «Le tue volate» e «Drone &
   rilievi 3D» sono alti al massimo 172 px e scorrono dentro; sotto i 560 px una volata (bottoni sotto il nome) è alta
