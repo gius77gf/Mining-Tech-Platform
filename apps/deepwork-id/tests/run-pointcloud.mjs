@@ -278,7 +278,7 @@ test("parsePLY: un file più corto di quanto dichiara e un tipo sconosciuto sono
   eq(errore(meno), "PLY troncato: l'intestazione dichiara 90 punti, nel file ce ne sono 70", "⛔ testo troncato: prima tornavano 70 punti senza dirlo — una nuvola a metà dà un volume a metà");
   /* un tipo che il lettore non conosce valeva ZERO byte: tutto ciò che seguiva si leggeva spostato */
   const ignoto = new TextEncoder().encode("ply\nformat binary_little_endian 1.0\nelement vertex 1\nproperty float x\nproperty float y\nproperty float z\nproperty float128 qualita\nend_header\n" + "\0".repeat(28)).buffer;
-  eq(errore(ignoto), "PLY con un tipo di dato che non conosco («float128»)", "un tipo sconosciuto è un errore col suo nome");
+  eq(errore(ignoto), "nel file PLY c’è un tipo di dato che il visore non conosce («float128»): riesportalo dal programma del rilievo come PLY standard, oppure in LAS o XYZ.", "un tipo sconosciuto è un errore col suo nome, e col rimedio");
   /* e gli interi campioni si leggono: gli errori non scattano sui file sani */
   eq([errore(intero), errore(conPrima)], ["letto: 90 punti", "letto: 90 punti"], "⛔ i due campioni interi si leggono: la guardia non è un interruttore");
 });
@@ -745,6 +745,15 @@ test("⛔ 17/12 — un file da cui non esce nessun punto dice PERCHÉ e che cosa
   ok(frasi.every((f) => f && /^(il file|nel file)/.test(f) && /riesport|rovinato|cambiata/.test(f) && !/PLY senza|LAS senza|LAS:/.test(f)),
     "PLY senza intestazione, senza vertici, senza «z», con l'unico punto vuoto, e un non-LAS: frasi dette a chi usa l'app, col rimedio — " + frasi.join(" | "));
   ok(/coordinata «z»/.test(frasi[2]) && /l’unico punto non ha coordinate/.test(frasi[3]), "e dicono QUALE coordinata manca, e il singolare");
+  /* e la frase della proprietà a elenco: scatta SOLO se sono i vertici a portarla — un PLY con le facce si legge */
+  const bin = (testa, corpo) => { const h = new TextEncoder().encode(testa), u = new Uint8Array(h.length + corpo.length); u.set(h); u.set(corpo, h.length); return u.buffer; };
+  const V = new Uint8Array(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer), F = new Uint8Array([3, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0]);
+  const HB = "ply\nformat binary_little_endian 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\n";
+  const conFacce = new Uint8Array(V.length + F.length); conFacce.set(V); conFacce.set(F, V.length);
+  eq(pc.parsePLY(bin(HB + "element face 1\nproperty list uchar int vertex_indices\nend_header\n", conFacce)).count, 3, "un PLY binario con le facce dopo i vertici si legge (3 punti)");
+  const lista = err(() => pc.parsePLY(bin(HB + "property list uchar float extra\nend_header\n", V)));
+  ok(/ogni punto porta un elenco di valori \(«list uchar float»\)/.test(lista) && /Un PLY con le facce, invece, si legge/.test(lista) && !/caricalo come OBJ/.test(lista),
+    "una proprietà a elenco NEI VERTICI: la frase dice quella, non «PLY con facce» — " + lista);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/throw new Error\(nuvolaSenzaPunti\(p\)\)/.test(pag) && !/'nessun punto letto'/.test(pag), "e il visore usa la frase del modulo");
 });

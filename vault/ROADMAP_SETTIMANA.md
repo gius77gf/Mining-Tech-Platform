@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il visore diceva «PLY con facce: caricalo come OBJ» a un PLY che non ha facce** *(17/12)*
+  La frase scatta solo quando sono i VERTICI a portare una proprietà a elenco (raro); un PLY con le facce dopo i vertici
+  si legge benissimo — provato con un PLY binario da tre vertici e una faccia: 3 punti. Quindi diceva una cosa falsa e
+  un rimedio impossibile («caricalo come OBJ»). Ora nomina la proprietà («list uchar float»), dice di riesportare con le
+  sole coordinate o in LAS/XYZ, e che un PLY con le facce si legge. Riscritta anche quella del tipo di dato sconosciuto,
+  col rimedio. Asserzioni nuove dentro la prova del 17/12 di `run-pointcloud` (anche il PLY con facce che si legge);
+  controprova in worktree.
 - [x] **Genesi — il visore mostrava il messaggio inglese di three.js per un modello 3D rovinato** *(17/12)*
   Provato a 390 px: un `.glb` che non è un GLB dava «Errore: Unexpected token 'o', "non sono un glb" is not valid JSON»,
   un `.gltf` troncato «Errore: Invalid typed array length: 4» — il caricatore si ferma SUBITO, prima della sua callback

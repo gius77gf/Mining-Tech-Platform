@@ -162,7 +162,7 @@ const PLY_RD = {
    tornavano meno punti senza dirlo — una nuvola a metà dà un volume a metà).
    Adesso sono due errori col loro nome. */
 const PLY_COL_MAX = { char: 255, uchar: 255, int8: 255, uint8: 255, short: 65535, ushort: 65535, int16: 65535, uint16: 65535, int: 255, uint: 255, int32: 255, uint32: 255 };
-const _plySz = (t) => { if (!(t in PLY_SZ)) throw new Error('PLY con un tipo di dato che non conosco («' + t + '»)'); return PLY_SZ[t]; };
+const _plySz = (t) => { if (!(t in PLY_SZ)) throw new Error('nel file PLY c’è un tipo di dato che il visore non conosce («' + t + '»): riesportalo dal programma del rilievo come PLY standard, oppure in LAS o XYZ.'); return PLY_SZ[t]; };
 export function parsePLY(buf, maxpts = MAXPTS) {
   const bytes = new Uint8Array(buf); let hdrEnd = -1; const tok = 'end_header';
   for (let i = 0; i < bytes.length - tok.length; i++) { let ok = true; for (let j = 0; j < tok.length; j++) { if (bytes[i + j] !== tok.charCodeAt(j)) { ok = false; break; } } if (ok) { hdrEnd = i + tok.length; break; } }
@@ -211,7 +211,7 @@ export function parsePLY(buf, maxpts = MAXPTS) {
   } else {
     const le = (format !== 'binary_big_endian'); const dv = new DataView(buf, hdrEnd);
     let stride = 0; const off = [];
-    for (const p of props) { if (p.list) throw new Error('PLY con facce/liste: caricalo come OBJ per la mesh'); off.push(stride); stride += _plySz(p.type); }
+    for (const p of props) { if (p.list) throw new Error('nel file PLY ogni punto porta un elenco di valori («' + (p.ti ? 'list ' + p.tc + ' ' + p.ti : 'list') + '»), che il visore non sa leggere: riesportalo con le sole coordinate x, y, z (e il colore), oppure in LAS o XYZ. Un PLY con le facce, invece, si legge.'); off.push(stride); stride += _plySz(p.type); }
     /* dove cominciano i vertici: dopo gli elementi che l'intestazione dichiara PRIMA di loro */
     let base = 0;
     try {
@@ -501,6 +501,9 @@ export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro 
    «Dimensioni 0,0 × 0,0 × 0,0», ed entravano nella Home come rilievi. Questa lettura dice quante facce ci sono e, se
    non ce n'è nessuna, dà i vertici come una nuvola (col colore, se la riga lo porta: «v x y z r g b»), così il visore
    la mostra e la misura come le altre. Le coordinate si leggono in doppia precisione: il centraggio è di chi disegna. */
+/* ⏱️ 17/12 (sera) — «PLY con facce/liste: caricalo come OBJ» diceva una cosa FALSA: scatta solo quando sono i VERTICI a
+   portare una proprietà a elenco (raro), mentre un PLY con le facce dopo i vertici si legge benissimo — provato con un PLY
+   binario da tre vertici e una faccia: 3 punti. Riscritta, e con lei quella del tipo di dato sconosciuto. */
 /* ⏱️ 17/12 — «NESSUN PUNTO LETTO» NON DICEVA PERCHÉ. Era la sola frase del visore senza il «che cosa fare», e copriva
    due casi diversi: il file vuoto (o con la sola intestazione) e il file con righe che non sono punti — un CSV con due
    colonne, un testo qualunque con l'estensione sbagliata. Il lettore le righe rovinate le conta già (`illeggibili`):
