@@ -1032,6 +1032,14 @@ body.scr-sim #tl{bottom:80px}
   #btnParams{display:inline-block}
   #params{display:none;left:8px;right:auto;top:64px;bottom:auto;width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 200px);overflow-y:auto}
   body.show-params #params{display:block}
+  /* ⏱️ 17/12 — LA HOME COL TELEFONO GIRATO. Misurato a 844×390: il marchio alto 133 px e il titolo a 36 px lasciavano la
+     prima scheda («Progetto 2D») da 239 a 343 px, sotto la barra in basso che comincia a 326 — la prima vista era quasi
+     tutta marchio. Il marchio resta quello (la regola: si cambia la MISURA, mai il disegno), più piccolo; alone e anello
+     in proporzione. */
+  #scr-home .h-logo svg{width:64px}
+  #scr-home .logo-stage .ring{width:104px;height:104px}
+  #scr-home .logo-stage .bloom{width:170px;height:170px}
+  #scr-home h1{font-size:28px}
 }
 /* e col dito «Modella fronte» resta fuori anche qui, come sul telefono dritto (trascinare la cresta col dito è un
    lavoro a sé); una finestra bassa su un computer, col mouse, lo tiene */

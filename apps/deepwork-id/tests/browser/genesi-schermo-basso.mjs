@@ -88,6 +88,19 @@ for (const [nome, opz, basso] of SCHERMI) {
   await pg.route("https://www.gstatic.com/**", (r) => r.abort());
   await pg.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
   await pg.waitForTimeout(2500);
+  /* ⏱️ 17/12 — la HOME col telefono girato: il marchio alto 133 px lasciava la prima scheda sotto la barra in basso */
+  await pg.evaluate(() => { const h = document.querySelector('#bottomnav button[data-scr="home"]'); if (h) h.click(); }); await pg.waitForTimeout(600);
+  const home = await pg.evaluate(() => { const c = document.querySelector("#scr-home .card"), n = document.getElementById("bottomnav"), l = document.querySelector("#scr-home .h-logo svg");
+    if (!c || !n || !l || c.getBoundingClientRect().height < 1) return null;
+    const r = c.getBoundingClientRect(), tit = c.querySelector("h3").getBoundingClientRect(), cx = r.left + r.width / 2, cy = Math.min(r.top + r.height / 2, n.getBoundingClientRect().top - 8);
+    const h = document.elementFromPoint(cx, cy);
+    return { titoloBottom: Math.round(tit.bottom), cardTop: Math.round(r.top), barraTop: Math.round(n.getBoundingClientRect().top), toccaLei: !!(h && c.contains(h)), logo: Math.round(l.getBoundingClientRect().width) }; });
+  if (!home) nonMisurati.push(`${nome}: la Home non si è vista`);
+  /* la domanda è «la prima scheda si legge e si tocca?», non «sta intera»: su 293 px utili (Pixel 5 girato) una scheda
+     di 104 px, il titolo e il marchio non ci stanno tutti, e il marchio non si toglie */
+  else if (basso) dice(home.titoloBottom <= home.barraTop - 8 && home.toccaLei && home.logo < 116,
+    `⛔ ${nome}: nella Home il titolo della prima scheda sta sopra la barra in basso (${home.titoloBottom} < ${home.barraTop}) e la scheda si tocca, col marchio più piccolo (${home.logo} px)`, JSON.stringify(home));
+  else dice(home.logo === 116, `${nome}: nella Home il marchio resta a 116 px (il modo «schermo basso» non scatta)`, JSON.stringify(home));
   await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); });
   await pg.waitForTimeout(2500);
   await pg.evaluate(() => { const c = document.getElementById("d2-cta"); if (c) c.click(); });
@@ -115,10 +128,10 @@ for (const [nome, opz, basso] of SCHERMI) {
   await ctx.close();
 }
 
-const ATTESE = 14;
+const ATTESE = 17;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log(CONTROPROVA ? "   (controprova: il verdetto lo decide il rosso qui sopra)" : "   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato 3D di Genesi col telefono in orizzontale: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 per telefono × 2, 4 sul computer)`);
+console.log(`\nRisultato 3D di Genesi col telefono in orizzontale: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per telefono × 2, 5 sul computer)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

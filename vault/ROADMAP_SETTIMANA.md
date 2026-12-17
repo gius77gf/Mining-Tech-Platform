@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la Home col telefono girato era quasi tutta marchio** *(17/12)*
+  A 844×390 il marchio (133 px) e il titolo (36 px) lasciavano la prima scheda «Progetto 2D» sotto la barra in basso.
+  Nel blocco `@media (max-height:500px)` che già compatta il 3D, il marchio scende a 64 px (lo stesso disegno: si cambia
+  la misura, non il marchio), anello e alone in proporzione, il titolo a 28 px: la prima scheda va da 172 a 276 px, sopra
+  la barra a 326. Le finestre (riconciliazione, legge di sito, Sentinella, foto, onda) guardate girate: stanno nello
+  schermo e scorrono dentro di sé. `genesi-schermo-basso` (già eseguito dal giro 37) chiede ora anche la Home: sui due
+  telefoni girati il titolo della prima scheda sopra la barra e la scheda toccabile (sul Pixel 5, 293 px utili, la
+  scheda intera non ci sta col marchio, che non si toglie), sul computer il marchio intatto. 17/0, controprova 7 KO.
 - [x] **Genesi — la segmentazione automatica della foto: decisione 111** *(17/12)*
   Il documento dei concorrenti la indica come il vuoto più grande rimasto («non c'è, e non è una scelta»), ma aprirla
   cambia che cosa promette lo strumento (da «assistita» ad «automatica con correzione») e le fonti lette danno a una rete
