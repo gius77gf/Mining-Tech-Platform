@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — l'import del piano XML poteva mostrare un errore del browser in inglese** *(17/12)*
+  Il `catch` scriveva `'Import XML fallito: '+err.message` per qualunque errore: le frasi nostre erano in italiano ma
+  secche («XML non valido», «non è un piano Genesi (BlastPlan)», «nessun foro nel file»), e un errore imprevisto del
+  browser sarebbe arrivato in inglese. Ora lo stesso schema dell'import della volata: le frasi nostre portano `nostro` e
+  dicono che cosa fare (per esempio «qui si rilegge il piano esportato con "Esporta piano di innesco"»), il resto diventa
+  «il file non ha la forma di un piano di innesco di Genesi» e va nella console. Provato nel browser con tre file
+  sbagliati; `genesi-innesco-xml-roundtrip` (10/0) e `genesi-xml-ritardi-mancanti` (4/0) invariati e verdi; aggiornata
+  la prova di `run-kpi` sulla riga del `catch`.
 - [x] **Genesi — la Home diceva «8 lavorazioni» e ne elencava 6** *(17/12)*
   Il riquadro «Drone & rilievi 3D» mostrava solo le ultime sei (`slice(-6)` dalla prima stesura del 25/07, senza
   ragione scritta), mentre l'intestazione contava tutte le lavorazioni e le volate, accanto, si elencano tutte con lo

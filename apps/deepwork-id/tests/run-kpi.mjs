@@ -17614,7 +17614,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/<input type="file" id="fileXmlIn"[^>]*>\s*<div id="d2-xml-import-esito"><\/div>/.test(pag), "il riquadro sta sotto il bottone dell'import XML");
     ok(/if\(_b\) _b\.innerHTML = \/⚠\/\.test\(_m\) \?/.test(pag) && /\+_rEsc\(_m\)\.replace\(\/ — \/g,'<br>'\)/.test(pag), "e lo riempie solo quando il messaggio porta un avviso, col testo neutralizzato");
-    ok(/toast\('Import XML fallito: '\+err\.message\);\s*\/\*[^*]*\*\/\s*if\(\$\('d2-xml-import-esito'\)\) \$\('d2-xml-import-esito'\)\.innerHTML='';/.test(pag), "un import fallito svuota il resoconto di prima");
+    ok(/toast\('Import XML fallito: '\+\(err&&err\.nostro \? err\.message : 'il file non ha la forma di un piano di innesco di Genesi'\)\);\s*\/\*[^*]*\*\/\s*if\(\$\('d2-xml-import-esito'\)\) \$\('d2-xml-import-esito'\)\.innerHTML='';/.test(pag), "un import fallito svuota il resoconto di prima (e un errore che non è nostro non arriva in inglese, 17/12)");
   });
   test("⛔ Genesi · il resoconto dell'import dei referti resta nella finestra della legge di sito (16/12)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
