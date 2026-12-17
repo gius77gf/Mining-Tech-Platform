@@ -5094,6 +5094,10 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — foto di cumuli con la loro verità: nessuna foto di cava pubblica col vaglio (per la decisione 111)** *(17/12)*
+  Ricerca in background, la riga chiave riletta alla fonte: c'è una raccolta gratuita anche commerciale (Mendeley, CC BY
+  4.0, 220 foto di cava con 20–80 blocchi contornati a mano — amianto, infrarosso, senza scala né vaglio); foto di cava
+  col vaglio, nessuna pubblica. Aggiunto alla decisione 111 e a `docs/RICERCA_CONTINUA_GENESI.md`.
 - [x] **Genesi — i 219 documenti di Genesi letti a occhio: puliti; gli accenti dei CSV restano com'erano, di proposito** *(17/12)*
   Composti su file tutti i documenti della prova senza browser e letti come li aprirebbe un cliente (scheda volata,
   confronto A/B, piano di carico, file per Sentinella, legge di sito, riconciliazione, foglio stampabile). Il foglio

@@ -7079,3 +7079,19 @@ ha il codice**, con `pdftotext` sul PDF delle slide di C. McKenzie, ISEE Austral
 prodotto già tratta come tali: la costante è cambiata nel tempo (11 → 10 → 9,74) e la formula è un **tetto prudente**,
 non la gittata attesa — è il verso giusto per una distanza di sgombero, e le soglie di sicurezza non si toccano senza il
 fondatore.
+
+## 17/12 — Foto di cumuli con la loro verità: che cosa c'è di pubblico (per la decisione 111)
+
+**Il mondo** (ricerca in background, `research_notes/Foto di cumuli con la loro verità/mondo.md`, con le fonti marcate).
+**Riletta alla fonte da chi ha il codice** la riga che regge la conclusione: Mendeley Data «openpits asbestos»
+(DOI 10.17632/pfdbfpfygh.3, Università Federale degli Urali, 27/11/2023) — licenza dichiarata «CC BY 4.0»; «220 images
+taken in the open pit during 10 experiments», 2592 × 2048, camera in scala di grigi sensibile all'infrarosso vicino;
+«labeled for instance segmentation … manually in the CVAT software», 20–80 frammenti per foto; giacimento di
+Bazhenovskoye; nessuna scala fisica né curva da vaglio [letto]. La pagina non dice in parole «dopo la volata».
+- **foto di cava vera col vaglio, pubbliche**: nessuna trovata; i gruppi che le hanno (Bamford, Sanchidrián, Latham)
+  non le hanno rilasciate [seconda mano, dalla ricerca];
+- foto con vaglio vero esistono per aggregati da calcestruzzo (Hannover), ma CC BY-NC 3.0, non commerciale [seconda
+  mano per noi: letto dall'agente].
+
+**Il delta**: per provare un segmentatore (decisione 111, strada a) c'è materiale gratuito e commerciale; per tarare la
+curva no. Nessuna modifica al prodotto: è un fatto per la decisione 111, aggiunto alla sua riga.
