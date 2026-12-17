@@ -4225,7 +4225,7 @@ if($('fotoFile')) $('fotoFile').onchange=e=>{
      restava legata alla pagina fino alla chiusura */
   im.onload=()=>{ URL.revokeObjectURL(url); _foto.img=im; _foto.scale=[]; _foto.scalaInCorso=[]; _foto.blocchi=[]; _foto.corrente=[]; _foto.modo='scala';
     _foto.zoom=1; _foto.analisi=null; _foto.proposta=null; _foto.id++; $('fotoCan').style.width='100%'; _fotoDisegna(); };
-  im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine'); };
+  im.onerror=()=>{ URL.revokeObjectURL(url); toast('Questo file non si apre come immagine: si leggono le foto JPG, PNG o WebP', 'err'); };   // 17/12: col tono d'errore e i formati
   im.src=url;
 };
 if($('fotoModoBlocco')) $('fotoModoBlocco').onclick=()=>{ _foto.modo='blocco'; _foto.scalaInCorso=[]; _fotoDisegna(); };
@@ -4843,7 +4843,7 @@ function loadFrontMeshObject(obj, scarti){
     toast((_nProg>0
       ? '✓ Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
       : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera') + _notaScarti);
-  }catch(err){ console.warn('fronte 3D:', err); toast('Import fronte fallito: il modello si è letto, ma non se ne ricava un fronte'); }
+  }catch(err){ console.warn('fronte 3D:', err); toast('Import fronte fallito: il modello si è letto, ma non se ne ricava un fronte', 'err'); }
 }
 /* ⛔ 16/12 — IL FRONTE 3D PASSA DALLA STESSA LETTURA DEL VISORE. Fin qui l'OBJ andava dritto al lettore di three, e
    misurato nella pagina costava due cose: (1) in coordinate UTM il profilo della cresta usciva diverso fino a 11 cm
@@ -5652,7 +5652,7 @@ if($('riconCampoFile')) $('riconCampoFile').onchange=async(e)=>{
     const body=$('riconBody');
     if(body) body.insertAdjacentHTML('afterbegin','<div class="ricamp-warn" style="margin:0 0 12px">'
       +'<b>Consuntivo non importato.</b><br>'+_rEsc((p&&p.errore)||'File non leggibile.')+'</div>');
-    toast('Consuntivo non importato: '+((p&&p.errore)||'file non leggibile').replace(/<[^>]*>/g,'').slice(0,90));
+    toast('Consuntivo non importato: '+((p&&p.errore)||'file non leggibile').replace(/<[^>]*>/g,'').slice(0,90), 'err');
     return;
   }
   _ricCampo=_riconRiassuntoCampo(p, file.name); _ricRighe=p.righe;
@@ -6140,7 +6140,7 @@ if($('sitoImport')) $('sitoImport').onclick=()=>$('sitoFile').click();
 if($('sitoFile')) $('sitoFile').onchange=async(e)=>{
   const file=e.target.files&&e.target.files[0]; if(!file) return;
   const parsed=_sitoParseCsv(await file.text()); e.target.value='';
-  if(!parsed){ toast('CSV non leggibile: servono almeno tre colonne (distanza, carica, PPV)'); return; }
+  if(!parsed){ toast('CSV non leggibile: servono almeno tre colonne (distanza, carica, PPV)', 'err'); return; }
   parsed.map=_sitoMappaColonne(parsed.intest);   // proposta di colonne: l'utente resta l'ultima parola
   _sitoCsv=parsed; sitoRender();
 };
@@ -6799,13 +6799,13 @@ if($('dxfImportFile')) $('dxfImportFile').onchange=async(e)=>{
   const _gialla='margin-top:8px;padding:8px 10px;border:1px solid rgba(255,202,40,.35);border-radius:8px;background:rgba(255,202,40,.07);color:#ffca28;font-size:13px;';
   if(letto.binario){
     if(box) box.innerHTML='<div style="'+_gialla+'">«'+_rEsc(f.name)+'» è un DXF <b>binario</b>: Genesi legge il DXF di testo. Riesportalo dal CAD scegliendo «DXF ASCII» (o «DXF testo») e riprova.</div>';
-    toast('DXF binario: riesportalo come DXF di testo'); return;
+    toast('DXF binario: riesportalo come DXF di testo', 'err'); return;
   }
   if(!tratti.length){
     if(box) box.innerHTML='<div style="'+_gialla+'">Nessun tratto trovato in «'+_rEsc(f.name)+'»: il file non contiene LINE, POLYLINE o LWPOLYLINE leggibili (i CIRCLE/TEXT dei fori non vengono importati).'
       +(fuori?' Nel disegno ci sono: <b>'+_rEsc(fuori)+'</b>.':'')
       +(letto.spazioCarta?' '+_ricPlur(letto.spazioCarta,'entità sta','entità stanno')+' sul foglio di stampa (cartiglio), non nel disegno.':'')+'</div>';
-    toast('Nessun tratto leggibile in questo file'); return;
+    toast('Nessun tratto leggibile in questo file', 'err'); return;
   }
   d2PushUndo();
   tratti.forEach(t=> D2.tratti.push({ pts:t.pts, aperto:false, origine:'dxf' }));
@@ -10172,7 +10172,7 @@ if($('dtScalaTratti')) $('dtScalaTratti').onclick=()=>{
   if(D2.strati.tratti.bloccato){ toast('I tratti sono bloccati — sblocca dal pannello sopra la tela'); return; }
   if(!D2.tratti.length) return;
   const fattore=numIt($('dtScalaFattore').value);
-  if(!isFinite(fattore)){ toast('Il fattore di scala non è un numero leggibile'); return; }
+  if(!isFinite(fattore)){ toast('Il fattore di scala non è un numero leggibile', 'err'); return; }
   if(fattore<=0){ toast('Il fattore di scala deve essere maggiore di zero'); return; }
   if(fattore===1){ toast('Fattore 1 — nessuna scala da fare'); return; }
   d2PushUndo();
