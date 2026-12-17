@@ -5105,6 +5105,8 @@
   i pannelli); controprova coi due difetti 8 KO, e ciascuno da solo, in una copia separata, fa cadere le sue.
   Esecuzioni **720**, file di banco **331**. Le altre griglie della pagina (`ricamp-g`) erano già protette.
 - [x] **Genesi — sotto la pianta, «clic sul vuoto» anche sul telefono: ora «tocca», come gli altri strumenti** *(17/12)*
+  *(17/12, dopo)* E l'ultima rimasta, nella tabella dei fori vuota: «clicca sulla tela per aggiungerne uno» → «tocca
+  la tela». Nessun'altra «clicca» nei testi di Genesi.
   Il suggerimento scritto in fondo alla pianta 2D diceva, con lo strumento «Fori», «trascina un foro · clic sul vuoto
   per aggiungerne»; con «Tratto», «Fronte» e «Piede» diceva già «tocca». Allineato: «tocca il vuoto per aggiungerne»
   (scatto a 320 px: una riga). Nella stessa passata: le tre tendine del pannello ⚙ del 3D stanno intere a 320 e 390 px.

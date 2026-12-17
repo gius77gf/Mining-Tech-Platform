@@ -8235,7 +8235,7 @@ function renderTabellaFori(){
   const _scelti=new Set(D2.tool==='fori' ? D2.selMulti : []), ns=D2.holes.filter(h=>_scelti.has(h.id)).length;
   if(cnt) cnt.textContent = nf ? ('· '+nf+' '+plurale(nf,'foro','fori')+(vp.fori ? ' · '+vp.fori+' con valori '+(vp.fori===1?'suoi':'loro') : '')+(ns ? ' · '+ns+' '+plurale(ns,'scelto','scelti') : '')) : '· nessun foro';
   if(sec.classList.contains('closed')) return;
-  if(!nf){ corpo.innerHTML='<div class="ft-nota">Nessun foro in pianta: cambia i parametri della maglia o clicca sulla tela per aggiungerne uno.</div>'; return; }
+  if(!nf){ corpo.innerHTML='<div class="ft-nota">Nessun foro in pianta: cambia i parametri della maglia o tocca la tela per aggiungerne uno.</div>'; return; }
   /* 16/12: anche i bottoni della tabella (il numero del foro, l'intestazione che ordina) hanno un nome, così chi li preme
      da tastiera ritrova il fuoco lì dopo che la tabella si è ridisegnata — prima finiva sul corpo della pagina, e il Tab
      ripartiva dall'inizio */
