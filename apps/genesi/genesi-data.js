@@ -49,7 +49,7 @@ import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
    Due volte la risposta era già in casa. */
 /* ⛔ E DAL 06/08 ANCHE `conta`: `_ricPlur` era la sua copia più debole — vedi
    la sua riga, più in giù. */
-import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale, frasePersi } from '../../shared/deepwork-id-client/dw-shell.js';
+import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale, frasePersi, motivoDatiNonSalvati } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -4926,6 +4926,16 @@ function _copiaIlleggibile(st, chiave, leggibile) {
    caratteri con «Volata NON salvata: » davanti, cinque righe su un telefono) chiedeva una dozzina di secondi per
    leggerla. Restano le tre cose che servono: lo spazio è pieno, non si è salvato niente, che cosa fare. */
 export const GENESI_NON_SCRITTO = "spazio pieno su questo dispositivo: non è stato salvato niente. Elimina dalla Home quello che non serve e riprova";
+/* ⏱️ 17/12 — LA FRASE DI UN SALVATAGGIO NON RIUSCITO, IN TUTT'E DUE I MODI. Sul dispositivo l'unico errore è lo spazio
+   pieno, e la frase è nostra (`GENESI_NON_SCRITTO`): resta con la cosa che non si è salvata davanti («Volata NON
+   salvata: …»). Nell'organizzazione gli errori sono di Firestore, IN INGLESE («Missing or insufficient permissions.»), e la
+   pagina li scriveva così. Per quelli la regola c'è già, condivisa da tutte le app (decisione 5a): `motivoDatiNonSalvati`
+   dice la causa quando si sa e «questa modifica non è stata salvata» sempre, mai il codice d'errore. */
+export function fraseSalvataggioFallito(cosa, errore, online = true) {
+  if (errore && errore.message === GENESI_NON_SCRITTO) return { testo: cosa + ": " + GENESI_NON_SCRITTO, tono: "err", nostro: true };
+  const m = motivoDatiNonSalvati(errore, online, "adesso");
+  return { testo: m.messaggio, tono: m.tono, nostro: false };
+}
 /* ⏱️ 14/12 — DECISIONE 94, decisa dal fondatore («procedi come meglio credi»): quando i dati salvati non si leggono,
    la Home lo DICE invece di mostrare «Nessuna volata salvata», e lascia scaricare il testo così com'è. Qui si guarda
    una chiave: se il suo testo non si legge per niente (`illeggibile`), quante righe dell'elenco non sono oggetti e

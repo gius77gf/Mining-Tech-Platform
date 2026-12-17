@@ -22871,6 +22871,22 @@ inVolo.push((async () => {
     eq(await solleva(() => db.aggiungi("volate", { nome: "seconda" })), null, "liberato lo spazio, si salva di nuovo");
     eq((await db.volate()).length, 2, "e l'elenco ne conta due");
   });
+  test("⛔ Genesi · un salvataggio non riuscito si dice in italiano anche nell'organizzazione: mai il testo di Firestore (17/12)", () => {
+    /* Prima: «Volata NON salvata: Missing or insufficient permissions.» — la pagina scriveva `e.message` di qualunque errore. */
+    const pieno = genesi.fraseSalvataggioFallito("Volata NON salvata", new Error(genesi.GENESI_NON_SCRITTO));
+    eq([pieno.testo, pieno.tono, pieno.nostro], ["Volata NON salvata: " + genesi.GENESI_NON_SCRITTO, "err", true], "lo spazio pieno sul dispositivo: la nostra frase, con la cosa davanti");
+    const negato = genesi.fraseSalvataggioFallito("Volata NON salvata", Object.assign(new Error("Missing or insufficient permissions."), { code: "permission-denied" }));
+    ok(/Accesso al database non consentito — questa modifica non è stata salvata/.test(negato.testo) && !/Missing|permissions/.test(negato.testo) && negato.nostro === false,
+      "un permesso negato da Firestore: la frase condivisa delle app, senza l'inglese — " + negato.testo);
+    const rete = genesi.fraseSalvataggioFallito("Copia NON salvata", Object.assign(new Error("Failed to get document because the client is offline."), { code: "unavailable" }));
+    ok(/Nessun collegamento al database/.test(rete.testo) && !/client is offline/.test(rete.testo), "la rete che manca: detta per nome");
+    const ignoto = genesi.fraseSalvataggioFallito("Scatto A NON salvato", new TypeError("Cannot read properties of undefined (reading 'x')"));
+    ok(/Database non raggiungibile — questa modifica non è stata salvata/.test(ignoto.testo) && !/Cannot read/.test(ignoto.testo), "un errore che non si sa: la frase prudente, senza il testo del browser");
+    ok(/fuori linea|Nessun collegamento/.test(genesi.fraseSalvataggioFallito("x", new Error("boh"), false).testo), "e se il browser sa di essere senza rete, vince quello");
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/function _salvataggioFallito\(cosa, e\)\{ const f=fraseSalvataggioFallito\(cosa, e, navigator\.onLine!==false\);/.test(pag) && !/toast\(cosa\+': '\+\(\(e&&e\.message\)\|\|String\(e\)\)/.test(pag),
+      "e la pagina la usa per tutti i suoi salvataggi");
+  });
   /* ⛔ 11/12 — lo spazio del browser BLOCCATO: già leggerlo solleva, e `globalThis.localStorage` scritto nudo faceva
      morire `genesiData` e tutta la pagina. `storageDelBrowser` chiede se c'è E se risponde; se no la porta ripiega sulla
      memoria della pagina e lo DICHIARA (`memoria: true`), perché la pagina lo deve dire. */
