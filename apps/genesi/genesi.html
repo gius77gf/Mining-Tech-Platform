@@ -1835,7 +1835,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
 import { dataISOEsiste } from '../../shared/deepwork-id-client/dw-shell.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { preShiftOBJ } from './pointcloud.js';
+import { preShiftOBJ, gltfNonLeggibile } from './pointcloud.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -4845,7 +4845,11 @@ function loadFrontMeshFile(file){
   const reader = new FileReader();
   reader.onload = ()=>{ try{
     if(ext==='obj'){ const s=fronteDaOBJ(reader.result); loadFrontMeshObject(s.gruppo, s); }
-    else { new GLTFLoader().parse(reader.result, '', g=>loadFrontMeshObject(g.scene), err=>toast('GLB non valido')); }
+    /* ⏱️ 17/12 — un GLB compresso (Draco, meshopt) o un .gltf coi dati in un file accanto finiva in «GLB non valido»: il
+       visore sa già dire perché e come riesportare (`gltfNonLeggibile`, nel modulo); qui la stessa frase. */
+    else { const _no=gltfNonLeggibile(reader.result);
+      if(_no){ toast('Lettura mesh fallita: '+_no, 'err'); return; }
+      new GLTFLoader().parse(reader.result, '', g=>loadFrontMeshObject(g.scene), err=>{ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)', 'err'); }); }
   /* ⏱️ 30/11 — un file rovinato mostrava il messaggio del caricatore, in inglese («Invalid typed array length»):
      a chi importa serve sapere che il file non si legge e quali file si leggono. Il messaggio vero va nella console. */
   }catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)'); } };

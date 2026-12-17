@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — nel «Fronte 3D» un GLB compresso diceva solo «GLB non valido»** *(17/12)*
+  Un GLB Draco o meshopt, o un .gltf coi dati in un file accanto, finiva nella callback d'errore del caricatore con un
+  secco «GLB non valido» (senza tono d'errore). Il visore sa già dire perché e come riesportare (`gltfNonLeggibile` nel
+  modulo): ora il «Fronte 3D» dice la stessa frase, col tono d'errore, e la callback dice quella del modello illeggibile.
+  Provato nel browser (Draco, GLB rovinato, glTF vuoto). Asserzione in `run-kpi` con controprova; quella sull'import
+  di `preShiftOBJ` guarda il NOME dentro l'import. ⏳ Resta senza tono d'errore il `catch` generale (GLB rovinato): la sua
+  riga è l'ancora di un'iniezione di `genesi-import-esplosivo-innesco`, che il giro 37 non ha ancora eseguito.
 - [x] **Genesi — nel visore «Tipo: dal drone» per un file di scanner o di Excel** *(17/12)*
   Per una nuvola la riga «Tipo» diceva la fonte del colore («dal drone» se il file ha colori, «per quota» se no):
   «dal drone» anche per un `.pts` di uno scanner Leica o un CSV di Excel, e il tipo vero non c'era. Ora «Tipo: nuvola di
