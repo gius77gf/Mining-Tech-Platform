@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-35` letto: 366 a posto, 0 da guardare** *(17/12)*
+  Attesta `914918c8`, 2h32 (07:32–10:04Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO. Prima misura
+  completa delle tendine intere a 320 px, delle righe del rilievo, dei margini dei pannelli, di Esc sulla guida e dei
+  testi in italiano. Lanciato `giro-genesi-36` su `321e1971` (con gli avvisi in ambra e la prova del colore
+  nell'incolla).
 - [x] **Genesi — i messaggi che portano avvisi «⚠» prendono l'ambra** *(17/12)*
   Dal delta della decisione 107: i tre messaggi con avvisi (import della volata con valori illeggibili o fuori limite,
   «Fronte 3D» con quote portate al limite, volata salvata riaperta con avvisi) uscivano col colore neutro di «tutto a
