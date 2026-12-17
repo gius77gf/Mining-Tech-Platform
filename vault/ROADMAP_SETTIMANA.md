@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-36` letto: 366 a posto, 0 da guardare** *(17/12)*
+  Attesta `321e1971`, 2h34 (10:04–12:38Z), arrivato in fondo anche dopo il riavvio del contenitore (il giro non si è
+  fermato; si era fermata solo l'attesa). Nessuna riga «non ho guardato», nessun KO. Prima misura completa degli avvisi
+  in ambra e della prova del colore nell'incolla. Dopo `321e1971` nessun commit tocca il prodotto: il giro vale per lo
+  stato attuale, e un giro 37 si lancia alla prossima modifica.
 - [x] **Genesi — `giro-genesi-35` letto: 366 a posto, 0 da guardare** *(17/12)*
   Attesta `914918c8`, 2h32 (07:32–10:04Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO. Prima misura
   completa delle tendine intere a 320 px, delle righe del rilievo, dei margini dei pannelli, di Esc sulla guida e dei
