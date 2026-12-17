@@ -14,7 +14,8 @@
    LE DOMANDE. (1) la nuvola arriva intera e uguale: i punti mostrati e il totale del file sono quelli di una lettura
    fatta in `node` con le stesse funzioni; (2) durante la lettura la pagina non resta ferma: il blocco più lungo
    (`longtask`) è sotto il 60% della lettura misurata in `node` sullo stesso file — chi blocca davvero la pagina
-   impiega TUTTO il tempo della lettura; (3) un file senza punti dice ancora «nessun punto letto», e un file che il
+   impiega TUTTO il tempo della lettura; (3) un file senza punti dice perché (dal 17/12 la frase di `nuvolaSenzaPunti`;
+   prima era «nessun punto letto»), e un file che il
    lettore rifiuta dice la stessa frase di prima (il LAZ), passando dal lavoratore.
    La controprova punta il lavoratore a un file che non c'è: la pagina deve leggere da sola (la nuvola arriva lo
    stesso: è il ripiego) e il blocco lungo deve tornare — cioè cade solo la domanda (2), ed è giusto così. */
@@ -82,7 +83,7 @@ const N = 1500000;
 let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const parti = []; for (let i = 0; i < N; i++) parti.push((rnd() * 200).toFixed(3) + " " + (rnd() * 100).toFixed(3) + " " + (rnd() * 30).toFixed(3));
 const TESTO = parti.join("\n"); parti.length = 0;
-const { parseXYZ } = await import(join(R, "apps/genesi/pointcloud.js"));
+const { parseXYZ, nuvolaSenzaPunti } = await import(join(R, "apps/genesi/pointcloud.js"));
 const t0 = performance.now(); const rif = parseXYZ(TESTO); const tNode = performance.now() - t0;
 
 const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
@@ -155,9 +156,11 @@ console.log(`  [misura] la piccola .xyz scelta mentre la grande si legge arriva 
 dice(/piccola\.xyz/.test(arrivata.info) && msPiccola < (msGrande - ATTESA) / 2, `⛔ la piccola non aspetta in fila la grande: arriva in ${msPiccola} ms, sotto la metà dei ${msGrande - ATTESA} che le resterebbero in fila`, arrivata.info);
 await pg.waitForTimeout(Math.max(3000, tNode * 2));
 dice(/piccola\.xyz/.test((await info()).info), "e quando la grande avrebbe finito, sullo schermo resta la piccola", (await info()).info);
-await pg.setInputFiles("#file", { name: "vuota.xyz", mimeType: "text/plain", buffer: Buffer.from("# niente\nsolo testo\n") });
+const TESTO_VUOTO = "# niente\nsolo testo\n";   // 17/12: la frase attesa la dà il modulo, non si ricopia qui
+await pg.setInputFiles("#file", { name: "vuota.xyz", mimeType: "text/plain", buffer: Buffer.from(TESTO_VUOTO) });
 const vuota = await attendi((x) => x.err.length > 0, 15000);
-dice(vuota.err === "Errore: nessun punto letto", "un file senza punti dice ancora «nessun punto letto»", vuota.err);
+dice(vuota.err === "Errore: " + nuvolaSenzaPunti(parseXYZ(TESTO_VUOTO)) && /l’unica riga scritta non ha tre numeri/.test(vuota.err),
+  "un file senza punti dice perché (la riga che non è un punto) e com'è fatta una riga, passando dal lavoratore", vuota.err);
 const laz = Buffer.alloc(400); laz.write("LASF", 0); laz[104] = 0x83;
 await pg.setInputFiles("#file", { name: "rilievo.laz", mimeType: "application/octet-stream", buffer: laz });
 const compresso = await attendi((x) => x.err.length > 0, 15000);

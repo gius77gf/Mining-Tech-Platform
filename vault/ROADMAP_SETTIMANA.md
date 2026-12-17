@@ -5151,7 +5151,8 @@
   vuoto da quello con N righe che non hanno tre numeri X Y Z e dice come dev'essere una riga; le frasi PLY/LAS dicono che
   cosa manca e che il rimedio è riesportare. Prova nuova in `run-pointcloud` (cade col vecchio testo, e cade anche col
   solo visore riportato indietro); aggiornata quella sul PLY tutto vuoto. Prove **4.000**. Il banco
-  `genesi-visore-lettore` va aggiornato dopo che il giro 37 lo avrà eseguito (versione pronta e provata: 9/0, controprova OK).
+  `genesi-visore-lettore` è stato aggiornato appena il giro 37 l'ha eseguito sul commit vecchio (i tre modi verdi nel suo
+  registro): la frase attesa la dà il modulo; 9/0, le due controprove OK, e col visore riportato alla frase vecchia cade.
 - [x] **Genesi — `iniezioni-fresche` non vedeva le iniezioni scritte in una tabella senza nome** *(17/12)*
   Trovato nell'unità qui sotto: con l'ancora vecchia di `quota-base-reale` rimessa in una worktree, il controllo diceva
   ancora «1308 su 1308, 0 orfane». La forma `for (const [a, b] of [[cerca, sostituisci]]) t.replace(a, b)` non ha un
