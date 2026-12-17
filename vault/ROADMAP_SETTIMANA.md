@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — le finestre a 320 px guardate; nella foto il campo del riferimento diceva «lungo [cm] cm»** *(17/12)*
+  Le cinque finestre che si aprono dal Progetto 2D (riconciliazione, legge di sito, firma, foto, Sentinella) misurate
+  e fotografate a 320 px: nessun elemento esce dallo schermo, la pagina non scorre di lato. Una stonatura nel testo:
+  il campo della lunghezza del riferimento nella misura dalla foto aveva come suggerimento «cm», seguito dall'unità
+  «cm». Adesso il suggerimento è un esempio, «es. 100», come gli altri campi di Genesi («es. Fronte Nord»); ci sta per
+  intero nei 64 px (scatto guardato). Nessun banco legge quel suggerimento. Nello stesso giro: i bottoni fatti solo di
+  un simbolo (63 nelle pagine di Genesi) hanno tutti un nome leggibile; i `.catch` muti dei banchi di Genesi sono
+  tutti seguiti da una condizione «non misurato» o da un risultato che senza l'effetto non tornerebbe.
 - [x] **Genesi — il banco delle isocrone sceglieva il passo ma non guardava se il passo cambiava qualcosa** *(17/12)*
   Il passo delle isocrone (`#dlIsoStep`) lo usava già `genesi-isocrone-etichette`, che misura le etichette a passo
   automatico, 10, 20 e 50 ms. Ma la scelta passava da un `.catch(() => {})`, e nessuna prova chiedeva che il passo
