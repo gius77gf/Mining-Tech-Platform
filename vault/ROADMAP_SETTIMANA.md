@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-32` letto: 354 a posto, 0 da guardare** *(17/12)*
+  Attesta `58689dc3` (rilanciato dopo il riavvio del contenitore), 2h27, arrivato in fondo; nessuna riga «non ho
+  guardato», nessun KO. È la prima misura completa del Progetto 2D allargato, del banco delle righe scartate nel
+  visore, del rilievo di deviazione esteso e della soglia corretta del lettore della nuvola grande. Lanciato
+  `giro-genesi-33` su `b2d0f1be` (con la pastiglia «Grafica», la guida e gli elenchi della Home).
 - [x] **Genesi — chiusa la deduzione aperta sul DWG in `docs/RICERCA_GENESI_CAD.md`** *(17/12)*
   La riga «blocchi riusabili, DWG» diceva, senza verifica, che le librerie per leggere il DWG sono a pagamento o con
   una licenza che obbliga a pubblicare il codice. Ricerca in background solo sul mondo (sezione del 17/12 in
