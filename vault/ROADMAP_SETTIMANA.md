@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il banco delle isocrone sceglieva il passo ma non guardava se il passo cambiava qualcosa** *(17/12)*
+  Il passo delle isocrone (`#dlIsoStep`) lo usava già `genesi-isocrone-etichette`, che misura le etichette a passo
+  automatico, 10, 20 e 50 ms. Ma la scelta passava da un `.catch(() => {})`, e nessuna prova chiedeva che il passo
+  cambiasse il disegno: con la tendina staccata, misurato in una copia separata, il banco restava **26 su 26 verde**
+  misurando quattro volte il passo automatico. Prova nuova per larghezza: più curve a 10 ms che a 20, più a 20 che a
+  50 (sano 56 · 28 · 11; staccata 5 · 5 · 5). 28 prove; difetto nuovo nella controprova (4 iniezioni, 14 KO).
 - [x] **Genesi — provenienza e riferimento scelti all'import dei referti: banco nuovo** *(17/12)*
   Dallo stesso censimento: le due tendine della conferma d'import nella finestra della legge di sito (`#sito-c-org`,
   da dove vengono i referti; `#sito-c-rif`, la colonna del riferimento) non le nominava nessun banco. Se una si stacca,

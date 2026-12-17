@@ -38,6 +38,8 @@ const DIFETTI = [
            "      if(pos.some(p=>Math.abs(p[0]-c.cx)<38 && Math.abs(p[1]-c.cy)<15)) continue;"],
   [PAGINA, "      if(g.bassa){ ctx.save();", "      if(false){ ctx.save();"],
   [PAGINA, "  for(let k=0;k<segs.length;k++) segs[k]=senzaFrammenti(segs[k], 12);\n", ""],
+  /* 17/12 — la tendina del passo staccata: le quattro misure diventano quattro volte il passo automatico */
+  [PAGINA, "D2.isoStep=Math.max(0,+$('dlIsoStep').value||0);", "D2.isoStep=D2.isoStep;"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -144,6 +146,7 @@ for (const [W, H] of [[1366, 860], [390, 844]]) {
   await pg.waitForTimeout(2500);
   await pg.evaluate(() => { const r = document.getElementById("dlIso"); if (r) r.click(); });
   await pg.waitForTimeout(400);
+  const curvePer = {};
   for (const v of ["0", "10", "20", "50"]) {
     await pg.evaluate(() => { window.__et = []; window.__fori = []; window.__testi = []; window.__curve = []; });
     await pg.selectOption("#dlIsoStep", v).catch(() => {});
@@ -151,18 +154,23 @@ for (const [W, H] of [[1366, 860], [390, 844]]) {
     const r = await pg.evaluate(CONTA);
     const passo = v === "0" ? "automatico" : v + " ms";
     if (!r.fori) { nonMisurati.push(`${W} px, passo ${passo}: nessun foro intercettato sulla tela`); continue; }
+    curvePer[v] = r.curve;
     dice(r.male.length === 0, `⛔ ${W} px, passo ${passo}: nessuna delle ${r.etichette} etichette copre un foro, un'altra etichetta o le scritte del fronte, né esce dalla tela`, r.male.slice(0, 4).join(" · "));
     dice(r.etichette >= 1, `${W} px, passo ${passo}: almeno un'etichetta c'è (${r.etichette})`, JSON.stringify(r));
     dice(r.curve >= 1 && r.pezziCorti === 0, `${W} px, passo ${passo}: nessun pezzo di isocrona staccato sotto i 12 px (${r.curve} curve)`, `${r.pezziCorti} pezzi corti`);
   }
+  /* ⏱️ 17/12 — e il passo scelto CAMBIA il disegno: senza questa prova, una tendina staccata farebbe misurare quattro
+     volte il passo automatico e ogni riga qui sopra resterebbe verde (la scelta passa da un `.catch` che tace). */
+  dice(curvePer["10"] > curvePer["20"] && curvePer["20"] > curvePer["50"],
+    `⛔ ${W} px: il passo scelto cambia il disegno — più curve a 10 ms che a 20, più a 20 che a 50 (${curvePer["10"]} · ${curvePer["20"]} · ${curvePer["50"]})`, JSON.stringify(curvePer));
   dice(errori.length === 0, `${W} px: nessun errore di pagina`, errori[0]);
   await ctx.close();
 }
 
 await b.close(); srv.close();
-const ATTESE = 26;
+const ATTESE = 28;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
-console.log(`\nRisultato etichette delle isocrone di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 larghezze × 4 passi × 3, più gli errori)`);
+console.log(`\nRisultato etichette delle isocrone di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 larghezze × 4 passi × 3, più il passo che cambia il disegno e gli errori)`);
 if (CONTROPROVA) {
   const mancati = DIFETTI.filter(([, da]) => !colpiti.has(da)).map(([, da]) => da.trim().slice(0, 60));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo${mancati.length ? " — MANCANO: " + mancati.join(" | ") : ""})`);
