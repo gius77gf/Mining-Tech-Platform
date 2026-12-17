@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la decisione 107 (il resoconto dell'import che sparisce) ha le sue fonti, e un terzo caso** *(17/12)*
+  Ricerca in background solo sul mondo (`research_notes/Messaggi a scomparsa lunghi/mondo.md`); rilette alla fonte WCAG
+  2.2.1 (il toast come esempio di limite di tempo quando l'informazione non sta altrove) e Atlassian (niente chiusura
+  automatica per avvisi ed errori critici): confermate, con due precisazioni. Delta dal meccanismo (`toast` condiviso:
+  2,8 o 4,2 s, senza pausa né chiusura) in `docs/RICERCA_CONTINUA_GENESI.md`; trovato un terzo caso che la decisione non
+  nominava (aprire una volata salvata con avvisi). Nota aggiunta alla riga 107. Nessuna modifica al prodotto.
 - [x] **Genesi — la decisione 44 (scegliere tanti fori col dito) ha una quinta strada, con le fonti** *(17/12)*
   Ricerca in background solo sul mondo (`research_notes/Selezione multipla col dito/mondo.md`); rilette alla fonte tre
   righe: AutoCAD sul tocco confermato, la pagina Apple illeggibile (resta di seconda mano), la selezione per fila di

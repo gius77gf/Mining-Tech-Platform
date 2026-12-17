@@ -6961,3 +6961,34 @@ un tocco sul vuoto crea un foro, un tocco su un foro lo sceglie, Maiusc+tocco lo
   il secondo dito scambiato per lo zoom [letto in parte, dedotto per Genesi].
 
 **Nessuna modifica al prodotto**: è la decisione 44, del fondatore. Aggiunta alla sua sezione la strada E.
+
+## 17/12 — Un messaggio lungo con avvisi in un toast che sparisce (per la decisione 107)
+
+**Il mondo** (ricerca in background, solo sul mondo, con le fonti e la marcatura: `research_notes/Messaggi a scomparsa
+lunghi/mondo.md`). Rilette alla fonte da chi ha il codice le due righe portanti, **confermate**:
+- **WCAG 2.2, «Understanding» del criterio 2.2.1** usa proprio il toast come esempio: un messaggio che sparisce dopo 5
+  secondi non è un limite di tempo **solo se** l'informazione si ritrova altrove («Users are able to identify the arrival
+  of email through other means, such as viewing the Inbox»); se no «each message would need to meet this success
+  criterion» — spegnerlo, regolarlo (almeno dieci volte), poterlo estendere con un gesto, o durare più di 20 ore.
+  Precisazione alla ricerca: i «20 secondi» sono il tempo per chiedere di estendere, non un'estensione di 20 secondi;
+- **Atlassian** (Flag): «Never use auto dismiss flags for any critical warning or error messages». Precisazione: il
+  divieto vale per avvisi ed errori **critici**, non per tutti i messaggi.
+Il resto (Fluent 60 caratteri, Carbon e Material due righe; 238 parole al minuto di media da Brysbaert; la regola
+WebAIM 3 s + 60 ms per carattere) è nel file, con la marcatura.
+
+**Il delta, partendo dal meccanismo** (chi decide quanto resta un messaggio? `toast(msg, tipo)` in
+`shared/dw-app-ui.js`: **2,8 s**, o **4,2 s** se il testo supera i 70 caratteri, qualunque sia la lunghezza; nessuna
+pausa, nessun bottone per chiuderlo):
+- i tre messaggi di Genesi che portano avvisi «⚠» sono quelli della decisione 107 (import della volata, «Fronte 3D»)
+  **più un terzo che la decisione non nominava**: aprire una volata salvata dalla Home, che mette in fila fino a cinque
+  avvisi (campi sconosciuti rimessi al valore di partenza, esplosivo fuori dal catalogo, fori o valori propri che non si
+  leggono) in un toast neutro;
+- per tutt'e tre l'informazione **non si ritrova altrove**: il valore rimesso a quello di prima non porta un segno nel
+  pannello. Quindi, letta col criterio 2.2.1, la forma di oggi è proprio il caso che il criterio esclude [dedotto da
+  chi ha il codice, sul testo letto];
+- per l'import XML/DXF e la legge di sito il resoconto **già resta** nella sua finestra (16/12): la strada (b) della
+  decisione è la stessa forma, portata nel pannello «Parametri»;
+- la strada (c) — il toast che resta finché non lo si tocca — tocca `shared/dw-app-ui.js`, cioè **tutte** le app: con
+  la fase «solo Genesi» aperta, non è una modifica che Genesi può fare da sola [dedotto].
+
+**Nessuna modifica al prodotto**: è la decisione 107. Aggiunta alla sua riga la nota sulle fonti e il terzo caso.
