@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-34` letto: 360 a posto, 0 da guardare** *(17/12)*
+  Attesta `09fab27e`, 2h32 (05:00–07:32Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO. Prima misura
+  completa dei banchi nuovi della griglia del 2D e della provenienza dei referti, e di quelli allargati dell'incolla
+  sull'ultimo foro e delle isocrone. Lanciato `giro-genesi-35` su `914918c8` (366 passate: con le tendine intere, le
+  righe del rilievo, i margini dei pannelli e Esc sulla guida, più i testi corretti di stamattina).
 - [x] **Genesi — la decisione 108 (campi che valgono solo con un interruttore acceso) ha le sue fonti** *(17/12)*
   Ricerca in background solo sul mondo (`research_notes/Campi che dipendono da un interruttore/mondo.md`); rilette alla
   fonte le due righe portanti (Appian: nascondere; Microsoft Win32: disabilitare i controlli annidati) — confermate, con
