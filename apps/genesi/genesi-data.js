@@ -3576,7 +3576,8 @@ export function formaCumulo(d, esplosivoDi, fattoreADi, calMuck){
   else if(msmRow<8){cls='sv-warn';formaTxt='intermedio';}
   else if(msmRow<=14){cls='sv-ok';formaTxt='ben disteso';}
   else if(msmRow<=16){cls='sv-warn';formaTxt='al limite';}
-  else {cls='sv-bad';formaTxt='sovra-throw';}
+  /* ⏱️ 17/12 — «troppo disteso», come la scala qui sopra: era «sovra-throw», l'unica parola inglese della serie */
+  else {cls='sv-bad';formaTxt='troppo disteso';}
   let spreadLat,phiDeg,dirTxt;
   if(seq==='vcut'){ spreadLat='ampio, convergente al centro'; phiDeg=0; dirTxt='simmetrico → cumulo alto e raccolto al centro (alto spread laterale)'; }
   else if(seq==='box'){ spreadLat='radiale'; phiDeg=0; dirTxt='radiale dal centro → cumulo compatto centrale'; }

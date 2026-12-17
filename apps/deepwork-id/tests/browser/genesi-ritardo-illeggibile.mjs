@@ -170,7 +170,7 @@ if (sana) {
   dice(/^MIC \(carica\/ritardo\)58 kg/.test(sana.scheda.MIC || "") && /^PPV al recettore6,4 mm\/s/.test(sana.scheda.PPV || ""), "volata sana: la scheda dice MIC 58 kg e PPV 6,4 mm/s", JSON.stringify(sana.scheda).slice(0, 200));
   dice(sana.piano.fori === 24 && sana.piano.delayConNumero === 24 && sana.piano.delaySenza === 0 && sana.piano.attenzione === 0 && /">42<\/HoleDelay>/.test(sana.piano.holeDelay) && sana.piano.ultimo.includes(">" + Number(sana.stato.ultimo).toFixed(1) + "</LastDetonation>"),
     "volata sana: il piano d'innesco ha 24 Delay coi loro numeri, HoleDelay 42, l'ultimo tempo è quello dello stato, nessun avviso", JSON.stringify(sana.piano));
-  dice(/^28,0 ms\/m/.test(sana.righe["Timing inter-fila"]) && /^28,0 ms\/m · sovra-throw/.test(sana.righe["Forma cumulo"]) && /^~23°/.test(sana.righe["Direzione cumulo"]) && /^11,3 ms/.test(sana.righe["Scatter innesco"]) && /~27% del ritardo inter-foro/.test(sana.righe["Scatter innesco"]),
+  dice(/^28,0 ms\/m/.test(sana.righe["Timing inter-fila"]) && /^28,0 ms\/m · troppo disteso/.test(sana.righe["Forma cumulo"]) && /^~23°/.test(sana.righe["Direzione cumulo"]) && /^11,3 ms/.test(sana.righe["Scatter innesco"]) && /~27% del ritardo inter-foro/.test(sana.righe["Scatter innesco"]),
     "volata sana: «Timing inter-fila» 28,0 ms/m, «Forma cumulo» 28,0 ms/m, direzione ~23°, scatter 11,3 ms (~27%) — i numeri di prima", JSON.stringify(sana.righe).slice(0, 300));
   dice(/scr-sim/.test(sana.sim.schermo) && sana.sim.fori === 24 && sana.sim.aZero === 1, "volata sana: «Simula questa volata» parte, coi 24 fori e uno solo a 0 ms", JSON.stringify(sana.sim).slice(0, 300));
   dice(/^24 fori ·/.test(sana.sim.info), "⛔ e il riquadro del 3D dice «24 fori», quanti ne ha la scena (prima: «12 fori», i fori PER FILA, su due file)", sana.sim.info.slice(0, 120), "conta-fori");
@@ -232,7 +232,7 @@ const rp = await apri("una parola nel ritardo tra file", (d) => { d.ritardoFila 
 if (rp) {
   const tutte = Object.values(rp.righe).join(" ¦ ");
   dice(rp.errori.length === 0 && !/NaN|undefined/.test(tutte), "⛔ nessun «NaN» nelle righe dei ritardi (prima: «baricentro ruotato di ~NaN°»)", tutte.slice(0, 300), "nan");
-  dice(/^non calcolabile/.test(rp.righe["Forma cumulo"]) && /non sono numeri leggibili/.test(rp.righe["Forma cumulo"]) && !/serrato|sovra-throw/.test(rp.righe["Forma cumulo"]),
+  dice(/^non calcolabile/.test(rp.righe["Forma cumulo"]) && /non sono numeri leggibili/.test(rp.righe["Forma cumulo"]) && !/serrato|intermedio|disteso|al limite/.test(rp.righe["Forma cumulo"]),
     "e «Forma cumulo» nomina tutt'e due i ritardi, senza un verdetto («serrato/compatto» era un'accusa di backbreak su niente)", rp.righe["Forma cumulo"]);
 }
 

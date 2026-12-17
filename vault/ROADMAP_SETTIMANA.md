@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — «Forma cumulo · sovra-throw»: l'unica parola inglese della scala, ora «troppo disteso»** *(17/12)*
+  La riga della scheda dice com'è il cumulo dal ritardo fra le file per metro: serrato/compatto, intermedio, ben
+  disteso, al limite — e oltre i 16 ms/m «sovra-throw». Adesso «troppo disteso», parallelo a «ben disteso» (anche nella
+  spiegazione: «→ cumulo troppo disteso»). Aggiornato il banco che la leggeva (`genesi-ritardo-illeggibile`, già
+  passato nel giro 34: 36/36, controprova invariata), e la sua guardia «non dice una forma» ora cerca tutte le parole
+  della scala, non solo due.
 - [x] **Genesi — la sintesi della scheda diceva «2 indicatori fuori fascia (10 in totale su 22)»** *(17/12)*
   Due conti senza nome, che sembrano contraddirsi: i 2 sono i rossi, i 10 rossi più gialli. E nel caso giallo la
   sintesi chiamava «fuori fascia» anche i gialli, mentre il pallino di ogni riga — col nome deciso dal modulo il 16/12
