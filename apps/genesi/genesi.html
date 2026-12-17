@@ -7472,7 +7472,8 @@ function drawDesign2D(){
      fondo si misurano PRIMA di impaginare: se vanno a capo, il posto glielo fa `padBot` */
   const cMis=cv.getContext('2d'); cMis.setTransform(kT,0,0,kT,0,0);
   const _leg=_legendaVoci(pfNominale(D2)), _legRighe=_legendaRighe(cMis, _leg, W-2*(padX-18));
-  const _sugg=D2.tool==='fori'?'trascina un foro · clic sul vuoto per aggiungerne'
+  /* ⏱️ 17/12 — «tocca», come gli altri due strumenti qui sotto: era «clic sul vuoto», e su un telefono non si clicca */
+  const _sugg=D2.tool==='fori'?'trascina un foro · tocca il vuoto per aggiungerne'
     :D2.tool==='tratto'?'tocca per aggiungere un punto al tratto · "Fine tratto" per chiuderlo e iniziarne un altro'
     :('tocca per aggiungere un punto · trascina per modellare il '+(D2.tool==='piede'?'piede':'fronte'));
   cMis.font="10px 'Barlow',sans-serif";

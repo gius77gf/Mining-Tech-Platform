@@ -5094,6 +5094,10 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — sotto la pianta, «clic sul vuoto» anche sul telefono: ora «tocca», come gli altri strumenti** *(17/12)*
+  Il suggerimento scritto in fondo alla pianta 2D diceva, con lo strumento «Fori», «trascina un foro · clic sul vuoto
+  per aggiungerne»; con «Tratto», «Fronte» e «Piede» diceva già «tocca». Allineato: «tocca il vuoto per aggiungerne»
+  (scatto a 320 px: una riga). Nella stessa passata: le tre tendine del pannello ⚙ del 3D stanno intere a 320 e 390 px.
 - [x] **Genesi — a 320 px tre tendine del Progetto 2D tagliavano la voce scelta: «1 · colonna un»** *(17/12)*
   Visto nello scatto del Progetto 2D a 320 px, poi misurato su tutte le tendine visibili a 320/360/390/1280 (testo
   della voce col font vero contro la larghezza utile): solo sotto i 340 px, tre caselle — «Decking» già al primo
