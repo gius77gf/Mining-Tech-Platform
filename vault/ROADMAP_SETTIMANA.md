@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `docs/STATO_PRODOTTO.md` diceva ancora «Genesi non ha un modulo dati»** *(17/12)*
+  Frase dell'agosto, nel documento che il fondatore legge: oggi le funzioni che decidono i numeri stanno in
+  `apps/genesi/genesi-data.js` e sono tutte provate. Nota aggiunta che lo dice e rimanda al conto aggiornato in
+  `docs/DEVELOPMENT.md` (nessun numero copiato, così non invecchia). Nessun'altra frase su Genesi del tipo «non ha /
+  manca» nel documento.
 - [x] **Genesi — a 320 px la guida «?» del 3D stava a 4 px dal bordo sinistro e a 16 dal destro** *(17/12)*
   Larga 300 px e agganciata a destra, sotto i 340 px non stava più centrata e quasi toccava il bordo. Adesso, sotto i
   340 px, sta fra due margini uguali di 12 px (misurato: 12 → 308 su 320). `genesi-guida-rapida` resta 13/13. Nello

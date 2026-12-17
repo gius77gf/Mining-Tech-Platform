@@ -263,6 +263,12 @@ firestore,auth,functions`*: 81 + 19 + 8 + 21, tutti verdi.*
 funzioni stanno dentro la pagina, dove `node` non arriva. Il 100% è vero per
 quello che guarda, e dal 01/08 il censimento lo dice da sé invece di lasciarlo
 intendere.
+⏱️ *17/12: questa riga è dell'agosto e oggi non è più vera. Genesi ha il suo
+modulo dati (`apps/genesi/genesi-data.js`): le funzioni che decidono i numeri
+sono uscite dalla pagina una per una, `node` le prova, e il censimento della
+copertura le conta insieme alle altre — tutte provate (il conto, aggiornato, è
+in `docs/DEVELOPMENT.md`). Nella pagina restano disegno e collegamenti, che
+provano i banchi del browser.*
 
 Le prove sulle funzioni delle app sono passate da **433 a 971 in una giornata**,
 e non sono prove di forma: hanno fatto emergere **otto difetti veri** — fra cui
