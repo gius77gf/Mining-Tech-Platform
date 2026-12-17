@@ -42,9 +42,11 @@ const DIFETTO = [
 ];
 /* ⏱️ 30/11 — il secondo difetto: un file rovinato faceva dire il messaggio del browser, in inglese */
 const DIFETTO_MESH = [
-  `}catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)'); } };`,
+  `}catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)', 'err'); } };`,
   `}catch(err){ toast('Lettura mesh fallita: '+err.message); } };`,
 ];
+/* ⏱️ 17/12 — il quinto difetto: il «Fronte 3D» torna a non riconoscere il GLB compresso (finiva in «GLB non valido») */
+const DIFETTO_GLB = [`      if(_no){ toast('Lettura mesh fallita: '+_no, 'err'); return; }`, ``];
 /* lo strato intero dei controlli sul file (30/11): tolto il solo «catch», i controlli fermano lo stesso i file
    rovinati — difesa in profondità — quindi la controprova toglie anche loro, e allora si vede il danno vero */
 const DIFETTO_CONTROLLI = [
@@ -85,6 +87,7 @@ const srv = createServer((q, s) => {
       if (t.includes(DIFETTO_CONTROLLI[0])) { t = t.replace(DIFETTO_CONTROLLI[0], DIFETTO_CONTROLLI[1]); iniezioniViste.add("DIFETTO_CONTROLLI"); }
       if (t.includes(DIFETTO_FRASE[0])) { t = t.replace(DIFETTO_FRASE[0], DIFETTO_FRASE[1]); iniezioniViste.add("DIFETTO_FRASE"); }
       if (t.includes(DIFETTO_MESH[0])) { t = t.replace(DIFETTO_MESH[0], DIFETTO_MESH[1]); iniezioniViste.add("DIFETTO_MESH"); }
+      if (t.includes(DIFETTO_GLB[0])) { t = t.replace(DIFETTO_GLB[0], DIFETTO_GLB[1]); iniezioniViste.add("DIFETTO_GLB"); }
     }
     corpo = Buffer.from(t, "utf8");
   }
@@ -147,13 +150,28 @@ try {
 } finally { try { unlinkSync(percorso); } catch (e) {} }
 
 /* ⏱️ 30/11 — un file rovinato, uno che contiene solo «null»: la frase è in italiano, e dice che cosa è successo */
+/* ⏱️ 17/12 — e il tono è quello d'errore (prima il catch generale scriveva la frase giusta col tono normale) */
 for (const [nome, testo] of [["rotto.glb", "non sono un glb"], ["rotto.gltf", "{ x"]]) {
   await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
   await pg.setInputFiles("#meshIn", { name: nome, mimeType: "application/octet-stream", buffer: Buffer.from(testo) });
   await pg.waitForTimeout(700);
   const frase = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));
-  dice(/^Lettura mesh fallita: il file non è un modello 3D leggibile/.test(frase) && !/Unexpected|Invalid|typed array|not valid JSON/.test(frase),
+  const tono = await pg.evaluate(() => { const t = document.getElementById("toast"); return t ? t.classList.contains("err") : null; });
+  dice(/^Lettura mesh fallita: il file non è un modello 3D leggibile/.test(frase) && !/Unexpected|Invalid|typed array|not valid JSON/.test(frase) && tono === true,
     `⛔ ${nome} nel «Fronte 3D»: la frase dice in italiano che il file non si legge e quali si leggono (letto «${frase.slice(0, 110)}») — prima il messaggio del caricatore, in inglese`, frase);
+}
+/* ⏱️ 17/12 — un GLB compresso con Draco: la frase del visore (perché, e come riesportare), non «GLB non valido» */
+{ let js = Buffer.from(JSON.stringify({ asset: { version: "2.0" }, extensionsRequired: ["KHR_draco_mesh_compression"], extensionsUsed: ["KHR_draco_mesh_compression"] }));
+  while (js.length % 4) js = Buffer.concat([js, Buffer.from(" ")]);
+  const h = Buffer.alloc(12); h.writeUInt32LE(0x46546C67, 0); h.writeUInt32LE(2, 4); const cj = Buffer.alloc(8); cj.writeUInt32LE(js.length, 0); cj.writeUInt32LE(0x4E4F534A, 4);
+  const draco = Buffer.concat([h, cj, js]); draco.writeUInt32LE(draco.length, 8);
+  await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+  await pg.setInputFiles("#meshIn", { name: "compresso.glb", mimeType: "application/octet-stream", buffer: draco });
+  await pg.waitForTimeout(700);
+  const frase = await pg.evaluate(() => [...document.querySelectorAll(".toast, .dw-toast, #toast")].map((e) => e.textContent.trim()).filter(Boolean).join(" | "));
+  const tono = await pg.evaluate(() => { const t = document.getElementById("toast"); return t ? t.classList.contains("err") : null; });
+  dice(/^Lettura mesh fallita: questo modello 3D è compresso con Draco: .*Riesportalo/.test(frase) && tono === true,
+    `⛔ un GLB compresso con Draco nel «Fronte 3D» dice perché e come riesportare, col tono d'errore (letto «${frase.slice(0, 110)}») — prima «GLB non valido»`, frase);
 }
 for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.volata.json", "null"], ["fori-stringa.volata.json", '{"volata":{"fori":"abc"}}'], ["fori-null.volata.json", '{"volata":{"fori":[null,1,"x"]}}']]) {
   await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
@@ -166,7 +184,7 @@ for (const [nome, testo] of [["rotto.volata.json", "{ non è json"], ["null.vola
 
 console.log(`\n${ok} ok, ${ko} KO`);
 // (15/12) il conto delle iniezioni si dice IN FONDO, quando la pagina è stata servita tutte le volte che serviva
-if (CONTROPROVA) console.log(iniezioniViste.size === 4 ? "i 4 difetti sono stati rimessi nella pagina servita" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/4 — un'ancora non ha combaciato`);
-if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniViste.size}/4) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
+if (CONTROPROVA) console.log(iniezioniViste.size === 5 ? "i 5 difetti sono stati rimessi nella pagina servita" : `⛔ iniezioni riuscite: ${iniezioniViste.size}/5 — un'ancora non ha combaciato`);
+if (CONTROPROVA) console.log(ko > 0 ? `CONTROPROVA: i difetti rimessi (${iniezioniViste.size}/5) fanno cadere il banco ✔` : "⛔ CONTROPROVA: il difetto è dentro e il banco NON se ne accorge");
 await b.close(); srv.close();
 process.exit(CONTROPROVA ? (ko > 0 ? 0 : 1) : (ko > 0 ? 1 : 0));

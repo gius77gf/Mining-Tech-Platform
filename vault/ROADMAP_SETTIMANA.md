@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `giro-genesi-37` letto: 366 a posto, 0 da guardare; e il ritocco in sospeso del «Fronte 3D»** *(17/12)*
+  Attesta `97156223`, 2h27 (13:29–15:56Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO vero. Appena il
+  giro ha eseguito `genesi-import-esplosivo-innesco` (sana e controprova verdi nel suo registro), il `catch` generale del
+  «Fronte 3D» ha preso il tono d'errore insieme al banco aggiornato: ancora spostata, rotto.glb/rotto.gltf col tono
+  d'errore, un GLB Draco che dice perché, un quinto difetto. 13/0, controprova 5/5; tolta la terza eccezione dalla prova
+  dei rifiuti. Lanciato `giro-genesi-38` sullo stato nuovo.
 - [x] **Genesi — sei messaggi di rifiuto della pagina avevano il tono di un'informazione** *(17/12)*
   Provati nel browser tutti gli ingressi di file con file sbagliati (foto, deviazione, DXF, legge di sito, consuntivo di
   Campo, onda): le frasi erano giuste, ma foto, DXF, legge di sito e consuntivo — e poi, cercando nel sorgente, «Import

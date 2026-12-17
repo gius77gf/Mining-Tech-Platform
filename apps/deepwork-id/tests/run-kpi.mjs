@@ -17561,10 +17561,9 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     /* 17/12 — OGNI MESSAGGIO DI RIFIUTO HA IL TONO D'ERRORE. Provati nel browser tutti gli ingressi di file della pagina con
        file sbagliati: foto, DXF, legge di sito, consuntivo, fronte e scala dicevano la cosa giusta col tono normale, cioè
        un rifiuto vestito da informazione. Eccezioni DICHIARATE, e sorvegliate (se smettono di presentarsi, la prova cade):
-       i due «Nessun… da esportare» sono avvisi neutri (un bottone premuto a vuoto), e la riga del catch generale del
-       «Fronte 3D» è l'ancora di un'iniezione di `genesi-import-esplosivo-innesco`, da ritoccare insieme a quel banco. */
+       i due «Nessun… da esportare» sono avvisi neutri (un bottone premuto a vuoto). */
     { const RIFIUTO = /toast\('([^']*(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat)[^']*)'\s*\)/g;
-      const ECCEZIONI = ["Nessuna riconciliazione da esportare", "Nessun referto da esportare", "Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)"];
+      const ECCEZIONI = ["Nessuna riconciliazione da esportare", "Nessun referto da esportare"];   // 17/12: il catch del «Fronte 3D» ha preso il tono insieme al suo banco
       const senza = [...pag.matchAll(RIFIUTO)].map((m) => m[1]);
       const tutti = (pag.match(/toast\('[^']*(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat)/g) || []).length;
       eq(senza.filter((s) => !ECCEZIONI.includes(s)), [], "nessun messaggio di rifiuto senza il tono d'errore (" + tutti + " rifiuti guardati)");

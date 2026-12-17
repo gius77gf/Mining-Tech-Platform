@@ -792,7 +792,7 @@ test("⛔ 17/12 — il modello 3D che non si legge: la stessa frase, in italiano
     && /\$\('err'\)\.textContent='Errore: '\+MODELLO_ROVINATO;/.test(vis) && !/Modello 3D non letto: '\+\(\(err&&err\.message\)\|\|err\)/.test(vis),
     "il visore usa la frase del modulo sia quando il caricatore si ferma subito sia nella sua callback d'errore");
   /* il «Fronte 3D» la scrive per esteso (un banco del browser ne cita la riga alla lettera): qui si pretende che sia la STESSA */
-  ok(gen.includes("toast('Lettura mesh fallita: " + pc.MODELLO_NON_LETTO + "');"),
+  ok(gen.includes("toast('Lettura mesh fallita: " + pc.MODELLO_NON_LETTO + "', 'err');"),   /* 17/12: col tono d'errore */
     "e il «Fronte 3D» della pagina principale dice la stessa identica frase del modulo");
 });
 

@@ -4865,7 +4865,7 @@ function loadFrontMeshFile(file){
       new GLTFLoader().parse(reader.result, '', g=>loadFrontMeshObject(g.scene), err=>{ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)', 'err'); }); }
   /* ⏱️ 30/11 — un file rovinato mostrava il messaggio del caricatore, in inglese («Invalid typed array length»):
      a chi importa serve sapere che il file non si legge e quali file si leggono. Il messaggio vero va nella console. */
-  }catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)'); } };
+  }catch(err){ console.warn('mesh del fronte:', err); toast('Lettura mesh fallita: il file non è un modello 3D leggibile (OBJ, GLB o glTF)', 'err'); } };
   if(ext==='obj') reader.readAsText(file); else reader.readAsArrayBuffer(file);
 }
 $('btnFronte3D').onclick = ()=> $('meshIn').click();
