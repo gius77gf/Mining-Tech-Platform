@@ -1209,7 +1209,7 @@ momento.
 | ~~**41**~~ | ✅ **DECISA DAL FONDATORE il 29/11** — Genesi: la sequenza «riga per riga» usa il ritardo tra fori e le file non si sovrappongono; in ogni sequenza (diagonale, V-cut, box) il primo foro è a 0 ms | fatto: tempi, prove e 3D aggiornati (vedi la sezione 41) |
 | **42** | Genesi, scena 3D: alla fine dello sparo la nuvola di polvere copre il cumulo e il fronte — la nuvola dura 45 s (come misurato), la linea del tempo si ferma 15 s dopo l'ultimo foro (30/11) | da decidere: allungare la linea del tempo, lasciare com'è, o polvere più rapida alla fine (vedi la sezione 42) |
 | **43** | Genesi: nel 3D il «box» allarga il cumulo ai lati (55 m, 42% del volume ai lati), mentre la scheda del 2D dice «cumulo compatto centrale» — quale delle due ha ragione? (30/11) | da decidere: allineare il 3D alla scheda (consigliato), o la scheda al 3D (vedi la sezione 43) |
-| **44** | Genesi: per scegliere tanti fori insieme oggi serve Maiusc+clic, un foro alla volta (sul telefono non si può). Un rettangolo da trascinare chiede di cambiare un gesto, perché il clic sul vuoto crea un foro (30/11) | da decidere: Maiusc+trascinamento = rettangolo, più un bottone «tutta la fila» per il telefono (consigliato), o il trascinamento sempre, o lasciare com'è (vedi la sezione 44) |
+| **44** | Genesi: per scegliere tanti fori insieme oggi serve Maiusc+clic, un foro alla volta (sul telefono non si può). Un rettangolo da trascinare chiede di cambiare un gesto, perché il clic sul vuoto crea un foro (30/11) | da decidere: Maiusc+trascinamento = rettangolo, più un bottone «tutta la fila» per il telefono (consigliato), o il trascinamento sempre, o lasciare com'è — ⏱️ 17/12: in più la strada E, un modo «Seleziona» col suo bottone (vedi la sezione 44) |
 | **45** | Genesi: la «profondità» dei fori fa due mestieri — altezza del gradone (volume, consumo specifico, banco del 3D) e lunghezza del foro (dove sta il piede nella pianta e nel DXF). Con un foro inclinato i due numeri non coincidono: a 30° il foro del 3D finisce mezzo metro SOPRA il piano della cava (30/11) | da decidere: profondità = altezza del gradone e la lunghezza da perforare la calcola Genesi (consigliato), o profondità = lunghezza perforata, o lasciare com'è (vedi la sezione 45) |
 | **46** | Genesi: toccando un foro nella pianta la sua scheda compare sotto la pianta, e senza scorrere se ne vedono 0 campi su 8 a 320×640, 3 a 390×844, 5 a 430×932 — e 3 anche sul computer a 1366×860 (30/11) | da decidere: far scorrere la pagina fino alla scheda quando il dito (o il mouse) si alza senza aver trascinato (consigliato), una scheda che sale dal basso sopra la pianta, o lasciare com'è (vedi la sezione 46) |
 | **47** | Genesi: far muovere la roccia dello sparo come nelle volate vere misurate — oggi parte 450 ms dopo il foro (nella realtà ~10–50 ms), a 8–10 m/s (nella realtà 15–20) e con la stessa velocità a tutte le altezze (nella realtà la metà bassa avanza circa il doppio). Tre di questi numeri sono valori di taratura marcati «osservato» (30/11) | da decidere: rifare il movimento sui numeri della ricerca, nell'ordine di `docs/PIANO_FISICA_SPARO.md` (consigliato), solo il profilo lungo l'altezza lasciando la taratura com'è, o lasciare com'è (vedi la sezione 47) |
@@ -3788,6 +3788,13 @@ premuto, ed era una scelta voluta (G49).
 **Che cosa ti consiglio:** **A e B insieme.** A non toglie niente a chi lavora col mouse; B è l'unico modo di
 avere la selezione multipla sul telefono, e «tutta la fila» è il caso più comune (per esempio dare a tutta la fila
 davanti una carica diversa dalle altre).
+
+⏱️ **17/12 — una quinta strada, dalla ricerca sul tocco** (`docs/RICERCA_CONTINUA_GENESI.md`, sezione del 17/12):
+- **E — un bottone «Seleziona»** accanto a Fori / Fronte / Piede / Tratto. Acceso, il tocco su un foro lo aggiunge o
+  lo toglie (senza Maiusc), il tocco sul vuoto non crea niente, e trascinare può disegnare il rettangolo. È come fa
+  AutoCAD sullo schermo tattile (letto alla fonte): il dito cambia significato secondo il modo, e nessun gesto di oggi
+  cambia fuori da quel modo. Funziona sul telefono, ed è più generale di «tutta la fila».
+Se scegli **E**, **B** resta utile come scorciatoia dentro il modo; **A** non serve più.
 
 ## 45. Genesi: la «profondità» di un foro inclinato — altezza del gradone o lunghezza perforata?
 

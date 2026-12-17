@@ -6933,3 +6933,31 @@ nemmeno; chi lo mostra? `.dc-f` del pannello, sempre scrivibile):
   insieme al deck o alla serie «bagnato» — ma nessun manuale pubblico dice come appare a schermo [seconda mano / dedotto].
 
 **Nessuna modifica al prodotto**: è la decisione 108, del fondatore. Aggiunta alla sua riga solo la nota sulle fonti.
+
+## 17/12 — Selezionare più fori col dito (per la decisione 44)
+
+**Il mondo** (ricerca in background, solo sul mondo, con le fonti e la marcatura: `research_notes/Selezione multipla
+col dito/mondo.md`). Rilette alla fonte da chi ha il codice tre righe:
+- **AutoCAD su schermo tattile — confermato**: «When a command in progress requires you to select objects, you can drag
+  one finger to create a window or crossing selection», e durante il comando lo spostamento della vista passa a due
+  dita. Precisazione alla ricerca: fuori dal comando la vista si sposta con uno **o** due dita;
+- **Apple HIG, «un gesto non sia l'unico modo per un'azione importante» — non verificato**: la pagina si carica con
+  JavaScript e la lettura ha restituito solo il titolo. Resta [seconda mano];
+- **BlastLogic per fila/colonna/poligono — non nella pagina indicata dalla ricerca** («Making a Selection» descrive solo
+  clic e trascinamento); la selezione per fila sta nella pagina «Select» già citata nella sezione 44 di
+  `docs/DECISIONI_WEEKEND.md` (lì letta di seconda mano il 30/11).
+
+**Il delta, partendo dal meccanismo** (chi decide che cosa fa un tocco sulla pianta? `d2Down`: con lo strumento «Fori»
+un tocco sul vuoto crea un foro, un tocco su un foro lo sceglie, Maiusc+tocco lo aggiunge a `D2.selMulti`):
+- la ricerca porta una strada che la decisione 44 non elencava: un **modo «Seleziona»** acceso da un bottone, come gli
+  strumenti che la pagina ha già (Fori / Fronte / Piede / Tratto). Dentro quel modo il tocco aggiunge o toglie un foro
+  senza Maiusc e il tocco sul vuoto non crea niente; è la forma di AutoCAD (il significato del dito dipende dal modo) e
+  si innesta nel meccanismo esistente (`D2.tool`), invece di inventare un gesto [dedotto];
+- dentro lo stesso modo il trascinamento potrebbe disegnare il rettangolo (la strada C della decisione) senza togliere
+  al tocco sul vuoto il suo significato fuori dal modo [dedotto];
+- la strada B della decisione («tutta la fila») resta la più semplice e non dipende dai gesti;
+- errori da prevenire, dalla ricerca: un tocco mancato sul vuoto che cancella una selezione lunga (oggi in Genesi un
+  tocco senza Maiusc svuota `selMulti` — sarebbe esattamente quell'errore, dentro un modo «Seleziona» non va fatto);
+  il secondo dito scambiato per lo zoom [letto in parte, dedotto per Genesi].
+
+**Nessuna modifica al prodotto**: è la decisione 44, del fondatore. Aggiunta alla sua sezione la strada E.

@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la decisione 44 (scegliere tanti fori col dito) ha una quinta strada, con le fonti** *(17/12)*
+  Ricerca in background solo sul mondo (`research_notes/Selezione multipla col dito/mondo.md`); rilette alla fonte tre
+  righe: AutoCAD sul tocco confermato, la pagina Apple illeggibile (resta di seconda mano), la selezione per fila di
+  BlastLogic non sta nella pagina indicata ma in quella già citata nella sezione 44. Delta dal meccanismo (`d2Down`,
+  `D2.tool`, `selMulti`) in `docs/RICERCA_CONTINUA_GENESI.md`: un modo «Seleziona» col suo bottone, accanto a Fori /
+  Fronte / Piede / Tratto, in cui il dito aggiunge e toglie senza Maiusc. Aggiunto alla sezione 44 come strada E.
+  Nessuna modifica al prodotto.
 - [x] **Genesi — `giro-genesi-34` letto: 360 a posto, 0 da guardare** *(17/12)*
   Attesta `09fab27e`, 2h32 (05:00–07:32Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO. Prima misura
   completa dei banchi nuovi della griglia del 2D e della provenienza dei referti, e di quelli allargati dell'incolla
