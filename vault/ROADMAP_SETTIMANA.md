@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la segmentazione automatica della foto: decisione 111** *(17/12)*
+  Il documento dei concorrenti la indica come il vuoto più grande rimasto («non c'è, e non è una scelta»), ma aprirla
+  cambia che cosa promette lo strumento (da «assistita» ad «automatica con correzione») e le fonti lette danno a una rete
+  non corretta errori fino al 33% sull'x50: è una scelta del fondatore. Scritta come decisione 111 con i numeri della
+  ricerca già fatta (`reports/Contorno assistito dei blocchi.md`); consigliata (a), con la riserva della foto vera.
 - [x] **Genesi — nel «Fronte 3D» un GLB compresso diceva solo «GLB non valido»** *(17/12)*
   Un GLB Draco o meshopt, o un .gltf coi dati in un file accanto, finiva nella callback d'errore del caricatore con un
   secco «GLB non valido» (senza tono d'errore). Il visore sa già dire perché e come riesportare (`gltfNonLeggibile` nel
