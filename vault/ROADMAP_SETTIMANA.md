@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `docs/GENESI_ROADMAP_COMPETITOR.md` riallineato; tastiera, 3D a 320 px e Home vuota guardati** *(17/12)*
+  Nel piano, l'elenco «cosa hanno i big che a noi manca» diceva ancora, come al 12/09, che Genesi non misura la
+  pezzatura dalla foto: dal 09/12 la misura assistita c'è (aggiornata solo più in basso, in P2.1). Nota aggiunta che
+  rimanda a P2.1 e a ciò che manca ancora. E il censimento dei comandi senza banco del 09/12 ha ora la riga del 17/12
+  (207 comandi, 17 non nominati, tre scoperti davvero e coperti oggi). Guardati senza difetti: 149 elementi raggiunti
+  col tasto Tab nelle tre schermate, tutti con un segno visibile del fuoco; la schermata 3D a 320 px; la Home al primo
+  avvio (stato vuoto leggibile; «Scarica tutto» a vuoto scarica un file che dice «0 righe», onesto).
 - [x] **Genesi — confronto A/B guardato a 320 px; la roccia di partenza aggiunta alla decisione 88** *(17/12)*
   Il confronto A/B (che si apre da «Confronta A/B» dopo aver salvato A e B) misurato e fotografato a 320 px: nessun
   elemento esce. Nello scatto la riga «base della previsione» dice «da litologia (Calcare)»: ogni progetto nuovo parte

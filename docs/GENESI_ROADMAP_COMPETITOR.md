@@ -120,7 +120,7 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      chiede di cambiare un gesto → **decisione 44**; ruotare/scalare i fori resta escluso di proposito (G57);
    - **comandi senza banco**: dei 89 bottoni con un id, 16 non comparivano in nessun banco di Genesi; i due che
      cambiano il progetto («↺ calcolato», «allinea») hanno adesso `genesi-ispettore-foro.mjs`. Lo strumento «piede»
-     è coperto per meccanismo (`activeProf`, provato in run-kpi); «Leggi da Campo» esiste solo col database vero. ⏱️ *09/12, ricontati: 106 bottoni con un id, 12 mai nominati da un banco. I tre della finestra «Misura dalla foto» (Annulla l'ultimo punto, Togli i riferimenti, Più stretto) sono adesso in `genesi-foto-tocco.mjs`; sei dei nove rimasti aprono soltanto un file (`$('…').click()` sul campo nascosto) e quel campo è caricato da almeno un banco (`fileIn` 4, `btnExport` 2, `sigFile` 2, `meshIn` 2, `dxfImportFile` 1, `sitoFile` 1); restano «piede» (per meccanismo) e «Leggi da Campo» (solo col database vero).*
+     è coperto per meccanismo (`activeProf`, provato in run-kpi); «Leggi da Campo» esiste solo col database vero. ⏱️ *09/12, ricontati: 106 bottoni con un id, 12 mai nominati da un banco. I tre della finestra «Misura dalla foto» (Annulla l'ultimo punto, Togli i riferimenti, Più stretto) sono adesso in `genesi-foto-tocco.mjs`; sei dei nove rimasti aprono soltanto un file (`$('…').click()` sul campo nascosto) e quel campo è caricato da almeno un banco (`fileIn` 4, `btnExport` 2, `sigFile` 2, `meshIn` 2, `dxfImportFile` 1, `sitoFile` 1); restano «piede» (per meccanismo) e «Leggi da Campo» (solo col database vero).* ⏱️ *17/12, ricontati allargando la domanda a campi e tendine (non solo bottoni): **207** comandi con un id, **17** mai nominati da un banco. Quasi tutti sono campi del pannello di progetto letti in blocco da un elenco (`dB…dDev`) e provati dai banchi che salvano e riaprono; scoperti davvero erano tre: la tendina del passo della griglia (adesso `genesi-griglia-aggancio.mjs`) e le due tendine della conferma d'import dei referti, provenienza e riferimento (adesso `genesi-sito-provenienza.mjs`). E la tendina del passo delle isocrone la sceglieva già un banco senza mai chiedere se il passo cambiasse il disegno: adesso lo chiede (`genesi-isocrone-etichette.mjs`).*
    - **finestra «Approfondimento»** (esplosivo, innesco): stava sotto la barra in basso, e «3D» cambiava schermata
      dietro di lei → sopra la barra, banco `genesi-approfondimento.mjs` sui quattro bottoni che la aprono;
    - **testi**: accenti nel catalogo esplosivi e nei consigli del pannello KPI (prova in run-kpi); la riga in cima
@@ -372,6 +372,11 @@ una foto** del cumulo — quello resta il gap vero.
    con la previsione. Genesi ha la curva prevista, non quella misurata dalla
    foto. ← il gap più importante rimasto (era #3, ora #1: i due che lo
    precedevano sono chiusi).
+   ⏱️ *17/12: questa riga era rimasta come al 12/09. Dal 09/12 la misura
+   **assistita** dalla foto c'è (riferimenti, contorno a mano e col Tocco,
+   più foto per volata, x50 nella riconciliazione): vedi P2.1 più sotto, che
+   dice anche che cosa manca ancora — la segmentazione automatica di tutta la
+   foto, e la zona dei fini (decisione 90).*
 2. **AI/ML per frammentazione/flyrock/backbreak** — differenziatore recente
    (XGBoost R²≈0,82; ensemble ANN-RF per frammentazione **e** vibrazione),
    input burden/spaziatura/powder factor/sottoperforazione/UCS. Pesante.
