@@ -1,6 +1,6 @@
 /* GENESI — IL VISORE DICE IN ITALIANO PERCHÉ UN MODELLO glTF NON SI APRE, E UN OBJ SENZA FACCE NON È UNA SUPERFICIE (11/12).
      node genesi-visore-gltf.mjs [--porta=9941]
-     node genesi-visore-gltf.mjs --controprova   (i cinque controlli tolti: DEVE cadere su dieci righe)
+     node genesi-visore-gltf.mjs --controprova   (i sei controlli tolti: DEVE cadere su dodici righe)
 
    PERCHÉ ESISTE. Il visore legge GLB e glTF con il lettore di three.js. Tre forme comuni non le sa aprire, e per
    tutt'e tre rispondeva la libreria, in inglese e senza dire che cosa fare — misurato con file costruiti a mano:
@@ -39,6 +39,8 @@ const DIFETTI = [
   /* 16/12: la scelta del lettore è salita nel lavoratore del visore (`nuvola-lettore.js`), che la usa anche come ripiego */
   ["apps/genesi/nuvola-lettore.js", "parseXYZ(new TextDecoder().decode(buf), undefined, { pts: n.endsWith('.pts') })", "parseXYZ(new TextDecoder().decode(buf))"],
   [PAGINA, 'accept=".ply,.xyz,.txt,.csv,.pts,', 'accept=".ply,.xyz,.txt,.pts,'],
+  /* 17/12: il caricatore che si ferma SUBITO (un file che non è un GLB) torna a mostrare il suo messaggio inglese */
+  [PAGINA, "}catch(e){ console.warn('modello 3D:', e); throw new Error(MODELLO_ROVINATO); }", "}catch(e){ throw e; }"],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -97,6 +99,10 @@ const FILE = [
   { name: "vuoto.obj", buffer: Buffer.from("# esportato male\n"), atteso: /nel file OBJ non c’è nessuna superficie e nessun punto/ },
   { name: "scansione.pts", buffer: Buffer.from("200\n" + Array.from({ length: 200 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3} 90 200 100 50`).join("\n")), nuvola: /dal drone[\s\S]*Elementi\s*200\b/, colore: [0.784, 0.392, 0.196] },
   { name: "excel-italiano.csv", buffer: Buffer.from("X;Y;Z\n" + Array.from({ length: 200 }, (_, i) => `${((i % 20) * 0.5).toFixed(1).replace(".", ",")};${(Math.floor(i / 20) * 0.5).toFixed(1).replace(".", ",")};${((i % 7) * 0.3).toFixed(1).replace(".", ",")}`).join("\n")), nuvola: /Elementi\s*200\b[\s\S]*Dimensioni\s*9,5 × 1,8 × 4,5/ },
+  /* 17/12 — un file che non è un modello: il caricatore di three.js si ferma subito, e il visore scriveva il suo messaggio
+     («Unexpected token 'o', "non sono un glb" is not valid JSON», «Invalid typed array length: 4»). Ora la frase del modulo. */
+  { name: "rotto.glb", buffer: Buffer.from("non sono un glb"), atteso: /non è un modello 3D leggibile \(OBJ, GLB o glTF\): è rovinato.*Riesportalo/ },
+  { name: "rotto.gltf", buffer: Buffer.from("{ x"), atteso: /non è un modello 3D leggibile \(OBJ, GLB o glTF\): è rovinato.*Riesportalo/ },
   { name: "senza-mesh.gltf", buffer: Buffer.from(JSON.stringify({ asset: { version: "2.0" }, scenes: [{ nodes: [] }], scene: 0 })), atteso: /nel modello non c’è nessuna superficie/ },
 ];
 const RIFIUTATI = FILE.filter((f) => f.atteso).map((f) => f.name);
@@ -136,7 +142,7 @@ if (pronto) for (const f of FILE) {
     dice(!o.err && f.nuvola.test(o.info) && JSON.stringify(c) === JSON.stringify(f.colore), `⛔ ${f.name}: x y z intensità r g b — il colore dalle colonne del colore, non dall'intensità`, `${JSON.stringify(c)} · ${o.err || o.info.replace(/\n/g, " | ").slice(0, 120)}`);
   } else if (f.nuvola) dice(!o.err && f.nuvola.test(o.info) && !/Triangoli|mesh/.test(o.info), `⛔ ${f.name}: si apre come una nuvola di 200 elementi${/colore/.test(f.name) ? ", col colore del file" : ""}, non come una superficie da 0 triangoli`, o.err || o.info.replace(/\n/g, " | ").slice(0, 160));
   else if (f.sano) dice(!o.err && /Triangoli\s*1\b/.test(o.info), `${f.name}: si apre come prima (1 triangolo), nessun errore`, o.err || o.info.slice(0, 120));
-  else dice(f.atteso.test(o.err) && !/THREE|GLTFLoader|Error:/.test(o.err), `⛔ ${f.name}: il messaggio dice la ragione e come riesportare, in italiano, senza il testo di three.js`, o.err);
+  else dice(f.atteso.test(o.err) && !/THREE|GLTFLoader|Error:|Unexpected|Invalid|JSON/.test(o.err), `⛔ ${f.name}: il messaggio dice la ragione e come riesportare, in italiano, senza il testo di three.js`, o.err);
 }
 if (pronto) {
   const home = await pg.evaluate(() => JSON.parse(localStorage.getItem("genesiNuvole") || "[]").map((x) => x.nome));
@@ -146,13 +152,13 @@ if (pronto) {
 dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 15;
+const ATTESE = 17;
 console.log(`\nRisultato glTF nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && ko === 10 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: senza i cinque controlli cadono le dieci righe dei file che non si aprono come dovrebbero ✔" : `✗ CONTROPROVA FALLITA: attesi 10 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 12 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: senza i sei controlli cadono le dodici righe dei file che non si aprono come dovrebbero ✔" : `✗ CONTROPROVA FALLITA: attesi 12 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

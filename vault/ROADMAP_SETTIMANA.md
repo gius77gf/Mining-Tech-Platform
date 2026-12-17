@@ -5101,8 +5101,9 @@
   (`MODELLO_NON_LETTO`, `MODELLO_ROVINATO`) e il visore la usa in tutt'e due i punti. Il «Fronte 3D» della pagina
   principale la scrive per esteso (un banco ne cita la riga alla lettera, e il giro 37 non l'ha ancora eseguito): la prova
   pretende che sia IDENTICA a quella del modulo. Draco, meshopt e .gltf coi dati a parte tengono la loro frase specifica
-  (verificato). Prova `run-pointcloud` con controprova in worktree. Prove **4.002**. Il banco `genesi-visore-gltf` va esteso (due
-  file rovinati, un sesto difetto) quando il giro 37 lo avrà eseguito: versione pronta e provata (17/0, controprova 12 KO).
+  (verificato). Prova `run-pointcloud` con controprova in worktree. Prove **4.002**. Il banco `genesi-visore-gltf` è stato esteso
+  (due file rovinati, un sesto difetto) appena il giro 37 l'ha eseguito sul commit vecchio (15/0 e controprova OK nel suo
+  registro): ora 17/0, controprova 12 KO su 17.
 - [x] **Genesi — quando il volume del ritaglio non si calcola, il visore dice perché** *(17/12)*
   Misurato su una nuvola di 600 × 600 m: con la cella da 0,25 m (la prima voce della tendina) servono 5,7 milioni di
   celle, il calcolo si ferma con «aumenta il lato», e lo schermo diceva solo «il calcolo si è fermato su un errore». Le
