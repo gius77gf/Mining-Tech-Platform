@@ -463,13 +463,16 @@ function updateCrop(){
          gonfia il volume. Adesso il numero sta accanto al volume, con la quota
          di base che lo accompagna: sono i due valori che rendono la stima
          rifacibile, e il verbale li stampa entrambi.
+         ⏱️ 17/12 — e con lo STESSO nome del verbale: lo schermo scriveva «base
+         300,00 m», che accanto a «griglia 0,48 m» si legge come una larghezza,
+         mentre il verbale stampa «quota di base». Stesso numero, stessa parola.
          Perché il verso è quello: di ogni cella si prende la quota MASSIMA,
          quindi più la cella è grossa più la superficie viene tirata verso
          l'alto. Su una forma convessa il segno non cambia. */
       volTxt=' · volume ≈ <b style="color:var(--tx)">'+gnum(Math.round(v.volume),0)+(_georef?' m³':' u³')+'</b>'
         +' <span style="color:var(--mut)">(griglia '+gfix(_cella,2)+(_georef?' m':' u')
         +(_auto?'':' scelta')
-        +(Number.isFinite(v.zBase)?', base '+(v.zBase+offset.z).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true})+(_georef?' m':' u'):'')
+        +(Number.isFinite(v.zBase)?', quota di base '+(v.zBase+offset.z).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true})+(_georef?' m':' u'):'')
         +' — stima)</span>'
         /* ⛔ UNA CELLA PIÙ FINE DELLA SPAZIATURA DEI PUNTI FA CROLLARE IL
            VOLUME, in silenzio. Il metodo somma solo le celle che CONTENGONO

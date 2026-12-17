@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — nel visore dei rilievi «base 300,00 m» si leggeva come una larghezza: ora è «quota di base»** *(17/12)*
+  Seconda passata sulla nota del ritaglio (`#exportNota`) a 390 e 320 px: si legge, nessuno le si dipinge sopra
+  (misurato con `elementFromPoint` in tre punti), niente scorrimento orizzontale. Nella riga sopra, accanto a «griglia
+  0,48 m», il visore scriveva «base 300,00 m», che si legge come una misura del ritaglio; è la quota del piano di base, e
+  il verbale stampato la chiama già «quota di base». Stesso numero, stessa parola. Aggiornate la domanda di
+  `genesi-visore-rilievo` (19/0, controprova cade) e l'iniezione di `quota-base-reale`, scritta in linea e quindi
+  invisibile a `iniezioni-fresche`: senza riancorarla la sua controprova avrebbe rimesso un difetto su due.
 - [x] **Genesi — ogni file che Genesi fa scaricare passa adesso dalla prova senza browser** *(17/12)*
   L'intestazione di `documenti-dimostrazione.mjs` diceva ancora che il foglio e il CSV della scheda volata li componeva
   la pagina: falso da tre settimane (sono nel modulo dal 27–28/11). Contati i bottoni che scaricano un file in

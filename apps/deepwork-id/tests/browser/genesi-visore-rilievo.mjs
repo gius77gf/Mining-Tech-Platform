@@ -117,7 +117,7 @@ for (const P of PASSATE) {
     `⛔ ${nome}: la tendina «Lato cella» sta DENTRO il pannello, che non scorre di lato (prima: 24–32 px fuori)`, JSON.stringify({ pannelloScorreDi: v.panScorre, tendinaFuoriDi: v.tendinaFuori }), "tendina");
   dice(/Dimensioni 30,0 × 6,0 × 30,0/.test(v.info) && /Ritaglio: 30,0 L × 6,0 H × 30,0 P/.test(v.riga) && !/\d\.\d [L×HP]/.test(v.info + " " + v.riga),
     `⛔ ${nome}: le misure hanno la virgola («30,0 L × 6,0 H × 30,0 P»; prima: «30.0 L × 6.0 H»)`, v.riga.slice(0, 90), "virgola");
-  dice(new RegExp(`\\(griglia \\d+,\\d{2} ${u}, base [\\d.]+,\\d{2} ${u} — stima\\)`).test(v.riga) && new RegExp(`volume ≈ [\\d.]+ ${u}³`).test(v.riga) && v.opzioni.length === 4 && v.opzioni.every((o) => new RegExp(`^\\d,\\d{2} ${u}( —|$)`).test(o))
+  dice(new RegExp(`\\(griglia \\d+,\\d{2} ${u}, quota di base [\\d.]+,\\d{2} ${u} — stima\\)`).test(v.riga) && new RegExp(`volume ≈ [\\d.]+ ${u}³`).test(v.riga) && v.opzioni.length === 4 && v.opzioni.every((o) => new RegExp(`^\\d,\\d{2} ${u}( —|$)`).test(o))
       && (P.reale ? /\(metri\)/.test(v.riga) && typeof v.volume === "string" && !/u³/.test(v.volume) : /\(unità nuvola\)/.test(v.riga) && / u³$/.test(String(v.volume))),
     `⛔ ${nome}: griglia, base, volume e voci della tendina hanno la STESSA unità («${u}»; prima, senza coordinate: «griglia 0,50 m, base 2,06 u»)`, JSON.stringify([v.riga.slice(60, 150), v.opzioni]), "unita");
   dice(/· 17\.661 punti ·/.test(v.riga) && /volume ≈ \d\.\d{3} [mu]³/.test(v.riga) && /Elementi 17\.661/.test(v.info),

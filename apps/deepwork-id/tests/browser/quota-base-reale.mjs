@@ -42,7 +42,7 @@ const srv = createServer((q, s) => {
     let t = corpo.toString("utf8");
     for (const [a, b] of [
       ["quotaBase: _q(v.zBase, offset.z),", "quotaBase: v.zBase,"],
-      ["', base '+(v.zBase+offset.z).toLocaleString(", "', base '+(v.zBase).toLocaleString("],
+      ["', quota di base '+(v.zBase+offset.z).toLocaleString(", "', quota di base '+(v.zBase).toLocaleString("],   // 17/12: «base» → «quota di base», come il verbale
     ]) { iniezioni += t.split(a).length - 1; t = t.replace(a, b); }
     corpo = Buffer.from(t, "utf8");
   }
