@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-17 18:47:55 UTC (ciclo delle 18:47 del 17/12)
-- **Commit di partenza:** 56e146e8
-- **Cosa sto per fare:** il giro 38 (su 70b51d9f) si è interrotto a metà con la pausa della sessione: lo leggo per la
-  parte fatta, libero la porta se un server orfano la tiene, e lo rilancio su HEAD. Poi seconde passate su Genesi
-  (in coda: niente; le decisioni 110 e 111 aspettano il fondatore). SOLO GENESI.
+- **Avviato:** 2026-12-17 22:39:16 UTC (ciclo delle 21:47 del 17/12, consegnato alla sessione alle 22:39)
+- **Commit di partenza:** b2ad4e90
+- **Cosa sto per fare:** il giro 41 (su b2ad4e90) sta girando: lo lascio arrivare in fondo e lo leggo. Poi applico
+  la patch già provata su copia (tono d'errore a ogni numero rifiutato in un campo, come nel core, e ai tre messaggi
+  rimasti), la verifico, committo, e rilancio il giro. Intanto seconde passate su Genesi preparate su copia. SOLO GENESI.
