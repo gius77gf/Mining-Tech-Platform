@@ -431,6 +431,62 @@ dice(inline.prodotto + inline.sintetiche + inline.orfane.length >= 25,
     `orfane trovate: ${JSON.stringify(morta.orfane)}`);
 }
 
+/* ⛔ E LA TERZA POPOLAZIONE, MUTA FINO AL 17/12: LE TABELLE **ANONIME** DENTRO UN CICLO. Un banco può scrivere le sue
+   iniezioni senza dare un nome alla tabella, `for (const [a, b] of [[cerca, sostituisci], …]) t = t.replace(a, b)`:
+   non ha un nome che il vocabolario delle tabelle possa riconoscere, e non è un `.replace(` con una virgoletta subito
+   dopo, quindi non la vedeva nessuna delle due domande qui sopra. Misurato il 17/12 cambiando una parola nel visore dei
+   rilievi di Genesi («base» → «quota di base»): l'iniezione di `quota-base-reale.mjs` era scaduta, la sua controprova
+   avrebbe rimesso un difetto su due, e questo file — con l'ancora vecchia rimessa in una worktree — rispondeva ancora
+   «1308 sul bersaglio su 1308, 0 orfane».
+   ⚠️ La forma sola NON basta, ed è stato misurato prima di scrivere: prendendo ogni `of [[…]]` di coppie di stringhe
+   uscivano 13 «orfane» e nessuna era un'iniezione (nomi di file da provare, funzioni WebGL, selettori CSS). La seconda
+   domanda è quella che separa: *il ciclo SOSTITUISCE col primo nome?* (`.replace(a` / `.replaceAll(a` / `.split(a`
+   nelle righe dopo la tabella). Con quella: 1 tabella, 2 iniezioni, 0 rumore. Le tabelle di espressioni regolari (che
+   non si leggono come stringhe) restano fuori e si contano: quella che c'è oggi conta da sé le sue sostituzioni. */
+export function classificaAnonime(src, corpi) {
+  const out = { prodotto: 0, sintetiche: 0, orfane: [], tabelle: 0, nonLetterali: 0 };
+  for (const m of src.matchAll(/for\s*\(\s*(?:const|let|var)\s*\[\s*(?:\w+\s*,\s*)?(\w+)\s*,\s*\w+\s*\]\s*of\s*\[\s*\[/g)) {
+    const k0 = m[0].search(/\bof\s*\[/), i = m.index + k0 + m[0].slice(k0).indexOf("["), c = chiusuraDi(src, i);
+    const sostituisce = new RegExp(`\\.(?:replace|replaceAll|split)\\(\\s*${m[1]}\\b`);
+    if (c < 0) { if (sostituisce.test(src.slice(i, i + 3000))) { out.nonLetterali++; } continue; }
+    if (!sostituisce.test(src.slice(c, c + 600))) continue;
+    let arr = null; try { arr = new Function("return " + src.slice(i, c))(); } catch { /* non letterale */ }
+    if (!Array.isArray(arr) || !arr.every((x) => Array.isArray(x) && x.length >= 2 && x.every((y) => typeof y === "string"))) { out.nonLetterali++; continue; }
+    out.tabelle++;
+    for (const coppia of arr) {
+      /* la forma a tre, [file, cerca, sostituisci]: l'ago è il secondo se il primo non sta in nessun corpo */
+      const ago = coppia.length >= 3 && corpi.every((t) => !t.includes(coppia[0])) ? coppia[1] : coppia[0];
+      if (corpi.some((t) => t.includes(ago))) out.prodotto++;
+      else if (src.slice(0, m.index).includes(ago.trim())) out.sintetiche++;
+      else out.orfane.push(ago);
+    }
+  }
+  return out;
+}
+const anonime = { prodotto: 0, sintetiche: 0, orfane: [], tabelle: 0, nonLetterali: 0 };
+for (const [dir, f] of [...readdirSync(BANCHI).filter((n) => n.endsWith(".mjs")).map((n) => [BANCHI, n]),
+  ...readdirSync(QUI).filter((n) => n.endsWith(".mjs")).map((n) => [QUI, n])]) {
+  const r = classificaAnonime(senzaCommenti(readFileSync(join(dir, f), "utf8")), testi);
+  for (const k of ["prodotto", "sintetiche", "tabelle", "nonLetterali"]) anonime[k] += r[k];
+  for (const a of r.orfane) anonime.orfane.push([f, a]);
+}
+dice(anonime.orfane.length === 0,
+  "nessuna iniezione in una tabella ANONIMA dentro un ciclo cerca un pezzo che non esiste più",
+  `${anonime.tabelle} tabelle, ${anonime.prodotto} mordono il prodotto, ${anonime.sintetiche} una stringa del test; `
+  + `${anonime.nonLetterali} tabelle che sostituiscono ma non si leggono come stringhe (espressioni regolari), contate e non giudicate`
+  + anonime.orfane.map(([f, a]) => `\n      ⛔ ${f} → ${JSON.stringify(a.slice(0, 80))}`).join(""));
+{ /* la controprova nei due versi, coi casi COSTRUITI (vedi sopra: scritti a mano, il censimento se li conterebbe) */
+  const corpi = ["function vera(){ return 42; }"];
+  const ciclo = (ago, sost) => "for (const [a, b] of [[" + JSON.stringify(ago) + ", \"rotta\"]]) t = t." + sost + "(a, b);";
+  const viva = classificaAnonime(ciclo("function vera(){ return 42; }", "replace"), corpi);
+  const morta = classificaAnonime(ciclo("function SPARITA(){ return 42; }", "replace"), corpi);
+  const dati = classificaAnonime("for (const [a, b] of [[" + JSON.stringify("function SPARITA(){ return 42; }") + ", \"x\"]]) console.log(a, b);", corpi);
+  dice(viva.prodotto === 1 && viva.orfane.length === 0, "controprova: una tabella anonima viva è riconosciuta come tale");
+  dice(morta.orfane.length === 1 && morta.prodotto === 0, "controprova: una tabella anonima SCADUTA viene vista",
+    `orfane trovate: ${JSON.stringify(morta.orfane)}`);
+  dice(dati.tabelle === 0 && dati.orfane.length === 0, "controprova: una tabella di coppie che il ciclo NON sostituisce non è un'iniezione (non accusa i dati)");
+}
+
 /* ⛔ LA CONTROPROVA: un'iniezione inventata deve essere vista. Senza, questo
    file direbbe «zero» anche se il confronto fosse rotto — ed è esattamente
    quello che il controllo esiste per impedire agli altri. */
@@ -443,5 +499,6 @@ console.log(`\nRisultato iniezioni fresche: ${totali - scadute.length} sul bersa
   + `  ·  ${conFile} con il file dichiarato e verificato lì, ${senzaFile} senza`
   + `  ·  ${fuoriVocabolario.length} tabelle di coppie fuori dal vocabolario`
   + `  ·  più ${inline.prodotto + inline.sintetiche + inline.orfane.length} iniezioni INLINE `
-  + `(${inline.prodotto} sul prodotto, ${inline.sintetiche} su stringhe del test, ${inline.orfane.length} orfane)`);
+  + `(${inline.prodotto} sul prodotto, ${inline.sintetiche} su stringhe del test, ${inline.orfane.length} orfane)`
+  + `  ·  più ${anonime.prodotto + anonime.sintetiche + anonime.orfane.length} in ${anonime.tabelle} tabelle ANONIME (${anonime.orfane.length} orfane)`);
 process.exit(male ? 1 : 0);

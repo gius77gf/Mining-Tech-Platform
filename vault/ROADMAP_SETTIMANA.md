@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — `iniezioni-fresche` non vedeva le iniezioni scritte in una tabella senza nome** *(17/12)*
+  Trovato nell'unità qui sotto: con l'ancora vecchia di `quota-base-reale` rimessa in una worktree, il controllo diceva
+  ancora «1308 su 1308, 0 orfane». La forma `for (const [a, b] of [[cerca, sostituisci]]) t.replace(a, b)` non ha un
+  nome da riconoscere e non è un `.replace("…"`. Misurato prima di scrivere: prendendo ogni tabella di coppie uscivano
+  13 «orfane», nessuna un'iniezione (nomi di file, funzioni WebGL, selettori); con la seconda domanda — *il ciclo
+  sostituisce col primo nome?* — 1 tabella, 2 iniezioni, 0 rumore. Terza popolazione `classificaAnonime`, con controprova
+  nei due versi (viva, scaduta, e una tabella di dati che non va accusata) e il difetto vero rimesso in una worktree:
+  cade e nomina il banco. Fuori da Genesi per file, dentro per ragione: l'unico soggetto oggi è un banco del visore.
 - [x] **Genesi — nel visore dei rilievi «base 300,00 m» si leggeva come una larghezza: ora è «quota di base»** *(17/12)*
   Seconda passata sulla nota del ritaglio (`#exportNota`) a 390 e 320 px: si legge, nessuno le si dipinge sopra
   (misurato con `elementFromPoint` in tre punti), niente scorrimento orizzontale. Nella riga sopra, accanto a «griglia
