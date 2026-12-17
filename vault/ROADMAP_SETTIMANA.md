@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — ricerca sul foro eseguito accanto al progettato, e il delta dal meccanismo** *(17/12)*
+  Ricerca in background solo sul mondo (`research_notes/Foro eseguito accanto al progettato/mondo.md`); due righe
+  portanti rilette alla fonte (DataBlast, Trimble): confermate, con una correzione (Trimble ammette una tolleranza
+  come fattore × spalla). Delta scritto da chi ha il codice, partendo da `deviazioneForiDaCsv`, `burdenVeroDaRilievo` e
+  dal riquadro del rilievo, in `docs/RICERCA_CONTINUA_GENESI.md` (sezione del 17/12): Genesi giudica la spalla vera
+  (rosso sotto l'85 %), il mondo giudica lo scarto della perforazione; mancano profondità e assetto eseguiti (aspettano
+  un file vero), una tolleranza sullo scarto e la proposta di carica (scelte), e la vista 2D/3D (estetica). Nessuna
+  voce aperta di iniziativa.
 - [x] **Genesi — `giro-genesi-33` letto: 356 a posto, 0 da guardare** *(17/12)*
   Attesta `b2d0f1be`, 2h26 (02:34–05:00Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO. È la prima
   misura completa della pastiglia «Grafica» del 3D, delle caporali nella guida e degli elenchi della Home sul telefono.

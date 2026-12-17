@@ -6877,3 +6877,29 @@ Ricerca solo sul mondo, fatta da un agente in background; nessun file del nostro
 > WASM, quanto pesa, e se il parser a pagamento gira nel browser. Nessuna voce in roadmap: il DWG è fra le cose che
 > il documento CAD dice di non fare senza il fondatore, e costerebbe soldi o la licenza del codice.
 
+
+## 17/12 — Il foro eseguito accanto a quello progettato: il mondo, e il delta fatto dal meccanismo
+
+**Il mondo** (ricerca in background, solo sul mondo, con le fonti e la marcatura: `research_notes/Foro eseguito accanto
+al progettato/mondo.md`). Rilette da chi ha il codice, alla fonte, due righe portanti: DataBlast Pro 2.14 (rapporto
+di profondità rosso = corto, verde = in tolleranza, blu = lungo; tolleranza 0–20 % **oppure** 0–3 m, superiore e
+inferiore diverse; i collari su un diagramma a bersaglio) e Trimble Business Center (Drill Hole Quality Report: delta
+di inizio e fine foro, differenza di azimut e inclinazione, vettore d'errore; verde passa, rosso non passa, arancio
+«passabile con un'azione, di solito manca un'informazione»). **Confermate.** Una correzione alla ricerca: Trimble
+ammette per la fine foro una tolleranza come **fattore × spalla** — la ricerca aveva scritto di non aver trovato
+nessuna soglia legata alla spalla.
+
+**Il delta, partendo dal meccanismo** (chi legge il rilievo? `deviazioneForiDaCsv`; chi decide il numero?
+`burdenVeroDaRilievo`; chi lo mostra? il riquadro `d2-rilievo-esito`):
+
+| nel mondo | in Genesi oggi | delta |
+|---|---|---|
+| lo scarto si misura in **tre famiglie**, ognuna con la sua tolleranza: collare in pianta, profondità, assetto (inclinazione e direzione) | il rilievo porta **solo il collare in pianta** (`dx_m`, `dy_m`); nessuna profondità eseguita, nessun assetto. Nemmeno il consuntivo di Campo (`_riconParseCampo`) ha una profondità: solo cariche | **manca**: profondità eseguita e assetto. Senza un file vero (sonda, perforatrice) la forma delle colonne sarebbe inventata — stessa ragione del rimando di IREDES (decisione 32) |
+| colore per **tolleranza sullo scarto del foro** (Trimble verde/rosso/arancio, DataBlast rosso/verde/blu, Strayos fasce in piedi) | il colore sta sulla **conseguenza**, non sullo scarto: rosso quando la spalla vera è **sotto l'85 %** di quella di progetto. Lo scarto del collare per foro non ha un colore; il riepilogo dice media e massima | **diverso, non mancante**: Genesi giudica ciò che conta per la sicurezza (la spalla davanti), il mondo giudica la perforazione. Una tolleranza sullo scarto vorrebbe una soglia — e le soglie le sceglie il sito, nessun produttore ne pubblica una predefinita → sarebbe una scelta del fondatore |
+| il riepilogo della volata **conta** i fori per classe (in specifica, corti, lunghi; istogramma) | conta i fori misurati, le righe scartate, i fori senza progetto, e quelli **sotto l'85 %** della spalla (`oltre`) | **c'è** per la regola che Genesi ha; mancherebbe solo con una tolleranza sullo scarto (riga sopra) |
+| il dato mancante si **dichiara** (l'arancio di Trimble) | «senza rilievo» scritto per ogni foro non misurato, e il foro senza rilievo non entra nella media | **c'è**, nella forma di casa (principio «l'assenza non è un dato favorevole») |
+| dopo il confronto: **ricalcolo della carica** e della sequenza sui fori eseguiti (BlastLogic), riperforazione/ritombamento (SHOTPlus, seconda mano) | il rilievo non tocca la carica: mostra la spalla vera, e la carica resta quella del progetto o quella propria del foro (F1–F6) | **manca** il passo «dalla spalla vera alla carica». Ma la carica per foro **si può già scrivere a mano** (F3/F4): il pezzo mancante è la proposta automatica, che è una scelta di metodo |
+| in 2D/3D: due viste alternative, cerchio, bersaglio o area sfumata; **nessuna fonte aperta descrive una linea** fra collare progettato e reale | niente nel 3D né nella pianta: il confronto è un pannello numerico (già scritto in `docs/GENESI_ROADMAP_COMPETITOR.md`) | **manca** la vista. È estetica → prima la scelta della forma; il «bersaglio» di DataBlast è l'unica forma letta alla fonte |
+
+**Che cosa NON entra in roadmap di iniziativa**: profondità e assetto aspettano un file vero; tolleranza sullo scarto
+e proposta di carica sono scelte (soglia, metodo); la vista è estetica. Restano qui come candidati, con le fonti.
