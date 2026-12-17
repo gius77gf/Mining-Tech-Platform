@@ -5094,6 +5094,16 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — nella Home, su un telefono, l'elenco delle volate tagliava la seconda a metà dei suoi bottoni** *(17/12)*
+  Trovato guardando lo scatto della Home con due volate salvate a 390 px. Gli elenchi «Le tue volate» e «Drone &
+  rilievi 3D» sono alti al massimo 172 px e scorrono dentro; sotto i 560 px una volata (bottoni sotto il nome) è alta
+  96 px, quindi già con DUE volate la seconda restava tagliata a metà dei bottoni — e sul telefono la barra di
+  scorrimento non si vede: sembrava una riga rotta, il difetto già corretto il 17/09 sull'elenco dei ponti. Misurate
+  le voci a sette larghezze (96 px fino a 430, 60 sopra i 560). Sotto i 560 px gli elenchi ora sono alti 250 px: due
+  voci intere più il nome della terza, cioè un elenco che si legge come uno che continua; sopra non cambia niente. Il
+  core non ha una sfumatura per gli elenchi che scorrono, quindi non se n'è inventata una. Regola aggiunta accanto a
+  quella esistente (lasciata intatta). Banco nuovo `genesi-home-elenchi` (6/6; controprova 4 cadute), scatto
+  guardato. Esecuzioni **712**, file di banco **327**.
 - [x] **Genesi — seconda passata a occhio sulle sei finestre del Progetto 2D a 390 px: niente da correggere** *(17/12)*
   Confronto A/B, Riconciliazione, Signature-hole, Misura dalla foto, Legge di sito, Manda a Sentinella: aperte dai loro
   bottoni, scatti guardati, e per ognuna cercato un discendente che trabocca (zero su sei). I bottoni d'esportazione
@@ -13636,8 +13646,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **710 esecuzioni** che
-  aprono le pagine in un browser vero, da **326** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **712 esecuzioni** che
+  aprono le pagine in un browser vero, da **327** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -682,6 +682,8 @@ const BANCHI = [
   ['campi che arrivano nello stato · controprova', 'genesi-campi-arrivano.mjs', ['--controprova'], true],
   ['il visore dice quante righe del file ha lasciato fuori', 'genesi-visore-scartati.mjs', []],
   ['righe scartate nel visore · controprova', 'genesi-visore-scartati.mjs', ['--controprova'], true],
+  ['gli elenchi della Home di Genesi non tagliano una voce a metà', 'genesi-home-elenchi.mjs', []],
+  ['elenchi della Home di Genesi · controprova', 'genesi-home-elenchi.mjs', ['--controprova'], true],
   ['la scena 3D non si mangia la memoria grafica', 'genesi-memoria-3d.mjs', []],
   ['memoria grafica della scena 3D · controprova', 'genesi-memoria-3d.mjs', ['--controprova'], true],
   ['Genesi rispetta il movimento ridotto e monta l\'alone solo col mouse, come il core', 'genesi-movimento-ridotto.mjs', []],

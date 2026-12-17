@@ -1072,6 +1072,13 @@ body.scr-sim #tl{bottom:80px}
    Home anche sul dispositivo, dove premuto risponde solo «Non si può». Misurato su nove schermate: era l'unico caso. */
 [hidden]{display:none!important}
 @media(max-width:560px){ .hg-item{flex-wrap:wrap} .hg-item .t{flex:1 1 100%} .hg-item .t+button{margin-left:auto} }
+/* ⏱️ 17/12 — E SOTTO I 560 px LE VOCI SONO ALTE IL DOPPIO, QUINDI L'ELENCO NE MOSTRAVA UNA E QUATTRO QUINTI. Con i bottoni
+   sotto il nome una volata salvata è alta 96 px (60 sopra i 560): in 172 px la seconda restava tagliata a metà dei suoi
+   bottoni, già con DUE sole volate, e sul telefono la barra di scorrimento non si vede — sembrava una riga rotta, il
+   difetto già corretto il 17/09 su `#hgPonti`. 250 px = due voci intere (2 × 96 + 6) più circa 46 px della terza, cioè
+   il suo nome: un elenco che continua si legge come tale. Sopra i 560 resta 172 (due voci intere e due terzi della
+   terza). Misurato a 320, 390 e 430 px. */
+@media(max-width:560px){ #hgVolate,#hgNuvole{max-height:250px} }
 /* E LE FINESTRE E LA SCENA 3D, stessa misura (27/11, E7): 35 comandi su 74 sotto i 44 px —
    i bottoni piccoli delle finestre (riconciliazione, foro singolo, legge di sito, Sentinella,
    confronto A/B) alti 26, i loro campi 28, la barra sopra la scena 3D 27-28, le velocità 26,
