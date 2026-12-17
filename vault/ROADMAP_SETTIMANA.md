@@ -5100,6 +5100,9 @@
   spiegazione: «→ cumulo troppo disteso»). Aggiornato il banco che la leggeva (`genesi-ritardo-illeggibile`, già
   passato nel giro 34: 36/36, controprova invariata), e la sua guardia «non dice una forma» ora cerca tutte le parole
   della scala, non solo due.
+  *(17/12, dopo)* Cercate le altre parole inglesi comuni nei testi mostrati (escluse quelle del mestiere usate anche in
+  italiano, come flyrock, burden, airblast): una sola, «(alto spread laterale)» nella direzione del cumulo col taglio a
+  V → «(largo ai lati)».
 - [x] **Genesi — la sintesi della scheda diceva «2 indicatori fuori fascia (10 in totale su 22)»** *(17/12)*
   Due conti senza nome, che sembrano contraddirsi: i 2 sono i rossi, i 10 rossi più gialli. E nel caso giallo la
   sintesi chiamava «fuori fascia» anche i gialli, mentre il pallino di ogni riga — col nome deciso dal modulo il 16/12

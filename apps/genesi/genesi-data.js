@@ -3579,7 +3579,7 @@ export function formaCumulo(d, esplosivoDi, fattoreADi, calMuck){
   /* ⏱️ 17/12 — «troppo disteso», come la scala qui sopra: era «sovra-throw», l'unica parola inglese della serie */
   else {cls='sv-bad';formaTxt='troppo disteso';}
   let spreadLat,phiDeg,dirTxt;
-  if(seq==='vcut'){ spreadLat='ampio, convergente al centro'; phiDeg=0; dirTxt='simmetrico → cumulo alto e raccolto al centro (alto spread laterale)'; }
+  if(seq==='vcut'){ spreadLat='ampio, convergente al centro'; phiDeg=0; dirTxt='simmetrico → cumulo alto e raccolto al centro (largo ai lati)'; }
   else if(seq==='box'){ spreadLat='radiale'; phiDeg=0; dirTxt='radiale dal centro → cumulo compatto centrale'; }
   else if(seq==='riga'){ spreadLat='stretto'; phiDeg=0; dirTxt='simmetrico → lancio dritto in avanti, cumulo poco disteso'; }
   else { spreadLat='moderato'; phiDeg=Math.round(thetaDeg); dirTxt='asimmetrico verso il lato di partenza, baricentro ruotato di ~'+Math.round(thetaDeg)+'°'; }
