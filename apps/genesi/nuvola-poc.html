@@ -500,7 +500,11 @@ function updateCrop(){
            diceva nessuno: un'occlusione di 50 m² su un ripiano di 12 m vale
            600 m³. L'assenza di un dato non è un dato favorevole. */
         +((v.celleTotali > 0 && v.celleVuote / v.celleTotali > 0.02)
-          ? ' <b style="color:#ff9a70">⚠ il '+Math.round(v.celleVuote/v.celleTotali*100)
+          /* ⏱️ 17/12 — 400 punti su 1,4 milioni di celle sono il 99,97% vuoto, e l'arrotondamento scriveva «il 100% non ha
+             nessun punto» accanto a «400 punti»: un numero tondo che smentisce la riga sopra. Sopra il 99%, se qualche
+             cella un punto ce l'ha, si dice «più del 99%». */
+          ? ' <b style="color:#ff9a70">⚠ '+((v.celleVuote/v.celleTotali > 0.99 && v.celleVuote < v.celleTotali) ? 'più del 99'
+              : 'il '+Math.round(v.celleVuote/v.celleTotali*100))
             +'% dell\'impronta del ritaglio non ha nessun punto: quella parte non è stata vista, il volume è per difetto</b>'
           : '');
       try{ const k='genesiNuvole', a=JSON.parse(localStorage.getItem(k)||'[]');
@@ -541,7 +545,7 @@ function updateCrop(){
                         z0: _q(c.z0, offset.z), z1: _q(c.z1, offset.z) },
           };
           localStorage.setItem(k, JSON.stringify(a)); } }catch(e){}
-    }catch(e){ volTxt=' · <b style="color:#ff9a70">volume non calcolato: il calcolo si è fermato su un errore</b>'; } }
+    }catch(e){ volTxt=' · <b style="color:#ff9a70">volume non calcolato: '+(e && e.daDire ? escq(e.message) : 'il calcolo si è fermato su un errore')+'</b>'; } }   // 17/12: la ragione del modulo arriva allo schermo
     /* 10/12 — SOTTO I 30 PUNTI IL VOLUME SPARIVA SENZA UNA PAROLA, e così anche quando il calcolo falliva (`catch`
        vuoto): chi stringeva il ritaglio vedeva sparire il numero e non poteva sapere se era zero, se mancava o se
        c'era stato un errore. L'assenza di un dato si dichiara, con la ragione. */

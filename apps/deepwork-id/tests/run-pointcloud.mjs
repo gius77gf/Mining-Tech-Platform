@@ -304,7 +304,7 @@ test("volumeCumulo: robusto a un punto spurio sotto il piano (rumore drone)", ()
 });
 test("volumeCumulo: pochi punti o cella non valida → errore chiaro", () => {
   let e1 = false, e2 = false;
-  try { pc.volumeCumulo([1, 2, 3, 4, 5, 6]); } catch (e) { e1 = /pochi punti/.test(e.message); }
+  try { pc.volumeCumulo([1, 2, 3, 4, 5, 6]); } catch (e) { e1 = /almeno 30 punti/.test(e.message); }   // 17/12: la frase è quella per chi usa l'app
   try { pc.volumeCumulo(boxCloud(4, 4, 1, 0.5), 0); } catch (e) { e2 = /cella/.test(e.message); }
   ok(e1, "pochi punti lancia"); ok(e2, "cella 0 lancia");
 });
@@ -747,6 +747,26 @@ test("⛔ 17/12 — un file da cui non esce nessun punto dice PERCHÉ e che cosa
   ok(/coordinata «z»/.test(frasi[2]) && /l’unico punto non ha coordinate/.test(frasi[3]), "e dicono QUALE coordinata manca, e il singolare");
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/throw new Error\(nuvolaSenzaPunti\(p\)\)/.test(pag) && !/'nessun punto letto'/.test(pag), "e il visore usa la frase del modulo");
+});
+
+test("⛔ 17/12 — quando il volume del ritaglio non si calcola, lo schermo dice perché (e la cella troppo fine si nomina)", () => {
+  /* Prima: un ritaglio di 600 × 600 m con la cella da 0,25 m (la prima voce della tendina) si fermava con «aumenta il
+     lato», e il visore scriveva «il calcolo si è fermato su un errore». */
+  const pos = []; for (let i = 0; i < 40; i++) pos.push((i % 8) * 85, Math.floor(i / 8) * 150, i % 5);   // 595 × 600 m
+  const err = (c) => { try { pc.volumeCumulo(pos, c); return null; } catch (e) { return e; } };
+  const e = err(0.25);
+  ok(e && e.daDire === true && /troppo esteso per celle da 0,25 m: servirebbero 5,7 milioni di celle, il massimo è 4 milioni\. Scegli un lato cella più grande/.test(e.message),
+    "a 0,25 m: la frase dice quante celle servirebbero, il massimo, e il rimedio — " + (e && e.message));
+  ok(err(0.5) === null, "a 0,50 m lo stesso ritaglio si calcola (1,4 milioni di celle)");
+  ok(err(0) && err(0).daDire && err(0).message.startsWith("il lato della cella"), "una cella a zero: frase per chi usa l'app");
+  ok(err.call(null, 1) === null && (() => { try { pc.volumeCumulo([1, 2, 3], 1); } catch (x) { return x.daDire && /almeno 30 punti/.test(x.message); } })(), "pochi punti: frase per chi usa l'app");
+  eq(pc.CELLE_MASSIME, 4e6, "il tetto delle celle è uno solo, nel modulo");
+  const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/volume non calcolato: '\+\(e && e\.daDire \? escq\(e\.message\) : 'il calcolo si è fermato su un errore'\)/.test(pag),
+    "e il visore mostra la frase del modulo, tenendo la generica per un errore che non viene da lì");
+  /* e la riga dell'impronta non vista: 400 punti su 1,4 milioni di celle arrotondavano a «il 100% non ha nessun punto» */
+  ok(/v\.celleVuote\/v\.celleTotali > 0\.99 && v\.celleVuote < v\.celleTotali\) \? 'più del 99'/.test(pag),
+    "sopra il 99% di celle vuote, se qualche cella ha punti, il visore dice «più del 99%» e non «il 100%»");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

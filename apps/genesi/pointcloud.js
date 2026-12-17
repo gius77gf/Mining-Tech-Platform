@@ -347,10 +347,17 @@ export function gltfNonLeggibile(buf) {
 // il ritaglio contiene un cumulo/rilievo sopra una base ~piana — è una STIMA
 // (stessa famiglia del metodo standard dei tool commerciali), non una misura
 // certificata. Funziona anche su coordinate centrate (contano solo le differenze). ----
+/* ⏱️ 17/12 — UNA FRASE DEL CALCOLO DEL VOLUME CHE ARRIVA A CHI USA L'APP. Il visore, su qualunque errore di
+   `volumeCumulo`, scriveva «il calcolo si è fermato su un errore»: anche quando la ragione era scritta qui, in italiano, e
+   diceva che cosa fare. Misurato: un ritaglio di 600 × 600 m con la cella da 0,25 m (la prima voce della tendina) chiede
+   5,8 milioni di celle e si ferma — e lo schermo non diceva di scegliere una cella più grande. Le frasi di questa funzione
+   portano `daDire`, così la pagina le mostra; un errore che non viene da qui resta generico. */
+const _detto = (msg) => Object.assign(new Error(msg), { daDire: true });
+export const CELLE_MASSIME = 4e6;
 export function volumeCumulo(pos, cellM = 0.5) {
   const n = Math.floor(pos.length / 3);
-  if (n < 30) throw new Error('troppi pochi punti per stimare un volume');
-  if (!(cellM > 0)) throw new Error('lato cella non valido');
+  if (n < 30) throw _detto('servono almeno 30 punti nel ritaglio per stimare un volume');
+  if (!(cellM > 0)) throw _detto('il lato della cella non è un numero maggiore di zero');
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity;
   for (let i = 0; i < n; i++) {
     const x = pos[3*i], y = pos[3*i+1], z = pos[3*i+2];
@@ -360,7 +367,7 @@ export function volumeCumulo(pos, cellM = 0.5) {
   }
   const W = Math.max(1, Math.ceil((maxX - minX) / cellM));
   const H = Math.max(1, Math.ceil((maxY - minY) / cellM));
-  if (W * H > 4e6) throw new Error('area troppo estesa per questa cella: aumenta il lato');
+  if (W * H > CELLE_MASSIME) throw _detto('il ritaglio è troppo esteso per celle da ' + gnum(cellM, 2) + ' m: servirebbero ' + gnum(W * H / 1e6, 1) + ' milioni di celle, il massimo è ' + gnum(CELLE_MASSIME / 1e6, 0) + ' milioni. Scegli un lato cella più grande, o stringi il ritaglio.');
   // base ROBUSTA: 2° percentile delle quote, non il minimo assoluto — un singolo
   // punto spurio sotto il piano (rumore tipico dei droni consumer) gonfierebbe il
   // volume di (errore × area). Percentile su campione a passo fisso (deterministico).
