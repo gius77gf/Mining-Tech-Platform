@@ -6818,3 +6818,62 @@ Ricerca solo sul mondo, senza toccare codice. Domanda: dopo un import (piano di 
 1. Questa sezione in coda a `/home/user/Mining-Tech-Platform/docs/RICERCA_CONTINUA_GENESI.md`, senza toccare righe esistenti.
 2. Per le domande su parametri e conferma di fori spostati a mano: nessuna fonte trovata; la risposta resta da verificare nel programma reale.
 3. Nessun commit, nessun altro file toccato, nessun delta sul codice.
+
+## 17/12 — Leggere un DWG nel browser: librerie, licenze, costi (solo il mondo)
+
+Ricerca solo sul mondo, fatta da un agente in background; nessun file del nostro codice è stato letto o cercato. Legenda: [letto] = pagina aperta e passaggio letto (anche tramite riassunto del fetch); [seconda mano] = solo da snippet di ricerca o pagina non aperta per intero; [dedotto] = inferenza mia; "non trovato" = la query indicata non ha dato la risposta.
+
+| libreria | legge quali versioni DWG | gira nel browser? | licenza (SPDX) | cosa obbliga per un'app web chiusa | costo | ultima versione | fonte | marcatura |
+|---|---|---|---|---|---|---|---|---|
+| LibreDWG (C, progetto GNU) | decoder "done", con alcune entità R2010+ avanzate saltate; writer "good enough" per R1.1–R2000 | no, è C nativo; per il browser serve un build WASM | GPL-3.0-or-later | vedi riga libredwg-web: il WASM ne è un derivato | gratis | 0.15.9622 (pre-release), "11 Dec", anno non visibile nella pagina | https://www.gnu.org/software/libredwg/ ; https://github.com/LibreDWG/libredwg/releases | [letto] per licenza e stato; [dedotto] per "11 Dec 2026" |
+| @mlightcad/libredwg-web (npm, WASM di LibreDWG) | non trovato nel README (rimanda a bindings/javascript/README.md, non aperto) | sì: "can be used in browser and Node.js environments"; copiare libredwg.wasm accanto al bundle | GPL-3.0 secondo GitHub e jsdelivr; npm listing GPL-2.0-only (conflitto) | GPL: il codice che la contiene è un lavoro combinato; vedi nota sotto | gratis | 0.9.12 (jsdelivr); data di pubblicazione non trovata | https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.0/README.md ; https://github.com/mlightcad/libredwg-web ; https://www.jsdelivr.com/package/npm/@mlightcad/libredwg-web ; npm GPL-2.0-only da https://packages.ecosyste.ms/registries/npmjs.org/packages/@mlightcad%2Flibredwg-web | licenza GPL-3.0 [letto]; conflitto GPL-2.0 [seconda mano]; dimensione WASM non trovata |
+| @mlightcad/libredwg-converter (npm) | come sopra (converter DWG per Web Worker) | sì, pensato per Web Worker | GPL-3.0 | come libredwg-web | gratis | 3.6.0 e 3.7.8 visti nei risultati, data non trovata | https://www.npmjs.com/ non aperto; https://mlightcad.github.io/realdwg-web/modules/_mlightcad_libredwg-converter.html (seconda mano) ; GPL-3.0 da https://raw.githubusercontent.com/mlightcad/cad-viewer/main/PROPRIETARY-PARSER.md [letto] | licenza [letto]; versioni [seconda mano] |
+| libdxfrw (codelibs fork, C++) | lettura DWG da R14 a 2015; nessuna scrittura dichiarata | no (C++); esiste @mlightcad/libdxfrw-web 0.1.0 su npm, non verificato | GPL-2.0-or-later (README), sidebar "GPL-2.0"; SourceForge dice GPLv2 e v3 | come GPL: il lavoro che la include deve essere GPL-compatibile e con sorgente a chi riceve | gratis | non trovata (nessuna release nella pagina; 227 commit) | https://github.com/codelibs/libdxfrw ; https://sourceforge.net/projects/libdxfrw/ | lettura R14–2015 e licenza [letto]; manutenzione [non trovato]; SourceForge [seconda mano] |
+| ODA Drawings SDK / Drawings inWEB (WASM) | non trovato sulla pagina | sì: "a result of conversion of the verified C++ code to a web assembly" | proprietaria (licenza di membro ODA), nessun SPDX | termina l'abbonamento → "you lose the right to distribute the ODA-based product, even if it was developed during the validity of the license"; "all online resources become unavailable" | Commercial $3.000 primo anno / $2.250 rinnovo (limited commercial use, SDK incluso); Sustaining $7.500 / $4.500 (unlimited commercial); Founding $37.500 / $18.000 (con sorgente); Non-commercial $375 / $150 (in-house, 2 anni); Educational gratis solo università qualificate | non trovata | https://www.opendesign.com/node/4439 ; https://www.opendesign.com/pricing.md ; https://www.opendesign.com/pricing/individual.md | WASM e licenza membri [letto]; prezzi [letto]; inWEB incluso in Sustaining/Founding [seconda mano, snippet]; web/SaaS non citato nel listino [letto] |
+| ODA File Converter / ODA Viewer (gratuiti) | converter gestisce DWG/DXF/DGN (versioni non trovate) | no, eseguibile desktop | proprietaria freeware, nessun SPDX | solo non-commerciale per i non-membri; ODA "does not distribute ODA File Converter"; Community Agreement: non rivendibile né distribuibile come parte di un'app commerciale | gratis | solo ultima versione sul sito | https://www.opendesign.com/node/3218 ; https://www.opendesign.com/agreements/2025/en/ODA%20Community%20User%20Agreement%2009-2025.pdf (PDF non leggibile, solo snippet) | FAQ [letto]; clausola Community Agreement [seconda mano] |
+| Autodesk RealDWG (via Tech Soft 3D) | "supports all versions of DWG, including backward compatibility to AutoCAD R14" | no: "RealDWG is a Windows desktop application only, and it is not permissible to host a RealDWG application on a server"; browser non trattato esplicitamente | proprietaria | licenza annuale, non perpetua, massimo 12 mesi | $8.000/anno per fino a 10.000 utenti finali (€7.500 in EMEA) | non pertinente | https://www.techsoft3d.com/oem/realdwg | [letto] per Windows-only, server, prezzo, versioni |
+| APS (Autodesk Platform Services) Model Derivative | non trovato | no, servizio cloud a token (Flex tokens) | proprietario, servizio | dati elaborati sul cloud Autodesk (dedotto) | token, tariffe visibili solo nella console APS | non pertinente | https://aps.autodesk.com/pricing (non aperto) | [seconda mano] (snippet) |
+| mlightcad proprietary DWG parser (npm) | non trovato sulla pagina ("Contact the vendor") | non esplicito; "embedding targets: desktop, mobile, or web" | proprietaria, sorgente non incluso | consente embedding in app chiuse e SaaS; vieta di redistribuire o rivendere il parser come libreria DWG autonoma | $3.000 una tantum (perpetua); upgrade oltre il primo anno $1.500/anno | non trovata | https://raw.githubusercontent.com/mlightcad/cad-viewer/main/PROPRIETARY-PARSER.md ; https://github.com/mlightcad/cad-viewer | [letto] per licenza, prezzo, uso SaaS; browser [non trovato] |
+| dwg2dxf-converter (npm) | non trovato | non verificato | MIT (dichiarato) | non verificato | gratis | non trovata | https://cdn.jsdelivr.net/npm/dwg2dxf-converter@1.0.4/README.md (solo snippet) | [seconda mano] |
+| dwg-parserjs (npm) | non trovato | non verificato | non trovata | non verificato | gratis | non trovata | https://socket.dev/npm/package/dwg-parserjs (snippet) | [seconda mano]; non è un parser DWG completo verificato |
+
+**Nota GPL nel browser ([letto] dalla FAQ GPL, ma l'applicazione è [dedotto]).** La FAQ GPL risponde su un programma GPL su un sito web: il sorgente va rilasciato "under the terms of the GPL", e il testo dice che i programmi inviati ai browser dei visitatori, spesso in JavaScript, contano come distribuiti. Per il collegamento: il collegamento statico o dinamico di una GPL con altri moduli forma un lavoro combinato, coperto dalla GPL nell'insieme. Quindi un'app chiusa che carica un WASM GPL nel browser ricade, in base alla FAQ, nell'obbligo di rilascio del sorgente del lavoro combinato. Il testo completo della GPL-3 (definizioni di "convey", sezione 6) non è stato aperto: pagina 503 su gnu.org/licenses/gpl-3.0.html e gpl-3.0.txt.
+
+## Conclusioni (max 8)
+
+1. Il dubbio della nota è in parte confermato. Le librerie DWG gratuite che girano nel browser (libredwg-web, libdxfrw) sono GPL [letto]. Le alternative a pagamento sono ODA (membership con clausola di perdita del diritto di distribuzione alla disdetta [letto]) e RealDWG (solo Windows desktop, niente server [letto]).
+2. La dicotomia "a pagamento oppure GPL" ha un'eccezione verificata: il parser proprietario di mlightcad, $3.000 una tantum, consente embedding in app chiuse e SaaS [letto]. Il suo browser e le versioni DWG non sono confermati.
+3. Il dato "obbliga a pubblicare il codice" va precisato: la GPL obbliga a rilasciare il sorgente a chi riceve il programma. Per un'app web che invia il WASM al browser, la FAQ GPL tratta quell'invio come distribuzione [letto]. L'applicazione alla propria app resta [dedotto], serve un parere legale.
+4. Per il DWG nel browser l'unica opzione gratuita funzionante e verificata è libredwg-web (GPL-3.0 per GitHub e jsdelivr [letto]). Il conflitto della licenza npm (GPL-2.0-only) va risolto aprendo il package.json pubblicato.
+5. Non esiste, almeno fra i risultati, un parser DWG puro JavaScript dichiarato completo: il "dwg-parser" cercato non esiste. Esistono solo WASM di LibreDWG e pacchetti minori non verificati.
+6. ODA ha un listino pubblico con prezzi [letto]: il Commercial ($3.000) include l'SDK ma dichiara "limited commercial use". Se inWEB richieda il livello Sustaining ($7.500) è [seconda mano]: va chiesto a ODA.
+7. ODA File Converter è gratuito solo per uso non commerciale se non si è membri [letto]: non è una base per un prodotto.
+8. Per la decisione di prodotto servono: versioni DWG effettivamente lette dal WASM (non trovate), dimensione del .wasm (non trovata), e una risposta scritta da ODA e Tech Soft 3D su uso browser.
+
+## Non trovato
+
+- Dimensione del file libredwg.wasm: query "libredwg-web wasm size" non eseguita come ricerca dedicata; nel README e nel jsdelivr non c'è (letto).
+- Versioni DWG lette da libredwg-web: README 0.9.0 non le elenca; rimando a bindings/javascript/README.md non aperto.
+- Data di pubblicazione di libredwg-web 0.9.12: jsdelivr non la mostra.
+- Manutenzione di libdxfrw (codelibs): nessuna data di release o commit sulla pagina.
+- ODA Community User Agreement: PDF non leggibile dal fetch (binario compresso); clausola solo da snippet.
+- ODA Sustaining Membership Agreement: 429 al fetch, non letto.
+- inWEB incluso in Sustaining/Founding: solo da snippet; query "ODA Drawings SDK web browser WebAssembly license price membership".
+- Versioni DWG di ODA Drawings: non trovate nella pagina inWEB.
+- Teigha: nessuna ricerca dedicata eseguita; il nome è citato come storico ma non verificato.
+- Browser per RealDWG e per il parser mlightcad: non dichiarato dalle pagine.
+- GPL-3 testo sezione 0 e 6: gnu.org 503 su due URL.
+- Costo APS Model Derivative per conversione DWG: query "Autodesk Platform Services DWG conversion API pricing client-side RealDWG license"; tariffe visibili solo nella console, non pubbliche.
+- Licenza SPDX esatta di dwg2dxf-converter e dwg-parserjs: pagine 403 o non aperte.
+
+> **Rilettura di chi ha il codice (17/12).** Riaperte di persona le tre fonti che reggono il verdetto: il repository
+> `mlightcad/libredwg-web` dichiara **GPL-3.0** e «can be used in browser and Node.js environments»; il `package.json`
+> pubblicato su jsDelivr dice `"license": "GPL-3.0"` — quindi il **conflitto con la GPL-2.0 dell'elenco npm che la
+> riga sopra segnala non c'è** sul pacchetto vero; la pagina del parser proprietario di mlightcad conferma
+> **3.000 $ una tantum, perpetua**, «Embed the package inside your own closed-source application», SaaS ammesso, e
+> vieta solo di rivenderlo come libreria a sé (aggiornamenti 1.500 $/anno dopo il primo). Il verdetto regge:
+> **la deduzione del documento CAD era vera a metà** — gratis nel browser c'è solo GPL, ma esiste una via chiusa che
+> non è un abbonamento. Restano non misurati, e servono prima di qualunque proposta: quali versioni di DWG legge il
+> WASM, quanto pesa, e se il parser a pagamento gira nel browser. Nessuna voce in roadmap: il DWG è fra le cose che
+> il documento CAD dice di non fare senza il fondatore, e costerebbe soldi o la licenza del codice.
+

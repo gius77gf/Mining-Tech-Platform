@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — chiusa la deduzione aperta sul DWG in `docs/RICERCA_GENESI_CAD.md`** *(17/12)*
+  La riga «blocchi riusabili, DWG» diceva, senza verifica, che le librerie per leggere il DWG sono a pagamento o con
+  una licenza che obbliga a pubblicare il codice. Ricerca in background solo sul mondo (sezione del 17/12 in
+  `docs/RICERCA_CONTINUA_GENESI.md`), poi le tre fonti decisive riaperte di persona: **vera a metà**. Gratis nel
+  browser c'è solo LibreDWG compilato in WASM (`@mlightcad/libredwg-web`), GPL-3.0; ma esiste anche un parser chiuso
+  a 3.000 $ una tantum, perpetuo, incorporabile in un'app chiusa. Il «conflitto di licenza» segnalato dall'agente non
+  c'è (il `package.json` pubblicato dice GPL-3.0). Nessuna voce nuova: il DWG costerebbe soldi o la licenza del
+  codice, e resta una scelta del fondatore.
 - [x] **Genesi — seconda passata a occhio su tutto il Progetto 2D a 390 px (sette blocchi): niente di nuovo** *(17/12)*
   Parametri, barra degli strumenti, pianta, scheda volata con i suoi 26 riquadri, stima economica, comandi: valori,
   unità e frasi a posto. L'unica cosa che salta all'occhio — i comandi di import/export in una colonna di pillole
