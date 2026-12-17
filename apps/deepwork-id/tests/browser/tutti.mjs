@@ -490,6 +490,8 @@ const BANCHI = [
   ['tendine intere del Progetto 2D di Genesi · controprova', 'genesi-tendine-intere.mjs', ['--controprova'], true],
   ['nel rilievo di deviazione e nella spalla per foro di Genesi ogni foro sta sulla sua riga', 'genesi-rilievo-righe.mjs', []],
   ['righe del rilievo e della spalla per foro di Genesi · controprova', 'genesi-rilievo-righe.mjs', ['--controprova'], true],
+  ['i pannelli sul 3D di Genesi non toccano il bordo dello schermo', 'genesi-pannelli-margini.mjs', []],
+  ['margini dei pannelli del 3D di Genesi · controprova', 'genesi-pannelli-margini.mjs', ['--controprova'], true],
   ["Ruota/Scala tratti nascosti mentre si disegna (G57/G58)", 'genesi-ruota-scala-tratti.mjs', []],
   ['Ruota/Scala tratti · controprova', 'genesi-ruota-scala-tratti.mjs', ['--controprova'], true],
   ['Genesi: ogni comando ha un nome a parole', 'genesi-nomi-comandi.mjs', []],

@@ -5104,6 +5104,11 @@
   340 px, sta fra due margini uguali di 12 px (misurato: 12 → 308 su 320). `genesi-guida-rapida` resta 13/13. Nello
   stesso giro guardate a 320 px, senza difetti: la tabella della riconciliazione, il fondo del pannello del visore
   della nuvola e la scheda di un foro.
+  *(17/12, dopo)* E il banco che lo tiene: `genesi-pannelli-margini` (guida «?» e pannello ⚙ a 320/360/390 px: mai a
+  meno di 8 px da un bordo, e margini uguali quando il pannello è largo quasi quanto lo schermo — più stretta, la guida è
+  un riquadro agganciato al suo bottone, e lì stare a destra è il disegno). La prima stesura chiedeva margini uguali
+  sempre, e accusava a 360 e 390 un riquadro sano: corretta prima di committare. 7 prove; controprova 1 KO (4 px a
+  320). Esecuzioni **722**, file di banco **332**.
 - [x] **Genesi — «Forma cumulo · sovra-throw»: l'unica parola inglese della scala, ora «troppo disteso»** *(17/12)*
   La riga della scheda dice com'è il cumulo dal ritardo fra le file per metro: serrato/compatto, intermedio, ben
   disteso, al limite — e oltre i 16 ms/m «sovra-throw». Adesso «troppo disteso», parallelo a «ben disteso» (anche nella
@@ -13791,8 +13796,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **720 esecuzioni** che
-  aprono le pagine in un browser vero, da **331** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **722 esecuzioni** che
+  aprono le pagine in un browser vero, da **332** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
