@@ -5094,6 +5094,15 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — a 320 px tre tendine del Progetto 2D tagliavano la voce scelta: «1 · colonna un»** *(17/12)*
+  Visto nello scatto del Progetto 2D a 320 px, poi misurato su tutte le tendine visibili a 320/360/390/1280 (testo
+  della voce col font vero contro la larghezza utile): solo sotto i 340 px, tre caselle — «Decking» già al primo
+  avvio («1 · colonna unica», 104 px in 85), «Condizione foro» e «Presplit» una volta scelta la seconda voce. Le voci
+  restano intere (sullo schermo largo spiegano); sotto i 340 px le tre caselle prendono la riga intera, come la roccia
+  (scatto guardato). Banco nuovo `genesi-tendine-intere` che misura TUTTE le voci, non solo quella scelta (7 prove;
+  controprova senza la regola: cade la misura a 320 con le tre voci nominate). Esecuzioni **718**, file di banco
+  **330**. Lo scatto mostra anche la colonna di bottoni di larghezze diverse (decisione 50) e «Borraggio tra deck»
+  con una carica sola (decisione 108), già aperte.
 - [x] **Genesi — decisione 109 scritta: giudicare anche lo scarto di ogni foro, non solo la spalla vera** *(17/12)*
   Dal delta di oggi: il candidato con più peso è una scelta (la soglia decide quando un foro si dichiara «da
   guardare»), quindi va al fondatore e non si costruisce. In `docs/DECISIONI_WEEKEND.md`, riga 109: tre strade —
@@ -13737,8 +13746,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **716 esecuzioni** che
-  aprono le pagine in un browser vero, da **329** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **718 esecuzioni** che
+  aprono le pagine in un browser vero, da **330** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
