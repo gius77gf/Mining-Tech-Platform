@@ -769,5 +769,19 @@ test("⛔ 17/12 — quando il volume del ritaglio non si calcola, lo schermo dic
     "sopra il 99% di celle vuote, se qualche cella ha punti, il visore dice «più del 99%» e non «il 100%»");
 });
 
+test("⛔ 17/12 — il modello 3D che non si legge: la stessa frase, in italiano, nel visore e nel «Fronte 3D»", () => {
+  /* Prima: il visore scriveva il messaggio del caricatore di three.js («Unexpected token…», «Invalid typed array length»),
+     mentre la pagina principale lo diceva in italiano con una frase sua. */
+  ok(pc.MODELLO_ROVINATO.startsWith(pc.MODELLO_NON_LETTO + ":") && /Riesportalo/.test(pc.MODELLO_ROVINATO) && /OBJ, GLB o glTF/.test(pc.MODELLO_NON_LETTO),
+    "la frase lunga comincia con quella corta e dice il rimedio");
+  const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8"), gen = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+  ok(/try\{ new GLTFLoader\(\)\.parse\(/.test(vis) && /\}catch\(e\)\{ console\.warn\('modello 3D:', e\); throw new Error\(MODELLO_ROVINATO\); \}/.test(vis)
+    && /\$\('err'\)\.textContent='Errore: '\+MODELLO_ROVINATO;/.test(vis) && !/Modello 3D non letto: '\+\(\(err&&err\.message\)\|\|err\)/.test(vis),
+    "il visore usa la frase del modulo sia quando il caricatore si ferma subito sia nella sua callback d'errore");
+  /* il «Fronte 3D» la scrive per esteso (un banco del browser ne cita la riga alla lettera): qui si pretende che sia la STESSA */
+  ok(gen.includes("toast('Lettura mesh fallita: " + pc.MODELLO_NON_LETTO + "');"),
+    "e il «Fronte 3D» della pagina principale dice la stessa identica frase del modulo");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

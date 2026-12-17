@@ -321,6 +321,11 @@ export function parseLAS(buf, maxpts = MAXPTS) {
 // (decisione 34), quindi qui si dice soltanto come riesportare. ----
 export const GLTF_DRACO = 'questo modello 3D è compresso con Draco: qui si legge il GLB non compresso. Riesportalo togliendo la compressione, oppure in OBJ o PLY, e ricaricalo.';
 export const GLTF_MESHOPT = 'questo modello 3D è compresso con meshopt (gltfpack): qui si legge il GLB non compresso. Riesportalo togliendo la compressione, oppure in OBJ o PLY, e ricaricalo.';
+/* ⏱️ 17/12 — IL MODELLO 3D CHE NON SI LEGGE, UNA FRASE SOLA. La pagina principale (il «Fronte 3D») lo diceva in italiano
+   dal 30/11; il visore dei rilievi scriveva ancora «Modello 3D non letto:» seguito dal messaggio inglese di three.js
+   («Unexpected token…», «Unsupported asset…»). La prima metà la usano tutt'e due; il visore aggiunge il rimedio. */
+export const MODELLO_NON_LETTO = 'il file non è un modello 3D leggibile (OBJ, GLB o glTF)';
+export const MODELLO_ROVINATO = MODELLO_NON_LETTO + ': è rovinato, o è di un altro formato con l’estensione cambiata. Riesportalo dal programma del rilievo come GLB, oppure in OBJ o PLY, e ricaricalo.';
 export const GLTF_FILE_A_PARTE = 'questo .gltf tiene i dati in altri file accanto a lui, che da qui non si possono aprire insieme: esportalo come GLB, che è un file solo (in Blender: «glTF Binary (.glb)»), e ricaricalo.';
 export function gltfNonLeggibile(buf) {
   let json = null;

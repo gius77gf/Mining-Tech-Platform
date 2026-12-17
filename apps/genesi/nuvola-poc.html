@@ -115,7 +115,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
 import { leggiNuvola } from './nuvola-lettore.js';
-import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti } from './pointcloud.js';
+import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -241,7 +241,7 @@ async function loadFile(f){
       /* 11/12 — compresso (Draco, meshopt) o coi dati in un .bin a parte: prima rispondeva three.js, in inglese e senza
          dire che cosa fare. La ragione si legge dal file (`gltfNonLeggibile`, nel modulo) e si dice come riesportarlo. */
       const no=gltfNonLeggibile(buf); if(no) throw new Error(no);
-      new GLTFLoader().parse(buf, '', gltf=>{ if(superata()) return; gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ if(superata()) return; $('info').textContent=''; $('err').textContent='Modello 3D non letto: '+((err&&err.message)||err); }); }
+      try{ new GLTFLoader().parse(buf, '', gltf=>{ if(superata()) return; gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }, err=>{ if(superata()) return; console.warn('modello 3D:', err); $('info').textContent=''; $('err').textContent='Errore: '+MODELLO_ROVINATO; });}catch(e){ console.warn('modello 3D:', e); throw new Error(MODELLO_ROVINATO); } }   // 17/12: non più il messaggio inglese del caricatore, né dalla callback né dal parse che si ferma subito
     else { const buf=await f.arrayBuffer(); if(superata()) return;
       /* il .laz passa dallo stesso lettore del .las: è lui che riconosce il
          LAZ dal contenuto e lo dice con UN messaggio solo (nel modulo) —
