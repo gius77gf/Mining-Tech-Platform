@@ -5094,6 +5094,15 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — provenienza e riferimento scelti all'import dei referti: banco nuovo** *(17/12)*
+  Dallo stesso censimento: le due tendine della conferma d'import nella finestra della legge di sito (`#sito-c-org`,
+  da dove vengono i referti; `#sito-c-rif`, la colonna del riferimento) non le nominava nessun banco. Se una si stacca,
+  ogni referto risulta «sismografo» e senza nome: un'etichetta tranquilla e falsa accanto ai numeri che decidono le
+  distanze di sicurezza. Banco nuovo `genesi-sito-provenienza` (7 prove): «Trascritti a mano» + colonna «stazione» →
+  referti chiamati come la stazione e marcati «a mano», col riassunto che li conta; «Sentinella» senza riferimento →
+  «Sentinella» e «referto N»; un file con la colonna «origine» non chiede niente. Controprova con le due tendine
+  staccate: 4 KO; ciascun difetto da solo, in una copia separata, ne fa cadere 3. Esecuzioni **716**, file di banco
+  **329**. Restano scoperti dal censimento solo campi letti in blocco e il passo delle isocrone (`dlIsoStep`).
 - [x] **Genesi — la tendina del passo della griglia 2D non la provava nessuno: banco nuovo** *(17/12)*
   Censimento dei comandi della pagina con un `id` contro tutti i banchi del browser: **17 su 207** non nominati da
   nessuno. Quasi tutti sono campi del pannello di progetto letti in blocco (elenchi `dB…dDev`, provati dai banchi che
@@ -13678,8 +13687,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **714 esecuzioni** che
-  aprono le pagine in un browser vero, da **328** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **716 esecuzioni** che
+  aprono le pagine in un browser vero, da **329** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

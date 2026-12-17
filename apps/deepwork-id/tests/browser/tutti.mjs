@@ -676,6 +676,8 @@ const BANCHI = [
   ['resoconto dell\'import XML · controprova', 'genesi-xml-resoconto.mjs', ['--controprova'], true],
   ['il resoconto dell\'import dei referti resta nella finestra della legge di sito', 'genesi-sito-resoconto.mjs', []],
   ['resoconto dell\'import dei referti · controprova', 'genesi-sito-resoconto.mjs', ['--controprova'], true],
+  ['provenienza e riferimento scelti all\'import dei referti di Genesi', 'genesi-sito-provenienza.mjs', []],
+  ['provenienza dei referti importati · controprova', 'genesi-sito-provenienza.mjs', ['--controprova'], true],
   ['la ragione del rifiuto di un\'onda resta nella finestra della Signature-hole', 'genesi-onda-rifiuto.mjs', []],
   ['rifiuto dell\'onda · controprova', 'genesi-onda-rifiuto.mjs', ['--controprova'], true],
   ['i sei bottoni di Genesi che aprono un file, premuti davvero', 'genesi-bottoni-file.mjs', []],
