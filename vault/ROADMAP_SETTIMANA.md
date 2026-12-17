@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — incollando una colonna sull'ultimo foro il messaggio diceva «1 fori: carica già così»** *(17/12)*
+  Trovato cercando nel sorgente i plurali composti senza guardia. Due righe incollate sull'ultimo foro, che ha già quel
+  valore, non cambiano niente: il messaggio scriveva il numero dei fori col plurale fisso e taceva la riga rimasta fuori.
+  Adesso nomina i fori con `_chiFori` (la stessa funzione della conferma: «Foro 24», «3 fori») e dice la riga avanzata
+  come la conferma. Caso nuovo in `genesi-tabella-incolla` (8 prove, controprova 6 KO); con la sola frase vecchia
+  rimessa in una copia separata il caso cade. Nessun altro plurale senza guardia nelle quattro pagine di Genesi.
 - [x] **Genesi — `giro-genesi-32` letto: 354 a posto, 0 da guardare** *(17/12)*
   Attesta `58689dc3` (rilanciato dopo il riavvio del contenitore), 2h27, arrivato in fondo; nessuna riga «non ho
   guardato», nessun KO. È la prima misura completa del Progetto 2D allargato, del banco delle righe scartate nel

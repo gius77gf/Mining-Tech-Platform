@@ -13,6 +13,7 @@
      · una riga che non è un numero → non cambia niente, e il messaggio dice quale riga;
      · un valore solo non viene intercettato (resta il gesto di sempre);
      · trenta righe dal foro 20 su 24 → entrano 5 valori, e il messaggio dice che il resto resta fuori;
+     · due righe sull'ultimo foro che ha già quel valore → «Foro 24: carica già così» e la riga avanzata detta (17/12);
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -121,16 +122,22 @@ else {
   await incolla(19, Array.from({ length: 30 }, (_, i) => String(50 + i)).join("\n")); await pg.waitForTimeout(400);
   k = await cariche(); const t3 = await toastTx();
   dice(k[19] === 50 && k[23] === 54 && k[18] === null && /Incollati 5 valori/.test(t3) && /25 righe restano fuori/.test(t3), `trenta righe dal foro 20 su 24: entrano 5 valori, e il messaggio dice che 25 restano fuori`, `${JSON.stringify(k.slice(18))} · ${t3}`);
+  /* ⏱️ 17/12 — due righe sull'ULTIMO foro, col valore che ha già: cambia zero fori. Il messaggio diceva «1 fori: carica
+     già così» e taceva la riga rimasta fuori; adesso nomina il foro come lo nomina la conferma, e dice la riga avanzata. */
+  await incolla(23, "54\n99"); await pg.waitForTimeout(400);
+  k = await cariche(); const t4 = await toastTx();
+  dice(k[23] === 54 && /^Foro 24: carica già così — 1 riga resta fuori: non ci sono altri fori sotto$/.test(t4),
+    `due righe sull'ultimo foro, che ha già quel valore: «Foro 24: carica già così», e la riga avanzata si dice (non «1 fori»)`, `${k[23]} · ${t4}`);
 }
 dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
 await b.close(); srv.close();
-const ATTESE = 7;
+const ATTESE = 8;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")} — un soggetto non misurato non è un soggetto a posto.`);
 console.log(`\nRisultato colonna incollata nella tabella dei fori di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo)`);
-  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ok + ko === ATTESE && ko === 5;
-  console.log(buona ? "✔ CONTROPROVA OK: con la tabella che ignora l'incolla il banco cade dove deve" : `✗ CONTROPROVA FALLITA: attesi 5 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && !nonMisurati.length && ok + ko === ATTESE && ko === 6;
+  console.log(buona ? "✔ CONTROPROVA OK: con la tabella che ignora l'incolla il banco cade dove deve" : `✗ CONTROPROVA FALLITA: attesi 6 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 3);
 }
 process.exit(nonMisurati.length || ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
