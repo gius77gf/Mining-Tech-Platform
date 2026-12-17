@@ -127,6 +127,9 @@ else for (const [id, nome, dove] of CAMPI) for (const [caso, buf] of CASI) {
   const parla = detto.length >= 12;
   if (!parla) muti++;
   dice(parla, `«${id}» con un file ${caso.toUpperCase()}: dice ${dove === "toast" ? "nel toast" : "nel riquadro"} perché non lo prende`, detto);
+  /* 17/12 — e col tono d'errore: un rifiuto vestito da informazione si legge come «fatto» */
+  if (dove === "toast") { const tono = await pg.evaluate(() => document.getElementById("toast").className);
+    dice(/\berr\b/.test(tono), `«${id}» con un file ${caso}: il messaggio ha il tono d'errore`, tono); }
   const nuovi = errori.slice(c0);
   dice(nuovi.length === 0, `«${id}» con un file ${caso}: nessun errore di pagina e nessun dialogo del browser`, nuovi.join(" · "));
 }

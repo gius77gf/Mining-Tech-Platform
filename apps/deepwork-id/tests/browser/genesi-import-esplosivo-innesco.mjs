@@ -65,7 +65,7 @@ const DIFETTO_CONTROLLI = [
 `,
 ];
 const DIFETTO_FRASE = [
-  `  }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }`,
+  `  }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi'), 'err'); }`,
   `  }catch(err){ toast('Import fallito: '+err.message); }`,
 ];
 /* ⏱️ 15/12 — le iniezioni si contano DISTINTE e contro il numero vero (4): la riga diceva «⛔ iniezione riuscita: 4/1 —

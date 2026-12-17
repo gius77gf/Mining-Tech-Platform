@@ -6996,9 +6996,13 @@ export function foglioReportVolata(progetto, daPagina){
        (PREVISTO — NON MISURA)» e metteva la sua tabella — gittata, PPV, sgombero — in cima alla 2. Su carta un titolo
        orfano si legge come una sezione vuota. Il titolo e la riga che introduce una tabella restano attaccati a ciò
        che segue; una riga, un disegno, un avviso e il blocco delle firme non si tagliano a metà. La tabella dei fori
-       continua a spezzarsi fra le righe (il suo `thead` si ripete). Prova: `genesi-foglio-pagine.mjs`. */
+       continua a spezzarsi fra le righe (il suo `thead` si ripete). Prova: `genesi-foglio-pagine.mjs`.
+       ⏱️ 17/12 — e l'AVVERTENZA non va da sola su un foglio: stampato in A4 il report dimostrativo usciva su tre
+       pagine, la terza con le sole quattro righe «Genesi è un simulatore…» — un foglio che si stacca e si perde, e
+       proprio quello che dice che i numeri sono stime. Adesso resta attaccata al blocco delle firme: chi firma ha
+       davanti che cosa sta firmando. */
     +'.foot{margin-top:20px;font-size:10.5px;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{margin:0}'
-    +'h2,.fpi{break-after:avoid;page-break-after:avoid}tr,svg,.avv,.firma{break-inside:avoid;page-break-inside:avoid}}</style></head><body>'
+    +'h2,.fpi{break-after:avoid;page-break-after:avoid}tr,svg,.avv,.firma,.foot{break-inside:avoid;page-break-inside:avoid}.foot{break-before:avoid;page-break-before:avoid}}</style></head><body>'
     +'<h1>Report volata — Genesi</h1><div class="sub">Generato il '+esc(now)+' · progetto/stima, non misura di campo</div>'
     +body
     +_rTabFori

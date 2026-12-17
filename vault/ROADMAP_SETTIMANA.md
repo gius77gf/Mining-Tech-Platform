@@ -5094,6 +5094,30 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — tre rifiuti composti erano sfuggiti al controllo del tono: l'import della volata e del piano XML, e il «Tocco» a vuoto** *(17/12)*
+  Il controllo del 17/12 sul tono d'errore guardava solo le frasi scritte d'un pezzo (`toast('…')`), e non quelle
+  composte (`toast('Import fallito: '+…)`). Lo ha detto un banco, non la prova: dando un file sbagliato all'import della
+  volata (.volata.json) e del piano di innesco (XML), il messaggio usciva col colore di un'informazione. Adesso il
+  controllo in `run-kpi` **conta gli argomenti** di ogni chiamata la cui frase comincia come un rifiuto (con una
+  domanda sul contatore stesso: una virgola dentro una stringa o una parentesi non conta). Con la pagina di prima cade
+  e nomina proprio i tre: «Import fallito», «Import XML fallito» e «Nessuna proposta» (il Tocco della foto che non
+  trova un blocco, che prende l'**ambra**: non è un errore, è un tocco andato a vuoto). Le due eccezioni dichiarate
+  («Nessun… da esportare») restano e sono sorvegliate. E il banco `genesi-file-sbagliati` adesso chiede anche il tono
+  di ogni messaggio che dà a un file sbagliato. `genesi-import-esplosivo-innesco`: ancora della controprova riallineata.
+- [x] **Genesi — il report stampato poteva mettere la sola avvertenza su un foglio a parte** *(17/12)*
+  Stampato in A4 il report dimostrativo (24 fori) usciva su tre pagine, e la terza conteneva **solo** le quattro righe
+  «Genesi è un simulatore di progettazione…»: un foglio che si stacca e si perde, ed è proprio quello che dice che i
+  numeri sono stime. Adesso l'avvertenza resta attaccata al blocco delle firme: chi firma ha davanti che cosa sta
+  firmando. Il banco `genesi-foglio-pagine` lo chiede su ogni stampa — e scrivendolo è uscito che il banco non poteva
+  vederlo: spostare il contenuto con uno spessore non sposta il fondo dell'ultima pagina, perché ogni blocco che non si
+  spezza ricomincia in cima al foglio. Coi margini da 10 mm il caso non compariva **mai**, nemmeno a passi di 8 px
+  (131 stampe); coi margini a zero (anche la scelta «Nessuno» della finestra di stampa) al primo colpo. Adesso il banco
+  stampa con **due** geometrie: 54 stampe, 0 sbagliate; con la controprova 7 stampe su 54 portano l'avvertenza da
+  sola, e il banco cade.
+- [x] **Genesi — `giro-genesi-39` letto: 366 a posto, 0 da guardare** *(17/12)*
+  Attesta `9025a844`, 2h39 (18:49–21:28Z), arrivato in fondo; 763 passate lette (330 sane, 397 controprove, 70
+  riepiloghi), nessuna riga «non ho guardato», nessun KO vero. I tre commit successivi non toccano superfici misurate.
+  Solo dopo la sua fine sono entrate nei file le due correzioni qui sopra, pronte e provate su copie da ore.
 - [x] **Genesi — le sei finestre fotografate a 320 e 430 px; il nome di Orica nella Signature-hole è la decisione 112** *(17/12)*
   Mentre `giro-genesi-39` cammina (niente pagina né banchi toccati), aperte una per una le sei finestre della schermata
   di progetto (confronto A/B, foto, riconciliazione, Sentinella, Signature-hole, legge di sito) su una copia mia, con

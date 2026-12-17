@@ -17562,10 +17562,24 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
        file sbagliati: foto, DXF, legge di sito, consuntivo, fronte e scala dicevano la cosa giusta col tono normale, cioè
        un rifiuto vestito da informazione. Eccezioni DICHIARATE, e sorvegliate (se smettono di presentarsi, la prova cade):
        i due «Nessun… da esportare» sono avvisi neutri (un bottone premuto a vuoto). */
-    { const RIFIUTO = /toast\('([^']*(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat)[^']*)'\s*\)/g;
+    /* ⏱️ 17/12, sera — la prima stesura guardava solo le frasi scritte d'un pezzo (`toast('…')`) e non vedeva quelle
+       COMPOSTE (`toast('Import fallito: '+…)`): l'ha detto il banco `genesi-file-sbagliati`, che col tono acceso trovava
+       ancora l'import della volata e del piano XML senza tono. Adesso si contano gli ARGOMENTI di ogni chiamata la cui
+       frase comincia come un rifiuto: uno solo vuol dire nessun tono. */
+    const argomenti = (src, i) => { let d = 0, n = 1, q = null;
+      for (let k = i; k < src.length; k++) { const c = src[k];
+        if (q) { if (c === "\\") { k++; continue; } if (c === q) q = null; continue; }
+        if (c === "'" || c === '"' || c === "`") { q = c; continue; }
+        if (c === "(" || c === "[" || c === "{") d++; else if (c === ")" || c === "]" || c === "}") { d--; if (d === 0) return n; }
+        else if (c === "," && d === 1) n++; }
+      return null; };
+    { const VOC = /^[^']*(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat)/;
+      const chiamate = [...pag.matchAll(/toast\('([^']*)'/g)].filter((m) => VOC.test(m[1])).map((m) => [m[1], argomenti(pag, m.index + 5)]);
+      ok(argomenti("toast('a'+(x, y), 'err')", 5) === 2 && argomenti("toast('a, b'+f(c, d))", 5) === 1, "il contatore di argomenti non si fa ingannare da virgole dentro stringhe e parentesi");
+
       const ECCEZIONI = ["Nessuna riconciliazione da esportare", "Nessun referto da esportare"];   // 17/12: il catch del «Fronte 3D» ha preso il tono insieme al suo banco
-      const senza = [...pag.matchAll(RIFIUTO)].map((m) => m[1]);
-      const tutti = (pag.match(/toast\('[^']*(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat)/g) || []).length;
+      const senza = chiamate.filter(([, n]) => n < 2).map(([s]) => s);
+      const tutti = chiamate.length;
       eq(senza.filter((s) => !ECCEZIONI.includes(s)), [], "nessun messaggio di rifiuto senza il tono d'errore (" + tutti + " rifiuti guardati)");
       eq(ECCEZIONI.filter((s) => !senza.includes(s)), [], "e le eccezioni dichiarate si presentano ancora (se no, vanno tolte dall'elenco)");
       ok(tutti >= 15, "il controllo ha guardato abbastanza rifiuti da voler dire qualcosa: " + tutti); }
@@ -17633,7 +17647,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/<input type="file" id="fileXmlIn"[^>]*>\s*<div id="d2-xml-import-esito"><\/div>/.test(pag), "il riquadro sta sotto il bottone dell'import XML");
     ok(/if\(_b\) _b\.innerHTML = \/⚠\/\.test\(_m\) \?/.test(pag) && /\+_rEsc\(_m\)\.replace\(\/ — \/g,'<br>'\)/.test(pag), "e lo riempie solo quando il messaggio porta un avviso, col testo neutralizzato");
-    ok(/toast\('Import XML fallito: '\+\(err&&err\.nostro \? err\.message : 'il file non ha la forma di un piano di innesco di Genesi'\)\);\s*\/\*[^*]*\*\/\s*if\(\$\('d2-xml-import-esito'\)\) \$\('d2-xml-import-esito'\)\.innerHTML='';/.test(pag), "un import fallito svuota il resoconto di prima (e un errore che non è nostro non arriva in inglese, 17/12)");
+    ok(/toast\('Import XML fallito: '\+\(err&&err\.nostro \? err\.message : 'il file non ha la forma di un piano di innesco di Genesi'\), 'err'\);\s*\/\*[^*]*\*\/\s*if\(\$\('d2-xml-import-esito'\)\) \$\('d2-xml-import-esito'\)\.innerHTML='';/.test(pag), "un import fallito svuota il resoconto di prima (e un errore che non è nostro non arriva in inglese, 17/12)");
   });
   test("⛔ Genesi · il resoconto dell'import dei referti resta nella finestra della legge di sito (16/12)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");

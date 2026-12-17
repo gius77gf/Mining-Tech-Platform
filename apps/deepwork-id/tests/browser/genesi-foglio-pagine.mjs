@@ -34,7 +34,9 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — il foglio torna a non dire niente sui salti pagina */
 const MODULO = "apps/genesi/genesi-data.js";
 const DIFETTI = [
-  [MODULO, "+'h2,.fpi{break-after:avoid;page-break-after:avoid}tr,svg,.avv,.firma{break-inside:avoid;page-break-inside:avoid}}</style>", "+'}</style>"],
+  [MODULO, "h2,.fpi{break-after:avoid;page-break-after:avoid}tr,svg,.avv,.firma,.foot{break-inside:avoid;page-break-inside:avoid}", ""],
+  /* 17/12: l'avvertenza in fondo torna libera di andare da sola sull'ultimo foglio */
+  [MODULO, ".foot{break-before:avoid;page-break-before:avoid}", ""],
 ];
 
 const colpiti = new Set();
@@ -117,12 +119,19 @@ else {
   const norma = (s) => s.toUpperCase().replace(/\s+/g, " ").trim();
   const PASSO = 40, FINO = 1040;
   let stampe = 0, saltiGuardati = 0, piuPagine = 0;
-  const orfani = [];
-  for (let spessore = 0; spessore <= FINO; spessore += PASSO) {
+  const orfani = [], sola = [];
+  /* 17/12 — e l'ultimo foglio non porta la sola avvertenza: un foglio con quattro righe si stacca e si perde */
+  const avvertenza = norma(await p2.evaluate(() => { const f = document.querySelector(".foot"); return f ? f.innerText.split("\n")[0].slice(0, 40) : ""; }));
+  /* 17/12 — DUE GEOMETRIE DI FOGLIO, non una. Lo spessore sotto l'intestazione non sposta tutto: ogni blocco che non
+     si spezza (un disegno, una riga della tabella) ricomincia in cima alla pagina e «assorbe» lo spessore, quindi il
+     fondo dell'ultima pagina si muove poco. Misurato: l'avvertenza da sola sull'ultimo foglio non compariva MAI coi
+     margini da 10 mm, nemmeno a passi di 8 px (131 stampe), e compariva al primo colpo coi margini a zero (che è
+     anche la scelta «Nessuno» della finestra di stampa). */
+  for (const margine of ["10mm", "0mm"]) for (let spessore = 0; spessore <= FINO; spessore += PASSO) {
     const copia = html.replace(/(<div class="sub">[\s\S]*?<\/div>)/, `$1<div style="height:${spessore}px"></div>`);
     await p2.setContent(copia, { waitUntil: "load" });
-    const pdf = join(dir, `s${spessore}.pdf`);
-    await p2.pdf({ path: pdf, format: "A4", printBackground: true, margin: { top: "10mm", bottom: "10mm", left: "10mm", right: "10mm" } });
+    const pdf = join(dir, `m${margine}-s${spessore}.pdf`);
+    await p2.pdf({ path: pdf, format: "A4", printBackground: true, margin: { top: margine, bottom: margine, left: margine, right: margine } });
     stampe++;
     const info = execFileSync("pdfinfo", [pdf]).toString();
     const pagine = Number((info.match(/Pages:\s+(\d+)/) || [])[1] || 0);
@@ -133,21 +142,27 @@ else {
       const ultima = norma(righe[righe.length - 1] || "");
       saltiGuardati++;
       const v = vietate.find((x) => { const t = norma(x.testo); return t && (ultima === t || ultima.startsWith(t.slice(0, 40))); });
-      if (v) orfani.push(`spessore ${spessore} px, fine della pagina ${n}: ${v.cosa} «${v.testo.slice(0, 50)}»`);
+      if (v) orfani.push(`margini ${margine}, spessore ${spessore} px, fine della pagina ${n}: ${v.cosa} «${v.testo.slice(0, 50)}»`);
+    }
+    if (pagine > 1 && avvertenza) {
+      const prima = norma((execFileSync("pdftotext", ["-layout", "-f", String(pagine), "-l", String(pagine), pdf, "-"]).toString()
+        .split("\n").map((r) => r.trim()).filter(Boolean)[0]) || "");
+      if (prima.startsWith(avvertenza.slice(0, 30))) sola.push(`margini ${margine}, spessore ${spessore} px: la pagina ${pagine} comincia con l'avvertenza`);
     }
   }
   await p2.close();
   rmSync(dir, { recursive: true, force: true });
-  console.log(`     ${stampe} stampe A4 (spessore 0–${FINO} px a passi di ${PASSO}), ${saltiGuardati} salti pagina guardati, ${vietate.length} righe che non devono chiudere una pagina`);
+  console.log(`     ${stampe} stampe A4 (margini 10 e 0 mm, spessore 0–${FINO} px a passi di ${PASSO}), ${saltiGuardati} salti pagina guardati, ${vietate.length} righe che non devono chiudere una pagina`);
   dice(vietate.filter((x) => x.cosa === "titolo").length >= 8, `il foglio ha le sue sezioni (${vietate.filter((x) => x.cosa === "titolo").length} titoli)`, JSON.stringify(vietate));
   dice(piuPagine === stampe && saltiGuardati >= stampe, `ogni stampa va su più di una pagina, quindi c'è un cambio di pagina da guardare (${piuPagine} stampe di ${stampe})`);
   dice(orfani.length === 0, `⛔ nessuna pagina finisce con un titolo, con la riga che introduce la tabella dei fori o a metà delle firme (sbagliati: ${orfani.length}; cambi di pagina guardati: ${saltiGuardati})`, orfani.slice(0, 4).join(" · "));
+  dice(avvertenza.length > 20 && sola.length === 0, `⛔ l'ultimo foglio non porta la sola avvertenza in fondo (sbagliati: ${sola.length} su ${stampe} stampe)`, sola.join(" · ") || "avvertenza non trovata nel foglio");
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 4;
+const ATTESE = 5;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato pagine del report di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (le sezioni, la pagina cambia, nessun orfano, gli errori)`);
+console.log(`\nRisultato pagine del report di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (le sezioni, la pagina cambia, nessun orfano, l'avvertenza mai sola, gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
