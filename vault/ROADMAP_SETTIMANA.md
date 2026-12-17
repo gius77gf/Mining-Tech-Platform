@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — seconda passata a occhio sulle sei finestre del Progetto 2D a 390 px: niente da correggere** *(17/12)*
+  Confronto A/B, Riconciliazione, Signature-hole, Misura dalla foto, Legge di sito, Manda a Sentinella: aperte dai loro
+  bottoni, scatti guardati, e per ognuna cercato un discendente che trabocca (zero su sei). I bottoni d'esportazione
+  offerti a vuoto («Esporta confronto», «Esporta composito») dicono che cosa manca con un messaggio, che sta sopra la
+  finestra dal 29/11. La data «12/17/2026» nella finestra di Sentinella è il formato del browser di prova (inglese):
+  un campo `type="date"` segue la lingua del browser, non quella della pagina — su un telefono italiano è 17/12/2026.
 - [x] **Genesi — seconda passata a occhio sul 3D a 390 px: pannello ⚙ e guida «?»** *(17/12)*
   Scatti guardati del pannello Parametri aperto e della guida rapida. Verificato che i comandi citati dalla guida
   esistano col loro nome (`lXray` «Raggi-X progetto», `xrOp` «Trasparenza fronte», `pIncl` «Inclinazione fori (°)»,
