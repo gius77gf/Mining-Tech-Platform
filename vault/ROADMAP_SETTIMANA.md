@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — decisione 109 scritta: giudicare anche lo scarto di ogni foro, non solo la spalla vera** *(17/12)*
+  Dal delta di oggi: il candidato con più peso è una scelta (la soglia decide quando un foro si dichiara «da
+  guardare»), quindi va al fondatore e non si costruisce. In `docs/DECISIONI_WEEKEND.md`, riga 109: tre strade —
+  (a) campo «tolleranza sul collare» vuoto finché non lo si scrive, colore per foro e conto nel riepilogo; (b) in più
+  il bersaglio dei collari; (c) com'è. Consigliata (a).
 - [x] **Genesi — ricerca sul foro eseguito accanto al progettato, e il delta dal meccanismo** *(17/12)*
   Ricerca in background solo sul mondo (`research_notes/Foro eseguito accanto al progettato/mondo.md`); due righe
   portanti rilette alla fonte (DataBlast, Trimble): confermate, con una correzione (Trimble ammette una tolleranza
