@@ -9457,8 +9457,11 @@ function renderScheda2D(){
     +(_sintGravi>0?'border:1px solid rgba(239,83,80,.35);background:rgba(239,83,80,.07)'
       :(_sintFuori>0?'border:1px solid rgba(255,167,38,.3);background:rgba(255,167,38,.06)'
         :'border:1px solid rgba(102,187,106,.3);background:rgba(102,187,106,.06)'))+'">'
-    +(_sintGravi>0?'🔴 <b>'+_ricPlur(_sintGravi,'indicatore','indicatori')+' fuori fascia</b> ('+_sintFuori+' in totale su '+_sintN+')'
-      :(_sintFuori>0?'🟡 <b>'+_ricPlur(_sintFuori,'indicatore','indicatori')+' fuori fascia</b> su '+_sintN
+    /* ⏱️ 17/12 — LE PAROLE DEI PALLINI. Ogni riga qui sotto ha il suo pallino col nome del modulo (`esitoSchedaAParole`:
+       rosso «fuori fascia», giallo «da guardare»); la sintesi chiamava «fuori fascia» anche i gialli, e nel caso rosso
+       dava due conti senza nominarli — «2 indicatori fuori fascia (10 in totale su 22)», che sembra contraddirsi. */
+    +(_sintGravi>0?'🔴 <b>'+_ricPlur(_sintGravi,'indicatore','indicatori')+' fuori fascia</b>'+(_sintFuori>_sintGravi?' e <b>'+(_sintFuori-_sintGravi)+' da guardare</b>':'')+' su '+_sintN
+      :(_sintFuori>0?'🟡 <b>'+_ricPlur(_sintFuori,'indicatore','indicatori')+' da guardare</b> su '+_sintN
         :'🟢 <b>Tutti i '+_sintN+' indicatori</b> sono nella fascia consigliata'))
     +' <span style="color:var(--mut2)">— geometria, carica, esplosivo, vibrazione, airblast e flyrock. Stima di progetto: non sostituisce una misura sul campo.</span></div>';
   /* === barra bipolare shock <-> heave (carattere energetico esplosivo, da VOD) === */

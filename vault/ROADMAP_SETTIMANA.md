@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la sintesi della scheda diceva «2 indicatori fuori fascia (10 in totale su 22)»** *(17/12)*
+  Due conti senza nome, che sembrano contraddirsi: i 2 sono i rossi, i 10 rossi più gialli. E nel caso giallo la
+  sintesi chiamava «fuori fascia» anche i gialli, mentre il pallino di ogni riga — col nome deciso dal modulo il 16/12
+  (`esitoSchedaAParole`) — li chiama «da guardare». Adesso la sintesi usa le parole dei pallini: «2 indicatori fuori
+  fascia e 8 da guardare su 22», e nel caso giallo «N indicatori da guardare su 22». Il banco che conta i gravi da
+  quella frase (`genesi-foro-per-foro`, 215/215) ora non può più scambiare i gialli per gravi. Due controlli sul
+  sorgente nella prova delle parole della scheda (run-kpi: totale invariato); con la frase vecchia, in una copia
+  separata, la prova cade. Guardati senza difetti anche il 3D e il 2D col telefono in orizzontale (844×390).
 - [x] **Genesi — nel rilievo di deviazione un valore misurato finiva accanto al nome di un ALTRO foro** *(17/12)*
   Visto in uno scatto a 390 px del riquadro del rilievo (due fori «senza rilievo» sulla stessa riga), poi capito dal
   codice e riprodotto. L'elenco dei fori è una griglia a due colonne (nome | «spalla di progetto → spalla vera»), e un

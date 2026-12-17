@@ -50370,6 +50370,10 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(pag.includes(`<span class="sv-dot '+r.cls+'"'+(esitoSchedaAParole(r.cls)?' role="img" aria-label="'+esitoSchedaAParole(r.cls)+'"':'')+'></span>`), "la pagina dà al pallino il nome del modulo, e nessun nome dove il modulo non ne ha");
     ok(pag.includes("indicatori</b> sono nella fascia consigliata") && pag.includes("'indicatore','indicatori')+' fuori fascia</b>"), "le parole sono quelle che la sintesi in cima alla scheda usa già");
+    /* 17/12 — e la sintesi usa le parole dei pallini anche per i gialli: «da guardare», non «fuori fascia» */
+    ok(pag.includes("' e <b>'+(_sintFuori-_sintGravi)+' da guardare</b>'") && pag.includes("'indicatore','indicatori')+' da guardare</b> su '+_sintN"),
+      "⛔ la sintesi in cima alla scheda chiama «da guardare» i gialli, come il loro pallino (17/12)");
+    ok(!pag.includes("' in totale su '"), "⛔ e non torna «2 indicatori fuori fascia (10 in totale su 22)», due conti senza nome");
     const forz = (pag.match(/@media \(forced-colors:active\)\{([\s\S]*?)\n\}/) || [])[1] || "";
     ok(/\.sv-dot\.sv-ok::before\{content:"✓"\}\.sv-dot\.sv-warn::before\{content:"!"\}\.sv-dot\.sv-bad::before\{content:"✕"\}\.sv-dot\.sv-info::before\{content:"i"\}/.test(forz),
       "coi colori forzati ogni esito ha un segno suo: ✓ ! ✕ i");
