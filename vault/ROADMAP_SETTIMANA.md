@@ -5094,6 +5094,14 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la tendina del passo della griglia 2D non la provava nessuno: banco nuovo** *(17/12)*
+  Censimento dei comandi della pagina con un `id` contro tutti i banchi del browser: **17 su 207** non nominati da
+  nessuno. Quasi tutti sono campi del pannello di progetto letti in blocco (elenchi `dB…dDev`, provati dai banchi che
+  salvano e riaprono); il comando vero rimasto scoperto era `#dlSnapPasso`, il passo della griglia (0,10 · 0,25 · 0,50 ·
+  1,00 m). Se si stacca, la griglia resta a 0,25 m qualunque passo si scelga e niente sembra strano. Banco nuovo
+  `genesi-griglia-aggancio` col mouse vero: passo 1,00 → i punti di un tratto cadono sui metri interi; 0,50 → sul mezzo
+  metro; un foro messo a mano cade sul passo; spenta, il punto resta dove si tocca (7 prove). Controprova con la tendina
+  staccata: cadono esattamente i 3 casi del passo. Esecuzioni **714**, file di banco **328**.
 - [x] **Genesi — incollando una colonna sull'ultimo foro il messaggio diceva «1 fori: carica già così»** *(17/12)*
   Trovato cercando nel sorgente i plurali composti senza guardia. Due righe incollate sull'ultimo foro, che ha già quel
   valore, non cambiano niente: il messaggio scriveva il numero dei fori col plurale fisso e taceva la riga rimasta fuori.
@@ -13670,8 +13678,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **712 esecuzioni** che
-  aprono le pagine in un browser vero, da **327** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **714 esecuzioni** che
+  aprono le pagine in un browser vero, da **328** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
