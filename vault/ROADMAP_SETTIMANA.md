@@ -5094,6 +5094,15 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — i 219 documenti di Genesi letti a occhio: puliti; gli accenti dei CSV restano com'erano, di proposito** *(17/12)*
+  Composti su file tutti i documenti della prova senza browser e letti come li aprirebbe un cliente (scheda volata,
+  confronto A/B, piano di carico, file per Sentinella, legge di sito, riconciliazione, foglio stampabile). Il foglio
+  torna alla cifra (il primo foro della seconda fila a 0,5 × 42 + 100 = 121 ms). Due cose viste e **non cambiate**: nel
+  CSV della scheda cinque etichette senza accenti («Perche la MIC non e calcolabile») e, lì e nel confronto A/B, «si»
+  invece di «sì». Provato in una worktree: cadrebbero 5 prove di `run-kpi` e 3 banchi del browser — e soprattutto c'è già
+  una regola scritta (in `run-kpi`, sul confronto A/B): **nei FILE le etichette restano quelle, perché altri programmi
+  le leggono** (è per questo che «Powder factor» non è diventato «Consumo specifico»). E il file per Sentinella legge
+  proprio «si»/«no». Le etichette di un file sono chiavi, non frasi: si lasciano. Misura scritta qui perché nessuno la rifaccia.
 - [x] **Genesi — `giro-genesi-37` letto: 366 a posto, 0 da guardare; e il ritocco in sospeso del «Fronte 3D»** *(17/12)*
   Attesta `97156223`, 2h27 (13:29–15:56Z), arrivato in fondo; nessuna riga «non ho guardato», nessun KO vero. Appena il
   giro ha eseguito `genesi-import-esplosivo-innesco` (sana e controprova verdi nel suo registro), il `catch` generale del
