@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il piano diceva «manca lo storico multi-volata delle riconciliazioni»: c'è** *(17/12)*
+  Riga del 12/09 in `docs/GENESI_ROADMAP_COMPETITOR.md`. Rimisurata dal meccanismo (`riconSave`, `GENESI_CHIAVI`): le
+  riconciliazioni si salvano in un elenco senza tetto, una riga per volata con previsto, reale e riassunto del
+  consuntivo di Campo, ed escono in CSV. Nota aggiunta, che dice anche che cosa NON viaggia nella riga: il dettaglio
+  foro per foro, che resta nella sessione del progetto aperto.
 - [x] **Genesi — `docs/GENESI_ROADMAP_COMPETITOR.md` riallineato; tastiera, 3D a 320 px e Home vuota guardati** *(17/12)*
   Nel piano, l'elenco «cosa hanno i big che a noi manca» diceva ancora, come al 12/09, che Genesi non misura la
   pezzatura dalla foto: dal 09/12 la misura assistita c'è (aggiornata solo più in basso, in P2.1). Nota aggiunta che

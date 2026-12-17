@@ -412,6 +412,14 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   (oggi il confronto vive nella sessione del progetto aperto, non in un
   archivio Firestore multi-volata): se servirà, è un'estensione a sé, non una
   funzione nuova.
+  ⏱️ *17/12, rimisurato dal meccanismo: lo storico delle riconciliazioni **c'è**
+  — collezione `riconciliazioni` (`genesiRicon` nel browser, elenco senza tetto;
+  nell'organizzazione col database vero), una riga per volata con previsto e
+  reale (x50 con la sua provenienza, PPV, gittata, oversize, note) e il riassunto
+  del consuntivo di Campo (chili, fori registrati, scostamenti, misfire,
+  `misurabile`); esce con «Esporta storico (CSV)». Quello che NON viaggia nella
+  riga è il dettaglio **foro per foro** (`confrontoPerForo`): resta nella
+  sessione del progetto aperto.*
 - **Signature-hole (superposizione d'onda)** — `ondaDaCsv` + `sommaRitardata`,
   2 test dedicati e 40 asserzioni in `run-kpi.mjs` (contate riga per riga,
   non a memoria), wired in pagina (bottone import + pannello di stima PPV
