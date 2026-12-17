@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — confronto A/B guardato a 320 px; la roccia di partenza aggiunta alla decisione 88** *(17/12)*
+  Il confronto A/B (che si apre da «Confronta A/B» dopo aver salvato A e B) misurato e fotografato a 320 px: nessun
+  elemento esce. Nello scatto la riga «base della previsione» dice «da litologia (Calcare)»: ogni progetto nuovo parte
+  con «Calcare (medio)». Non toccata — è un dato di partenza — ma la decisione 88, aperta, chiede proprio se il
+  calcare dei testi del catalogo viene dai dati di riferimento del fondatore: aggiunto lì che la stessa risposta vale
+  per la roccia di partenza, con le due strade.
 - [x] **Genesi — le finestre a 320 px guardate; nella foto il campo del riferimento diceva «lungo [cm] cm»** *(17/12)*
   Le cinque finestre che si aprono dal Progetto 2D (riconciliazione, legge di sito, firma, foto, Sentinella) misurate
   e fotografate a 320 px: nessun elemento esce dallo schermo, la pagina non scorre di lato. Una stonatura nel testo:
