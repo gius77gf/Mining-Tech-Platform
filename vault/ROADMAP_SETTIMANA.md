@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — seconda passata a occhio sul 3D a 390 px: pannello ⚙ e guida «?»** *(17/12)*
+  Scatti guardati del pannello Parametri aperto e della guida rapida. Verificato che i comandi citati dalla guida
+  esistano col loro nome (`lXray` «Raggi-X progetto», `xrOp` «Trasparenza fronte», `pIncl` «Inclinazione fori (°)»,
+  `d2-cta` «Simula questa volata»): ci sono tutti. La riga delle camere spiega solo il mouse sullo scatto, ma la
+  versione per il tocco esiste (`.h-tocco`, si vede su uno schermo tattile): nessun difetto. Corretta l'unica cosa
+  trovata: il nome del bottone fra virgolette dritte ("…") invece delle caporali della casa («…»). Cercate le altre
+  nel testo visibile della pagina: nessuna.
 - [x] **Genesi — nella barra del 3D la pastiglia della qualità grafica diceva solo «Piena»** *(17/12)*
   Trovata guardando gli scatti delle tre schermate a 390 px: in mezzo ai bottoni c'era una parola sola, «Piena», che
   non è un bottone (è la qualità grafica che Genesi abbassa da sola se la scena va a scatti) e che sul telefono non
