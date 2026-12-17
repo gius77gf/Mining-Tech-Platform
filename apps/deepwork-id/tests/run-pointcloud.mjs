@@ -684,7 +684,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
   ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, [^;]*p\.illeggibili\);/.test(pag) && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha'\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 
