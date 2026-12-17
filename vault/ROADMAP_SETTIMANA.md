@@ -5094,6 +5094,10 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il visore dei rilievi si chiama ancora «prova»: decisione 110** *(17/12)*
+  Titolo «(prova)», intestazione «3D → fronte · prova», nota che comincia con «Prova.»: resti del prototipo. Toglierli
+  vuol dire dichiarare il visore finito, e due suoi pezzi (LAZ, ancoraggio al sito) li ha rimandati il fondatore: è una
+  scelta di prodotto, quindi è in `docs/DECISIONI_WEEKEND.md` (110, consigliata «Visore dei rilievi»), non fatta.
 - [x] **Genesi — il visore diceva «PLY con facce: caricalo come OBJ» a un PLY che non ha facce** *(17/12)*
   La frase scatta solo quando sono i VERTICI a portare una proprietà a elenco (raro); un PLY con le facce dopo i vertici
   si legge benissimo — provato con un PLY binario da tre vertici e una faccia: 3 punti. Quindi diceva una cosa falsa e
