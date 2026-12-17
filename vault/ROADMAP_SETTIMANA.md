@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la decisione 105 (Genesi scura anche al sole) ha le sue fonti** *(17/12)*
+  Ricerca in background solo sul mondo (`research_notes/Leggere il telefono al sole/mondo.md`); rilette alla fonte la
+  norma IHO S-52 (confermata, letta nel PDF: fondo bianco di giorno dopo una prova all'aperto in pieno sole) e Dobres
+  2016 (confermata in parte: la direzione sì, il «38,6 %» no, e misura soglie, non tempi di lettura). Delta in
+  `docs/RICERCA_CONTINUA_GENESI.md`; nota aggiunta alla riga 105. Nessuna modifica al prodotto.
 - [x] **Genesi — la decisione 107 (il resoconto dell'import che sparisce) ha le sue fonti, e un terzo caso** *(17/12)*
   Ricerca in background solo sul mondo (`research_notes/Messaggi a scomparsa lunghi/mondo.md`); rilette alla fonte WCAG
   2.2.1 (il toast come esempio di limite di tempo quando l'informazione non sta altrove) e Atlassian (niente chiusura

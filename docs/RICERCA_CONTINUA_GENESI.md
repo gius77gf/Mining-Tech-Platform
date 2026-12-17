@@ -6992,3 +6992,32 @@ pausa, nessun bottone per chiuderlo):
   la fase «solo Genesi» aperta, non è una modifica che Genesi può fare da sola [dedotto].
 
 **Nessuna modifica al prodotto**: è la decisione 107. Aggiunta alla sua riga la nota sulle fonti e il terzo caso.
+
+## 17/12 — Leggere il telefono in pieno sole: fondo chiaro o scuro (per la decisione 105)
+
+**Il mondo** (ricerca in background, solo sul mondo, con le fonti e la marcatura: `research_notes/Leggere il telefono
+al sole/mondo.md`). Rilette alla fonte da chi ha il codice le due righe portanti:
+- **IHO S-52** (la norma delle carte nautiche elettroniche, ed. 6.1.1) — **confermato**, letto nel PDF: «The "Day"
+  table uses a white background as a result of a comparative test outdoors in bright sunlight which showed that a
+  display background of maximum luminance gives the best contrast achievable under near-washout conditions. This
+  conclusion has been confirmed by subsequent sea experience.» È l'unica fonte trovata con una prova all'aperto;
+- **Dobres et al. 2016** — **confermato in parte**: «black-on-white text is significantly more legible than
+  white-on-black», ma in una stanza a circa 23 lux, e lo studio misura la **soglia** di leggibilità di parole lampo,
+  non il tempo di lettura; il «38,6 %» riportato dalla ricerca non l'ho trovato nel testo letto.
+Il resto (Huang 2021: il fondo bianco preferito da 3.000 lx in su; Esri a favore dello scuro senza dati; il calcolo dei
+riflessi) è nel file con la marcatura.
+
+**Il delta, partendo dal meccanismo** (chi decide il tema? `shared/dw-tema.js`, che Genesi non carica; la tavolozza di
+Genesi è scritta per il fondo scuro):
+- le fonti con una prova all'aperto vanno tutte nella direzione della strada **(a)** della decisione: le schermate dove
+  si leggono i numeri (2D, Home, finestre) con fondo chiaro al sole. La scena 3D è un'altra cosa (un cielo e un terreno,
+  non un testo su un fondo) e nessuna fonte ne parla [dedotto];
+- due condizioni che la decisione non diceva: al sole serve un contrasto **ben sopra** il 4,5:1 di WCAG (che usa un
+  bagliore fisso) e uno stato non va detto col solo colore — Genesi dice gli esiti già anche a parole e coi segni (i
+  pallini `esitoSchedaAParole`, ✓ ! ✕ i coi colori forzati), quindi su questo è avanti [letto sulle fonti, dedotto per
+  noi];
+- il dubbio onesto: nessuno studio controllato su smartphone oltre 30.000 lx confronta le due polarità; la prova vera è
+  il telefono in cava [dedotto].
+
+**Nessuna modifica al prodotto**: è la decisione 105 (estetica di Genesi: vuole anche la ricerca cromatica). Aggiunta
+alla sua riga la nota sulle fonti.
