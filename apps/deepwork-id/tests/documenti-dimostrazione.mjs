@@ -32,11 +32,19 @@
    ⏱️ 27/11 — C'È ANCHE GENESI, per i pezzi del suo foglio che sono già
    funzioni pure del modulo (la pianta, la tabella dei fori, le cariche nel
    tempo, lo storico della riconciliazione, e dal 27/11 sera il CSV della
-   legge di sito, quello del confronto A/B e il piano di carico). ⚠️ NON
-   è tutto Genesi: il foglio intero e il CSV della scheda volata li compone
-   ancora la pagina, e qui NON ci sono —
-   quelli li aprono i banchi del browser. Il conto dichiara quanti sono di
-   Genesi, perché «142 documenti» non si legga come «tutto».
+   legge di sito, quello del confronto A/B e il piano di carico).
+   ⏱️ 17/12 — ADESSO È TUTTO GENESI. La riga che stava qui diceva che il
+   foglio intero e il CSV della scheda volata li componeva ancora la pagina:
+   vero il 27/11 mattina, falso dalla sera stessa (`csvSchedaVolata`, poi
+   `foglioReportVolata` il 28/11, l'onda composita e la volata il 15/12), e
+   rimasta scritta tre settimane. Contati i bottoni che fanno scaricare un
+   file in `genesi.html` e `nuvola-poc.html`: ognuno lo compone una funzione
+   pura, e mancavano solo i due che non stanno nel foglio — il testo delle
+   volate illeggibili della Home (`testoIlleggibili`) e il ritaglio della
+   nuvola (`testoRitaglio` in `pointcloud.js`), aggiunti qui sotto.
+   «Scarica tutto» resta fuori: il pacchetto lo compone `esportaTutto`, la
+   funzione condivisa di tutte le app, e non ha testo proprio di Genesi.
+   Il conto dichiara quanti documenti sono di Genesi.
    Genesi non ha una `DEMO`: la sua dimostrazione qui è la volata che nasce
    dai parametri di partenza della pagina (`generaMaglia` +
    `sequenzaSuMaglia`), in cinque vesti — com'è, coi valori propri e il
@@ -155,7 +163,7 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
   for (const v of D.volate) doc("sentinella", "fogliaVolata " + v.id, () => sentinella.fogliaVolata(v, { monitoraggi: D.monitoraggi, reclami: D.reclami, ricettori: D.ricettori, oggi: OGGI }));
 }
 
-{ // GENESI — i pezzi del foglio che sono funzioni pure (vedi l'intestazione: non è tutto Genesi)
+{ // GENESI — ogni file che esce, composto dalle funzioni pure del modulo (vedi l'intestazione)
   const genesi = await import(join(HERE, "..", "..", "genesi", "genesi-data.js"));
   const pontiG = await import(join(HERE, "..", "..", "..", "shared", "dw-ponti.js"));   // il testo del piano di carico lo scrive `pianoCsvGenesi`, condiviso con Campo
   const P = { B: 3, S: 3.5, bf: 3, file: 2, perRow: 8, stagger: true, dir: "sx", sequenza: "diagonale", ritardo: 42, ritardoFila: 100, kg: 58, prof: 10, stem: 2.2, diam: 102, incl: 0, sub: 0.9 };
@@ -268,6 +276,23 @@ const doc = (a, nome, f) => DOC.push({ app: a, nome, f });
     { ts: "2026-07-12", nome: "Fronte Nord", prev: { x50: 28, ppv: 6.4, fly: 101, ppvBase: { breve: "manuale (Calcare)" } }, real: { x50: 31, ppv: 5.1, fly: 60, ovs: 4, note: "primo sparo" } },
     /* la riga di chi ha salvato la previsione e non ha ancora misurato niente: celle vuote, non zeri */
     { ts: "2026-07-19", nome: "Fronte Nord 2", prev: { x50: 30, ppv: 7.1, fly: 110 }, real: {} }]));
+  /* ⏱️ 17/12 — gli ultimi due file di Genesi, che non stanno nel foglio. Il testo delle volate illeggibili esce COSÌ
+     COM'ERA salvato (niente si «ripara»): un «null» scritto dentro il dato di chi usa l'app comparirebbe a testo e sarebbe
+     giusto, quindi i casi qui non ne contengono — la domanda è sulle frasi e sulle intestazioni che aggiunge Genesi.
+     Tre vesti: tutto illeggibile con UNA copia messa da parte, una voce scartata, due voci e due copie (i singolari). */
+  { const ILL = [["tutto illeggibile, una copia", { illeggibile: true, testo: '[{"id":"v1","nome":"Fronte Nord"', scartate: 0, copie: [{ chiave: "genesiVolate.illeggibile.1", testo: '[{"id":"v0"}]' }] }],
+      ["una voce scartata", { illeggibile: false, testo: '[1,{"id":"v1"}]', scartate: 1, copie: [] }],
+      ["due voci e due copie", { illeggibile: false, testo: '[1,2,{"id":"v1"}]', scartate: 2, copie: [{ chiave: "genesiVolate.illeggibile.1", testo: "[]" }, { chiave: "genesiVolate.illeggibile.2", testo: "[]" }] }]];
+    for (const [nome, st] of ILL) doc("genesi", "testoIlleggibili " + nome, () => ({ frase: genesi.fraseIlleggibili(st), file: genesi.testoIlleggibili(st, "genesiVolate") })); }
+  /* il ritaglio della nuvola: il file più la nota che il visore mostra accanto al bottone (è la frase che dice che cosa
+     c'è nel file). Coordinate di un rilievo in UTM, un campione 1 su 4, un punto solo, una superficie col colore del
+     file e i vertici ripetuti, un vertice solo. */
+  { const pc = await import(join(HERE, "..", "..", "genesi", "pointcloud.js"));
+    const OFF = { x: 500000.25, y: 5000000.5, z: 120 }, POS = [0, 0, 0, 1, 2, 3, 4, 5, 6, 1, 2, 3];
+    doc("genesi", "testoRitaglio campione", () => pc.testoRitaglio(POS, null, { offset: OFF, step: 4, total: 2800000 }));
+    doc("genesi", "testoRitaglio un punto", () => pc.testoRitaglio([1, 2, 3], null, { offset: OFF, step: 4, total: 4 }));
+    doc("genesi", "testoRitaglio superficie col colore", () => pc.testoRitaglio(POS, [0, 0, 0, 1, 1, 1, 0.5, 0.5, 0.5, 1, 1, 1], { superficie: true }));
+    doc("genesi", "testoRitaglio un vertice", () => pc.testoRitaglio([1, 2, 3, 1, 2, 3], null, { superficie: true })); }
 }
 
 /* ── il testo di un documento: un CSV è già testo; un foglio è un oggetto di
@@ -298,7 +323,7 @@ const ABBREVIAZIONI = /^(?:art|lett|doc|es|ecc|cfr|n|c|pag|vs|ca|cap|par)$/i;
 const SPORCO = /\bundefined\b|\bNaN\b|\[object Object\]|(^|[;\s"(])null([;\s")]|$)/;
 const TRANQUILLO = /€ 0,00|(^|[^\d,.])0%|(^|[^\d,.])0 m³|;0(;|$)/gm;
 
-console.log("\n════════ tutti i documenti delle sei app e i pezzi puri del foglio di Genesi, sulla dimostrazione, senza browser ════════");
+console.log("\n════════ tutti i documenti delle sei app e di Genesi, sulla dimostrazione, senza browser ════════");
 /* la controprova: il PRIMO documento di ogni app esce sporco — è lo scanner
    che si mette alla prova, non il prodotto (che qui non si tocca) */
 if (CONTROPROVA) {

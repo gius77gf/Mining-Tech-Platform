@@ -5094,6 +5094,15 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — ogni file che Genesi fa scaricare passa adesso dalla prova senza browser** *(17/12)*
+  L'intestazione di `documenti-dimostrazione.mjs` diceva ancora che il foglio e il CSV della scheda volata li componeva
+  la pagina: falso da tre settimane (sono nel modulo dal 27–28/11). Contati i bottoni che scaricano un file in
+  `genesi.html` e `nuvola-poc.html`: ognuno lo compone una funzione pura, e la suite non apriva i due che non stanno nel
+  foglio — il testo delle volate illeggibili della Home e il ritaglio della nuvola. Aggiunti con sette vesti (una copia
+  / una voce scartata / due e due; campione 1 su 4 in coordinate UTM, un punto, superficie col colore, un vertice).
+  Nessun difetto nei testi. Controprova in una worktree: tolto il singolare del ritaglio cade la prova dei plurali,
+  una chiave sbagliata nell'intestazione delle copie fa cadere quella sugli «undefined». Documenti di Genesi **212 → 219**.
+  «Scarica tutto» resta fuori, dichiarato: lo compone `esportaTutto`, condiviso da tutte le app.
 - [x] **Genesi — la formula di McKenzie sulla gittata dei sassi: riletta alla fonte, Genesi è coerente** *(17/12)*
   Dopo la Swebrec (unità sbagliate), riaperta la formula che più spesso decide la distanza di sgombero. Ricerca in
   background e rilettura con `pdftotext` delle slide McKenzie (ISEE Australia 2018, «Flyrock Model Summary»):
