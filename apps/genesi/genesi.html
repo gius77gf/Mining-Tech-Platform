@@ -6453,7 +6453,10 @@ async function renderHome(){
   }
   const ln=$('hgNuvole');
   if(ln) ln.innerHTML = nv.length
-    ? nv.slice(-6).reverse().map(e=>{ const _dr=String((e||{}).data||''), _rr=rigaRilievoSalvato(e, dataISOEsiste(_dr.slice(0,10)) ? gdata(_dr) : '');
+    /* ⏱️ 17/12 — TUTTE, come le volate: qui c'era `slice(-6)` dalla prima stesura (25/07), senza una ragione scritta,
+       e l'intestazione diceva «10 lavorazioni» sopra sei righe. L'elenco scorre (max-height) e in questo browser le
+       lavorazioni hanno già il loro tetto (30). */
+    ? nv.slice().reverse().map(e=>{ const _dr=String((e||{}).data||''), _rr=rigaRilievoSalvato(e, dataISOEsiste(_dr.slice(0,10)) ? gdata(_dr) : '');
         return '<div class="hg-item"><div class="t"><b'+(_rr.senzaNome?' class="senza-nome"':'')+' title="'+_rEsc(_rr.nome)+'">'+_rEsc(_rr.nome)+'</b><small>'+_rEsc(_rr.sotto)+'</small></div></div>'; }).join('')
     : '<div class="hg-empty">Nessun rilievo ancora. Carica la nuvola del drone nel visore: le lavorazioni compaiono qui.</div>';
 }

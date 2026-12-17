@@ -17,8 +17,8 @@
    non si carica una nuvola vera nel visore. Se il visore cambiasse il modo di scrivere, questo banco non lo
    saprebbe: la forma è scritta qui sopra perché chi lo tocca la confronti. La data ha SEMPRE avuto quella forma
    (prima del 01/08 in ora di Greenwich, poi locale): una data che non esiste non si scrive, e la pagina non
-   decide dalla forma (regola 30 di `run-stile`). E la Home mostra gli ultimi sei
-   rilievi: quelli oltre il sesto non sono in questa lista per scelta di disegno. */
+   decide dalla forma (regola 30 di `run-stile`). E la Home mostra TUTTI i rilievi, dal più recente (17/12: prima
+   gli ultimi sei, «per scelta di disegno» — una scelta che lasciava l'intestazione a dire un numero più grande delle righe). */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -37,6 +37,8 @@ const DIFETTI = [
   [MODULO, `const volume = !vol.scritto ? '' : !vol.leggibile ? 'volume non leggibile'`, `const volume = !vol.scritto ? '' : !vol.leggibile ? 'volume ≈ — m³'`],
   [PAGINA, `_rr=rigaRilievoSalvato(e, dataISOEsiste(_dr.slice(0,10)) ? gdata(_dr) : '');`, `_rr=rigaRilievoSalvato(e, _dr);`],
   [MODULO, `  return { nome: nome || 'Rilievo senza nome', senzaNome: !nome,`, `  return { nome: nome, senzaNome: false,`],
+  /* 17/12: la Home tornava a mostrare solo gli ultimi sei, con l'intestazione che dice il totale */
+  [PAGINA, `    ? nv.slice().reverse().map(e=>{`, `    ? nv.slice(-6).reverse().map(e=>{`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -76,6 +78,9 @@ const dice = (c, t, x, segno) => {
 const LUNGO = "2026-07-12_fronte_nord_rilievo_DJI_M300_L1_densificata_finale_v3.laz";
 /* nell'ordine in cui il visore li ha salvati: la Home li mostra dal più recente */
 const RILIEVI = [
+  /* 17/12: due rilievi PIÙ VECCHI in testa — la Home li mostra in fondo, e le prime sei righe restano quelle di sempre */
+  { nome: "gradone-marzo.las", puntiMostrati: 90000, puntiTotali: 90000, data: "2026-03-10 08:15", volume: 880, puntiRitaglio: 5000 },
+  { nome: "gradone-aprile.las", puntiMostrati: 90000, puntiTotali: 90000, data: "2026-04-14 08:40", volume: 910, puntiRitaglio: 5100 },
   { nome: "fronte-nord.las", puntiMostrati: 250000, puntiTotali: 3000000, data: "2026-08-01 14:32", volume: 1234, puntiRitaglio: 41230 },
   { nome: "cumulo-piazzale.ply", puntiMostrati: 88000, puntiTotali: 88000, data: "2026-08-02 09:05", volume: "1234 u³", puntiRitaglio: 12040 },
   { nome: "ritaglio-basso.las", puntiMostrati: 88000, puntiTotali: 88000, data: "2026-08-03 09:05", volume: 0, puntiRitaglio: 310 },
@@ -98,7 +103,7 @@ await pg.evaluate(() => {
   const c = document.getElementById("consensoOk");
   if (c) { document.getElementById("disclaimerChk").checked = true; c.classList.remove("disabled"); c.click(); }
 });
-const pronta = await pg.waitForFunction(() => document.querySelectorAll("#hgNuvole .hg-item").length === 6, null, { timeout: 12000 }).then(() => true).catch(() => false);
+const pronta = await pg.waitForFunction(() => document.querySelectorAll("#hgNuvole .hg-item").length >= 6, null, { timeout: 12000 }).then(() => true).catch(() => false);
 if (!pronta) nonMisurati.push("la Home non mostra i sei rilievi salvati (ne mostra " + (await pg.evaluate(() => document.querySelectorAll("#hgNuvole .hg-item").length)) + ")");
 
 if (pronta) for (const w of [430, 320]) {
@@ -118,8 +123,11 @@ if (pronta) for (const w of [430, 320]) {
   });
   /* la Home li mostra dal più recente: l'ultimo salvato è il primo della lista */
   const [senzaNome, vecchio, rotto, zero, cumulo, fronte] = r.righe;
-  dice(errori.length === 0 && r.righe.length === 6 && /6 lavorazioni/.test(r.conta || "") && !/\b(null|undefined|NaN|Invalid Date)\b/.test(r.testo) && r.corpo === w + "/" + w,
-    `a ${w} px: nessun errore di pagina, sei righe («${r.conta}»), nessuna parola del codice, la pagina non scorre di lato`, JSON.stringify([errori[0], r.righe.length, r.conta, r.corpo]));
+  dice(errori.length === 0 && !/\b(null|undefined|NaN|Invalid Date)\b/.test(r.testo) && r.corpo === w + "/" + w,
+    `a ${w} px: nessun errore di pagina, nessuna parola del codice, la pagina non scorre di lato`, JSON.stringify([errori[0], r.corpo]));
+  dice(r.righe.length === RILIEVI.length && new RegExp("^" + RILIEVI.length + " lavorazioni$").test(r.conta || "") && r.righe[RILIEVI.length - 1]?.nome === "gradone-marzo.las",
+    `⛔ a ${w} px la Home elenca TUTTE le ${RILIEVI.length} lavorazioni che la sua intestazione conta, fino alla più vecchia (prima: le ultime sei, sotto «8 lavorazioni»)`,
+    JSON.stringify([r.righe.length, r.conta, r.righe.at(-1)?.nome]), "tutte");
   dice(cumulo.sotto === "02/08/2026 alle 09:05 · 12.040 punti nel ritaglio · volume ≈ 1.234 u³ (unità della nuvola, non m³)",
     `⛔ a ${w} px il volume di una nuvola SENZA coordinate reali si legge col suo valore e la sua unità (prima: «volume ≈ — m³»)`, cumulo.sotto, "unita");
   dice(/ · volume ≈ 0 m³$/.test(zero.sotto) && / · volume ≈ 0 /.test(senzaNome.sotto),
@@ -133,16 +141,16 @@ if (pronta) for (const w of [430, 320]) {
     JSON.stringify([senzaNome.nome, vecchio.title, r.righe.map((x) => [x.sottoDentro, x.dentroLista])]), "senza-nome");
 }
 
-const ATTESE = 12;
+const ATTESE = 14;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato rilievi salvati nella Home di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (6 per larghezza × 2)`);
+console.log(`\nRisultato rilievi salvati nella Home di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (7 per larghezza × 2)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["unita", "zero", "illeggibile", "data", "senza-nome"];
+  const VOLUTI = ["unita", "zero", "illeggibile", "data", "senza-nome", "tutte"];
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la Home diceva «8 lavorazioni» e ne elencava 6** *(17/12)*
+  Il riquadro «Drone & rilievi 3D» mostrava solo le ultime sei (`slice(-6)` dalla prima stesura del 25/07, senza
+  ragione scritta), mentre l'intestazione contava tutte le lavorazioni e le volate, accanto, si elencano tutte con lo
+  scorrimento. Ora tutte, dalla più recente (il tetto del browser resta 30). Il banco `genesi-home-rilievi` (già eseguito
+  dal giro 37) semina due rilievi più vecchi e chiede che la Home li elenchi tutti fino al più vecchio: 14/0, controprova
+  con il taglio a sei rimesso cade (6/6 righe mirate). La riga del banco che lo chiamava «scelta di disegno» è corretta.
 - [x] **Genesi — il visore dei rilievi si chiama ancora «prova»: decisione 110** *(17/12)*
   Titolo «(prova)», intestazione «3D → fronte · prova», nota che comincia con «Prova.»: resti del prototipo. Toglierli
   vuol dire dichiarare il visore finito, e due suoi pezzi (LAZ, ancoraggio al sito) li ha rimandati il fondatore: è una
