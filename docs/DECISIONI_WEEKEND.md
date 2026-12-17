@@ -1232,7 +1232,7 @@ momento.
 | **64** | Genesi: la «quota d'urto» degli esplosivi (barra shock ↔ heave della scheda e lancio del cumulo nel 3D) viene da una formula sulla sola VOD che le misure smentiscono: ANFO 20 % ed emulsione 91 % per Genesi, 40 % e 46 % nella prova subacquea (02/12) | da decidere: sostituirla con valori misurati per tipo di esplosivo, o lasciarla dichiarandola stima (vedi la sezione 64) |
 | **65** | Genesi: nel pannello del 3D il campo «Numero fori» mostra i fori PER FILA (12 su una volata a due file da 12, sotto un riepilogo che dice 24), e cambiarlo butta via i fori del progetto (visto il 28/11, riconfermato negli scatti del 02/12) | da decidere: chiamarlo «Fori per fila» e bloccarlo quando la scena viene dal progetto (consigliato), nasconderlo, o lasciarlo (vedi la sezione 65) |
 | **66** | ⚠️ SICUREZZA · Genesi applica i limiti DIN 4150-3 a gradini, col valore più ALTO di ogni fascia: abitazioni 15 mm/s già da 10 Hz, dove la norma sale gradualmente da 5 a 15 (a 25 Hz, la frequenza di partenza di Genesi, la norma dà 8,75 e Genesi 15). E con la frequenza non misurata le fonti indicano la fascia più bassa (02/12) | da decidere: interpolare come la norma e usare la fascia bassa quando la frequenza non è misurata (consigliato), o lasciare (vedi la sezione 66) |
-| **67** | Genesi: la curva dei fini si chiama «KCO/Swebrec» ma il suo parametro b non usa l'uniformità di Kuz-Ram come prevede il modello KCO; la formula che usa non si trova in nessuna fonte aperta. Sulla volata d'esempio b vale 2,7 invece di 5,5 (02/12) | da decidere: usare la forma KCO (consigliato) o lasciare dichiarandola stima (vedi la sezione 67) |
+| **67** | Genesi: la curva dei fini si chiama «KCO/Swebrec» ma il suo parametro b non usa l'uniformità di Kuz-Ram come prevede il modello KCO; la formula che usa non si trova in nessuna fonte aperta. Sulla volata d'esempio b vale 2,7 invece di 5,5 (02/12) | da decidere: usare la forma KCO (consigliato) o lasciare dichiarandola stima (vedi la sezione 67) ⏱️ *17/12: la formula ora ha una fonte (Ouchterlony 2005, eq. 9, letta), ma vuole x50 in **millimetri** e Genesi le passa centimetri: fini 17 % → 6 % con le unità giuste, 4 % con KCO (vedi la sezione 67).* |
 | **68** | Genesi: la carica lineare «buona» del presplit è 0,25–0,9 kg/m per qualunque diametro, mentre la regola di Konya la fa crescere col quadrato del diametro (0,86 kg/m a 102 mm, 2,24 a 165 mm): dai 115 mm in su Genesi segna giallo la carica dei manuali (02/12) | da decidere: legare la fascia al diametro, o alla carica per metro quadro di parete (vedi la sezione 68) |
 | **69** | Genesi: le tre fasce del «confinamento al colletto» (SDoB) non corrispondono alla scala di Chiappetta, che ne ha sei: Genesi segna gialla e chiama «cratere parziale» la fascia 0,92–1,40, che nella scala è quella di progetto (energia controllata), e chiama «disturbo minimo» quella da 1,4, dove la scala dice «frammentazione più grossa» (02/12) | da decidere: adottare le sei classi con le loro parole (consigliato), o correggere solo le frasi (vedi la sezione 69) |
 | **70** | Genesi: nell'uniformità di Cunningham la precisione di perforazione W è fissa a 0,3 m, anche se l'utente scrive l'errore al colletto e la deviazione del suo carro; con i valori di partenza quasi coincide (≈ 0,29 m), ma se li cambia la pezzatura non se ne accorge (02/12) | da decidere: ricavare W dai due campi, o lasciare 0,3 (vedi la sezione 70) |
@@ -4529,6 +4529,18 @@ e scrive la quota di **fini** (i pezzi sotto 2,5 cm) secondo l'una e l'altra: su
 - **B — lasciare la formula**, scrivendo accanto che è una stima e non la forma KCO.
 
 È una formula di previsione (la quota di fini): per questo non l'ho cambiata da solo.
+
+⏱️ **17/12 — trovata la fonte della formula di Genesi, e le unità sono sbagliate.** La formula esiste: è
+l'equazione (9) di Ouchterlony 2005 (Brighton, EFEE), letta nel PDF. Ma è ricavata da un'equazione che dice
+esplicitamente «**x50 in mm**», mentre Genesi le passa x50 in **centimetri**. Effetto sulla volata d'esempio, fini
+sotto 2,5 cm: **17 %** oggi → **6 %** con la formula di Ouchterlony usata giusta → **4 %** con la forma KCO. Il minimo
+di b a 1,5 che Genesi impone non sta nella fonte. Quindi le strade diventano:
+- **A — la forma KCO** (b dall'uniformità di Kuz-Ram): resta la più coerente col nome «KCO» della curva;
+- **B′ — la formula di Ouchterlony com'è scritta**, con x50 in millimetri e senza il minimo inventato;
+- **B — lasciare com'è** non è più una strada difendibile: è la formula giusta con l'unità sbagliata, e il 17 % di fini
+  che esce accanto alla curva non lo dice nessuna delle due fonti.
+Fonti e conto in `docs/RICERCA_CONTINUA_GENESI.md`, sezione del 17/12. *Consiglio A o B′; fra le due, A tiene insieme
+le due curve che la pagina disegna.*
 
 ## 68. Genesi: la carica del presplit non dipende dal diametro del foro
 

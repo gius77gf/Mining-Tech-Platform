@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la formula del parametro b della curva dei fini ha una fonte, e Genesi la usa con l'unità sbagliata** *(17/12)*
+  Riga aperta di `docs/RICERCA_CONTINUA_GENESI.md` («da verificare alla fonte», decisione 67). Ricerca in background e
+  rilettura nel PDF: è l'equazione (9) di Ouchterlony 2005 (Brighton, EFEE), ricavata da un'equazione «with x50 in mm»;
+  `parametriSwebrec` le passa x50 in **cm**, quindi b esce 1,78 volte più piccolo. Volata d'esempio, fini sotto 2,5 cm:
+  17,5 % oggi, 6,0 % con le unità giuste, 4,0 % con la forma KCO (conto con `swebrecPassante`). Il minimo di 1,5 non ha
+  fonte. Non toccata (formula di previsione, decisione aperta): sezione 67 aggiornata con la strada B′ e il consiglio.
 - [x] **Genesi — `giro-genesi-36` letto: 366 a posto, 0 da guardare** *(17/12)*
   Attesta `321e1971`, 2h34 (10:04–12:38Z), arrivato in fondo anche dopo il riavvio del contenitore (il giro non si è
   fermato; si era fermata solo l'attesa). Nessuna riga «non ho guardato», nessun KO. Prima misura completa degli avvisi

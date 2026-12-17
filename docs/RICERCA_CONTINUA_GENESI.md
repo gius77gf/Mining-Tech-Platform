@@ -7021,3 +7021,29 @@ Genesi è scritta per il fondo scuro):
 
 **Nessuna modifica al prodotto**: è la decisione 105 (estetica di Genesi: vuole anche la ricerca cromatica). Aggiunta
 alla sua riga la nota sulle fonti.
+
+## 17/12 — La formula del parametro b della curva dei fini: trovata la fonte, e le unità sono sbagliate (per la decisione 67)
+
+**Il mondo** (ricerca in background, `research_notes/Parametro b della Swebrec/mondo.md`). La formula che Genesi usa,
+`b ≈ 0,5·x50^0,25·ln(xmax/x50)`, **esiste**: è l'equazione (9) di Ouchterlony F. (2005), «What does the fragment size
+distribution of blasted rock look like?», Brighton Conference Proceedings, EFEE, pp. 189–199 (PDF aperto su DiVA).
+**Riletta da chi ha il codice, nel testo del PDF**:
+- «The use of Equations 4 and 8a yields b ≈ 0.5x50^0.25 ln(xmax/x50) (9)»;
+- e l'equazione 8a, da cui viene: «the slope value at x50, s50 (1/mm **with x50 in mm**) is given by
+  s50 = 0.12/x50^0.75 for full-scale blasting».
+Cioè **x50 va in millimetri**. Nello stesso articolo l'appendice sul Kuz-Ram originale dà x50 «in cm!» — una
+trappola facile, ed è probabilmente da lì che viene la svista. **Nessun minimo di b** nella fonte (la ricerca riporta la
+fascia tipica 1–4; il «1,5» che compare in giro è il valore base di *n* nella formula di Cunningham, non un limite di b)
+[seconda mano per la fascia, non riletta].
+
+**Il delta, partendo dal meccanismo** (`parametriSwebrec` in `apps/genesi/genesi-data.js`: `xmax` e `x50` in **cm**,
+`b = max(1,5; 0,5·x50^0,25·ln(xmax/x50))`):
+- Genesi passa x50 in **centimetri** a una formula scritta per i **millimetri**: b esce 10^0,25 ≈ **1,78 volte più
+  piccolo**, e una curva con b più piccolo mette più materiale nei fini;
+- sulla volata d'esempio (x50 27 cm, massello massimo 100 cm), fini sotto 2,5 cm: **17,5 %** oggi (b = 1,49 portato al
+  minimo 1,5), **6,0 %** con x50 in mm (b = 2,65), **4,0 %** con la forma KCO (b = 3,07). Conto rifatto con le funzioni
+  del modulo (`swebrecPassante`);
+- il minimo di 1,5 non ha una fonte, e con le unità giuste sulla volata d'esempio non scatterebbe nemmeno.
+
+**Nessuna modifica al prodotto**: è una formula di previsione, e la decisione 67 è del fondatore. Aggiornata la sua
+sezione con il fatto nuovo.
