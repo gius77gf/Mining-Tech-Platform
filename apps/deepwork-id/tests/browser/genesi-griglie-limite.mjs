@@ -6,6 +6,8 @@
    inter-foro 12,0 ms/m — ritardo alto: relief eccessivo tra fori» (non c'è un altro foro), «Ogni foro parte da solo:
    nessun altro entro 8 ms», «Carica nel foro: 52 % il più pieno … il più pieno è il foro 1»; con UN FORO PER FILA
    ancora «ritardo alto tra fori» e «1 collegamenti»; con DUE FORI IN FILA «12,0–12,0 ms/m … Qui va da 12,0 a 12,0».
+   ⏱️ 17/12: e con una carica scritta a mano su due fori, uno scarico e uno pieno, «Energia per foro» diceva
+   «1 diluiti / 1 concentrati» (trovato con un setaccio sul sorgente: le tre griglie di qui non ci arrivavano).
    Le cure sono nel modulo (`nessunaFilaConDueFori`, `fraseFinestraMic` col numero dei fori, `intervalloScritto`) e
    nella pagina; le prove node le guardano una per una, questo banco le guarda dove l'utente le legge.
 
@@ -29,6 +31,8 @@ const DIFETTI = [
   [PAGINA, `' <span>'+plurale(HH.length,'collegamento','collegamenti')+' · '`, `' <span>collegamenti · '`],
   [MODULO, `export function intervalloScritto(a, b){ return a === b ? a : a + '–' + b; }`, `export function intervalloScritto(a, b){ return a + '–' + b; }`],
   [PAGINA, `(c.verificati===1?'della capienza':'il più pieno')`, `'il più pieno'`],
+  // 17/12 · «1 diluiti / 1 concentrati» nella riga «Energia per foro», con una carica scritta a mano su due fori
+  [PAGINA, `_ricPlur(gi,'diluito','diluiti')+' / '+_ricPlur(su,'concentrato','concentrati')`, `gi+' diluiti / '+su+' concentrati'`],
   // 15/12 · il «Numero fori» del 3D che sostituiva in silenzio la scena del progetto con una fila sola
   [PAGINA, `if(_el && _el.id==='pFori'){ rimettiParametri3D(); toast(`, `if(_el && _el.id==='pFori'){ const nf=Math.max(6,Math.min(24,+$('pFori').value||P.fori)); if(nf!==P.fori){ P.fori=nf; P.foriH=null; P.holes=null; } } if(false){ toast(`],
   // 15/12 · e «Genera volata» che rifiutava un numero scritto dalla pagina («il massimo è 24: 180 è troppo»)
@@ -97,6 +101,10 @@ async function apri(nome, griglia) {
   if (!aperta) { nonMisurati.push(`${nome} (la volata non si è aperta nel 2D)`); await pg.close(); return null; }
   /* un foro con la sua carica, come nella sonda che ha trovato «il più pieno è il foro 1» */
   if (griglia.perRow === 1 && griglia.file === 1) await pg.evaluate(() => { const g = window.__genesi; g.D2.holes[0].kg = 30; g.renderScheda2D(); });
+  /* due fori con la carica scritta a mano, uno scarico e uno pieno: uno diluito e uno concentrato. Il consumo specifico
+     per foro si ricalcola con la funzione del modulo (lo stesso modulo che la pagina ha già caricato) */
+  if (griglia.kgFori) await pg.evaluate(async (k) => { const m = await import("/apps/genesi/genesi-data.js"); const g = window.__genesi;
+    k.forEach((v, i) => { g.D2.holes[i + 3].kg = v; }); m.computeEnergia2D(g.D2); g.renderScheda2D(); }, griglia.kgFori);
   await pg.waitForTimeout(350);
   const r = await pg.evaluate(() => {
     const righe = {};
@@ -167,10 +175,15 @@ if (fila) {
   dice(!/(\d+,\d+)–\1\b/.test(rl.val + " " + en.val) && /Qui vale/.test(rl.tutto) && /Qui vale [\d,]+ kg\/m³ per ogni foro/.test(en.tutto),
     "⛔ due fori in fila: un intervallo dagli estremi uguali è un numero solo («Qui vale», non «12,0–12,0»)", rl.val + " · " + en.val, "intervallo");
 }
-/* la domanda larga, su tutt'e tre: niente frasi da uno scritte al plurale */
-const tutte = [uno, colonna, fila].filter(Boolean).map(testo).join(" ‖ ");
-const DA_UNO = /\btutti i 1\b|\b1 (fori|collegamenti|file|righe)\b|\bfra ([\d,]+) e \2\b|\bOgni foro parte da solo\b(?=[^‖]*1 foro)/;
-dice(tutte.length > 3000 && !DA_UNO.test(tutte), `nessuna frase da uno scritta al plurale nelle tre schede (${tutte.length} caratteri)`, (tutte.match(DA_UNO) || [""])[0]);
+const mano = await apri("sei per due, due cariche a mano", { perRow: 6, file: 2, kgFori: [30, 90] });
+if (mano) {
+  const en = riga(mano, "Energia per foro");
+  dice(/\b1 diluito \/ 1 concentrato\b/.test(en.val), "⛔ un foro diluito e uno concentrato: «1 diluito / 1 concentrato», non «1 diluiti / 1 concentrati»", en.val, "diluito");
+}
+/* la domanda larga, su tutt'e quattro: niente frasi da uno scritte al plurale */
+const tutte = [uno, colonna, fila, mano].filter(Boolean).map(testo).join(" ‖ ");
+const DA_UNO = /\btutti i 1\b|\b1 (fori|collegamenti|file|righe|diluiti|concentrati)\b|\bfra ([\d,]+) e \2\b|\bOgni foro parte da solo\b(?=[^‖]*1 foro)/;
+dice(tutte.length > 3000 && !DA_UNO.test(tutte), `nessuna frase da uno scritta al plurale nelle quattro schede (${tutte.length} caratteri)`, (tutte.match(DA_UNO) || [""])[0]);
 
 /* 4 — la scena del progetto nel 3D: il «Numero fori» non la sostituisce in silenzio, e «Genera volata» non rifiuta un numero scritto dalla pagina */
 const p3 = await apri3D("12 × 2 nel 3D", { perRow: 12, file: 2 });
@@ -195,16 +208,16 @@ if (p180) {
   await p180.pg.close();
 }
 
-const ATTESE = 15;
+const ATTESE = 16;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(", ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato griglie al limite di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 griglie nel 2D, 2 nel 3D)`);
+console.log(`\nRisultato griglie al limite di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (4 griglie nel 2D, 2 nel 3D)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
-  const VOLUTI = ["timing", "mic", "pieno", "collegamento", "intervallo", "scena", "genera"];
+  const VOLUTI = ["timing", "mic", "pieno", "collegamento", "intervallo", "diluito", "scena", "genera"];
   const mancati = VOLUTI.filter((v) => !caduti.has(v));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
   const buona = colpiti.size === DIFETTI.length && mancati.length === 0 && !nonMisurati.length && ok + ko === ATTESE;

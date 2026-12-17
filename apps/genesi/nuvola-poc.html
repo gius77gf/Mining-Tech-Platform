@@ -115,7 +115,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
 import { leggiNuvola } from './nuvola-lettore.js';
-import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO } from './pointcloud.js';
+import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO, facceSenzaVerticeAParole } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -326,6 +326,11 @@ function placeMesh(group, fname, off, scarti){
   /* 11/12 — un modello senza triangoli non si apre come «superficie da 0 triangoli» e non entra nella Home */
   let tri=0; group.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.attributes.position) tri+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; });
   /* 16/12 — se le facce sono sparite perché usavano vertici rovinati, l'errore lo dice invece di «controlla il modello» */
+  /* 17/12 — e se sono sparite perché chiamavano vertici che il file non ha, l'errore dice quello */
+  if(!(tri>=1) && scarti && scarti.facceSenzaVertice){ $('info').textContent=''; $('err').textContent='Errore: nel modello non resta nessuna faccia da disegnare: '
+    +facceSenzaVerticeAParole(scarti.facceSenzaVertice, false)
+    +(scarti.facceTolte ? (scarti.facceTolte===1 ? '; un’altra usa' : '; altre '+gnum(scarti.facceTolte,0)+' usano')+' vertici senza tre coordinate che si leggano' : '')
+    +'. Riesportalo dal programma del rilievo.'; return; }
   if(!(tri>=1) && scarti && scarti.facceTolte){ $('info').textContent=''; $('err').textContent='Errore: tutte le facce del modello usano vertici senza tre coordinate che si leggano ('
     +gnum(scarti.verticiIlleggibili,0)+(scarti.verticiIlleggibili===1?' vertice':' vertici')+'): non resta niente da mostrare.'; return; }
   if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }
@@ -341,7 +346,7 @@ function placeMesh(group, fname, off, scarti){
   const diag=diagOf(bb);
   /* ⏱️ 05/12 — per una mesh si contano i TRIANGOLI, uguali in OBJ e GLB (i vertici no: l'OBJLoader scioglie gli
      indici, e la stessa parete dava 10.080 in OBJ e 1.785 in GLB). */
-  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte);
+  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte, undefined, scarti&&scarti.facceSenzaVertice);
 }
 
 function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy=-Infinity,mxz=-Infinity;
@@ -349,7 +354,7 @@ function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy
   return { min:{x:mnx,y:mny,z:mnz}, max:{x:mxx,y:mxy,z:mxz} }; }
 function diagOf(bb){ return Math.hypot(bb.max.x-bb.min.x, bb.max.y-bb.min.y, bb.max.z-bb.min.z)||1; }
 
-function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte, colore){
+function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte, colore, facceSenzaVertice){
   bounds=bb;
   /* storico lavorazioni per la home di Genesi (localStorage condiviso, max 30) */
   /* ⛔ `punti` qui è quello che si VEDE della nuvola intera — spesso
@@ -390,6 +395,8 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, ill
       +' senza tre coordinate che si leggano'+(ply&&step>1?' (fra i vertici letti, uno ogni '+gnum(step,0)+')':'')
       +(facceTolte>0?': '+gnum(facceTolte,0)+(facceTolte===1?' faccia che '+(illeggibili===1?'lo':'li')+' usa lasciata fuori':' facce che '+(illeggibili===1?'lo':'li')+' usano lasciate fuori'):'')
       +'</b></div>'; })():'')
+    /* 17/12 — le facce che chiamano un vertice che il file non ha: una riga loro, perché non c'è un vertice da nominare */
+    +(facceSenzaVertice>0?'<div class="row"><span>Scartate</span><b style="color:#ff9a70">'+facceSenzaVerticeAParole(facceSenzaVertice)+'</b></div>':'')
     +'<div class="row"><span>Dimensioni</span><b>'+gfix(bb.max.x-bb.min.x,1)+' × '+gfix(bb.max.z-bb.min.z,1)+' × '+gfix(bb.max.y-bb.min.y,1)+(georef?' m':'')+'</b></div>'
     +'<div class="row"><span>Coordinate</span><b>'+(georef?'georeferenziate (UTM) → metri reali':'relative → scala approssimata')+'</b></div>'
     +(_storicoNo?'<div class="row"><span>Home</span><b style="color:#ff9a70">non entra nell’elenco dei rilievi: '

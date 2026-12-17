@@ -322,13 +322,16 @@ test("preShiftOBJ: primo vertice come origine, coordinate piccole, offset restit
   eq(lines[1], "v 1 1 1", "secondo vertice relativo");
 });
 test("preShiftOBJ: righe non-vertice (vn/vt/f) intatte", () => {
-  const r = pc.preShiftOBJ("v 1000 2000 3000\nvn 0 0 1\nvt 0.5 0.5\nf 1 2 3\n");
+  /* ⏱️ 17/12 — la prova aveva UN vertice e la faccia «f 1 2 3»: una faccia che chiama due vertici che il file non ha, che
+     il lettore di three apriva come NaN. Ora quella faccia esce (`facceSenzaVertice`), quindi i vertici sono tre. */
+  const r = pc.preShiftOBJ("v 1000 2000 3000\nv 1001 2000 3000\nv 1000 2001 3000\nvn 0 0 1\nvt 0.5 0.5\nf 1 2 3\n");
   const lines = r.shifted.split("\n");
-  eq(lines[1], "vn 0 0 1", "normale intatta"); eq(lines[2], "vt 0.5 0.5", "texcoord intatta"); eq(lines[3], "f 1 2 3", "faccia intatta");
+  eq(lines[3], "vn 0 0 1", "normale intatta"); eq(lines[4], "vt 0.5 0.5", "texcoord intatta"); eq(lines[5], "f 1 2 3", "faccia intatta");
 });
-test("preShiftOBJ: senza vertici → offset zero, testo invariato", () => {
+test("preShiftOBJ: senza vertici → offset zero, e la faccia che non ha vertici esce", () => {
   const r = pc.preShiftOBJ("# vuoto\nf 1 2 3\n");
-  eq(r.off, { x: 0, y: 0, z: 0 }, "offset zero");
+  eq([r.off, r.shifted, r.facceSenzaVertice], [{ x: 0, y: 0, z: 0 }, "# vuoto\n", 1], "offset zero, il commento resta, la faccia no");
+  eq(pc.preShiftOBJ("# solo un commento\n").shifted, "# solo un commento\n", "e un file senza vertici né facce esce com'era");
 });
 
 // ── IL LATO CELLA È UN PARAMETRO, NON UN DETTAGLIO ───────────────────
@@ -707,9 +710,31 @@ test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui 
      di tutte le righe teneva 341 MB, lo scorrimento 201 (e 2,5 s invece di 4,1) */
   ok(!/shifted\.split\(/.test(readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8")), "la passata che toglie le facce non spezza il file in un elenco di righe");
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte\);/.test(pag)
+  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, undefined, scarti&&scarti\.facceSenzaVertice\);/.test(pag)
     && /lasciata fuori/.test(pag) && /tutte le facce del modello usano vertici senza tre coordinate/.test(pag),
     "e il visore lo dice nel riepilogo, o nell'errore se non resta nessuna faccia");
+});
+
+test("⛔ 17/12 — una faccia che chiama un vertice che il file non ha esce, e si conta a parte", () => {
+  /* Prima: «f 7 8 9» in un file di tre vertici, o «f 0 1 2», o una faccia scritta prima dei suoi vertici, passavano al
+     lettore di three, che li legge come «indefinito»: la scatola del modello diventava NaN («Dimensioni — × — × —» nel
+     visore) e nella pagina di Genesi un fronte di 20 m veniva rifiutato come «largo meno di 1 metro: controlla le unità». */
+  const T = "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
+  const conta = (t) => { const r = pc.preShiftOBJ(t); return [r.shifted, r.verticiIlleggibili, r.facceTolte, r.facceSenzaVertice]; };
+  eq(conta(T), [T, 0, 0, 0], "un file sano: niente tolto");
+  eq(conta(T + "f 7 8 9\n"), [T, 0, 0, 1], "un numero oltre i vertici scritti");
+  eq(conta(T + "f 0 1 2\n"), [T, 0, 0, 1], "lo zero (i vertici si contano da 1)");
+  eq(conta(T + "f -5 -6 -7\n"), [T, 0, 0, 1], "un negativo che va più indietro del primo vertice");
+  eq(conta(T + "f -1 -2 -3\n"), [T + "f -1 -2 -3\n", 0, 0, 0], "un negativo dentro i vertici resta");
+  eq(conta("f 1 2 3\n" + T).slice(1), [0, 0, 1], "una faccia scritta PRIMA dei suoi vertici: per three chiama il niente");
+  eq(conta(T + "f 1/1/1 2//2 3/3\nf 1/1 9/2 3\nl 1 9\np 4\n"), [T + "f 1/1/1 2//2 3/3\n", 0, 0, 3], "con v/vt/vn conta il primo numero, e vale per linee e punti");
+  eq(conta(T + "f x 1 2\n")[3], 1, "un numero che non si legge non chiama nessun vertice");
+  eq(conta("v 0 0 0\nv x 0 0\nv 0 1 0\nf 1 2 3\nf 4 5 6\n").slice(1), [1, 1, 1], "con un vertice rovinato i due conti restano separati");
+  eq(conta("v 1 2\nv a b c\nf 1 2 2\n").slice(1), [2, 1, 0], "nessun vertice che si legga: prima il file passava intatto, ora le facce che li usano escono");
+  eq(pc.facceSenzaVerticeAParole(1), "1 faccia chiama un vertice che il file non ha, o che scrive dopo di lei: resta fuori", "al singolare");
+  eq(pc.facceSenzaVerticeAParole(12345), "12.345 facce chiamano vertici che il file non ha, o che scrive dopo di loro: restano fuori", "al plurale, con le migliaia");
+  eq([pc.facceSenzaVerticeAParole(2, false), pc.facceSenzaVerticeAParole(0), pc.facceSenzaVerticeAParole(null)],
+    ["2 facce chiamano vertici che il file non ha, o che scrive dopo di loro", "", ""], "senza la coda dentro un errore; niente da dire se non ce ne sono");
 });
 
 test("⛔ 16/12 — un LAS troncato o con l'intestazione rovinata si rifiuta con la sua frase, come il PLY", () => {

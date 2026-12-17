@@ -17,7 +17,10 @@
        i triangoli contati sono 2;
      · OBJ senza facce (si mostra come nuvola) con 1 vertice rovinato su 4 → «Elementi 3» e «1 vertice»;
      · OBJ in cui TUTTE le facce usano vertici rovinati → l'errore lo dice, invece di «controlla il modello»;
-     · XYZ sano → nessuna riga «Scartati».
+     · XYZ sano → nessuna riga «Scartati»;
+     · ⏱️ 17/12: OBJ con una faccia che chiama un vertice che il file non ha («f 3 4 9» su quattro vertici) → entra con i
+       2 triangoli buoni e le misure vere (prima: «Dimensioni — × — × —»), e una riga «Scartate» che lo dice;
+     · OBJ di sole facce, senza nessun vertice → l'errore dice perché (prima: si apriva come una superficie NaN).
    ⚠️ La precondizione: se il visore non scrive il riepilogo (né un errore), il banco lo dichiara e non esce zero. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync, mkdtempSync, rmSync } from "node:fs";
@@ -35,6 +38,8 @@ const PAGINA = "apps/genesi/nuvola-poc.html";
 const DIFETTI = [
   [PAGINA, `+(illeggibili>0?(()=>{`, `+(false&&illeggibili>0?(()=>{`],
   [PAGINA, `if(!(tri>=1) && scarti && scarti.facceTolte){`, `if(false){`],
+  [PAGINA, `+(facceSenzaVertice>0?'<div class="row"><span>Scartate</span>`, `+(false?'<div class="row"><span>Scartate</span>`],
+  [PAGINA, `if(!(tri>=1) && scarti && scarti.facceSenzaVertice){`, `if(false){`],
 ];
 
 /* I file, scritti in una cartella temporanea: piccoli e leggibili a occhio */
@@ -52,6 +57,10 @@ const OBJ_NUVOLA = scrivi("nuvola.obj", ["v 0 0 0", "v 10 0 1", "v 1e 2 3", "v 1
 /* tutte le facce usano il vertice rovinato */
 const OBJ_TUTTO = scrivi("tutto.obj", ["v 0 0 0", "v 10 0 1", "v 10 10 2", "v x 5 5",
   "f 1 2 4", "f 2 3 4", ""].join("\n"));
+/* 17/12 — quattro vertici buoni, tre facce: l'ultima chiama il nono, che il file non ha */
+const OBJ_OLTRE = scrivi("oltre.obj", ["v 0 0 0", "v 10 0 1", "v 10 10 2", "v 0 10 3", "f 1 2 3", "f 1 3 4", "f 3 4 9", ""].join("\n"));
+/* e un OBJ di sole facce: nessun vertice da chiamare */
+const OBJ_SENZA = scrivi("senza.obj", ["f 1 2 3", "f 2 3 4", ""].join("\n"));
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -135,18 +144,29 @@ const riga = (info) => (info.match(/Scartati (.*?)(?= Dimensioni|$)/) || [])[1] 
   if (!r.err) nonMisurati.push(`${OBJ_TUTTO}: il visore non ha scritto nessun errore («${r.info.slice(0, 80)}»)`);
   else dice(/tutte le facce del modello usano vertici senza tre coordinate che si leggano \(1 vertice\)/.test(r.err),
     `⛔ ${OBJ_TUTTO}: quando non resta nessuna faccia l'errore dice perché (1 vertice rovinato), non «controlla il modello»`, r.err); }
+{ const r = await apri(OBJ_OLTRE);
+  const scartate = (r.info.match(/Scartate (.*?)(?= Dimensioni|$)/) || [])[1] || null;
+  if (!/Dimensioni/.test(r.info)) nonMisurati.push(`${OBJ_OLTRE}: il visore non ha scritto il riepilogo («${r.err || r.info.slice(0, 80)}»)`);
+  else dice(/Triangoli 2\b/.test(r.info) && /Dimensioni 10,0 × /.test(r.info)
+      && scartate === "1 faccia chiama un vertice che il file non ha, o che scrive dopo di lei: resta fuori",
+    `⛔ ${OBJ_OLTRE}: la faccia che chiama un vertice che il file non ha esce, le misure sono vere e la riga «Scartate» lo dice`, scartate || r.info.slice(0, 220)); }
+{ const r = await apri(OBJ_SENZA);
+  if (!r.err) nonMisurati.push(`${OBJ_SENZA}: il visore non ha scritto nessun errore («${r.info.slice(0, 80)}»)`);
+  else dice(/nel modello non resta nessuna faccia da disegnare: 2 facce chiamano vertici che il file non ha, o che scrive dopo di loro\. Riesportalo/.test(r.err),
+    `⛔ ${OBJ_SENZA}: un OBJ di sole facce si rifiuta dicendo perché, non come una superficie vuota`, r.err); }
 { const r = await apri(XYZ_SANO);
   if (!/Dimensioni/.test(r.info)) nonMisurati.push(`${XYZ_SANO}: il visore non ha scritto il riepilogo`);
   else dice(!/Scartati/.test(r.info) && /Elementi 4\b/.test(r.info), `${XYZ_SANO}: su un file sano la riga «Scartati» non c'è`, r.info.slice(0, 200)); }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 9;
+const ATTESE = 11;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato righe scartate nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 XYZ rotto, 1 PLY, 2 OBJ, 1 OBJ senza facce, 1 OBJ tutto rotto, 1 XYZ sano, più gli errori)`);
+console.log(`\nRisultato righe scartate nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 XYZ rotto, 1 PLY, 2 OBJ, 1 OBJ senza facce, 1 OBJ tutto rotto, 1 OBJ con una faccia oltre, 1 OBJ di sole facce, 1 XYZ sano, più gli errori)`);
 await b.close(); srv.close(); rmSync(DIR, { recursive: true, force: true });
 if (CONTROPROVA) {
-  /* cinque mirate devono cadere: XYZ «Scartati», PLY, OBJ «Scartati», OBJ senza facce, OBJ tutto rotto */
-  const buona = colpiti.size === DIFETTI.length && ko >= 5 && !nonMisurati.length;
+  /* sette mirate devono cadere: XYZ «Scartati», PLY, OBJ «Scartati», OBJ senza facce, OBJ tutto rotto, e dal 17/12
+     l'OBJ con la faccia oltre e quello di sole facce */
+  const buona = colpiti.size === DIFETTI.length && ko >= 7 && !nonMisurati.length;
   console.log(buona ? `✔ CONTROPROVA OK: col difetto rimesso il banco cade (${ko} prove)`
     : `✗ CONTROPROVA FALLITA: ${colpiti.size !== DIFETTI.length ? "un'iniezione non ha trovato il suo pezzo" : (nonMisurati.length ? "non ha misurato tutto" : "il banco non distingue")}`);
   process.exit(buona ? 0 : 3);

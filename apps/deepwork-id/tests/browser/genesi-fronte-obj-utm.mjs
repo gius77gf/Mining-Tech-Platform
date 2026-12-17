@@ -95,20 +95,28 @@ else {
     const rot = await importa("rotto.obj", fronte(0, 0, true));
     dice(/^✓ Fronte 3D reale importato/.test(rot.msg), "⛔ con un vertice rovinato su 533 il fronte si importa lo stesso (prima: «Mesh non valida o vuota»)", rot.msg);
     dice(/1 vertice del file senza tre coordinate che si leggano: \d+ facce che lo usano lasciate fuori/.test(rot.msg), "e la frase dice il vertice e le facce lasciate fuori", rot.msg);
+    /* ⏱️ 17/12 — una faccia che chiama un vertice che il file non ha: il fronte di 40 m veniva RIFIUTATO come «largo meno
+       di 1 metro: controlla le unità» (la scatola diventava NaN), cioè la colpa a chi ha esportato. */
+    const oltre = await importa("oltre.obj", fronte(0, 0) + "f 1 2 9999\n");
+    dice(/^✓ Fronte 3D reale importato/.test(oltre.msg) && /1 faccia chiama un vertice che il file non ha, o che scrive dopo di lei: resta fuori/.test(oltre.msg),
+      "⛔ con una faccia che chiama un vertice che il file non ha il fronte si importa, e la frase lo dice (prima: «largo meno di 1 metro»)", oltre.msg);
+    const senza = await importa("senza.obj", "f 1 2 3\nf 2 3 4\n");
+    dice(/^Mesh non valida: nessuna faccia da disegnare — ⚠️ 2 facce chiamano vertici che il file non ha/.test(senza.msg),
+      "⛔ un OBJ di sole facce si rifiuta dicendo perché, non «controlla le unità»", senza.msg);
   }
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 6;
+const ATTESE = 8;
 console.log(`\nRisultato fronte 3D UTM e rovinato in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* cadono: la cresta UTM e l'import col vertice rovinato. Le altezze stanno su Y, che nel file non è spostata: restano
      uguali anche col lettore grezzo — giusto, ed è per questo che la prova sulla cresta (Z, a 5 milioni) esiste */
-  const buona = colpiti.size === DIFETTI.length && ko === 2 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: con l'OBJ grezzo cadono la cresta UTM e il fronte col vertice rovinato ✔" : `✗ CONTROPROVA FALLITA: attesi 2 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  const buona = colpiti.size === DIFETTI.length && ko === 4 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: con l'OBJ grezzo cadono la cresta UTM, il fronte col vertice rovinato e i due con le facce senza vertice ✔" : `✗ CONTROPROVA FALLITA: attesi 4 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));

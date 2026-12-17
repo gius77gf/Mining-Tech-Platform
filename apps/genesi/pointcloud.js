@@ -524,6 +524,15 @@ export function nuvolaSenzaPunti(p) {
     + ' tre numeri X Y Z. Una nuvola in testo vuole le tre coordinate su ogni riga, separate da spazi, virgole o punto e virgola.';
 }
 export const OBJ_VUOTO = 'nel file OBJ non c’è nessuna superficie e nessun punto da mostrare: controlla di aver esportato il modello giusto.';
+/* ⛔ 17/12 — la frase sulle facce che chiamano un vertice che il file non ha (vedi `preShiftOBJ`): la dicono il visore
+   e la pagina di Genesi (il «Fronte 3D»), quindi sta qui, una volta. «o che scrive dopo»: il lettore di three legge i
+   vertici fino alla riga della faccia, e una faccia scritta prima dei suoi vertici per lui chiama il niente. */
+/* `esito` falso dentro un errore, dove «resta fuori» è già detto da «non resta nessuna faccia». */
+export function facceSenzaVerticeAParole(n, esito = true) {
+  if (!(n >= 1)) return '';
+  return n === 1 ? '1 faccia chiama un vertice che il file non ha, o che scrive dopo di lei' + (esito ? ': resta fuori' : '')
+    : gnum(n, 0) + ' facce chiamano vertici che il file non ha, o che scrive dopo di loro' + (esito ? ': restano fuori' : '');
+}
 export const MESH_VUOTA = 'nel modello non c’è nessuna superficie da mostrare: controlla di aver esportato il modello giusto.';
 /* ⏱️ 16/12 — una riga alla volta e i vertici in vettori compatti: prima ogni vertice era una lista a sé (un milione di
    piccole liste per una superficie da fotogrammetria) solo per sapere se il file ha facce. Su un OBJ da 78 MB (un
@@ -564,6 +573,22 @@ export function puntiOBJ(txt, maxpts = MAXPTS) {
    che nessuno usa più, e le facce (e le linee e i punti) che lo chiamano escono dal testo. Si contano tutt'e due:
    `verticiIlleggibili` e `facceTolte`. L'origine è il primo vertice che si LEGGE. Un file sano fa la strada di prima. */
 const _objElemento = (riga) => { const t = riga.trimStart(); return (t[0] === 'f' || t[0] === 'l' || t[0] === 'p') && (t[1] === ' ' || t[1] === '\t'); };
+/* il primo numero di ogni gruppo («7», «7/2», «7//3», «-1»): vale se cade fra i vertici scritti FIN LÌ (`nv`) */
+function _chiamaUnVerticeCheNonCe(txt, a, e, nv) {
+  let i = a; while (txt.charCodeAt(i) === 32 || txt.charCodeAt(i) === 9) i++;
+  i += 2;
+  while (i < e) {
+    let c = txt.charCodeAt(i);
+    if (c === 32 || c === 9 || c === 13) { i++; continue; }
+    let neg = false, k = 0, cifre = 0;
+    if (c === 45) { neg = true; i++; c = txt.charCodeAt(i); }
+    while (c >= 48 && c <= 57) { k = k * 10 + (c - 48); cifre++; i++; c = txt.charCodeAt(i); }
+    if (!cifre) return true;
+    if (neg ? nv - k + 1 < 1 : (k < 1 || k > nv)) return true;
+    while (i < e && c !== 32 && c !== 9 && c !== 13) { i++; c = txt.charCodeAt(i); }
+  }
+  return false;
+}
 export function preShiftOBJ(txt) {
   let ox = null, oy = 0, oz = 0;
   const vNum = (p) => [+p[1], +p[2], +p[3]];
@@ -572,10 +597,22 @@ export function preShiftOBJ(txt) {
     if (txt[a] === 'v' && txt[a + 1] === ' ') { let f = e; if (f < L && txt[f - 1] === '\r') f--; const c = vNum(txt.slice(a, f).trim().split(/\s+/)); if (c.every(Number.isFinite)) { [ox, oy, oz] = c; break; } }
     a = e + 1;
   }
-  if (ox == null) return { shifted: txt, off: { x: 0, y: 0, z: 0 }, verticiIlleggibili: 0, facceTolte: 0 };
-  const out = []; let dal = 0, nv = 0; const rotti = new Set();
+  /* ⏱️ 17/12 — senza nessun vertice che si legga non c'è niente da spostare, ma le facce vanno guardate lo stesso: prima
+     si usciva qui col testo intatto, e un OBJ fatto di sole facce (o di vertici tutti rovinati) si apriva come «Triangoli 1
+     · Dimensioni — × — × —». L'origine resta zero. */
+  if (ox == null) { ox = 0; oy = 0; oz = 0; }
+  const out = []; let dal = 0, nv = 0, facceSenzaVertice = 0; const rotti = new Set();
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
+    /* ⛔ 17/12 — UNA FACCIA CHE CHIAMA UN VERTICE CHE NEL FILE NON C'È: lo zero, un numero oltre i vertici scritti fin lì,
+       un negativo che va più indietro del primo. Il lettore di three lo legge come «indefinito», e la scatola del modello
+       diventa NaN come col vertice rovinato. Si guarda qui, nella passata che legge già ogni riga (un file sano non ne fa
+       una terza), e la riga esce subito. Si conta a parte da `facceTolte`: lì c'è un vertice da nominare, qui no. */
+    const c0 = txt.charCodeAt(a);
+    if (c0 !== 118 && c0 !== 35 && _objElemento(txt.slice(a, Math.min(e, a + 8))) && _chiamaUnVerticeCheNonCe(txt, a, e, nv)) {
+      if (a > dal) out.push(txt.slice(dal, a).replace(/\r\n/g, '\n'));
+      dal = e + 1; facceSenzaVertice++; a = e + 1; continue;
+    }
     if (txt[a] === 'v' && txt[a + 1] === ' ') {
       let f = e; if (f < L && txt[f - 1] === '\r') f--;
       const p = txt.slice(a, f).trim().split(/\s+/), c = vNum(p); nv++;
@@ -610,5 +647,5 @@ export function preShiftOBJ(txt) {
     if (da < shifted.length) pezzi.push(shifted.slice(da));
     shifted = pezzi.join('');
   }
-  return { shifted, off: { x: ox, y: oy, z: oz }, verticiIlleggibili: rotti.size, facceTolte };
+  return { shifted, off: { x: ox, y: oy, z: oz }, verticiIlleggibili: rotti.size, facceTolte, facceSenzaVertice };
 }

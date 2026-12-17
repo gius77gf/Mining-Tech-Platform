@@ -17573,8 +17573,14 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
         if (c === "(" || c === "[" || c === "{") d++; else if (c === ")" || c === "]" || c === "}") { d--; if (d === 0) return n; }
         else if (c === "," && d === 1) n++; }
       return null; };
-    { const VOC = /^[^']*(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat)/;
-      const chiamate = [...pag.matchAll(/toast\('([^']*)'/g)].filter((m) => VOC.test(m[1])).map((m) => [m[1], argomenti(pag, m.index + 5)]);
+    /* ⏱️ 17/12, notte — LA CATTURA SI FERMAVA AL PRIMO APOSTROFO SFUGGITO: `'([^']*)'` su «L\'angolo di rotazione non è un
+       numero leggibile» leggeva «L\», e la frase restava fuori dal controllo — col tono normale, mentre la sua gemella sul
+       fattore di scala aveva il tono d'errore. Ora la frase si legge intera, con gli apostrofi, e il vocabolario la guarda
+       tutta (prima `^[^']*` serviva solo a una cattura che gli apostrofi non li conteneva). */
+    { const VOC = /^(?:[^✓]*?)(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat|ha bloccato la finestra|Non riesco a leggere)/;
+      const frase = (s) => s.replace(/\\(.)/g, "$1");
+      const chiamate = [...pag.matchAll(/toast\('((?:[^'\\\n]|\\.)*)'/g)].map((m) => [frase(m[1]), m.index]).filter(([s]) => VOC.test(s)).map(([s, i]) => [s, argomenti(pag, i + 5)]);
+      ok(frase(("toast('L\\'angolo non è un numero'").match(/toast\('((?:[^'\\\n]|\\.)*)'/)[1]) === "L'angolo non è un numero", "la cattura legge la frase intera anche con un apostrofo sfuggito");
       ok(argomenti("toast('a'+(x, y), 'err')", 5) === 2 && argomenti("toast('a, b'+f(c, d))", 5) === 1, "il contatore di argomenti non si fa ingannare da virgole dentro stringhe e parentesi");
 
       const ECCEZIONI = ["Nessuna riconciliazione da esportare", "Nessun referto da esportare"];   // 17/12: il catch del «Fronte 3D» ha preso il tono insieme al suo banco
