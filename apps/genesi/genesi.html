@@ -8198,7 +8198,8 @@ function incollaColonnaForo(cella, testo){
   if(es.motivo==='borraggio-oltre-il-foro'){ toast('Riga '+(es.riga+1)+' di quelle incollate: '+_borraggioTroppoLungo([es.foro], es.corti)+' Non è cambiato niente.','err'); return true; }
   if(es.motivo){ toast('Riga '+(es.riga+1)+' di quelle incollate: '+L.nome+' fuori dai limiti. Non è cambiato niente.','err'); return true; }
   if(!es.toccati){ toast(_chiFori(indici.slice(0, es.applicati))+': '+nome+' già così'
-    +(avanzati ? ' — '+avanzati+' '+plurale(avanzati,'riga resta','righe restano')+' fuori: non ci sono altri fori sotto' : '')); return true; }
+    +(avanzati ? ' — '+avanzati+' '+plurale(avanzati,'riga resta','righe restano')+' fuori: non ci sono altri fori sotto' : ''),
+    avanzati ? 'err' : undefined); return true; }   /* come la conferma qui sotto: righe rimaste fuori = colore d'avviso */
   d2PushUndo(); D2.holes=es.fori;
   computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo(); tabellaForiDaRifare();
   const usati=indici.slice(0, es.applicati), cap=capienzaD2().nonEntra.filter(q=>usati.includes(q.i));

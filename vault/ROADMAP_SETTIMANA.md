@@ -5243,6 +5243,9 @@
   Adesso nomina i fori con `_chiFori` (la stessa funzione della conferma: «Foro 24», «3 fori») e dice la riga avanzata
   come la conferma. Caso nuovo in `genesi-tabella-incolla` (8 prove, controprova 6 KO); con la sola frase vecchia
   rimessa in una copia separata il caso cade. Nessun altro plurale senza guardia nelle quattro pagine di Genesi.
+  *(17/12, dopo)* E quando delle righe restano fuori, quel messaggio prende il colore d'avviso, come la conferma
+  normale nello stesso caso. La prova (`toast.err` nel banco) è pronta ma entra dopo che il giro 35 avrà passato
+  `genesi-tabella-incolla`: il giro serve il prodotto di prima, e una domanda nuova lo accuserebbe di una cosa già curata.
 - [x] **Genesi — `giro-genesi-32` letto: 354 a posto, 0 da guardare** *(17/12)*
   Attesta `58689dc3` (rilanciato dopo il riavvio del contenitore), 2h27, arrivato in fondo; nessuna riga «non ho
   guardato», nessun KO. È la prima misura completa del Progetto 2D allargato, del banco delle righe scartate nel
