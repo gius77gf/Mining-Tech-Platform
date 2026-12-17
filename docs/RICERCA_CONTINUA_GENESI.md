@@ -6903,3 +6903,33 @@ nessuna soglia legata alla spalla.
 
 **Che cosa NON entra in roadmap di iniziativa**: profondità e assetto aspettano un file vero; tolleranza sullo scarto
 e proposta di carica sono scelte (soglia, metodo); la vista è estetica. Restano qui come candidati, con le fonti.
+
+## 17/12 — Un campo che vale solo con un interruttore acceso (per la decisione 108)
+
+**Il mondo** (ricerca in background, solo sul mondo, con le fonti e la marcatura: `research_notes/Campi che dipendono
+da un interruttore/mondo.md`). Rilette alla fonte da chi ha il codice due righe portanti, **confermate**: Appian (SAIL
+Design System) dice di **nascondere** i campi che servono solo dopo una scelta — «hide those fields until the "Expire
+passwords" checkbox is checked» — e di **disabilitare** quelli di un flusso a passi; la guida Win32 di Microsoft dice di
+**disabilitare** i controlli annidati sotto una casella («disable these subordinate controls until the high-level option
+is selected») e di non farli comparire dinamicamente perché «screen readers cannot detect such events». Precisazione
+alla ricerca: Microsoft parla dei **lettori di schermo**, non dell'utente che non se ne accorge; e la sua guida è
+dichiarata scritta per Windows 7 e non aggiornata. Le guide si dividono: le applicazioni e i sistemi aziendali (Nielsen,
+IBM Carbon, Windows) tendono al grigio col perché, i moduli dei siti pubblici (GOV.UK, VA) al nascondere.
+
+**Il delta, partendo dal meccanismo** (chi decide se il valore conta? il modulo — con una carica sola `dDeckStem` non
+entra nei conti, col pre-taglio spento spaziatura e carica lineare nemmeno, col foro asciutto la colonna d'acqua
+nemmeno; chi lo mostra? `.dc-f` del pannello, sempre scrivibile):
+- in Genesi i tre interruttori sono **tendine** (cariche per foro 1/2/3, presplit Sì/No, condizione Asciutto/Bagnato),
+  non caselle: il caso di Windows (caselle annidate) e quello di Appian (una casella che apre un campo) ci somigliano,
+  ma nessuno dei due è il nostro alla lettera [dedotto];
+- se si sceglie la strada **(a)** della decisione (grigio col perché), le fonti aggiungono due condizioni che la riga
+  della decisione non diceva: il perché va scritto **fuori** dal campo, in testo normale, e il campo non va disabilitato
+  nel modo nativo del browser, che lo toglie dal Tab e quindi toglie anche il perché a chi usa la tastiera (`aria-disabled`
+  con il blocco fatto a mano) — e il testo di un campo disabilitato è **esentato** dal contrasto minimo, cioè al sole si
+  legge peggio [letto: W3C ARIA, MDN, WCAG; il sole è dedotto];
+- una quarta strada che la decisione non elencava, da Windows: **scrivere nel campo accende da sé l'interruttore**. Per
+  «bagnato» e «presplit» (due stati) avrebbe senso; per il numero di cariche no (quante?) [dedotto].
+- i programmi di volata (BlastLogic, DataBlast, SHOTPlus) sembrano evitare il problema a monte — il parametro nasce
+  insieme al deck o alla serie «bagnato» — ma nessun manuale pubblico dice come appare a schermo [seconda mano / dedotto].
+
+**Nessuna modifica al prodotto**: è la decisione 108, del fondatore. Aggiunta alla sua riga solo la nota sulle fonti.

@@ -5094,6 +5094,13 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — la decisione 108 (campi che valgono solo con un interruttore acceso) ha le sue fonti** *(17/12)*
+  Ricerca in background solo sul mondo (`research_notes/Campi che dipendono da un interruttore/mondo.md`); rilette alla
+  fonte le due righe portanti (Appian: nascondere; Microsoft Win32: disabilitare i controlli annidati) — confermate, con
+  una precisazione. Delta dal meccanismo in `docs/RICERCA_CONTINUA_GENESI.md` (sezione del 17/12): le guide si dividono;
+  la strada consigliata (a) regge a due condizioni che la decisione non diceva (il perché fuori dal campo, il campo che
+  resta raggiungibile col Tab), e c'è una quarta strada (scrivere nel campo accende l'interruttore). Nota aggiunta alla
+  riga 108. Nessuna modifica al prodotto.
 - [x] **Genesi — Esc non chiudeva la guida «?» del 3D** *(17/12)*
   Le finestre si chiudono con Esc dal 10/12; la guida no, perché è un riquadro e non una finestra (e giustamente non
   trattiene il Tab). Ma un riquadro che si apre col tasto si chiude con Esc: adesso lo fa, solo se nessuna finestra
