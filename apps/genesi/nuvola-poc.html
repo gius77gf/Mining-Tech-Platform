@@ -115,7 +115,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
 import { leggiNuvola } from './nuvola-lettore.js';
-import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio } from './pointcloud.js';
+import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -250,7 +250,7 @@ async function loadFile(f){
          pagina non resta ferma per secondi; se il lavoratore non parte si legge qui, con le stesse funzioni. */
       const p = await leggiFuoriPagina(f.name, buf);
       if(superata()) return;
-      if(!p||!p.count) throw new Error('nessun punto letto');
+      if(!p||!p.count) throw new Error(nuvolaSenzaPunti(p));   // 17/12: dice perché, e come dev'essere una riga
       placeCloud(p, f.name); }
   }catch(err){ if(superata()) return; $('info').textContent=''; $('err').textContent='Errore: '+err.message; }
 }

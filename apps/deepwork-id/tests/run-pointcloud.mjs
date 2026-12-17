@@ -678,7 +678,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   const pb = pc.parsePLY(bb);
   eq([pb.count, pb.illeggibili, pb.pos, pb.col], [2, 1, [1, 2, 3, 7, 8, 9], [1, 0, 0, 0, 0, 1]], "PLY binario: il vertice NaN esce col SUO colore, e i colori degli altri restano ai loro punti");
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
-  ok(/senza un vertice con coordinate che si leggano \(2 letti/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
+  ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, [^;]*p\.illeggibili\);/.test(pag) && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
@@ -721,6 +721,32 @@ test("⛔ 16/12 — un LAS troncato o con l'intestazione rovinata si rifiuta con
   ok(/coordinate Y non è un numero valido/.test(err(conScala(139, NaN))), "scala Y non numerica: rifiutata");
   ok(/coordinate Z non è un numero valido/.test(err(conScala(171, Infinity))), "spostamento Z infinito: rifiutato");
   eq(err(conScala(131, -0.01)), "", "una scala negativa è strana ma lecita (specchia l'asse): non si rifiuta");
+});
+
+test("⛔ 17/12 — un file da cui non esce nessun punto dice PERCHÉ e che cosa fare, in ogni formato", () => {
+  /* Prima: «Errore: nessun punto letto» per un file vuoto e per un CSV a due colonne allo stesso modo, e dal lettore
+     PLY/LAS frasi da programmatore («PLY senza vertici», «LAS senza firma LASF», «LAS: record punto troppo corto»). */
+  const vuoto = pc.parseXYZ(""), soloTesta = pc.parseXYZ("X Y Z\n"), due = pc.parseXYZ("1,2\n3,4\n"), una = pc.parseXYZ("ciao\n");
+  ok(/è vuoto, o ha solo l’intestazione/.test(pc.nuvolaSenzaPunti(vuoto)) && pc.nuvolaSenzaPunti(soloTesta) === pc.nuvolaSenzaPunti(vuoto),
+    "vuoto e sola intestazione: «è vuoto, o ha solo l’intestazione» — " + pc.nuvolaSenzaPunti(vuoto));
+  ok(/nessuna delle 2 righe scritte ha tre numeri X Y Z/.test(pc.nuvolaSenzaPunti(due)) && /spazi, virgole o punto e virgola/.test(pc.nuvolaSenzaPunti(due)),
+    "due righe da due colonne: le conta e dice com'è fatta una riga — " + pc.nuvolaSenzaPunti(due));
+  ok(/l’unica riga scritta non ha tre numeri/.test(pc.nuvolaSenzaPunti(una)) && !/1 righe/.test(pc.nuvolaSenzaPunti(una)), "una riga sola: al singolare");
+  ok(/è vuoto/.test(pc.nuvolaSenzaPunti(null)), "senza risultato del lettore: la forma prudente, non un errore");
+  const enc = (s) => new TextEncoder().encode(s).buffer, err = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+  const H = "ply\nformat ascii 1.0\n";
+  const frasi = [
+    err(() => pc.parsePLY(enc(H + "element vertex 1\nproperty float x\n"))),
+    err(() => pc.parsePLY(enc(H + "element vertex 0\nend_header\n"))),
+    err(() => pc.parsePLY(enc(H + "element vertex 1\nproperty float x\nproperty float y\nend_header\n1 2\n"))),
+    err(() => pc.parsePLY(enc(H + "element vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\nnan 1 1\n"))),
+    err(() => pc.parseLAS(new ArrayBuffer(300))),
+  ];
+  ok(frasi.every((f) => f && /^(il file|nel file)/.test(f) && /riesport|rovinato|cambiata/.test(f) && !/PLY senza|LAS senza|LAS:/.test(f)),
+    "PLY senza intestazione, senza vertici, senza «z», con l'unico punto vuoto, e un non-LAS: frasi dette a chi usa l'app, col rimedio — " + frasi.join(" | "));
+  ok(/coordinata «z»/.test(frasi[2]) && /l’unico punto non ha coordinate/.test(frasi[3]), "e dicono QUALE coordinata manca, e il singolare");
+  const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/throw new Error\(nuvolaSenzaPunti\(p\)\)/.test(pag) && !/'nessun punto letto'/.test(pag), "e il visore usa la frase del modulo");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

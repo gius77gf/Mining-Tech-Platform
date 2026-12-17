@@ -166,7 +166,7 @@ const _plySz = (t) => { if (!(t in PLY_SZ)) throw new Error('PLY con un tipo di 
 export function parsePLY(buf, maxpts = MAXPTS) {
   const bytes = new Uint8Array(buf); let hdrEnd = -1; const tok = 'end_header';
   for (let i = 0; i < bytes.length - tok.length; i++) { let ok = true; for (let j = 0; j < tok.length; j++) { if (bytes[i + j] !== tok.charCodeAt(j)) { ok = false; break; } } if (ok) { hdrEnd = i + tok.length; break; } }
-  if (hdrEnd < 0) throw new Error('PLY senza header');
+  if (hdrEnd < 0) throw new Error('il file PLY non ha l’intestazione (manca «end_header»): è rovinato, o non è un PLY. Riesportalo dal programma del rilievo.');
   while (hdrEnd < bytes.length && bytes[hdrEnd] !== 10) hdrEnd++; hdrEnd++;
   const lines = new TextDecoder().decode(bytes.subarray(0, hdrEnd)).split(/\r?\n/);
   let format = 'ascii', cur = null; const elementi = [];
@@ -178,10 +178,10 @@ export function parsePLY(buf, maxpts = MAXPTS) {
   }
   const iv = elementi.findIndex((e) => e.nome === 'vertex');
   const vcount = iv >= 0 ? elementi[iv].n : 0;
-  if (!vcount) throw new Error('PLY senza vertici');
+  if (!vcount) throw new Error('il file PLY non dichiara nessun punto (nell’intestazione i vertici sono zero): riesporta la nuvola dal programma del rilievo.');
   const props = elementi[iv].props, prima = elementi.slice(0, iv);
   const idx = {}; props.forEach((p, i) => { if (p.name) idx[p.name] = i; });
-  for (const n of ['x', 'y', 'z']) if (!(n in idx)) throw new Error('PLY senza coordinata ' + n);
+  for (const n of ['x', 'y', 'z']) if (!(n in idx)) throw new Error('nel file PLY i punti non hanno la coordinata «' + n + '»: riesportalo con le coordinate x, y, z dei vertici.');
   const hasCol = ('red' in idx) && ('green' in idx) && ('blue' in idx);
   const troncato = (letti) => new Error('PLY troncato: l\'intestazione dichiara ' + vcount + ' punti, nel file ce ne sono ' + letti);
   const step = Math.max(1, Math.ceil(vcount / maxpts)); const pos = [], col = [];
@@ -239,7 +239,7 @@ export function parsePLY(buf, maxpts = MAXPTS) {
     if (tetti.some((t) => !t)) { let m = 0; for (let i = 0; i < col.length; i++) if (!tetti[i % 3] && col[i] > m) m = col[i]; mobile = m > 1 ? 255 : 1; }
     for (let i = 0; i < col.length; i++) col[i] = col[i] / (tetti[i % 3] || mobile);
   }
-  if (!pos.length && illeggibili) throw new Error('PLY senza un vertice con coordinate che si leggano (' + illeggibili + ' letti, tutti vuoti o rovinati)');
+  if (!pos.length && illeggibili) throw new Error('nel file PLY ' + (illeggibili === 1 ? 'l’unico punto non ha coordinate che si leggano (è vuoto o rovinato)' : 'nessuno dei ' + gnum(illeggibili, 0) + ' punti ha coordinate che si leggano (sono tutti vuoti o rovinati)') + ': riesportalo dal programma del rilievo.');
   return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili };
 }
 
@@ -256,7 +256,7 @@ const LAS_RGB_OFF = { 2: 20, 3: 28, 5: 28, 7: 30, 8: 30, 10: 30 };  // offset RG
 export function parseLAS(buf, maxpts = MAXPTS) {
   const dv = new DataView(buf);
   if (buf.byteLength < 227 || dv.getUint8(0) !== 76 || dv.getUint8(1) !== 65 || dv.getUint8(2) !== 83 || dv.getUint8(3) !== 70)
-    throw new Error('LAS senza firma LASF');
+    throw new Error('il file non è un LAS (non comincia con «LASF»): è rovinato, o è un altro formato con l’estensione cambiata.');
   const verMinor = dv.getUint8(25);
   const ptOffset = dv.getUint32(96, true);
   let ptFormat = dv.getUint8(104);
@@ -271,8 +271,8 @@ export function parseLAS(buf, maxpts = MAXPTS) {
   const recLen = dv.getUint16(105, true);
   let count = dv.getUint32(107, true);
   if (!count && verMinor >= 4 && buf.byteLength >= 255) count = Number(dv.getBigUint64(247, true));
-  if (!count) throw new Error('LAS senza punti');
-  if (recLen < 12) throw new Error('LAS: record punto troppo corto');
+  if (!count) throw new Error('il file LAS non contiene nessun punto: riesporta la nuvola dal programma del rilievo.');
+  if (recLen < 12) throw new Error('il file LAS ha l’intestazione rovinata (ogni punto dichiara meno di 12 byte): riesportalo dal programma del rilievo.');
   const sx = dv.getFloat64(131, true), sy = dv.getFloat64(139, true), sz = dv.getFloat64(147, true);
   const ox = dv.getFloat64(155, true), oy = dv.getFloat64(163, true), oz = dv.getFloat64(171, true);
   /* ⛔ 16/12 — L'INTESTAZIONE ROVINATA E IL FILE TRONCATO, come per il PLY (27/11). Misurato con un LAS da 60.000 punti
@@ -489,6 +489,17 @@ export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro 
    «Dimensioni 0,0 × 0,0 × 0,0», ed entravano nella Home come rilievi. Questa lettura dice quante facce ci sono e, se
    non ce n'è nessuna, dà i vertici come una nuvola (col colore, se la riga lo porta: «v x y z r g b»), così il visore
    la mostra e la misura come le altre. Le coordinate si leggono in doppia precisione: il centraggio è di chi disegna. */
+/* ⏱️ 17/12 — «NESSUN PUNTO LETTO» NON DICEVA PERCHÉ. Era la sola frase del visore senza il «che cosa fare», e copriva
+   due casi diversi: il file vuoto (o con la sola intestazione) e il file con righe che non sono punti — un CSV con due
+   colonne, un testo qualunque con l'estensione sbagliata. Il lettore le righe rovinate le conta già (`illeggibili`):
+   qui si dice quante sono e come deve essere fatta una riga. Lo stesso giorno le frasi del lettore PLY e LAS («PLY
+   senza vertici», «LAS senza firma LASF») sono diventate frasi dette a chi usa l'app, con il rimedio. */
+export function nuvolaSenzaPunti(p) {
+  const n = (p && p.illeggibili) || 0;
+  if (!n) return 'nel file non c’è nessun punto da mostrare (è vuoto, o ha solo l’intestazione): controlla di aver esportato il rilievo giusto.';
+  return 'nel file non c’è nessun punto: ' + (n === 1 ? 'l’unica riga scritta non ha' : 'nessuna delle ' + gnum(n, 0) + ' righe scritte ha')
+    + ' tre numeri X Y Z. Una nuvola in testo vuole le tre coordinate su ogni riga, separate da spazi, virgole o punto e virgola.';
+}
 export const OBJ_VUOTO = 'nel file OBJ non c’è nessuna superficie e nessun punto da mostrare: controlla di aver esportato il modello giusto.';
 export const MESH_VUOTA = 'nel modello non c’è nessuna superficie da mostrare: controlla di aver esportato il modello giusto.';
 /* ⏱️ 16/12 — una riga alla volta e i vertici in vettori compatti: prima ogni vertice era una lista a sé (un milione di
