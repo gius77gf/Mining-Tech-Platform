@@ -311,6 +311,22 @@ perché un foro senza valori suoi continua a usare quelli del progetto.
      laterale, nessun errore di pagina, i campi della pianta allineati anche dove l'etichetta va a capo; la Home con 30 rilievi e con 50 volate, la finestra per Sentinella a 390 px, il consuntivo di
      Campo riletto in Genesi, i nomi dei file che escono (tranne il «_0ms» del composito, corretto).
 
+9. **Seconde passate del 17/12** — i file sbagliati, uno per ogni ingresso, e le frasi che tornano indietro:
+     · la formula di McKenzie sulla gittata riletta alla fonte (slide 2018): costante, esponenti e unità come Genesi;
+       la Swebrec invece passa x50 in cm a una formula scritta per i mm → decisione 67;
+     · il visore dei rilievi: «nessun punto letto», «PLY senza coordinata x», «LAS senza firma LASF», il messaggio
+       inglese di three.js per un GLB rovinato, «il calcolo si è fermato su un errore» sul volume → frasi che dicono
+       perché e che cosa fare (`nuvolaSenzaPunti`, `MODELLO_ROVINATO`, `_troncato`, `daDire` in `volumeCumulo`); la
+       frase «PLY con facce: caricalo come OBJ» era FALSA (un PLY con le facce si legge); misurati 1.600 file rovinati a
+       caso: nessun errore in inglese arriva più a schermo;
+     · il «Fronte 3D», l'import XML e i salvataggi nell'organizzazione: mai più il testo inglese del caricatore o di
+       Firestore (la regola condivisa `motivoDatiNonSalvati`); ogni messaggio di rifiuto col tono d'errore (prova su 15);
+     · la Home: «8 lavorazioni» sopra sei righe → tutte; col telefono girato la prima scheda in vista (marchio più piccolo,
+       stesso disegno);
+     · i 219 documenti di Genesi composti e letti a occhio: puliti.
+     Due scelte scritte come decisioni invece che fatte: il visore che si chiama ancora «prova» (110) e la misura dalla
+     foto automatica-con-correzione come WipFrag e Split (111).
+
 ### Due righe di questo documento e della matrice che erano troppo generose
 - «Export IREDES-like … già presente»: il file esiste, ma ha un formato
   privato che rilegge solo Genesi. Non è interoperabilità con le
