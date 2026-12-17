@@ -17570,6 +17570,12 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/if\(!_ricCampo\.foriReg && \(_ricCampo\.realiIlleggibili\|\|\[\]\)\.length\)\{\s*toast\('File letto \('\+_ricPlur\(_ricCampo\.foriTot,'foro','fori'\)\+'\), ma la carica reale è scritta in un modo che non si legge come chili \(per esempio «'\+_ricCampo\.esempioIlleggibile\+'»\)'\);\s*return;/.test(pag), "e il messaggio dopo l'import non dice «nessuna carica reale è registrata» quando c'è ma non si legge");
   });
+  test("Genesi · la pastiglia della qualità grafica nel 3D dice di che cosa parla, non solo «Piena» (17/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const chip = (pag.match(/<span class="chip" id="qchip"[^>]*>[\s\S]*?<\/span>/) || [""])[0];
+    ok(/>Grafica <b id="qlab">Piena<\/b><\/span>$/.test(chip), "l'etichetta «Grafica» sta FUORI da #qlab (i banchi leggono #qlab alla lettera) — " + chip.slice(-60));
+    ok(/title="[^"]*abbassa da sola[^"]*"/.test(chip), "e il suggerimento dice che la qualità scende da sola");
+  });
   test("⛔ Genesi · fraseCampiXmlIlleggibili: un campo del piano XML scritto ma illeggibile si dice, col valore che resta (16/12)", () => {
     const f = genesi.fraseCampiXmlIlleggibili;
     eq(f([{ nome: "la spalla", testo: "abc", usato: 3.25, u: "m", d: 2 }]), ["la spalla del file («abc») non si legge: resta 3,25\u00a0m"], "testo illeggibile: la frase col valore che resta");

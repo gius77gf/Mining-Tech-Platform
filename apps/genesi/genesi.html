@@ -1515,7 +1515,9 @@ body.scr-sim #tl{bottom:80px}
 <div class="hud" id="topright">
   <button class="btn sm" id="btnHelp" title="Guida rapida ai controlli" aria-label="Guida rapida ai controlli">?</button>
   <button class="btn sm" id="btnParams" title="Mostra o nascondi i parametri della volata" aria-label="Parametri della volata">⚙<span class="lbl-par"> Parametri</span></button>
-  <span class="chip" id="qchip" title="Qualità grafica"><b id="qlab">Piena</b></span>
+  <!-- 17/12: la pastiglia diceva solo «Piena», e sul telefono il suggerimento non si vede: senza etichetta non si capiva
+       di che cosa. Lo stile .chip era già fatto per «etichetta grigia + valore in grassetto»; il valore resta in #qlab. -->
+  <span class="chip" id="qchip" title="Qualità grafica della scena 3D: Genesi la abbassa da sola (Piena → Media → Base) se la scena va a scatti">Grafica <b id="qlab">Piena</b></span>
   <button class="btn sm" id="btnFronte3D" title="Importa il fronte 3D reale (mesh GLB/OBJ dalla ricostruzione fotogrammetrica)">Fronte 3D</button>
   <button class="btn sm" id="btnImport" title="Importa file .volata.json">Importa</button>
   <button class="btn sm" id="btnExport" title="Esporta .volata.json">Esporta</button>
