@@ -5094,6 +5094,11 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — a 320 px la guida «?» del 3D stava a 4 px dal bordo sinistro e a 16 dal destro** *(17/12)*
+  Larga 300 px e agganciata a destra, sotto i 340 px non stava più centrata e quasi toccava il bordo. Adesso, sotto i
+  340 px, sta fra due margini uguali di 12 px (misurato: 12 → 308 su 320). `genesi-guida-rapida` resta 13/13. Nello
+  stesso giro guardate a 320 px, senza difetti: la tabella della riconciliazione, il fondo del pannello del visore
+  della nuvola e la scheda di un foro.
 - [x] **Genesi — «Forma cumulo · sovra-throw»: l'unica parola inglese della scala, ora «troppo disteso»** *(17/12)*
   La riga della scheda dice com'è il cumulo dal ritardo fra le file per metro: serrato/compatto, intermedio, ben
   disteso, al limite — e oltre i 16 ms/m «sovra-throw». Adesso «troppo disteso», parallelo a «ben disteso» (anche nella

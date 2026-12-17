@@ -512,6 +512,9 @@ body:not(.scr-sim) #view,body:not(.scr-sim) #cams,body:not(.scr-sim) #params,bod
    coperti, `elementFromPoint` al centro del bottone dava la barra. Qui la guida si ferma 10 px sopra la barra e
    scorre dentro di sé; dove ci sta (430×900, 1366×860) non cambia niente. */
 #helpcard{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain}
+/* ⏱️ 17/12 — sotto i 340 px la guida (larga 300, agganciata a destra a 16 px) restava a 4 px dal bordo sinistro: la si
+   stringe fra due margini uguali. Lo stile in linea vince sul foglio, da qui gli !important. */
+@media(max-width:340px){ #helpcard{left:12px!important;right:12px!important;width:auto!important} }
 @media(pointer:coarse){ #helpcard .h-mouse{display:none} #helpcard .h-tocco{display:inline} }
 @media(pointer:coarse){ #fotoModal .h-mouse{display:none} }   /* i tasti della finestra della foto: col dito non servono */
 body.scr-sim #tl{bottom:80px}
