@@ -17549,7 +17549,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/function fronteDaOBJ\(txt\)\{ const s=preShiftOBJ\(String\(txt\|\|''\)\); return \{ gruppo:new OBJLoader\(\)\.parse\(s\.shifted\)/.test(pag), "il testo arriva al lettore di three già spostato in doppia precisione");
     eq((pag.match(/new OBJLoader\(\)\.parse\(/g) || []).length, 1, "e non resta nessun'altra strada che dia l'OBJ grezzo al lettore (il bottone e il gancio di prova passano da fronteDaOBJ)");
     ok(/if\(ext==='obj'\)\{ const s=fronteDaOBJ\(reader\.result\); loadFrontMeshObject\(s\.gruppo, s\); \}/.test(pag), "il bottone «Fronte 3D» passa di lì");
-    ok(/sulla geometria vera'\) \+ _notaScarti\);/.test(pag) && /fuori da 5–20 m e portate al limite[^;]*\+_notaScarti\); return; \}/.test(pag), "e la frase d'esito dice i vertici rovinati, anche quando avvisa delle quote al limite");
+    ok(/sulla geometria vera'\) \+ _notaScarti\);/.test(pag) && /fuori da 5–20 m e portate al limite[^;]*\+_notaScarti, 'warn'\); return; \}/.test(pag), "e la frase d'esito dice i vertici rovinati, anche quando avvisa delle quote al limite");
   });
   test("⛔ Genesi · consuntivo da Campo: una carica reale SCRITTA ma illeggibile non è una carica NON registrata (16/12)", () => {
     /* «25 kg», un negativo: diventavano null come la cella vuota, e su un file scritto tutto così la pagina diceva
@@ -50361,6 +50361,13 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     ok(pag.includes("dal punto segnato ('+cifreFedeli(D2.errColl,1)+' m)") && pag.includes("asse ('+cifreFedeli(D2.dev,1)+'% della lunghezza)")
       && pag.includes("contro '+cifreFedeli(S.Bnom,1)+' m di progetto"), "la riga della precisione di perforazione ripete errore al colletto, deviazione e spalla di progetto con le loro cifre");
     ok(pag.includes("contro un burden di progetto di '+cifreFedeli(_Bprog,1)+' m"), "e la riga del burden vero dice la spalla di progetto con le sue cifre (3,25, non 3,3)");
+  });
+  test("⛔ Genesi · un messaggio che porta avvisi «⚠» prende l'ambra, come «Scarica tutto» con collezioni mancanti (17/12)", () => {
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    ok(/if\(_illeggibili\.length\|\|_stretti\.length\)\{ const _t=\$\('toast'\); if\(_t\) _t\.classList\.add\('warn'\); \}/.test(pag),
+      "l'import della volata con valori illeggibili o fuori limite");
+    ok(pag.includes("_avvisi.join(' ⚠️ '):''), _avvisi.length?'warn':undefined);"), "la volata salvata riaperta con avvisi");
+    ok(pag.includes("esportalo con Y in alto'+_notaScarti, 'warn'); return; }"), "il «Fronte 3D» con le quote portate al limite");
   });
   test("⛔ Genesi · esitoSchedaAParole: il pallino di ogni riga della scheda ha un nome, con le parole della sintesi (16/12)", () => {
     eq(["sv-ok", "sv-warn", "sv-bad", "sv-info"].map(genesi.esitoSchedaAParole), ["nella fascia consigliata", "da guardare", "fuori fascia", "solo un'informazione"]);

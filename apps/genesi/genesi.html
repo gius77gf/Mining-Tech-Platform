@@ -4751,6 +4751,9 @@ $('fileIn').onchange = async e=>{
       /* 15/12 — lo spazio fra numero e unità non si spezza: sul telefono «uso 8» restava in fondo a una riga e «m» andava sotto */
       .map(([n,v,u,un,d])=>{ const sp=un==='°'?'':'\u00a0'; return n+' del file ('+gnum(v,d)+sp+un+') è fuori dai limiti: uso '+gnum(u,d)+sp+un; });
     toast('✓ Volata importata: '+_ricPlur(fori.length,'foro','fori')+(P.profilo.length?' · fronte sagomato':'')+(j.schemaV?' (schema v'+j.schemaV+')':'')+(_scena.nota?' — '+_scena.nota:'')+(_passo.fuori?' — ⚠️ il passo fra i fori del file ('+gnum(_passo.letto,1)+' ms) non è fra quelli della scena (17, 25, 42, 65 ms): uso '+_passo.passo+' ms':'')+(_senzaRit?' — '+_ricPlur(_senzaRit,'foro','fori')+' della fila '+(_senzaRit===1?'non ha':'non hanno')+' un ritardo che si legga: '+(_verso?'passo e verso vengono dagli altri':'il verso di sparo resta quello di prima'):'')+((_ordine.senzaPosizione&&P.foriH)?' — '+_ricPlur(_ordine.senzaPosizione,'foro','fori')+' della fila '+(_ordine.senzaPosizione===1?'non ha':'non hanno')+' una posizione (x) che si legga: le profondità restano nell\'ordine del file':'')+(_senza?' — '+_senza+((_dKg.fonte==='media'||_dProf.fonte==='media')?': la media è sui fori che il dato ce l\'hanno':''):'')+(_diversi?' — '+_diversi:'')+(_profilo.scartati?' — ⚠️ '+(_profilo.punti.length?_ricPlur(_profilo.scartati,'punto','punti')+' del profilo del fronte '+(_profilo.scartati===1?'non si legge: lasciato fuori':'non si leggono: lasciati fuori'):'il profilo del fronte del file non si legge ('+_ricPlur(_profilo.scartati,'punto','punti')+'): il fronte resta dritto'):'')+(_illeggibili.length?' — ⚠️ '+_illeggibili.join('; '):'')+(_stretti.length?' — ⚠️ '+_stretti.join('; '):''));
+    /* 17/12: con avvisi, l'ambra di «Scarica tutto». Il tipo si mette DOPO la chiamata e non come suo secondo argomento:
+       la fine della riga qui sopra è l'ancora di una controprova (genesi-import-fuori-limite), e resta intatta. */
+    if(_illeggibili.length||_stretti.length){ const _t=$('toast'); if(_t) _t.classList.add('warn'); }
   }catch(err){ if(!(err&&err.nostro)) console.warn('import volata:', err); toast('Import fallito: '+(err&&err.nostro ? err.message : 'il file non ha la forma di una volata di Genesi')); }
   e.target.value='';
 };
@@ -4821,7 +4824,7 @@ function loadFrontMeshObject(obj, scarti){
        diceva «12 fori sulla geometria vera» mentre la scena ne disegnava 24. */
     const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;
     if(_forzate>0){ toast('⚠ Fronte 3D importato, ma '+(_forzate===n ? (n===1?"l'unica quota d'altezza è":'tutte le '+n+" quote d'altezza sono") : _forzate+' quote d\'altezza su '+n+' sono')
-      +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'+_notaScarti); return; }
+      +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'+_notaScarti, 'warn'); return; }
     toast((_nProg>0
       ? '✓ Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
       : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera') + _notaScarti);
@@ -6653,7 +6656,7 @@ if($('hgVolate')) $('hgVolate').addEventListener('click',async e=>{
       _fd&&_fd.scartati&&(_ricPlur(_fd.scartati,'foro salvato non si legge','fori salvati non si leggono')+(_fd.fori.length?' e resta fuori dal progetto riaperto':': la maglia è stata rigenerata dai parametri')),
       /* F1 (26/11): un valore proprio di un foro (carica, profondità, borraggio) scritto nel file e illeggibile non diventa in silenzio quello del progetto: si dice */
       _fd&&_fd.valoriScartati&&(_ricPlur(_fd.valoriScartati,'valore proprio di un foro non si legge e torna quello del progetto','valori propri dei fori non si leggono e tornano quelli del progetto'))].filter(Boolean);
-    toast('✓ «'+arr[i].nome+'» aperta nel 2D'+(_avvisi.length?' — ⚠️ '+_avvisi.join(' ⚠️ '):''));
+    toast('✓ «'+arr[i].nome+'» aperta nel 2D'+(_avvisi.length?' — ⚠️ '+_avvisi.join(' ⚠️ '):''), _avvisi.length?'warn':undefined);
     setScreen('design');
   }
 });
