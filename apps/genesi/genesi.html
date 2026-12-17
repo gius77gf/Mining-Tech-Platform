@@ -1843,7 +1843,7 @@ import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportV
 import { dataISOEsiste } from '../../shared/deepwork-id-client/dw-shell.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { preShiftOBJ, gltfNonLeggibile } from './pointcloud.js';
+import { preShiftOBJ, gltfNonLeggibile, MESH_VUOTA } from './pointcloud.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -4807,7 +4807,12 @@ function loadFrontMeshObject(obj, scarti){
     obj.updateMatrixWorld(true);
     box = new THREE.Box3().setFromObject(obj);
     const W = box.max.x - box.min.x;
-    if(!(W>1)){ toast(_nv && _nf ? 'Mesh non valida: tolte le facce che usano vertici rovinati, non resta un fronte'+_notaScarti : 'Mesh non valida o vuota'); return; }
+    /* ⏱️ 17/12 — «Mesh non valida o vuota» per tre casi diversi, senza tono d'errore: un OBJ vuoto, un OBJ di soli vertici
+       (una NUVOLA salvata in OBJ) e un modello piccolissimo. Il visore li distingue già (`MESH_VUOTA` nel modulo): qui lo stesso. */
+    let _tri=0; obj.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.attributes.position) _tri+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; });
+    if(!(W>1)){ toast(_nv && _nf ? 'Mesh non valida: tolte le facce che usano vertici rovinati, non resta un fronte'+_notaScarti
+      : !(_tri>=1) ? 'Lettura mesh fallita: '+MESH_VUOTA+' Per il fronte serve una superficie (in OpenDroneMap: la mesh in OBJ); una nuvola di punti si apre nel visore dei rilievi.'
+      : 'Lettura mesh fallita: il modello è largo meno di 1 metro — un fronte di cava si misura in metri: controlla le unità con cui è stato esportato.', 'err'); return; }
     applyRockMaterial(obj);
     frontMeshGroup = new THREE.Group(); frontMeshGroup.add(obj); scene.add(frontMeshGroup); frontMesh = frontMeshGroup;
     const nbins = 64;

@@ -17549,6 +17549,8 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/import \{[^}]*\bpreShiftOBJ\b[^}]*\} from '\.\/pointcloud\.js';/.test(pag) && !/function preShiftOBJ/.test(pag), "la pagina prende preShiftOBJ dal modulo del visore (non una copia)");
     ok(/const _no=gltfNonLeggibile\(reader\.result\);\s*if\(_no\)\{ toast\('Lettura mesh fallita: '\+_no, 'err'\); return; \}/.test(pag) && !/toast\('GLB non valido'\)/.test(pag),
       "17/12: un GLB compresso nel «Fronte 3D» dice perché, con la frase del visore (prima: «GLB non valido»)");
+    ok(/!\(_tri>=1\) \? 'Lettura mesh fallita: '\+MESH_VUOTA\+' Per il fronte serve una superficie/.test(pag) && /controlla le unità con cui è stato esportato\.', 'err'\); return; \}/.test(pag) && !/'Mesh non valida o vuota'/.test(pag),
+      "17/12: un OBJ vuoto o di soli vertici e un modello minuscolo dicono ognuno il suo perché, col tono d'errore (prima: «Mesh non valida o vuota»)");
     ok(/function fronteDaOBJ\(txt\)\{ const s=preShiftOBJ\(String\(txt\|\|''\)\); return \{ gruppo:new OBJLoader\(\)\.parse\(s\.shifted\)/.test(pag), "il testo arriva al lettore di three già spostato in doppia precisione");
     eq((pag.match(/new OBJLoader\(\)\.parse\(/g) || []).length, 1, "e non resta nessun'altra strada che dia l'OBJ grezzo al lettore (il bottone e il gancio di prova passano da fronteDaOBJ)");
     ok(/if\(ext==='obj'\)\{ const s=fronteDaOBJ\(reader\.result\); loadFrontMeshObject\(s\.gruppo, s\); \}/.test(pag), "il bottone «Fronte 3D» passa di lì");

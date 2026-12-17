@@ -5094,6 +5094,12 @@
   nessuno, come un bottone staccato dal suo campo. Banco nuovo `genesi-campi-arrivano`: l'elenco è letto dalla pagina
   (un campo nuovo entra da solo); controprova con due campi staccati (`dRecNorma`, `dDeckStem`), che il banco nomina.
   Esecuzioni **708**, file di banco **325**.
+- [x] **Genesi — il «Fronte 3D» diceva «Mesh non valida o vuota» per tre cose diverse** *(17/12)*
+  Provato nel browser con cinque OBJ: vuoto, di soli vertici (una nuvola salvata in OBJ), un testo qualunque, un modello
+  largo mezzo metro e uno coi vertici rovinati. I primi quattro dicevano tutti «Mesh non valida o vuota», senza tono
+  d'errore. Ora: senza superficie, la frase del visore (`MESH_VUOTA`) più «per il fronte serve una superficie (in
+  OpenDroneMap: la mesh in OBJ); una nuvola di punti si apre nel visore dei rilievi»; il modello minuscolo «controlla le
+  unità con cui è stato esportato»; tutti col tono d'errore. Asserzione in `run-kpi` con controprova in worktree.
 - [x] **Genesi — la Home col telefono girato era quasi tutta marchio** *(17/12)*
   A 844×390 il marchio (133 px) e il titolo (36 px) lasciavano la prima scheda «Progetto 2D» sotto la barra in basso.
   Nel blocco `@media (max-height:500px)` che già compatta il 3D, il marchio scende a 64 px (lo stesso disegno: si cambia
