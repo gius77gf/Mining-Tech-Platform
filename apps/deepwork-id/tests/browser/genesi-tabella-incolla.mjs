@@ -126,8 +126,9 @@ else {
      già così» e taceva la riga rimasta fuori; adesso nomina il foro come lo nomina la conferma, e dice la riga avanzata. */
   await incolla(23, "54\n99"); await pg.waitForTimeout(400);
   k = await cariche(); const t4 = await toastTx();
-  dice(k[23] === 54 && /^Foro 24: carica già così — 1 riga resta fuori: non ci sono altri fori sotto$/.test(t4),
-    `due righe sull'ultimo foro, che ha già quel valore: «Foro 24: carica già così», e la riga avanzata si dice (non «1 fori»)`, `${k[23]} · ${t4}`);
+  const avviso4 = await pg.evaluate(() => document.getElementById("toast").classList.contains("err"));
+  dice(k[23] === 54 && avviso4 && /^Foro 24: carica già così — 1 riga resta fuori: non ci sono altri fori sotto$/.test(t4),
+    `due righe sull'ultimo foro, che ha già quel valore: «Foro 24: carica già così», e la riga avanzata si dice col colore d'avviso (non «1 fori»)`, `${k[23]} · ${t4}`);
 }
 dice(errori.length === 0, `nessun errore di pagina`, errori.join(" · "));
 await b.close(); srv.close();

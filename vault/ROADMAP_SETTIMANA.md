@@ -5272,6 +5272,8 @@
   *(17/12, dopo)* E quando delle righe restano fuori, quel messaggio prende il colore d'avviso, come la conferma
   normale nello stesso caso. La prova (`toast.err` nel banco) è pronta ma entra dopo che il giro 35 avrà passato
   `genesi-tabella-incolla`: il giro serve il prodotto di prima, e una domanda nuova lo accuserebbe di una cosa già curata.
+  *(17/12, dopo)* Il giro 35 ha passato il banco (passata 8/8, controprova OK): la prova è entrata (8 prove; col solo
+  colore tolto, in una copia separata, cade).
 - [x] **Genesi — `giro-genesi-32` letto: 354 a posto, 0 da guardare** *(17/12)*
   Attesta `58689dc3` (rilanciato dopo il riavvio del contenitore), 2h27, arrivato in fondo; nessuna riga «non ho
   guardato», nessun KO. È la prima misura completa del Progetto 2D allargato, del banco delle righe scartate nel
