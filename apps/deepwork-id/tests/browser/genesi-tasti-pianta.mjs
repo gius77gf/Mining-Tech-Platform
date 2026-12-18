@@ -19,6 +19,7 @@
      · a metà di un tratto Esc lo chiude coi suoi punti, e Invio pure;
      · Invio col fuoco su un bottone è del bottone: il tratto resta aperto;
      · Canc col fuoco in un campo è del campo; Canc con una finestra aperta sopra non tocca la pianta;
+     · i tre bottoni dicono il tasto che li preme, nel suggerimento e in `aria-keyshortcuts`;
      · nessun errore di pagina.
    Le frecce NON spostano il foro, ed è una scelta: sarebbe un comportamento nuovo, non un bottone che c'è già. */
 import { createServer } from "node:http";
@@ -195,7 +196,20 @@ for (const [k, nome] of [["Escape", "Esc"], ["Enter", "Invio"]]) {
   }
   await fuocoAlCorpo(); await tasto("Escape");
 }
-/* 7 · Canc in un campo, e con una finestra aperta */
+/* 7 · i bottoni dicono il loro tasto (nel suggerimento e in `aria-keyshortcuts`): se no la scorciatoia non la scopre
+   nessuno. Il bottone di un foro solo si disegna con la scheda, quindi si sceglie un foro prima di leggerlo. Sta prima
+   dei casi che possono togliere fori (in controprova il Canc con la finestra sopra toglie proprio il primo). */
+{
+  await pg.click("#dtFori", { timeout: 3000 }).catch(() => {});
+  await pg.waitForTimeout(200);
+  await clic(0, 3);
+  const k = await pg.evaluate(() => Object.fromEntries(["diDel", "dtEliminaSel", "dtTrattoFine"].map((id) => {
+    const b = document.getElementById(id); return [id, b ? [b.getAttribute("aria-keyshortcuts") || "", b.title || ""] : null]; })));
+  const dice2 = (id, tasti, parola) => k[id] && tasti.every((t) => k[id][0].split(" ").includes(t)) && k[id][1].includes(parola);
+  dice(dice2("diDel", ["Delete", "Backspace"], "(Canc)") && dice2("dtEliminaSel", ["Delete", "Backspace"], "(Canc)") && dice2("dtTrattoFine", ["Enter", "Escape"], "(Invio o Esc)"),
+    "i tre bottoni dicono il tasto che li preme (suggerimento e aria-keyshortcuts)", JSON.stringify(k));
+}
+/* 8 · Canc in un campo, e con una finestra aperta */
 await pg.click("#dtFori", { timeout: 3000 }).catch(() => {});
 await pg.waitForTimeout(200);
 {
@@ -230,7 +244,7 @@ await pg.waitForTimeout(200);
 dice(errori.length === 0, "nessun errore di pagina", errori.slice(0, 3).join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 10;
+const ATTESE = 11;
 console.log(`\nRisultato tasti della pianta di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {

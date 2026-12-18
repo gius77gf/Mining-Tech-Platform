@@ -1298,8 +1298,8 @@ body.scr-sim #tl{bottom:80px}
   <div id="d2-tools">
     <div class="dt-seg"><button type="button" id="dtFori" class="on" aria-pressed="true">Fori</button><button type="button" id="dtFronte" aria-pressed="false">Fronte</button><button type="button" id="dtPiede" aria-pressed="false">Piede</button><button type="button" id="dtTratto" aria-pressed="false">Tratto</button></div>
     <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l'ultima modifica (Ctrl+Z)">↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled aria-label="Ripristina (Ctrl+Y)">↪</button></span>
-    <button type="button" id="dtTrattoFine" class="dt-reset" hidden>✓ Fine tratto</button>
-    <button type="button" id="dtEliminaSel" class="dt-reset" hidden title="Elimina tutti i fori selezionati con Maiusc+clic">✕ Elimina selezionati</button>
+    <button type="button" id="dtTrattoFine" class="dt-reset" hidden title="Chiudi il tratto coi punti messi finora (Invio o Esc)" aria-keyshortcuts="Enter Escape">✓ Fine tratto</button>
+    <button type="button" id="dtEliminaSel" class="dt-reset" hidden title="Elimina tutti i fori selezionati con Maiusc+clic (Canc)" aria-keyshortcuts="Delete Backspace">✕ Elimina selezionati</button>
     <button type="button" id="dtRifletti" class="dt-reset" hidden title="Specchia i fori selezionati lungo la fila, attorno al loro centro">⇋ Rifletti selezionati</button>
     <input type="text" inputmode="decimal" id="dtRuotaGradi" class="dt-reset" hidden style="width:52px;text-align:center" value="90" title="Angolo di rotazione dei tratti, in gradi (antiorario positivo)">
     <button type="button" id="dtRuotaTratti" class="dt-reset" hidden title="Ruota TUTTI i tratti importati/disegnati attorno al loro centro — per correggere l'orientamento di un rilievo DXF con una convenzione di assi diversa da Genesi. Non tocca fori, fronte o piede.">↻ Ruota tratti</button>
@@ -8464,7 +8464,7 @@ function renderInspector(){
     +ritTx
     +valoriForoHtml([D2.sel])
     +capTx
-    +'<div style="margin-top:4px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px">'+relTx+'</div>'+eneTx+'</div><button class="di-del" id="diDel">✕ Elimina</button>';
+    +'<div style="margin-top:4px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px">'+relTx+'</div>'+eneTx+'</div><button class="di-del" id="diDel" title="Elimina questo foro (Canc) · Ctrl+Z lo rimette" aria-keyshortcuts="Delete Backspace">✕ Elimina</button>';
   valoriForoCollega([D2.sel]);
   /* ⚠️ `D2.selPrev` va azzerato QUI, non solo dove nasce un array nuovo:
      `splice` sposta tutti gli indici dopo quello tolto, quindi un indice

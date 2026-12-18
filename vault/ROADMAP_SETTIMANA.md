@@ -5214,6 +5214,11 @@
   faceva «Elimina selezionati»: col tasto un foro spariva senza una parola.
   Banco nuovo `genesi-tasti-pianta.mjs` (10 prove) con due controprove che non si coprono a vicenda: i tasti spenti
   (5 KO attesi) e le due guardie tolte (2 KO attesi).
+  Poi, dove Genesi dichiara le sue scorciatoie — nel suggerimento dei bottoni, come «Annulla l'ultima modifica
+  (Ctrl+Z)» — i tre bottoni dicono il loro tasto: «(Canc)», «(Invio o Esc)», e in `aria-keyshortcuts` per chi usa un
+  lettore di schermo. «✕ Elimina» del foro non aveva nessun suggerimento. Il banco sale a 11 prove; la prova nuova,
+  lanciata sul codice di prima, cade (10 passati, 1 fallito). Messa prima dei casi che tolgono fori: nella seconda
+  controprova il Canc con la finestra sopra toglieva il foro che lei doveva scegliere, e cadeva per la ragione sbagliata.
 - [x] **Genesi — il file trascinato sul visore: la cornice si spegneva a metà, e un testo lasciato non diceva niente** *(18/12)*
   Il visore dei rilievi apre un file anche lasciandolo sulla pagina, e nessun banco aveva mai fatto quel gesto (tutti
   passano da «Carica»). Il file si apre giusto; due difetti attorno. Passando da un elemento all'altro il browser manda
