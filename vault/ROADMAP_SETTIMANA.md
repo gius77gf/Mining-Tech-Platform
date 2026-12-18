@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — ricerca: ritaglio e volume negli altri programmi per nuvole di punti, e il delta** *(18/12)*
+  Agente in sottofondo, solo il mondo: dieci pagine aperte (CloudCompare, Pix4D, Metashape, DJI Terra, Potree,
+  ReCap, Leica) e il resto marcato di seconda mano. Delta fatto da chi ha il codice, dal meccanismo: quattro domande
+  su cinque **reggono** (nessuno rifà il conto mentre si trascina — e il nostro visore da oggi nemmeno; lato cella
+  visibile e conservato; nessuna cifra d'incertezza inventata; il record per Terra porta i parametri del calcolo).
+  La quinta è una scelta: la base del volume è una sola (il punto più basso, reso robusto) → **decisione 114**.
 - [x] **Genesi — i cursori del ritaglio nel visore dicono la misura a chi non vede lo schermo** *(18/12)*
   I sei cursori del ritaglio avevano un nome ma il loro valore è una posizione da 0 a 100: un lettore di schermo
   diceva «60». Ora ognuno porta la misura (`aria-valuetext`), nell'unità della riga del ritaglio e contata
