@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 46 (su 5c760d9e): 385 banchi a posto, 0 da guardare, in 3h06** *(18/12)*
+  Nessun KO vero, nessuna riga «non ho guardato»; 1.533 KO voluti tenuti fuori (le controprove). È il primo giro con
+  il banco `genesi-tasti-sotto-finestra` reso stabile (ieri a intermittenza): la sua controprova è passata. Durante il
+  giro il lavoro è andato avanti in una copia (worktree) ed è entrato nel ramo dopo: i due commit del visore qui sopra.
+  Giro 47 lanciato su b7005ba0, che contiene il banco nuovo della tinta (387 passate).
 - [x] **Genesi — il visore dice quando un modello 3D ha una fotografia o dei colori che lui non mostra (decisione 115)** *(18/12)*
   Aprendo nel visore modelli scritti da Open3D: ogni modello (OBJ, GLB) si mostra in un arancione uniforme — il
   materiale del file viene sostituito — quindi la fotografia di un modello da drone (texture del GLB) e i colori sui
