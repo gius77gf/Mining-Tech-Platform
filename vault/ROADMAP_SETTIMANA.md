@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — nel visore dei rilievi lo stesso file scelto di nuovo si riapre** *(18/12)*
+  Il browser avvisa la pagina di un file scelto solo se la scelta è **diversa** da quella che il campo ricorda. Il
+  visore non svuotava il campo dopo averlo letto: chi voleva ricominciare con lo stesso rilievo (dopo un ritaglio, o
+  dopo averne lasciato un altro sulla pagina) premeva «Carica», sceglieva il file e non succedeva niente. Tutti i
+  campi file della pagina di Genesi lo svuotano già (nove su nove, letti uno per uno); il visore era l'unico. Ora il
+  campo si svuota appena letto il file. Banco nuovo `genesi-visore-stesso-file` (5 prove; la controprova rimette il
+  difetto e cadono le 2 righe del campo vuoto). Limite dichiarato nel banco: Playwright avvisa la pagina a ogni
+  scelta, anche uguale, quindi a distinguere è la prova sul campo vuoto — lo stato che il browser vero guarda.
 - [x] **Genesi — giro del browser 43 (su b3cf5052): 368 banchi a posto, 1 da guardare, in 2h51** *(18/12)*
   Nessun KO vero nel prodotto. La sola riga «da guardare» è la controprova di `genesi-tasti-sotto-finestra`: il giro
   serviva una copia del prodotto ferma a b3cf5052, ma lancia i banchi dalla cartella viva, dove quel banco era già
@@ -14259,8 +14267,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **730 esecuzioni** che
-  aprono le pagine in un browser vero, da **335** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **732 esecuzioni** che
+  aprono le pagine in un browser vero, da **336** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

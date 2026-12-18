@@ -204,7 +204,11 @@ const _gl = renderer.getContext();
   if (mosso || _sporco || ora - _ultimo > 1000) { renderer.render(scene, camera); _sporco = false; _ultimo = ora; } })();
 
 $('carica').onclick=()=>$('file').click();
-$('file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) loadFile(f); });
+/* 18/12 — LO STESSO FILE SCELTO DI NUOVO NON FACEVA NIENTE. Il browser manda «change» solo se la scelta è diversa da
+   quella che il campo ricorda: per ricominciare da capo con lo stesso rilievo (dopo un ritaglio, o dopo averne lasciato
+   un altro sulla pagina) il bottone «Carica» apriva la finestra e poi taceva. Si svuota il campo appena letto il file,
+   come fanno già tutti i campi file della pagina di Genesi. */
+$('file').addEventListener('change', e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadFile(f); });
 const drop=$('drop');
 /* ⛔ 18/12 — LA CORNICE «LASCIALO QUI» SI SPEGNEVA A METÀ DEL TRASCINAMENTO. Passando da un elemento all'altro il browser
    manda PRIMA l'ingresso nel nuovo e POI l'uscita dal vecchio: l'uscita toglieva la cornice con il file ancora sopra la

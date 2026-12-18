@@ -659,6 +659,8 @@ const BANCHI = [
   ['visore della nuvola da fermo · controprova', 'genesi-visore-batteria.mjs', ['--controprova'], true],
   ['il file trascinato sul visore dei rilievi (cornice e testo lasciato)', 'genesi-visore-trascina.mjs', []],
   ['file trascinato sul visore · controprova', 'genesi-visore-trascina.mjs', ['--controprova'], true],
+  ['lo stesso file scelto di nuovo nel visore dei rilievi', 'genesi-visore-stesso-file.mjs', []],
+  ['stesso file nel visore · controprova', 'genesi-visore-stesso-file.mjs', ['--controprova'], true],
   ['un foro trascinato segue il dito su una volata grande', 'genesi-trascina-grande.mjs', []],
   ['foro trascinato su una volata grande · controprova', 'genesi-trascina-grande.mjs', ['--controprova'], true],
   ['coi colori forzati si vede che cosa è acceso', 'genesi-colori-forzati.mjs', []],
