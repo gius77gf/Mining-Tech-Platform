@@ -301,6 +301,18 @@ test("leggiNuvola contro file scritti da Open3D: .xyz, .xyzn, .xyzrgb, .pts e PL
   eq(lettore.leggiNuvola("a.xyzn", enc("1 2 3 0 0 1\n4 5 6 0 0.5 1\n")).col, null, "⛔ un .xyzn porta normali: mai colore, nemmeno con un valore pari a 1");
   eq(lettore.leggiNuvola("a.xyzn", enc("1 2 3 10 200 30\n")).col, null, "⛔ nemmeno se le tre colonne sembrano un colore 0…255");
 });
+test("parsePLY conta le facce che l'intestazione dichiara: un PLY con le facce è una superficie, e il visore lo dice (18/12)", () => {
+  const conFacce = Object.keys(veritaPly).filter((n) => /facce/.test(n));
+  ok(conFacce.length >= 3, `premessa: fra i campioni di plyfile ci sono PLY con le facce (${conFacce.join(", ")})`);
+  for (const n of conFacce) {
+    const testa = new TextDecoder("latin1").decode(new Uint8Array(bufPly(n + ".ply")).subarray(0, 2000));
+    const dich = +((testa.match(/element face (\d+)/) || [])[1]);
+    ok(dich > 0 && pc.parsePLY(bufPly(n + ".ply"), 1e9).facce === dich, `${n}: ${dich} facce dichiarate, ${dich} contate`);
+  }
+  eq(pc.parsePLY(bufPly("bin_le_xyz.ply"), 1e9).facce, 0, "⛔ un PLY senza facce ne conta zero: resta una nuvola");
+  const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/p\.facce>0 \? 'vertici di una superficie: il file ha '\+gnum\(p\.facce,0\)/.test(pag), "e il riquadro del visore scrive «vertici di una superficie: il file ha N facce, che qui non si disegnano»");
+});
 test("parsePLY: un file più corto di quanto dichiara e un tipo sconosciuto sono ERRORI col loro nome, non punti a caso né punti in meno", () => {
   const errore = (buf) => { try { const r = pc.parsePLY(buf, 1e9); return "letto: " + r.count + " punti"; } catch (e) { return e.message; } };
   /* tagliati QUI, da campioni scritti da plyfile: un terzo dei byte dei vertici in meno */
@@ -758,7 +770,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
   ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha'\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha'\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 

@@ -350,7 +350,8 @@ function placeCloud(p, fname){
   const mat=new THREE.PointsMaterial({ size:diag/900, vertexColors:true, clippingPlanes:planes, clipIntersection:false });
   obj=new THREE.Points(geo, mat); mats=[mat]; scene.add(obj);
   campione={step:p.step||1, total:p.total||p.count, coloreDelFile:!!p.col};
-  afterPlace(bb, diag, fname, p.count, p.step, p.total, 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha');
+  /* 18/12 — un PLY con le facce è una superficie di cui qui si vedono solo i vertici: lo si dice (`facce` lo conta il lettore) */
+  afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha');
 }
 
 // ---------- posiziona mesh ----------

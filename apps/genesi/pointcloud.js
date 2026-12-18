@@ -254,7 +254,11 @@ export function parsePLY(buf, maxpts = MAXPTS) {
     for (let i = 0; i < col.length; i++) col[i] = col[i] / (tetti[i % 3] || mobile);
   }
   if (!pos.length && illeggibili) throw new Error('nel file PLY ' + (illeggibili === 1 ? 'l’unico punto non ha coordinate che si leggano (è vuoto o rovinato)' : 'nessuno dei ' + gnum(illeggibili, 0) + ' punti ha coordinate che si leggano (sono tutti vuoti o rovinati)') + ': riesportalo dal programma del rilievo.');
-  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili };
+  /* ⏱️ 18/12 — UN PLY CON LE FACCE È UNA SUPERFICIE (ODM scrive la sua così, `odm_mesh.ply`; anche Open3D e MeshLab):
+     il visore ne mostra i vertici come punti, e il riquadro diceva solo «nuvola di punti». Si conta quante facce
+     dichiara l'intestazione, così la pagina lo può dire. Le facce non si leggono: si contano. */
+  const ef = elementi.find((e) => e.nome === 'face'), facce = ef && ef.n > 0 ? ef.n : 0;
+  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili, facce };
 }
 
 // ---- Parser LAS (nuvola binaria): è il formato PREDEFINITO con cui ODM/WebODM
