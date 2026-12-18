@@ -507,7 +507,14 @@ export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro 
     + ': i triangoli non ci sono.';
   else if (n && step > 1) nota = (n === 1 ? 'Nel file c’è il punto mostrato' : 'Nel file ci sono i ' + gnum(n, 0) + ' punti mostrati') + ': 1 ogni ' + gnum(step, 0) + ' di quelli del rilievo'
     + (total ? ' (' + gnum(total, 0) + ' in tutto)' : '') + ', perché il visore ne disegna al massimo ' + gnum(MAXPTS, 0) + '. Il ritaglio a piena densità si fa nel programma del rilievo.';
-  return { testo: n ? righe.join('\n') + '\n' : '', n, nota };
+  /* ⛔ 18/12 — LA RIGA DEI NOMI IN CIMA. Il file usciva senza intestazione: Open3D e CloudCompare lo leggono lo stesso
+     (provato: stessi punti e stessi colori con e senza), ma il lettore di testo di PDAL — quello che sta sotto a molti
+     programmi di rilievo — «si aspetta una riga d'intestazione che dica le dimensioni» (documentazione di readers.text,
+     letta il 18/12): senza, prende il primo punto per i nomi delle colonne. Con «X Y Z» (e «Red Green Blue» quando c'è il
+     colore: i nomi delle dimensioni di PDAL) il file si apre anche lì. Il lettore di Genesi l'intestazione la sa leggere.
+     `n` resta il numero dei punti: la riga dei nomi non è un punto. */
+  const testa = col ? 'X Y Z Red Green Blue\n' : 'X Y Z\n';
+  return { testo: n ? testa + righe.join('\n') + '\n' : '', n, nota };
 }
 
 /* ⛔ 11/12 — UN OBJ SENZA FACCE NON È UNA SUPERFICIE DA ZERO TRIANGOLI. Misurato nel visore: un OBJ con soli vertici

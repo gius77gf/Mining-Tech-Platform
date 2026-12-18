@@ -613,18 +613,51 @@ test("parseXYZ: il .pts di Leica ha l'intensità prima del colore (11/12)", () =
 test("testoRitaglio: il file del ritaglio dice che cosa contiene (11/12)", () => {
   const pos = [0, 0, 0, 1, 1, 1, 5, 5, 5], col = [1, 0.5, 0, 0, 0, 1, 1, 1, 1];
   const a = pc.testoRitaglio(pos, col, { offset: { x: 100, y: 200, z: 300 }, dentro: (x) => x < 2, step: 4, total: 12 });
-  eq(a.testo, "100.000 200.000 300.000 255 128 0\n101.000 201.000 301.000 0 0 255\n", "coordinate reali coi tre decimali, colore del file in 0…255, solo i punti dentro");
+  eq(a.testo, "X Y Z Red Green Blue\n100.000 200.000 300.000 255 128 0\n101.000 201.000 301.000 0 0 255\n", "coordinate reali coi tre decimali, colore del file in 0…255, solo i punti dentro — sotto la riga dei nomi, che PDAL pretende");
   ok(/Nel file ci sono i 2 punti mostrati: 1 ogni 4 di quelli del rilievo \(12 in tutto\)/.test(a.nota), "⛔ la nota dice che è un campione, e quanto: " + a.nota);
   eq(pc.testoRitaglio(pos, null, { step: 1 }).nota, "", "il rilievo intero non ha bisogno di nota");
-  eq(pc.testoRitaglio([1, 2, 3], null).testo, "1.000 2.000 3.000\n", "senza colore del file: solo x y z (la scala per quota non è un dato)");
+  eq(pc.testoRitaglio([1, 2, 3], null).testo, "X Y Z\n1.000 2.000 3.000\n", "senza colore del file: solo x y z (la scala per quota non è un dato)");
   const m = pc.testoRitaglio([0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1], null, { superficie: true });
-  eq([m.n, m.testo], [2, "0.000 0.000 0.000\n1.000 1.000 1.000\n"], "⛔ i vertici di una superficie una volta sola");
+  eq([m.n, m.testo], [2, "X Y Z\n0.000 0.000 0.000\n1.000 1.000 1.000\n"], "⛔ i vertici di una superficie una volta sola");
   ok(/i triangoli non ci sono/.test(m.nota), "e la nota dice che sono vertici");
   eq(pc.testoRitaglio([5, 5, 5], null, { dentro: () => false }), { testo: "", n: 0, nota: "" }, "ritaglio vuoto: niente testo, niente nota");
   ok(/^Nel file c’è il punto mostrato: 1 ogni 3/.test(pc.testoRitaglio([0, 0, 0], null, { step: 3, total: 3 }).nota), "un punto solo: al singolare");
   ok(/^Nel file c’è il vertice della superficie/.test(pc.testoRitaglio([0, 0, 0], null, { superficie: true }).nota), "un vertice solo: al singolare");
 });
 
+/* ⛔ IL RITAGLIO .xyz CHE IL VISORE SCRIVE, LETTO DA PROGRAMMI DI ALTRI (18/12). L'altra metà dei campioni di Open3D qui
+   sopra: lo SCRITTORE provato facendo leggere i suoi file a Open3D e a CloudCompare (`campioni/xyz-nostro/`: `casi.mjs`
+   gli ingressi, `scrivi.mjs` i file, `leggi.py` la lettura degli altri in `letto-da-altri.json`). Due cose pretese:
+   che i file committati siano byte per byte quelli che Genesi scrive ADESSO (se no la lettura parla di un file che non
+   esiste più: si rifà con i due script), e che ciò che gli altri hanno letto sia ciò che gli ingressi dicono — l'atteso
+   ricavato qui, con un conto suo. La riga dei nomi in cima è nata da qui: il lettore di testo di PDAL la pretende. */
+const { CASI: CASI_XYZ } = await import("./campioni/xyz-nostro/casi.mjs");
+const DIR_XYZ = join(HERE, "campioni", "xyz-nostro");
+const lettoXyz = JSON.parse(readFileSync(join(DIR_XYZ, "letto-da-altri.json"), "utf8"));
+test("il ritaglio .xyz di Genesi letto da Open3D e da CloudCompare: tutti i punti, alle coordinate vere, col colore quando c'è", () => {
+  eq(Object.keys(lettoXyz).sort(), Object.keys(CASI_XYZ).sort(), "ogni caso è stato letto dagli altri, e nient'altro");
+  for (const [nome, c] of Object.entries(CASI_XYZ)) {
+    const fatto = pc.testoRitaglio(c.pos, c.col, c.opz).testo;
+    eq(readFileSync(join(DIR_XYZ, nome + ".xyz"), "utf8"), fatto, `${nome}: il file committato è quello che Genesi scrive adesso (se no: scrivi.mjs e leggi.py)`);
+    /* l'atteso, dagli ingressi: coordinate + spostamento a tre decimali, colore ×255 arrotondato, un vertice una volta sola */
+    const off = (c.opz && c.opz.offset) || { x: 0, y: 0, z: 0 }, visti = new Set(), xyz = [], rgb = [];
+    for (let i = 0; i < c.pos.length; i += 3) {
+      const p = [c.pos[i] + off.x, c.pos[i + 1] + off.y, c.pos[i + 2] + off.z].map((v) => Math.round(v * 1000) / 1000);
+      const k = p.join(" "); if (c.opz && c.opz.superficie) { if (visti.has(k)) continue; visti.add(k); }
+      xyz.push(p); if (c.col) rgb.push([0, 1, 2].map((j) => Math.round(c.col[i + j] * 255)));
+    }
+    const vicini = (A, B, tol) => A.length === B.length && A.every((a, i) => a.every((v, j) => Math.abs(v - B[i][j]) <= tol));
+    const L = lettoXyz[nome];
+    ok(vicini(L.open3d.xyz, xyz, 1e-6), `${nome}: Open3D legge i ${xyz.length} punti alle coordinate scritte — letti ${L.open3d.xyz.length}`);
+    ok(vicini(L.cloudcompare.xyz, xyz, 1e-4), `${nome}: CloudCompare legge i ${xyz.length} punti alle coordinate scritte — letti ${L.cloudcompare.xyz.length}`);
+    if (c.col) ok(L.cloudcompare.rgb && vicini(L.cloudcompare.rgb, rgb, 0), `${nome}: e CloudCompare ne legge il colore, uguale`);
+    else eq(L.cloudcompare.colonne, ["X", "Y", "Z"], `${nome}: e senza colore CloudCompare vede tre colonne, non un colore inventato`);
+    /* e il lettore di Genesi lo riapre come lo ha scritto */
+    const r = pc.parseXYZ(fatto);
+    ok(r.count === xyz.length && (r.illeggibili || 0) === 0 && !!r.col === !!c.col, `${nome}: e Genesi lo riapre — ${r.count} punti, nessuna riga scartata, colore ${r.col ? "sì" : "no"}`);
+  }
+  ok(/^X Y Z Red Green Blue\n/.test(pc.testoRitaglio([1, 2, 3], [1, 0, 0]).testo) && /^X Y Z\n/.test(pc.testoRitaglio([1, 2, 3], null).testo), "⛔ la prima riga nomina le colonne coi nomi delle dimensioni di PDAL (X Y Z, Red Green Blue)");
+});
 test("puntiOBJ: un OBJ senza facce è una nuvola (o niente), non una superficie da zero triangoli (11/12)", () => {
   const soli = pc.puntiOBJ("# nuvola\nv 1 2 3\nv 4.5 5 6\nv\t7 8 9\n");
   eq([soli.facce, soli.count, soli.total, soli.pos, soli.col], [0, 3, 3, [1, 2, 3, 4.5, 5, 6, 7, 8, 9], null], "tre vertici, nessuna faccia, nessun colore");

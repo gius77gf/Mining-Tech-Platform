@@ -119,8 +119,9 @@ for (const { dir, f, ver } of FILE) {
     const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 10000 }).catch(() => null), pg.click("#export").catch(() => {})]);
     if (!dl) { nonMisurati.push(`${f}: «Esporta ritaglio» non ha prodotto un file`); }
     else {
-      const testo = readFileSync(await dl.path(), "utf8"), righe = testo.trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number));
-      dice(righe.length === atteso, `⛔ ${f}: il file esportato ha ${righe.length} righe — una per punto, ${atteso}`, righe.length);
+      /* 18/12 — la prima riga nomina le colonne (X Y Z…): il lettore di testo di PDAL la pretende; i punti stanno sotto */
+      const [testa, ...corpo] = readFileSync(await dl.path(), "utf8").trim().split("\n"), righe = corpo.map((l) => l.trim().split(/\s+/).map(Number));
+      dice(/^X Y Z( Red Green Blue)?$/.test(testa) && righe.length === atteso, `⛔ ${f}: il file esportato ha la riga dei nomi e ${righe.length} righe — una per punto, ${atteso}`, `${testa} · ${righe.length}`);
       const lontani = ver.xyz.map((p) => Math.min(...righe.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]))));
       dice(lontani.every((d) => d <= 0.002), `${f}: i tre punti del generatore sono nel file alle loro coordinate (scarti ${lontani.map((d) => (d * 1000).toFixed(2)).join(", ")} mm, tollerati 2)`, JSON.stringify(lontani));
     }

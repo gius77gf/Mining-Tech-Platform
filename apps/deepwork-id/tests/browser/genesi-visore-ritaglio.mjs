@@ -90,10 +90,11 @@ async function esporta(nome, testo) {
   const [dl] = await Promise.all([pg.waitForEvent("download", { timeout: 10000 }).catch(() => null), pg.click("#export")]);
   if (!dl) { nonMisurati.push(`${nome}: premuto «Esporta ritaglio», nessun file è uscito`); return null; }
   const percorso = await dl.path();
-  const righe = readFileSync(percorso, "utf8").split("\n").filter(Boolean);
+  /* 18/12 — la prima riga nomina le colonne (X Y Z, e Red Green Blue col colore): il lettore di testo di PDAL la pretende */
+  const [testa, ...righe] = readFileSync(percorso, "utf8").split("\n").filter(Boolean);
   const nota = await pg.evaluate(() => document.getElementById("exportNota").textContent);
   const info = await pg.evaluate(() => document.getElementById("info").innerText.replace(/\n/g, " | "));
-  return { righe, nota, info };
+  return { testa, righe, nota, info };
 }
 
 if (!pronto) nonMisurati.push("il visore non si è aperto");
@@ -103,18 +104,18 @@ else {
   if (c) {
     const campi = c.righe.map((r) => r.split(" "));
     const vere = campi.every((f) => +f[0] >= 4500000 && +f[0] < 4500030 && +f[1] >= 650000 && +f[1] < 650030 && +f[2] >= 300 && +f[2] < 302);
-    dice(c.righe.length === 1000 && vere, `nuvola da 3.000 punti con tetto a 1.000: il file ha i 1.000 punti mostrati, alle coordinate vere`, `${c.righe.length} righe · ${c.righe[0]}`);
+    dice(c.testa === "X Y Z Red Green Blue" && c.righe.length === 1000 && vere, `nuvola da 3.000 punti con tetto a 1.000: sotto la riga dei nomi, il file ha i 1.000 punti mostrati, alle coordinate vere`, `${c.testa} · ${c.righe.length} righe · ${c.righe[0]}`);
     dice(campi.every((f) => f.length === 6 && +f[3] >= 120 && +f[3] <= 122 && f[4] === "90" && f[5] === "60"), `⛔ il colore del file esce com'era (0…255), non si perde`, c.righe[0]);
     dice(/Nel file ci sono i 1\.000 punti mostrati: 1 ogni 3 di quelli del rilievo \(3\.000 in tutto\)/.test(c.nota), `⛔ accanto al bottone una nota dice che è un campione, e di quanto`, c.nota || "(nessuna nota)");
   }
   const g = await esporta("rilievo-grigio.xyz", grigia);
   if (g) {
-    dice(g.righe.length === 400 && g.righe.every((r) => r.split(" ").length === 3), `nuvola intera senza colore: 400 righe a tre colonne (la scala per quota non è un dato)`, `${g.righe.length} · ${g.righe[0]}`);
+    dice(g.testa === "X Y Z" && g.righe.length === 400 && g.righe.every((r) => r.split(" ").length === 3), `nuvola intera senza colore: «X Y Z» e 400 righe a tre colonne (la scala per quota non è un dato)`, `${g.testa} · ${g.righe.length} · ${g.righe[0]}`);
     dice(g.nota === "", `e nessuna nota, perché il rilievo è intero`, g.nota);
   }
   const m = await esporta("gradone.obj", superficie);
   if (m) {
-    dice(m.righe.length === 100 && new Set(m.righe).size === 100, `⛔ superficie OBJ di 100 vertici e 162 triangoli: 100 righe, ogni vertice una volta sola`, `${m.righe.length} righe, ${new Set(m.righe).size} diverse`);
+    dice(m.testa === "X Y Z" && m.righe.length === 100 && new Set(m.righe).size === 100, `⛔ superficie OBJ di 100 vertici e 162 triangoli: 100 righe, ogni vertice una volta sola`, `${m.righe.length} righe, ${new Set(m.righe).size} diverse`);
     dice(/100 vertici della superficie[\s\S]*i triangoli non ci sono/.test(m.nota), `e la nota dice che sono i vertici, non i triangoli`, m.nota || "(nessuna nota)");
   }
 }
@@ -126,8 +127,9 @@ console.log(`\nRisultato ritaglio del visore di Genesi: ${ok} passati, ${ko} fal
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const buona = colpiti.size === DIFETTI.length && ko === 4 && ok + ko === ATTESE;
-  console.log(buona ? "CONTROPROVA: con la pagina che esporta alla cieca cadono colore, nota del campione, vertici ripetuti e loro nota ✔" : `✗ CONTROPROVA FALLITA: attesi 4 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  /* 18/12: 4 → 5 — senza il colore anche la riga dei nomi cambia («X Y Z» invece di «X Y Z Red Green Blue»), e la riga dei 1.000 punti lo vede */
+  const buona = colpiti.size === DIFETTI.length && ko === 5 && ok + ko === ATTESE;
+  console.log(buona ? "CONTROPROVA: con la pagina che esporta alla cieca cadono la riga dei nomi, colore, nota del campione, vertici ripetuti e loro nota ✔" : `✗ CONTROPROVA FALLITA: attesi 5 KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
