@@ -369,13 +369,25 @@ function placeMesh(group, fname, off, scarti){
   const size=box.getSize(new THREE.Vector3());
   const bb={ min:{x:-size.x/2,y:-size.y/2,z:-size.z/2}, max:{x:size.x/2,y:size.y/2,z:size.z/2} };
   offset={ x:c.x+off.x, y:c.y+off.y, z:c.z+off.z };   // baricentro + pre-shift → riesporta in coord reali
+  /* ⛔ 18/12 — LA TINTA UNICA SI DICHIARA. Ogni modello si mostra in una tinta sola (sotto: il materiale viene sostituito),
+     e la fotografia che un GLB di ODM porta con sé (texture) o i colori sui vertici che Open3D, MeshLab e CloudCompare
+     scrivono nell'OBJ sparivano senza una parola — mentre per una nuvola il riquadro dice da dove viene il colore.
+     Trovato aprendo nel visore modelli scritti da Open3D con i colori sui vertici. Se mostrarli è la decisione 115;
+     intanto il riquadro dice che cosa c'era e che qui non si vede. */
+  let _conFoto=false, _conColoriVertici=false;
+  group.traverse(o=>{ if(!o.isMesh) return; const ms=Array.isArray(o.material)?o.material:[o.material];
+    if(ms.some(m=>m && m.map)) _conFoto=true;
+    if(o.geometry && o.geometry.attributes && o.geometry.attributes.color) _conColoriVertici=true; });
+  const _tinta = _conFoto ? 'tinta unica — la fotografia del modello (texture) qui non si mostra'
+    : _conColoriVertici ? 'tinta unica — i colori dei vertici del modello qui non si mostrano'
+    : 'tinta unica — il modello non ne ha';
   mats=[]; let nv=0;
   group.traverse(o=>{ if(o.isMesh){ const m=new THREE.MeshStandardMaterial({ color:0xffb04a, roughness:.95, metalness:0, flatShading:true, side:THREE.DoubleSide, clippingPlanes:planes, clipIntersection:false }); o.material=m; mats.push(m); if(o.geometry&&o.geometry.attributes.position) nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; } });
   obj=group; scene.add(group);
   const diag=diagOf(bb);
   /* ⏱️ 05/12 — per una mesh si contano i TRIANGOLI, uguali in OBJ e GLB (i vertici no: l'OBJLoader scioglie gli
      indici, e la stessa parete dava 10.080 in OBJ e 1.785 in GLB). */
-  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte, undefined, scarti&&scarti.facceSenzaVertice);
+  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte, _tinta, scarti&&scarti.facceSenzaVertice);
 }
 
 function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy=-Infinity,mxz=-Infinity;

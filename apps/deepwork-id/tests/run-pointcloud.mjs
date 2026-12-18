@@ -748,7 +748,7 @@ test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui 
      di tutte le righe teneva 341 MB, lo scorrimento 201 (e 2,5 s invece di 4,1) */
   ok(!/shifted\.split\(/.test(readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8")), "la passata che toglie le facce non spezza il file in un elenco di righe");
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, undefined, scarti&&scarti\.facceSenzaVertice\);/.test(pag)
+  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, _tinta, scarti&&scarti\.facceSenzaVertice\);/.test(pag)
     && /lasciata fuori/.test(pag) && /tutte le facce del modello usano vertici senza tre coordinate/.test(pag),
     "e il visore lo dice nel riepilogo, o nell'errore se non resta nessuna faccia");
 });

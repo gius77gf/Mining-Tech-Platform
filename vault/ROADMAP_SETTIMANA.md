@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il visore dice quando un modello 3D ha una fotografia o dei colori che lui non mostra (decisione 115)** *(18/12)*
+  Aprendo nel visore modelli scritti da Open3D: ogni modello (OBJ, GLB) si mostra in un arancione uniforme — il
+  materiale del file viene sostituito — quindi la fotografia di un modello da drone (texture del GLB) e i colori sui
+  vertici dell'OBJ («v x y z r g b», come li scrivono Open3D, MeshLab, CloudCompare) sparivano senza una parola, mentre
+  per una nuvola il riquadro dice da dove viene il colore. Adesso c'è la riga «Colore: tinta unica — …» con tre casi
+  (la fotografia qui non si mostra / i colori dei vertici qui non si mostrano / il modello non ne ha). Se mostrarli è
+  una scelta di prodotto: **decisione 115** (consigliata: mostrarli, come per le nuvole, con un interruttore per la
+  tinta unica). Banco nuovo `genesi-visore-tinta` (porta 9518; tre modelli costruiti dal banco, un GLB con una PNG
+  dentro compreso): 4/4, controprova 3 KO attesi. Scatti guardati sui tre casi.
 - [x] **Genesi — il visore riconosce il colore dei file .xyzrgb di Open3D, provato su 13 file scritti da Open3D stesso** *(18/12)*
   Il metodo del 26/11 — un lettore si prova con file scritti DA UN ALTRO — mancava per i formati di testo delle nuvole:
   il lettore XYZ era provato con testi costruiti da noi. Open3D è la libreria aperta più usata per le nuvole, e scrive
@@ -14345,8 +14354,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **741 esecuzioni** che
-  aprono le pagine in un browser vero, da **338** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **743 esecuzioni** che
+  aprono le pagine in un browser vero, da **339** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

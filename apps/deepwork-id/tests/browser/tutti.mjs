@@ -661,6 +661,8 @@ const BANCHI = [
   ['file trascinato sul visore · controprova', 'genesi-visore-trascina.mjs', ['--controprova'], true],
   ['lo stesso file scelto di nuovo nel visore dei rilievi', 'genesi-visore-stesso-file.mjs', []],
   ['stesso file nel visore · controprova', 'genesi-visore-stesso-file.mjs', ['--controprova'], true],
+  ['la tinta unica dei modelli 3D si dichiara nel visore dei rilievi', 'genesi-visore-tinta.mjs', []],
+  ['tinta dei modelli nel visore · controprova', 'genesi-visore-tinta.mjs', ['--controprova'], true],
   ['il cursore del ritaglio nel visore non aspetta il conto dei punti', 'genesi-visore-ritaglio-fluido.mjs', []],
   ['cursore del ritaglio fluido · controprova', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova'], true],
   ['cursore del ritaglio · controprova (solo l\'uscita dalla pagina)', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova', '--difetto=1'], true],
