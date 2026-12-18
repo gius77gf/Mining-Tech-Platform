@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — nel riquadro del visore un valore che va a capo resta allineato a destra** *(18/12)*
+  Guardando a 320 e 390 px la riga nuova «Colore: tinta unica — la fotografia del modello (texture) qui non si mostra»:
+  nessuna sporgenza (pagina larga quanto lo schermo), ma il valore andato a capo stava a sinistra mentre tutti gli
+  altri stanno a destra — lo stesso succedeva a «georeferenziate (UTM) → metri reali». Una regola CSS
+  (`#info .row b{text-align:right}`); scatto guardato; i 16 banchi del visore a 0.
 - [x] **Genesi — un CSV salvato da Excel o LibreOffice nella codifica di Windows si importa coi nomi giusti** *(18/12)*
   Il verso opposto dei file di oggi: un file scritto da un foglio di calcolo e importato in Genesi. Tutti gli import di
   testo leggevano con `File.text()`, cioè sempre in UTF-8; un CSV salvato «separato da punto e virgola» nella codifica di
