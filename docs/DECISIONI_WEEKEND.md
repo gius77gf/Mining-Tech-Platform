@@ -1201,7 +1201,7 @@ momento.
 | **33** | Genesi: con cariche diverse da foro a foro, quale carica ricevono la previsione di frammentazione e la simulazione 3D? (26/11) — ⚠️ **e la GITTATA: questa parte tocca la sicurezza, leggila per prima** | quale delle tre strade: il foro tipo del progetto (dichiarandolo), la media dei fori, oppure la previsione rifatta foro per foro. Per la gittata e le distanze di sgombero: se devono valere per il foro PIÙ SFAVOREVOLE. Vedi la sezione 33. |
 | **34** | Genesi: le nuvole di punti LAZ (LAS compresso) — adottare un decodificatore a sorgente aperto dentro il prodotto, oppure restare al rifiuto con le istruzioni? (26/11) | un sì o un no a far entrare nel prodotto un componente di terzi (gratuito, licenza libera, circa 300 kB). Vedi la sezione 34. |
 | **35** | Genesi: la spalla AL PIEDE dei fori inclinati — Genesi non conosce la pendenza del fronte, quindi non sa dire se il piede di un foro sta troppo vicino alla faccia (o la buca) (26/11) | come vuoi che la conosca: fronte parallelo ai fori del progetto, un campo «pendenza del fronte», oppure niente avviso. Vedi la sezione 35. |
-| **36** | Genesi (e le altre app): i file CSV che si scaricano non dichiarano come sono scritti gli accenti e i simboli — aperti con un programma che presume la scrittura di Windows, «3×3,5 m · Ø102» diventa «3Ã—3.5 m Â· Ã˜102» (27/11, misurato su quattro file veri) | prima una prova tua di due minuti (apri un file con Excel e dimmi che cosa vedi), poi se aggiungere la marca che lo dichiara ai file fatti per le persone. Vedi la sezione 36. |
+| **36** | Genesi (e le altre app): i file CSV che si scaricano non dichiarano come sono scritti gli accenti e i simboli — aperti con un programma che presume la scrittura di Windows, «3×3,5 m · Ø102» diventa «3Ã—3.5 m Â· Ã˜102» (27/11, misurato su quattro file veri) | prima una prova tua di due minuti (apri un file con Excel e dimmi che cosa vedi), poi se aggiungere la marca che lo dichiara ai file fatti per le persone. Vedi la sezione 36. ⏱️ *14/12: la marca è fatta. 18/12: misurato con LibreOffice in italiano — i decimali col punto arrivano come testo (14 su 14), con la virgola come numeri: la scelta sui decimali resta tua, strade e consiglio nella sezione 36.* |
 | **37** | Genesi sul telefono: per spostare un foro basta trascinarlo (com'è oggi), o prima va scelto con un tocco? Una passata del dito che parte entro 12-16 px da un foro lo trascina via di metri (27/11, misurato) | scegliere fra tre comportamenti; finché non decidi resta com'è. Vedi la sezione 37. |
 | **38** | Genesi: una sottoperforazione che non si legge (valore rovinato in una volata salvata) vale zero o ferma i conti? Oggi la carica automatica la conta zero (52 kg per foro invece di 58, presentati come calcolati), mentre l'avviso all'apertura promette «non calcolabile» (28/11, misurato) | scegliere fra tre strade; consiglio «si ferma dappertutto». Finché non decidi resta com'è. Vedi la sezione 38. |
 | **39** | Genesi: il diametro del foro si scrive solo in millimetri interi, o anche coi decimali dei pollici (4 pollici = 101,6 mm)? Oggi un diametro 101,6 arrivato da un file diventa 102 al primo tocco su un altro campo, senza dirlo. Scelta tua: non ho cambiato niente. | Genesi |
@@ -3136,6 +3136,32 @@ Sentinella, XML, DXF) restano com'erano. La legge di sito si rilegge in Genesi u
 marca; provato). **Il punto nei decimali NON l'ho cambiato**: resta la domanda qui sopra, perché senza un Excel vero non
 so che cosa faccia di «312.5», e la virgola romperebbe i programmi che non sono Excel. La prova di due minuti resta
 utile: guarda una colonna di numeri.
+
+**⏱️ 18/12 — la domanda sui decimali ha una misura, con un foglio di calcolo vero (ma non Excel).** In questo ambiente
+c'è LibreOffice. Ho preso i quattro file «per le persone» composti sulla dimostrazione (scheda volata, confronto A/B,
+riconciliazione, legge di sito), con la marca UTF-8 come li scarica la pagina, e li ho fatti aprire a LibreOffice
+impostato in **italiano**, guardando che cosa diventa ogni cella:
+
+| decimali nel file | LibreOffice in italiano | LibreOffice in inglese |
+|---|---|---|
+| col **punto** (com'è oggi) | **14 su 14 diventano testo** («6.4», «0.55», «39.39»): non si sommano, non vanno in un grafico | tutti numeri |
+| con la **virgola** | **tutti numeri** (0 testi) | 14 su 14 testo |
+
+Interi e date si leggono bene in tutti e quattro i casi. Cioè: in un foglio di calcolo impostato in italiano, oggi le
+colonne con i decimali (PPV, x50, powder factor, distanza scalata) arrivano come **parole**. È la condizione che questa
+sezione scriveva il 12/12 («se si leggono male, la virgola solo nei file per le persone»).
+**Che cosa NON so ancora:** Excel. LibreOffice e Excel non sono la stessa cosa; per Excel la prova di due minuti qui
+sopra resta la sola risposta vera (guarda se «6,4» è allineato a destra).
+**Perché non l'ho cambiato da solo:** il CSV della riconciliazione ha accanto, nel codice e nelle prove, una scelta
+scritta apposta — «è un file di scambio: il decimale resta il punto, se no chi lo apre con un altro programma non capisce
+più i numeri» — e il 14/12 la parte sui decimali è rimasta una domanda per te anche dopo il «procedi come meglio credi».
+**Le strade:** **A** — virgola nei quattro file per le persone, punto in quelli per le macchine (piano di carico, file per
+Sentinella): Genesi rilegge comunque la sua legge di sito (il lettore di casa capisce tutt'e due), ma un programma che
+non è un foglio di calcolo dovrà sapere che la virgola è il decimale; **B** — virgola solo nella scheda volata e nel
+confronto (che nessun programma rilegge), punto nella riconciliazione e nella legge di sito (che sono anche scambio);
+**C** — lasciare il punto. **Che cosa farei io:** la B, perché i due file che si guardano soltanto diventano giusti
+subito, e i due che si scambiano non cambiano faccia a chi li legge con un programma. Costa poco: la misura qui sopra è
+stata fatta cambiando il punto in virgola solo nelle celle che sono un numero, la stessa regola che il codice userebbe.
 
 ## 37. Genesi sul telefono: per spostare un foro basta trascinarlo, o prima va scelto?
 

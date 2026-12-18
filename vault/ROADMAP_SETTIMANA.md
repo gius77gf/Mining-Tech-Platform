@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — i decimali dei CSV «per le persone» misurati con LibreOffice in italiano: col punto arrivano come testo (decisione 36)** *(18/12)*
+  La domanda aperta della decisione 36 («che cosa fa un foglio di calcolo italiano di "312.5"?») aveva una misura a
+  portata di mano: LibreOffice è nel contenitore. I quattro file per le persone composti sulla dimostrazione (scheda
+  volata, confronto A/B, riconciliazione, legge di sito), con la marca UTF-8 come li scarica la pagina, aperti in
+  italiano: **14 decimali su 14 diventano testo** col punto, **0** con la virgola; in inglese il rovescio. NON cambiato
+  nel codice: il CSV della riconciliazione porta una scelta scritta («file di scambio: il punto resta») e il 14/12 i
+  decimali sono rimasti una domanda per il fondatore. La misura, le strade (A tutti e quattro / B solo scheda e
+  confronto / C niente) e il consiglio (B) sono nella sezione 36. Excel resta non provato.
 - [x] **Genesi — il ritaglio .xyz del visore si apre anche in PDAL: la riga dei nomi in cima, provato con Open3D e CloudCompare** *(18/12)*
   L'altra metà del metodo del 26/11 per il visore: lo SCRITTORE provato facendo leggere i suoi file ad altri. Il
   ritaglio usciva senza intestazione; Open3D e CloudCompare 2.11 lo leggono lo stesso (misurato: stessi punti e colori
