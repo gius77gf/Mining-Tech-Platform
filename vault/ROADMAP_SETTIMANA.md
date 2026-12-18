@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 45 (su 9182a96c): 379 banchi a posto, 1 da guardare, in 3h01; e il banco che lo accusava ora è stabile** *(18/12)*
+  Nessun KO vero nelle passate sane. La sola «da guardare» era la controprova di `genesi-tasti-sotto-finestra`, uscita
+  NON MISURATA: la scena della foto non si era costruita. Rilanciata a mano: a volte sì e a volte no (2 su 5 con la
+  prima correzione), quindi un banco che accusa a intermittenza. Le cause erano due, tutte e due del banco: un tocco
+  sulla foto che si perdeva a macchina carica, e — soprattutto — i casi che non erano indipendenti. Nella controprova i
+  tasti agiscono davvero sul progetto dietro (la volata parte), e un clic di chiusura ingoiato da un `.catch` lasciava
+  l'«Approfondimento» aperto sopra la foto del caso dopo. Ora: ogni tocco aspetta che il conto dei punti salga e ritocca
+  solo se è rimasto fermo; la chiusura si verifica; e le due scene del 3D partono da una pagina ricaricata. Sei
+  controprove di fila: tutte a posto (12 righe cadute ognuna); la passata sana 22/22.
 - [x] **Genesi — nel visore «Ritaglio vuoto» non resta più in rosso dopo aver allargato i cursori** *(18/12)*
   Premuto «Esporta ritaglio» su un ritaglio senza punti, la riga degli errori dice «Ritaglio vuoto: allarga i
   cursori». Allargati i cursori la frase restava lì, in rosso, accanto a «400 punti» — un errore falso. Ora ogni cambio

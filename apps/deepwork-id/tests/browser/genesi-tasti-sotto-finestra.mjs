@@ -112,6 +112,19 @@ async function aggiungiForo() {
 const aperta = (id) => pg.evaluate((x) => { const m = document.getElementById(x); return !!m && getComputedStyle(m).display !== "none"; }, id);
 /* il tocco dentro la finestra si dà sul suo titolo: un punto che non è un comando, come chi ci clicca per leggere */
 const tasto = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(250); };
+/* ⏱️ 18/12 — OGNI SCENA DEL 3D PARTE DA UNA PAGINA PULITA. Nella controprova i tasti agiscono davvero sul progetto dietro
+   (la volata parte, il fronte si annulla), quindi ogni caso lasciava la pagina diversa per il caso dopo: una
+   finestra rimasta aperta sopra la foto, una cresta che non si trascinava più. Misurato: 2 controprove su 5 finite NON
+   MISURATE, una sulla modellazione e una sulla foto, e il giro 45 ne ha dichiarata una «da guardare». Una pagina
+   ricaricata prima di ciascuna delle due scene le rende indipendenti, nella passata sana come nella controprova. */
+async function ricarica(scr) {
+  await pg.reload({ waitUntil: "domcontentloaded" });
+  const fine = Date.now() + 25000;
+  while (await pg.evaluate(() => !!document.getElementById("splash")) && Date.now() < fine) await pg.waitForTimeout(500);
+  await pg.waitForTimeout(300);
+  await pg.click(`#bottomnav button[data-scr="${scr}"]`);
+  await pg.waitForTimeout(1500);
+}
 
 await pg.click('#bottomnav button[data-scr="design"]');
 await pg.waitForTimeout(800);
@@ -172,8 +185,7 @@ for (const [apri, modale, chiudi, nome, titolo] of [
 /* la modellazione del fronte nella scena 3D, con la «Misura dalla foto» aperta sopra */
 {
   await pg.setViewportSize({ width: 1200, height: 800 });
-  await pg.click('#bottomnav button[data-scr="sim"]');
-  await pg.waitForTimeout(1500);
+  await ricarica("sim");
   await pg.click("#btnModella", { timeout: 3000 }).catch(() => {});
   await pg.waitForTimeout(300);
   const st = () => pg.evaluate(() => ({ n: window.__genesi.mdlUndoLen, prof: JSON.stringify(window.__genesi.P.profilo) }));
@@ -212,6 +224,10 @@ for (const [apri, modale, chiudi, nome, titolo] of [
     dice(t1 === t0, `⛔ scena 3D: Spazio con l'«Approfondimento» aperto non fa partire la volata dietro (tempo ${t0} → ${t1} ms)`, t1);
     await pg.evaluate(() => window.__genesi.pause && window.__genesi.pause());
     await pg.click("#ei-close", { timeout: 3000 }).catch(() => {});
+    /* ⏱️ 18/12 — il clic qui sopra a volte non arriva (nella controprova la volata è partita davvero), e il `.catch`
+       lo ingoiava: l'«Approfondimento» restava aperto SOPRA la misura dalla foto del caso dopo, ne copriva i tocchi, e
+       quel caso finiva NON MISURATO (visto una volta su tre). Se è ancora aperto, si preme il bottone direttamente. */
+    if (await aperta("esplInfo")) await pg.evaluate(() => { const b = document.getElementById("ei-close"); if (b) b.click(); });
     await pg.waitForTimeout(200);
   }
 }
@@ -220,6 +236,7 @@ for (const [apri, modale, chiudi, nome, titolo] of [
    I tasti della foto (Ctrl+Z, +, −, Invio) ascoltavano anche con la domanda aperta: Invio chiudeva di nascosto il
    blocco in corso e, col suo `preventDefault`, impediva al bottone col fuoco di confermare. */
 {
+  await ricarica("sim");
   await pg.evaluate(() => { const o = document.getElementById("fotoOpen"); if (o) { o.scrollIntoView(); o.click(); } });
   await pg.waitForTimeout(300);
   const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 2000; c.height = 1500; const x = c.getContext("2d");
@@ -228,9 +245,22 @@ for (const [apri, modale, chiudi, nome, titolo] of [
     await pg.setInputFiles("#fotoFile", { name: "cumulo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
     await pg.waitForFunction(() => document.getElementById("fotoCan").width === 2000, null, { timeout: 8000 }).catch(() => {});
   }
+  /* ⏱️ 18/12 — UN TOCCO PERSO COSTRUIVA UN'ALTRA SCENA. Nel giro 45, a macchina carica, uno dei primi tre tocchi non è
+     arrivato sulla foto (la finestra si stava ancora assestando): il primo blocco aveva 2 punti, «Chiudi blocco» non lo
+     chiudeva, e i tre tocchi dopo si sommavano — «0 blocchi, 5 in corso», e la controprova finiva NON MISURATA. Il
+     prodotto non c'entra (quattro giri di fila a macchina scarica: tutti a posto). Ora ogni tocco aspetta che il conto
+     dei punti salga, e ritocca solo se il conto è rimasto fermo per un secondo e mezzo: il testo si aggiorna nello
+     stesso istante del tocco, quindi un conto fermo vuol dire un tocco perso, non un tocco lento. */
+  const puntiInCorso = () => pg.evaluate(() => (document.getElementById("fotoStato").textContent.match(/Blocco in corso: (\d+)/) || [])[1] || "0");
   const tocca = async (x, y) => {
-    const r = await pg.evaluate(() => { const c = document.getElementById("fotoCan"); c.scrollIntoView({ block: "center" }); const q = c.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, h: q.height }; });
-    await pg.mouse.click(r.l + x / 2000 * r.w, r.t + y / 1500 * r.h); await pg.waitForTimeout(120);
+    const prima = await puntiInCorso();
+    for (let k = 0; k < 3; k++) {
+      const r = await pg.evaluate(() => { const c = document.getElementById("fotoCan"); c.scrollIntoView({ block: "center" }); const q = c.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, h: q.height }; });
+      await pg.mouse.click(r.l + x / 2000 * r.w, r.t + y / 1500 * r.h);
+      const salito = await pg.waitForFunction((p) => ((document.getElementById("fotoStato").textContent.match(/Blocco in corso: (\d+)/) || [])[1] || "0") !== p,
+        prima, { timeout: 1500 }).then(() => true, () => false);
+      if (salito) return;
+    }
   };
   const foto = () => pg.evaluate(() => ({ blocchi: (document.getElementById("fotoRes").innerText.match(/blocchi tracciati: (\d+)/) || [])[1] || "0",
     inCorso: (document.getElementById("fotoStato").textContent.match(/Blocco in corso: (\d+)/) || [])[1] || "0",
