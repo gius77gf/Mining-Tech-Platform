@@ -31,8 +31,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 
 /* I DIFETTI DA RIMETTERE: [file, cerca, sostituisci] — le due forme vecchie */
 const DIFETTI = [
-  ["apps/genesi/nuvola-poc.html", '<button type="button" class="btn" id="carica">Carica 3D</button><input type="file" id="file" accept=".ply,.xyz,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none">',
-    '<label class="btn" id="carica">Carica 3D<input type="file" id="file" accept=".ply,.xyz,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none"></label>'],
+  ["apps/genesi/nuvola-poc.html", '<button type="button" class="btn" id="carica">Carica 3D</button><input type="file" id="file" accept=".ply,.xyz,.xyzrgb,.xyzn,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none">',
+    '<label class="btn" id="carica">Carica 3D<input type="file" id="file" accept=".ply,.xyz,.xyzrgb,.xyzn,.txt,.csv,.pts,.asc,.las,.laz,.obj,.glb,.gltf" style="display:none"></label>'],
   ["apps/genesi/genesi.html", '<div class="card" data-go="design" role="button" tabindex="0">', '<div class="card" data-go="design">'],
   ["apps/genesi/genesi.html", '<div class="card sim" data-go="sim" role="button" tabindex="0">', '<div class="card sim" data-go="sim">'],
   /* le righe della scheda del Progetto 2D che si aprivano solo col clic */

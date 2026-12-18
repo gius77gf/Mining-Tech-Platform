@@ -14,7 +14,7 @@ export function leggiNuvola(nome, buf) {
   const n = String(nome || '').toLowerCase();
   return (n.endsWith('.las') || n.endsWith('.laz')) ? parseLAS(buf)
     : n.endsWith('.ply') ? parsePLY(buf)
-    : parseXYZ(new TextDecoder().decode(buf), undefined, { pts: n.endsWith('.pts') });
+    : parseXYZ(new TextDecoder().decode(buf), undefined, { pts: n.endsWith('.pts'), xyzrgb: n.endsWith('.xyzrgb'), xyzn: n.endsWith('.xyzn') });
 }
 
 /* solo dentro un lavoratore (nella pagina e in `node` questo modulo esporta `leggiNuvola` e basta) */

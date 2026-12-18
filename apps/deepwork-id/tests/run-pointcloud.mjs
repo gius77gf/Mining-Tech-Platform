@@ -263,6 +263,44 @@ test("parsePLY contro PLY scritti da plyfile: testo e binario nei due ordini, 32
   const prima = pc.parsePLY(bufPly("bin_le_altro_elemento_prima.ply"), 1e9);
   ok(prima.pos.every((x) => Number.isFinite(x) && Math.abs(x) < 1000), "bin_le_altro_elemento_prima: ⛔ nessuna coordinata fuori dalla nuvola (prima: −1,7·10²⁹, letta dai byte dell'elemento precedente)");
 });
+/* ⛔ L'XYZ, IL .pts E IL PLY SCRITTI DA OPEN3D (18/12): stesso metodo del LAS e del PLY qui sopra. I campioni in
+   `campioni/xyz-da-open3d/` li scrive Open3D — la libreria aperta più usata per le nuvole — e la verità la scrive il
+   generatore RILEGGENDOLI con Open3D. Si passa da `leggiNuvola`, cioè dalla stessa scelta del lettore per estensione
+   che fa il visore. Sul lettore com'era: 2 file su 13 letti male, in silenzio — i due .xyzrgb, il cui colore (fra 0 e 1,
+   senza intestazione) veniva scartato, e il visore scriveva «per quota — il file non ne ha». */
+const CAMPIONI_O3D = join(HERE, "campioni", "xyz-da-open3d");
+const veritaO3d = JSON.parse(readFileSync(join(CAMPIONI_O3D, "verita.json"), "utf8"));
+const bufO3d = (nome) => { const b = readFileSync(join(CAMPIONI_O3D, nome)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+test("leggiNuvola contro file scritti da Open3D: .xyz, .xyzn, .xyzrgb, .pts e PLY in testo e binario — punti e colori esatti", () => {
+  const nomi = Object.keys(veritaO3d);
+  const sulDisco = readdirSync(CAMPIONI_O3D).filter((f) => !/\.(json|py)$/.test(f)).sort();
+  eq(sulDisco, nomi.map((n) => veritaO3d[n].file).sort(), "ogni campione ha la sua verità e viceversa: un file aggiunto senza verità non passa inosservato");
+  eq([...new Set(nomi.map((n) => veritaO3d[n].file.split(".").pop()))].sort(), ["ply", "pts", "xyz", "xyzn", "xyzrgb"], "i cinque formati che Open3D scrive e il visore apre");
+  let punti = 0;
+  for (const n of nomi) {
+    const v = veritaO3d[n], r = lettore.leggiNuvola(v.file, bufO3d(v.file));
+    eq(r.count, v.n, `${n}: tutti i ${v.n} punti`);
+    eq(r.illeggibili || 0, 0, `${n}: nessuna riga scartata (il numero dei punti in cima al .pts non è una riga rovinata)`);
+    v.idx.forEach((i, k) => {
+      const q = [r.pos[3 * i], r.pos[3 * i + 1], r.pos[3 * i + 2]];
+      ok(q.every((x, j) => Math.abs(x - v.xyz[k][j]) <= 1e-9 * Math.max(1, Math.abs(v.xyz[k][j]))), `${n}: il punto ${i} è dove lo ha scritto Open3D (${v.xyz[k].join(" ")}) — letto ${q.join(" ")} (${v.nota})`);
+      punti++;
+      if (v.rgb && r.col) { const c = [r.col[3 * i], r.col[3 * i + 1], r.col[3 * i + 2]];
+        ok(c.every((x, j) => Math.abs(x - v.rgb[k][j]) < 1e-6), `${n}: il colore del punto ${i} è quello scritto (${v.rgb[k].join(" ")}) — letto ${c.join(" ")} (${v.nota})`); }
+    });
+    if (v.rgb) ok(!!r.col, `${n}: ⛔ il colore del file c'è (${v.nota})`);
+    else ok(!r.col, `${n}: ⛔ un file senza colore non ne guadagna uno inventato — nemmeno dalle normali (${v.nota})`);
+  }
+  ok(punti >= 3 * 13, `guardati ${punti} punti in ${nomi.length} file`);
+  /* e la regola resta stretta dove deve: un .xyzrgb scritto in 0…255 si legge come prima, un .xyz con tre colonne in
+     0…1 resta per quota (potrebbero essere normali), un .xyzn non ha mai colore */
+  const enc = (t) => new TextEncoder().encode(t).buffer;
+  const c255 = lettore.leggiNuvola("a.xyzrgb", enc("1 2 3 255 0 128\n4 5 6 10 20 30\n"));
+  ok(!!c255.col && Math.abs(c255.col[0] - 1) < 1e-9 && Math.abs(c255.col[2] - 128 / 255) < 1e-9, ".xyzrgb in 0…255: colore diviso per 255, come prima");
+  eq(lettore.leggiNuvola("a.xyz", enc("1 2 3 0.5 0.2 0.1\n4 5 6 0.3 0.3 0.9\n")).col, null, "⛔ lo stesso testo in un .xyz resta senza colore: senza l'estensione tre numeri sotto l'uno possono essere normali");
+  eq(lettore.leggiNuvola("a.xyzn", enc("1 2 3 0 0 1\n4 5 6 0 0.5 1\n")).col, null, "⛔ un .xyzn porta normali: mai colore, nemmeno con un valore pari a 1");
+  eq(lettore.leggiNuvola("a.xyzn", enc("1 2 3 10 200 30\n")).col, null, "⛔ nemmeno se le tre colonne sembrano un colore 0…255");
+});
 test("parsePLY: un file più corto di quanto dichiara e un tipo sconosciuto sono ERRORI col loro nome, non punti a caso né punti in meno", () => {
   const errore = (buf) => { try { const r = pc.parsePLY(buf, 1e9); return "letto: " + r.count + " punti"; } catch (e) { return e.message; } };
   /* tagliati QUI, da campioni scritti da plyfile: un terzo dei byte dei vertici in meno */

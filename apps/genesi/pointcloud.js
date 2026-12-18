@@ -115,9 +115,15 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
   if (hasCol) {
     let min = Infinity, max = -Infinity;
     for (let i = 0; i < n; i++) if (colOk[i]) for (let k = 0; k < 3; k++) { const v = col[i * 3 + k]; if (v < min) min = v; if (v > max) max = v; }
-    const tetto = mappa ? (mappa.float ? 1 : 255) : 255;
+    /* ⛔ 18/12 — IL .xyzrgb DI OPEN3D: «x y z r g b» senza intestazione, col colore fra 0 e 1. Letto da un file scritto
+       da Open3D (`tests/campioni/xyz-da-open3d/`): la regola qui sotto lo scartava — tre numeri tutti sotto l'uno non
+       si distinguono dalle normali — e la nuvola usciva per quota, col colore vero perso in silenzio. Come per il .pts,
+       a dirlo è l'estensione: un .xyzrgb con tutti i valori fra 0 e 1 è colore in 0…1 (se qualcuno lo scrive in 0…255
+       vale la regola di sempre). E un .xyzn porta le NORMALI: lì il colore non c'è mai, qualunque numero sia. */
+    const unoSolo = !mappa && opz.xyzrgb && min >= 0 && max <= 1;
+    const tetto = mappa ? (mappa.float ? 1 : 255) : unoSolo ? 1 : 255;
     /* con l'intestazione il colore è dichiarato e si fida; senza, deve SEMBRARE un colore 0…255 (vedi sopra) */
-    if (!mappa && !(min >= 0 && max <= 255 && max > 1)) hasCol = false;
+    if (!mappa && (opz.xyzn || !(unoSolo || (min >= 0 && max <= 255 && max > 1)))) hasCol = false;
     else for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) col[i * 3 + k] = colOk[i] ? Math.min(1, Math.max(0, col[i * 3 + k] / tetto)) : 0.6;
   }
   const total = n;
