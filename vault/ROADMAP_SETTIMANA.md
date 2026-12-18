@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — i cursori del ritaglio nel visore dicono la misura a chi non vede lo schermo** *(18/12)*
+  I sei cursori del ritaglio avevano un nome ma il loro valore è una posizione da 0 a 100: un lettore di schermo
+  diceva «60». Ora ognuno porta la misura (`aria-valuetext`), nell'unità della riga del ritaglio e contata
+  dall'inizio della nuvola o dal basso per la quota — «9,8 unità nuvola dall'inizio». Si aggiorna nella parte
+  veloce del ritaglio, quindi segue il dito senza aspettare il conto dei punti. Banco nuovo
+  `genesi-visore-cursori-voce` (5 prove; la controprova toglie la voce e cadono 4 righe).
 - [x] **Genesi — giro del browser 44 (su a326b70b): 374 banchi a posto, 0 da guardare, in 2h57** *(18/12)*
   Nessun KO vero, nessuna riga «non ho guardato»; 407 controprove col loro rosso voluto (1517 KO tenuti fuori). La
   controprova di `genesi-tasti-sotto-finestra`, l'unica riga «da guardare» del giro 43, qui passa: era la copia del
@@ -14283,8 +14289,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **736 esecuzioni** che
-  aprono le pagine in un browser vero, da **337** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **738 esecuzioni** che
+  aprono le pagine in un browser vero, da **338** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

@@ -665,6 +665,8 @@ const BANCHI = [
   ['cursore del ritaglio fluido · controprova', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova'], true],
   ['cursore del ritaglio · controprova (solo l\'uscita dalla pagina)', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova', '--difetto=1'], true],
   ['cursore del ritaglio · controprova (solo la cella)', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova', '--difetto=2'], true],
+  ['i cursori del ritaglio dicono la misura a chi non vede lo schermo', 'genesi-visore-cursori-voce.mjs', []],
+  ['voce dei cursori del ritaglio · controprova', 'genesi-visore-cursori-voce.mjs', ['--controprova'], true],
   ['un foro trascinato segue il dito su una volata grande', 'genesi-trascina-grande.mjs', []],
   ['foro trascinato su una volata grande · controprova', 'genesi-trascina-grande.mjs', ['--controprova'], true],
   ['coi colori forzati si vede che cosa è acceso', 'genesi-colori-forzati.mjs', []],
