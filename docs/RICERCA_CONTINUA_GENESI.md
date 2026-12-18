@@ -7247,3 +7247,50 @@ lo dice nessuna delle due. Il resto della tabella è come la ricerca l'ha conseg
 visore di Genesi oggi ha solo la tinta unica (il materiale del file viene sostituito) e da oggi lo dichiara; i
 programmi di riferimento trovati offrono le due viste con un interruttore. È la decisione 115.
 
+## Compilare gli shader senza bloccare la pagina (ricerca del 18/12, solo il mondo)
+
+Legenda: [letto] = pagina aperta · [seconda mano] = solo risultati di ricerca · [dedotto] = mia deduzione. Nessun dato su costi di compilazione mobile è stato trovato in fonti primarie.
+
+**1. Disponibilità di KHR_parallel_shader_compile**
+- Chrome desktop: supportata. Caniuse indica 76-160+ [letto] https://caniuse.com/wf-khr-parallel-shader-compile ; un risultato di ricerca dà "da 63" [seconda mano]. Le due fonti non coincidono: la pagina letta è la più recente, ma non la do per certa.
+- Chrome Android: supportata da 159 [letto] (stessa pagina caniuse).
+- Edge: 79-159 [letto] (caniuse). Opera 63-142, Samsung Internet 12-31 [letto] (caniuse).
+- Safari macOS 14.1-27.4 e TP; Safari iOS 14.5-27.3 [letto] (caniuse).
+- Firefox desktop e Android: non supportata [letto] (caniuse). Bug Mozilla 1736076 ancora NEW, in corso [letto] https://bugzilla.mozilla.org/show_bug.cgi?id=1736076 . Ultimo commento: la build di debug fallisce il test Khronos "Querying shader status should not wait" (334 ms contro 100 ms limite).
+- Diffusione: web3dsurvey dà Chrome 77,47%, Safari macOS 96,2%, Firefox 0,89%, Edge 97,75%, senza data [letto] https://web3dsurvey.com/webgl/extensions/KHR_parallel_shader_compile . Caniuse dà uso globale 94,81%, senza data [letto].
+- MDN: "Limited availability", non Baseline [letto] https://developer.mozilla.org/en-US/docs/Web/API/KHR_parallel_shader_compile
+
+**2. compileAsync in three.js**
+- Firma nel sorgente dev: `compileAsync(scene, camera, targetScene = null)`, restituisce Promise [letto] https://raw.githubusercontent.com/mrdoob/three.js/dev/src/renderers/WebGLRenderer.js
+- Fa una `compile()` sincrona, poi attende che ogni materiale abbia `program.isReady()` con `setTimeout(checkMaterialsReady, 10)` [letto] (stesso file). Risolve con la scena.
+- Senza estensione il programma è dichiarato pronto subito, con possibile stallo al primo uso [letto] https://github.com/mrdoob/three.js/pull/19752 (commento nel codice citato nella PR). Quindi senza estensione la Promise risolve, ma non garantisce che il driver abbia finito [seconda mano, forum: https://discourse.threejs.org/t/reduce-first-render-lag-renderer-compileasync-is-not-doing-anything/86191 ].
+- Doc ufficiale: "whenever possible", usa l'estensione per compilare senza bloccare il thread principale; risolve quando la scena è renderizzabile "without unnecessary stalling" [letto] https://threejs.org/docs/pages/WebGLRenderer.html
+- Versione: PR #19752 unita il 14/10/2023 nel milestone r158 [letto] https://github.com/mrdoob/three.js/pull/19752 . Le note di release r158 citano "Add compileAsync()." [letto] https://github.com/mrdoob/three.js/releases/tag/r158 . Il sito doc dice WebGL1 non supportato da r163 [letto].
+- Limite pratico: su una scena con molte geometrie e texture, il lag al primo render può venire dall'upload GPU, non dalla compilazione. Un utente ha risolto con un render preliminare con frustumCulled=false [letto, forum, risposta di comunità, non maintainer, https://discourse.threejs.org/t/reduce-first-render-lag-renderer-compileasync-is-not-doing-anything/86191 ].
+
+**3. Pre-compilazione e warm-up**
+- MDN WebGL best practices: consiglia di compilare tutti gli shader, poi linkare, e di usare KHR_parallel_shader_compile dove disponibile; avverte che non tutte le app funzionano se il programma deve essere subito pronto [letto] https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices . Non parla di warm-up né di costi.
+- Non ho trovato una guida di Khronos, Chromium, Toji o del forum three.js che consigli la compilazione anticipata durante un'altra schermata. Il termine "toji" non è comparso nei risultati [non trovato].
+- Pattern usato nei motori (Unity WarmupAllShaders): disegnare un triangolo quasi invisibile per ogni shader [seconda mano] https://docs.unity3d.com/Manual/shader-prevent-stutter.html . Su WebGL la stessa fonte dice che non si elimina del tutto lo stutter [seconda mano] https://docs.wavedash.com/tutorials/shader-stutter .
+- Costo su GPU mobili (Adreno/Mali/Apple): non trovato. Nessun numero primario. Solo osservazioni di Mozilla su cache binarie errate su Adreno 3xx [seconda mano, contesto nativo, non WebGL].
+- Deduzione [dedotto]: il percorso con meno rischio è compilare in un momento nascosto, con la camera e le luci reali già configurate (la doc dice che luci e ambiente devono essere pronte prima di compile).
+
+**4. renderer.debug.checkShaderErrors**
+- Default: true, nel costruttore di WebGLRenderer [letto] (sorgente dev, stesso file del punto 2).
+- Doc: controlla errori di compilazione e link; in produzione si può disattivare per guadagnare prestazioni; in sviluppo va tenuto attivo [letto] https://threejs.org/docs/pages/WebGLRenderer.html
+- Il costo esatto non è quantificato in nessuna fonte letta [non trovato].
+- Con `debug.onShaderError` assegnato, la segnalazione di default è disattivata [letto] (stessa pagina doc).
+- Nota: il controllo chiede lo stato di compilazione, quindi può forzare sincronizzazione; la doc WebGL dice che interrogare lo stato prima del termine forza la compilazione [letto] https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices [dedotto che il flag incida su questo].
+
+**Da verificare nel nostro caso (non ricercato qui, serve il codice)**
+- Quante volte si chiama `getProgramParameter`/`getShaderParameter` sincrono nel percorso di primo disegno.
+- Se la scena nascosta è davvero compilabile con le luci finali.
+
+⏱️ *Riletto da chi ha il codice, 18/12, sul sorgente che Genesi usa davvero (`apps/genesi/vendor/build/three.module.js`,
+r160): `compileAsync` chiama `this.compile(scene, camera)` e poi controlla ogni 10 ms `program.isReady()`; l'estensione
+`KHR_parallel_shader_compile` la chiede a `extensions.get`, e `isReady` interroga `COMPLETION_STATUS_KHR` solo se c'è
+— senza, il programma è «pronto» subito e la compilazione si paga al primo disegno. Confermato.* **Delta (chi ha il
+codice):** il primo ingresso nel 3D blocca ~1,9 s nel contenitore, che l'estensione non l'ha (SwiftShader); oggi la
+pagina mostra «preparo la scena…» e poi disegna. Con `compileAsync` al posto del disegno diretto, dove l'estensione c'è
+il blocco si toglierebbe, e dove non c'è resterebbe com'è.
+

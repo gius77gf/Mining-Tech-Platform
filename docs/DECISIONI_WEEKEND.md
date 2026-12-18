@@ -3160,7 +3160,11 @@ Sentinella): Genesi rilegge comunque la sua legge di sito (il lettore di casa ca
 non è un foglio di calcolo dovrà sapere che la virgola è il decimale; **B** — virgola solo nella scheda volata e nel
 confronto (che nessun programma rilegge), punto nella riconciliazione e nella legge di sito (che sono anche scambio);
 **C** — lasciare il punto. **Che cosa farei io:** la B, perché i due file che si guardano soltanto diventano giusti
-subito, e i due che si scambiano non cambiano faccia a chi li legge con un programma. Costa poco: la misura qui sopra è
+subito, e i due che si scambiano non cambiano faccia a chi li legge con un programma. *Stessa sera, gli altri due CSV
+che Genesi fa scaricare, misurati allo stesso modo: l'**onda composita** della signature-hole (14 decimali su 14 arrivano
+come testo) e il **piano di carico** per Campo (48 decimali come testo, gli interi come numeri). Il piano di carico è un
+file per le macchine (lo legge Campo) e resta fuori da tutte e tre le strade; l'onda composita si rilegge in Genesi
+(«Importa onda») ma si apre anche per farne un grafico — se scegli la A va con i quattro, se scegli la B resta col punto.* Costa poco: la misura qui sopra è
 stata fatta cambiando il punto in virgola solo nelle celle che sono un numero, la stessa regola che il codice userebbe.
 
 ## 37. Genesi sul telefono: per spostare un foro basta trascinarlo, o prima va scelto?
