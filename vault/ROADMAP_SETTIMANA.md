@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — nel visore «Ritaglio vuoto» non resta più in rosso dopo aver allargato i cursori** *(18/12)*
+  Premuto «Esporta ritaglio» su un ritaglio senza punti, la riga degli errori dice «Ritaglio vuoto: allarga i
+  cursori». Allargati i cursori la frase restava lì, in rosso, accanto a «400 punti» — un errore falso. Ora ogni cambio
+  del ritaglio toglie quella frase (solo lei: gli altri errori parlano del file). Prova in più nel banco
+  `genesi-visore-ritaglio-fluido` (10), letta nello stesso istante del passo, con la sua controprova.
 - [x] **Genesi — nel visore la riga del ritaglio non salta più mentre il conto è in sospeso** *(18/12)*
   Seconda passata sull'unità del cursore fluido, misurata a quattro larghezze: la frase d'attesa («li conto appena il
   cursore si ferma») è più corta della riga col conto, e a 320, 360 e 1280 px la riga passava da 31,5 a 47,25 px a
@@ -14317,7 +14322,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **740 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **741 esecuzioni** che
   aprono le pagine in un browser vero, da **338** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

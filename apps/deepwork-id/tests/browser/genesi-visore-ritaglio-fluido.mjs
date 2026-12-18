@@ -22,6 +22,8 @@
      · cambiando la cella il volume si rifà subito (l'evento non deve finire nel parametro «veloce»);
      · (18/12, dopo) mentre il conto è in sospeso la riga tiene l'altezza che aveva — la frase d'attesa è più corta e
        il bottone «Esporta» sotto saltava di una riga a ogni pausa del dito — e il conto libera l'altezza;
+     · (18/12, dopo) «Ritaglio vuoto: allarga i cursori» se ne va appena il ritaglio cambia (restava in rosso accanto
+       a «400 punti»);
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -43,11 +45,12 @@ const TUTTI = [
   ["$('cella').addEventListener('change', ()=>updateCrop());", "$('cella').addEventListener('change', updateCrop);"],
   ["if(!cd.style.minHeight) cd.style.minHeight=cd.getBoundingClientRect().height+'px';", ""],
   ["$('cropdim').innerHTML=_misure+cntTxt+volTxt; $('cropdim').style.minHeight='';", "$('cropdim').innerHTML=_misure+cntTxt+volTxt;"],
+  ["  if($('err').textContent===RITAGLIO_VUOTO) $('err').textContent='';", ""],
 ];
 /* le righe che ogni difetto fa cadere: il conto a ogni passo fa cadere la riga «da rifare», il tempo, e l'uscita
    dalla pagina (il rilievo porta già il numero nuovo PRIMA di uscire); l'uscita senza conto fa cadere l'uscita; la
    cella fa cadere la cella */
-const CADONO = [["riga", "tempo", "uscita"], ["uscita"], ["cella"], ["altezza"], ["libera"]];
+const CADONO = [["riga", "tempo", "uscita"], ["uscita"], ["cella"], ["altezza"], ["libera"], ["vuoto"]];
 /* col primo difetto il cursore non passa più dalla parte veloce: l'altezza non si fissa e non si libera, quindi il
    quarto e il quinto, messi insieme a lui, non fanno cadere niente */
 const SPENTI_DAL_PRIMO = new Set([3, 4]);
@@ -157,11 +160,20 @@ else {
   if (p4 === null) nonMisurati.push("la tendina della cella non ha una seconda voce da scegliere");
   else dice(/volume ≈/.test(p4) && PUNTI(p4) !== null && !/li conto appena/.test(p4),
     "⛔ cambiando la cella il volume si rifà subito (l'evento passato come «veloce» faceva saltare il conto)", p4);
+
+  /* il ritaglio vuoto: «Esporta» lo dice, e appena il ritaglio cambia la frase se ne va (letta nello stesso giro) */
+  await pg.evaluate(() => { for (const [id, v] of [["xmin", "51"], ["xmax", "51"]]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+  await pg.waitForTimeout(600);
+  await pg.click("#export").catch(() => {}); await pg.waitForTimeout(300);
+  const p5 = await pg.evaluate(() => { const err = document.getElementById("err"), prima = err.textContent, e = document.getElementById("xmax");
+    e.value = "90"; e.dispatchEvent(new Event("input", { bubbles: true })); return { prima, dopo: err.textContent }; });
+  dice(/Ritaglio vuoto/.test(p5.prima) && p5.dopo === "",
+    "⛔ «Ritaglio vuoto» se ne va appena si allarga il ritaglio (prima: restava in rosso accanto ai punti contati)", JSON.stringify(p5));
 }
 dice(errori.length === 0, "nessun errore di pagina", errori.slice(0, 3).join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 9;
+const ATTESE = 10;
 console.log(`\nRisultato cursore del ritaglio nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {

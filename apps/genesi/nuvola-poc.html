@@ -460,8 +460,12 @@ function frac(id){ return (+$(id).value)/100; }
    macchina, 300–550 ms con un telefono lento simulato (CPU ×4): trascinando, il ritaglio andava a scatti. Mentre il
    cursore si muove la riga dice che il conto è da rifare — non il numero vecchio, che con la scatola già spostata
    sarebbe un numero falso — e il conto si fa quando il cursore si ferma (`ritaglioMosso`). */
+/* 18/12 — «Ritaglio vuoto» parla del ritaglio di quel momento: allargati i cursori restava in rosso accanto a «400
+   punti». Ogni cambio del ritaglio la toglie (solo lei: gli altri errori parlano del file, non del ritaglio). */
+const RITAGLIO_VUOTO='Ritaglio vuoto: allarga i cursori.';
 function updateCrop(veloce){
   if(!bounds) return;
+  if($('err').textContent===RITAGLIO_VUOTO) $('err').textContent='';
   const lx=bounds.max.x-bounds.min.x, ly=bounds.max.y-bounds.min.y, lz=bounds.max.z-bounds.min.z;
   let x0=bounds.min.x+frac('xmin')*lx, x1=bounds.min.x+frac('xmax')*lx;
   let y0=bounds.min.y+frac('ymin')*ly, y1=bounds.min.y+frac('ymax')*ly;
@@ -623,7 +627,7 @@ function exportCrop(){
   else { superficie=true; obj.updateMatrixWorld(true); const v=new THREE.Vector3(), w=[]; obj.traverse(o=>{ if(o.isMesh&&o.geometry.attributes.position){ const a=o.geometry.attributes.position; for(let i=0;i<a.count;i++){ v.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(o.matrixWorld); w.push(v.x,v.y,v.z); } } }); pos=w; }
   const r=testoRitaglio(pos, col, { offset, dentro:insideCrop, step:obj.isPoints?campione.step:1, total:campione.total, superficie });
   $('exportNota').textContent='';
-  if(!r.n){ $('err').textContent='Ritaglio vuoto: allarga i cursori.'; return; }
+  if(!r.n){ $('err').textContent=RITAGLIO_VUOTO; return; }
   const blob=new Blob([r.testo], {type:'text/plain'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='fronte_ritaglio.xyz'; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 60000);   // 16/12: un ritaglio può essere decine di MB e restava in memoria fino alla chiusura; un minuto, perché un browser che chiede «scaricare?» lo legge dopo la risposta
