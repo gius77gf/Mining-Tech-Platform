@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il primo 3D chiede i programmi per l'immagine degli effetti: al primo disegno se ne ricompilano 11 invece di 19** *(18/12)*
+  Contando i programmi collegati con l'estensione simulata: durante l'attesa se ne preparavano 12, e al primo disegno se
+  ne collegavano altri **19**. La ragione: con gli effetti accesi la scena si disegna in un'immagine intermedia
+  (`composer.readBuffer`), e three prepara programmi diversi a seconda di dove disegna. Adesso si chiedono con quella
+  destinazione attiva: al primo disegno ne restano **11** (gli effetti stessi e gli oggetti nascosti fino allo sparo,
+  che `compile` non attraversa — lasciati fuori di proposito: prepararli vuol dire ricostruire a mano i passaggi degli
+  effetti). `genesi-primo-3d` 8/8 con una riga nuova sul conto (≤ 14) e la sua controprova (`--difetto=2`, riga nuova
+  nel giro); la soglia del blocco durante l'attesa portata da 200 a 700 ms dopo un'accusa intermittente a macchina
+  carica (quello da distinguere è il blocco di ~2 s senza attesa). Tre passate sane di fila: blocco 0–73 ms, 11 programmi.
 - [x] **Genesi — i banchi GENERALI sulle pagine di Genesi, che i giri filtrati «genesi-» non lanciano: a posto, e un buco dichiarato** *(18/12)*
   Il filtro dei miei giri prende i banchi col nome «genesi-…» (e i due ponti); quelli che misurano tutte le pagine
   restano fuori. Lanciati con `--solo=genesi` sulla copia: contrasto 0 KO (346 testi), fuori schermo 3 schermate pulite,
@@ -14442,7 +14451,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **746 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **747 esecuzioni** che
   aprono le pagine in un browser vero, da **340** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

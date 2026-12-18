@@ -10415,7 +10415,11 @@ function loop(now){
       if(_attesaPrimoDisegno<0){ _attesaPrimoDisegno=2; scriviStatoTempo(); }
       if(_attesaPrimoDisegno===1 && !_compilazioneDa){
         _compilazioneDa=now;
-        try{ _materiali3D=renderer.compile(scene, cam)||null; }catch(e){ _materiali3D=null; }
+        /* con gli effetti accesi la scena si disegna in un'immagine intermedia (`composer.readBuffer`), e three prepara
+           programmi DIVERSI a seconda di dove disegna: si chiedono quelli, se no al primo disegno si ricompila tutto */
+        const _dest=renderer.getRenderTarget();
+        try{ if(composer && composer.readBuffer) renderer.setRenderTarget(composer.readBuffer); _materiali3D=renderer.compile(scene, cam)||null; }catch(e){ _materiali3D=null; }
+        finally{ renderer.setRenderTarget(_dest); }
       }
       if(_attesaPrimoDisegno===2) _attesaPrimoDisegno=1;
       else if(_attesaPrimoDisegno===1 && (_programmiPronti() || now-_compilazioneDa>8000)) _attesaPrimoDisegno=0;
