@@ -667,6 +667,8 @@ const BANCHI = [
   ['primo ingresso nel 3D · controprova', 'genesi-primo-3d.mjs', ['--controprova'], true],
   ['primo ingresso nel 3D · controprova · senza aspettare i programmi', 'genesi-primo-3d.mjs', ['--controprova', '--difetto=1'], true],
   ['primo ingresso nel 3D · controprova · programmi chiesti per lo schermo', 'genesi-primo-3d.mjs', ['--controprova', '--difetto=2'], true],
+  ['un tocco sui comandi principali di Genesi risponde subito', 'genesi-tocco-risponde.mjs', []],
+  ['tocchi che rispondono · controprova', 'genesi-tocco-risponde.mjs', ['--controprova'], true],
   ['il cursore del ritaglio nel visore non aspetta il conto dei punti', 'genesi-visore-ritaglio-fluido.mjs', []],
   ['cursore del ritaglio fluido · controprova', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova'], true],
   ['cursore del ritaglio · controprova (solo l\'uscita dalla pagina)', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova', '--difetto=1'], true],

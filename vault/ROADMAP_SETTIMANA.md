@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — banco nuovo: un tocco sui comandi principali risponde subito (`genesi-tocco-risponde`)** *(18/12)*
+  La misura del primo 3D, fatta a tutti i comandi principali e messa fra i banchi perché domani un calcolo pesante su un
+  bottone non passi in silenzio: Progetto 2D, tabella dei fori, legge di sito, Home, 3D la seconda volta e di nuovo il
+  2D. Per ognuno: primo fotogramma entro 250 ms e nessun blocco oltre 300 ms. Oggi: fra 2 e 82 ms, blocchi fino a 98 ms.
+  Controprova (un lavoro pesante di 900 ms prima di cambiare schermata): cadono i 4 comandi della barra in basso,
+  restano verdi tabella e legge di sito che non cambiano schermata. Tre passate sane di fila a posto. Porta 9520.
 - [x] **Genesi — misure della sera senza difetti, scritte perché nessuno le rifaccia alla cieca** *(18/12)*
   · gli altri comandi pesanti (Progetto 2D, tabella dei fori, DXF, legge di sito, ritorno alla Home) danno il primo
   fotogramma entro 50 ms dal tocco e nessun blocco oltre 80 ms: il solo lento era il primo 3D;
@@ -14474,8 +14480,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **747 esecuzioni** che
-  aprono le pagine in un browser vero, da **340** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **749 esecuzioni** che
+  aprono le pagine in un browser vero, da **341** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
