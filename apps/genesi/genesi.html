@@ -4191,6 +4191,11 @@ if($('fotoMeno')) $('fotoMeno').onclick=()=>_fotoZoom(-1);
 addEventListener('keydown', e=>{
   const m=$('fotoModal'); if(!m || m.style.display!=='flex' || !_foto.img) return;
   const t=e.target, tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
+  /* ⛔ 18/12 — CON LA DOMANDA DEL CORE SOPRA, I TASTI SONO SUOI. «Carica foto» chiede «Caricare un'altra foto?» con la
+     finestra del core, che sta sopra a questa; questi tasti ascoltavano lo stesso. Misurato: con il fuoco sul bottone
+     «Carica un'altra foto», Invio chiudeva di nascosto il blocco in corso dietro (un blocco in più) e, col
+     `preventDefault`, impediva al bottone di confermare — la domanda restava aperta; «+» ingrandiva la foto dietro. */
+  { const q=$('modal'); if(q && q.classList.contains('show')) return; }
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z' && !e.shiftKey){ e.preventDefault(); $('fotoAnnulla').click(); }
   else if(e.key==='Enter' && _foto.modo==='blocco' && _foto.corrente.length){ e.preventDefault(); _fotoChiudi(); }
   else if(e.key==='+' || e.key==='='){ e.preventDefault(); _fotoZoom(1); }

@@ -18,6 +18,8 @@
        (cioè la guardia non ha spento l'annulla: tace solo finché la finestra c'è);
      · nella scena 3D, in modellazione: trascinata la cresta e aperta la «Misura dalla foto», Ctrl+Z lascia la
        cresta com'era; chiusa la finestra, Ctrl+Z la rimette;
+     · con la domanda del core «Caricare un'altra foto?» sopra la misura dalla foto: «+», Ctrl+Z e Invio non toccano
+       la foto dietro, e Invio sul bottone col fuoco CONFERMA la domanda; tolta la domanda, «+» torna a ingrandire;
      · nessun errore di pagina.
    Che Ctrl+Z DENTRO la misura dalla foto tolga il blocco tracciato lo prova già `genesi-foto-tocco.mjs`.
 
@@ -42,6 +44,8 @@ const DIFETTI = [
    "toglie l'ultimo blocco tracciato: un tasto faceva due cose. Come i tasti della scena 3D, che tacciono già. */"],
   ["(vedi l'editor 2D qui sotto) */\n  if(_finestraSopraLaScena()) return;",
    "(vedi l'editor 2D qui sotto) */"],
+  ["«+» ingrandiva la foto dietro. */\n  { const q=$('modal'); if(q && q.classList.contains('show')) return; }",
+   "«+» ingrandiva la foto dietro. */"],
 ];
 
 const colpiti = new Set();
@@ -190,17 +194,67 @@ for (const [apri, modale, chiudi, nome] of [
   }
 }
 
+/* la domanda del core SOPRA la «Misura dalla foto»: «Caricare un'altra foto?», con un blocco tracciato e uno in corso.
+   I tasti della foto (Ctrl+Z, +, −, Invio) ascoltavano anche con la domanda aperta: Invio chiudeva di nascosto il
+   blocco in corso e, col suo `preventDefault`, impediva al bottone col fuoco di confermare. */
+{
+  await pg.evaluate(() => { const o = document.getElementById("fotoOpen"); if (o) { o.scrollIntoView(); o.click(); } });
+  await pg.waitForTimeout(300);
+  const png = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 2000; c.height = 1500; const x = c.getContext("2d");
+    x.fillStyle = "#666"; x.fillRect(0, 0, 2000, 1500); x.fillStyle = "#ccc"; x.fillRect(800, 500, 400, 400); return c.toDataURL("image/png").split(",")[1]; });
+  if (await aperta("fotoModal")) {
+    await pg.setInputFiles("#fotoFile", { name: "cumulo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    await pg.waitForFunction(() => document.getElementById("fotoCan").width === 2000, null, { timeout: 8000 }).catch(() => {});
+  }
+  const tocca = async (x, y) => {
+    const r = await pg.evaluate(() => { const c = document.getElementById("fotoCan"); c.scrollIntoView({ block: "center" }); const q = c.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, h: q.height }; });
+    await pg.mouse.click(r.l + x / 2000 * r.w, r.t + y / 1500 * r.h); await pg.waitForTimeout(120);
+  };
+  const foto = () => pg.evaluate(() => ({ blocchi: (document.getElementById("fotoRes").innerText.match(/blocchi tracciati: (\d+)/) || [])[1] || "0",
+    inCorso: (document.getElementById("fotoStato").textContent.match(/Blocco in corso: (\d+)/) || [])[1] || "0",
+    zoom: document.getElementById("fotoCan").style.width, domanda: document.getElementById("modal").classList.contains("show"),
+    fuoco: (document.activeElement && document.activeElement.textContent || "").trim().slice(0, 40) }));
+  if (await pg.evaluate(() => document.getElementById("fotoCan").width) === 2000) {
+    await pg.evaluate(() => document.getElementById("fotoModoBlocco").click());
+    for (const [x, y] of [[300, 300], [600, 300], [600, 600]]) await tocca(x, y);
+    await pg.evaluate(() => document.getElementById("fotoChiudiBlocco").click()); await pg.waitForTimeout(150);
+    for (const [x, y] of [[900, 300], [1200, 300], [1200, 600]]) await tocca(x, y);
+    await pg.evaluate(() => document.getElementById("fotoCarica").click()); await pg.waitForTimeout(400);
+  }
+  const f0 = await foto();
+  if (!(f0.blocchi === "1" && f0.inCorso === "3" && f0.zoom === "100%" && f0.domanda && /Carica un'altra foto/.test(f0.fuoco)))
+    nonMisurati.push(`foto: la scena non si è costruita (atteso un blocco, uno in corso da tre punti, la domanda aperta col fuoco sul bottone; letto ${JSON.stringify(f0)})`);
+  else {
+    await tasto("+");
+    const f1 = await foto();
+    dice(f1.zoom === "100%", `⛔ foto con la domanda sopra: «+» non ingrandisce la foto dietro (larghezza ${f0.zoom} → ${f1.zoom})`, f1.zoom);
+    await tasto("Control+z");
+    const f2 = await foto();
+    dice(f2.inCorso === "3" && f2.blocchi === "1", `⛔ foto con la domanda sopra: Ctrl+Z non toglie un punto del blocco in corso dietro (punti 3 → ${f2.inCorso}, blocchi ${f2.blocchi})`, JSON.stringify(f2));
+    await tasto("Enter");
+    const f3 = await foto();
+    dice(!f3.domanda && f3.blocchi === "1", `⛔ foto con la domanda sopra: Invio sul bottone «Carica un'altra foto» conferma la domanda e non chiude di nascosto il blocco dietro (domanda ancora aperta: ${f3.domanda ? "sì" : "no"}; blocchi 1 → ${f3.blocchi})`, JSON.stringify(f3));
+    if (f3.domanda) await pg.evaluate(() => window.chiudiModale());
+    await pg.waitForTimeout(200);
+    await pg.click("#fotoModal .gmodal-title", { timeout: 3000 }).catch(() => {});
+    await tasto("+");
+    const f4 = await foto();
+    dice(f4.zoom !== "100%", `foto senza la domanda: «+» torna a ingrandire (la guardia tace solo finché la domanda c'è: ${f4.zoom})`, f4.zoom);
+  }
+}
+
 dice(errori.length === 0, "nessun errore di pagina", errori.slice(0, 3).join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 15;
+const ATTESE = 19;
 console.log(`\nRisultato tasti sotto le finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* tolte le guardie cadono le sette righe «dentro la finestra» (cinque finestre del 2D, la domanda del core, la
-     modellazione); restano verdi — ed è giusto — le sette «chiusa la finestra» e gli errori di pagina */
-  const attesi = 7;
+     modellazione) e le tre della foto con la domanda sopra (+, Ctrl+Z, Invio); restano verdi — ed è giusto — le sette
+     «chiusa la finestra», il «+» della foto senza domanda e gli errori di pagina */
+  const attesi = 10;
   const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
   console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);

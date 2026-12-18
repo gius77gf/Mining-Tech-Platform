@@ -5203,6 +5203,18 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — con «Caricare un'altra foto?» aperta, Invio non confermava: chiudeva di nascosto il blocco dietro** *(18/12)*
+  Seconda passata sulla tastiera, stessa domanda della riga qui sotto, sulla «Misura dalla foto»: i suoi tasti (Ctrl+Z,
+  +, −, Invio) guardavano solo che la finestra della foto fosse aperta, non che ci fosse **sopra** la domanda del core.
+  «Carica foto», con dei blocchi tracciati, chiede «Caricare un'altra foto?» e mette il fuoco su «Carica un'altra
+  foto». Misurato con un blocco tracciato e uno in corso: Invio **chiudeva il blocco in corso dietro** (un blocco in
+  più) e, col suo `preventDefault`, **impediva al bottone di confermare** — la domanda restava aperta; Ctrl+Z toglieva
+  un punto del blocco in corso; «+» ingrandiva la foto dietro. Ora con la domanda aperta i tasti sono suoi.
+  Il banco `genesi-tasti-sotto-finestra.mjs` passa da 15 a 19 prove (i tre tasti, più «+» che torna a ingrandire tolta
+  la domanda); controprova da 7 a 10 KO attesi, 3/3 difetti rimessi.
+- [x] **Genesi — giro del browser 42 (su d9ad443b): 366 banchi a posto, 1 da guardare, in 2h45** *(18/12)*
+  Nessun KO vero nel prodotto. La sola riga «da guardare» era la controprova nuova del visore (`--difetto=8`) che
+  pretendeva una riga caduta e ne ha trovate due: corretta a giro in corso (8bfcf98b, riga qui sotto).
 - [x] **Genesi — Ctrl+Z dentro una finestra annullava, senza farlo vedere, l'ultima modifica del progetto dietro** *(18/12)*
   Trovato con una seconda passata sulla tastiera (quali tasti Genesi ascolta, e dove nessun banco li preme). Le cinque
   finestre del Progetto 2D (confronto A/B, consuntivo, Signature-hole, legge di sito, volata per Sentinella) si aprono
