@@ -17577,7 +17577,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
        numero leggibile» leggeva «L\», e la frase restava fuori dal controllo — col tono normale, mentre la sua gemella sul
        fattore di scala aveva il tono d'errore. Ora la frase si legge intera, con gli apostrofi, e il vocabolario la guarda
        tutta (prima `^[^']*` serviva solo a una cattura che gli apostrofi non li conteneva). */
-    { const VOC = /^(?:[^✓]*?)(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat|ha bloccato la finestra|Non riesco a leggere)/;
+    { const VOC = /^(?:[^✓]*?)(?:fallit|non leggibile|non importat|non lett|non si apre|Nessun|non valid|non è un|NON salvat|ha bloccato la finestra|Non riesco a leggere|non può restare vuoto|Non si può|Non so su quanti)/;
       const frase = (s) => s.replace(/\\(.)/g, "$1");
       const chiamate = [...pag.matchAll(/toast\('((?:[^'\\\n]|\\.)*)'/g)].map((m) => [frase(m[1]), m.index]).filter(([s]) => VOC.test(s)).map(([s, i]) => [s, argomenti(pag, i + 5)]);
       ok(frase(("toast('L\\'angolo non è un numero'").match(/toast\('((?:[^'\\\n]|\\.)*)'/)[1]) === "L'angolo non è un numero", "la cattura legge la frase intera anche con un apostrofo sfuggito");
@@ -17588,7 +17588,14 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
       const tutti = chiamate.length;
       eq(senza.filter((s) => !ECCEZIONI.includes(s)), [], "nessun messaggio di rifiuto senza il tono d'errore (" + tutti + " rifiuti guardati)");
       eq(ECCEZIONI.filter((s) => !senza.includes(s)), [], "e le eccezioni dichiarate si presentano ancora (se no, vanno tolte dall'elenco)");
-      ok(tutti >= 15, "il controllo ha guardato abbastanza rifiuti da voler dire qualcosa: " + tutti); }
+      ok(tutti >= 15, "il controllo ha guardato abbastanza rifiuti da voler dire qualcosa: " + tutti);
+      /* ⏱️ 17/12, notte — UN NUMERO RIFIUTATO IN UN CAMPO, come nel core («Targa obbligatoria», col tono d'errore). La frase
+         la scrive `messaggioNumero` (condivisa), e in Genesi usciva col tono d'errore in tre punti e neutra in sei: la
+         scheda del foro (ritardo, posizione, spalla), l'ispettore di più fori, i campi del Progetto 2D e il campo
+         lasciato vuoto. Qui non serve il vocabolario: chi chiama `messaggioNumero` sta rifiutando. */
+      const numeri = [...pag.matchAll(/toast\(([^;]{0,160}?)messaggioNumero\(/g)].map((m) => [pag.slice(0, m.index).split("\n").length, argomenti(pag, m.index + 5)]);
+      eq(numeri.filter(([, n]) => n < 2).map(([r]) => "riga " + r), [], "ogni numero rifiutato in un campo ha il tono d'errore (" + numeri.length + " guardati)");
+      ok(numeri.length >= 9, "e i numeri rifiutati guardati sono abbastanza: " + numeri.length); }
   });
   test("⛔ Genesi · consuntivo da Campo: una carica reale SCRITTA ma illeggibile non è una carica NON registrata (16/12)", () => {
     /* «25 kg», un negativo: diventavano null come la cella vuota, e su un file scritto tutto così la pagina diceva
@@ -17607,7 +17614,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/nessun foro ha la carica reale/.test(vuote) && !/scritta ma/.test(vuote), "tutte vuote: la frase di prima, giusta");
     ok(!/scritto «/.test(H("2026-12-01;A;1;25;<b>x\n").replace(/scritto «&lt;b&gt;x»/, "")), "e quello che è scritto nel file entra nel riquadro con i caratteri neutralizzati");
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
-    ok(/if\(!_ricCampo\.foriReg && \(_ricCampo\.realiIlleggibili\|\|\[\]\)\.length\)\{\s*toast\('File letto \('\+_ricPlur\(_ricCampo\.foriTot,'foro','fori'\)\+'\), ma la carica reale è scritta in un modo che non si legge come chili \(per esempio «'\+_ricCampo\.esempioIlleggibile\+'»\)'\);\s*return;/.test(pag), "e il messaggio dopo l'import non dice «nessuna carica reale è registrata» quando c'è ma non si legge");
+    ok(/if\(!_ricCampo\.foriReg && \(_ricCampo\.realiIlleggibili\|\|\[\]\)\.length\)\{\s*toast\('File letto \('\+_ricPlur\(_ricCampo\.foriTot,'foro','fori'\)\+'\), ma la carica reale è scritta in un modo che non si legge come chili \(per esempio «'\+_ricCampo\.esempioIlleggibile\+'»\)', 'warn'\);\s*return;/.test(pag), "e il messaggio dopo l'import (in ambra dal 17/12: il file è letto, la carica no) non dice «nessuna carica reale è registrata» quando c'è ma non si legge");
   });
   test("Genesi · la pastiglia della qualità grafica nel 3D dice di che cosa parla, non solo «Piena» (17/12)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");

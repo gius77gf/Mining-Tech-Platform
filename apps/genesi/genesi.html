@@ -5665,7 +5665,7 @@ if($('riconCampoFile')) $('riconCampoFile').onchange=async(e)=>{
   riconRender();
   /* 16/12 — la carica scritta ma illeggibile («24 kg») non è «nessuna carica registrata»: lo dice il riquadro, e qui il messaggio */
   if(!_ricCampo.foriReg && (_ricCampo.realiIlleggibili||[]).length){
-    toast('File letto ('+_ricPlur(_ricCampo.foriTot,'foro','fori')+'), ma la carica reale è scritta in un modo che non si legge come chili (per esempio «'+_ricCampo.esempioIlleggibile+'»)');
+    toast('File letto ('+_ricPlur(_ricCampo.foriTot,'foro','fori')+'), ma la carica reale è scritta in un modo che non si legge come chili (per esempio «'+_ricCampo.esempioIlleggibile+'»)', 'warn');
     return;
   }
   toast(_ricCampo.foriReg
@@ -6545,7 +6545,7 @@ if($('hgPorta')){
     if(!si) return;
     const locale = await genesiData({ live:false });
     const r = await portaNellOrganizzazione(locale, GDB, localStorage, { autore: GDB.utente && GDB.utente.uid });
-    if(r.errore){ toast('Non si può: '+r.errore); return; }
+    if(r.errore){ toast('Non si può: '+r.errore, 'err'); return; }
     if(r.gia){ toast('Già fatto'+(r.quando?' il '+gdata(r.quando):'')+': non ricopio niente.'); return; }
     const parti=[]; for(const [k,n] of Object.entries(r.scritte)) if(n) parti.push(n+' '+k);
     toast(r.totale ? '✓ Portate nell\'organizzazione: '+parti.join(', ')+'.' : 'In questo browser non c\'era niente da portare.');
@@ -8184,7 +8184,7 @@ function applicaValoreForo(indici, campo, testo){
   const nome=v[2], fem=v[3], quel=fem?'quella':'quello', piu=indici.length>1, chi=_chiFori(indici);
   if(_foriBloccatiDetto()){ renderInspectorDopo(); return; }
   const L=LIMITI_PER_FORO[campo], r=gEsito(testo, L);
-  if(!r.ok && !r.vuoto){ toast(messaggioNumero(r, piu?L.nome.replace('del foro','dei fori'):L.nome, L)); renderInspectorDopo(); return; }
+  if(!r.ok && !r.vuoto){ toast(messaggioNumero(r, piu?L.nome.replace('del foro','dei fori'):L.nome, L), 'err'); renderInspectorDopo(); return; }
   const es=foriConValoreProprio(D2.holes, indici, campo, r.vuoto?null:r.valore, D2);
   if(es.motivo==='borraggio-oltre-il-foro'){ toast(_borraggioTroppoLungo(indici, es.corti)); renderInspectorDopo(); return; }
   if(es.motivo){ renderInspectorDopo(); return; }
@@ -8482,7 +8482,7 @@ function renderInspector(){
   if(ri) ri.onchange=()=>{
     if(foriBloccati()){ ri.value=_tempoCampo(h.tDet); return; }
     const _lr={ min:+ri.min, max:+ri.max, unita:'ms' }, _rr=gEsito(ri.value, _lr);
-    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr)); ri.value=_tempoCampo(h.tDet); return; }
+    if(!_rr.ok){ toast(messaggioNumero(_rr, 'il ritardo del foro', _lr), 'err'); ri.value=_tempoCampo(h.tDet); return; }
     const v=_rr.valore;
     d2PushUndo(); h.tMano=+v.toFixed(1);
     computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
@@ -8523,7 +8523,7 @@ function renderInspector(){
       return;
     }
     const _rx=gEsito(dx.value, { migliaia:false });
-    if(!_rx.ok){ toast(messaggioNumero(_rx, 'la posizione lungo la fila', { unita:'m' })); dx.value=gfix(h.mx,2); return; }
+    if(!_rx.ok){ toast(messaggioNumero(_rx, 'la posizione lungo la fila', { unita:'m' }), 'err'); dx.value=gfix(h.mx,2); return; }
     const v=_rx.valore;
     d2PushUndo(); h.mx=+v.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
     toast('Foro spostato a x '+gfix(h.mx,2)+'\u00a0m');
@@ -8540,7 +8540,7 @@ function renderInspector(){
       return;
     }
     const _ly={ migliaia:false, min:0.3, unita:'m' }, _ry=gEsito(dy.value, _ly);
-    if(!_ry.ok){ toast(_ry.motivo==='sotto-minimo' ? 'La spalla è la distanza dal fronte: un numero da 0,3 m in su' : messaggioNumero(_ry, 'la spalla del foro', _ly)); dy.value=gfix(h.my,2); return; }
+    if(!_ry.ok){ toast(_ry.motivo==='sotto-minimo' ? 'La spalla è la distanza dal fronte: un numero da 0,3 m in su' : messaggioNumero(_ry, 'la spalla del foro', _ly), 'err'); dy.value=gfix(h.my,2); return; }
     const v=_ry.valore;
     d2PushUndo(); h.my=+v.toFixed(2); computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspectorDopo();
     toast('Foro spostato a spalla '+gfix(h.my,2)+'\u00a0m');
@@ -9893,7 +9893,7 @@ function guardiaDecimale(el, rimetti){
   if(r.ok) return true;
   /* il messaggio viene dal posto in cui vive la regola: così «1.250» dice che
      può essere 1250 o 1,25 invece di «non è un numero», che sarebbe falso */
-  toast(messaggioNumero(r, '«'+nomeCampoD2(el)+'»', { min: r.min, max: r.max }));
+  toast(messaggioNumero(r, '«'+nomeCampoD2(el)+'»', { min: r.min, max: r.max }), 'err');
   (rimetti||syncDesignInputs)();   // rimette nel campo il valore vero del progetto (o della scena, per il pannello del 3D)
   return false;
 }
@@ -9915,7 +9915,7 @@ function guardiaDecimale(el, rimetti){
    l'unico campo che si ricompila da solo a ogni ridisegno. */
 function guardiaVuoto(el, rimetti){
   if(el.tagName !== 'INPUT' || String(el.value||'').trim() !== '') return true;
-  toast('«'+nomeCampoD2(el)+'» non può restare vuoto: il progetto sta ancora usando il valore di prima, e l\'ho rimesso nel campo.');
+  toast('«'+nomeCampoD2(el)+'» non può restare vuoto: il progetto sta ancora usando il valore di prima, e l\'ho rimesso nel campo.', 'err');
   (rimetti||syncDesignInputs)();
   return false;
 }
@@ -10084,7 +10084,7 @@ if($('dKgTot')) $('dKgTot').addEventListener('change', ()=>{
      riscrive niente. */
   const n=(measureGeom2D(D2).n || foriDiProgetto(D2.perRow, D2.file));
   if(n===null || !(n>0)){
-    toast('Non so su quanti fori dividere questa carica: la griglia di progetto (fori per fila × numero di file) non si legge. Riscrivila nei parametri.');
+    toast('Non so su quanti fori dividere questa carica: la griglia di progetto (fori per fila × numero di file) non si legge. Riscrivila nei parametri.', 'err');
     syncKgTot(); return;
   }
   if(tot>0 && n>0){

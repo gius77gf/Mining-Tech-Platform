@@ -5161,6 +5161,48 @@
   (il suo processo, il banco in corso e il suo server, per PID; tolta la sua copia di lavoro) perché le cinque
   correzioni qui sopra erano pronte e provate banco per banco: avrebbe attestato per altre due ore un commit già
   superato. Si rilancia sullo stato nuovo.
+- [x] **Genesi — un numero rifiutato in un campo ha il tono d'errore, come nel core, in tutti e nove i punti** *(17/12)*
+  Il core rifiuta un campo col tono d'errore («Targa obbligatoria»). In Genesi la frase di un numero rifiutato è
+  quella condivisa (`messaggioNumero`), e usciva col tono d'errore in tre punti (la foto, l'oversize, la legge di
+  sito) e neutra in sei: la scheda del foro (ritardo, posizione, spalla), l'ispettore di più fori, i campi del
+  Progetto 2D e il campo lasciato vuoto («… non può restare vuoto: … l'ho rimesso nel campo»). Ora tutti col tono
+  d'errore. In `run-kpi` una prova senza vocabolario — chi chiama `messaggioNumero` sta rifiutando — guarda tutte e
+  nove le chiamate, e col tono tolto a una cade nominando la riga; «non può restare vuoto» entra nel vocabolario dei
+  rifiuti. Tre controprove di `genesi-scheda-foro-numeri` citavano quelle righe alla lettera e sono state
+  riancorate (`iniezioni-fresche` 1315/1315). Banchi sulla copia: scheda del foro 12/0, finestra del relief 8/0,
+  frasi limite 42/0, con le tre controprove che cadono.
+  E i tre messaggi lasciati in sospeso nell'unità degli apostrofi: «Non si può: …» (la copia nell'organizzazione
+  rifiutata) e «Non so su quanti fori dividere questa carica…» (la carica non viene applicata) prendono il tono
+  d'errore e le loro prime parole entrano nel vocabolario (20 rifiuti guardati; col tono tolto la prova li nomina
+  tutti e due); «File letto, ma la carica reale è scritta in un modo che non si legge come chili» prende l'ambra —
+  il file è entrato, la carica no — e la prova che ne citava la riga ora pretende proprio l'ambra.
+- [x] **Genesi — seconde passate senza difetti: i file che escono, i comandi senza banco, la riga «Scartate» nello scatto** *(17/12)*
+  I dodici bottoni di Genesi che producono un file (più il ritaglio del visore) prendono il testo da una funzione del
+  modulo, cioè dalla prova senza browser che oggi ne ha aperti 219: nessun file composto nella pagina, salvo «Scarica
+  tutto», che è la copia dei dati. Censiti i 209 comandi con un id: 15 non sono nominati da nessun banco, e il nome
+  non basta a dirlo — i campi dei costi, l'errore al colletto e la deviazione li prova la guardia generica dei campi.
+  Misurato invece che dedotto (il sospetto era `gvv('dCExpl')||0`, cioè una parola che diventa zero euro): «abc»,
+  «60», «-3», vuoto e «2,5» su sei campi, la guardia ferma tutto prima e dice perché; i massimi dichiarati e quelli
+  del codice coincidono in tutti e sei. E la riga «Scartate» del visore, nuova di stasera, fotografata a 320 e 430 px:
+  va a capo come la vicina «Scartati», nessuna esce dal suo spazio.
+- [x] **Genesi — il visore del rilievo non disegna più su una scheda grafica che il telefono ha appena tolto** *(18/12)*
+  Il giro 41 ha preso un solo difetto vero, e una volta sola: al telefono, tolta la scheda grafica, il visore faceva
+  un errore di pagina («Cannot read properties of null (reading 'trim')»). Rilanciato il banco da solo, due volte su
+  due pulito. La causa, cercata nel motore invece che indovinata: il telefono toglie la scheda **subito**, ma
+  l'evento che lo annuncia arriva **un compito dopo**; un disegno caduto in mezzo compila i materiali nuovi su una
+  scheda che non c'è, e three legge il registro della compilazione con `.trim()` su `null`. Misurato a parte: una
+  volta su due, se la scheda se ne va col disegno ancora da fare. Ora il ciclo del visore chiede alla scheda stessa
+  (`isContextLost()`, che lo sa subito) e salta il disegno; resta «da rifare» e riparte al ritorno.
+  Il banco tiene la finestra **aperta** apposta (l'annuncio fermato prima di tutti) e apre un file nuovo: senza la
+  guardia **centinaia di errori**, uno per fotogramma, con la guardia zero — cioè cade sempre, non una volta su due.
+  La sua controprova (`--difetto=8`) sta fuori dal gruppo intero, perché togliere la guardia fa cadere a caso il
+  caso del telefono di prima. La pagina di Genesi è stata provata nello stesso modo (scheda tolta e scena
+  ricostruita nella finestra, quattro volte): nessun errore, e lì non si tocca niente.
+- [x] **Genesi — giro del browser 41 (su b2ad4e90): 365 banchi a posto, 1 da guardare, in 2h38** *(18/12)*
+  Il solo KO vero era l'errore di pagina del visore a scheda grafica tolta, chiuso qui sopra. La sola riga «non ho
+  guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
+  del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
+  accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
 - [x] **Genesi — tre rifiuti composti erano sfuggiti al controllo del tono: l'import della volata e del piano XML, e il «Tocco» a vuoto** *(17/12)*
   Il controllo del 17/12 sul tono d'errore guardava solo le frasi scritte d'un pezzo (`toast('…')`), e non quelle
   composte (`toast('Import fallito: '+…)`). Lo ha detto un banco, non la prova: dando un file sbagliato all'import della
@@ -14125,7 +14167,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **722 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **723 esecuzioni** che
   aprono le pagine in un browser vero, da **332** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

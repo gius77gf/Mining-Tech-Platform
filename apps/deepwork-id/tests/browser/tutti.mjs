@@ -668,6 +668,7 @@ const BANCHI = [
   ['scheda grafica tolta · controprova', 'genesi-scheda-grafica-tolta.mjs', ['--controprova'], true],
   ['scheda grafica tolta: la frase del visore non la cancella un file · controprova', 'genesi-scheda-grafica-tolta.mjs', ['--controprova', '--difetto=4'], true],
   ['scheda grafica tolta: al telefono la frase sta nello schermo · controprova', 'genesi-scheda-grafica-tolta.mjs', ['--controprova', '--difetto=5,6,7'], true],
+  ['scheda grafica tolta: il visore non disegna a scheda persa · controprova', 'genesi-scheda-grafica-tolta.mjs', ['--controprova', '--difetto=8'], true],
   ['il suono spento di Genesi resta spento', 'genesi-suono-ricordato.mjs', []],
   ['suono ricordato · controprova', 'genesi-suono-ricordato.mjs', ['--controprova'], true],
   ['un file di volata rovinato si dice, non si subisce', 'genesi-import-rovinato.mjs', []],

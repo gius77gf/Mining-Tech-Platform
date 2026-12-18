@@ -39,10 +39,14 @@ const TUTTI = [
   ["apps/genesi/nuvola-poc.html", `<div id="schedaTolta" role="alert" hidden></div>\n`, ""],
   ["apps/genesi/nuvola-poc.html", `  <div id="err"></div>\n`, `  <div id="err"></div>\n  <div id="schedaTolta" role="alert" hidden></div>\n`],
   ["apps/genesi/nuvola-poc.html", "#schedaTolta{ position:fixed;", "#schedaTolta{ position:static;"],
+  /* 8, SOLO con `--difetto=8`: il visore che disegna anche a scheda persa. Fuori dal gruppo di tutti perché senza di lei
+     il caso del telefono qui sopra fa un errore di pagina una volta su due (misurato il 18/12): metterla nel gruppo
+     farebbe la controprova intera vera o falsa a seconda del caso. */
+  ["apps/genesi/nuvola-poc.html", "if (_gl.isContextLost()) return; ", ""],
 ];
 /* `--difetto=4`: il solo quarto (la frase rimessa nella riga degli errori), che con gli ascolti spenti non si eserciterebbe */
 const SOLO = ((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1] || "").split(",").map(Number).filter(Boolean);
-const DIFETTI = SOLO.length ? SOLO.map((k) => TUTTI[k - 1]) : TUTTI;
+const DIFETTI = SOLO.length ? SOLO.map((k) => TUTTI[k - 1]) : TUTTI.slice(0, 7);
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -193,15 +197,43 @@ else {
   const vistaTel = await siVede(tel, "#schedaTolta");
   dice(vistaTel === "sì" && dove.top >= 0 && dove.bottom <= dove.alta, `⛔ al telefono (390 px) la frase sta dentro lo schermo e si vede (${dove.top}–${dove.bottom} px su ${dove.alta}: ${vistaTel})`, JSON.stringify(dove) + " " + vistaTel);
 }
+/* ⛔ 18/12 — LA FINESTRA FRA LA SCHEDA PERSA E IL SUO ANNUNCIO. Il telefono toglie la scheda subito, l'evento che lo
+   dice arriva un compito dopo: un disegno caduto lì compila i materiali nuovi su una scheda che non c'è, e three legge
+   il registro con .trim() su null. Il giro 41 l'ha preso una volta sola, dal caso qui sopra; misurato a parte, una
+   volta su due. Qui la finestra si TIENE APERTA (l'annuncio fermato prima di tutti) e si apre un file nuovo: senza la
+   guardia del visore sono centinaia di errori, uno a ogni fotogramma; con la guardia, zero. */
+const fin = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const erroriFin = [];
+fin.on("pageerror", (e) => erroriFin.push(e.message));
+await fin.goto(`http://127.0.0.1:${PORTA}/apps/genesi/nuvola-poc.html`, { waitUntil: "load" }); await fin.waitForTimeout(800);
+const F4 = join(tmpdir(), `genesi-scheda-tolta-${process.pid}-fin1.xyz`), F5 = join(tmpdir(), `genesi-scheda-tolta-${process.pid}-fin2.xyz`);
+writeFileSync(F4, Array.from({ length: 400 }, (_, i) => `${(i % 20) * 0.5} ${Math.floor(i / 20) * 0.5} ${(i % 7) * 0.3}`).join("\n"));
+writeFileSync(F5, Array.from({ length: 300 }, (_, i) => `${(i % 15) * 0.4} ${Math.floor(i / 15) * 0.4} ${(i % 5) * 0.2}`).join("\n"));
+await fin.setInputFiles("#file", F4);
+const finAperta = await fin.waitForFunction(() => /Elementi/.test(document.getElementById("info").innerText), null, { timeout: 20000 }).then(() => true, () => false);
+if (!finAperta) nonMisurati.push("nella finestra fra scheda persa e annuncio il visore non ha aperto la prima nuvola in 20 s");
+else {
+  await fin.waitForTimeout(500);
+  await fin.evaluate(() => { addEventListener("webglcontextlost", (e) => e.stopImmediatePropagation(), true); });
+  await scheda(fin, "loseContext");
+  await fin.setInputFiles("#file", F5);
+  const secondaAperta = await fin.waitForFunction(() => /\b300\b/.test(document.getElementById("info").innerText.replace(/\./g, "")), null, { timeout: 20000 }).then(() => true, () => false);
+  if (!secondaAperta) nonMisurati.push("nella finestra fra scheda persa e annuncio il visore non ha aperto la seconda nuvola in 20 s");
+  else {
+    await fin.waitForTimeout(1500);
+    dice(erroriFin.length === 0, `⛔ con la scheda persa e l'annuncio non ancora arrivato, aprire un file non fa errori di pagina (${erroriFin.length})`, erroriFin.slice(0, 2).join(" · "));
+  }
+}
+for (const f of [F4, F5]) { try { unlinkSync(f); } catch (e) {} }
 dice(errori.length === 0, "nessun errore di pagina", errori.join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 14;
+const ATTESE = 15;
 console.log(`\nRisultato scheda grafica tolta in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  /* cadono (tutti i difetti): l'avviso alla perdita, la sua visibilità (non c'è), la volata fermata, la barra che lo
+  /* col solo 8 cade la sola riga della finestra (centinaia di errori). Cadono (tutti i difetti): l'avviso alla perdita, la sua visibilità (non c'è), la volata fermata, la barra che lo
      dice ancora, l'avviso al ritorno, la riga del visore, la frase che resta col file aperto. Col solo 4: le ultime due (la riga sua è vuota, e la frase sparisce col file). Restano verdi
      — ed è giusto — la scena ridisegnata e la ricostruzione: le fa three.js, non l'avviso. La frase del visore che «se ne
      va» passa anche lei: non è mai arrivata. */

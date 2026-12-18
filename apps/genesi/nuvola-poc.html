@@ -195,7 +195,12 @@ const ridisegna = () => { _sporco = true; };
 for (const k of ['add', 'remove']) { const vero = scene[k].bind(scene); scene[k] = (...a) => { _sporco = true; return vero(...a); }; }
 controls.addEventListener('change', ridisegna);
 for (const ev of ['input', 'change', 'click', 'pointerup', 'keyup', 'resize']) addEventListener(ev, ridisegna, true);
-(function loop(t){ requestAnimationFrame(loop); const mosso = controls.update(), ora = t || 0;
+/* ⛔ 18/12 — fra il momento in cui il telefono toglie la scheda grafica e l'evento che lo annuncia passa un compito:
+   un disegno caduto lì compila i materiali nuovi su una scheda che non c'è, e three legge il registro della
+   compilazione con .trim() su null — un errore di pagina, misurato una volta su due col disegno ancora da fare.
+   Si chiede alla scheda stessa, che lo sa subito; il disegno resta «sporco» e riparte al ritorno. */
+const _gl = renderer.getContext();
+(function loop(t){ requestAnimationFrame(loop); if (_gl.isContextLost()) return; const mosso = controls.update(), ora = t || 0;
   if (mosso || _sporco || ora - _ultimo > 1000) { renderer.render(scene, camera); _sporco = false; _ultimo = ora; } })();
 
 $('carica').onclick=()=>$('file').click();

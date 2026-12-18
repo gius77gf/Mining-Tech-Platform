@@ -156,7 +156,7 @@ else {
   dice(vietate.filter((x) => x.cosa === "titolo").length >= 8, `il foglio ha le sue sezioni (${vietate.filter((x) => x.cosa === "titolo").length} titoli)`, JSON.stringify(vietate));
   dice(piuPagine === stampe && saltiGuardati >= stampe, `ogni stampa va su più di una pagina, quindi c'è un cambio di pagina da guardare (${piuPagine} stampe di ${stampe})`);
   dice(orfani.length === 0, `⛔ nessuna pagina finisce con un titolo, con la riga che introduce la tabella dei fori o a metà delle firme (sbagliati: ${orfani.length}; cambi di pagina guardati: ${saltiGuardati})`, orfani.slice(0, 4).join(" · "));
-  dice(avvertenza.length > 20 && sola.length === 0, `⛔ l'ultimo foglio non porta la sola avvertenza in fondo (sbagliati: ${sola.length} su ${stampe} stampe)`, sola.join(" · ") || "avvertenza non trovata nel foglio");
+  dice(avvertenza.length > 20 && sola.length === 0, `⛔ l'ultimo foglio non porta la sola avvertenza in fondo (sbagliati: ${sola.length}; stampe guardate: ${stampe})`, sola.join(" · ") || "avvertenza non trovata nel foglio");
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
