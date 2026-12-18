@@ -31,6 +31,7 @@
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
+import { aspettaScena3D } from "./giro.mjs";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const CONTROPROVA = process.argv.includes("--controprova");
@@ -96,6 +97,8 @@ async function apriSim() {
   await pg.waitForTimeout(300);
   await pg.click('#bottomnav button[data-scr="sim"]');
   await pg.waitForTimeout(300);
+  /* 18/12 — si agisce sulla scena disegnata: si aspetta il primo disegno (`aspettaScena3D` in giro.mjs) */
+  await aspettaScena3D(pg);
   return pg;
 }
 const clic = async (pg, i) => {

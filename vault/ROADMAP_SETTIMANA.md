@@ -5211,6 +5211,9 @@
   sbagliava. Cura: si aspetta lo STATO, con un aiuto scritto una volta sola in `giro.mjs` (`aspettaScena3D`), usato dai
   due banchi. Sana e controprova di entrambi a 0. Gli altri 22 banchi che entrano nel 3D sono passati nel giro 48 e
   restano come sono; se uno cade allo stesso modo, la cura è quell'aiuto.
+  ⏱️ *Stessa sera, in anticipo: dei 22 banchi che entrano nel 3D, tre AGISCONO sulla scena disegnata (coordinate di
+  schermo dei fori, trascinamenti, telecamere): `genesi-camere-3d`, `genesi-selezione-foro-3d`, `genesi-modella-fronte-3d`.
+  Anche loro aspettano lo stato; sana e controprova a 0. Gli altri 19 leggono i pannelli, non la scena.*
 - [x] **Genesi — il primo 3D chiede i programmi per l'immagine degli effetti: al primo disegno se ne ricompilano 11 invece di 19** *(18/12)*
   Contando i programmi collegati con l'estensione simulata: durante l'attesa se ne preparavano 12, e al primo disegno se
   ne collegavano altri **19**. La ragione: con gli effetti accesi la scena si disegna in un'immagine intermedia
