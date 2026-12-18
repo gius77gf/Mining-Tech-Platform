@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il file trascinato sul visore: la cornice si spegneva a metà, e un testo lasciato non diceva niente** *(18/12)*
+  Il visore dei rilievi apre un file anche lasciandolo sulla pagina, e nessun banco aveva mai fatto quel gesto (tutti
+  passano da «Carica»). Il file si apre giusto; due difetti attorno. Passando da un elemento all'altro il browser manda
+  prima l'ingresso nel nuovo e poi l'uscita dal vecchio, e l'uscita spegneva la cornice «lascialo qui» con il file
+  ancora sopra la pagina: ora si contano ingressi e uscite. E un testo o un collegamento lasciati non portano nessun
+  file: non succedeva niente, e niente lo diceva; ora la riga degli errori lo dice, e il file dopo la pulisce.
+  Banco nuovo `genesi-visore-trascina.mjs` (7 prove; gli eventi si mandano nell'ordine del browser, perché un
+  trascinamento vero dal sistema operativo in un browser senza finestra non si fa); controprova 2 KO attesi.
 - [x] **Genesi — con «Caricare un'altra foto?» aperta, Invio non confermava: chiudeva di nascosto il blocco dietro** *(18/12)*
   Seconda passata sulla tastiera, stessa domanda della riga qui sotto, sulla «Misura dalla foto»: i suoi tasti (Ctrl+Z,
   +, −, Invio) guardavano solo che la finestra della foto fosse aperta, non che ci fosse **sopra** la domanda del core.
@@ -14204,8 +14212,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **725 esecuzioni** che
-  aprono le pagine in un browser vero, da **333** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **727 esecuzioni** che
+  aprono le pagine in un browser vero, da **334** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
