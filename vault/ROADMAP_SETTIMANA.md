@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — l'«Approfondimento» di esplosivo e innesco non contava come finestra: Ctrl+Z e Spazio passavano sotto** *(18/12)*
+  La domanda «c'è una finestra sopra?» (`_finestraSopraLaScena`), che fa tacere i tasti della pianta, quelli della scena
+  3D e il regolatore della qualità, guardava solo le `.gmodal`. L'«Approfondimento» — a tutto schermo, aperto dalla ⓘ
+  della pianta e dal pannello del 3D — non lo è, e restava fuori, mentre Esc lo sapeva già chiudere (la lista
+  `FINESTRE` è `'.gmodal, #esplInfo'`). Misurato: con lui aperto Ctrl+Z annullava il foro aggiunto dietro, e dal 3D la
+  barra spaziatrice faceva partire la volata dietro. Ora la domanda guarda le stesse finestre che Esc sa chiudere.
+  `genesi-tasti-sotto-finestra.mjs` sale a 22 prove (dentro, chiuso, e lo Spazio nel 3D); controprova 12 KO attesi,
+  4/4 difetti rimessi. Rilanciati da soli i banchi che usano la stessa domanda: tasti del 3D, finestre con Esc,
+  Approfondimento con Esc, tasti della pianta e i tre del regolatore della qualità, tutti con uscita 0.
 - [x] **Genesi — sulla pianta Canc, Esc e Invio non facevano niente: ora premono i bottoni che ci sono già** *(18/12)*
   Misurato premendo, con un foro scelto e con un tratto a metà: Canc, Backspace, Invio, Esc e le frecce non avevano
   nessun effetto, l'unica strada erano i bottoni. La ricerca dello stesso giorno (in `docs/RICERCA_CONTINUA_GENESI.md`,

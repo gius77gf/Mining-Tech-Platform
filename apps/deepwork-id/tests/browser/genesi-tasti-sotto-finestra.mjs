@@ -18,6 +18,8 @@
        (cioè la guardia non ha spento l'annulla: tace solo finché la finestra c'è);
      · nella scena 3D, in modellazione: trascinata la cresta e aperta la «Misura dalla foto», Ctrl+Z lascia la
        cresta com'era; chiusa la finestra, Ctrl+Z la rimette;
+     · l'«Approfondimento» di esplosivo e innesco (a tutto schermo, non una `.gmodal`): Ctrl+Z dentro non tocca la
+       pianta, e aperto dal pannello del 3D Spazio non fa partire la volata dietro (aggiunto il 18/12);
      · con la domanda del core «Caricare un'altra foto?» sopra la misura dalla foto: «+», Ctrl+Z e Invio non toccano
        la foto dietro, e Invio sul bottone col fuoco CONFERMA la domanda; tolta la domanda, «+» torna a ingrandire;
      · nessun errore di pagina.
@@ -46,6 +48,7 @@ const DIFETTI = [
    "(vedi l'editor 2D qui sotto) */"],
   ["«+» ingrandiva la foto dietro. */\n  { const q=$('modal'); if(q && q.classList.contains('show')) return; }",
    "«+» ingrandiva la foto dietro. */"],
+  ["querySelectorAll('.gmodal, #esplInfo')]", "querySelectorAll('.gmodal')]"],
 ];
 
 const colpiti = new Set();
@@ -113,7 +116,9 @@ const tasto = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout
 await pg.click('#bottomnav button[data-scr="design"]');
 await pg.waitForTimeout(800);
 
-for (const [apri, modale, chiudi, nome] of [
+/* l'«Approfondimento» di esplosivo e innesco non è una `.gmodal` ma copre lo schermo uguale: il suo titolo è `#ei-title` */
+for (const [apri, modale, chiudi, nome, titolo] of [
+  ["dEsplInfo", "esplInfo", "ei-close", "Approfondimento (esplosivo)", "#ei-title"],
   ["cmpShow", "cmpModal", "cmpClose", "confronto A/B"],
   ["riconOpen", "riconModal", "riconClose", "consuntivo"],
   ["sigOpen", "sigModal", "sigClose", "Signature-hole"],
@@ -127,7 +132,7 @@ for (const [apri, modale, chiudi, nome] of [
   await pg.click(`#${apri}`, { timeout: 3000 }).catch(() => {});
   await pg.waitForTimeout(400);
   if (!(await aperta(modale))) { nonMisurati.push(`${nome}: la finestra non si è aperta premendo #${apri}`); continue; }
-  await pg.click(`#${modale} .gmodal-title`, { timeout: 3000 }).catch(() => {});
+  await pg.click(titolo || `#${modale} .gmodal-title`, { timeout: 3000 }).catch(() => {});
   await tasto("Control+z");
   const n2 = await nFori();
   dice(n2 === n1, `⛔ ${nome}: Ctrl+Z dentro la finestra non toglie il foro aggiunto sulla tela dietro (${n1} → ${n2})`, n2);
@@ -194,6 +199,23 @@ for (const [apri, modale, chiudi, nome] of [
   }
 }
 
+/* la barra spaziatrice della scena 3D con l'«Approfondimento» aperto dal pannello del 3D: la volata dietro non parte */
+{
+  await pg.evaluate(() => { const b = document.getElementById("pEsplInfo"); if (b) { b.scrollIntoView(); b.click(); } });
+  await pg.waitForTimeout(400);
+  if (!(await aperta("esplInfo"))) nonMisurati.push("scena 3D: l'«Approfondimento» non si è aperto dal pannello del 3D");
+  else {
+    await pg.click("#ei-title", { timeout: 3000 }).catch(() => {});
+    const t0 = await pg.evaluate(() => window.__genesi.simT);
+    await pg.keyboard.press("Space"); await pg.waitForTimeout(700);
+    const t1 = await pg.evaluate(() => window.__genesi.simT);
+    dice(t1 === t0, `⛔ scena 3D: Spazio con l'«Approfondimento» aperto non fa partire la volata dietro (tempo ${t0} → ${t1} ms)`, t1);
+    await pg.evaluate(() => window.__genesi.pause && window.__genesi.pause());
+    await pg.click("#ei-close", { timeout: 3000 }).catch(() => {});
+    await pg.waitForTimeout(200);
+  }
+}
+
 /* la domanda del core SOPRA la «Misura dalla foto»: «Caricare un'altra foto?», con un blocco tracciato e uno in corso.
    I tasti della foto (Ctrl+Z, +, −, Invio) ascoltavano anche con la domanda aperta: Invio chiudeva di nascosto il
    blocco in corso e, col suo `preventDefault`, impediva al bottone col fuoco di confermare. */
@@ -246,15 +268,16 @@ for (const [apri, modale, chiudi, nome] of [
 dice(errori.length === 0, "nessun errore di pagina", errori.slice(0, 3).join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 19;
+const ATTESE = 22;
 console.log(`\nRisultato tasti sotto le finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
   /* tolte le guardie cadono le sette righe «dentro la finestra» (cinque finestre del 2D, la domanda del core, la
-     modellazione) e le tre della foto con la domanda sopra (+, Ctrl+Z, Invio); restano verdi — ed è giusto — le sette
+     modellazione, l'Approfondimento) e le tre della foto con la domanda sopra (+, Ctrl+Z, Invio), e — tolto
+     l'Approfondimento dalle finestre — lo Spazio della scena 3D sotto di lui; restano verdi — ed è giusto — le sette
      «chiusa la finestra», il «+» della foto senza domanda e gli errori di pagina */
-  const attesi = 10;
+  const attesi = 12;
   const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
   console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);

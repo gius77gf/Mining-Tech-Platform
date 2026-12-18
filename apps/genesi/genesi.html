@@ -10349,9 +10349,13 @@ function fpsTick(dt, inScena){
   }
 }
 
+/* ⛔ 18/12 — LE FINESTRE SONO LE STESSE CHE ESC SA CHIUDERE (`FINESTRE`, '.gmodal, #esplInfo'). Qui si guardava solo
+   `.gmodal`, e l'«Approfondimento» di esplosivo e innesco — a tutto schermo, sopra la pianta o sopra la scena — restava
+   fuori: misurato, con lui aperto Ctrl+Z annullava l'ultima modifica della pianta dietro (e Canc avrebbe tolto il foro
+   scelto). Ha anche lui lo sfondo sfocato, quindi vale pure per il regolatore della qualità qui sotto. */
 let _gmodali=null;
 function _finestraSopraLaScena(){
-  if(!_gmodali) _gmodali=[...document.querySelectorAll('.gmodal')];
+  if(!_gmodali) _gmodali=[...document.querySelectorAll('.gmodal, #esplInfo')];
   const m=document.getElementById('modal');
   return _gmodali.some(g=>g.style.display && g.style.display!=='none') || !!(m && m.classList.contains('show'));
 }
