@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — la controprova nuova del visore cadeva in una riga o in due a seconda del caso: ora non si conta più a numero fisso** *(18/12)*
+  Il giro 42, a metà, ha preso il banco scritto un ciclo fa, non il prodotto: la controprova `--difetto=8` (il visore
+  senza la guardia sulla scheda persa) pretendeva **esattamente una** riga caduta e ne ha trovate **due**. La seconda
+  era «nessun errore di pagina»: senza la guardia anche il caso del telefono, più su nello stesso banco, fa errori una
+  volta su due — è lo **stesso** difetto, visto da un ordine di eventi che capita di rado. Cioè il conto fisso rendeva
+  la controprova vera o falsa a seconda del caso, la stessa ragione per cui l'avevo già tenuta fuori dal gruppo intero.
+  Adesso col solo 8 si pretende che cada la riga della finestra, e che l'unica altra ammessa sia quella degli errori di
+  pagina **con errori del solo visore al telefono**; qualunque altra riga caduta, o un errore di un'altra pagina, la fa
+  fallire. Il giudizio provato nei due versi su cinque casi finti (giusto: sola finestra, finestra più telefono;
+  sbagliato: niente, errore della pagina di Genesi, un'altra riga). Banco: sano 15/0, `--difetto=8` tre volte su tre
+  OK, controprova intera 8 KO attesi.
 - [x] **Genesi — tre rifiuti composti erano sfuggiti al controllo del tono: l'import della volata e del piano XML, e il «Tocco» a vuoto** *(17/12)*
   Il controllo del 17/12 sul tono d'errore guardava solo le frasi scritte d'un pezzo (`toast('…')`), e non quelle
   composte (`toast('Import fallito: '+…)`). Lo ha detto un banco, non la prova: dando un file sbagliato all'import della

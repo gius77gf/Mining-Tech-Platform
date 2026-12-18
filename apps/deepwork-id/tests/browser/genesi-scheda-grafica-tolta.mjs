@@ -76,10 +76,10 @@ try {
 const { chromium } = await import("/opt/node22/lib/node_modules/playwright/index.mjs");
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium",
   args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--no-proxy-server"] });
-let ok = 0, ko = 0; const nonMisurati = [];
+let ok = 0, ko = 0; const nonMisurati = [], cadute = [];
 const dice = (c, t, x) => {
   if (c) { ok++; console.log(`  ok  ${t}`); }
-  else { ko++; console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); }
+  else { ko++; cadute.push({ t, x: String(x ?? "") }); console.log(`  KO  ${t}${x !== undefined ? `\n        -> ${JSON.stringify(String(x).slice(0, 300))}` : ""}`); }
 };
 /* quanto di un riquadro è (quasi) bianco: lo scatto si legge in una pagina a parte, pixel per pixel */
 const lettore = await b.newPage();
@@ -237,9 +237,19 @@ if (CONTROPROVA) {
      dice ancora, l'avviso al ritorno, la riga del visore, la frase che resta col file aperto. Col solo 4: le ultime due (la riga sua è vuota, e la frase sparisce col file). Restano verdi
      — ed è giusto — la scena ridisegnata e la ricostruzione: le fa three.js, non l'avviso. La frase del visore che «se ne
      va» passa anche lei: non è mai arrivata. */
-  const attesi = SOLO.length ? (SOLO.includes(4) ? 3 : 1) : 8;   // col solo 4 cade anche il telefono: la riga sua resta vuota   // col solo 4 la frase va nella riga degli errori: vuota la riga sua, e poi sparisce col file
-  const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
-  console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
+  /* ⛔ 18/12 (giro 42): col solo 8 le righe cadute erano 1 o 2 a seconda del caso. Senza la guardia anche il caso del
+     telefono, più su, fa errori di pagina una volta su due — è lo STESSO difetto, visto da un ordine di eventi che capita
+     di rado. Quindi col solo 8 non si conta: si pretende che cada la riga della finestra, e che l'unica altra riga
+     ammessa sia quella degli errori di pagina, con errori del solo visore al telefono. */
+  const attesi = SOLO.length ? (SOLO.includes(4) ? 3 : 1) : 8;
+  const soloOtto = SOLO.length === 1 && SOLO[0] === 8;
+  const finestraCaduta = cadute.some((c) => c.t.includes("l'annuncio non ancora arrivato"));
+  const altre = cadute.filter((c) => !c.t.includes("l'annuncio non ancora arrivato"));
+  const altreAmmesse = altre.every((c) => c.t === "nessun errore di pagina" && c.x.split(" · ").every((e) => e.startsWith("visore al telefono: ")));
+  const contoGiusto = soloOtto ? (finestraCaduta && altre.length <= 1 && altreAmmesse) : ko === attesi;
+  if (soloOtto) console.log(`col solo 8: la riga della finestra ${finestraCaduta ? "è caduta" : "NON è caduta"}; altre righe cadute ${altre.length} (ammessa solo quella degli errori del telefono: ${altreAmmesse ? "sì" : "no"})`);
+  const buona = colpiti.size === DIFETTI.length && contoGiusto && ok + ko === ATTESE;
+  console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${soloOtto ? "la riga della finestra (più, al massimo, quella degli errori del telefono)" : attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
 }
 process.exit(ok + ko !== ATTESE ? 2 : (ko ? 1 : 0));
