@@ -484,7 +484,11 @@ function updateCrop(veloce){
   for(const [id,l,da] of [['xmin',lx,'dall\'inizio'],['xmax',lx,'dall\'inizio'],['ymin',ly,'dall\'inizio'],['ymax',ly,'dall\'inizio'],['zmin',lz,'dal basso'],['zmax',lz,'dal basso']])
     $(id).setAttribute('aria-valuetext', gfix(frac(id)*l,1)+' '+(_georef?'metri':'unità nuvola')+' '+da);
   const _misure='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')';
-  if(veloce){ $('cropdim').innerHTML=_misure+(obj&&obj.isPoints?' · <span style="color:var(--mut)">punti e volume: li conto appena il cursore si ferma</span>':''); return; }
+  /* ⏱️ 18/12 — la frase d'attesa è più corta della riga col conto: senza tenere l'altezza, a ogni pausa del dito la riga
+     cresceva di una riga di testo e il bottone «Esporta» sotto saltava (misurato: 31,5 → 47,25 px a 320, 360 e 1280).
+     Mentre il conto è in sospeso la riga tiene l'altezza che aveva; il conto la libera. */
+  if(veloce){ const cd=$('cropdim'); if(!cd.style.minHeight) cd.style.minHeight=cd.getBoundingClientRect().height+'px';
+    cd.innerHTML=_misure+(obj&&obj.isPoints?' · <span style="color:var(--mut)">punti e volume: li conto appena il cursore si ferma</span>':''); return; }
   // conta i punti dentro il ritaglio (solo nuvole): conferma che il fronte è stato
   // catturato prima di esportare — utile alla prova col drone.
   let cntTxt='';
@@ -601,7 +605,7 @@ function updateCrop(veloce){
        c'era stato un errore. L'assenza di un dato si dichiara, con la ragione. */
     else volTxt=' · <span style="color:var(--mut)">volume non calcolato: servono almeno 30 punti nel ritaglio</span>';
   }
-  $('cropdim').innerHTML=_misure+cntTxt+volTxt;
+  $('cropdim').innerHTML=_misure+cntTxt+volTxt; $('cropdim').style.minHeight='';
 }
 
 /* ⏱️ 05/12 — I PUNTI SUL BORDO DELLA NUVOLA SONO DENTRO IL RITAGLIO «TUTTO». Le posizioni stanno in un Float32Array e

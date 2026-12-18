@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — nel visore la riga del ritaglio non salta più mentre il conto è in sospeso** *(18/12)*
+  Seconda passata sull'unità del cursore fluido, misurata a quattro larghezze: la frase d'attesa («li conto appena il
+  cursore si ferma») è più corta della riga col conto, e a 320, 360 e 1280 px la riga passava da 31,5 a 47,25 px a
+  ogni pausa del dito — il bottone «Esporta ritaglio» sotto saltava di una riga. Ora, mentre il conto è in sospeso, la
+  riga tiene l'altezza che aveva (misura esatta, non arrotondata: con `offsetHeight` restava mezzo pixel), e il conto
+  la libera. Misurato dopo: 47,25 → 47,25 e 31,5 → 31,5. Il banco `genesi-visore-ritaglio-fluido` ha due prove in più
+  (9) e due controprove nuove, una per metà; messi insieme al difetto del cursore che rifà tutto a ogni passo, i due
+  difetti nuovi non fanno cadere niente (la parte veloce non gira), e il banco lo sa.
+  Misurato nello stesso giro, senza difetti: la scena 3D rigenerata dodici volte tiene le stesse risorse grafiche
+  (289 buffer, 27 immagini), e il visore sostituisce i materiali di un modello prima di disegnarli, quindi le loro
+  immagini non arrivano mai alla scheda grafica.
 - [x] **Genesi — trascinare un foro sulla pianta con 180 fori costa la metà** *(18/12)*
   Misurato col profilatore: trascinando un foro su una volata al massimo (30 fori × 6 file) il passo più caro in
   JavaScript era `innescoSuMaglia`, che a ogni ridisegno trasformava in testo (`toFixed`) la differenza di tempo di
@@ -14306,7 +14317,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **738 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **740 esecuzioni** che
   aprono le pagine in un browser vero, da **338** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

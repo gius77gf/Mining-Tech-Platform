@@ -20,6 +20,8 @@
        la Home porta lo stesso numero;
      · lasciando la pagina subito dopo un passo, il rilievo salvato porta già il ritaglio nuovo;
      · cambiando la cella il volume si rifà subito (l'evento non deve finire nel parametro «veloce»);
+     · (18/12, dopo) mentre il conto è in sospeso la riga tiene l'altezza che aveva — la frase d'attesa è più corta e
+       il bottone «Esporta» sotto saltava di una riga a ogni pausa del dito — e il conto libera l'altezza;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -39,11 +41,16 @@ const TUTTI = [
   ["$(id).addEventListener('input', ritaglioMosso)", "$(id).addEventListener('input', ()=>updateCrop())"],
   ["addEventListener('pagehide', contaRitaglioOra);", ""],
   ["$('cella').addEventListener('change', ()=>updateCrop());", "$('cella').addEventListener('change', updateCrop);"],
+  ["if(!cd.style.minHeight) cd.style.minHeight=cd.getBoundingClientRect().height+'px';", ""],
+  ["$('cropdim').innerHTML=_misure+cntTxt+volTxt; $('cropdim').style.minHeight='';", "$('cropdim').innerHTML=_misure+cntTxt+volTxt;"],
 ];
 /* le righe che ogni difetto fa cadere: il conto a ogni passo fa cadere la riga «da rifare», il tempo, e l'uscita
    dalla pagina (il rilievo porta già il numero nuovo PRIMA di uscire); l'uscita senza conto fa cadere l'uscita; la
    cella fa cadere la cella */
-const CADONO = [["riga", "tempo", "uscita"], ["uscita"], ["cella"]];
+const CADONO = [["riga", "tempo", "uscita"], ["uscita"], ["cella"], ["altezza"], ["libera"]];
+/* col primo difetto il cursore non passa più dalla parte veloce: l'altezza non si fissa e non si libera, quindi il
+   quarto e il quinto, messi insieme a lui, non fanno cadere niente */
+const SPENTI_DAL_PRIMO = new Set([3, 4]);
 const SCELTI = ((process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1] || "").split(",").filter(Boolean).map(Number);
 const IDX = SCELTI.length ? SCELTI : TUTTI.map((_, i) => i);
 const DIFETTI = IDX.map((i) => TUTTI[i]);
@@ -111,11 +118,16 @@ else {
   dice(tutti === N && /volume ≈/.test(r0), `caricato il file, la riga porta subito punti (${N}) e volume`, r0);
 
   /* un passo: xmax a 60, letto nello STESSO giro del gestore */
-  const p1 = await pg.evaluate(() => { const e = document.getElementById("xmax"), prima = window._crop.x1;
+  const p1 = await pg.evaluate(() => { const e = document.getElementById("xmax"), prima = window._crop.x1, cd = document.getElementById("cropdim");
+    const hPrima = cd.getBoundingClientRect().height;
     e.value = "60"; e.dispatchEvent(new Event("input", { bubbles: true }));
-    return { prima, dopo: window._crop.x1, riga: document.getElementById("cropdim").textContent.replace(/\s+/g, " ") }; });
+    return { prima, dopo: window._crop.x1, riga: cd.textContent.replace(/\s+/g, " "), hPrima, hDopo: cd.getBoundingClientRect().height }; });
   dice(p1.dopo < p1.prima && /li conto appena il cursore si ferma/.test(p1.riga) && PUNTI(p1.riga) === null,
     "⛔ subito dopo un passo del cursore la scatola è già quella nuova e la riga dice che il conto è da rifare (prima: rifaceva tutto il conto prima di lasciar andare il cursore)", JSON.stringify(p1));
+
+  dice(Math.abs(p1.hDopo - p1.hPrima) < 0.5,
+    `⛔ mentre il conto è in sospeso la riga del ritaglio tiene la sua altezza: ${p1.hPrima} → ${p1.hDopo} px (prima: la frase d'attesa la accorciava e il bottone sotto saltava)`,
+    JSON.stringify({ hPrima: p1.hPrima, hDopo: p1.hDopo }));
 
   const tempi = await pg.evaluate(() => { const e = document.getElementById("xmin"), out = [];
     for (let v = 2; v <= 20; v += 2) { e.value = String(v); const t0 = performance.now(); e.dispatchEvent(new Event("input", { bubbles: true })); out.push(performance.now() - t0); }
@@ -124,11 +136,13 @@ else {
   dice(media < 15, `⛔ dieci passi del cursore costano in media meno di 15 ms ciascuno su ${N} punti: ${media.toFixed(1)} ms`, tempi.map((x) => x.toFixed(1)).join(" "));
 
   await pg.waitForTimeout(900);
-  const p2 = await pg.evaluate((q) => ({ riga: document.getElementById("cropdim").textContent.replace(/\s+/g, " "), rec: eval(q) }), ultimoRecord);
+  const p2 = await pg.evaluate((q) => ({ riga: document.getElementById("cropdim").textContent.replace(/\s+/g, " "), rec: eval(q), minH: document.getElementById("cropdim").style.minHeight }), ultimoRecord);
   const n2 = PUNTI(p2.riga);
   dice(n2 !== null && n2 > 0 && n2 < tutti && /volume ≈/.test(p2.riga) && p2.rec && p2.rec.puntiRitaglio === n2,
     `fermo il cursore, la riga porta il conto nuovo (${n2} punti su ${tutti}) e il rilievo salvato per la Home lo stesso numero`,
     JSON.stringify({ riga: p2.riga.slice(0, 160), puntiRitaglio: p2.rec && p2.rec.puntiRitaglio }));
+
+  dice(p2.minH === "", "⛔ fatto il conto, la riga libera l'altezza che teneva (se no non si accorcerebbe più quando il conto è più corto)", JSON.stringify({ minHeight: p2.minH }));
 
   /* lasciare la pagina subito dopo un passo: il conto rimasto in sospeso si fa lì */
   const p3 = await pg.evaluate((q) => { const e = document.getElementById("xmax"); e.value = "40"; e.dispatchEvent(new Event("input", { bubbles: true }));
@@ -147,12 +161,12 @@ else {
 dice(errori.length === 0, "nessun errore di pagina", errori.slice(0, 3).join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 7;
+const ATTESE = 9;
 console.log(`\nRisultato cursore del ritaglio nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  const attesi = new Set(IDX.flatMap((i) => CADONO[i])).size;
+  const attesi = new Set(IDX.filter((i) => !(IDX.includes(0) && SPENTI_DAL_PRIMO.has(i))).flatMap((i) => CADONO[i])).size;
   const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
   console.log(buona ? `CONTROPROVA: coi difetti rimessi cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
