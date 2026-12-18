@@ -1,0 +1,11 @@
+#!/bin/sh
+# Un CSV della legge di sito salvato da un FOGLIO DI CALCOLO nella codifica di Windows (1252), come lo salva Excel in
+# italiano con «CSV (separato da punto e virgola)». Lo scrive LibreOffice (headless) partendo da sito_origine_utf8.csv.
+# Uso, dalla cartella:  sh genera.sh        (serve LibreOffice: soffice)
+# Filtri: lettura UTF-8 (76) in italiano (1040); scrittura col punto e virgola (59), virgolette (34), Windows-1252 (1).
+set -e
+T=$(mktemp -d)
+soffice --headless --infilter="CSV:59,34,76,1,,1040" --convert-to ods --outdir "$T" sito_origine_utf8.csv
+soffice --headless --convert-to 'csv:Text - txt - csv (StarCalc):59,34,1,1,,1040' --outdir "$T" "$T/sito_origine_utf8.ods"
+cp "$T/sito_origine_utf8.csv" sito_windows1252.csv
+rm -rf "$T"

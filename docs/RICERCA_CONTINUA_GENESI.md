@@ -7201,3 +7201,49 @@ Sintesi:
 > | da che base si misura? | quattro famiglie: quota fissa digitata, piano medio/best fit dal bordo, punto più basso, superficie importata [letto per Metashape, DJI, CloudCompare, Pix4Dsurvey] | **una sola**: il 2° percentile delle quote del ritaglio (`zBase`), cioè il «punto più basso» reso robusto ai punti spuri; la quota si scrive nella riga e nel record | **manca la scelta**, e scegliere è di prodotto → **decisione 114** in `docs/DECISIONI_WEEKEND.md`. Nulla toccato |
 > | il volume porta un'incertezza? | nessuno dei programmi letti dà una cifra [letto, nei limiti dei 10 aperti] | nessuna cifra: «stima», più gli avvisi che dicono in che verso sbaglia (celle vuote → per difetto; griglia fitta → più basso del vero) | **regge**: dichiarare il verso senza inventare una barra d'errore è più di quanto fanno i programmi letti |
 > | il file che esce porta i parametri del calcolo? | solo DJI Terra mette base e taglio/riporto nello stesso .xlsx [letto]; Pix4D esporta il contorno | il record per la Home e per Terra porta lato cella, automatica o scelta, quota di base nel sistema del rilievo, area coperta, celle, e i limiti del ritaglio | **regge**. Il .xyz esportato contiene i punti, non i parametri: è un file di punti, ed è giusto così |
+
+## Texture o tinta unica nei visori dei rilievi (ricerca del 18/12, solo il mondo)
+
+Legenda: [letto] = pagina aperta e verificata; [seconda mano] = solo da risultati di ricerca; [dedotto] = inferenza.
+
+| programma | vista di partenza | interruttore | fonte |
+|---|---|---|---|
+| Pix4Dmatic | non documentata | Pannello Content > Mesh > "Shaded/Textured" (voce "Sets the visual option for the Mesh") [letto] | https://support.pix4d.com/hc/en-us/articles/360045523171-Settings-navigation-and-control-panels-PIX4Dmatic ; https://pix4d.com/blog/pix4dmatic-view-your-mesh (vista "either textured or shaded") [letto] |
+| Pix4Dmatic (texture assente) | n/d | Se non c'e' Mesh nel Content, va generata da Processing > Mesh [seconda mano, risposta di un tecnico Pix4D] | https://community.pix4d.com/t/how-to-activate-the-3d-texture-render/32982 [letto] |
+| Pix4Dmapper / rayCloud | Texture shader per la 3D Textured Mesh; monocromatico grigio per le altre mesh [seconda mano] | Layer "Triangle Meshes" > opzione "Textured" [seconda mano] | https://support.pix4d.com/hc/en-us/articles/202558079 ; https://support.pix4d.com/hc/en-us/articles/202560389 [letto, ma non cita shader ne' modalita'] |
+| Pix4Dsurvey | non trovata | non trovato | nessuna pagina Pix4Dsurvey specifica trovata |
+| Agisoft Metashape | non trovata (default non confermato) | Toolbar: "Model Textured", "Model Solid", "Model Wireframe", "Model Confidence" [seconda mano, forum] | https://agisoft.freshdesk.com/support/solutions/articles/31000153699 (citato, non aperto); manuale 2.0 PDF non leggibile con lo strumento |
+| Metashape (API) | n/d | Modi enumerati: ModelViewTextured, ModelViewShaded, ModelViewSolid, ModelViewWireframe, ModelViewElevation, ModelViewConfidence [seconda mano] | https://www.scribd.com/document/730447968/metashape-python-api-2-1-1 |
+| CloudCompare | non trovata | nessun interruttore "texture" trovato; il sole si accende/spegne con F6 o Display > Lights [seconda mano, forum] | https://cloudcompare.org/forum/viewtopic.php?p=31277 |
+| CloudCompare (texture -> colore) | n/d | Edit > Mesh > Convert texture/material to RGB: converte texture in colore per vertice [letto] | https://www.cloudcompare.org/doc/wiki/index.php/Mesh%5CConvert_texture/material_to_RGB |
+| WebODM / browser | n/d | nessun interruttore trovato | https://webodm.net/blog/large-3d-models-improvements [letto] |
+| DroneDeploy | n/d | solo Point Cloud toggle, nessun textured/shaded trovato [seconda mano] | https://help.dronedeploy.com/hc/en-us/articles/1500004860641-3D-Point-Clouds |
+| Propeller, Maptek PointStudio | non trovata | non trovato. PointStudio ha "Create Textured Surface" (menu di creazione, non di vista) [seconda mano] | https://help.maptek.com/pointstudio/2023/menus/photogrammetry/create-textured-surface.htm |
+| Deswik, Orica/BlastIQ | non cercati in questo giro | - | - |
+
+### Note
+
+1. **Nomi di menu.** Il solo nome verificato in una pagina primaria e' "Shaded/Textured" nel pannello Content di Pix4Dmatic. "Model Textured" di Metashape viene da un forum e non e' confermato dal manuale. Non ho trovato nomi di menu per gli altri programmi.
+
+2. **Vista di partenza.** Non l'ho trovata documentata per nessun programma. Il default di Pix4Dmatic e' ignoto. Non dichiarare un default senza aprire il programma.
+
+3. **Ritaglio (clipping box) e texture.**
+   - Pix4Dmatic [letto]: "Settings > Viewing options > Clipping box". La pagina dice che il box mostra "Only elements contained within the box ... including point clouds, meshes". Non dice nulla della texture separata dalla mesh: non e' confermato che la texture sia tagliata.
+   - Pix4D community (rayCloud, prodotto diverso) [seconda mano]: un tecnico dice che il Clipping Box agisce solo sulla nuvola di punti. Contraddice la pagina Pix4Dmatic. Il conflitto resta aperto.
+
+4. **Memoria e dimensione texture.**
+   - Sketchfab [letto, https://help.sketchfab.com/en/articles/16152043]: texture oltre 8192x8192 non vengono mai renderizzate nel viewer; "4k is a good limit". Una texture 4096x4096 "can require ~50MB of memory". Mobile: meno di 500.000 poligoni; "10 textures or fewer". Non e' una fonte su WebODM.
+   - WebODM [letto, https://webodm.net/blog/large-3d-models-improvements]: "Large 3D textured models are now compressed for better display in the browser" e i crash da memoria "is no longer the case". Non ci sono cifre ne' avvertenze mobile.
+   - Un thread OpenDroneMap [seconda mano, https://community.opendronemap.org/t/not-able-to-view-textured-mesh/17849]: il viewer crasha con la mesh texturizzata; la nuvola carica. Spiegazione lasciata come ipotesi di chi commenta.
+   - Cesium ion con "Tile in Cesium ion" [seconda mano, https://cesium.com/learn/ion/integrations-learn/integrations-webodm]: tiling per modelli molto grandi in 3D Tiles.
+
+5. **Cosa manca.** Nessuna pagina primaria dice come si sceglie tra foto e tinta unica nei programmi di volata. Il manuale Metashape 2.0 (https://www.agisoft.com/pdf/metashape_2_0_en.pdf, sezione "Appearance tab (Model View)", pag. 96 nel sommario) non e' stato leggibile: il PDF e' compresso e lo strumento non lo estrae. Va aperto a mano o estratto con un tool di testo.
+
+6. **Per la nostra app.** Il dato che abbiamo di sicuro e': Pix4Dmatic ha Textured/Shaded per la mesh; la tinta unica si ottiene senza texture. Per le altre app la ricerca non chiude la domanda.
+
+⏱️ *Riletto da chi ha il codice, 18/12: le due pagine di Pix4D citate come [letto] sono state riaperte — «Shaded/Textured:
+Sets the visual option for the Mesh» nel pannello Content, e «either textured or shaded mode» nel blog; il default non
+lo dice nessuna delle due. Il resto della tabella è come la ricerca l'ha consegnato.* **Delta (chi ha il codice):** il
+visore di Genesi oggi ha solo la tinta unica (il materiale del file viene sostituito) e da oggi lo dichiara; i
+programmi di riferimento trovati offrono le due viste con un interruttore. È la decisione 115.
+

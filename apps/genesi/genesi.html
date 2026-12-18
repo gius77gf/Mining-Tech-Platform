@@ -1725,7 +1725,7 @@ import { gnum, gseg, gfix, gdata, fmtMs, fmtKg, fmtT, gEsito, gIn } from './gene
    guardano — e perché `normaPpvLab`, che la pagina **importa**, è l'unico modo
    di leggere quella tabella da fuori: la pagina se n'era scritta una copia, con
    un ripiego diverso, ed è il difetto corretto il 01/08. */
-import { sitoFit, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportVolata, ppvLimit, ppvSenzaSoglia, ppvSenzaDistanza, normaPpvLab,
+import { sitoFit, testoDelFile, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata, foglioReportVolata, ppvLimit, ppvSenzaSoglia, ppvSenzaDistanza, normaPpvLab,
 /* il verdetto sulla vibrazione, in un posto solo: fino al 03/08 lo prendeva
    la scheda validatori e il foglio stampato non lo prendeva affatto — vedi
    l'intestazione del blocco in `genesi-data.js`. */
@@ -5326,7 +5326,7 @@ if($('btn-rilievo-dev')) $('btn-rilievo-dev').onclick=()=>$('rilievoDevFile').cl
    sezione, ancora aperto). */
 if($('rilievoDevFile')) $('rilievoDevFile').onchange=async(e)=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
-  const testo=await f.text(); e.target.value='';
+  const testo=testoDelFile(await f.arrayBuffer()); e.target.value='';
   const box=$('d2-rilievo-esito'); if(!box) return;
   const csv=deviazioneForiDaCsv(testo);
   if(csv.errore){ box.innerHTML='<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,202,40,.35);border-radius:8px;background:rgba(255,202,40,.07);color:#ffca28;font-size:13px;">'+_rEsc(csv.errore)+'</div>'; return; }
@@ -5655,7 +5655,7 @@ if($('riconCampoOrg')) $('riconCampoOrg').onclick=async()=>{
 if($('riconCampoFile')) $('riconCampoFile').onchange=async(e)=>{
   const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
   let testo='';
-  try{ testo=await file.text(); }
+  try{ testo=testoDelFile(await file.arrayBuffer()); }
   catch(err){ toast('Non riesco a leggere il file: riprova a esportarlo da Campo', 'err'); return; }
   let p;
   try{ p=_riconParseCampo(testo); }
@@ -5789,7 +5789,7 @@ function sigRender(){
 if($('sigOpen')) $('sigOpen').onclick=()=>{ sigRender(); $('sigModal').style.display='flex'; };
 if($('sigClose')) $('sigClose').onclick=()=>{ $('sigModal').style.display='none'; };
 if($('sigImport')) $('sigImport').onclick=()=>$('sigFile').click();
-if($('sigFile')) $('sigFile').onchange=async(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const _sigTesto=await f.text(), sig=ondaDaCsv(_sigTesto); e.target.value=''; if(!sig){ const _perche=ondaPercheNo(_sigTesto); toast(_perche, 'err'); sigRifiuto(_perche, f.name); return; } _sigData=sig; _sigNome=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,40); sigRender(); };
+if($('sigFile')) $('sigFile').onchange=async(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const _sigTesto=testoDelFile(await f.arrayBuffer()), sig=ondaDaCsv(_sigTesto); e.target.value=''; if(!sig){ const _perche=ondaPercheNo(_sigTesto); toast(_perche, 'err'); sigRifiuto(_perche, f.name); return; } _sigData=sig; _sigNome=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^\w-]+/g,'_').slice(0,40); sigRender(); };
 if($('sigExport')) $('sigExport').onclick=()=>{
   if(!_sigComp){ toast('Importa prima un’onda'); return; }
   const csv=csvOndaComposita(_sigComp);   /* il file lo compone il modulo (15/12) */
@@ -6153,7 +6153,7 @@ if($('sitoClose')) $('sitoClose').onclick=()=>{ $('sitoModal').style.display='no
 if($('sitoImport')) $('sitoImport').onclick=()=>$('sitoFile').click();
 if($('sitoFile')) $('sitoFile').onchange=async(e)=>{
   const file=e.target.files&&e.target.files[0]; if(!file) return;
-  const parsed=_sitoParseCsv(await file.text()); e.target.value='';
+  const parsed=_sitoParseCsv(testoDelFile(await file.arrayBuffer())); e.target.value='';
   if(!parsed){ toast('CSV non leggibile: servono almeno tre colonne (distanza, carica, PPV)', 'err'); return; }
   parsed.map=_sitoMappaColonne(parsed.intest);   // proposta di colonne: l'utente resta l'ultima parola
   _sitoCsv=parsed; sitoRender();
@@ -6803,7 +6803,7 @@ if($('btn-piano-dxf')) $('btn-piano-dxf').onclick=()=>{
 if($('btn-dxf-import')) $('btn-dxf-import').onclick=()=>$('dxfImportFile').click();
 if($('dxfImportFile')) $('dxfImportFile').onchange=async(e)=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
-  const testo=await f.text(); e.target.value='';
+  const testo=testoDelFile(await f.arrayBuffer()); e.target.value='';
   const box=$('d2-dxf-import-esito');
   /* 26/11 — il lettore dice anche che cosa NON ha portato dentro (rimisurato
      contro file scritti da un CAD vero: vedi `dxfLeggi` in genesi-data.js).

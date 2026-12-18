@@ -614,6 +614,18 @@ export function _sitoFonteDaTesto(v){
    la regola «una funzione che serve a due app» qui non si applica.
    ⛔ Quello che resta valido e non va toccato: il **taglio delle righe e delle
    virgolette** passa da `leggiCsv`, e solo il ripiego sulle virgole è di casa. */
+/* ⛔ 18/12 — UN CSV SALVATO DA EXCEL IN ITALIANO NON È PER FORZA UTF-8. I file si leggevano con `File.text()`, che
+   decodifica sempre in UTF-8: un foglio salvato come «CSV (separato da punto e virgola)» con la codifica di Windows
+   (1252, quella di Excel e di LibreOffice quando la si sceglie) arrivava coi nomi storpiati — misurato con un file
+   salvato da LibreOffice: «Città alta» → «Citt\uFFFD alta», «Cascina Sant’Antonio» → «Cascina Sant\uFFFDAntonio». I numeri
+   non cambiano, ma i nomi dei recettori entrano nella legge di sito e nel report. La regola nota: si prova UTF-8 in modo
+   RIGOROSO (un byte che in UTF-8 non sta in piedi fa fallire la lettura), e solo se fallisce si legge come Windows-1252.
+   Un file UTF-8 vero — compresi quelli che scrive Genesi, con o senza la marca — esce identico a prima. */
+export function testoDelFile(buf){
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf || new ArrayBuffer(0));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+  catch (e) { return new TextDecoder('windows-1252').decode(b); }
+}
 /* ⛔ 10/12 — IL FILE A VIRGOLE CHE NON È AMBIGUO ENTRAVA FATTO A PEZZI. Un export «all'inglese» (intestazione in
    inglese, virgole come separatore, decimali col PUNTO, dodici colonne — «Event ID,Event Date,…,Distance (m),Charge
    per delay (kg),Tran PPV (mm/s),…») passava dal ripiego qui sotto, che spezza su una virgola solo se NON la segue una

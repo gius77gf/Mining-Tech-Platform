@@ -17653,6 +17653,26 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/\{nome:'la carica di progetto',grezzo:def\.carica_kg,unita:'kg',usato:P\.kg/.test(lista) && /\{nome:'la profondità di progetto',grezzo:def\.profondita_m,unita:'m',usato:P\.prof/.test(lista), "le due voci del progetto sono nell'elenco dei campi illeggibili");
     eq(genesi.campiIllegibili([{ nome: "la carica di progetto", grezzo: "tanta", unita: "kg" }, { nome: "la profondità di progetto", grezzo: "12,5", unita: "m" }]).map((c) => c.nome), ["la carica di progetto"], "e l'elenco prende quella illeggibile, non quella scritta all'italiana");
   });
+  test("⛔ Genesi · un CSV salvato da un foglio di calcolo nella codifica di Windows si legge coi nomi giusti (18/12)", () => {
+    /* `campioni/csv-da-libreoffice/`: lo stesso elenco di referti, una volta in UTF-8 con la marca e una volta come lo
+       salva LibreOffice in italiano nella codifica di Windows (1252) — `genera.sh` lo rifà. Prima ogni import leggeva
+       con `File.text()`, cioè sempre in UTF-8: «Città alta» diventava «Citt\uFFFD alta». */
+    const DIR = join(HERE, "campioni", "csv-da-libreoffice"), byte = (n) => readFileSync(join(DIR, n));
+    const nomi = (buf) => { const p = genesi._sitoParseCsv(genesi.testoDelFile(buf)), m = genesi._sitoMappaColonne(p.intest);
+      return p.righe.map((r) => [r[m.rif], shell.numIt(r[m.d]), shell.numIt(r[m.p])]); };
+    const attesi = [["Città alta", 300, 6.4], ["Cascina Sant’Antonio", 180, 14.2], ["Località Pèr", 420, 3.1]];
+    ok(byte("sito_windows1252.csv").includes(0xe0) && !byte("sito_windows1252.csv").includes(0xc3), "premessa: il campione è davvero nella codifica di Windows (la «à» è un byte solo, 0xE0)");
+    eq(nomi(byte("sito_windows1252.csv")), attesi, "⛔ dal file di Windows: i nomi coi loro accenti e apostrofi, e i numeri");
+    eq(nomi(byte("sito_origine_utf8.csv")), attesi, "e dal file UTF-8 con la marca, lo stesso");
+    eq(genesi.testoDelFile(new TextEncoder().encode("\uFEFFX;è\n")), "X;è\n", "un UTF-8 vero esce come prima, senza la marca (com'era con File.text)");
+    eq(genesi.testoDelFile(new Uint8Array([0x43, 0x69, 0x74, 0x74, 0xe0])), "Città", "un byte che in UTF-8 non sta in piedi fa leggere tutto come Windows-1252");
+    eq(genesi.testoDelFile(new ArrayBuffer(0)), "", "un file vuoto è un testo vuoto");
+    /* e la pagina passa davvero di qui: nessun import di testo legge più con File.text(), tranne il .volata.json e l'XML
+       (scritti da Genesi o con la codifica dichiarata dentro) */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const conText = (pag.match(/await (?:f|file)\.text\(\)/g) || []).length, conByte = (pag.match(/testoDelFile\(await (?:f|file)\.arrayBuffer\(\)\)/g) || []).length;
+    eq([conText, conByte], [2, 5], "⛔ cinque import (legge di sito, onda, consuntivo di Campo, rilievo dei fori, DXF) leggono i byte con testoDelFile; restano a File.text() solo il .volata.json e l'XML");
+  });
   test("⛔ Genesi · legge di sito: il CSV che Genesi scrive lo rilegge identico il suo stesso import (andata e ritorno, 16/12)", () => {
     /* Non c'era: il file usciva dal modulo e rientrava dalla pagina, e nessuna prova li metteva uno dopo l'altro. */
     const sh = shell;
