@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 48 (su 4c90a086): 384 a posto, 5 da guardare, 0 KO veri — e i 5 nascevano dal «preparo la scena…»** *(18/12)*
+  In 2h45. Le righe «da guardare» erano due banchi che entrano nel 3D e leggono lo stato (o trascinano sulla scena)
+  dopo un tempo FISSO: a macchina carica il primo disegno — che dal 18/12 si annuncia con «preparo la scena…» — non era
+  ancora finito. `genesi-qualita-non-ferma` dichiarava «mai partita» non misurato (e la sua controprova cadeva per la
+  passata sana interna non pulita); `genesi-tasti-sotto-finestra` non riusciva a spostare la cresta. Il prodotto non
+  sbagliava. Cura: si aspetta lo STATO, con un aiuto scritto una volta sola in `giro.mjs` (`aspettaScena3D`), usato dai
+  due banchi. Sana e controprova di entrambi a 0. Gli altri 22 banchi che entrano nel 3D sono passati nel giro 48 e
+  restano come sono; se uno cade allo stesso modo, la cura è quell'aiuto.
 - [x] **Genesi — il primo 3D chiede i programmi per l'immagine degli effetti: al primo disegno se ne ricompilano 11 invece di 19** *(18/12)*
   Contando i programmi collegati con l'estensione simulata: durante l'attesa se ne preparavano 12, e al primo disegno se
   ne collegavano altri **19**. La ragione: con gli effetti accesi la scena si disegna in un'immagine intermedia

@@ -39,6 +39,7 @@
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
+import { aspettaScena3D } from "./giro.mjs";
 
 const R = process.env.DW_RADICE || "/home/user/Mining-Tech-Platform";
 const PORTA = Number((process.argv.find((a) => a.startsWith("--porta=")) || "").split("=")[1]) || 8984;
@@ -107,6 +108,9 @@ async function apri() {
   while (await pg.evaluate(() => !!document.getElementById("splash")) && Date.now() < scadenza) await pg.waitForTimeout(300);
   await pg.evaluate(() => { const n = document.querySelector('#bottomnav button[data-scr="sim"]'); if (n) n.click(); });
   await pg.waitForTimeout(300);
+  /* 18/12 — si aspetta che la scena sia disegnata la prima volta: prima, a macchina carica, «mai partita» leggeva
+     «preparo la scena…» e il caso usciva non misurato (giro 48) */
+  await aspettaScena3D(pg);
   return { ctx, pg, err };
 }
 /* aspetta che la qualità diventi `quale`, tenendo l'ultimo tempo letto PRIMA del cambio */

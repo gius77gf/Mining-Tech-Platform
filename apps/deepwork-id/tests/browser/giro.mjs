@@ -370,6 +370,16 @@ export async function vaiA(p, nome, sezione) {
    distinguerle chiama `postiDaFrase`, che riusa QUESTO selettore: scritto una
    seconda volta a mano, il giorno che si allarga uno dei due, l'altro risponde
    su una domanda diversa senza dirlo. */
+/* ⏱️ 18/12 — GENESI: IL PRIMO INGRESSO NEL 3D HA UNO STATO DI PASSAGGIO. Dal 18/12 la barra del tempo dice
+   «preparo la scena…» finché la scena non è disegnata la prima volta (la compilazione dei programmi grafici: ~2 s nel
+   contenitore, di più a macchina carica). Un banco che tocca «3D» e poi legge lo stato, o trascina sulla scena, dopo
+   un tempo FISSO, a macchina carica trova la scena non ancora disegnata e dichiara il caso non misurato (successo nel
+   giro 48 a `genesi-qualita-non-ferma` e `genesi-tasti-sotto-finestra`). Si aspetta lo STATO, non un tempo.
+   Restituisce vero se la scena è pronta entro `ms`. */
+export async function aspettaScena3D(pg, ms = 20000) {
+  return pg.waitForFunction(() => { const t = document.getElementById("tstate"); return !!t && t.textContent !== "preparo la scena…"; }, null, { timeout: ms })
+    .then(() => true, () => false);
+}
 export const SEL_FRASI = ".esito, .note.esito, #toast, .toast";
 export async function azzeraFrasi(pg) {
   await pg.evaluate((s) => {
