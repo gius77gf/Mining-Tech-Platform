@@ -1297,7 +1297,7 @@ body.scr-sim #tl{bottom:80px}
   </div>
   <div id="d2-tools">
     <div class="dt-seg"><button type="button" id="dtFori" class="on" aria-pressed="true">Fori</button><button type="button" id="dtFronte" aria-pressed="false">Fronte</button><button type="button" id="dtPiede" aria-pressed="false">Piede</button><button type="button" id="dtTratto" aria-pressed="false">Tratto</button></div>
-    <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l'ultima modifica (Ctrl+Z)">↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled aria-label="Ripristina (Ctrl+Y)">↪</button></span>
+    <span class="dt-storia"><button type="button" id="d2Undo" class="dt-undo" title="Annulla l'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l'ultima modifica (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z">↩</button><button type="button" id="d2Redo" class="dt-undo" title="Ripristina (Ctrl+Y)" disabled aria-label="Ripristina (Ctrl+Y)" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z">↪</button></span>
     <button type="button" id="dtTrattoFine" class="dt-reset" hidden title="Chiudi il tratto coi punti messi finora (Invio o Esc)" aria-keyshortcuts="Enter Escape">✓ Fine tratto</button>
     <button type="button" id="dtEliminaSel" class="dt-reset" hidden title="Elimina tutti i fori selezionati con Maiusc+clic (Canc)" aria-keyshortcuts="Delete Backspace">✕ Elimina selezionati</button>
     <button type="button" id="dtRifletti" class="dt-reset" hidden title="Specchia i fori selezionati lungo la fila, attorno al loro centro">⇋ Rifletti selezionati</button>
@@ -1549,10 +1549,10 @@ body.scr-sim #tl{bottom:80px}
 </div>
 
 <div class="hud" id="cams">
-  <button class="btn sm on" data-cam="0" aria-pressed="true">Da terra 50 m<span class="k">1</span></button>
-  <button class="btn sm" data-cam="1" aria-pressed="false">Drone<span class="k">2</span></button>
-  <button class="btn sm" data-cam="2" aria-pressed="false">Laterale<span class="k">3</span></button>
-  <button class="btn sm" data-cam="3" aria-pressed="false">Libera<span class="k">4 / mouse</span></button>
+  <button class="btn sm on" data-cam="0" aria-pressed="true" aria-keyshortcuts="1">Da terra 50 m<span class="k">1</span></button>
+  <button class="btn sm" data-cam="1" aria-pressed="false" aria-keyshortcuts="2">Drone<span class="k">2</span></button>
+  <button class="btn sm" data-cam="2" aria-pressed="false" aria-keyshortcuts="3">Laterale<span class="k">3</span></button>
+  <button class="btn sm" data-cam="3" aria-pressed="false" aria-keyshortcuts="4">Libera<span class="k">4 / mouse</span></button>
   <button class="btn sm" id="btnModella" aria-pressed="false" style="margin-top:8px;border-color:rgba(255,171,0,.4)">✋ Modella fronte</button>
   <!-- 10/12: un fondo come i bottoni sopra di lui; senza, legenda e «Raggio d'influenza» stavano sul cielo a 1,1–2,1:1 (banco genesi-nome-sulla-scena) -->
   <div id="mdlTools" style="display:none;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px">
@@ -1563,8 +1563,8 @@ body.scr-sim #tl{bottom:80px}
     <label style="display:block;font-size:10.5px;color:#d8cbb0;margin-bottom:3px">Raggio d'influenza <b id="mdlRLab" style="color:var(--cu)">—</b></label>
     <input type="range" id="mdlR" min="10" max="100" step="5" value="20" style="width:100%">
     <div style="display:flex;gap:5px;margin-top:6px">
-      <button class="btn sm" id="mdlUndo" style="flex:1;padding:5px 4px;font-size:10.5px" title="Annulla l'ultima modifica (Ctrl+Z)" disabled>↩ Annulla</button>
-      <button class="btn sm" id="mdlRedo" style="flex:1;padding:5px 4px;font-size:10.5px" title="Ripristina (Ctrl+Y)" disabled>↪ Ripristina</button>
+      <button class="btn sm" id="mdlUndo" style="flex:1;padding:5px 4px;font-size:10.5px" title="Annulla l'ultima modifica (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z" disabled>↩ Annulla</button>
+      <button class="btn sm" id="mdlRedo" style="flex:1;padding:5px 4px;font-size:10.5px" title="Ripristina (Ctrl+Y)" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" disabled>↪ Ripristina</button>
     </div>
     <button class="btn sm" id="mdlReset" style="width:100%;margin-top:5px;padding:5px 4px;font-size:10.5px" title="Riporta il fronte dritto">⟲ Fronte dritto</button>
   </div>
@@ -1629,7 +1629,7 @@ body.scr-sim #tl{bottom:80px}
 
 <div class="hud" id="tl">
   <div id="tlrow1">
-    <button id="play" title="Play/Pausa (Spazio)" aria-label="Play/Pausa (Spazio)">▶</button>
+    <button id="play" title="Play/Pausa (Spazio)" aria-label="Play/Pausa (Spazio)" aria-keyshortcuts="Space">▶</button>
     <div class="spd">
       <button class="btn sm on" data-spd="1">×1 reale</button>
       <button class="btn sm" data-spd="0.1">slow ×10</button>

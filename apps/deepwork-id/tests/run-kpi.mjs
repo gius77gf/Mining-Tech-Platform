@@ -17634,6 +17634,17 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
     ok(/_strettiXml\.push\(\.\.\.fraseCampiXmlIlleggibili\(\[/.test(pag) && /testo:_t\(plan,'MeshBurden'\), usato:D2\.B/.test(pag), "e la pagina le mette fra le note del messaggio dell'import XML");
   });
+  test("Genesi · ogni bottone che nomina un tasto nel suggerimento lo dichiara anche in aria-keyshortcuts (18/12)", () => {
+    /* Le scorciatoie di Genesi si dicono nel suggerimento del bottone («Annulla l'ultima modifica (Ctrl+Z)»); chi usa un
+       lettore di schermo non lo legge, e `aria-keyshortcuts` è il modo standard di dirglielo. Il 18/12 l'avevano tre
+       bottoni su undici: si guarda ogni bottone della pagina (anche quelli composti in una stringa, come «✕ Elimina»). */
+    const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+    const bottoni = pag.match(/<button\b[^>]*>/g) || [];
+    const conTasto = bottoni.filter((b) => /title="[^"]*\((?:Ctrl\+[A-Z]|Spazio|Canc|Invio o Esc)\)/.test(b) || /data-cam="\d"/.test(b));
+    const senza = conTasto.filter((b) => !/aria-keyshortcuts="[^"]+"/.test(b)).map((b) => (b.match(/id="([^"]+)"/) || b.match(/data-cam="\d"/) || [b])[0]);
+    ok(conTasto.length >= 11, `i bottoni che nominano un tasto sono stati trovati tutti (${conTasto.length}, attesi almeno 11)`);
+    eq(senza, [], "nessuno senza aria-keyshortcuts");
+  });
   test("⛔ Genesi · volata JSON: anche la carica e la profondità DI PROGETTO scritte ma illeggibili si dicono (16/12)", () => {
     /* Illeggibili, si ripiegava in silenzio sulla media dei fori (`valoreProgettoDaFile`). Il banco
        `genesi-import-rovinato` lo misura nella pagina; qui la guardia che gira sempre. */

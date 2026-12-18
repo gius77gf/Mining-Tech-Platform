@@ -40,7 +40,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
    con l'etichetta accanto senza `for`, il campo nella griglia di testo. */
 const DIFETTI = [
   ['<label class="dc-f dc-wide" for="dEspl">', '<label class="dc-f dc-wide">'],
-  ['title="Annulla l\'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l\'ultima modifica (Ctrl+Z)">', 'title="Annulla l\'ultima modifica (Ctrl+Z)" disabled>'],
+  /* 18/12 — riancorata: dopo l'`aria-label` adesso c'è `aria-keyshortcuts`, quindi il pezzo non finisce più col `>` */
+  ['title="Annulla l\'ultima modifica (Ctrl+Z)" disabled aria-label="Annulla l\'ultima modifica (Ctrl+Z)" aria-keyshortcuts=', 'title="Annulla l\'ultima modifica (Ctrl+Z)" disabled aria-keyshortcuts='],
   ['<label for="pProf">', '<label>'],
   ['<input id="ric-fly" class="ric-in" aria-label="Gittata flyrock reale, in m"', '<input id="ric-fly" class="ric-in"'],
   /* e il visore della nuvola: i cursori del ritaglio, che compaiono solo con una nuvola caricata */
