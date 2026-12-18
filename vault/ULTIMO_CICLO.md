@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-18 06:49:35 UTC (ciclo delle 06:47 del 18/12)
-- **Commit di partenza:** 3b24f372
-- **Cosa sto per fare:** il giro 43 (su b3cf5052) è all'ultimo tratto: lo leggo, ne scrivo la riga, e lancio il giro
-  44 sul commit di testa (tasti sotto le finestre, tasti della pianta, file trascinato sul visore, Approfondimento
-  come finestra, aria-keyshortcuts). Poi altre seconde passate su Genesi. SOLO GENESI.
+- **Avviato:** 2026-12-18 11:38:02 UTC (ciclo delle 09:47 del 18/12, consegnato in ritardo alle 11:37)
+- **Commit di partenza:** 2816367e
+- **Cosa sto per fare:** il giro 45 (su 9182a96c) è a metà: quando finisce lo leggo, ne scrivo la riga, e porto nel
+  ramo la correzione già pronta e provata in una copia (la riga del ritaglio del visore che non salta, 29bbca50),
+  poi lancio il giro 46. Poi altre seconde passate su Genesi. SOLO GENESI.
