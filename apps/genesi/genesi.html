@@ -8477,7 +8477,8 @@ function renderInspector(){
      del canvas — un livello bloccato è bloccato ovunque, non solo dove
      si clicca sulla tela. */
   const foriBloccati=()=>{ if(D2.strati.fori.bloccato){ toast('I fori sono bloccati — sblocca dal pannello sopra la tela'); return true; } return false; };
-  const db=$('diDel'); if(db) db.onclick=()=>{ if(D2.sel<0||foriBloccati()) return; d2PushUndo(); D2.holes.splice(D2.sel,1); D2.sel=-1; D2.selPrev=-1; computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspector(); };
+  /* 18/12 — come «Elimina selezionati», dice che cosa ha tolto: col tasto Canc il foro spariva senza una parola */
+  const db=$('diDel'); if(db) db.onclick=()=>{ if(D2.sel<0||foriBloccati()) return; const nDel=numeroForo(D2.holes[D2.sel], D2.sel); d2PushUndo(); D2.holes.splice(D2.sel,1); D2.sel=-1; D2.selPrev=-1; computeSeq2D(); drawDesign2D(); renderScheda2D(); renderInspector(); toast('Foro '+nDel+' eliminato'); };
   /* Il ritardo si applica quando si conferma, non a ogni tasto premuto:
      digitando «120» si passerebbe da 1 a 12 a 120, e a ogni passaggio la
      sequenza si riordinerebbe sotto le dita.
@@ -10200,6 +10201,23 @@ if($('dtTrattoFine')) $('dtTrattoFine').onclick=()=>{
   d2PushUndo(); t.aperto=false; syncTrattoUI(); drawDesign2D();
   toast('Tratto chiuso — '+_ricPlur(t.pts.length,'punto','punti'));   // 15/12: chiuso con un punto solo era «1 punti»
 };
+/* ⏱️ 18/12 — I TASTI DELLA PIANTA PREMONO I BOTTONI CHE CI SONO GIÀ. Misurato: scelto un foro, Canc, Backspace e Invio
+   non facevano niente; a metà di un tratto, Esc e Invio nemmeno — l'unico modo era il bottone. Ogni tasto preme il
+   bottone che fa la stessa cosa (✕ Elimina nella scheda del foro, ✕ Elimina selezionati, ✓ Fine tratto), così il
+   blocco degli strati, l'annulla e il messaggio restano quelli di sempre: una strada in più, non un comando nuovo.
+   Tacciono in un campo, con una finestra sopra, con Ctrl/Cmd/Alt (quelli sono di annulla e ripristina) e — Invio —
+   col fuoco su un bottone, che Invio lo preme da sé. Un bottone nascosto non si preme: il tasto non fa niente. */
+addEventListener('keydown', e=>{
+  if(modella || e.defaultPrevented || !document.body.classList.contains('scr-design')) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const t=e.target, tag=t&&t.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
+  if(_finestraSopraLaScena()) return;
+  if(e.key==='Enter' && t && t.closest && t.closest('button,a[href],[role="button"],summary')) return;
+  const premi=id=>{ const b=$(id); if(!b || b.hidden || !b.getClientRects().length) return; e.preventDefault(); b.click(); };
+  if((e.key==='Delete'||e.key==='Backspace') && D2.tool==='fori') premi(D2.selMulti.length ? 'dtEliminaSel' : 'diDel');
+  else if((e.key==='Enter'||e.key==='Escape') && D2.tool==='tratto') premi('dtTrattoFine');
+});
 /* G49 — il bottone di eliminazione batch compare solo quando c'è
    qualcosa da eliminare, sullo stesso schema di "Fine tratto". */
 function syncSelMultiUI(){

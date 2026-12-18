@@ -478,6 +478,9 @@ const BANCHI = [
   ['annulla/ripristina 2D · controprova', 'genesi-d2-undo.mjs', ['--controprova'], true],
   ['Ctrl+Z con una finestra aperta non tocca il progetto dietro (Genesi)', 'genesi-tasti-sotto-finestra.mjs', []],
   ['Ctrl+Z sotto una finestra · controprova', 'genesi-tasti-sotto-finestra.mjs', ['--controprova'], true],
+  ['i tasti della pianta premono i bottoni che ci sono già (Genesi)', 'genesi-tasti-pianta.mjs', []],
+  ['tasti della pianta · controprova', 'genesi-tasti-pianta.mjs', ['--controprova'], true],
+  ['tasti della pianta: le due guardie · controprova', 'genesi-tasti-pianta.mjs', ['--controprova', '--difetto=3,4'], true],
   /* AGGIUNTO IL 14/09 (G47c-2): la primitiva di disegno libero — un
      tratto/polilinea senza la semantica di prodotto di foro/fronte/
      piede. Il caso che conta è "Fine tratto" seguito da un nuovo clic:

@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — sulla pianta Canc, Esc e Invio non facevano niente: ora premono i bottoni che ci sono già** *(18/12)*
+  Misurato premendo, con un foro scelto e con un tratto a metà: Canc, Backspace, Invio, Esc e le frecce non avevano
+  nessun effetto, l'unica strada erano i bottoni. La ricerca dello stesso giorno (in `docs/RICERCA_CONTINUA_GENESI.md`,
+  solo la metà sul mondo) non trova una convenzione unica, quindi la scelta è la più stretta: Canc/Backspace premono
+  «✕ Elimina» (o «✕ Elimina selezionati» con più fori scelti), Esc/Invio premono «✓ Fine tratto», che tiene i punti
+  disegnati. Blocco degli strati, annulla e messaggio restano quelli del bottone; i tasti tacciono in un campo, con una
+  finestra sopra, con Ctrl/Cmd/Alt e — Invio — col fuoco su un bottone. **Le frecce no**: spostare un foro di un passo
+  sarebbe un comportamento nuovo, e il passo è una scelta. E «✕ Elimina» adesso dice «Foro N eliminato», come già
+  faceva «Elimina selezionati»: col tasto un foro spariva senza una parola.
+  Banco nuovo `genesi-tasti-pianta.mjs` (10 prove) con due controprove che non si coprono a vicenda: i tasti spenti
+  (5 KO attesi) e le due guardie tolte (2 KO attesi).
 - [x] **Genesi — il file trascinato sul visore: la cornice si spegneva a metà, e un testo lasciato non diceva niente** *(18/12)*
   Il visore dei rilievi apre un file anche lasciandolo sulla pagina, e nessun banco aveva mai fatto quel gesto (tutti
   passano da «Carica»). Il file si apre giusto; due difetti attorno. Passando da un elemento all'altro il browser manda
@@ -14215,8 +14226,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **727 esecuzioni** che
-  aprono le pagine in un browser vero, da **334** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **730 esecuzioni** che
+  aprono le pagine in un browser vero, da **335** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
