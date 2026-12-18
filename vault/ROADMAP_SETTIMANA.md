@@ -5203,6 +5203,20 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — Ctrl+Z dentro una finestra annullava, senza farlo vedere, l'ultima modifica del progetto dietro** *(18/12)*
+  Trovato con una seconda passata sulla tastiera (quali tasti Genesi ascolta, e dove nessun banco li preme). Le cinque
+  finestre del Progetto 2D (confronto A/B, consuntivo, Signature-hole, legge di sito, volata per Sentinella) si aprono
+  sopra la tela; l'annulla del 2D e quello della modellazione del fronte ascoltavano sulla pagina intera e guardavano
+  solo se il fuoco stava in un campo. Misurato su tutte: aggiunto un foro e aperta la finestra, Ctrl+Z dentro la
+  finestra **toglieva il foro dietro**, e chi guardava la finestra non lo vedeva. Lo stesso con la finestra di domanda
+  del core, e nella scena 3D con la «Misura dalla foto» aperta sopra la modellazione — dove è peggio, perché lì Ctrl+Z
+  toglie l'ultimo blocco tracciato: un tasto faceva due cose. I tasti della scena 3D tacevano già con una finestra
+  sopra (09/12); ora tacciono anche i due annulla, con la stessa domanda (`_finestraSopraLaScena`).
+  Banco nuovo `genesi-tasti-sotto-finestra.mjs`: 15 prove — dentro ognuna delle sette finestre il progetto resta com'è,
+  e chiusa la finestra Ctrl+Z torna ad annullare (la guardia non ha spento l'annulla). Ogni caso dichiara la sua
+  precondizione (foro aggiunto, finestra aperta, cresta spostata) e se manca esce «non misurato»: è servito subito,
+  a 1366 px il clic sulla tela non aggiungeva il foro e il banco l'ha detto invece di passare. Controprova: tolte le
+  due guardie cadono le 7 righe «dentro la finestra», restano verdi le 7 «chiusa» e gli errori di pagina.
 - [x] **Genesi — la controprova nuova del visore cadeva in una riga o in due a seconda del caso: ora non si conta più a numero fisso** *(18/12)*
   Il giro 42, a metà, ha preso il banco scritto un ciclo fa, non il prodotto: la controprova `--difetto=8` (il visore
   senza la guardia sulla scheda persa) pretendeva **esattamente una** riga caduta e ne ha trovate **due**. La seconda
@@ -14178,8 +14192,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **723 esecuzioni** che
-  aprono le pagine in un browser vero, da **332** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **725 esecuzioni** che
+  aprono le pagine in un browser vero, da **333** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

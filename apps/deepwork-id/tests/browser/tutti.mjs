@@ -476,6 +476,8 @@ const BANCHI = [
      di sola selezione non deve mai pushare niente", e Ctrl+Z/Ctrl+Y. */
   ["l'annulla/ripristina dell'editor 2D di Genesi (G47c-1)", 'genesi-d2-undo.mjs', []],
   ['annulla/ripristina 2D · controprova', 'genesi-d2-undo.mjs', ['--controprova'], true],
+  ['Ctrl+Z con una finestra aperta non tocca il progetto dietro (Genesi)', 'genesi-tasti-sotto-finestra.mjs', []],
+  ['Ctrl+Z sotto una finestra · controprova', 'genesi-tasti-sotto-finestra.mjs', ['--controprova'], true],
   /* AGGIUNTO IL 14/09 (G47c-2): la primitiva di disegno libero — un
      tratto/polilinea senza la semantica di prodotto di foro/fronte/
      piede. Il caso che conta è "Fine tratto" seguito da un nuovo clic:

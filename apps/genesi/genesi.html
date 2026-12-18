@@ -4557,6 +4557,8 @@ addEventListener('keydown', e=>{
   const t=e.target, tag=t&&t.tagName;
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
   if(!(e.ctrlKey||e.metaKey)) return;
+  /* ⛔ 18/12 — con una finestra aperta sopra, Ctrl+Z parla alla finestra, non al progetto dietro (vedi l'editor 2D qui sotto) */
+  if(_finestraSopraLaScena()) return;
   const k=e.key.toLowerCase();
   if(k==='z' && !e.shiftKey){ e.preventDefault(); mdlUndo(); }
   else if(k==='y' || (k==='z' && e.shiftKey)){ e.preventDefault(); mdlRedo(); }
@@ -10257,6 +10259,12 @@ addEventListener('keydown', e=>{
   const t=e.target, tag=t&&t.tagName;
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
   if(!(e.ctrlKey||e.metaKey)) return;
+  /* ⛔ 18/12 — CON UNA FINESTRA APERTA SOPRA, CTRL+Z NON TOCCA IL PROGETTO DIETRO. Le sei finestre del Progetto 2D
+     (confronto, consuntivo, Signature-hole, misura dalla foto, legge di sito, volata per Sentinella) si aprono sopra
+     la tela, e Ctrl+Z dentro una di loro annullava l'ultima modifica della pianta che la finestra copre: misurato su
+     tutte e sei, un foro aggiunto spariva senza che lo si vedesse. Nella misura dalla foto peggio, perché lì Ctrl+Z
+     toglie l'ultimo blocco tracciato: un tasto faceva due cose. Come i tasti della scena 3D, che tacciono già. */
+  if(_finestraSopraLaScena()) return;
   const k=e.key.toLowerCase();
   if(k==='z' && !e.shiftKey){ e.preventDefault(); d2Undo(); }
   else if(k==='y' || (k==='z' && e.shiftKey)){ e.preventDefault(); d2Redo(); }
