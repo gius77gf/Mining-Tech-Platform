@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — trascinare un foro sulla pianta con 180 fori costa la metà** *(18/12)*
+  Misurato col profilatore: trascinando un foro su una volata al massimo (30 fori × 6 file) il passo più caro in
+  JavaScript era `innescoSuMaglia`, che a ogni ridisegno trasformava in testo (`toFixed`) la differenza di tempo di
+  tutte le 32.000 coppie di fori, anche quelle scartate subito dopo. Ora scarta prima, senza arrotondare, le coppie
+  che arrotondate direbbero comunque «non prima», e arrotonda solo dove decide: stesso risultato coppia per coppia.
+  Passo mediano del trascinamento: **15,4 → 8,7 ms**, e **51,6 → 35,7 ms** con un telefono lento simulato (CPU ×4).
+  La prova che la confronta con la vecchia forma ora ha anche dodici maglie a caso, fino a 120 fori, con i tempi al
+  centesimo sul confine dell'arrotondamento, fori senza tempo e fori oltre la fascia; due difetti plausibili rimessi
+  a mano (soglia a 0,06, guardia del «fuori fascia» tolta) la fanno cadere tutti e due. Sei banchi della pianta e
+  dell'innesco riprovati sulla copia: verdi. Gli altri due punti caldi (`distanzaDaSpezzata`, `spaziaturaTipica`,
+  1–3 ms a passo) restano: accelerarli cambierebbe le ultime cifre dei conti, e non vale il rischio.
 - [x] **Genesi — ricerca: ritaglio e volume negli altri programmi per nuvole di punti, e il delta** *(18/12)*
   Agente in sottofondo, solo il mondo: dieci pagine aperte (CloudCompare, Pix4D, Metashape, DJI Terra, Potree,
   ReCap, Leica) e il resto marcato di seconda mano. Delta fatto da chi ha il codice, dal meccanismo: quattro domande

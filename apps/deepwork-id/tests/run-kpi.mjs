@@ -29780,6 +29780,16 @@ console.log("\n— Campo: i file che escono —");
       () => [{ mx: 0, my: 0, tDet: 5 }],
       () => [{ mx: 0, my: 0, tDet: 0 }, { mx: 0, my: 0, tDet: 0 }],
       () => [],
+      /* ⏱️ 18/12 — la funzione ora arrotonda solo dove decide (era `toFixed` su ogni coppia, il passo più caro del
+         trascinamento con 180 fori). Questi casi stanno apposta sul confine: tempi al centesimo, con differenze fra 0,03
+         e 0,07 ms dove l'arrotondamento al decimo cambia verdetto; fori senza tempo (`null`, che la sottrazione legge 0);
+         fori sovrapposti; fori oltre la fascia. Dodici semi per forma, fino a 120 fori. */
+      ...Array.from({ length: 12 }, (_, s) => () => {
+        let x = 1234567 + s * 7919; const rnd = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+        const n = 40 + s * 7;
+        return Array.from({ length: n }, (_, i) => ({ mx: Math.round(rnd() * 40 * 100) / 100, my: Math.round(rnd() * 12 * 100) / 100,
+          tDet: i % 17 === 5 ? null : Math.round((Math.floor(rnd() * 6) * 0.05 + rnd() * 0.08) * 100) / 100 + (i % 3) * 0.01 }));
+      }),
     ];
     for (const gen of casi) {
       const A = gen(), B = gen();

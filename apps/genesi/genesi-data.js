@@ -7464,11 +7464,17 @@ export function innescoSuMaglia(H, S, B){
     let best=null, fuoriFascia=false;
     for(let j=0;j<H.length;j++){
       if(j===i) continue;
-      const dt=+(h.tDet-H[j].tDet).toFixed(1);
-      if(dt<=0) continue;                                  // solo fori che sparano PRIMA: da lì può arrivare l'accensione
+      /* ⏱️ 18/12 — `toFixed` crea una stringa, e qui si faceva per ognuna delle n² coppie (32.000 con 180 fori, a ogni
+         passo del trascinamento sulla pianta). Si scartano prima, senza arrotondare, le coppie che arrotondate darebbero
+         comunque «non prima» (sotto 0,04 ms anche il decimo arrotondato è ≤ 0) e quelle troppo vicine; l'arrotondamento
+         si fa solo dove decide. Il risultato è lo stesso coppia per coppia: lo pretende la prova in `run-kpi`. */
+      const grezzo=h.tDet-H[j].tDet;
+      if(!(grezzo>=0.04)) continue;                        // solo fori che sparano PRIMA: da lì può arrivare l'accensione
       const d=Math.hypot(H[j].mx-h.mx, H[j].my-h.my);
       if(d<0.05) continue;
-      if(d>dMax){ fuoriFascia=true; continue; }            // un foro ha già sparato, ma troppo lontano: nessuno tira un raccordo così
+      if(d>dMax){ if(!fuoriFascia && +grezzo.toFixed(1)>0) fuoriFascia=true; continue; }   // un foro ha già sparato, ma troppo lontano: nessuno tira un raccordo così
+      const dt=+grezzo.toFixed(1);
+      if(dt<=0) continue;
       /* il fuoco arriva da chi ha sparato POCO PRIMA, non da chi sta più
          vicino: si sceglie il ritardo più piccolo, e a parità il foro più
          vicino. È anche il collegamento più economico — meno raccordi lunghi
