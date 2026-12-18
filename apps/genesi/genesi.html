@@ -10409,7 +10409,8 @@ function loop(now){
   const aRiposo = !playing && shakeT0 <= 0 && (now - ultimoInput) > RIPOSO_DOPO_MS && (now - ultimoCambio) > RIPOSO_DOPO_MS;
   let disegnato = false;
   if(inScena){ ctrl.update(); hudUpdate(now);
-    /* il primo disegno aspetta due fotogrammi: la schermata si vede prima del blocco (vedi `_scenaMaiDisegnata`) */
+    /* il primo disegno aspetta: un fotogramma per mostrare la schermata, poi che i programmi grafici siano pronti
+       (vedi `_scenaMaiDisegnata` e `_programmiPronti`) */
     if(_scenaMaiDisegnata){
       if(_attesaPrimoDisegno<0){ _attesaPrimoDisegno=2; scriviStatoTempo(); }
       if(_attesaPrimoDisegno===1 && !_compilazioneDa){

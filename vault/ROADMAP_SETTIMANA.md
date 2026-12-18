@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — i banchi GENERALI sulle pagine di Genesi, che i giri filtrati «genesi-» non lanciano: a posto, e un buco dichiarato** *(18/12)*
+  Il filtro dei miei giri prende i banchi col nome «genesi-…» (e i due ponti); quelli che misurano tutte le pagine
+  restano fuori. Lanciati con `--solo=genesi` sulla copia: contrasto 0 KO (346 testi), fuori schermo 3 schermate pulite,
+  campi interi 31/31, maiuscole sulle unità 0 violazioni (35 unità), CSV della dimostrazione 4/4; `famiglia-strutture`
+  esclude Genesi di proposito (la copre `genesi-struttura`). ⚠️ **Il buco:** il contrasto DENTRO le finestre
+  (`--modali`) ne apre **3 su 10** della finestra condivisa (Obiettivo di pezzatura, Confronta burden, Salva la volata:
+  13 testi, 0 sotto soglia) — le altre 7 chiedono una situazione preparata, e le finestre proprie di Genesi (`.gmodal`)
+  non sono nel suo conto. Allargarlo tocca un banco condiviso da tutte le app: è il prossimo cantiere, non fatto qui.
 - [x] **Genesi — dove il telefono compila in parallelo, il primo 3D non blocca più: la scena aspetta che i programmi grafici siano pronti** *(18/12)*
   Il seguito del «preparo la scena…», nato da una ricerca (in `docs/RICERCA_CONTINUA_GENESI.md`) riletta sul sorgente
   three r160 di casa: `renderer.compileAsync` chiede i programmi e controlla ogni 10 ms se sono pronti, e con
