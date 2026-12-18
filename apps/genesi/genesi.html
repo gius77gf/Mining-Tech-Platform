@@ -2170,6 +2170,12 @@ view.appendChild(renderer.domElement);
    resta bianca per sempre. Adesso lo si dice, e si dice quando è tornata. */
 /* e finché manca la volata si FERMA: prima continuava a correre invisibile, scoppi compresi, e al ritorno era finita */
 let schedaTolta=false;
+/* ⏱️ 18/12 — IL PRIMO INGRESSO NEL 3D NON LASCIAVA VEDERE IL TOCCO. Misurato: il primo disegno della scena compila i suoi
+   23 programmi grafici e blocca la pagina per circa due secondi (1,9 s nel contenitore), e partiva nel fotogramma subito
+   dopo il tocco — quindi lo schermo restava quello di prima, senza un segno, fino alla fine. Adesso, solo la prima volta,
+   la schermata del 3D si mostra per due fotogrammi con «preparo la scena…» nella barra del tempo, e il disegno viene
+   dopo: il blocco resta (la compilazione costa quello che costa), ma chi ha toccato vede che il tocco è arrivato. */
+let _scenaMaiDisegnata=true, _attesaPrimoDisegno=-1;
 renderer.domElement.addEventListener('webglcontextlost', ()=>{ schedaTolta=true; if(typeof setPlaying==='function' && playing) setPlaying(false); scriviStatoTempo(); toast('La scena 3D si è fermata: il telefono ha tolto la scheda grafica a Genesi. Riparte da sola appena la restituisce; se non riparte, ricarica la pagina (il progetto salvato resta).', 'err'); });
 renderer.domElement.addEventListener('webglcontextrestored', ()=>{ schedaTolta=false; scriviStatoTempo(); toast('La scena 3D è ripartita.'); });
 /* IBL — illuminazione d'ambiente procedurale (direttiva estetica fondatore 23/07):
@@ -3829,7 +3835,7 @@ function _measUpdate(){
 function scriviStatoTempo(){
   const st=$('tstate'); if(!st) return;
   st.classList.toggle('ferma', schedaTolta);
-  st.textContent = schedaTolta ? 'scena ferma' : (simT===0 ? 'pronto' : (simT>=SIM.tEnd ? 'fine' : (playing?'in corsa':'pausa')));
+  st.textContent = schedaTolta ? 'scena ferma' : _attesaPrimoDisegno>=0 ? 'preparo la scena…' : (simT===0 ? 'pronto' : (simT>=SIM.tEnd ? 'fine' : (playing?'in corsa':'pausa')));
 }
 function setSimT(t, fromScrub){
   ultimoCambio = performance.now();
@@ -10387,7 +10393,13 @@ function loop(now){
   const aRiposo = !playing && shakeT0 <= 0 && (now - ultimoInput) > RIPOSO_DOPO_MS && (now - ultimoCambio) > RIPOSO_DOPO_MS;
   let disegnato = false;
   if(inScena){ ctrl.update(); hudUpdate(now);
-    contaGiri++; if(!aRiposo || now - ultimoDisegno >= RIPOSO_OGNI_MS){ if(composer) composer.render(); else renderer.render(scene, cam); ultimoDisegno = now; disegnato = true; contaDisegni++; } }
+    /* il primo disegno aspetta due fotogrammi: la schermata si vede prima del blocco (vedi `_scenaMaiDisegnata`) */
+    if(_scenaMaiDisegnata){
+      if(_attesaPrimoDisegno<0){ _attesaPrimoDisegno=2; scriviStatoTempo(); }
+      if(_attesaPrimoDisegno>0){ _attesaPrimoDisegno--; fpsTick(dt, false); aRiposoOra = aRiposo; return; }
+    }
+    contaGiri++; if(!aRiposo || now - ultimoDisegno >= RIPOSO_OGNI_MS){ if(composer) composer.render(); else renderer.render(scene, cam); ultimoDisegno = now; disegnato = true; contaDisegni++; }
+    if(_scenaMaiDisegnata && disegnato){ _scenaMaiDisegnata=false; _attesaPrimoDisegno=-1; scriviStatoTempo(); } }
   fpsTick(dt, inScena);
   aRiposoOra = aRiposo;
 }

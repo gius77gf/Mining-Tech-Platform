@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il primo tocco su «3D» si vede subito: «preparo la scena…» prima del blocco della compilazione** *(18/12)*
+  Il seguito della misura qui sotto. Registrando i fotogrammi attorno al tocco: il blocco partiva 18 ms dopo il tocco e
+  il primo fotogramma arrivava a **+1,9 s** — per due secondi lo schermo restava quello di prima, senza un segno.
+  Adesso, solo al primo ingresso, la scena aspetta due fotogrammi: la schermata del 3D si disegna (primo fotogramma a
+  +7 ms) con «preparo la scena…» nella barra del tempo, poi parte il disegno, e la barra torna a «pronto». Il blocco
+  resta (si sposta, non si toglie). Banco nuovo `genesi-primo-3d` (porta 9519): 4/4; controprova (disegno immediato)
+  2 KO attesi. I banchi della barra del tempo e del disegno a riposo rilanciati sulla copia.
 - [x] **Genesi — misurato il primo ingresso nel 3D: 23 programmi grafici compilati, un blocco di 1,5–1,9 s; NON cambiato, e perché** *(18/12)*
   Avvio di Genesi a 390 px: pagina pronta in 3,4 s (4,9 s col processore rallentato ×4). Il blocco più lungo è il primo
   ingresso nel 3D: profilato, il tempo NON è nel nostro codice (le nostre funzioni fanno poche decine di ms) ma nella
@@ -14410,8 +14417,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **743 esecuzioni** che
-  aprono le pagine in un browser vero, da **339** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **745 esecuzioni** che
+  aprono le pagine in un browser vero, da **340** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
