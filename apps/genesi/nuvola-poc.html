@@ -225,11 +225,19 @@ document.addEventListener('drop', e=>{ e.preventDefault(); _dentro=0; drop.class
    dei formati: sta scritto nel riquadro appena sopra (visto nello scatto). */
 const NESSUN_FILE='Qui si lascia un file dal computer: un testo o un collegamento non si aprono.';
 document.addEventListener('drop', e=>{ const f=e.dataTransfer && e.dataTransfer.files[0]; if(f) loadFile(f); else $('err').textContent=NESSUN_FILE; });
-['xmin','xmax','ymin','ymax','zmin','zmax'].forEach(id=> $(id).addEventListener('input', updateCrop));
+/* ⏱️ 18/12 — il cursore aggiorna subito la scatola e rimanda il conto a quando si ferma (vedi `updateCrop`). Se si
+   lascia la pagina prima che il conto parta, lo si fa lì: il rilievo salvato per la Home deve portare l'ULTIMO
+   ritaglio, non quello di prima. */
+let _contoRitaglio=0;
+function contaRitaglioOra(){ if(!_contoRitaglio) return; clearTimeout(_contoRitaglio); _contoRitaglio=0; updateCrop(); }
+function ritaglioMosso(){ updateCrop(true); clearTimeout(_contoRitaglio); _contoRitaglio=setTimeout(contaRitaglioOra, 200); }
+['xmin','xmax','ymin','ymax','zmin','zmax'].forEach(id=> $(id).addEventListener('input', ritaglioMosso));
+addEventListener('pagehide', contaRitaglioOra);
 /* la cella rifà il conto come un cursore qualsiasi: il record porta sempre
    l'ULTIMA risposta, come già faceva a ogni spostamento del ritaglio —
    quindi non si creano due volumi per lo stesso taglio */
-$('cella').addEventListener('change', updateCrop);
+/* (18/12) senza argomenti: l'evento, passato come `veloce`, farebbe saltare il conto */
+$('cella').addEventListener('change', ()=>updateCrop());
 $('export').addEventListener('click', exportCrop);
 
 function clearObj(){ if(obj){ scene.remove(obj); obj.traverse&&obj.traverse(o=>{ o.geometry&&o.geometry.dispose(); }); if(obj.geometry)obj.geometry.dispose(); obj=null; } mats=[]; }
@@ -447,7 +455,12 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, ill
 }
 
 function frac(id){ return (+$(id).value)/100; }
-function updateCrop(){
+/* ⏱️ 18/12 — `veloce`: solo la scatola, i piani e le misure del ritaglio, che costano niente. Il conto dei punti e il
+   volume scorrono TUTTA la nuvola (fino a 700.000 punti) e costavano 70–120 ms a ogni passo del cursore su questa
+   macchina, 300–550 ms con un telefono lento simulato (CPU ×4): trascinando, il ritaglio andava a scatti. Mentre il
+   cursore si muove la riga dice che il conto è da rifare — non il numero vecchio, che con la scatola già spostata
+   sarebbe un numero falso — e il conto si fa quando il cursore si ferma (`ritaglioMosso`). */
+function updateCrop(veloce){
   if(!bounds) return;
   const lx=bounds.max.x-bounds.min.x, ly=bounds.max.y-bounds.min.y, lz=bounds.max.z-bounds.min.z;
   let x0=bounds.min.x+frac('xmin')*lx, x1=bounds.min.x+frac('xmax')*lx;
@@ -464,14 +477,16 @@ function updateCrop(){
   cropBox=new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color:0xffab00 }));
   cropBox.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); scene.add(cropBox);
   window._crop={x0,x1,y0,y1,z0,z1, eps:1e-6*Math.hypot(lx,ly,lz)};
+  const _georef = (Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000);
+  const _um = _georef ? 'metri' : 'unità nuvola';
+  const _misure='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')';
+  if(veloce){ $('cropdim').innerHTML=_misure+(obj&&obj.isPoints?' · <span style="color:var(--mut)">punti e volume: li conto appena il cursore si ferma</span>':''); return; }
   // conta i punti dentro il ritaglio (solo nuvole): conferma che il fronte è stato
   // catturato prima di esportare — utile alla prova col drone.
   let cntTxt='';
   if(obj&&obj.isPoints){ const a=obj.geometry.attributes.position.array; let n=0;
     for(let i=0;i<a.length;i+=3){ if(insideCrop(a[i],a[i+1],a[i+2])) n++; }
     cntTxt=' · <b style="color:var(--tx)">'+gnum(n,0)+' '+(n===1?'punto':'punti')+'</b>'; }
-  const _georef = (Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000);
-  const _um = _georef ? 'metri' : 'unità nuvola';
   // volume del ritaglio (solo nuvole, metodo griglia — stessa convenzione z=quota di ODM)
   let volTxt='';
   if(obj&&obj.isPoints){
@@ -582,7 +597,7 @@ function updateCrop(){
        c'era stato un errore. L'assenza di un dato si dichiara, con la ragione. */
     else volTxt=' · <span style="color:var(--mut)">volume non calcolato: servono almeno 30 punti nel ritaglio</span>';
   }
-  $('cropdim').innerHTML='Ritaglio: <b style="color:var(--tx)">'+gfix(x1-x0,1)+' L × '+gfix(z1-z0,1)+' H × '+gfix(y1-y0,1)+' P</b> ('+_um+')'+cntTxt+volTxt;
+  $('cropdim').innerHTML=_misure+cntTxt+volTxt;
 }
 
 /* ⏱️ 05/12 — I PUNTI SUL BORDO DELLA NUVOLA SONO DENTRO IL RITAGLIO «TUTTO». Le posizioni stanno in un Float32Array e

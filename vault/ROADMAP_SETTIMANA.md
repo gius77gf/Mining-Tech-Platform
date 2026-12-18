@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il cursore del ritaglio nel visore non aspetta più il conto dei punti** *(18/12)*
+  Ogni passo di un cursore del ritaglio rifaceva il conto dei punti e il volume scorrendo tutta la nuvola (fino a
+  700.000 punti): misurato **70–120 ms** a passo su questa macchina e **300–550 ms** con un telefono lento simulato
+  (CPU ×4), cioè un ritaglio che va a scatti sotto il dito. Ora il passo aggiorna subito la scatola e le misure
+  (**0–7 ms** anche col telefono lento), la riga dice «punti e volume: li conto appena il cursore si ferma» — non il
+  numero vecchio, che con la scatola già spostata sarebbe falso — e il conto si fa 0,2 s dopo l'ultimo passo. Due
+  difese scritte insieme: se si lascia la pagina prima, il conto si fa lì (il rilievo salvato per la Home porta
+  l'ultimo ritaglio); e la tendina della cella rifà il volume subito (passarle l'evento lo avrebbe preso per
+  «veloce», e il conto non si sarebbe fatto mai). Banco nuovo `genesi-visore-ritaglio-fluido` (7 prove su 300.000
+  punti; tre controprove, una per difetto e una con tutti). I ventuno banchi del visore e le loro undici controprove
+  riprovati sulla copia: tutti verdi. Scatto a 390 px guardato: la riga resta su due righe prima e dopo il conto.
 - [x] **Genesi — nel visore dei rilievi lo stesso file scelto di nuovo si riapre** *(18/12)*
   Il browser avvisa la pagina di un file scelto solo se la scelta è **diversa** da quella che il campo ricorda. Il
   visore non svuotava il campo dopo averlo letto: chi voleva ricominciare con lo stesso rilievo (dopo un ritaglio, o
@@ -14267,8 +14278,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **732 esecuzioni** che
-  aprono le pagine in un browser vero, da **336** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **736 esecuzioni** che
+  aprono le pagine in un browser vero, da **337** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla
