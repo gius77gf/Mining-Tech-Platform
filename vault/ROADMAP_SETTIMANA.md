@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — nella misura dalla foto, con un blocco a metà, Esc non chiudeva e non diceva perché: ora lo dice** *(18/12)*
+  Esc non chiude la finestra se un blocco è tracciato a metà, ed è una scelta scritta il 10/12 (non perdere i punti
+  con un tasto). Ma chi premeva Esc non vedeva succedere niente. Ora un messaggio lo dice: «Un blocco è a metà:
+  chiudilo (Invio) o togli i suoi punti (Ctrl+Z), poi Esc chiude la finestra». Il comportamento non cambia.
+  `genesi-finestre-esc.mjs`: la prova del blocco a metà pretende anche la frase (13 prove come prima); la sua
+  controprova «guardie» cade come prima, con l'iniezione riancorata sulla riga nuova.
 - [x] **Genesi — l'«Approfondimento» di esplosivo e innesco non contava come finestra: Ctrl+Z e Spazio passavano sotto** *(18/12)*
   La domanda «c'è una finestra sopra?» (`_finestraSopraLaScena`), che fa tacere i tasti della pianta, quelli della scena
   3D e il regolatore della qualità, guardava solo le `.gmodal`. L'«Approfondimento» — a tutto schermo, aperto dalla ⓘ

@@ -4926,7 +4926,8 @@ dwUiAggancia({ alone: '.hg-item', senzaRete: GDB.mode === 'live' });
     if(e.key!=='Escape') return;
     const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;
     const m=aperta(); if(!m) return;
-    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length) return;
+    /* 18/12 — e lo dice: prima Esc non faceva niente e niente spiegava perché */
+    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length){ toast('Un blocco è a metà: chiudilo (Invio) o togli i suoi punti (Ctrl+Z), poi Esc chiude la finestra'); return; }
     e.preventDefault(); chiudi(m);
   }, true);
   let partito=null;

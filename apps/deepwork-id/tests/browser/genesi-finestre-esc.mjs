@@ -18,7 +18,7 @@
      · aperta la riconciliazione, 30 Tab e 30 Maiuscolo+Tab restano DENTRO la finestra (prima: 40 su 40 finivano
        sulla pagina sotto lo sfondo sfocato), e chiusa con Esc il fuoco torna sul bottone che l'aveva aperta;
      · nella misura dalla foto, con un blocco tracciato a metà (tre tocchi in modo «blocco»), Esc NON chiude la
-       finestra; chiuso il blocco con Invio, Esc la chiude. */
+       finestra, e dal 18/12 dice perché; chiuso il blocco con Invio, Esc la chiude. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -40,7 +40,7 @@ const TUTTI = {
   tutto: [[PAGINA, "  const FINESTRE='.gmodal, #esplInfo';\n  const aperta=()=>{", "  const FINESTRE='.gmodal, #esplInfo';\n  return;\n  const aperta=()=>{"]],
   guardie: [[PAGINA, "const md=document.getElementById('modal'); if(md&&md.classList.contains('show')) return;\n    const m=aperta();", "const m=aperta();"],
             [PAGINA, "if(e.target===m && partito===m) chiudi(m);", "if(e.target===m) chiudi(m);"],
-            [PAGINA, "    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length) return;\n", ""]],
+            [PAGINA, "    if(m.id==='fotoModal' && _foto.corrente && _foto.corrente.length){ toast('Un blocco è a metà: chiudilo (Invio) o togli i suoi punti (Ctrl+Z), poi Esc chiude la finestra'); return; }\n", ""]],
   tastiera: [[PAGINA, "    if(e.key!=='Tab') return;\n    const md=", "    return;\n    const md="],
              [PAGINA, "else { if(prima && prima.isConnected && prima.focus)", "else { if(false && prima)"]],
 };
@@ -159,7 +159,9 @@ if (await apri("fotoOpen", "fotoModal")) {
       await pg.mouse.click(r.l + x / r.cw * r.w, r.t + y / r.ch * r.h); await pg.waitForTimeout(120); };
     await tocca(300, 200); await tocca(500, 200); await tocca(500, 400);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
-    dice(await visibile("fotoModal"), "⛔ con un blocco tracciato a metà nella misura dalla foto, Esc NON chiude la finestra");
+    const detto = await pg.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
+    dice(await visibile("fotoModal") && /Un blocco è a metà/.test(detto),
+      `⛔ con un blocco tracciato a metà nella misura dalla foto, Esc NON chiude la finestra, e dice perché («${detto.slice(0, 60)}»)`, detto);
     await pg.keyboard.press("Enter"); await pg.waitForTimeout(200);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
     dice(!(await visibile("fotoModal")), "chiuso il blocco con Invio, Esc chiude la finestra");
