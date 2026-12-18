@@ -217,8 +217,9 @@ document.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.ad
 document.addEventListener('dragleave', e=>{ e.preventDefault(); _dentro=Math.max(0, _dentro-1); if(!_dentro) drop.classList.remove('hot'); });
 document.addEventListener('drop', e=>{ e.preventDefault(); _dentro=0; drop.classList.remove('hot'); });
 /* 18/12 — un testo o un collegamento lasciati sulla pagina non portano nessun file: prima non succedeva niente, e niente
-   lo diceva. Lo si dice nella riga degli errori, dove il visore dice già perché un file non si apre. */
-const NESSUN_FILE='Qui si lascia un file dal computer (LAS, PLY, XYZ, CSV, PTS, OBJ, GLB): un testo o un collegamento non si aprono.';
+   lo diceva. Lo si dice nella riga degli errori, dove il visore dice già perché un file non si apre. Senza l'elenco
+   dei formati: sta scritto nel riquadro appena sopra (visto nello scatto). */
+const NESSUN_FILE='Qui si lascia un file dal computer: un testo o un collegamento non si aprono.';
 document.addEventListener('drop', e=>{ const f=e.dataTransfer && e.dataTransfer.files[0]; if(f) loadFile(f); else $('err').textContent=NESSUN_FILE; });
 ['xmin','xmax','ymin','ymax','zmin','zmax'].forEach(id=> $(id).addEventListener('input', updateCrop));
 /* la cella rifà il conto come un cursore qualsiasi: il record porta sempre

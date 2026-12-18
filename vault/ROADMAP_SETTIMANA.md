@@ -5211,6 +5211,9 @@
   file: non succedeva niente, e niente lo diceva; ora la riga degli errori lo dice, e il file dopo la pulisce.
   Banco nuovo `genesi-visore-trascina.mjs` (7 prove; gli eventi si mandano nell'ordine del browser, perché un
   trascinamento vero dal sistema operativo in un browser senza finestra non si fa); controprova 2 KO attesi.
+  Poi guardata nello scatto (1200 e 768 px): la frase sta sotto il riquadro «trascina qui», in ambra, dentro il suo
+  spazio — ma ripeteva l'elenco dei formati scritto proprio sopra. Accorciata a «Qui si lascia un file dal computer:
+  un testo o un collegamento non si aprono.»
 - [x] **Genesi — con «Caricare un'altra foto?» aperta, Invio non confermava: chiudeva di nascosto il blocco dietro** *(18/12)*
   Seconda passata sulla tastiera, stessa domanda della riga qui sotto, sulla «Misura dalla foto»: i suoi tasti (Ctrl+Z,
   +, −, Invio) guardavano solo che la finestra della foto fosse aperta, non che ci fosse **sopra** la domanda del core.
