@@ -5203,6 +5203,19 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — dove il telefono compila in parallelo, il primo 3D non blocca più: la scena aspetta che i programmi grafici siano pronti** *(18/12)*
+  Il seguito del «preparo la scena…», nato da una ricerca (in `docs/RICERCA_CONTINUA_GENESI.md`) riletta sul sorgente
+  three r160 di casa: `renderer.compileAsync` chiede i programmi e controlla ogni 10 ms se sono pronti, e con
+  l'estensione `KHR_parallel_shader_compile` (Chrome per Android e Safari, secondo caniuse; Firefox no) la compilazione
+  avviene fuori dalla pagina. Adesso il primo disegno aspetta che i programmi siano pronti (con un limite di 8 s). ⚠️ Non
+  con `compileAsync` stesso: il banco `genesi-disegno-a-riposo` ha fatto cadere la prima stesura con un errore vero —
+  `compileAsync` legge `currentProgram.isReady()` senza guardia, e se un materiale cambia durante l'attesa l'errore esce
+  in un timer e la promessa non torna più. La stessa meccanica è scritta in casa (`renderer.compile` + `isReady` a ogni
+  fotogramma), con un materiale senza programma contato come pronto. Dove l'estensione
+  non c'è il comportamento è quello di prima. Il contenitore non l'ha, quindi il banco `genesi-primo-3d` la SIMULA nel
+  secondo caso: durante l'attesa 93 fotogrammi in 1,5 s e nessun blocco, poi «pronto» — 7/7; controprove: tutte (4 KO)
+  e solo «senza aspettare compileAsync» (2 KO, riga nuova nel giro). ⚠️ Quanto si guadagni su un telefono vero non si
+  misura qui.
 - [x] **Genesi — giro del browser 47 (su b7005ba0): 387 banchi a posto, 0 da guardare, in 2h56** *(18/12)*
   Nessun KO vero, nessuna riga «non ho guardato», 1.536 KO voluti tenuti fuori. Primo giro col banco della tinta dei
   modelli 3D. Durante il giro il lavoro è andato avanti in una copia ed è stato pubblicato da lì (le righe qui sopra);
@@ -14421,7 +14434,7 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **745 esecuzioni** che
+  Copertura **751/751** e nessuna funzione scoperta; **746 esecuzioni** che
   aprono le pagine in un browser vero, da **340** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,

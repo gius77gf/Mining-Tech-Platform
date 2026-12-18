@@ -2176,6 +2176,22 @@ let schedaTolta=false;
    la schermata del 3D si mostra per due fotogrammi con «preparo la scena…» nella barra del tempo, e il disegno viene
    dopo: il blocco resta (la compilazione costa quello che costa), ma chi ha toccato vede che il tocco è arrivato. */
 let _scenaMaiDisegnata=true, _attesaPrimoDisegno=-1;
+/* ⏱️ 18/12 (sera) — E DOVE SI PUÒ, IL BLOCCO SI TOGLIE. Si chiedono i programmi con `renderer.compile` e si aspetta
+   che siano pronti prima di disegnare: con l'estensione `KHR_parallel_shader_compile` — c'è su Chrome per Android e su
+   Safari (ricerca del 18/12 in `docs/RICERCA_CONTINUA_GENESI.md`) — la compilazione avviene FUORI dalla pagina, che
+   resta viva durante «preparo la scena…», e il primo disegno non blocca più. Dove non c'è (Firefox; il contenitore
+   delle prove) `isReady()` risponde subito di sì e il blocco resta quello di prima.
+   ⚠️ È la meccanica di `renderer.compileAsync` (three r160, letta nel sorgente di casa), scritta qui con una guardia
+   che lì manca: `compileAsync` legge `currentProgram.isReady()` senza guardare se il programma c'è, e se un materiale
+   viene sostituito durante l'attesa l'errore esce in un timer e la promessa non torna più (trovato dal banco
+   `genesi-disegno-a-riposo`). Qui un materiale senza programma conta come pronto, e c'è un limite di 8 s. */
+let _materiali3D=null, _compilazioneDa=0;
+function _programmiPronti(){
+  if(!_materiali3D) return true;
+  for(const m of _materiali3D){ const p=renderer.properties.get(m).currentProgram;
+    if(p && typeof p.isReady==='function' && !p.isReady()) return false; }
+  return true;
+}
 renderer.domElement.addEventListener('webglcontextlost', ()=>{ schedaTolta=true; if(typeof setPlaying==='function' && playing) setPlaying(false); scriviStatoTempo(); toast('La scena 3D si è fermata: il telefono ha tolto la scheda grafica a Genesi. Riparte da sola appena la restituisce; se non riparte, ricarica la pagina (il progetto salvato resta).', 'err'); });
 renderer.domElement.addEventListener('webglcontextrestored', ()=>{ schedaTolta=false; scriviStatoTempo(); toast('La scena 3D è ripartita.'); });
 /* IBL — illuminazione d'ambiente procedurale (direttiva estetica fondatore 23/07):
@@ -10396,7 +10412,13 @@ function loop(now){
     /* il primo disegno aspetta due fotogrammi: la schermata si vede prima del blocco (vedi `_scenaMaiDisegnata`) */
     if(_scenaMaiDisegnata){
       if(_attesaPrimoDisegno<0){ _attesaPrimoDisegno=2; scriviStatoTempo(); }
-      if(_attesaPrimoDisegno>0){ _attesaPrimoDisegno--; fpsTick(dt, false); aRiposoOra = aRiposo; return; }
+      if(_attesaPrimoDisegno===1 && !_compilazioneDa){
+        _compilazioneDa=now;
+        try{ _materiali3D=renderer.compile(scene, cam)||null; }catch(e){ _materiali3D=null; }
+      }
+      if(_attesaPrimoDisegno===2) _attesaPrimoDisegno=1;
+      else if(_attesaPrimoDisegno===1 && (_programmiPronti() || now-_compilazioneDa>8000)) _attesaPrimoDisegno=0;
+      if(_attesaPrimoDisegno>0){ fpsTick(dt, false); aRiposoOra = aRiposo; return; }
     }
     contaGiri++; if(!aRiposo || now - ultimoDisegno >= RIPOSO_OGNI_MS){ if(composer) composer.render(); else renderer.render(scene, cam); ultimoDisegno = now; disegnato = true; contaDisegni++; }
     if(_scenaMaiDisegnata && disegnato){ _scenaMaiDisegnata=false; _attesaPrimoDisegno=-1; scriviStatoTempo(); } }

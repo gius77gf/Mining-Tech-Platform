@@ -665,6 +665,7 @@ const BANCHI = [
   ['tinta dei modelli nel visore · controprova', 'genesi-visore-tinta.mjs', ['--controprova'], true],
   ['il primo ingresso nel 3D si vede prima del blocco della compilazione', 'genesi-primo-3d.mjs', []],
   ['primo ingresso nel 3D · controprova', 'genesi-primo-3d.mjs', ['--controprova'], true],
+  ['primo ingresso nel 3D · controprova · senza aspettare compileAsync', 'genesi-primo-3d.mjs', ['--controprova', '--difetto=1'], true],
   ['il cursore del ritaglio nel visore non aspetta il conto dei punti', 'genesi-visore-ritaglio-fluido.mjs', []],
   ['cursore del ritaglio fluido · controprova', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova'], true],
   ['cursore del ritaglio · controprova (solo l\'uscita dalla pagina)', 'genesi-visore-ritaglio-fluido.mjs', ['--controprova', '--difetto=1'], true],

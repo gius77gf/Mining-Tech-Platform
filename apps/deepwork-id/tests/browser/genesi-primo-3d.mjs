@@ -15,7 +15,12 @@
      · prima del blocco più lungo dopo il tocco è stato disegnato almeno un fotogramma;
      · finito il blocco la barra torna a «pronto», e la scena è stata disegnata;
      · nessun errore di pagina.
-   ⚠️ Il limite, dichiarato: il blocco lo si sposta, non lo si toglie. Se in un ambiente il primo disegno non blocca
+   ⏱️ 18/12 (sera) — E DOVE C'È L'ESTENSIONE `KHR_parallel_shader_compile` IL BLOCCO SI TOGLIE: la scena aspetta che i
+   programmi siano pronti (la meccanica di `renderer.compileAsync`, con una guardia). Il contenitore l'estensione non l'ha, quindi il secondo caso la SIMULA: `getExtension` la
+   restituisce e i programmi risultano «non pronti» finché il banco non li libera. Si prova che durante l'attesa la
+   pagina resta viva (fotogrammi, nessun blocco), dice «preparo la scena…», e che liberati i programmi la scena si
+   disegna. Non prova quanto costi la compilazione su un telefono vero: quello qui non si misura.
+   ⚠️ Il limite, dichiarato: senza l'estensione il blocco lo si sposta, non lo si toglie. Se in un ambiente il primo disegno non blocca
    (una scheda grafica che compila in parallelo), la seconda riga non ha niente da misurare: allora è NON MISURATO. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -28,9 +33,15 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
   ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm" };
 
 /* IL DIFETTO DA RIMETTERE: il primo disegno subito, senza i due fotogrammi d'attesa (com'era fino al 18/12) */
-const DIFETTI = [
+const TUTTI = [
   ["if(_attesaPrimoDisegno<0){ _attesaPrimoDisegno=2; scriviStatoTempo(); }", "if(_attesaPrimoDisegno<0){ _attesaPrimoDisegno=0; }"],
+  /* 1 — la scena non aspetta la compilazione: disegna al fotogramma dopo, come se nessuno aspettasse i programmi */
+  ["(_programmiPronti() || now-_compilazioneDa>8000)", "(true)"],
 ];
+const SCELTI = (process.argv.find((a) => a.startsWith("--difetto=")) || "").split("=")[1];
+const DIFETTI = SCELTI ? SCELTI.split(",").map((i) => TUTTI[+i]) : TUTTI;
+/* le righe che ogni difetto fa cadere: lo 0 le due del primo caso e le due dell'attesa del secondo; l'1 le due del secondo */
+const CADONO = [4, 2];
 
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -99,17 +110,42 @@ else {
   else dice(m.fotogrammiPrima >= 1, `⛔ prima del blocco (${Math.round(m.blocco[1])} ms, a +${Math.round(m.blocco[0])} ms) è stato disegnato almeno un fotogramma: la schermata del 3D si vede subito (prima: zero fotogrammi, lo schermo restava quello di prima)`, `${m.fotogrammiPrima} fotogrammi`);
   dice(m.fine === "pronto", "finito il blocco la barra torna a «pronto»", m.fine);
 }
+/* ── secondo caso: l'estensione c'è (simulata) — la pagina resta viva finché i programmi non sono pronti ── */
+{
+  const p2 = await b.newPage({ viewport: { width: 390, height: 800 } });
+  p2.on("pageerror", (e) => errori.push(e.message));
+  await p2.addInitScript(() => { for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) {
+    const ge = C.prototype.getExtension; C.prototype.getExtension = function (n) { return n === "KHR_parallel_shader_compile" ? { COMPLETION_STATUS_KHR: 0x91B1 } : ge.call(this, n); };
+    const gp = C.prototype.getProgramParameter; C.prototype.getProgramParameter = function (p, k) { if (k === 0x91B1) { window.__chieste = (window.__chieste || 0) + 1; return !!window.__libera; } return gp.call(this, p, k); }; } });
+  await p2.goto(`http://127.0.0.1:${PORTA}/apps/genesi/genesi.html`, { waitUntil: "domcontentloaded" });
+  const fine2 = Date.now() + 30000;
+  while (await p2.evaluate(() => !!document.getElementById("splash") || !window.__genesi).catch(() => true) && Date.now() < fine2) await p2.waitForTimeout(200);
+  await p2.click('#bottomnav button[data-scr="design"]'); await p2.waitForTimeout(1500);
+  await p2.evaluate(() => { window.__f = []; const g = () => { window.__f.push(performance.now()); requestAnimationFrame(g); }; requestAnimationFrame(g);
+    window.__lt = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push([e.startTime, e.duration]); }).observe({ type: "longtask" }); window.__t = performance.now(); });
+  await p2.click('#bottomnav button[data-scr="sim"]'); await p2.waitForTimeout(1500);
+  const d = await p2.evaluate(() => ({ fotogrammi: window.__f.filter((x) => x > window.__t).length, maxBlocco: Math.round(Math.max(0, ...window.__lt.filter(([s]) => s > window.__t).map((x) => x[1]))),
+    stato: document.getElementById("tstate").textContent, chieste: window.__chieste || 0 }));
+  if (!d.chieste && d.stato === "preparo la scena…") nonMisurati.push("con l'estensione simulata nessuno ha chiesto se i programmi erano pronti: il secondo caso non è arrivato a compileAsync");
+  dice(d.stato === "preparo la scena…", "con l'estensione (simulata), finché i programmi non sono pronti la barra dice «preparo la scena…»", d.stato);
+  dice(d.fotogrammi >= 30 && d.maxBlocco < 200, `⛔ e intanto la pagina resta viva: ${d.fotogrammi} fotogrammi in 1,5 s, blocco più lungo ${d.maxBlocco} ms (senza aspettare compileAsync: un blocco di ~2 s)`, JSON.stringify(d));
+  await p2.evaluate(() => { window.__libera = true; });
+  await p2.waitForFunction(() => document.getElementById("tstate").textContent === "pronto", null, { timeout: 15000 }).catch(() => {});
+  dice(await p2.evaluate(() => document.getElementById("tstate").textContent) === "pronto", "liberati i programmi, la scena si disegna e la barra torna a «pronto»");
+  await p2.close();
+}
 dice(errori.length === 0, "nessun errore di pagina", errori.slice(0, 3).join(" · "));
 await b.close(); srv.close();
 
-const ATTESE = 4;
+const ATTESE = 7;
 console.log(`\nRisultato primo ingresso nel 3D di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): un soggetto non misurato NON è un soggetto a posto.`); for (const x of nonMisurati) console.log("   · " + x); process.exit(2); }
 if (CONTROPROVA) {
   console.log(`i ${DIFETTI.length} difetti sono stati rimessi davvero → ${colpiti.size}/${DIFETTI.length}`);
-  /* col disegno immediato cadono la scritta (non compare mai da sola: «preparo» e «pronto» nello stesso blocco) e il
-     fotogramma prima del blocco; restano verdi «pronto» alla fine e gli errori */
-  const attesi = 2;
+  /* col disegno immediato (0) cadono la scritta e il fotogramma prima del blocco, e nel secondo caso la scritta durante
+     l'attesa e la pagina viva; senza l'attesa di compileAsync (1) cadono le due del secondo caso. Restano verdi «pronto»
+     alla fine e gli errori. Con tutti e due insieme lo 0 copre l'1: 4 righe, non 6 */
+  const attesi = DIFETTI.includes(TUTTI[0]) ? CADONO[0] : CADONO[1];
   const buona = colpiti.size === DIFETTI.length && ko === attesi && ok + ko === ATTESE;
   console.log(buona ? `CONTROPROVA: col difetto rimesso cadono le ${ko} righe attese ✔` : `✗ CONTROPROVA FALLITA: attesi ${attesi} KO su ${ATTESE}, trovati ${ko} su ${ok + ko}`);
   process.exit(buona ? 0 : 1);
