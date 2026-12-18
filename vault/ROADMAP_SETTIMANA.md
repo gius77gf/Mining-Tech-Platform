@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 44 (su a326b70b): 374 banchi a posto, 0 da guardare, in 2h57** *(18/12)*
+  Nessun KO vero, nessuna riga «non ho guardato»; 407 controprove col loro rosso voluto (1517 KO tenuti fuori). La
+  controprova di `genesi-tasti-sotto-finestra`, l'unica riga «da guardare» del giro 43, qui passa: era la copia del
+  prodotto più vecchia del banco, come scritto. Il giro 45 parte su 9182a96c con i due banchi nuovi del visore
+  (lo stesso file scelto di nuovo, il cursore del ritaglio).
 - [x] **Genesi — il cursore del ritaglio nel visore non aspetta più il conto dei punti** *(18/12)*
   Ogni passo di un cursore del ritaglio rifaceva il conto dei punti e il volume scorrendo tutta la nuvola (fino a
   700.000 punti): misurato **70–120 ms** a passo su questa macchina e **300–550 ms** con un telefono lento simulato
