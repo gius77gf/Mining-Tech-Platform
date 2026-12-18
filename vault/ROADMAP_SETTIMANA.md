@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — misurato il primo ingresso nel 3D: 23 programmi grafici compilati, un blocco di 1,5–1,9 s; NON cambiato, e perché** *(18/12)*
+  Avvio di Genesi a 390 px: pagina pronta in 3,4 s (4,9 s col processore rallentato ×4). Il blocco più lungo è il primo
+  ingresso nel 3D: profilato, il tempo NON è nel nostro codice (le nostre funzioni fanno poche decine di ms) ma nella
+  compilazione dei 23 programmi grafici (shader) della scena — 619 ms solo in attese sincrone su `getProgramInfoLog`.
+  Provato a togliere i controlli sincroni (come `checkShaderErrors=false`): il blocco resta 1,5–1,8 s, la
+  compilazione si sposta al primo disegno. L'unica cura vera è compilare in parallelo (estensione
+  `KHR_parallel_shader_compile` con `renderer.compileAsync`, che three r160 ha), e qui l'estensione NON c'è: il
+  contenitore disegna con SwiftShader, cioè col processore. Quindi il guadagno non si può misurare qui, e la misura in
+  ambiente software non dice quanto pesa su un telefono vero. Resta scritto per chi avrà un telefono da provare.
 - [x] **Genesi — un PLY con le facce (la superficie di ODM, `odm_mesh.ply`) il visore dice che ne mostra solo i vertici** *(18/12)*
   Aprendo il PLY di Open3D (98 vertici, 192 facce) il riquadro diceva «Tipo: nuvola di punti» e delle facce niente. Il
   lettore PLY ora conta le facce che l'intestazione dichiara (non le legge) e il riquadro scrive «vertici di una
