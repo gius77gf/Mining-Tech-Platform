@@ -5203,6 +5203,18 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — misure della sera senza difetti, scritte perché nessuno le rifaccia alla cieca** *(18/12)*
+  · gli altri comandi pesanti (Progetto 2D, tabella dei fori, DXF, legge di sito, ritorno alla Home) danno il primo
+  fotogramma entro 50 ms dal tocco e nessun blocco oltre 80 ms: il solo lento era il primo 3D;
+  · la console durante Home → 2D → 3D → sparo → Home: nessun errore e nessun avviso di Genesi (i soli «GPU stall due to
+  ReadPixels» vengono dal browser senza schermo: nessuna chiamata a `readPixels` o `getImageData` dal nostro codice);
+  · il visore dei rilievi: il primo disegno di un modello o di una nuvola blocca 105–110 ms;
+  · la pianta con 180 fori (30 × 6, il massimo della griglia), processore ×4: il dito che scorre dà eventi da 24 ms al
+  peggio (16 con 12 fori), nessun blocco lungo;
+  · il DXF binario letto con `testoDelFile` dà esattamente lo stesso risultato di prima (riconosciuto e rifiutato);
+  · `ondaDaCsv` legge l'onda in cinque forme (virgola italiana col punto e virgola, punto inglese con la virgola,
+  tabulazioni, la nostra, l'apostrofo di guardia sui negativi): tutte giuste;
+  · le celle «tranquille» dei documenti di Genesi (`documenti-dimostrazione --dimmi`) sono tutte zeri veri.
 - [x] **Genesi — giro del browser 48 (su 4c90a086): 384 a posto, 5 da guardare, 0 KO veri — e i 5 nascevano dal «preparo la scena…»** *(18/12)*
   In 2h45. Le righe «da guardare» erano due banchi che entrano nel 3D e leggono lo stato (o trascinano sulla scena)
   dopo un tempo FISSO: a macchina carica il primo disegno — che dal 18/12 si annuncia con «preparo la scena…» — non era
