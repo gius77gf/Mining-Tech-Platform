@@ -5203,6 +5203,10 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 47 (su b7005ba0): 387 banchi a posto, 0 da guardare, in 2h56** *(18/12)*
+  Nessun KO vero, nessuna riga «non ho guardato», 1.536 KO voluti tenuti fuori. Primo giro col banco della tinta dei
+  modelli 3D. Durante il giro il lavoro è andato avanti in una copia ed è stato pubblicato da lì (le righe qui sopra);
+  un riavvio della sessione a metà non ha toccato né il giro né la copia.
 - [x] **Genesi — il primo tocco su «3D» si vede subito: «preparo la scena…» prima del blocco della compilazione** *(18/12)*
   Il seguito della misura qui sotto. Registrando i fotogrammi attorno al tocco: il blocco partiva 18 ms dopo il tocco e
   il primo fotogramma arrivava a **+1,9 s** — per due secondi lo schermo restava quello di prima, senza un segno.
