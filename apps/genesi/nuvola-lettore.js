@@ -7,14 +7,14 @@
    lavoratore non parte il file è ancora intero nella pagina e lo si legge lì, come prima. Poi per ogni file arriva
    { id, nome, buf } e torna { id, ok, p } oppure { id, ok:false, messaggio } con la stessa frase che il lettore
    avrebbe detto nella pagina. */
-import { parseXYZ, parsePLY, parseLAS } from './pointcloud.js';
+import { parseXYZ, parsePLY, parseLAS, testoDaByte } from './pointcloud.js';
 
 /* la stessa scelta del lettore che la pagina faceva in `loadFile`, una volta sola */
 export function leggiNuvola(nome, buf) {
   const n = String(nome || '').toLowerCase();
   return (n.endsWith('.las') || n.endsWith('.laz')) ? parseLAS(buf)
     : n.endsWith('.ply') ? parsePLY(buf)
-    : parseXYZ(new TextDecoder().decode(buf), undefined, { pts: n.endsWith('.pts'), xyzrgb: n.endsWith('.xyzrgb'), xyzn: n.endsWith('.xyzn') });
+    : parseXYZ(testoDaByte(buf), undefined, { pts: n.endsWith('.pts'), xyzrgb: n.endsWith('.xyzrgb'), xyzn: n.endsWith('.xyzn') });
 }
 
 /* solo dentro un lavoratore (nella pagina e in `node` questo modulo esporta `leggiNuvola` e basta) */

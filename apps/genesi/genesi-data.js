@@ -51,7 +51,7 @@ import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
    la sua riga, più in giù. */
 import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale, frasePersi, motivoDatiNonSalvati } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
-import { passoInMisura, passoMassimo } from './pointcloud.js';
+import { passoInMisura, passoMassimo, testoDaByte } from './pointcloud.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
    G3 — LA LEGGE DI SITO K/β DAI REFERTI DEL SISMOGRAFO
@@ -622,11 +622,9 @@ export function _sitoFonteDaTesto(v){
    non cambiano, ma i nomi dei recettori entrano nella legge di sito e nel report. La regola nota: si prova UTF-8 in modo
    RIGOROSO (un byte che in UTF-8 non sta in piedi fa fallire la lettura), e solo se fallisce si legge come Windows-1252.
    Un file UTF-8 vero — compresi quelli che scrive Genesi, con o senza la marca — esce identico a prima. */
-export function testoDelFile(buf){
-  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf || new ArrayBuffer(0));
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
-  catch (e) { return new TextDecoder('windows-1252').decode(b); }
-}
+/* ⏱️ 19/12 — la regola è salita in `pointcloud.js` (`testoDaByte`), perché serve anche al visore dei rilievi, e lì ha
+   imparato anche l'Unicode (UTF-16) di Excel e LibreOffice. Qui resta il nome di sempre: un alias, non una copia. */
+export const testoDelFile = testoDaByte;
 /* ⛔ 10/12 — IL FILE A VIRGOLE CHE NON È AMBIGUO ENTRAVA FATTO A PEZZI. Un export «all'inglese» (intestazione in
    inglese, virgole come separatore, decimali col PUNTO, dodici colonne — «Event ID,Event Date,…,Distance (m),Charge
    per delay (kg),Tran PPV (mm/s),…») passava dal ripiego qui sotto, che spezza su una virgola solo se NON la segue una

@@ -10,6 +10,23 @@ import { gnum } from './genesi-formato.js';
 
 export const MAXPTS = 700000;   // cap punti resi: sopra, si fa downsample (browser)
 
+/* ⛔ IL TESTO DI UN FILE, DA DOVUNQUE VENGA — una regola, un posto: la usano il visore dei rilievi (`nuvola-lettore.js`) e
+   ogni importazione CSV di Genesi (`testoDelFile` in `genesi-data.js` è questa stessa funzione).
+   · 18/12 — un CSV salvato da Excel o LibreOffice con la codifica di Windows (1252) arrivava coi nomi storpiati: si prova
+     UTF-8 in modo RIGOROSO, e solo se fallisce si legge come Windows-1252.
+   · 19/12 — e un file in UNICODE (UTF-16) non si leggeva affatto: è quello che scrive Excel con «Testo Unicode (*.txt)» e
+     LibreOffice con la codifica «Unicode» (misurato: `FF FE` in testa, poi due byte per carattere). Letto come UTF-8 falliva,
+     come 1252 diventava un testo con un carattere nullo fra ogni lettera: il visore diceva 0 punti, la legge di sito
+     accettava colonne coi nomi pieni di caratteri nulli. La marca in testa (`FF FE` o `FE FF`) lo dice senza indovinare;
+     senza marca non si indovina. La marca UTF-8 (`EF BB BF`) la toglie già il decodificatore. */
+export function testoDaByte(buf) {
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf || new ArrayBuffer(0));
+  if (b.length >= 2 && b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b.subarray(2));
+  if (b.length >= 2 && b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b.subarray(2));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+  catch (e) { return new TextDecoder('windows-1252').decode(b); }
+}
+
 // ---- Parser XYZ / TXT: righe "x y z [r g b]" separate da spazio, virgola o ';' ----
 /* ⛔ 19/12 — IL PASSO DEL FILE: quanto finemente un file SCRIVE le coordinate. Trovato aprendo nel visore file scritti da
    altri programmi: Open3D scrive il PLY in testo a SEI cifre significative, e a coordinate UTM «4.50005e+06» vuol dire

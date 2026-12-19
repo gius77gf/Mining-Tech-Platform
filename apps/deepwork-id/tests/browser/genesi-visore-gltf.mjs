@@ -37,7 +37,7 @@ const DIFETTI = [
   [PAGINA, "if(!pv.facce){ if(!pv.count) throw new Error(OBJ_VUOTO); placeCloud(pv, f.name); }\n      else {", "{"],
   [PAGINA, "if(!(tri>=1)){ $('info').textContent=''; $('err').textContent='Errore: '+MESH_VUOTA; return; }", ""],
   /* 16/12: la scelta del lettore è salita nel lavoratore del visore (`nuvola-lettore.js`), che la usa anche come ripiego */
-  ["apps/genesi/nuvola-lettore.js", "parseXYZ(new TextDecoder().decode(buf), undefined, { pts: n.endsWith('.pts'), xyzrgb: n.endsWith('.xyzrgb'), xyzn: n.endsWith('.xyzn') })", "parseXYZ(new TextDecoder().decode(buf))"],
+  ["apps/genesi/nuvola-lettore.js", "parseXYZ(testoDaByte(buf), undefined, { pts: n.endsWith('.pts'), xyzrgb: n.endsWith('.xyzrgb'), xyzn: n.endsWith('.xyzn') })", "parseXYZ(testoDaByte(buf))"],
   [PAGINA, 'accept=".ply,.xyz,.xyzrgb,.xyzn,.txt,.csv,.pts,', 'accept=".ply,.xyz,.xyzrgb,.xyzn,.txt,.pts,'],
   /* 17/12: il caricatore che si ferma SUBITO (un file che non è un GLB) torna a mostrare il suo messaggio inglese */
   [PAGINA, "}catch(e){ console.warn('modello 3D:', e); throw new Error(MODELLO_ROVINATO); }", "}catch(e){ throw e; }"],

@@ -12,6 +12,8 @@ import { mostra } from "./mostra.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const pc = await import(join(HERE, "../../genesi/pointcloud.js"));
 const lettore = await import(join(HERE, "../../genesi/nuvola-lettore.js"));
+/* importato QUI e non dentro una prova: una prova che aspetta una promessa non viene aspettata da `test` (19/12) */
+const genesiData = await import(join(HERE, "../../genesi/genesi-data.js"));
 import { fronteDiCava, scriviLAS } from "./nuvola-di-prova.mjs";
 
 let passed = 0, failed = 0;
@@ -1118,6 +1120,26 @@ test("⛔ 19/12 — i punti del topografo salvati DA LIBREOFFICE (italiano): vir
     const r = pc.parseXYZ(readFileSync(join(HERE, "campioni", "csv-da-libreoffice", f), "utf8"));
     eq([r.count, r.illeggibili, r.pos.slice(0, 3), r.pos.slice(6, 9)], [3, 0, [500000.123, 4500000.456, 305.789], [500001, 4500002, 306.5]],
       f + ": tre punti, nessuno scartato, est/nord/quota dai NOMI (il numero del punto non entra)");
+  }
+});
+
+test("⛔ 19/12 — un file in UNICODE (UTF-16, «Testo Unicode» di Excel e LibreOffice) si legge come gli altri", () => {
+  /* `testoDaByte`: la marca in testa dice UTF-16 (FF FE o FE FF); senza marca, UTF-8 rigoroso e poi Windows-1252. Prima un
+     file UTF-16 dava 0 punti nel visore e colonne coi caratteri nulli nella legge di sito. */
+  const u16 = (txt, be) => { const out = [be ? 0xfe : 0xff, be ? 0xff : 0xfe]; for (const ch of txt) { const c = ch.charCodeAt(0); out.push(...(be ? [c >> 8, c & 255] : [c & 255, c >> 8])); } return new Uint8Array(out); };
+  eq([pc.testoDaByte(u16("X;è\n")), pc.testoDaByte(u16("X;è\n", true)), pc.testoDaByte(new TextEncoder().encode("\uFEFFX;è\n")),
+      pc.testoDaByte(new Uint8Array([0x43, 0x69, 0x74, 0x74, 0xe0])), pc.testoDaByte(new ArrayBuffer(0)), pc.testoDaByte(null)],
+    ["X;è\n", "X;è\n", "X;è\n", "Città", "", ""], "UTF-16 nei due versi, UTF-8 con la marca, Windows-1252, vuoto: tutti al loro testo");
+  const D = join(HERE, "campioni", "csv-da-libreoffice"), buf = (f) => { const b = readFileSync(join(D, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  ok(new Uint8Array(buf("punti_unicode.txt"))[0] === 0xff && new Uint8Array(buf("punti_unicode.txt"))[1] === 0xfe, "il campione di LibreOffice è davvero UTF-16 con la marca FF FE");
+  const r = lettore.leggiNuvola("punti_unicode.txt", buf("punti_unicode.txt"));
+  eq([r.count, r.illeggibili, r.pos.slice(0, 3), r.pos.slice(6, 9), r.conNomi], [3, 0, [500000.123, 4500000.456, 305.789], [500001, 4500002, 306.5], true],
+    "i punti del topografo in Unicode (tabulazione, testo fra virgolette): tre punti dai nomi, come la versione in UTF-8");
+  const g = genesiData;
+  {
+    ok(g.testoDelFile === pc.testoDaByte, "Genesi legge i suoi CSV con la STESSA funzione del visore (un alias, non una copia)");
+    const a = g._sitoParseCsv(g.testoDelFile(buf("sito_unicode.txt"))), w = g._sitoParseCsv(g.testoDelFile(buf("sito_windows1252.csv")));
+    eq([a.intest, a.righe], [w.intest.map((h) => h.replace(/^\uFEFF/, "")), w.righe], "la legge di sito in Unicode dà le stesse colonne e le stesse righe della versione Windows-1252");
   }
 });
 
