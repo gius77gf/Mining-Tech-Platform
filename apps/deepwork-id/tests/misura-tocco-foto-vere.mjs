@@ -25,6 +25,7 @@
    nessuno vede: un blocco spezzato e accettato è un blocco misurato PIÙ PICCOLO, cioè un x50 più fine del vero. */
 import * as v from "../../genesi/genesi-data.js";
 import { haConvert, coppie, grani, giudica } from "./campioni/foto-ghiaia-imagegrains/leggi.mjs";
+import { readFileSync } from "node:fs";
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split("=")[1] : d; };
 const TOLS = arg("tol", "18,26").split(",").map(Number), LISCIA = Number(arg("liscia", "1")), MINPX = Number(arg("minpx", "150"));
 if (!haConvert()) { console.log("⛔ manca ImageMagick (`convert`): senza, i JPEG non si leggono e questa misura non si fa."); process.exit(0); }
@@ -68,3 +69,31 @@ for (const c of coppie()) {
 const pc = (a, b) => b ? `${Math.round(100 * a / b)}%` : "—";
 for (const t of TOLS) { const T = tot[t], m = T.iou.slice().sort((a, b) => a - b);
   console.log(`TOTALE tol ${t} liscia ${LISCIA}: grani ${T.n} · IoU≥0,8 al primo tocco ${T.buono} (${pc(T.buono, T.n)}) · spezzati ${T.spezzato} (${pc(T.spezzato, T.n)}; ripresi con «Più largo» ${T.conLargo}) · fusi ${T.fuso} (${pc(T.fuso, T.n)}) · rifiutati ${T.rifiuto} · IoU mediano ${m.length ? m[m.length >> 1].toFixed(2) : "—"}`); }
+/* ⏱️ 19/12 — IL CASO MIGLIORE: QUANTO OTTIENE CHI AGGIUSTA OGNI BLOCCO. Per ogni grano si provano TUTTE le tolleranze
+   che «Più largo»/«Più stretto» sanno dare (lette da `_FOTO_TOL` della pagina, non ricopiate: inizio · passo^k, fra
+   min e max) e si tiene quella che combacia di più col contorno a mano. È un limite SUPERIORE: chi usa la pagina non
+   ha il contorno a mano per scegliere. Misurato il 19/12 sulle 21 foto del pacchetto (2.603 grani ≥ 150 px):
+     IoU≥0,8 con la tolleranza migliore per ciascuno   9% (contro il 2% al primo tocco) · IoU mediano del migliore 0,53
+     grani ≥ 2000 px                                  22% (121 su 562)
+     pressioni che servivano, fra i buoni              0: 18 · 1: 60 · 2: 57 · 3: 53 · 4: 28 · 5: 17
+     x50 (pesato in volume) dei migliori, diviso il vero: mediana 0,97; 5 foto su 21 sotto 0,9
+   Sulle tre qui dentro: 18%, grani grandi 61 su 134, mediana x50 1,03. Cioè: aggiustare a mano sposta il numero, non
+   cambia la conclusione — sulla roccia vera la regione per luminosità non trova il bordo del blocco. */
+{ const pagina = readFileSync(new URL("../../genesi/genesi.html", import.meta.url), "utf8");
+  const m = pagina.match(/_FOTO_TOL=\{\s*inizio:([\d.]+),\s*min:([\d.]+),\s*max:([\d.]+),\s*passo:([\d.]+)\s*\}/);
+  if (!m) { console.log("⛔ CASO MIGLIORE: non trovo `_FOTO_TOL` nella pagina — la scala delle tolleranze non si legge, misura saltata."); }
+  else { const [ini, mn, mx, ps] = m.slice(1).map(Number), scala = [ini];
+    for (let t = ini / ps; t >= mn; t /= ps) scala.unshift(t); for (let t = ini * ps; t < mx; t *= ps) scala.push(t); if (scala.at(-1) < mx) scala.push(mx);
+    let n = 0, buoni = 0, gN = 0, gB = 0; const passi = {}, iouM = [], rapp = [], i0 = scala.indexOf(ini);
+    const dEq = (A) => Math.sqrt(4 * A / Math.PI);
+    for (const c of coppie()) { if (!c.ok) continue; const migl = [], veri = [];
+      for (const g of grani(c.lab, c.W, c.H)) { if (g.pix.length < MINPX) continue;
+        let best = null, kB = -1;
+        scala.forEach((t, k) => { const r = v.regioneDaTocco(c.img, g.x + 0.5, g.y + 0.5, { tolleranza: t, liscia: LISCIA }); if (!r.ok) return;
+          const e = giudica(g, (q) => r.maschera[q], r.area); if (!best || e.iou > best.iou) { best = { iou: e.iou, area: r.area }; kB = k; } });
+        n++; iouM.push(best ? best.iou : 0); if (g.pix.length >= 2000) gN++;
+        if (best) { migl.push(dEq(best.area)); veri.push(dEq(g.pix.length)); }
+        if (best && best.iou >= 0.8) { buoni++; passi[Math.abs(kB - i0)] = (passi[Math.abs(kB - i0)] || 0) + 1; if (g.pix.length >= 2000) gB++; } }
+      const xM = v.x50DaMisure(migl), xV = v.x50DaMisure(veri); if (xM && xV) rapp.push(xM.x50 / xV.x50); }
+    iouM.sort((a, b) => a - b); rapp.sort((a, b) => a - b);
+    console.log(`CASO MIGLIORE (tolleranze ${scala.map((t) => t.toFixed(1).replace(".", ",")).join(" · ")}): grani ${n} · IoU≥0,8 con la migliore per ciascuno ${buoni} (${pc(buoni, n)}) · grani ≥2000 px ${gB} su ${gN} · IoU mediano ${iouM.length ? iouM[iouM.length >> 1].toFixed(2).replace(".", ",") : "—"} · pressioni ${JSON.stringify(passi)} · x50 migliore/vero, mediana sulle foto ${rapp.length ? rapp[rapp.length >> 1].toFixed(2).replace(".", ",") : "—"}`); } }

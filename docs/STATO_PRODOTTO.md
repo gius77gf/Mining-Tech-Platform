@@ -750,6 +750,8 @@ impressione a chi guarda, e aveva la scheda più povera.*
   bene il blocco solo una volta su venti: quasi sempre ne prende un pezzo. Siccome
   oggi la proposta si tiene da sola, il rischio è misurare pezzature più fini del
   vero senza accorgersene. Ti propongo di far confermare ogni proposta.
+  Anche aggiustando ogni blocco coi bottoni «Più largo» e «Più stretto» nel modo
+  migliore possibile, viene bene meno di una pietra su dieci.
 - **Riconciliazione previsto contro reale**: il consuntivo di carico che torna
   da Campo si mette accanto al previsto. È uno dei sei ponti, e con quello delle
   vibrazioni da Sentinella è il motivo per cui il modello migliora invece di

@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il caso migliore del Tocco: anche aggiustando ogni blocco, bene 9 pietre su 100 (decisione 118)** *(19/12)*
+  Per ogni grano delle 21 foto vere, tutte le tolleranze che «Più largo»/«Più stretto» sanno dare (lette da
+  `_FOTO_TOL` della pagina) e la migliore contro il contorno a mano: IoU ≥ 0,8 nel **9%** (2% al primo tocco), 22% sui
+  grani ≥ 2000 px, spesso dopo 3–5 pressioni; x50 dei migliori in mediana 0,97 del vero. Limite superiore: in cava il
+  contorno a mano non c'è. Blocco «CASO MIGLIORE» in `misura-tocco-foto-vere.mjs`; decisione 118, STATO, RICERCA.
 - [x] **Genesi — quanto sbaglia l'x50 chi tiene ogni proposta del Tocco: in mediana −20% (decisione 118)** *(19/12)*
   Tocchi in fila sulle 21 foto vere (con la correzione del doppio conteggio), x50 pesato in volume come la pagina
   (`x50DaMisure`), contro l'x50 dei contorni a mano degli STESSI grani: rapporto mediano **0,80**, sotto in 17 foto su

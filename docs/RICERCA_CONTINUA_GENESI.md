@@ -7524,3 +7524,9 @@ metodo classico dei programmi di frammentazione (fessure scure, distanza, sparti
 stanno in `tests/misura-tocco-foto-vere.mjs` e `tests/misura-spartiacque-foto-vere.mjs`, sulle tre foto committate.
 È ghiaia, non un cumulo di volata [dedotto: la pietra spaccata ha spigoli e ombre più nette, che potrebbero aiutare il
 metodo delle fessure, e più polvere e fini, che lo ostacolano]. Decisione **118**.
+
+⏱️ *19/12, il caso migliore.* Scegliendo per ogni grano la tolleranza che combacia di più col contorno a mano, fra
+tutte quelle che «Più largo»/«Più stretto» sanno dare (4,7 … 80), il Tocco prende bene **il 9%** dei 2.603 grani
+(22% di quelli ≥ 2000 px), spesso dopo 3–5 pressioni. È un limite superiore, perché in cava il contorno a mano non c'è:
+aggiustare sposta il numero e non la conclusione. La misura è il blocco «CASO MIGLIORE» di
+`tests/misura-tocco-foto-vere.mjs`, che legge la scala da `_FOTO_TOL` della pagina invece di ricopiarla.
