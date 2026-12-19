@@ -51,6 +51,7 @@ import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
    la sua riga, più in giù. */
 import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale, frasePersi, motivoDatiNonSalvati } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
+import { passoInMisura } from './pointcloud.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
    G3 — LA LEGGE DI SITO K/β DAI REFERTI DEL SISMOGRAFO
@@ -4375,8 +4376,14 @@ export function volumeRilievo(v){
 export function rigaRilievoSalvato(e, dataScritta){
   const o = e || {}, pulito = (x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '');
   const nome = pulito(o.nome), vol = volumeRilievo(o.volume);
+  /* ⛔ 19/12 — il volume salvato da un file che distingue solo passi grossi (`calcolo.passoFile`, scritto dal visore) lo
+     dice anche qui, come la riga del volume nel visore: una griglia più fine del file non aggiunge dettaglio. Senza
+     `passoFile` (i rilievi salvati prima del 19/12, o un file fine) la riga è quella di sempre. */
+  const c = o.calcolo || {}, pf = +c.passoFile, cella = +c.cella;
+  const grosso = Number.isFinite(pf) && pf > 0.01 && (!Number.isFinite(cella) || pf > cella);
   const volume = !vol.scritto ? '' : !vol.leggibile ? 'volume non leggibile'
-    : 'volume ≈ ' + gnum(vol.valore, 1) + (vol.unita === 'u³' ? ' u³ (unità della nuvola, non m³)' : ' m³');
+    : 'volume ≈ ' + gnum(vol.valore, 1) + (vol.unita === 'u³' ? ' u³ (unità della nuvola, non m³)' : ' m³')
+      + (grosso ? ' (il file distingue solo passi di ' + passoInMisura(pf) + ')' : '');
   return { nome: nome || 'Rilievo senza nome', senzaNome: !nome,
     sotto: [pulito(dataScritta), _puntiNuvola(o).replace(/^ · /, ''), volume].filter(Boolean).join(' · ') };
 }

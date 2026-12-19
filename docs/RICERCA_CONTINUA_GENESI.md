@@ -7355,3 +7355,16 @@ Che cosa ne fa Genesi da oggi: lo **dichiara** (riga «Precisione» del visore, 
 esportato, frase del «Fronte 3D»); non lo ripara, perché quello che il file non ha non si inventa. Che cosa NON si sa:
 come scrivono i programmi a pagamento (Pix4D, Metashape, DJI Terra) — qui non ci sono, e la ricerca del 30/11 sui loro
 formati dice dove spostano l'origine (`offset.xyz`, `metadata.xml`), non con quante cifre scrivono.
+
+**La metà sul mondo per i programmi che qui non ci sono** (ricerca del 19/12, note complete in
+`research_notes/Precisione degli export dei rilievi/precisione_export.md`, con le fonti e le marche):
+- ODM: il LAZ esce in UTM con scala ≤ 1 mm [letto, sorgente]; il GLB ha posizioni a 32 bit **locali**, lo spostamento
+  nell'estensione `CESIUM_RTC` (centro est/nord) e la compressione **Draco** attiva di serie (`draco_transcoder -qt 16
+  -qp 16`) — ⏱️ verificato da me alla fonte (`opendm/gltf.py`) prima di scriverlo. Genesi un GLB Draco lo rifiuta già
+  dicendo come riesportarlo (`gltfNonLeggibile`), quindi lì non c'è niente da cambiare;
+- Metashape: le mesh in testo a **sei decimali** (non cifre significative: il millimetro) con uno spostamento sottratto;
+  per le nuvole nessun parametro di cifre [letto, API 2.1];
+- Pix4D: le mesh in coordinate locali con `offset.xyz` accanto [letto];
+- RealityCapture: XYZ in notazione scientifica di serie [seconda mano, forum] — se a sei cifre, sarebbe il caso di
+  Open3D: il lettore di Genesi lo dichiarerebbe (la notazione scientifica la sa già leggere);
+- non trovato: le cifre degli XYZ di Pix4D, Metashape, DJI Terra e se i loro PLY binari sono a 32 o 64 bit.

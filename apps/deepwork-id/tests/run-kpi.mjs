@@ -46881,6 +46881,16 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq([(pag.match(/gnum\(e\.volume,1\)\+' m³'/g) || []).length, (pag.match(/_rr=rigaRilievoSalvato\(e, /g) || []).length, (pag.match(/_puntiNuvola/g) || []).length > 0 && /import[^;]*_puntiNuvola/.test(pag)],
       [0, 1, false], "la Home compone la riga col modulo: non formatta più il volume da sé, e non importa più il pezzo che usava");
   });
+  test("⛔ Genesi · il volume di un rilievo salvato da un file a passi grossi lo dice anche nella Home (19/12)", () => {
+    const R = genesi.rigaRilievoSalvato, base = { nome: "a", volume: "2298 m³", puntiMostrati: 60, puntiTotali: 60 };
+    eq(R({ ...base, calcolo: { passoFile: 10, cella: 1.88 } }, "19/12/2026").sotto, "19/12/2026 · 60 punti caricati · volume ≈ 2.298 m³ (il file distingue solo passi di 10 m)",
+      "passi di 10 m e cella da 1,88: la riga lo dice, con la stessa misura del visore");
+    eq(R({ ...base, calcolo: { passoFile: 0.5, cella: 1 } }, "").sotto, "60 punti caricati · volume ≈ 2.298 m³", "passo più fine della cella: niente");
+    eq(R({ ...base, calcolo: { passoFile: null, cella: 1.88 } }, "").sotto, "60 punti caricati · volume ≈ 2.298 m³", "file fine (null): niente");
+    eq(R({ ...base }, "").sotto, "60 punti caricati · volume ≈ 2.298 m³", "i rilievi salvati prima del 19/12, senza calcolo: la riga di sempre");
+    eq(R({ ...base, volume: "", calcolo: { passoFile: 10, cella: 1 } }, "").sotto, "60 punti caricati", "senza volume, niente da avvertire");
+    ok(genesi.rigaRilievoSalvato.toString().includes("passoInMisura(pf)"), "la misura la scrive passoInMisura del modulo delle nuvole: una regola, un posto");
+  });
 
   test("⛔ Genesi · gli strumenti del pannello 3D leggono la virgola, non restano muti, e la legenda disegna il suo campione (28/11)", () => {
     /* Seconda passata, misurata nel browser (il banco è `genesi-pannello-3d`): pezzatura obiettivo «35,5» letta 35
