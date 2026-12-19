@@ -747,7 +747,8 @@ impressione a chi guarda, e aveva la scheda più povera.*
   E una brutta notizia detta per intero (punto 118): il «🪄 Tocco», che propone il
   contorno di un blocco con un tocco, provato per la prima volta su foto vere di
   pietre (ghiaia, con i contorni fatti a mano da chi ha pubblicato le foto), prende
-  bene il blocco solo una volta su venti: quasi sempre ne prende un pezzo. Siccome
+  bene il blocco solo una volta su cinquanta (su quelli grandi una su venti):
+  quasi sempre ne prende un pezzo. Siccome
   oggi la proposta si tiene da sola, il rischio è misurare pezzature più fini del
   vero senza accorgersene. Ti propongo di far confermare ogni proposta.
   Anche aggiustando ogni blocco coi bottoni «Più largo» e «Più stretto» nel modo

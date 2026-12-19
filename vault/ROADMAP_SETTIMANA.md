@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — i documenti sul Tocco dicono il numero giusto** *(19/12)*
+  La voce P2.1 di `docs/GENESI_ROADMAP_COMPETITOR.md` diceva ancora «manca una prova su foto VERA»: aggiornata coi
+  numeri del 19/12 (2% al primo tocco, 9% nel caso migliore, x50 −20%, i due difetti corretti). E il titolo della
+  decisione 118 e lo STATO dicevano «una volta su venti», che è il conto dei soli grani grandi: su tutti è una su
+  cinquanta (2%). Solo documenti; il giro 59 (pid 10752, su 9db9490d) gira.
 - [x] **Genesi — il contorno dei blocchi nella misura dalla foto si vede su qualunque foto** *(19/12)*
   Le linee disegnate sulla foto (proposta verde, blocchi azzurri, contorno in corso giallo, riferimento arancio) sono
   colori chiari: sulle 21 foto vere di ImageGrains ognuno stava sotto 3:1 su circa tre quarti dei pixel (mediana).

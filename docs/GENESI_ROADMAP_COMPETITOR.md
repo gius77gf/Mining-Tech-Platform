@@ -479,6 +479,14 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   - **non c'è, e non è una scelta**: la segmentazione automatica di tutta la foto (WipFrag, Split) e una prova su una
     foto VERA di cumulo — nel repository non ce n'è, e quella libera trovata (discariche di Butte) ha blocchi di
     pochi pixel. Il confronto col vaglio, che è la sola cosa che tara una misura da foto, resta della cava. ✅ *09/12, dopo: lo zoom della foto (−/+ fino a ×4, il punto si segna al rilascio del dito) è fatto.* Ricerca: `reports/Dimensione dei frammenti da foto.md`.
+  ⏱️ *19/12 — la prova su foto VERE c'è, e smentisce il numero del sintetico.* Non un cumulo di volata (quello pubblico
+  con i contorni a mano è dietro una verifica anti-automi e non si aggira), ma 21 foto di ghiaia con 2.603 grani
+  contornati a mano (ImageGrains 2.0, CC BY 4.0; tre committate in `tests/campioni/foto-ghiaia-imagegrains/`). Il
+  Tocco prende bene un grano **su cinquanta** al primo tocco (2%), **9%** anche scegliendo per ogni grano la
+  tolleranza migliore; il metodo classico delle fessure 10–12%; tenendo ogni proposta l'x50 esce in mediana il 20%
+  più piccolo. Corretti nel frattempo due difetti veri: il doppio conteggio dei blocchi già tracciati e il contorno
+  che spariva sulla roccia chiara. La scelta su che cosa farne è la decisione **118** (`tests/misura-tocco-foto-vere.mjs`,
+  `tests/misura-spartiacque-foto-vere.mjs`).
   Prima del 09/12: ← l'unico gap rimasto dei tre "chiudi il cerchio", ancora del tutto
   assente. Decisione pendente del fondatore: #28 in `docs/DECISIONI_WEEKEND.md`.
   Ricerca di mondo raccolta (metodi, software di riferimento, librerie
