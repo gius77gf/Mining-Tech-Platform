@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — quanto sbaglia il volume da un file a sei cifre: misurato, e la scelta scritta (decisione 116)** *(19/12)*
+  Su un cumulo a cono da ~7.240 m³ (40.000 punti) scritto con tutte le cifre e a sei cifre significative: con la cella
+  da 0,5 m il volume esce **−96 %**, da 1 m −87 %, da 2 m −74 %, da 5 m −42 %, da 10 m −2 % (ma a 10 m la griglia stessa
+  raddoppia il volume). Da un file così un volume credibile non c'è: se continuare a mostrarlo con la nota, o dirlo «non
+  calcolabile», è una scelta di prodotto → **decisione 116** (consigliata: non calcolabile). E nella 107 il terzo caso di
+  frase lunga del «Fronte 3D» (391 caratteri). ⚠️ Limite misurato del passo «dalle cifre»: un programma che arrotonda e
+  stampa INTERI («4499980») non lo fa vedere — risulta 1 m invece di 10. Open3D e CloudCompare scrivono «4.49998e+06», e lì
+  si vede.
 - [x] **Genesi — i punti del topografo salvati DA LIBREOFFICE: la prova con uno scrittore vero** *(19/12)*
   Il difetto del lettore chiuso stamattina provato con un file che non abbiamo scritto noi: un foglio «Punto, Est, Nord,
   Quota, Descrizione» salvato da LibreOffice in italiano, col punto e virgola e con la virgola (in tutt'e due scrive il
