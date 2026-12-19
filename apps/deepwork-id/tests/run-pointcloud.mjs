@@ -1010,5 +1010,17 @@ test("⛔ 19/12 — una griglia più fine del file non aggiunge dettaglio: il vo
   ok(/georeferenziato: _georef,\n\s*passoFile: passoFile,/.test(vis), "e il record del rilievo porta il passo accanto a cella e quota di base");
 });
 
+test("⛔ 19/12 — CloudCompare 2.11.3: il PLY in testo scrive sei cifre (10 m in UTM), quello binario è in doppia", () => {
+  /* `campioni/ply-da-cloudcompare`: la stessa nuvola in UTM risalvata da CloudCompare. Lo spostamento globale che lui
+     applica per lavorare lo toglie quando salva: il difetto è nel formato con cui scrive il testo, non nello spostamento. */
+  const leggi = (f) => { const b = readFileSync(join(HERE, "campioni", "ply-da-cloudcompare", f)); return pc.parsePLY(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+  const t = leggi("testo.ply"), b = leggi("binario.ply");
+  eq([t.count, t.passoCome, t.passo], [60, "testo", [1, 10, 0.001]], "testo: 60 punti, est a passi di 1 m, nord di 10 m");
+  ok(/passi di 10 m \(asse Y del file\)/.test(pc.passoAParole(t.passo, t.passoCome)), "e il visore lo dice");
+  eq([b.count, b.passoCome, b.passo, pc.passoAParole(b.passo, b.passoCome)], [60, "tipo", [0, 0, 0], null], "binario in doppia: niente da dire");
+  const ver = JSON.parse(readFileSync(join(HERE, "campioni", "ply-da-cloudcompare", "verita.json"), "utf8"));
+  eq(ver["testo.ply"].passo_m, t.passo, "e la verità scritta dal generatore è quella letta");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);
