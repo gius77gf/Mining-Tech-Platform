@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — quanto sbaglia l'x50 chi tiene ogni proposta del Tocco: in mediana −20% (decisione 118)** *(19/12)*
+  Tocchi in fila sulle 21 foto vere (con la correzione del doppio conteggio), x50 pesato in volume come la pagina
+  (`x50DaMisure`), contro l'x50 dei contorni a mano degli STESSI grani: rapporto mediano **0,80**, sotto in 17 foto su
+  21, da 0,24 a 2,08. È il numero che mancava alla decisione 118 per dire «misura più fine del vero» con una cifra.
+  Aggiunto alla misura `misura-tocco-foto-vere.mjs` (sulle tre foto: 0,24 · 1,14 · 0,81). Giro 58 in corsa su efccc54d.
 - [x] **Genesi — il «Tocco» non conta più due volte la foto: una proposta si ferma sui blocchi già tracciati** *(19/12)*
   La pagina rifiutava un tocco DENTRO un blocco tracciato, ma la regione cresciuta da un tocco fuori ci entrava lo
   stesso: simulando la pagina sulle foto vere (tocchi in fila, proposta tenuta), **19,9%** dell'area contata due volte,

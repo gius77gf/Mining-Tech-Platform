@@ -50,14 +50,20 @@ for (const c of coppie()) {
 /* ⏱️ 19/12 — TOCCHI IN FILA, COME NELLA PAGINA: si tocca ogni grano dal più grande, si tiene la proposta (semplificata
    a 1 px come la pagina), e un tocco che cade dentro un blocco già tenuto si rifiuta. Il doppio conteggio è la somma
    delle aree dei poligoni meno l'area della loro unione. Misurato prima della correzione: 19,9% dell'area contata due
-   volte (29,6% con «Più largo» su ognuna); con `escludi` 0,0%. */
+   volte (29,6% con «Più largo» su ognuna); con `escludi` 0,0%. E l'x50 che ne esce, tenendo ogni proposta: sulle 21 foto
+   del pacchetto, in mediana 0,80 del vero (17 foto su 21 sotto; da 0,24 a 2,08). Sulle tre qui dentro: 0,24 · 1,14 · 0,81. */
 { let somma = 0, unione = 0, nb = 0;
-  for (const c of coppie()) { if (!c.ok) continue; const blocchi = [];
+  const dEq = (A) => Math.sqrt(4 * A / Math.PI), rapporti = [];
+  for (const c of coppie()) { if (!c.ok) continue; const blocchi = [], veri = [];
     for (const g of grani(c.lab, c.W, c.H).filter((g) => g.pix.length >= MINPX).sort((a, b) => b.pix.length - a.pix.length)) {
       if (blocchi.some((b) => v.puntoNelPoligono({ x: g.x + 0.5, y: g.y + 0.5 }, b))) continue;
       const r = v.regioneDaTocco(c.img, g.x + 0.5, g.y + 0.5, { tolleranza: TOLS[0], liscia: LISCIA, escludi: v.mascheraDaPoligoni(blocchi, c.W, c.H) });
-      if (r.ok) blocchi.push(v.semplificaPoligono(v.contornoDaMaschera(r.maschera, c.W, c.H), 1)); }
-    for (const b of blocchi) somma += v.areaPoligono(b); unione += v.mascheraDaPoligoni(blocchi, c.W, c.H).reduce((s, x) => s + x, 0); nb += blocchi.length; }
+      if (r.ok) { blocchi.push(v.semplificaPoligono(v.contornoDaMaschera(r.maschera, c.W, c.H), 1)); veri.push(dEq(g.pix.length)); } }
+    for (const b of blocchi) somma += v.areaPoligono(b); unione += v.mascheraDaPoligoni(blocchi, c.W, c.H).reduce((s, x) => s + x, 0); nb += blocchi.length;
+    // l'x50 (pesato in volume, `x50DaMisure`, come la pagina) dei blocchi tenuti contro quello dei contorni a mano degli STESSI grani
+    const xT = v.x50DaMisure(blocchi.map((b) => dEq(v.areaPoligono(b)))), xV = v.x50DaMisure(veri);
+    if (xT && xV) rapporti.push(`${c.nome.replace(/\.jpg$/, "")} ${(xT.x50 / xV.x50).toFixed(2).replace(".", ",")}`); }
+  console.log(`  x50 se si tiene ogni proposta, diviso l'x50 dei contorni a mano degli stessi grani: ${rapporti.join(" · ")}`);
   console.log(`TOCCHI IN FILA tol ${TOLS[0]}: blocchi tenuti ${nb} · area contata due volte ${somma ? (100 * (somma - unione) / somma).toFixed(1) : "—"}%`); }
 const pc = (a, b) => b ? `${Math.round(100 * a / b)}%` : "—";
 for (const t of TOLS) { const T = tot[t], m = T.iou.slice().sort((a, b) => a - b);
