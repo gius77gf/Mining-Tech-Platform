@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — rilettura del lavoro del mattino: il LAS non diceva di avere gli assi nominati** *(19/12)*
+  Rileggendo i diff della giornata: `parseLAS` non restituiva `conNomi`, quindi un LAS con una Z da milioni avrebbe
+  ricevuto la frase sul PNEZD («aggiungi in cima Punto, Nord, Est, Quota») invece di quella sull'asse in alto — e un LAS
+  i nomi X, Y, Z li ha per formato. Ora `conNomi: true` anche lì, e la prova lo pretende (con la forma vecchia rimessa,
+  cade). Due ritocchi di forma: un commento rimasto sopra la funzione sbagliata (`passoAParole`) e quello del record di
+  `passoFile` finito in coda alla riga nuova di `assiInDubbio`. run-pointcloud 74/0.
 - [x] **Genesi — il limite del controllo degli assi, misurato sul mondo; e il quarto messaggio lungo (decisioni 86 e 107)** *(19/12)*
   Una seconda ricerca (sette programmi del drone): **nessuno documenta quale asse mette in alto nell'OBJ**, nessuno ha
   un'opzione per sceglierlo, e molti scrivono coordinate **locali** con lo spostamento a parte — OpenDroneMap (letto nel

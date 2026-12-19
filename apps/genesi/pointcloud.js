@@ -29,7 +29,6 @@ export function passoFloat32(v) {
   if (!(a > 0) || !Number.isFinite(a)) return 0;
   return Math.pow(2, Math.floor(Math.log2(a)) - 23);
 }
-/* il passo più grosso fra i tre assi, a parole — o null fino a 10 cm (`passoMassimo`). `passo` è [x, y, z] in metri, `come` dice perché: «testo» (cifre scritte), «float32» o «scala» (LAS). */
 /* il passo più grosso fra i tre assi e il suo asse ({ passo, asse }), o null se nessun asse supera i 10 cm: è la soglia
    sotto la quale Genesi non dice niente, e la usano TUTTI — riquadro, volume, ritaglio esportato, Home (una soglia, un
    posto: fino al 19/12 sera era scritta tre volte).
@@ -51,6 +50,7 @@ export function passoInMisura(p) {
     : p >= 0.1 ? p.toLocaleString("it-IT", { maximumFractionDigits: 2, useGrouping: false }) + " m"
     : (p * 100).toLocaleString("it-IT", { maximumFractionDigits: 1, useGrouping: false }) + " cm";
 }
+/* il passo più grosso fra i tre assi, a parole — o null fino a 10 cm (`passoMassimo`). `passo` è [x, y, z] in metri, `come` dice perché: «testo» (cifre scritte), «float32» o «scala» (LAS). */
 export function passoAParole(passo, come) {
   const pm = passoMassimo(passo);
   if (!pm) return null;
@@ -455,7 +455,7 @@ export function parseLAS(buf, maxpts = MAXPTS) {
   let col = null;
   if (hasCol && rawCol.length) { const d = maxCol > 255 ? 65535 : 255; col = rawCol.map(v => v / d); }
   /* il passo del LAS è la sua scala: le coordinate sono interi × scala (0,01 → un centimetro) */
-  return { count: pos.length / 3, pos, col, total: count, step, passo: [sx, sy, sz].map((v) => Math.abs(v)), passoCome: 'scala' };
+  return { count: pos.length / 3, pos, col, total: count, step, passo: [sx, sy, sz].map((v) => Math.abs(v)), passoCome: 'scala', conNomi: true };
 }
 
 // ---- glTF / GLB che il visore non sa aprire (11/12). Misurato con file costruiti

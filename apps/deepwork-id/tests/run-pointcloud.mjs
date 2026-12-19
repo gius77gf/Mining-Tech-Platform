@@ -1085,7 +1085,7 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
   // ⏱️ 19/12 sera — con gli assi NOMINATI l'ordine non è in dubbio: una Z da milioni è un file con l'alto su un altro asse
   const yUp = "ply\nformat ascii 1.0\nelement vertex 2\nproperty float x\nproperty float y\nproperty float z\nend_header\n500070 309 -4500050\n500075 308 -4500030\n";
   const pY = pc.parsePLY(new TextEncoder().encode(yUp).buffer);
-  eq([pY.conNomi, pc.parseXYZ("X Y Z\n1 2 3").conNomi, pc.parseXYZ("1 2 3").conNomi], [true, true, false], "i lettori dicono se le colonne hanno un nome: PLY sì, testo con X/Y/Z sì, testo nudo no");
+  eq([pY.conNomi, pc.parseXYZ("X Y Z\n1 2 3").conNomi, pc.parseXYZ("1 2 3").conNomi, pc.parseLAS(lasBuf([[500001.23, 5000002.5, 10.75]])).conNomi], [true, true, false, true], "i lettori dicono se le colonne hanno un nome: PLY sì, testo con X/Y/Z sì, testo nudo no, LAS sì (19/12 mattina: mancava)");
   const fY = pc.ordineDaControllare(pY.pos, { conNomi: true });
   ok(/^la coordinata Z vale circa 4\.500\.0[0-9]0 m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto/.test(fY) && /riesportalo con Z in alto/.test(fY) && !/Nord|PNEZD|Punto/.test(fY),
     "con gli assi nominati la frase parla dell'asse in alto, non dell'ordine del topografo — " + fY);

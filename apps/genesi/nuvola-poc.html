@@ -648,8 +648,8 @@ function updateCrop(veloce){
             areaCoperta: v.areaCelle,
             celle: v.celle,
             georeferenziato: _georef,
-            passoFile: passoFile,
-            assiInDubbio: !!assiInDubbio,   // 19/12 — gli assi del file non erano quelli di un rilievo: il volume non è del cumulo      // 19/12 — quanto finemente il FILE scrive le coordinate (m), o null sotto il centimetro
+            passoFile: passoFile,      // 19/12 — quanto finemente il FILE scrive le coordinate (m), o null sotto il centimetro
+            assiInDubbio: !!assiInDubbio,   // 19/12 — gli assi del file non erano quelli di un rilievo: il volume non è del cumulo
             ritaglio: { x0: _q(c.x0, offset.x), x1: _q(c.x1, offset.x),
                         y0: _q(c.y0, offset.y), y1: _q(c.y1, offset.y),
                         z0: _q(c.z0, offset.z), z1: _q(c.z1, offset.z) },
