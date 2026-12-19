@@ -992,8 +992,12 @@ test("⛔ 19/12 — il passo dei vertici di un modello caricato, e il «Fronte 3
   const gen = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
   ok(gen.includes("const _passoTxt = (scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(passoDeiVertici(obj), 'float32');")
     && gen.includes("+ (_passoTxt ? ' — ⚠️ '+_passoTxt : '');") && gen.includes("+ _notaScarti, _passoTxt ? 'warn' : undefined);")
-    && gen.includes("passo:s.passo, passoCome:s.passoCome }; }"),
+    && gen.includes("passo:s.passo, passoCome:s.passoCome, off:s.off }; }"),
     "il «Fronte 3D» calcola il passo come il visore, lo appende alla frase dell'importazione e la dice col tono d'avviso");
+  // ⏱️ 19/12 mattina — e una Y da milioni di metri (un modello in UTM con Z in alto) la dice coricata: nessuna quota misurata
+  ok(gen.includes("const _yVera = box.getCenter(new THREE.Vector3()).y + ((scarti && scarti.off && Number.isFinite(scarti.off.y)) ? scarti.off.y : 0);")
+    && gen.includes("const _coricato = Math.abs(_yVera) > 10000;") && /if\(_coricato\)\{ toast\('⚠ Fronte 3D importato coricato: [\s\S]{0,400}?'warn'\); return; \}\n    if\(_forzate>0\)/.test(gen),
+    "il «Fronte 3D» guarda la Y vera del baricentro (con lo spostamento dell'OBJ) e, oltre 10.000 m, lo dice coricato prima di contare le quote");
 });
 
 test("⛔ 19/12 — una griglia più fine del file non aggiunge dettaglio: il volume lo dice, e il record lo porta", () => {

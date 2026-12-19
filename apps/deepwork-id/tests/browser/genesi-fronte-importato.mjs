@@ -35,6 +35,8 @@ const DIFETTI = [
   [PAGINA, `    if(_forzate>0){ toast(`, `    if(false){ toast(`],
   /* 19/12 — la nota sul passo del file tolta: il GLB coi vertici in UTM torna «✓ importato» e basta */
   [PAGINA, `    + (_passoTxt ? ' — ⚠️ '+_passoTxt : '');`, `    + '';`],
+  /* 19/12 mattina — il modello coricato in UTM non si riconosce più: torna «2 quote su 12» */
+  [PAGINA, `    const _coricato = Math.abs(_yVera) > 10000;`, `    const _coricato = false;`],
 ];
 const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh");
 const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
@@ -143,12 +145,19 @@ if (!nonMisurati.length) {
     dice(/^✓ Fronte 3D reale importato/.test(nodo.frase) && !/passi di/.test(nodo.frase) && !/\bwarn\b/.test(nodo.cl),
       "GLB in UTM con lo spostamento nel nodo: importato, e niente da dire sul passo", JSON.stringify(nodo));
   }
+  /* ⛔ 19/12 mattina — l'OBJ di Open3D in UTM con Z in alto: la Y è il nord. Dieci quote su dodici cadevano DENTRO i
+     5–20 m (la profondità della parete letta come altezza) e la frase ne dichiarava solo 2 «portate al limite». */
+  const cor = await importa("../mesh-da-open3d/utm.obj");
+  if (!cor) nonMisurati.push("utm.obj di Open3D: nessuna frase d'importazione letta");
+  else dice(/^⚠ Fronte 3D importato coricato: la sua Y vale circa 5\.012\.\d{3} m, che non è una quota ma una coordinata in pianta — il modello ha Z in alto\. Nessuna delle 12 quote d'altezza è misurata: esportalo con Y in alto/.test(cor.frase)
+      && !/portate al limite/.test(cor.frase) && /\bwarn\b/.test(cor.cl),
+    `⛔ utm.obj di Open3D (UTM, Z in alto): la frase dice che è coricato e che NESSUNA delle 12 quote è misurata — non «2 su 12» (letto «${cor.frase.slice(0, 170)}»)`, JSON.stringify(cor));
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 10;
+const ATTESE = 11;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, 2 sul passo dei GLB in UTM, più gli errori)`);
+console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, 2 sul passo dei GLB in UTM, 1 sull'OBJ in UTM coricato, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

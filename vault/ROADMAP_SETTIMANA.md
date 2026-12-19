@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — «Fronte 3D» da un modello in UTM con Z in alto: dieci quote su dodici passavano per misurate** *(19/12)*
+  Il bottone «Fronte 3D» prende la Y come altezza. L'OBJ di Open3D in UTM tiene Z in alto, quindi in Y c'è il **nord**:
+  la parete si leggeva coricata, ma le quote che ne uscivano erano **dieci su dodici dentro i 5–20 m** (10,75 · 11,75 ·
+  … — la profondità letta come altezza), e la frase diceva «2 quote su 12 portate al limite», lasciando le altre dieci
+  passare per misurate. Ora si guarda la Y **vera** del baricentro (con lo spostamento dell'OBJ rimesso: `fronteDaOBJ`
+  porta `off`): oltre 10.000 m la frase dice «importato coricato: la sua Y vale circa 5.012.350 m, che non è una quota
+  ma una coordinata in pianta — il modello ha Z in alto. Nessuna delle 12 quote d'altezza è misurata». In coordinate
+  locali resta la frase di prima. La regola dell'asse resta la decisione 86 (aggiunta del 19/12 estesa).
+  `genesi-fronte-importato` 10 → **11** asserzioni, con un'iniezione nuova; run-pointcloud 74/0.
 - [x] **Genesi — un modello che si apre sdraiato nel visore adesso lo dice; e la regola dell'asse resta la decisione 86** *(19/12)*
   Aprendo nel visore i modelli di prova scritti da altri programmi, **tre** si vedevano sdraiati senza una parola (la
   parete da 11,5 m diventava un piazzale alto 2): l'OBJ di CloudCompare e quello di trimesh con l'alto su Y (il visore

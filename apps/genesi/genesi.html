@@ -4839,6 +4839,15 @@ function loadFrontMeshObject(obj, scarti){
   try{
     clearFrontMesh();
     let box = new THREE.Box3().setFromObject(obj);
+    /* ⛔ 19/12 — UNA «QUOTA» DA MILIONI DI METRI È UNA COORDINATA IN PIANTA. Il fronte prende la Y come altezza; un modello
+       georeferenziato scritto con Z in alto (Open3D in UTM: `campioni/mesh-da-open3d/utm.obj`) mette in Y il NORD, e
+       la parete si legge coricata. Le quote che ne uscivano erano dieci su dodici DENTRO i 5–20 m (10,75 · 11,75 · …:
+       la profondità della parete letta come altezza), quindi la frase ne contava 2 «portate al limite» e lasciava le
+       altre dieci passare per misurate. Qui si guarda la Y VERA del baricentro (con lo spostamento dell'OBJ rimesso):
+       oltre 10.000 m nessuna quota è una quota, e allora nessuna altezza ricavata lo è. In coordinate locali i numeri
+       non lo dicono, e resta la frase di prima. La regola dell'asse resta la decisione 86. */
+    const _yVera = box.getCenter(new THREE.Vector3()).y + ((scarti && scarti.off && Number.isFinite(scarti.off.y)) ? scarti.off.y : 0);
+    const _coricato = Math.abs(_yVera) > 10000;
     obj.position.sub(box.min);                 // normalizza: minX=minY=minZ=0
     obj.updateMatrixWorld(true);
     box = new THREE.Box3().setFromObject(obj);
@@ -4875,6 +4884,8 @@ function loadFrontMeshObject(obj, scarti){
        fori del progetto (`P.holes`), e dal fronte importato prende solo altezza e cresta colonna per colonna: la frase
        diceva «12 fori sulla geometria vera» mentre la scena ne disegnava 24. */
     const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;
+    if(_coricato){ toast('⚠ Fronte 3D importato coricato: la sua Y vale circa '+gnum(Math.abs(_yVera),0)+' m, che non è una quota ma una coordinata in pianta — il modello ha Z in alto. '
+      +(n===1 ? "L'unica quota d'altezza non è misurata" : 'Nessuna delle '+n+" quote d'altezza è misurata")+': esportalo con Y in alto'+_notaScarti, 'warn'); return; }
     if(_forzate>0){ toast('⚠ Fronte 3D importato, ma '+(_forzate===n ? (n===1?"l'unica quota d'altezza è":'tutte le '+n+" quote d'altezza sono") : _forzate+' quote d\'altezza su '+n+' sono')
       +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'+_notaScarti, 'warn'); return; }
     toast((_nProg>0
@@ -4889,7 +4900,7 @@ function loadFrontMeshObject(obj, scarti){
    non valida o vuota». `preShiftOBJ` sposta i vertici in doppia precisione prima del lettore (lo spostamento qui non
    serve rimetterlo: il fronte si porta comunque a minimo zero) e toglie il vertice rovinato con le facce che lo
    usano, contandoli. */
-function fronteDaOBJ(txt){ const s=preShiftOBJ(String(txt||'')); return { gruppo:new OBJLoader().parse(s.shifted), verticiIlleggibili:s.verticiIlleggibili, facceTolte:s.facceTolte, facceSenzaVertice:s.facceSenzaVertice, passo:s.passo, passoCome:s.passoCome }; }
+function fronteDaOBJ(txt){ const s=preShiftOBJ(String(txt||'')); return { gruppo:new OBJLoader().parse(s.shifted), verticiIlleggibili:s.verticiIlleggibili, facceTolte:s.facceTolte, facceSenzaVertice:s.facceSenzaVertice, passo:s.passo, passoCome:s.passoCome, off:s.off }; }
 function loadFrontMeshFile(file){
   const ext = (file.name.split('.').pop()||'').toLowerCase();
   const reader = new FileReader();

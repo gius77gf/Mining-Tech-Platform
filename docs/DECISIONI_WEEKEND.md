@@ -5211,6 +5211,9 @@ Le strade A e B si possono unire: indovinare, e chiedere conferma solo quando la
 - Quando le coordinate sono georeferenziate la risposta sta nei **numeri**: la «quota» del baricentro vale cinque
   milioni di metri, cioè è il nord. Da oggi il visore lo **dice** (riga «Assi» del riquadro, col rimedio nel verso del
   formato); in coordinate locali i numeri non lo dicono. Non cambia la regola: la regola resta questa decisione.
+  Lo stesso vale per «Fronte 3D»: l'OBJ di Open3D in UTM (Z in alto) dava dieci quote su dodici dentro i 5–20 m
+  — la profondità letta come altezza — e passavano per misurate; ora la frase dice «importato coricato» e che nessuna
+  quota è misurata.
 - Gli altri programmi (ricerca del 19/12 in `docs/RICERCA_CONTINUA_GENESI.md`): Autodesk ReCap fa scegliere «Up Axis»
   (letto); Blender e Global Mapper hanno un'opzione all'apertura (di seconda mano). Nessuno, fra quelli cercati,
   dichiara di indovinare l'asse da solo.
