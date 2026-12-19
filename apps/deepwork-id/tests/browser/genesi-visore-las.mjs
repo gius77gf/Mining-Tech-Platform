@@ -160,12 +160,23 @@ for (const { dir, f, ver } of FILE) {
     dice(/Precisione il file distingue solo passi di 10 m \(asse Y del file\): le coordinate sono scritte con poche cifre/.test(ply),
       "⛔ il PLY in testo di Open3D in UTM: il riepilogo dice passi di 10 m sul nord", ply.slice(0, 300));
   }
+  /* e la SUPERFICIE scritta da Open3D (`campioni/mesh-da-open3d`): l'OBJ a sei cifre — dove la parete profonda 2 m
+     appare profonda 10, perché il nord salta fra due multipli di 10 — e il GLB coi vertici in UTM a 32 bit */
+  const o3m = join(R, "apps/deepwork-id/tests/campioni/mesh-da-open3d");
+  const obj = await leggi(o3m, "utm.obj"), glb = await leggi(o3m, "utm.glb");
+  if (!/Coordinate/.test(obj + glb)) nonMisurati.push("la superficie di Open3D: il visore non ha scritto il riepilogo");
+  else {
+    dice(/Precisione il file distingue solo passi di 10 m \(asse Y del file\): le coordinate sono scritte con poche cifre/.test(obj),
+      "⛔ l'OBJ di Open3D in UTM: il riepilogo dice passi di 10 m (lo spostamento in doppia precisione non ridà le cifre)", obj.slice(0, 300));
+    dice(/Precisione il file distingue solo passi di 0,5 m \(asse Y del file\): le coordinate sono in precisione singola/.test(glb),
+      "⛔ il GLB di Open3D in UTM: il riepilogo dice passi di 0,5 m", glb.slice(0, 300));
+  }
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = FILE.length + 10;
+const ATTESE = FILE.length + 12;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 2 sul volume (aperto e sotto i 30 punti), 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, 3 sul passo del file in UTM, più gli errori)`);
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 2 sul volume (aperto e sotto i 30 punti), 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, 5 sul passo del file in UTM, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

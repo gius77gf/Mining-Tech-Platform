@@ -391,7 +391,9 @@ function placeMesh(group, fname, off, scarti){
   group.traverse(o=>{ const a=o.isMesh&&o.geometry&&o.geometry.attributes.position; if(!a||!(a.array instanceof Float32Array)) return; _float=true;
     /* getX/getY/getZ e non `array[i]`: un GLB può tenere le posizioni intrecciate con altri dati (InterleavedBufferAttribute) */
     for(let i=0;i<a.count;i++){ const v=[Math.abs(a.getX(i)),Math.abs(a.getY(i)),Math.abs(a.getZ(i))]; for(let k=0;k<3;k++) if(v[k]>_passoMesh[k]) _passoMesh[k]=v[k]; } });
-  const _precisione=_float ? passoAParole(_passoMesh.map(passoFloat32), 'float32') : null;
+  /* l'OBJ porta il passo delle CIFRE scritte (`preShiftOBJ`): dopo lo spostamento le posizioni sono piccole, e il passo a
+     32 bit non direbbe niente */
+  const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || (_float ? passoAParole(_passoMesh.map(passoFloat32), 'float32') : null);
   mats=[]; let nv=0;
   group.traverse(o=>{ if(o.isMesh){ const m=new THREE.MeshStandardMaterial({ color:0xffb04a, roughness:.95, metalness:0, flatShading:true, side:THREE.DoubleSide, clippingPlanes:planes, clipIntersection:false }); o.material=m; mats.push(m); if(o.geometry&&o.geometry.attributes.position) nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; } });
   obj=group; scene.add(group);

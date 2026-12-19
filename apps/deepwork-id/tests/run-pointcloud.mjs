@@ -961,9 +961,22 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
-  ok(vis.includes("const _precisione=_float ? passoAParole(_passoMesh.map(passoFloat32), 'float32') : null;") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
+  ok(vis.includes("(_float ? passoAParole(_passoMesh.map(passoFloat32), 'float32') : null);") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
+});
+
+test("⛔ 19/12 — il passo dell'OBJ: Open3D lo scrive a sei cifre, e in UTM sono passi di 10 m", () => {
+  /* `campioni/mesh-da-open3d/utm.obj`: la parete di trimesh in coordinate UTM, scritta da Open3D 0.20 («5.01235e+06»).
+     Lo spostamento in doppia precisione di `preShiftOBJ` non ridà cifre che il file non ha. */
+  const s = pc.preShiftOBJ(readFileSync(join(HERE, "campioni", "mesh-da-open3d", "utm.obj"), "utf8"));
+  eq([s.passoCome, s.passo], ["testo", [1, 10, 0.001]], "est a passi di 1 m, nord di 10 m, quota di un millimetro (le quote stanno sulle centinaia)");
+  ok(/passi di 10 m \(asse Y del file\)/.test(pc.passoAParole(s.passo, s.passoCome)), "e lo dice");
+  const t = pc.preShiftOBJ(readFileSync(join(HERE, "campioni", "mesh-da-trimesh", "fronte.obj"), "utf8"));
+  eq(pc.passoAParole(t.passo, t.passoCome), null, "trimesh scrive otto decimali: nessuna riga");
+  const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(vis.includes("const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || (_float ?"),
+    "il visore, per l'OBJ, prende il passo delle cifre scritte prima di quello a 32 bit");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

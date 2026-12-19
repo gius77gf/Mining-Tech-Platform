@@ -659,6 +659,7 @@ function _chiamaUnVerticeCheNonCe(txt, a, e, nv) {
 }
 export function preShiftOBJ(txt) {
   let ox = null, oy = 0, oz = 0;
+  const passoT = [Infinity, Infinity, Infinity];
   const vNum = (p) => [+p[1], +p[2], +p[3]];
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
@@ -684,6 +685,9 @@ export function preShiftOBJ(txt) {
     if (txt[a] === 'v' && txt[a + 1] === ' ') {
       let f = e; if (f < L && txt[f - 1] === '\r') f--;
       const p = txt.slice(a, f).trim().split(/\s+/), c = vNum(p); nv++;
+      /* 19/12 — il passo del file (`passoDelNumero`): Open3D scrive l'OBJ a sei cifre significative, e in UTM
+         «5.01235e+06» vuol dire passi di 10 m. Lo spostamento in doppia precisione qui sotto non ridà cifre che il file non ha. */
+      if (nv <= _CAMPIONE_PASSO && c.every(Number.isFinite)) for (let k = 0; k < 3; k++) { const q = passoDelNumero(p[k + 1]); if (q !== null && q < passoT[k]) passoT[k] = q; }
       if (a > dal) out.push(txt.slice(dal, a).replace(/\r\n/g, '\n'));
       if (!c.every(Number.isFinite)) { rotti.add(nv); out.push('v 0 0 0' + (e < L ? '\n' : '')); }
       else out.push('v ' + (c[0] - ox) + ' ' + (c[1] - oy) + ' ' + (c[2] - oz) + (p.length > 4 ? ' ' + p.slice(4).join(' ') : '') + (e < L ? '\n' : ''));
@@ -715,5 +719,5 @@ export function preShiftOBJ(txt) {
     if (da < shifted.length) pezzi.push(shifted.slice(da));
     shifted = pezzi.join('');
   }
-  return { shifted, off: { x: ox, y: oy, z: oz }, verticiIlleggibili: rotti.size, facceTolte, facceSenzaVertice };
+  return { shifted, off: { x: ox, y: oy, z: oz }, verticiIlleggibili: rotti.size, facceTolte, facceSenzaVertice, passo: _passoFinito(passoT), passoCome: 'testo' };
 }

@@ -1,0 +1,9 @@
+{
+ "generatore": "open3d 0.20.0",
+ "passo_obj_m": [
+  1,
+  10
+ ],
+ "passo_glb_m": 0.5,
+ "nota": "utm.obj: x a 6 cifre (512346: 1 m), nord a 6 cifre (5.01235e+06: 10 m); utm.glb: float32 a 5.012.345 m = 0,5 m"
+}
