@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — quanto pesa un'ortofoto GeoTIFF nel browser: la ricerca per la decisione 117** *(19/12)*
+  Il manuale di geotiff.js (riletto da me) dice che la libreria sa leggere **solo un pezzo o una versione ridotta**
+  dell'immagine e quali compressioni apre; le misure di memoria (un file LZW che arriva a 2,6 GB) e il limite del disegno
+  su iPhone (16,7 milioni di pixel) sono di seconda mano. Nessun numero pubblicato su un'ortofoto da drone vera. Per la
+  117 vuol dire che la strada C mostrerebbe l'ortofoto **ridotta**, non a piena definizione: scritto nella decisione e
+  nella ricerca continua. La misura su un file vero resta da fare (qui eseguire la libreria scaricata è stato bloccato).
 - [x] **Genesi — in che formati arriva il rilievo, e l'ortofoto sotto la pianta come scelta (decisione 117)** *(19/12)*
   Ricerca sul mondo: i programmi di volata letti importano superfici nei loro formati (BlastLogic `.00t`/griglie Vulcan;
   DataBlast DM, DXF, DWG) e **nessuno il LandXML**; i fornitori del drone consegnano soprattutto nuvola LAS/LAZ e

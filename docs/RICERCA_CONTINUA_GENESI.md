@@ -7491,3 +7491,20 @@ il codice), dal meccanismo:** che cosa sa aprire Genesi come rilievo? Il visore 
 letto importa) e non ha **nessuna immagine sotto la pianta** (`grep -i "ortofoto\|geotiff\|immagine di sfondo"
 apps/genesi/genesi.html` → 0). L'ortofoto del drone sotto la pianta è una funzione nuova, quindi una scelta:
 **decisione 117**.
+
+## Quanto costa aprire un'ortofoto GeoTIFF nel browser (ricerca del 19/12, solo il mondo; per la decisione 117)
+
+Agente in sottofondo; verificato da chi ha il codice dove indicato.
+- **[letto da me]** README di geotiff.js: compressioni «no compression, Packbits, LZW, Deflate, JPEG, LERC, Zstandard»
+  e i formati del browser (WebP); «Automatic selection of overview level to read from»; «Subsetting via an image window or
+  bounding box» — cioè si può leggere solo un pezzo o una versione ridotta, senza decodificare tutta l'immagine.
+- **[seconda mano, non riletto: la pagina risponde 403]** issue #203 della libreria: un file LZW letto in ~0,5 s con
+  ~100 MB, un altro che finisce la memoria dopo ~6 s a ~2,6 GB; issue #219: con `INTERLEAVE=PIXEL` una finestra piccola
+  scarica un tile intero.
+- **[seconda mano]** Safari su iOS: un canvas oltre 16.777.216 pixel non si disegna (articolo PQINA del 2022, versione di
+  iOS non precisata); il limite delle texture WebGL va letto sul telefono (`MAX_TEXTURE_SIZE`).
+- Nessun numero pubblicato per un'ortofoto da drone vera (20–500 MB).
+
+**Delta (chi ha il codice):** per la 117 vuol dire che la strada C non è «aprire il file»: è leggerne una **versione
+ridotta** (le sue overview, o una finestra), perché a piena risoluzione su un telefono non ci sta né in memoria né in un
+canvas. Quanto pesa davvero resta da misurare su un file vero: qui la libreria scaricata non si è potuta eseguire.
