@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il banco del visore apre il file Unicode di LibreOffice dal lavoratore vero** *(19/12)*
+  `genesi-visore-precisione` 14 → **15** asserzioni: `punti_unicode.txt` (UTF-16 con la marca, scritto da LibreOffice)
+  caricato dal bottone del visore, cioè dal lavoratore che legge le nuvole fuori dalla pagina, deve dare tre punti e
+  nessuno scartato. Un'iniezione nuova rimette nel lettore la decodifica UTF-8 di prima; controprova 14/14 iniezioni,
+  12/12 righe, uscita 0.
 - [x] **Genesi — un file in Unicode (UTF-16) non si leggeva: 0 punti nel visore, colonne coi caratteri nulli nella legge di sito** *(19/12)*
   Excel con «Testo Unicode (*.txt)» e LibreOffice con la codifica «Unicode» scrivono **UTF-16** (misurato su un file di
   LibreOffice: `FF FE` in testa, due byte per carattere, tabulazioni, testo fra virgolette). Il visore lo decodificava

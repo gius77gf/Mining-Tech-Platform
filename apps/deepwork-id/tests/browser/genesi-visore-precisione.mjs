@@ -42,6 +42,8 @@ const DIFETTI = [
   [MODULO, "facce, passo, passoCome, conNomi: true };", "facce, passo, passoCome, conNomi: false };"],
   /* e la riga «Precisione» del riquadro, che dice il passo della superficie di CloudCompare */
   [PAGINA, `+(precisione?'<div class="row"><span>Precisione</span>`, `+(false?'<div class="row"><span>Precisione</span>`],
+  /* 19/12 — il lettore torna a decodificare tutto come UTF-8: il file Unicode dà 0 punti */
+  ["apps/genesi/nuvola-lettore.js", "parseXYZ(testoDaByte(buf), undefined,", "parseXYZ(new TextDecoder().decode(buf), undefined,"],
   /* 19/12 mattina — il ritaglio esportato non riceve più gli assi in dubbio */
   [PAGINA, "{ passo:passoFile, assi:assiInDubbio, offset,", "{ passo:passoFile, assi:null, offset,"],
   /* 19/12 mattina — la riga del volume e il record non dicono più gli assi in dubbio */
@@ -50,7 +52,7 @@ const DIFETTI = [
   /* 19/12 mattina — il modello coricato: con gli assi scambiati nella domanda, i coricati tacciono e i dritti parlano */
   [PAGINA, "const _alto=ordineDaControllare([offset.x, offset.y, offset.z],", "const _alto=ordineDaControllare([offset.x, offset.z, offset.y],"],
 ];
-const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi", "exportassi"];
+const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi", "exportassi", "unicode"];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -148,6 +150,12 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
   if (pg) { const r = await leggi(pg); await pg.close();
     dice(/Colonne la terza colonna vale circa 500\.\d{3} m: non è una quota\. Se il file è nell’ordine punto, nord, est, quota/.test(r.info) && !/Precisione/.test(r.info),
       "⛔ il PNEZD SENZA la riga dei nomi: il riepilogo dice che la terza colonna non è una quota, col rimedio — e NON la «precisione» di colonne lette male", r.info.slice(0, 300), "colonne"); }
+/* 2b · (19/12) i punti del topografo salvati da LibreOffice in UNICODE (UTF-16, «Testo Unicode» anche in Excel): prima
+   0 punti. Passa dal lavoratore del visore, cioè dalla stessa lettura di ogni altro file di punti. */
+{ const pg = await apri(join(CAMP, "csv-da-libreoffice"), "punti_unicode.txt");
+  if (pg) { const r = await leggi(pg); await pg.close();
+    dice(/Elementi 3 /.test(r.info) && !/Scartati|Colonne|ERRORE/.test(r.info),
+      "⛔ punti_unicode.txt (UTF-16 di LibreOffice): tre punti, nessuno scartato", r.info.slice(0, 300), "unicode"); } }
 /* 3 · la SUPERFICIE in PLY testo di CloudCompare: i vertici si mostrano come punti, e il passo (10 m sul nord, asse Z) si dice.
    È una parete con l'ALTO su Y (Z ≈ −5 milioni): gli assi hanno un nome, quindi la riga «Colonne» parla dell'asse in alto
    — non dell'ordine del topografo — e la precisione resta, perché è di un asse vero del file. */
@@ -179,9 +187,9 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 14;
+const ATTESE = 15;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 3 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
+console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 1 sul file Unicode, 3 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
 if (CONTROPROVA) {
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
