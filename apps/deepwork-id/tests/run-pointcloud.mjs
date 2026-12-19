@@ -770,7 +770,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
   ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, passoAParole\(p\.passo, p\.passoCome\), ordineDaControllare\(p\.pos\)\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, _ordine \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 
@@ -960,7 +960,7 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\), ordineDaControllare\(p\.pos\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
+  ok(/afterPlace\([^\n]*, undefined, _ordine \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
   ok(vis.includes("const _pv=passoDeiVertici(group)") && vis.includes("|| passoAParole(_pv, 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
@@ -1070,8 +1070,8 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
   eq(pc.ordineDaControllare(pc.parseXYZ("1 2 8848\n3 4 8000").pos), null, "fino a 10.000 m è una quota possibile");
   eq([pc.ordineDaControllare(null), pc.ordineDaControllare([])], [null, null], "senza punti, niente");
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(vis.includes("passoAParole(p.passo, p.passoCome), ordineDaControllare(p.pos));") && vis.includes(`+(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
-    "il visore la mostra nel riepilogo di una nuvola, con la riga «Colonne»");
+  ok(vis.includes("const _ordine=ordineDaControllare(p.pos); if(_ordine) passoFile=null;") && vis.includes("_ordine ? null : passoAParole(p.passo, p.passoCome), _ordine);") && vis.includes(`+(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
+    "il visore la mostra nel riepilogo di una nuvola, con la riga «Colonne» — e allora NON la precisione di colonne lette male");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

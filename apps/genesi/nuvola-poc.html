@@ -354,7 +354,11 @@ function placeCloud(p, fname){
   /* 18/12 — un PLY con le facce è una superficie di cui qui si vedono solo i vertici: lo si dice (`facce` lo conta il lettore) */
   /* prima di `afterPlace`: è lui che calcola il primo volume, e la riga del volume legge `passoFile` */
   { const pm=passoMassimo(p.passo); passoFile=pm?pm.passo:null; }
-  afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha', undefined, passoAParole(p.passo, p.passoCome), ordineDaControllare(p.pos));
+  /* 19/12 — con le colonne lette nell'ordine sbagliato (`ordineDaControllare`) il passo di quelle colonne non vuol dire
+     niente: nel PNEZD senza nomi la «X» è il NUMERO del punto, e la riga «passi di 1 m (asse X)» stava sopra quella che
+     spiega il problema vero. Visto nello scatto a 320 px. Si dice solo «Colonne». */
+  const _ordine=ordineDaControllare(p.pos); if(_ordine) passoFile=null;
+  afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha', undefined, _ordine ? null : passoAParole(p.passo, p.passoCome), _ordine);
 }
 
 // ---------- posiziona mesh ----------

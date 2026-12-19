@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — con le colonne lette male, il visore non dice la «precisione» di colonne sbagliate** *(19/12)*
+  Trovato guardando lo scatto a 320 px del PNEZD senza nomi: sopra la riga «Colonne» (la terza colonna non è una quota)
+  ce n'era un'altra, «Precisione: il file distingue solo passi di 1 m (asse X)» — vera sulla colonna letta, ma quella X
+  è il NUMERO del punto. Una frase fuorviante sopra quella che spiega il problema vero. Adesso, quando
+  `ordineDaControllare` parla, la riga sulla precisione e `passoFile` (nel volume e nel record) tacciono. Misurato a 320
+  px su tre file: niente esce dal riquadro né dalla pagina. L'asserzione nel banco del browser arriva a giro 52 finito.
 - [x] **Genesi — banco nuovo: il visore dice quanto valgono le coordinate del file (`genesi-visore-precisione`)** *(19/12)*
   Le unità del 19/12 sul passo del file e sul lettore dei punti avevano le prove in `node` ma non nel browser (il giro 51
   girava, e i banchi esistenti non si toccano a metà giro: questo è un file NUOVO, fuori dal suo elenco). Apre i file veri
