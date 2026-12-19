@@ -42,13 +42,15 @@ const DIFETTI = [
   [MODULO, "facce, passo, passoCome, conNomi: true };", "facce, passo, passoCome, conNomi: false };"],
   /* e la riga «Precisione» del riquadro, che dice il passo della superficie di CloudCompare */
   [PAGINA, `+(precisione?'<div class="row"><span>Precisione</span>`, `+(false?'<div class="row"><span>Precisione</span>`],
+  /* 19/12 mattina — il ritaglio esportato non riceve più gli assi in dubbio */
+  [PAGINA, "{ passo:passoFile, assi:assiInDubbio, offset,", "{ passo:passoFile, assi:null, offset,"],
   /* 19/12 mattina — la riga del volume e il record non dicono più gli assi in dubbio */
   [PAGINA, "            assiInDubbio: !!assiInDubbio,", "            assiInDubbio: false,"],
   [PAGINA, "        +(assiInDubbio ? ' · <b style=", "        +(false ? ' · <b style="],
   /* 19/12 mattina — il modello coricato: con gli assi scambiati nella domanda, i coricati tacciono e i dritti parlano */
   [PAGINA, "const _alto=ordineDaControllare([offset.x, offset.y, offset.z],", "const _alto=ordineDaControllare([offset.x, offset.z, offset.y],"],
 ];
-const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi"];
+const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi", "exportassi"];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -150,7 +152,11 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
    È una parete con l'ALTO su Y (Z ≈ −5 milioni): gli assi hanno un nome, quindi la riga «Colonne» parla dell'asse in alto
    — non dell'ordine del topografo — e la precisione resta, perché è di un asse vero del file. */
 { const pg = await apri(join(CAMP, "ply-da-cloudcompare"), "mesh_testo.ply");
-  if (pg) { const r = await leggi(pg); await pg.close();
+  if (pg) { const r = await leggi(pg); const ex = await esporta(pg); await pg.close();
+    /* (19/12 mattina) e il file del ritaglio, che porta le stesse colonne, lo dice nella sua nota */
+    if (!ex.testo) nonMisurati.push("mesh_testo.ply: «Esporta ritaglio» non ha prodotto il file");
+    else dice(/Gli assi del file d’origine non sono quelli di un rilievo \(riga «Assi» del visore\): nelle colonne X Y Z non ci sono est, nord e quota\.$/.test(ex.nota) && /^X Y Z\n512346\.000 312\.500 -5012350\.000/.test(ex.testo),
+      "⛔ «Esporta ritaglio» della parete coricata: la nota dice che X Y Z non sono est, nord e quota", ex.nota, "exportassi");
     dice(/vertici di una superficie: il file ha 3\.360 facce/.test(r.info) && /Precisione il file distingue solo passi di 10 m \(asse Z del file\)/.test(r.info)
       && /Assi la coordinata Z vale circa [\d.]+ m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto/.test(r.info) && !/Nord, Est/.test(r.info),
       "⛔ la superficie in PLY testo di CloudCompare: le facce contate, il passo di 10 m sul nord (asse Z) e l'asse in alto che non è Z", r.info.slice(0, 300), "superficie");
@@ -173,9 +179,9 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 13;
+const ATTESE = 14;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 2 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
+console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 3 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
 if (CONTROPROVA) {
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);

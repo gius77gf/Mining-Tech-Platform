@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il banco preme «Esporta ritaglio» sulla parete coricata; giro 54 spento perché vecchio** *(19/12)*
+  `genesi-visore-precisione` 13 → **14** asserzioni: dal PLY di CloudCompare con l'alto su Y il ritaglio esportato deve
+  dire nella nota che X Y Z non sono est, nord e quota (e il file deve cominciare con `512346.000 312.500 -5012350.000`);
+  un'iniezione nuova; controprova 13/13 iniezioni, 11/11 righe. Il giro 54 (su b13b49f7) è stato spento a 137 passate
+  con **0 KO veri**: attestava un commit di cinque unità prima, e il banco da estendere stava in fondo alla sua lista.
+  Misurato anche, e NON un difetto: il contrasto delle righe arancioni del visore (#ff9a70 sul pannello semitrasparente)
+  regge ≥ 6,9:1 anche nel caso peggiore; il grigio attenuato ≥ 4,66:1 su tutto ciò che la scena disegna.
 - [x] **Genesi — rilettura del lavoro del mattino: il LAS non diceva di avere gli assi nominati** *(19/12)*
   Rileggendo i diff della giornata: `parseLAS` non restituiva `conNomi`, quindi un LAS con una Z da milioni avrebbe
   ricevuto la frase sul PNEZD («aggiungi in cima Punto, Nord, Est, Quota») invece di quella sull'asse in alto — e un LAS
