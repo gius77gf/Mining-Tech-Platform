@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { readFileSync, readdirSync } from "node:fs";
 import { mostra } from "./mostra.mjs";
 import * as _tok from "./tokenizza.mjs";
+import { maschera as _mascheraIG, grani as _graniIG, CARTELLA as _cartellaIG } from "./campioni/foto-ghiaia-imagegrains/leggi.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /* 27/11 — il CSV della scheda volata lo compone `csvSchedaVolata` (genesi-data.js), non più la pagina. Le prove di
@@ -29364,6 +29365,40 @@ console.log("\n— Campo: i file che escono —");
     eq(v.semplificaPoligono(q, 0.5), [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }], "⛔ i punti sui lati spariscono, gli angoli restano");
     eq(v.semplificaPoligono(q, 0.2).length, 5, "⛔ una tacca più grande dell'epsilon resta");
     eq(v.semplificaPoligono(q.slice(0, 3), 1).length, 3, "meno di quattro punti: si restituiscono com'erano");
+  });
+  /* 19/12 — IL CONTORNO DI UN GRANO VERO. Le prove sopra usano quadrati e rettangoli; qui le forme sono quelle di 605
+     grani di ghiaia contornati A MANO da chi ha pubblicato le foto (ImageGrains 2.0, CC BY 4.0, `campioni/foto-ghiaia-
+     imagegrains/`): concavi, frastagliati, con buchi. Si leggono solo le maschere, non le foto, quindi niente JPEG e
+     niente ImageMagick. Misurato prima di scriverle: area del contorno = pixel ESATTI su ogni grano in un pezzo solo
+     (16 grani disegnati in più pezzi a 4 vicini restano fuori: il Tocco dà sempre un pezzo solo); dopo la
+     semplificazione a 1 px, che è quella della pagina, lo scarto peggiore è 7,3% sui grani da 150 px in su e la
+     mediana dei diametri si sposta dello 0,05%. Il diametro è quello di `misuraFotoFrammenti`, √(4A/π). */
+  test("⛔ Genesi · contornoDaMaschera + semplificaPoligono sui grani VERI contornati a mano: l'area e la mediana reggono", () => {
+    let visti = 0, esatti = 0, peggiore = 0; const dV = [], dP = [];
+    for (const f of readdirSync(_cartellaIG).filter((x) => x.endsWith("_mask.lab.gz")).sort()) {
+      const m = _mascheraIG(join(_cartellaIG, f));
+      for (const g of _graniIG(m.lab, m.W, m.H)) {
+        if (g.pix.length < 20) continue;
+        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+        for (const k of g.pix) { const x = k % m.W, y = (k - x) / m.W; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        const w = x1 - x0 + 3, h = y1 - y0 + 3, mk = new Uint8Array(w * h);
+        for (const k of g.pix) { const x = k % m.W, y = (k - x) / m.W; mk[(y - y0 + 1) * w + (x - x0 + 1)] = 1; }
+        const vis = new Uint8Array(w * h), st = [mk.indexOf(1)]; vis[st[0]] = 1; let n1 = 1;
+        while (st.length) { const p = st.pop(), x = p % w; for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < w * h && mk[q] && !vis[q]) { vis[q] = 1; n1++; st.push(q); } }
+        if (n1 !== g.pix.length) continue;                                  // disegnato in più pezzi
+        visti++;
+        const grezzo = v.contornoDaMaschera(mk, w, h), poli = v.semplificaPoligono(grezzo, 1);
+        if (v.areaPoligono(grezzo) === g.pix.length) esatti++;
+        const aP = v.areaPoligono(poli);
+        if (g.pix.length >= 150) peggiore = Math.max(peggiore, Math.abs(aP - g.pix.length) / g.pix.length);
+        dV.push(Math.sqrt(4 * g.pix.length / Math.PI)); dP.push(Math.sqrt(4 * aP / Math.PI));
+      }
+    }
+    eq(visti, 605, "i grani guardati sono quelli delle tre maschere (in un pezzo solo, da 20 px): se il numero cambia, sono cambiati i campioni");
+    eq(esatti, visti, "⛔ il contorno grezzo di OGNI grano vero ha l'area esatta dei suoi pixel");
+    ok(peggiore < 0.08, `⛔ dopo la semplificazione della pagina nessun grano da 150 px in su sbaglia l'area dell'8% o più (peggiore ${(peggiore * 100).toFixed(2)}%)`);
+    const med = (a) => a.slice().sort((p, q) => p - q)[a.length >> 1];
+    ok(Math.abs(med(dP) / med(dV) - 1) < 0.005, `⛔ e la mediana dei diametri si sposta meno dello 0,5% (${((med(dP) / med(dV) - 1) * 100).toFixed(2)}%)`);
   });
   test("⛔ Genesi · G22: nella pagina il conto non c'è più, e i due nomi restano come legame", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
