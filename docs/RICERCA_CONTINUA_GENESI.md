@@ -7438,3 +7438,56 @@ che si sa:
 **Delta (chi ha il codice):** il controllo di oggi (riga «Assi», «Fronte 3D» coricato) guarda il baricentro VERO, cioè
 funziona solo coi file che scrivono le coordinate intere. Un OBJ di ODM o di Pix4D ha numeri piccoli e passa muto —
 non è un difetto del controllo, è il limite che la strada D della **decisione 86** deve sapere (aggiunta la riga).
+
+## In che formati arriva il rilievo della cava, e che cosa importano i programmi di volata (ricerca del 19/12, solo il mondo)
+
+| Programma | Formati di superficie/fronte che importa | Fonte | Marcatura |
+|---|---|---|---|
+| Maptek BlastLogic (2026) | Superfici solo come Vulcan triangulation `.00t` e Vulcan grid `.**g`. Punti/volate come CSV o DXF. Nessun DTM generico, nessun LandXML. | https://help.maptek.com/blastlogic/2026/topics/menus-and-tools/home/data.htm | [letto]: «Surfaces as Vulcan triangulation files (`.00t`) or Vulcan grid files (`.**g`)» |
+| Orica SHOTPlus | Nessun elenco ufficiale trovato. Pagine BlastIQ (sito Orica) non apribili (403). Lo snippet dice «.txt, .DXF, .Str, .dtm» per SHOTPlus Underground. | https://support.blastiq.com/hc/en-us/articles/1500000678582-Importing-Text-File-Data-to-SHOTPlus (403); https://support.blastiq.com/hc/en-us/articles/4403518050329 (403) | [seconda mano] per .txt/.dxf/.str/.dtm (snippet). XYZ e LandXML: non trovato. |
+| Orica SHOTPlus (import di file .spf) | Kirra legge gli `.spf` (ZIP di XML) di SHOTPlus, ma la scrittura non è implementata. | https://brentbuffham.github.io/kirra-docs/reference/supported-formats.html | [letto] la pagina di Kirra (prodotto terzo, non Orica). Non è la lista di SHOTPlus. |
+| iBlast | Non trovato. Nessuna fonte che descriva un prodotto Orica con questo nome. | ricerca: «iBlast blast design software Orica import formats surface DTM» | non trovato |
+| O-Pitblast | Non trovato. Ricerca: «O-Pitblast import surface DXF point cloud file formats». | nessun risultato specifico | non trovato |
+| Datamine DataBlast Ignite 2.7 | Solo DM (triangolazione Datamine), DXF, DWG, 00T, GeoTIFF, CSV, TXT. Nessun LandXML, nessun LAS. Il DXF è «Load an External Drawing File». | https://docs.dataminesoftware.com/DataBlast/Ignite/2.7/B-Introduction-Topics/File-Formats.htm | [letto]: «Load an External Drawing File»; DM «the only surface or terrain format listed» (nota: parole della pagina riassunte dal modello di WebFetch) |
+| Datamine DataBlast Pro 2.6 | Pagina senza elenco di import: solo CSV, TXT, DXF, DM, 00T, DWG, GeoTIFF e nomi di attività. | https://docs.dataminesoftware.com/DataBlast/Pro/2.6/B-Introduction-Topics/File-Formats.htm | [letto] |
+| Dyno Nobel BIMS | Non cercato in questa sessione. | — | non trovato (non cercato) |
+
+Nota: per SHOTPlus, BlastIQ e iBlast i formati reali non sono stati letti da fonte primaria, perché le pagine di supporto Orica rispondono 403 al WebFetch.
+
+## Tabella 2: formati di consegna del rilievo
+
+| Formato | Chi lo consegna, quanto è diffuso | Fonte | Marcatura |
+|---|---|---|---|
+| LAS/LAZ (nuvola classificata, classe 2 = suolo) | Citato da più fornitori come prodotto standard di un rilievo drone. Classe 2 = Ground in LAS 1.1–1.4. | https://desktop.arcgis.com/en/arcmap/latest/manage-data/las-dataset/lidar-point-classification.htm ; fornitori: https://www.propelleraero.com/dissecting-the-data-outputs-of-drone-surveys/ | [seconda mano] per la diffusione; classe 2 [seconda mano] (snippet Esri) |
+| GeoTIFF DTM/DSM e ortofoto | Prodotto tipico di fotogrammetria drone. Capitolato MiTE: DTM in GeoTIFF con passo 25 cm, ortofoto. | https://va.mite.gov.it/File/Documento/1081266 (PDF non leggibile dal WebFetch, 403/compresso); https://www.thefuture3d.com/learn/drone-mapping-deliverables-guide | [seconda mano] (snippet). PDF MiTE non letto: [dedotto] |
+| DXF (curve di livello, punti, 3DFACE) | Consegna «ready for import into AutoCAD or mine planning software» da fornitori cava. Diffuso ma non quantificato. | https://www.propelleraero.com/dissecting-the-data-outputs-of-drone-surveys/ | [seconda mano]. Diffusione: [dedotto] |
+| LandXML (superficie TIN) | Presente come formato di superficie nei fornitori (es. «LandXML or DWG ready for grading»). Non risulta importato da nessun programma di volata visto. | https://www.propelleraero.com/dissecting-the-data-outputs-of-drone-surveys/ | [seconda mano]. Import in SHOTPlus/BlastLogic/DataBlast: non trovato |
+| DWG | Citato accanto al DXF nei fornitori. | fonte come sopra | [seconda mano] |
+| CSV/TXT di punti (PNEZD) | Formato comune per i punti di controllo e per il DTM di altri programmi. | https://brentbuffham.github.io/kirra-docs/surfaces/importing-surfaces.html (import «.xyz, .csv, .pts» come point cloud) | [letto] come formato importabile da Kirra; per i programmi di volata: [dedotto] |
+| OBJ / GLB / PLY (mesh) | Sono formati di import di un programma terzo (Kirra), non di consegna tipica. | https://brentbuffham.github.io/kirra-docs/reference/supported-formats.html | [letto] come formato di Kirra; consegna cava: non trovato |
+
+Diffusione in generale: non trovato uno studio o un capitolato quantitativo. Un sito di capitolato ministeriale (MiTE) elenca i prodotti, ma il PDF non si è potuto leggere.
+
+## Conclusioni
+
+1. Il formato con più prove di essere consegnato è la nuvola LAS/LAZ classificata, insieme a DTM/ortofoto in GeoTIFF. [seconda mano]
+2. Il formato di superficie che i programmi di volata verificati importano con certezza è il triangolato proprietario: `.00t` per BlastLogic [letto], DM e DXF per DataBlast [letto]. LandXML non compare in nessuna lista di import di volata letta. [dedotto dal mancato ritrovamento]
+3. Il DXF è il formato «di passaggio» più probabile, perché è l'unico importabile da quasi tutti gli elenchi letti (Kirra, DataBlast, BlastLogic per le volate). Il DXF a superficie (3DFACE) è importato da Kirra come una superficie per layer [letto]. Il suo uso per SHOTPlus non è confermato.
+4. Per SHOTPlus, iBlast e O-Pitblast non ho una fonte primaria: il loro import va verificato nella versione installata dal cliente, perché le pagine Orica rispondono 403.
+5. La tabella 2 mescola fonti di fornitori (marketing) e snippet; la diffusione reale non è misurata. Per dire «LandXML è comune» servono capitolati o richieste d'offerta letti, che questa ricerca non ha trovato.
+
+## Ricerche con esito negativo
+
+- «LandXML SHOTPlus», «iBlast import LandXML»: non trovato.
+- «BlastLogic import DTM»: non trovato oltre `.00t`/`.**g`.
+- «O-Pitblast import formats»: non trovato.
+- «rilievo drone cava consegna formati DXF LandXML»: solo tesi e capitolati generici, nessun formato di cava specifico.
+
+⏱️ *Riletto da chi ha il codice, 19/12:* la pagina dei formati di DataBlast Ignite 2.7 l'ho riaperta io: elenca il
+GeoTIFF come «A file format that stores georeference information in a TIFF (rastor image) file», accanto agli strumenti
+di annotazione e CAD — cioè come **immagine di sfondo georeferenziata**, non come terreno **[letto]**. **Delta (chi ha
+il codice), dal meccanismo:** che cosa sa aprire Genesi come rilievo? Il visore legge LAS, PLY, XYZ/CSV/PTS, OBJ, GLB
+(il LAZ è rimandato dal fondatore); il Progetto 2D legge il DXF. Non legge LandXML (che nessun programma di volata
+letto importa) e non ha **nessuna immagine sotto la pianta** (`grep -i "ortofoto\|geotiff\|immagine di sfondo"
+apps/genesi/genesi.html` → 0). L'ortofoto del drone sotto la pianta è una funzione nuova, quindi una scelta:
+**decisione 117**.

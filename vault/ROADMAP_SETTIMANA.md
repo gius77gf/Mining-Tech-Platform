@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — in che formati arriva il rilievo, e l'ortofoto sotto la pianta come scelta (decisione 117)** *(19/12)*
+  Ricerca sul mondo: i programmi di volata letti importano superfici nei loro formati (BlastLogic `.00t`/griglie Vulcan;
+  DataBlast DM, DXF, DWG) e **nessuno il LandXML**; i fornitori del drone consegnano soprattutto nuvola LAS/LAZ e
+  GeoTIFF (di seconda mano). Riaperta da me la pagina di DataBlast: il GeoTIFF c'è, come **immagine georeferenziata**
+  accanto agli strumenti di disegno. Genesi non ha nessuna immagine sotto la pianta (`grep` a zero): è una funzione
+  nuova, quindi **decisione 117** (consigliata la C: il GeoTIFF che porta le sue coordinate, più un'immagine qualunque
+  posizionata con due punti — ma solo dopo aver misurato quanto pesa leggere un GeoTIFF nel browser sul telefono).
 - [x] **Genesi — i due banchi aprono la parete in millimetri; giro 56 spento perché un commit indietro** *(19/12)*
   `genesi-fronte-importato` 11 → **12** (il «Fronte 3D» rifiuta `fronte-mm.obj` dicendo l'unità, col tono d'errore, e
   non nomina l'asse) e `genesi-visore-precisione` 15 → **16** (riga «Unità», «Coordinate relative», nessun «metri
