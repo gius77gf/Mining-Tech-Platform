@@ -571,7 +571,7 @@ export function volumeCumulo(pos, cellM = 0.5) {
    Qui si compone il testo: coordinate reali (l'offset rimesso, tre decimali), il colore 0…255 SOLO se veniva dal file
    (non la scala per quota, che è un disegno), i vertici di una superficie una volta sola, e una nota che dice che cosa
    c'è — da mostrare accanto al bottone, perché nel file una riga di commento non la leggono tutti i programmi. */
-export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro = () => true, step = 1, total = null, superficie = false } = {}) {
+export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro = () => true, step = 1, total = null, superficie = false, passo = null } = {}) {
   const righe = [], viste = superficie ? new Set() : null;
   for (let i = 0; i + 2 < pos.length; i += 3) {
     const x = pos[i], y = pos[i + 1], z = pos[i + 2];
@@ -587,6 +587,11 @@ export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro 
     + ': i triangoli non ci sono.';
   else if (n && step > 1) nota = (n === 1 ? 'Nel file c’è il punto mostrato' : 'Nel file ci sono i ' + gnum(n, 0) + ' punti mostrati') + ': 1 ogni ' + gnum(step, 0) + ' di quelli del rilievo'
     + (total ? ' (' + gnum(total, 0) + ' in tutto)' : '') + ', perché il visore ne disegna al massimo ' + gnum(MAXPTS, 0) + '. Il ritaglio a piena densità si fa nel programma del rilievo.';
+  /* ⛔ 19/12 — I TRE DECIMALI NON SONO PIÙ FINI DEL RILIEVO. Il file del ritaglio scrive sempre tre decimali; se il
+     rilievo d'origine distingue solo passi di 10 m (un PLY o un OBJ di Open3D o CloudCompare in UTM) quei decimali
+     sembrano misurati e non lo sono — e chi riapre il file altrove non ha modo di saperlo. Lo dice la nota (nel file una
+     riga di commento romperebbe i lettori, vedi sotto). `passo` è il passo più grosso in metri (`passoMassimo`). */
+  if (n && Number.isFinite(passo) && passo > 0.01) nota = (nota ? nota + ' ' : '') + 'Il rilievo d’origine distingue solo passi di ' + passoInMisura(passo) + ': i tre decimali delle coordinate nel file non sono misurati.';
   /* ⛔ 18/12 — LA RIGA DEI NOMI IN CIMA. Il file usciva senza intestazione: Open3D e CloudCompare lo leggono lo stesso
      (provato: stessi punti e stessi colori con e senza), ma il lettore di testo di PDAL — quello che sta sotto a molti
      programmi di rilievo — «si aspetta una riga d'intestazione che dica le dimensioni» (documentazione di readers.text,

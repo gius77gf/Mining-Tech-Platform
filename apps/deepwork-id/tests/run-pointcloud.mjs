@@ -1022,5 +1022,18 @@ test("⛔ 19/12 — CloudCompare 2.11.3: il PLY in testo scrive sei cifre (10 m 
   eq(ver["testo.ply"].passo_m, t.passo, "e la verità scritta dal generatore è quella letta");
 });
 
+test("⛔ 19/12 — il ritaglio esportato da un rilievo a passi grossi lo dice nella nota (i tre decimali non sono misurati)", () => {
+  const pos = [0, 0, 0, 1, 1, 1], off = { x: 500000, y: 4500000, z: 300 };
+  const fine = pc.testoRitaglio(pos, null, { offset: off, passo: null });
+  eq(fine.nota, "", "un rilievo fine: nessuna nota");
+  const grosso = pc.testoRitaglio(pos, null, { offset: off, passo: 10 });
+  eq(grosso.nota, "Il rilievo d’origine distingue solo passi di 10 m: i tre decimali delle coordinate nel file non sono misurati.", "passi di 10 m: la nota");
+  eq(grosso.testo, fine.testo, "e il FILE è lo stesso: nessuna riga di commento che i lettori non sanno saltare");
+  eq(pc.testoRitaglio(pos, null, { offset: off, passo: 0.01 }).nota, "", "fino al centimetro compreso: niente");
+  const due = pc.testoRitaglio(pos, null, { offset: off, step: 4, total: 8, passo: 0.5 });
+  ok(/^Nel file ci sono i 2 punti mostrati: 1 ogni 4[^]*Il rilievo d’origine distingue solo passi di 0,5 m/.test(due.nota), "con il campionamento: le due note, una dopo l'altra — " + due.nota);
+  ok(readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8").includes("testoRitaglio(pos, col, { passo:passoFile, offset,"), "e il visore passa il passo del file aperto");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

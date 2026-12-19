@@ -658,7 +658,7 @@ function exportCrop(){
   let pos, col=null, superficie=false;
   if(obj.isPoints){ pos=obj.geometry.attributes.position.array; if(campione.coloreDelFile) col=obj.geometry.attributes.color.array; }
   else { superficie=true; obj.updateMatrixWorld(true); const v=new THREE.Vector3(), w=[]; obj.traverse(o=>{ if(o.isMesh&&o.geometry.attributes.position){ const a=o.geometry.attributes.position; for(let i=0;i<a.count;i++){ v.set(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(o.matrixWorld); w.push(v.x,v.y,v.z); } } }); pos=w; }
-  const r=testoRitaglio(pos, col, { offset, dentro:insideCrop, step:obj.isPoints?campione.step:1, total:campione.total, superficie });
+  const r=testoRitaglio(pos, col, { passo:passoFile, offset, dentro:insideCrop, step:obj.isPoints?campione.step:1, total:campione.total, superficie });
   $('exportNota').textContent='';
   if(!r.n){ $('err').textContent=RITAGLIO_VUOTO; return; }
   const blob=new Blob([r.testo], {type:'text/plain'});
