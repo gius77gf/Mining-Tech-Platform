@@ -1827,7 +1827,7 @@ import { sitoFit, testoDelFile, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata,
    suoi tre chiamanti, che gli passavano 18 fori al posto di una griglia
    illeggibile e 0,9 m di perforazione al posto di un banco illeggibile. */
          foriDiProgetto, metriPerforati, genesiData, portaNellOrganizzazione, designSconosciuti, riepilogoPontiGenesi,
-         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, bloccoSulBordo, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
+         fattoreRoccia, x50DaMisure, misureScritte, misuraFotoFrammenti, descriviX50Da, regioneDaTocco, mascheraDaPoligoni, contornoDaMaschera, semplificaPoligono, puntoNelPoligono, bloccoSulBordo, chiEsceDalTetto, ondaDaCsv, ondaPercheNo, _sitoParseCsv, tempiDetonazione, sommaRitardata,
          ppvDaSd, caricaDaX50Target, rwsEffettiva, PENALITA_ACQUA, deviazioneForiDaCsv, deviazioneStatistiche, burdenVeroDaRilievo, burdenPerForo,
          quotaCresta, _spazTipico, tempoInPunto, frecceDiPrimoMovimento, isoPasso,
          unaFilaSola, INN_TAGLI, innTaglioOk, _cmpNum, _cmpKg, _cmpEur, _cmpPf, _cmpCm, _cmpFly, cmpForiPropri, csvConfrontoAB, nonEsceSenzaPianta, nonSimulaSenzaTempi, classeBrillabilita, fattoreRocciaSenzaConto, rocciaUsata, testoRocciaUsata,
@@ -4154,7 +4154,10 @@ function _fotoAnalisi(){
 }
 function _fotoProponi(px, py, tol, sostituisci){
   const a=_fotoAnalisi();
-  const r=regioneDaTocco(a, px/a.fx, py/a.fy, { tolleranza:tol });
+  /* ⛔ 19/12 — i blocchi già tracciati sono pixel che la proposta non può riprendere (tranne quello che si sta rifacendo
+     con «Più largo»/«Più stretto»): sulle foto vere, senza, un quinto dell'area finiva contato due volte. */
+  const _altri=(sostituisci && _fotoPropostaViva()) ? _foto.blocchi.slice(0,-1) : _foto.blocchi;
+  const r=regioneDaTocco(a, px/a.fx, py/a.fy, { tolleranza:tol, escludi:mascheraDaPoligoni(_altri, a.width, a.height, a.fx, a.fy) });
   // 17/12: un tocco andato a vuoto si dice in ambra, non col tono neutro
   if(!r.ok){ toast('Nessuna proposta: '+r.che+'. '+r.come, 'warn'); return false; }
   const blocco=semplificaPoligono(contornoDaMaschera(r.maschera, a.width, a.height), 1).map(q=>({ x:q.x*a.fx, y:q.y*a.fy }));

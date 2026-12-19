@@ -29366,6 +29366,47 @@ console.log("\n— Campo: i file che escono —");
     eq(v.semplificaPoligono(q, 0.2).length, 5, "⛔ una tacca più grande dell'epsilon resta");
     eq(v.semplificaPoligono(q.slice(0, 3), 1).length, 3, "meno di quattro punti: si restituiscono com'erano");
   });
+  /* 19/12 — IL DOPPIO CONTEGGIO DEL TOCCO. La pagina rifiutava un tocco DENTRO un blocco già tracciato, ma la regione che
+     cresceva da un tocco fuori poteva entrarci: sulle foto vere (`misura-tocco-foto-vere.mjs`) un quinto dell'area
+     tenuta era contata due volte. `mascheraDaPoligoni` fa dei blocchi tenuti una maschera, `regioneDaTocco({ escludi })`
+     non la attraversa. */
+  test("⛔ Genesi · mascheraDaPoligoni: i pixel col centro dentro, la regola di puntoNelPoligono, anche in scala", () => {
+    const quad = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 0, y: 3 }];
+    const conta = (m) => m.reduce((s, x) => s + x, 0);
+    eq(conta(v.mascheraDaPoligoni([quad], 6, 5)), 12, "un rettangolo 4×3 sugli spigoli dei pixel: 12 pixel esatti");
+    eq(conta(v.mascheraDaPoligoni([quad.map((p) => ({ x: p.x * 2, y: p.y * 2 }))], 6, 5, 2, 2)), 12, "lo stesso rettangolo nella foto intera, analisi a metà: ancora 12");
+    eq(conta(v.mascheraDaPoligoni([[{ x: 0, y: 0 }, { x: NaN, y: 1 }, { x: 2, y: 2 }], null, quad.slice(0, 2)], 6, 5)), 0, "un poligono illeggibile o con meno di tre punti non esclude niente");
+    eq(v.mascheraDaPoligoni([quad], 0, 5), null, "una maschera senza misure non c'è");
+    eq(conta(v.mascheraDaPoligoni([quad], 6, 5, 0, 1)), 0, "una scala non positiva non esclude niente");
+    // la stessa domanda pixel per pixel con puntoNelPoligono, su forme con lati obliqui e una scala non intera
+    const forme = [[{ x: 1.3, y: 0.2 }, { x: 17.6, y: 3.1 }, { x: 9.4, y: 15.8 }], [{ x: 2, y: 2 }, { x: 16, y: 2 }, { x: 16, y: 14 }, { x: 9, y: 6 }, { x: 2, y: 14 }]];
+    let diversi = 0, dentro = 0;
+    for (const [fx, Wm, Hm] of [[1, 20, 18], [1.7, 12, 11], [0.6, 33, 30]]) {
+      const m = v.mascheraDaPoligoni(forme, Wm, Hm, fx, fx);
+      for (let y = 0; y < Hm; y++) for (let x = 0; x < Wm; x++) {
+        const c = { x: (x + 0.5) * fx, y: (y + 0.5) * fx }, att = forme.some((f) => v.puntoNelPoligono(c, f)) ? 1 : 0;
+        dentro += att; if (m[y * Wm + x] !== att) diversi++; } }
+    ok(dentro > 300, `le forme coprono abbastanza pixel da dire qualcosa (${dentro})`);
+    eq(diversi, 0, "⛔ riga per riga dà gli stessi pixel di puntoNelPoligono, anche concava e in scala");
+  });
+  test("⛔ Genesi · regioneDaTocco con escludi: la regione non entra in un blocco già tracciato", () => {
+    const W = 30, H = 16, d = new Uint8ClampedArray(W * H * 4);
+    for (let k = 0; k < W * H; k++) { const x = k % W, y = (k - x) / W, g = (x >= 2 && x <= 27 && y >= 2 && y <= 13) ? 200 : 60; d[4 * k] = d[4 * k + 1] = d[4 * k + 2] = g; d[4 * k + 3] = 255; }
+    // `maxFrazione: 1`: il rettangolo è più di un quarto della foto, e la guardia «trabocca» lo fermerebbe
+    const img = { data: d, width: W, height: H }, sinistra = [{ x: 2, y: 2 }, { x: 15, y: 2 }, { x: 15, y: 14 }, { x: 2, y: 14 }];
+    const tutto = v.regioneDaTocco(img, 22, 8, { tolleranza: 18, liscia: 0, maxFrazione: 1 });
+    eq(tutto.area, 312, "senza escludi un tocco a destra prende tutto il rettangolo chiaro (26×12)");
+    const esc = v.mascheraDaPoligoni([sinistra], W, H), r = v.regioneDaTocco(img, 22, 8, { tolleranza: 18, liscia: 0, maxFrazione: 1, escludi: esc });
+    eq(r.area, 156, "⛔ con la metà sinistra già tracciata, prende solo la metà destra (13×12)");
+    let dentroEsc = 0; for (let k = 0; k < W * H; k++) if (r.maschera[k] && esc[k]) dentroEsc++;
+    eq(dentroEsc, 0, "⛔ e nemmeno un pixel della proposta sta nel blocco già tracciato");
+    const conL = v.regioneDaTocco(img, 22, 8, { tolleranza: 18, liscia: 1, maxFrazione: 1, escludi: esc });
+    let dentroEsc1 = 0; for (let k = 0; k < W * H; k++) if (conL.maschera[k] && esc[k]) dentroEsc1++;
+    eq([conL.ok, dentroEsc1], [true, 0], "⛔ anche con la lisciatura, quando l'anello del bordo viene rimesso");
+    const qui = v.regioneDaTocco(img, 6, 8, { tolleranza: 18, liscia: 0, maxFrazione: 1, escludi: esc });
+    eq([qui.ok, qui.che], [false, "il punto toccato è già dentro un blocco tracciato"], "un tocco dentro il blocco tracciato non propone niente, e dice perché");
+    eq(v.regioneDaTocco(img, 22, 8, { tolleranza: 18, liscia: 0, maxFrazione: 1, escludi: new Uint8Array(3) }).area, 312, "una maschera più corta dell'immagine non si usa");
+  });
   /* 19/12 — IL CONTORNO DI UN GRANO VERO. Le prove sopra usano quadrati e rettangoli; qui le forme sono quelle di 605
      grani di ghiaia contornati A MANO da chi ha pubblicato le foto (ImageGrains 2.0, CC BY 4.0, `campioni/foto-ghiaia-
      imagegrains/`): concavi, frastagliati, con buchi. Si leggono solo le maschere, non le foto, quindi niente JPEG e

@@ -5637,8 +5637,13 @@ export function regioneDaTocco(img, sx, sy, opz){
   const seme = vals[(vals.length - 1) >> 1], maxArea = Math.floor(W * H * maxFr);
   const m = new Uint8Array(W * H), pila = new Int32Array(W * H);
   let sp = 0, area = 0;
-  const dentro = (k) => Math.abs(L[k] - seme) <= tol;
+  /* ⛔ 19/12 — I PIXEL DI UN BLOCCO GIÀ TRACCIATO NON SI PRENDONO UNA SECONDA VOLTA. `escludi` (un byte per pixel, 1 =
+     già dentro un blocco) ferma la regione sul confine di quel blocco: senza, sulle foto vere una proposta su otto
+     sconfinava su blocchi già tenuti e un quinto dell'area si contava due volte (misurato su 449 blocchi). */
+  const esc = o.escludi && o.escludi.length >= W * H ? o.escludi : null;
+  const dentro = (k) => !(esc && esc[k]) && Math.abs(L[k] - seme) <= tol;
   const k0 = y0 * W + x0;
+  if (esc && esc[k0]) return no('il punto toccato è già dentro un blocco tracciato', 'Tocca un blocco non ancora tracciato.');
   if (!dentro(k0)) return no('il punto toccato non somiglia ai pixel intorno (bordo o riflesso)', 'Tocca più al centro del blocco.');
   m[k0] = 1; pila[sp++] = k0; area = 1;
   let bx0 = x0, bx1 = x0, by0 = y0, by1 = y0;               // il riquadro della regione: la morfologia lavora solo lì
@@ -5690,7 +5695,7 @@ export function regioneDaTocco(img, sx, sy, opz){
   for (let passo = 0; passo < rL; passo++) {
     const nuovi = [];
     for (let y = Math.max(0, ymin - 1); y <= Math.min(H - 1, ymax + 1); y++) for (let x = Math.max(0, xmin - 1); x <= Math.min(W - 1, xmax + 1); x++) {
-      const k = y * W + x; if (fin[k] || Math.abs(lum0[k] - seme) > tol) continue;
+      const k = y * W + x; if (fin[k] || (esc && esc[k]) || Math.abs(lum0[k] - seme) > tol) continue;
       let vicino = false;                                     // gli otto vicini: con i soli quattro gli angoli restano fuori
       for (let dy = -1; dy <= 1 && !vicino; dy++) for (let dx = -1; dx <= 1; dx++) {
         const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && fin[yy * W + xx]) { vicino = true; break; } }
@@ -5703,6 +5708,43 @@ export function regioneDaTocco(img, sx, sy, opz){
   return { ok:true, maschera:fin, area:n, toccaBordo:bordo, riquadro:{ x:xmin, y:ymin, w:xmax - xmin + 1, h:ymax - ymin + 1 }, che:null, come:null };
 }
 
+/* ⏱️ 19/12 — I BLOCCHI GIÀ TRACCIATI COME MASCHERA, per `regioneDaTocco({ escludi })`. I poligoni sono nelle coordinate
+   della foto intera; la maschera è quella dell'analisi (W×H), e (`fx`, `fy`) dice quanti pixel della foto stanno in
+   uno dell'analisi. Un pixel è dentro se ci sta il suo CENTRO: così il contorno di `contornoDaMaschera`, che passa sugli
+   spigoli dei pixel, torna esattamente la maschera da cui è nato. Un poligono illeggibile non esclude niente. */
+export function mascheraDaPoligoni(poligoni, W, H, fx = 1, fy = 1){
+  if (!Number.isInteger(W) || !Number.isInteger(H) || W < 1 || H < 1) return null;
+  const m = new Uint8Array(W * H);
+  if (!(fx > 0) || !(fy > 0) || !Array.isArray(poligoni)) return m;
+  for (const pol of poligoni) {
+    if (!Array.isArray(pol) || pol.length < 3 || !pol.every((p) => p && _finFoto(p.x) && _finFoto(p.y))) continue;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pol) { x0 = Math.min(x0, p.x / fx); x1 = Math.max(x1, p.x / fx); y0 = Math.min(y0, p.y / fy); y1 = Math.max(y1, p.y / fy); }
+    /* riga per riga (pari-dispari, come `puntoNelPoligono`): dove la riga dei centri taglia i lati, e si riempie fra
+       un taglio e il successivo. Pixel per pixel con `puntoNelPoligono` costava 318 ms a tocco con 367 blocchi su una
+       foto da 1000×1000 — sul telefono più di un secondo. */
+    const n = pol.length, tagli = [];
+    for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(H - 1, Math.ceil(y1)); y++) {
+      const yc = (y + 0.5) * fy; tagli.length = 0;
+      for (let i = 0, j = n - 1; i < n; j = i++) { const a = pol[i], b = pol[j];
+        if ((a.y > yc) !== (b.y > yc)) tagli.push((b.x - a.x) * (yc - a.y) / (b.y - a.y) + a.x); }
+      tagli.sort((p, q) => p - q);
+      for (let q = 0; q + 1 < tagli.length; q += 2) {
+        // i pixel il cui centro (x+0,5)·fx sta in [taglio sinistro, taglio destro): la regola di `puntoNelPoligono`
+        // (la divisione dà la colonna; i due `while` la ritoccano con lo STESSO confronto, se no l'arrotondamento sposta
+        // un pixel di bordo — misurato: 6 su due milioni)
+        const t0 = tagli[q], t1 = tagli[q + 1];
+        let xa = Math.max(0, Math.ceil(t0 / fx - 0.5)), xb = Math.min(W - 1, Math.ceil(t1 / fx - 0.5));
+        while (xa > 0 && (xa - 0.5) * fx >= t0) xa--;
+        while (xa < W && (xa + 0.5) * fx < t0) xa++;
+        while (xb >= 0 && !((xb + 0.5) * fx < t1)) xb--;
+        while (xb < W - 1 && (xb + 1.5) * fx < t1) xb++;
+        for (let x = xa; x <= xb; x++) m[y * W + x] = 1;
+      }
+    }
+  }
+  return m;
+}
 /* Il contorno ESTERNO di una maschera (una regione connessa per lati), sugli spigoli dei pixel, in senso orario a
    schermo: si parte dallo spigolo in alto a sinistra del primo pixel in ordine di lettura e si cammina tenendo la
    regione a destra; agli incroci diagonali si gira prima a destra (connessione per lati, come la regione). Si tengono

@@ -47,6 +47,18 @@ for (const c of coppie()) {
   }
   console.log(`${c.nome} (${c.W}×${c.H}): grani ≥${MINPX} px ${riga[TOLS[0]].n} · buoni al primo tocco ` + TOLS.map((t) => `tol ${t}: ${riga[t].buono}`).join(" · "));
 }
+/* ⏱️ 19/12 — TOCCHI IN FILA, COME NELLA PAGINA: si tocca ogni grano dal più grande, si tiene la proposta (semplificata
+   a 1 px come la pagina), e un tocco che cade dentro un blocco già tenuto si rifiuta. Il doppio conteggio è la somma
+   delle aree dei poligoni meno l'area della loro unione. Misurato prima della correzione: 19,9% dell'area contata due
+   volte (29,6% con «Più largo» su ognuna); con `escludi` 0,0%. */
+{ let somma = 0, unione = 0, nb = 0;
+  for (const c of coppie()) { if (!c.ok) continue; const blocchi = [];
+    for (const g of grani(c.lab, c.W, c.H).filter((g) => g.pix.length >= MINPX).sort((a, b) => b.pix.length - a.pix.length)) {
+      if (blocchi.some((b) => v.puntoNelPoligono({ x: g.x + 0.5, y: g.y + 0.5 }, b))) continue;
+      const r = v.regioneDaTocco(c.img, g.x + 0.5, g.y + 0.5, { tolleranza: TOLS[0], liscia: LISCIA, escludi: v.mascheraDaPoligoni(blocchi, c.W, c.H) });
+      if (r.ok) blocchi.push(v.semplificaPoligono(v.contornoDaMaschera(r.maschera, c.W, c.H), 1)); }
+    for (const b of blocchi) somma += v.areaPoligono(b); unione += v.mascheraDaPoligoni(blocchi, c.W, c.H).reduce((s, x) => s + x, 0); nb += blocchi.length; }
+  console.log(`TOCCHI IN FILA tol ${TOLS[0]}: blocchi tenuti ${nb} · area contata due volte ${somma ? (100 * (somma - unione) / somma).toFixed(1) : "—"}%`); }
 const pc = (a, b) => b ? `${Math.round(100 * a / b)}%` : "—";
 for (const t of TOLS) { const T = tot[t], m = T.iou.slice().sort((a, b) => a - b);
   console.log(`TOTALE tol ${t} liscia ${LISCIA}: grani ${T.n} · IoU≥0,8 al primo tocco ${T.buono} (${pc(T.buono, T.n)}) · spezzati ${T.spezzato} (${pc(T.spezzato, T.n)}; ripresi con «Più largo» ${T.conLargo}) · fusi ${T.fuso} (${pc(T.fuso, T.n)}) · rifiutati ${T.rifiuto} · IoU mediano ${m.length ? m[m.length >> 1].toFixed(2) : "—"}`); }

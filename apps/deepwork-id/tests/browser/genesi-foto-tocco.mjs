@@ -40,6 +40,8 @@ const TIPI = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 const PAGINA = "apps/genesi/genesi.html", MODULO = "apps/genesi/genesi-data.js";
 const DIFETTI = [
   [PAGINA, "if(sostituisci && _fotoPropostaViva()) _foto.blocchi[_foto.blocchi.length-1]=blocco; else _foto.blocchi.push(blocco);", "_foto.blocchi.push(blocco);"],
+  [PAGINA, "escludi:mascheraDaPoligoni(_altri, a.width, a.height, a.fx, a.fy) }", "escludi:null }"],
+  [PAGINA, "const _altri=(sostituisci && _fotoPropostaViva()) ? _foto.blocchi.slice(0,-1) : _foto.blocchi;", "const _altri=_foto.blocchi;"],
   [PAGINA, "{ x:q.x*a.fx, y:q.y*a.fy }", "{ x:q.x, y:q.y }"],
   [MODULO, "if (++area > maxArea)", "if (++area > maxArea * 9)"],
   [PAGINA, "(_foto.proposta.toccaBordo?", "(false?"],
@@ -163,6 +165,19 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await premi("fotoPiuStretto"); const c3 = await stato(); await premi("fotoPiuLargo"); const c4 = await stato();
   dice(nBl(c3) === "2" && /il più piccolo tracciato 50,5 cm/.test(c3.res) && /il più piccolo tracciato 71,4 cm/.test(c4.res),
     `«Più stretto» torna alla sola faccia (50,5 cm) e «Più largo» di nuovo al blocco intero (71,4 cm), sempre due blocchi`, JSON.stringify([c3.res.slice(0, 120), c4.res.slice(0, 120)]));
+  /* ⛔ 19/12 — UNA PROPOSTA NON RIPRENDE I PIXEL DI UN BLOCCO GIÀ TRACCIATO. Con la faccia in ombra di C già tenuta, un
+     tocco sulla faccia in luce e «Più largo» (tolleranza 25,2: le due facce distano 25) prendevano tutto C — il blocco
+     tenuto prima contato una seconda volta dentro questo. Sulle foto vere era un quinto dell'area. */
+  await premi("fotoPiuStretto"); await tocca(1640, 200);
+  const e1 = await stato(); await premi("fotoPiuLargo"); const e2 = await stato();
+  const x50 = (st) => (st.res.match(/x50 dalla foto ([\d,]+) cm su (\d+) blocchi/) || []).slice(1).join(" su ");
+  dice(nBl(e1) === "3" && nBl(e2) === "3" && x50(e1) === "76,1 su 3" && x50(e2) === "76,1 su 3",
+    `⛔ con la faccia in ombra di C già tracciata, «Più largo» sulla faccia in luce resta sulla faccia in luce (x50 76,1 cm prima e dopo): i pixel di un blocco tenuto non si contano due volte`, JSON.stringify([x50(e1), x50(e2)]));
+  /* e si torna a C intero come blocco 2, perché le righe che seguono contano su quello */
+  await premi("fotoScarta"); await premi("fotoModoTogli"); await tocca(1450, 200);
+  await premi("fotoModoTocco"); await tocca(1450, 200); await premi("fotoPiuLargo");
+  const e3 = await stato();
+  dice(nBl(e3) === "2" && /il più piccolo tracciato 71,4 cm/.test(e3.res), `(si torna ad A e C intero: due blocchi, il più piccolo 71,4 cm)`, e3.res);
   /* il fondo */
   /* la frase si aspetta nel toast (fino a 3 s) invece di leggerla a un istante fisso, e il KO stampa conto E toast:
      un'accusa intermittente deve dire da sola se è mancato il tocco o la frase */
@@ -301,9 +316,9 @@ for (const [nome, W, H, dito] of [["computer 1366×860", 1366, 860, false], ["te
   await ctx.close();
 }
 
-const ATTESE = 47;
+const ATTESE = 51;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (23 per schermo × 2, più 1 sui tasti al computer)`);
+console.log(`\nRisultato contorno assistito di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (25 per schermo × 2, più 1 sui tasti al computer)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
