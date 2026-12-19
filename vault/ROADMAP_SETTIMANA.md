@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il limite del controllo degli assi, misurato sul mondo; e il quarto messaggio lungo (decisioni 86 e 107)** *(19/12)*
+  Una seconda ricerca (sette programmi del drone): **nessuno documenta quale asse mette in alto nell'OBJ**, nessuno ha
+  un'opzione per sceglierlo, e molti scrivono coordinate **locali** con lo spostamento a parte — OpenDroneMap (letto nel
+  suo codice: `get_proj_offset`), Pix4D, Metashape «Local». Con quei file i numeri sono piccoli e il controllo di oggi
+  (che guarda il baricentro vero) passa muto: la strada D della decisione 86 decide da sola solo per chi esporta le
+  coordinate intere. Scritto nella 86 e in `RICERCA_CONTINUA_GENESI.md`. Misurato a 320 px il messaggio di «Fronte 3D»
+  su un modello coricato e a poche cifre: **430 caratteri**, dentro lo schermo → riga nella 107. Misurato anche, e
+  NON un difetto: i quattro campi dei costi del Progetto 2D (`gvv(...)||0`) non fanno diventare zero un valore
+  illeggibile — una guardia sul campo lo rifiuta prima (stato fermo a 8 €/m, totale invariato); il `||0` non si raggiunge.
 - [x] **Genesi — il ritaglio esportato da un file con gli assi sbagliati lo dice nella sua nota** *(19/12)*
   «Esporta ritaglio» di una parete coricata scriveva `512346.000 312.500 -5012350.000` sotto l'intestazione «X Y Z»,
   cioè una colonna Z che è il nord, e la nota parlava solo del passo. Ora `testoRitaglio` riceve gli assi in dubbio dal

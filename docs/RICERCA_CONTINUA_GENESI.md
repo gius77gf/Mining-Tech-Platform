@@ -7420,3 +7420,21 @@ tre file si aprono **sdraiati** nel visore. Fatto oggi: quando le coordinate son
 (riga «Assi», `ordineDaControllare(..., { conNomi:true, gltf })`); scegliere una regola o chiederla all'utente è la
 **decisione 86** (che lo sapeva già dal 05/12: i due caricatori con regole opposte; oggi le si aggiunge il caso georeferenziato). Nessuno dei programmi cercati dichiara di indovinare l'asse da solo: la ricerca non dà un modello da
 copiare, dà la conferma che l'asse si **chiede** (ReCap, Blender) o si **dichiara**.
+
+## Quale asse mettono in alto i programmi del drone quando esportano l'OBJ (ricerca del 19/12, solo il mondo)
+
+Agente in sottofondo, sette programmi. Esito onesto: **nessuno dei programmi con documentazione letta dichiara l'asse
+verticale dell'OBJ esportato, e nessuno ha un'opzione Y/Z all'esportazione** (cercato: up, axis, y_up, z_up). Quello
+che si sa:
+- OpenDroneMap: `odm_textured_model_geo.obj` è «la mesh georeferenziata» (docs.opendronemap.org/outputs, **[letto]**),
+  ma lo spostamento UTM sta a parte — `get_proj_offset` legge est e nord dalla seconda riga del file di
+  georeferenziazione (`opendm/types.py`, **[letto]** da chi ha il codice); che i vertici siano «UTM meno lo spostamento»
+  lo dice il manutentore in un thread del forum **[seconda mano]**.
+- Pix4D: la mesh texturizzata è «non georeferenziata», in coordinate locali col file `_offset.xyz` a parte **[letto
+  dall'agente]**. Metashape: «Local coordinates» conserva scala e orientamento del progetto **[letto dall'agente]**.
+  DJI Terra: CRS predefinito la zona UTM del luogo **[letto dall'agente, riassunto]**.
+- RealityCapture usa Z in alto e «l'OBJ non porta l'informazione della rotazione» (forum 2017) **[seconda mano]**.
+
+**Delta (chi ha il codice):** il controllo di oggi (riga «Assi», «Fronte 3D» coricato) guarda il baricentro VERO, cioè
+funziona solo coi file che scrivono le coordinate intere. Un OBJ di ODM o di Pix4D ha numeri piccoli e passa muto —
+non è un difetto del controllo, è il limite che la strada D della **decisione 86** deve sapere (aggiunta la riga).
