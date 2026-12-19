@@ -770,7 +770,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
   ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, _ordine \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, _colonneIgnote \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 
@@ -921,12 +921,12 @@ test("⛔ 19/12 — il passo di un numero scritto e di un float a 32 bit", () =>
 test("⛔ 19/12 — il passo a parole: niente sotto il centimetro, e il perché giusto", () => {
   eq(pc.passoAParole([0.001, 0.001, 0.001], "testo"), null, "un millimetro: nessuna riga");
   eq(pc.passoAParole([0.01, 0.01, 0.01], "scala"), null, "un centimetro esatto (la scala comune dei LAS): nessuna riga");
+  eq([pc.passoAParole([0.1, 0.1, 0.1], "testo"), pc.passoAParole([0.03125, 0, 0], "float32")], [null, null], "fino a 10 cm compresi: nessuna riga (19/12 sera: una griglia di valori tondi non è un file troncato)");
   eq(pc.passoAParole(null, "testo"), null, "senza passo, nessuna riga");
   const t = pc.passoAParole([1, 10, 0.001], "testo");
   ok(/^il file distingue solo passi di 10 m \(asse Y del file\): le coordinate sono scritte con poche cifre\./.test(t) && /riesporta/.test(t), "testo: il passo più grosso, l'asse, il perché, il rimedio — " + t);
   ok(/passi di 0,5 m \(asse Z del file\): le coordinate sono in precisione singola/.test(pc.passoAParole([0.03125, 0.0000305, 0.5], "float32")), "float32");
-  ok(/passi di 3,1 cm/.test(pc.passoAParole([0.03125, 0, 0], "float32")), "sotto i 10 cm si dice in centimetri");
-  ok(/arrotonda le coordinate alla sua scala/.test(pc.passoAParole([0.1, 0.1, 0.1], "scala")), "LAS con scala 0,1");
+  ok(/arrotonda le coordinate alla sua scala/.test(pc.passoAParole([0.5, 0.5, 0.5], "scala")), "LAS con scala 0,5");
 });
 
 test("⛔ 19/12 — il passo dei file scritti da Open3D: il PLY in testo con coordinate UTM ha passi di 10 m", () => {
@@ -960,7 +960,7 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\([^\n]*, undefined, _ordine \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
+  ok(/afterPlace\([^\n]*, undefined, _colonneIgnote \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
   ok(vis.includes("const _pv=passoDeiVertici(group)") && vis.includes("|| passoAParole(_pv, 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
@@ -998,7 +998,7 @@ test("⛔ 19/12 — il passo dei vertici di un modello caricato, e il «Fronte 3
 
 test("⛔ 19/12 — una griglia più fine del file non aggiunge dettaglio: il volume lo dice, e il record lo porta", () => {
   eq(pc.passoMassimo([1, 10, 0.001]), { passo: 10, asse: 1 }, "il passo più grosso e il suo asse");
-  eq(pc.passoMassimo([0.01, 0.005, 0]), null, "fino al centimetro compreso: niente");
+  eq([pc.passoMassimo([0.01, 0.005, 0]), pc.passoMassimo([0.1, 0.1, 0.1]), pc.passoMassimo([0.11, 0, 0])], [null, null, { passo: 0.11, asse: 0 }], "fino a 10 cm compresi: niente; sopra, sì");
   eq(pc.passoMassimo(null), null, "senza passo: niente");
   eq([pc.passoInMisura(10), pc.passoInMisura(0.5), pc.passoInMisura(0.03125), pc.passoInMisura(1500), pc.passoInMisura(0), pc.passoInMisura(NaN)],
     ["10 m", "0,5 m", "3,1 cm", "1.500 m", null, null], "in metri sopra il decimetro, in centimetri sotto; zero e NaN non si scrivono");
@@ -1029,7 +1029,7 @@ test("⛔ 19/12 — il ritaglio esportato da un rilievo a passi grossi lo dice n
   const grosso = pc.testoRitaglio(pos, null, { offset: off, passo: 10 });
   eq(grosso.nota, "Il rilievo d’origine distingue solo passi di 10 m: i tre decimali delle coordinate nel file non sono misurati.", "passi di 10 m: la nota");
   eq(grosso.testo, fine.testo, "e il FILE è lo stesso: nessuna riga di commento che i lettori non sanno saltare");
-  eq(pc.testoRitaglio(pos, null, { offset: off, passo: 0.01 }).nota, "", "fino al centimetro compreso: niente");
+  eq([pc.testoRitaglio(pos, null, { offset: off, passo: 0.01 }).nota, pc.testoRitaglio(pos, null, { offset: off, passo: 0.1 }).nota], ["", ""], "fino a 10 cm compresi: niente (la stessa soglia di passoMassimo)");
   const due = pc.testoRitaglio(pos, null, { offset: off, step: 4, total: 8, passo: 0.5 });
   ok(/^Nel file ci sono i 2 punti mostrati: 1 ogni 4[^]*Il rilievo d’origine distingue solo passi di 0,5 m/.test(due.nota), "con il campionamento: le due note, una dopo l'altra — " + due.nota);
   ok(readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8").includes("testoRitaglio(pos, col, { passo:passoFile, offset,"), "e il visore passa il passo del file aperto");
@@ -1070,8 +1070,17 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
   eq(pc.ordineDaControllare(pc.parseXYZ("1 2 8848\n3 4 8000").pos), null, "fino a 10.000 m è una quota possibile");
   eq([pc.ordineDaControllare(null), pc.ordineDaControllare([])], [null, null], "senza punti, niente");
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(vis.includes("const _ordine=ordineDaControllare(p.pos); if(_ordine) passoFile=null;") && vis.includes("_ordine ? null : passoAParole(p.passo, p.passoCome), _ordine);") && vis.includes(`+(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
+  ok(vis.includes("const _ordine=ordineDaControllare(p.pos, { conNomi: !!p.conNomi }), _colonneIgnote=!!_ordine && !p.conNomi; if(_colonneIgnote) passoFile=null;") && vis.includes("_colonneIgnote ? null : passoAParole(p.passo, p.passoCome), _ordine);") && vis.includes(`+(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
     "il visore la mostra nel riepilogo di una nuvola, con la riga «Colonne» — e allora NON la precisione di colonne lette male");
+  // ⏱️ 19/12 sera — con gli assi NOMINATI l'ordine non è in dubbio: una Z da milioni è un file con l'alto su un altro asse
+  const yUp = "ply\nformat ascii 1.0\nelement vertex 2\nproperty float x\nproperty float y\nproperty float z\nend_header\n500070 309 -4500050\n500075 308 -4500030\n";
+  const pY = pc.parsePLY(new TextEncoder().encode(yUp).buffer);
+  eq([pY.conNomi, pc.parseXYZ("X Y Z\n1 2 3").conNomi, pc.parseXYZ("1 2 3").conNomi], [true, true, false], "i lettori dicono se le colonne hanno un nome: PLY sì, testo con X/Y/Z sì, testo nudo no");
+  const fY = pc.ordineDaControllare(pY.pos, { conNomi: true });
+  ok(/^la coordinata Z vale circa 4\.500\.0[0-9]0 m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto/.test(fY) && /riesportalo con Z in alto/.test(fY) && !/Nord|PNEZD|Punto/.test(fY),
+    "con gli assi nominati la frase parla dell'asse in alto, non dell'ordine del topografo — " + fY);
+  eq(pc.ordineDaControllare(pY.pos), pc.ordineDaControllare(pY.pos, { conNomi: false }), "senza l'opzione resta la frase di prima");
+  ok(/^la terza colonna/.test(pc.ordineDaControllare(pY.pos)), "e senza nomi la frase resta quella sulle colonne");
 });
 
 test("⛔ 19/12 — CloudCompare e le superfici: l'OBJ a dodici decimali non dice niente, il PLY in testo sì (10 m)", () => {

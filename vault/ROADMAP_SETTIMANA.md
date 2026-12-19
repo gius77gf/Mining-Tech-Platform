@@ -5203,6 +5203,23 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — una Z da milioni in un file CON i nomi degli assi è l'alto sbagliato, non l'ordine del topografo** *(19/12)*
+  La superficie in PLY testo di CloudCompare (una parete con l'alto su Y, Z ≈ −5 milioni) faceva scattare la riga
+  «Colonne» col rimedio del PNEZD — «Punto, Nord, Est, Quota» — e zittiva la «Precisione». Ma un PLY i nomi degli assi li
+  scrive: lì l'ordine non è in dubbio. Ora i lettori dicono se le colonne hanno un nome (`conNomi`: PLY e LAS sempre, il
+  testo quando ha la riga X/Y/Z o Est/Nord/Quota), e con i nomi la frase è «la coordinata Z vale circa … m: non è una
+  quota. Il file tiene l'alto su un altro asse (Y in alto, come i modelli 3D): riesportalo con Z in alto», e la precisione
+  resta, perché è di un asse vero del file. Senza nomi tutto come prima. `genesi-visore-precisione` 8 → **9** asserzioni
+  (la sezione della superficie, con un'iniezione nuova su `conNomi`); run-pointcloud 74/0 (asserzioni nuove in una prova
+  esistente).
+- [x] **Genesi — il passo del file si dice sopra i 10 cm, non sopra 1 cm; e la soglia sta in un posto solo** *(19/12)*
+  Il giro 52 (su dfc4300a) ha trovato un KO vero in `genesi-visore-ritaglio`: una griglia di prova scritta con numeri
+  corti («9.5», «0.2») riceveva «il rilievo d'origine distingue solo passi di 10 cm». Vero alla lettera, e **rumore**: un
+  rilievo da drone non è più preciso di qualche centimetro, e un file di valori tondi non è un file troncato. La soglia
+  passa a **più di 10 cm** — sui campioni scritti da altri programmi le due soglie danno lo stesso elenco (misurato: i
+  quattro file da 10 m). E nel farlo: la soglia era scritta **tre volte** (`passoMassimo`, `testoRitaglio`,
+  `rigaRilievoSalvato`), cioè la copia che questa casa vieta — ora la usano tutti da `passoMassimo`. Il banco del
+  ritaglio torna 9/0 con la sua controprova; `genesi-visore-precisione` 8/0 e `genesi-fronte-importato` 10/0 invariati.
 - [x] **Genesi — quanto sbaglia il volume da un file a sei cifre: misurato, e la scelta scritta (decisione 116)** *(19/12)*
   Su un cumulo a cono da ~7.240 m³ (40.000 punti) scritto con tutte le cifre e a sei cifre significative: con la cella
   da 0,5 m il volume esce **−96 %**, da 1 m −87 %, da 2 m −74 %, da 5 m −42 %, da 10 m −2 % (ma a 10 m la griglia stessa

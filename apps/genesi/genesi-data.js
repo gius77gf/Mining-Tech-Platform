@@ -51,7 +51,7 @@ import { gnum, gseg, gfix, gIn, gdata } from './genesi-formato.js';
    la sua riga, più in giù. */
 import { numIt, leggiCsv, csvCell, dataISOEsiste, conta, perCampo, plurale, timbroLocale, frasePersi, motivoDatiNonSalvati } from '../../shared/deepwork-id-client/dw-shell.js';
 import { scartoLivello } from '../../shared/dw-ponti.js';
-import { passoInMisura } from './pointcloud.js';
+import { passoInMisura, passoMassimo } from './pointcloud.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
    G3 — LA LEGGE DI SITO K/β DAI REFERTI DEL SISMOGRAFO
@@ -4380,7 +4380,7 @@ export function rigaRilievoSalvato(e, dataScritta){
      dice anche qui, come la riga del volume nel visore: una griglia più fine del file non aggiunge dettaglio. Senza
      `passoFile` (i rilievi salvati prima del 19/12, o un file fine) la riga è quella di sempre. */
   const c = o.calcolo || {}, pf = +c.passoFile, cella = +c.cella;
-  const grosso = Number.isFinite(pf) && pf > 0.01 && (!Number.isFinite(cella) || pf > cella);
+  const grosso = !!passoMassimo([pf]) && (!Number.isFinite(cella) || pf > cella);
   const volume = !vol.scritto ? '' : !vol.leggibile ? 'volume non leggibile'
     : 'volume ≈ ' + gnum(vol.valore, 1) + (vol.unita === 'u³' ? ' u³ (unità della nuvola, non m³)' : ' m³')
       + (grosso ? ' (il file distingue solo passi di ' + passoInMisura(pf) + ')' : '');

@@ -29,15 +29,20 @@ export function passoFloat32(v) {
   if (!(a > 0) || !Number.isFinite(a)) return 0;
   return Math.pow(2, Math.floor(Math.log2(a)) - 23);
 }
-/* il passo più grosso fra i tre assi, a parole — o null se è sotto il centimetro (lì non cambia niente di quello che il
-   visore misura). `passo` è [x, y, z] in metri, `come` dice perché: «testo» (cifre scritte), «float32» o «scala» (LAS). */
-/* il passo più grosso fra i tre assi e il suo asse ({ passo, asse }), o null se nessun asse supera il centimetro: è la
-   soglia sotto la quale il visore non dice niente, e la usano la riga del riquadro e quella del volume */
+/* il passo più grosso fra i tre assi, a parole — o null fino a 10 cm (`passoMassimo`). `passo` è [x, y, z] in metri, `come` dice perché: «testo» (cifre scritte), «float32» o «scala» (LAS). */
+/* il passo più grosso fra i tre assi e il suo asse ({ passo, asse }), o null se nessun asse supera i 10 cm: è la soglia
+   sotto la quale Genesi non dice niente, e la usano TUTTI — riquadro, volume, ritaglio esportato, Home (una soglia, un
+   posto: fino al 19/12 sera era scritta tre volte).
+   ⏱️ 19/12, sera — era 1 cm, ed era troppo bassa: il giro 52 l'ha presa in `genesi-visore-ritaglio`, dove una griglia di
+   prova scritta con numeri corti («9.5», «0.2») riceveva «il rilievo d'origine distingue solo passi di 10 cm». Vero alla
+   lettera, e rumore: un rilievo da drone non è più preciso di qualche centimetro, e un file di valori tondi non è un file
+   troncato. Sopra i 10 cm il difetto conta davvero (i 10 m di Open3D e CloudCompare, il mezzo metro dei GLB in UTM);
+   sui campioni scritti da altri programmi le due soglie danno lo stesso elenco (misurato). */
 export function passoMassimo(passo) {
   if (!Array.isArray(passo)) return null;
   let p = 0, asse = -1;
   passo.forEach((v, i) => { if (Number.isFinite(v) && v > p) { p = v; asse = i; } });
-  return p > 0.01 ? { passo: p, asse } : null;
+  return p > 0.1 ? { passo: p, asse } : null;
 }
 /* un passo in metri scritto per chi legge: «10 m», «0,5 m», «3,1 cm» */
 export function passoInMisura(p) {
@@ -74,7 +79,7 @@ export function passoDeiVertici(gruppo) {
    il numero del punto in X e l'EST in Z — e si apre senza un errore, come una parete alta mezzo milione di metri. Non si
    indovina l'ordine; si dice quando la terza colonna vale più di 10.000 m (nessuna quota sulla Terra ci arriva), con il
    valore tipico (la mediana di un campione) e il rimedio. `pos` è [x, y, z, …] come lo restituiscono i lettori. */
-export function ordineDaControllare(pos) {
+export function ordineDaControllare(pos, { conNomi = false } = {}) {
   if (!pos || pos.length < 3) return null;
   const n = Math.floor(pos.length / 3), passo = Math.max(1, Math.floor(n / 500)), zs = [];
   for (let i = 0; i < n; i += passo) { const z = pos[i * 3 + 2]; if (Number.isFinite(z)) zs.push(Math.abs(z)); }
@@ -82,6 +87,11 @@ export function ordineDaControllare(pos) {
   zs.sort((a, b) => a - b);
   const tipica = zs[Math.floor(zs.length / 2)];
   if (!(tipica > 10000)) return null;
+  /* ⏱️ 19/12, sera — con gli assi NOMINATI (un PLY, un testo con la riga X/Y/Z) l'ordine non è in dubbio: una Z da milioni
+     vuol dire che il file tiene l'alto su un altro asse (Y in alto, come i modelli 3D e il glTF). Trovato col PLY di
+     CloudCompare costruito da una parete Y-in-alto: la frase sul PNEZD lì non c'entrava. */
+  if (conNomi) return "la coordinata Z vale circa " + gnum(tipica, 0) + " m: non è una quota. Il file tiene l’alto su un altro asse "
+    + "(Y in alto, come i modelli 3D): riesportalo con Z in alto";
   return "la terza colonna vale circa " + gnum(tipica, 0) + " m: non è una quota. Se il file è nell’ordine punto, nord, est, quota "
     + "(il PNEZD dei programmi di topografia), aggiungigli in cima la riga dei nomi — Punto, Nord, Est, Quota — e Genesi lo legge giusto";
 }
@@ -236,9 +246,9 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
     for (let i = 0; i < total; i++) {
       if (i % step === 0) { dp.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); if (hasCol) dc.push(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]); }
     }
-    return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step, illeggibili, passo: _passoFinito(passo), passoCome: 'testo' };
+    return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step, illeggibili, passo: _passoFinito(passo), passoCome: 'testo', conNomi: !!mappa };
   }
-  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null, illeggibili, passo: _passoFinito(passo), passoCome: 'testo' };
+  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null, illeggibili, passo: _passoFinito(passo), passoCome: 'testo', conNomi: !!mappa };
 }
 
 // ---- Parser PLY (ascii + binary_little/big_endian) ----
@@ -374,7 +384,7 @@ export function parsePLY(buf, maxpts = MAXPTS) {
       if (ty === 'float' || ty === 'float32') { let m = 0; for (let i = k; i < pos.length; i += 3) { const a = Math.abs(pos[i]); if (a > m) m = a; } return passoFloat32(m); }
       return ty === 'double' || ty === 'float64' ? 0 : 1; });
   }
-  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili, facce, passo, passoCome };
+  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili, facce, passo, passoCome, conNomi: true };
 }
 
 // ---- Parser LAS (nuvola binaria): è il formato PREDEFINITO con cui ODM/WebODM
@@ -632,7 +642,7 @@ export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro 
      rilievo d'origine distingue solo passi di 10 m (un PLY o un OBJ di Open3D o CloudCompare in UTM) quei decimali
      sembrano misurati e non lo sono — e chi riapre il file altrove non ha modo di saperlo. Lo dice la nota (nel file una
      riga di commento romperebbe i lettori, vedi sotto). `passo` è il passo più grosso in metri (`passoMassimo`). */
-  if (n && Number.isFinite(passo) && passo > 0.01) nota = (nota ? nota + ' ' : '') + 'Il rilievo d’origine distingue solo passi di ' + passoInMisura(passo) + ': i tre decimali delle coordinate nel file non sono misurati.';
+  if (n && passoMassimo([passo])) nota = (nota ? nota + ' ' : '') + 'Il rilievo d’origine distingue solo passi di ' + passoInMisura(passo) + ': i tre decimali delle coordinate nel file non sono misurati.';
   /* ⛔ 18/12 — LA RIGA DEI NOMI IN CIMA. Il file usciva senza intestazione: Open3D e CloudCompare lo leggono lo stesso
      (provato: stessi punti e stessi colori con e senza), ma il lettore di testo di PDAL — quello che sta sotto a molti
      programmi di rilievo — «si aspetta una riga d'intestazione che dica le dimensioni» (documentazione di readers.text,
