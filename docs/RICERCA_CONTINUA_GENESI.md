@@ -7329,3 +7329,29 @@ letta come [seconda mano] e non [letto].* **Delta (chi ha il codice):** la marca
 che cosa fa il doppio clic con «6.4» in un Excel italiano: la misura con LibreOffice in italiano resta il solo dato, e
 la prova di due minuti del fondatore resta la sola risposta su Excel.
 
+
+## Quante cifre scrivono i programmi che producono i rilievi (misurato il 19/12, non una ricerca)
+
+Misurato facendo scrivere la STESSA geometria in coordinate UTM (est ~500.000, nord ~4,5–5 milioni) ai programmi
+installabili qui, e rileggendo i file col lettore di Genesi. I campioni e i loro generatori stanno in
+`apps/deepwork-id/tests/campioni/` (`xyz-da-open3d`, `mesh-da-open3d`, `mesh-da-trimesh`, `ply-da-cloudcompare`); la prova
+che li rilegge è `node apps/deepwork-id/tests/run-pointcloud.mjs` (le prove «19/12 —»).
+
+| programma (versione) | formato | come scrive le coordinate | passo in UTM sul nord |
+|---|---|---|---|
+| Open3D 0.20 | PLY testo, OBJ | sei cifre significative («4.50005e+06») | **10 m** |
+| Open3D 0.20 | PLY binario | doppia precisione | nessuno |
+| Open3D 0.20 | XYZ, XYZRGB, XYZN, PTS | dieci decimali | nessuno |
+| Open3D 0.20 | GLB | posizioni a 32 bit, nei vertici | **0,5 m** |
+| CloudCompare 2.11.3 | PLY testo (nuvola e superficie) | sei cifre significative | **10 m** |
+| CloudCompare 2.11.3 | PLY binario | doppia precisione | nessuno |
+| CloudCompare 2.11.3 | OBJ | dodici decimali | nessuno |
+| trimesh 4.4.0 | OBJ | otto decimali | nessuno |
+| trimesh 4.4.0 | GLB, spostamento nel nodo | posizioni locali a 32 bit + traslazione in doppia nel JSON | nessuno |
+| trimesh 4.4.0 | GLB, vertici già in UTM | posizioni a 32 bit | **0,5 m** |
+| laspy (campioni del 05/12) | LAS | interi × scala 0,001 | 1 mm |
+
+Che cosa ne fa Genesi da oggi: lo **dichiara** (riga «Precisione» del visore, nota del volume, nota del ritaglio
+esportato, frase del «Fronte 3D»); non lo ripara, perché quello che il file non ha non si inventa. Che cosa NON si sa:
+come scrivono i programmi a pagamento (Pix4D, Metashape, DJI Terra) — qui non ci sono, e la ricerca del 30/11 sui loro
+formati dice dove spostano l'origine (`offset.xyz`, `metadata.xml`), non con quante cifre scrivono.
