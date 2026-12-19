@@ -118,7 +118,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
 import { leggiNuvola } from './nuvola-lettore.js';
-import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO, facceSenzaVerticeAParole, passoAParole, passoDeiVertici } from './pointcloud.js';
+import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO, facceSenzaVerticeAParole, passoAParole, passoDeiVertici, passoMassimo, passoInMisura } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -144,6 +144,7 @@ const grid = new THREE.GridHelper(200, 20, 0x5a4a20, 0x2a2410); grid.rotation.x 
 
 let obj=null;               // Points o Group(mesh) corrente
 let mats=[];                // materiali su cui applicare il clipping
+let passoFile=null;           // 19/12 — il passo più grosso del file aperto, in metri (`passoMassimo`), o null
 let bounds=null;            // {min:{x,y,z}, max:{x,y,z}} della geometria CENTRATA
 let offset={x:0,y:0,z:0};   // baricentro tolto (per riesportare in coordinate reali)
 let campione={step:1,total:null,coloreDelFile:false};   // che cosa si vede del file: per dirlo nel ritaglio esportato
@@ -351,6 +352,8 @@ function placeCloud(p, fname){
   obj=new THREE.Points(geo, mat); mats=[mat]; scene.add(obj);
   campione={step:p.step||1, total:p.total||p.count, coloreDelFile:!!p.col};
   /* 18/12 — un PLY con le facce è una superficie di cui qui si vedono solo i vertici: lo si dice (`facce` lo conta il lettore) */
+  /* prima di `afterPlace`: è lui che calcola il primo volume, e la riga del volume legge `passoFile` */
+  { const pm=passoMassimo(p.passo); passoFile=pm?pm.passo:null; }
   afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha', undefined, passoAParole(p.passo, p.passoCome));
 }
 
@@ -388,7 +391,9 @@ function placeMesh(group, fname, off, scarti){
   /* 19/12 — il passo del file (vedi `afterPlace`): i vertici che il loader tiene in precisione singola, PRIMA dei nodi.
      Un GLB con lo spostamento nel nodo resta fine; uno coi vertici già in UTM no (`passoDeiVertici`). L'OBJ arriva già
      spostato in doppia precisione: per lui conta il passo delle CIFRE scritte, che porta `preShiftOBJ`. */
-  const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(passoDeiVertici(group), 'float32');
+  const _pv=passoDeiVertici(group), _pmT=scarti && scarti.passo ? passoMassimo(scarti.passo) : null, _pmV=passoMassimo(_pv);
+  const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(_pv, 'float32');
+  passoFile=_pmT ? _pmT.passo : _pmV ? _pmV.passo : null;
   mats=[]; let nv=0;
   group.traverse(o=>{ if(o.isMesh){ const m=new THREE.MeshStandardMaterial({ color:0xffb04a, roughness:.95, metalness:0, flatShading:true, side:THREE.DoubleSide, clippingPlanes:planes, clipIntersection:false }); o.material=m; mats.push(m); if(o.geometry&&o.geometry.attributes.position) nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3; } });
   obj=group; scene.add(group);
@@ -555,6 +560,10 @@ function updateCrop(veloce){
         +(_auto?'':' scelta')
         +(Number.isFinite(v.zBase)?', quota di base '+(v.zBase+offset.z).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true})+(_georef?' m':' u'):'')
         +' — stima)</span>'
+        /* ⛔ 19/12 — UNA GRIGLIA PIÙ FINE DEL FILE NON AGGIUNGE DETTAGLIO. Se il file distingue solo passi di 10 m (un PLY
+           o un OBJ di Open3D in UTM) o di mezzo metro (vertici a 32 bit), una cella da 0,25 m misura i gradini del file,
+           non la roccia: il volume esce con tutte le sue cifre e nessuno lo saprebbe. Il passo va anche nel record. */
+        +(passoFile && passoFile > _cella ? ' · <b style="color:#ff9a70">il file distingue solo passi di '+passoInMisura(passoFile)+': la griglia da '+gfix(_cella,2)+(_georef?' m':' u')+' non aggiunge dettaglio</b>' : '')
         /* ⛔ UNA CELLA PIÙ FINE DELLA SPAZIATURA DEI PUNTI FA CROLLARE IL
            VOLUME, in silenzio. Il metodo somma solo le celle che CONTENGONO
            punti: se la griglia è più fitta della nuvola, gran parte delle celle
@@ -621,6 +630,7 @@ function updateCrop(veloce){
             areaCoperta: v.areaCelle,
             celle: v.celle,
             georeferenziato: _georef,
+            passoFile: passoFile,      // 19/12 — quanto finemente il FILE scrive le coordinate (m), o null sotto il centimetro
             ritaglio: { x0: _q(c.x0, offset.x), x1: _q(c.x1, offset.x),
                         y0: _q(c.y0, offset.y), y1: _q(c.y1, offset.y),
                         z0: _q(c.z0, offset.z), z1: _q(c.z1, offset.z) },

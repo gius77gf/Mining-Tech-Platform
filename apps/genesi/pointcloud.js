@@ -31,14 +31,25 @@ export function passoFloat32(v) {
 }
 /* il passo più grosso fra i tre assi, a parole — o null se è sotto il centimetro (lì non cambia niente di quello che il
    visore misura). `passo` è [x, y, z] in metri, `come` dice perché: «testo» (cifre scritte), «float32» o «scala» (LAS). */
-export function passoAParole(passo, come) {
+/* il passo più grosso fra i tre assi e il suo asse ({ passo, asse }), o null se nessun asse supera il centimetro: è la
+   soglia sotto la quale il visore non dice niente, e la usano la riga del riquadro e quella del volume */
+export function passoMassimo(passo) {
   if (!Array.isArray(passo)) return null;
   let p = 0, asse = -1;
   passo.forEach((v, i) => { if (Number.isFinite(v) && v > p) { p = v; asse = i; } });
-  if (!(p > 0.01)) return null;
-  const quanto = p >= 1 ? p.toLocaleString("it-IT", { maximumFractionDigits: 0, useGrouping: true }) + " m"
+  return p > 0.01 ? { passo: p, asse } : null;
+}
+/* un passo in metri scritto per chi legge: «10 m», «0,5 m», «3,1 cm» */
+export function passoInMisura(p) {
+  if (!Number.isFinite(p) || !(p > 0)) return null;
+  return p >= 1 ? p.toLocaleString("it-IT", { maximumFractionDigits: 0, useGrouping: true }) + " m"
     : p >= 0.1 ? p.toLocaleString("it-IT", { maximumFractionDigits: 2, useGrouping: false }) + " m"
     : (p * 100).toLocaleString("it-IT", { maximumFractionDigits: 1, useGrouping: false }) + " cm";
+}
+export function passoAParole(passo, come) {
+  const pm = passoMassimo(passo);
+  if (!pm) return null;
+  const p = pm.passo, asse = pm.asse, quanto = passoInMisura(p);
   const perche = come === "float32" ? "le coordinate sono in precisione singola (32 bit), e a quella distanza dall’origine non si scende sotto quel passo"
     : come === "scala" ? "il file arrotonda le coordinate alla sua scala"
     : "le coordinate sono scritte con poche cifre";

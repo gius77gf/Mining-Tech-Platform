@@ -961,7 +961,7 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
-  ok(vis.includes("|| passoAParole(passoDeiVertici(group), 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
+  ok(vis.includes("const _pv=passoDeiVertici(group)") && vis.includes("|| passoAParole(_pv, 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
 });
@@ -975,7 +975,7 @@ test("⛔ 19/12 — il passo dell'OBJ: Open3D lo scrive a sei cifre, e in UTM so
   const t = pc.preShiftOBJ(readFileSync(join(HERE, "campioni", "mesh-da-trimesh", "fronte.obj"), "utf8"));
   eq(pc.passoAParole(t.passo, t.passoCome), null, "trimesh scrive otto decimali: nessuna riga");
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(vis.includes("const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(passoDeiVertici(group)"),
+  ok(vis.includes("const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(_pv, 'float32');"),
     "il visore, per l'OBJ, prende il passo delle cifre scritte prima di quello a 32 bit");
 });
 
@@ -994,6 +994,20 @@ test("⛔ 19/12 — il passo dei vertici di un modello caricato, e il «Fronte 3
     && gen.includes("+ (_passoTxt ? ' — ⚠️ '+_passoTxt : '');") && gen.includes("+ _notaScarti, _passoTxt ? 'warn' : undefined);")
     && gen.includes("passo:s.passo, passoCome:s.passoCome }; }"),
     "il «Fronte 3D» calcola il passo come il visore, lo appende alla frase dell'importazione e la dice col tono d'avviso");
+});
+
+test("⛔ 19/12 — una griglia più fine del file non aggiunge dettaglio: il volume lo dice, e il record lo porta", () => {
+  eq(pc.passoMassimo([1, 10, 0.001]), { passo: 10, asse: 1 }, "il passo più grosso e il suo asse");
+  eq(pc.passoMassimo([0.01, 0.005, 0]), null, "fino al centimetro compreso: niente");
+  eq(pc.passoMassimo(null), null, "senza passo: niente");
+  eq([pc.passoInMisura(10), pc.passoInMisura(0.5), pc.passoInMisura(0.03125), pc.passoInMisura(1500), pc.passoInMisura(0), pc.passoInMisura(NaN)],
+    ["10 m", "0,5 m", "3,1 cm", "1.500 m", null, null], "in metri sopra il decimetro, in centimetri sotto; zero e NaN non si scrivono");
+  const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(vis.includes("{ const pm=passoMassimo(p.passo); passoFile=pm?pm.passo:null; }") && vis.includes("passoFile=_pmT ? _pmT.passo : _pmV ? _pmV.passo : null;"),
+    "il visore tiene il passo del file aperto, per la nuvola e per il modello (prima le cifre dell'OBJ, poi i 32 bit)");
+  ok(vis.includes("+(passoFile && passoFile > _cella ? ' · <b style=\"color:#ff9a70\">il file distingue solo passi di '+passoInMisura(passoFile)+': la griglia da '"),
+    "la riga del volume dice quando la griglia è più fine del file");
+  ok(/georeferenziato: _georef,\n\s*passoFile: passoFile,/.test(vis), "e il record del rilievo porta il passo accanto a cella e quota di base");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
