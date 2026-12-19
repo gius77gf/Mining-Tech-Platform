@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — quanto vale la strada (c) della decisione 118: i modelli addestrati sui grani, nel mondo** *(19/12)*
+  Ricerca (solo il mondo, 53 righe [letto]) in `research_notes/Modelli addestrati per contornare i grani/note.md`: il
+  modello di ImageGrains (Cellpose-SAM) sulle stesse foto ritrova il 93% dei grani, ma pesa 1,2 GB e vuole una GPU; i
+  modelli da browser (MobileSAM, SlimSAM) non sono mai stati misurati sui sassi. Riletti da chi ha il codice: peso e
+  licenza alla lettera, la tabella da un riassunto (marcata seconda mano). Aggiunto alla decisione 118 e a RICERCA.
+  Una seconda ricerca, sul diametro minimo per famiglia di esplosivo, è stata fermata dai filtri di sicurezza della
+  piattaforma: non rifatta per altre vie, il candidato resta non preso.
 - [x] **Genesi — i documenti sul Tocco dicono il numero giusto** *(19/12)*
   La voce P2.1 di `docs/GENESI_ROADMAP_COMPETITOR.md` diceva ancora «manca una prova su foto VERA»: aggiornata coi
   numeri del 19/12 (2% al primo tocco, 9% nel caso migliore, x50 −20%, i due difetti corretti). E il titolo della

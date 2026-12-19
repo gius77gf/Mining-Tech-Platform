@@ -7530,3 +7530,14 @@ tutte quelle che «Più largo»/«Più stretto» sanno dare (4,7 … 80), il Toc
 (22% di quelli ≥ 2000 px), spesso dopo 3–5 pressioni. È un limite superiore, perché in cava il contorno a mano non c'è:
 aggiustare sposta il numero e non la conclusione. La misura è il blocco «CASO MIGLIORE» di
 `tests/misura-tocco-foto-vere.mjs`, che legge la scala da `_FOTO_TOL` della pagina invece di ricopiarla.
+
+⏱️ *19/12, i modelli addestrati (ricerca, solo il mondo; note in `research_notes/Modelli addestrati per contornare i
+grani/note.md`).* ImageGrains 2.0 (Mair e altri, *Earth Surf. Dynam.* 14, 527–551, 2026) segmenta queste stesse foto
+con un Cellpose-SAM riaddestrato (codificatore SAM ViT-L): AP a IoU 0,5 = 0,72 e media 0,5–0,9 = 0,55, contro 0,44/0,31
+di SAM ViT-H senza addestramento e 0,33/0,26 di segmenteverygrain di serie; 93% dei grani ritrovati, curve uguali al
+vero nell'88% (asse a) e 82% (asse b) dei casi [seconda mano: riletti da chi ha il codice su un riassunto dell'XML
+dell'articolo, non parola per parola]. I pesi: `IG2_full_set_cp_SAM`, **1,2 GB**, CC BY 4.0 (Zenodo 15309323)
+[letto, rilettura di chi ha il codice]. ⚠️ Il loro AP è TP/(TP+FN+FP) a una soglia: non è la nostra quota di grani
+con IoU ≥ 0,8, e a 0,8 il valore non è pubblicato. **Delta (chi ha il codice):** il conto nostro e il loro non si
+confrontano alla cifra; si confrontano gli ordini di grandezza (2–9% contro ~50–70%), e il modello che li fa non sta
+in un telefono. Decisione 118, strada (c).
