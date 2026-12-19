@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il ritaglio esportato da un file con gli assi sbagliati lo dice nella sua nota** *(19/12)*
+  «Esporta ritaglio» di una parete coricata scriveva `512346.000 312.500 -5012350.000` sotto l'intestazione «X Y Z»,
+  cioè una colonna Z che è il nord, e la nota parlava solo del passo. Ora `testoRitaglio` riceve gli assi in dubbio dal
+  visore e la nota aggiunge «Gli assi del file d'origine non sono quelli di un rilievo (riga «Assi» del visore): nelle
+  colonne X Y Z non ci sono est, nord e quota» (o «Colonne» per i file senza nomi). Provato nel browser sulla parete
+  di CloudCompare (e il binario, sano, senza nota). run-pointcloud 74/0 con asserzioni nuove, controprova in copia; la
+  riga del banco `genesi-visore-precisione` va aggiunta quando il giro 54 l'ha passato (script pronto).
 - [x] **Genesi — il volume di un rilievo con gli assi sbagliati dice che non è il volume del cumulo** *(19/12)*
   Sulla parete coricata il visore calcolava lo stesso «volume ≈ 88 m³» con una «quota di base −5.012.350 m», e lo
   salvava nella Home come un volume qualunque. Ora, quando il riquadro ha la riga «Assi» (modello coricato) o «Colonne»

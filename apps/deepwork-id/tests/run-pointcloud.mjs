@@ -1036,7 +1036,13 @@ test("⛔ 19/12 — il ritaglio esportato da un rilievo a passi grossi lo dice n
   eq([pc.testoRitaglio(pos, null, { offset: off, passo: 0.01 }).nota, pc.testoRitaglio(pos, null, { offset: off, passo: 0.1 }).nota], ["", ""], "fino a 10 cm compresi: niente (la stessa soglia di passoMassimo)");
   const due = pc.testoRitaglio(pos, null, { offset: off, step: 4, total: 8, passo: 0.5 });
   ok(/^Nel file ci sono i 2 punti mostrati: 1 ogni 4[^]*Il rilievo d’origine distingue solo passi di 0,5 m/.test(due.nota), "con il campionamento: le due note, una dopo l'altra — " + due.nota);
-  ok(readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8").includes("testoRitaglio(pos, col, { passo:passoFile, offset,"), "e il visore passa il passo del file aperto");
+  ok(readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8").includes("testoRitaglio(pos, col, { passo:passoFile, assi:assiInDubbio, offset,"), "e il visore passa il passo del file aperto");
+  // ⏱️ 19/12 mattina — e gli assi in dubbio: la nota lo dice, nel nome della riga che l'ha detto
+  const pA = [1, 2, 3, 4, 5, 6];
+  eq([pc.testoRitaglio(pA, null, { assi: "la coordinata Z vale circa 5.012.350 m: non è una quota" }).nota, pc.testoRitaglio(pA, null, { assi: "la terza colonna vale circa 500.075 m" }).nota, pc.testoRitaglio(pA, null, {}).nota, pc.testoRitaglio([], null, { assi: "la coordinata Z" }).nota],
+    ["Gli assi del file d’origine non sono quelli di un rilievo (riga «Assi» del visore): nelle colonne X Y Z non ci sono est, nord e quota.", "Gli assi del file d’origine non sono quelli di un rilievo (riga «Colonne» del visore): nelle colonne X Y Z non ci sono est, nord e quota.", "", ""],
+    "il ritaglio di un file con gli assi in dubbio lo dice nella nota (modello coricato, colonne senza nomi); senza, o senza punti, niente");
+  ok(/Il rilievo d’origine distingue solo passi di 10 m[^]*Gli assi del file d’origine/.test(pc.testoRitaglio(pA, null, { passo: 10, assi: "la coordinata Z" }).nota), "e con il passo grosso le due note stanno insieme, il passo prima");
 });
 
 test("⛔ 19/12 — una virgola seguita da uno spazio separa: «500070.748, 4500050.634» non è più mille volte tanto", () => {

@@ -731,6 +731,13 @@ impressione a chi guarda, e aveva la scheda più povera.*
   volume, al ritaglio esportato, al «Fronte 3D» e nella Home. E legge giusto i file
   di punti del topografo (numero, nord, est, quota): prima prendeva il numero del
   punto per una coordinata, senza dirlo.
+  E dice quando un modello **si vede sdraiato**: alcuni programmi tengono l'alto su
+  un asse diverso da quello che Genesi si aspetta, e una parete alta 11 metri appariva
+  come un piazzale alto 2, senza una parola. Quando le coordinate sono UTM i numeri
+  lo rivelano (una «quota» di cinque milioni di metri), e ora il visore e il «Fronte
+  3D» lo scrivono — e il volume di un modello così non viene più presentato come il
+  volume del cumulo. Come leggere l'asse una volta per tutte è una scelta tua
+  (punto 86 di `DECISIONI_WEEKEND.md`).
 - **Riconciliazione previsto contro reale**: il consuntivo di carico che torna
   da Campo si mette accanto al previsto. È uno dei sei ponti, e con quello delle
   vibrazioni da Sentinella è il motivo per cui il modello migliora invece di

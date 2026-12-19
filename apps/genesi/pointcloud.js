@@ -627,7 +627,7 @@ export function volumeCumulo(pos, cellM = 0.5) {
    Qui si compone il testo: coordinate reali (l'offset rimesso, tre decimali), il colore 0…255 SOLO se veniva dal file
    (non la scala per quota, che è un disegno), i vertici di una superficie una volta sola, e una nota che dice che cosa
    c'è — da mostrare accanto al bottone, perché nel file una riga di commento non la leggono tutti i programmi. */
-export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro = () => true, step = 1, total = null, superficie = false, passo = null } = {}) {
+export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro = () => true, step = 1, total = null, superficie = false, passo = null, assi = null } = {}) {
   const righe = [], viste = superficie ? new Set() : null;
   for (let i = 0; i + 2 < pos.length; i += 3) {
     const x = pos[i], y = pos[i + 1], z = pos[i + 2];
@@ -648,6 +648,11 @@ export function testoRitaglio(pos, col, { offset = { x: 0, y: 0, z: 0 }, dentro 
      sembrano misurati e non lo sono — e chi riapre il file altrove non ha modo di saperlo. Lo dice la nota (nel file una
      riga di commento romperebbe i lettori, vedi sotto). `passo` è il passo più grosso in metri (`passoMassimo`). */
   if (n && passoMassimo([passo])) nota = (nota ? nota + ' ' : '') + 'Il rilievo d’origine distingue solo passi di ' + passoInMisura(passo) + ': i tre decimali delle coordinate nel file non sono misurati.';
+  /* ⛔ 19/12 — E GLI ASSI. Se il visore ha detto che gli assi del file d'origine non sono quelli di un rilievo (la riga
+     «Assi»: un modello coricato; «Colonne»: le colonne lette nell'ordine sbagliato), il file del ritaglio porta le stesse
+     colonne: X Y Z che non sono est, nord e quota. `assi` è la frase di `ordineDaControllare`, o null. */
+  if (n && assi) nota = (nota ? nota + ' ' : '') + 'Gli assi del file d’origine non sono quelli di un rilievo (riga «'
+    + (/^la terza colonna/.test(String(assi)) ? 'Colonne' : 'Assi') + '» del visore): nelle colonne X Y Z non ci sono est, nord e quota.';
   /* ⛔ 18/12 — LA RIGA DEI NOMI IN CIMA. Il file usciva senza intestazione: Open3D e CloudCompare lo leggono lo stesso
      (provato: stessi punti e stessi colori con e senza), ma il lettore di testo di PDAL — quello che sta sotto a molti
      programmi di rilievo — «si aspetta una riga d'intestazione che dica le dimensioni» (documentazione di readers.text,
