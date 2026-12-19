@@ -1251,7 +1251,7 @@ momento.
 | **83** | Genesi: la terza fila. Il manuale di Konya (FHWA, letto) dice che dalla terza fila in poi la roccia davanti aggiunge resistenza e confinamento, e per questo consiglia una spalla più corta (0,9 volte) per le file dalla terza in poi; nella simulazione la terza fila parte veloce come la prima (04/12) | da decidere: rallentare la terza fila in proporzione (0,9), oppure solo un avviso nella scheda, oppure lasciare com'è (vedi la sezione 83) |
 | **84** | Genesi: una domanda sul mestiere. A fine volata la simulazione lascia il cumulo con altezza zero al piede della parete nuova, e sale verso il davanti (misurato il 04/12); le fonti cercate non danno misure di com'è il cumulo lì. In cava, il cumulo è appoggiato alla parete o resta una striscia di piazzale scoperto? | da rispondere: «appoggiato», «striscia scoperta» o «dipende» (vedi la sezione 84) |
 | **85** | Genesi: l'indice di uniformità della pezzatura (quanto sono simili fra loro i blocchi). Confrontato il 04/12 con una fonte aperta letta: manca il fattore di maglia (1,1 nell'esempio della fonte), la formula mescola l'edizione 1987 con un pezzo di quella 2005, e il limite basso è 0,7 dove la fonte dice 0,6. Effetto sulla volata d'esempio: x80 da 46 a 44 cm, x20 da 14 a 15 cm | da decidere: aggiungere il fattore di maglia, scegliere un'edizione sola, allineare il limite (vedi la sezione 85) |
-| **86** | Genesi: il «Fronte 3D» importato da un rilievo con Z in alto. L'OBJ non dice quale asse è verticale; Genesi prende sempre Y, quindi una parete esportata con Z in alto (frequente in fotogrammetria) esce coricata e con le quote portate al limite. Dal 05/12 la frase lo dice; resta da scegliere come leggerlo bene | da decidere: indovinare l'asse dalla forma del modello, chiederlo all'utente all'import, o lasciare l'avviso (vedi la sezione 86) |
+| **86** | Genesi: il «Fronte 3D» importato da un rilievo con Z in alto. L'OBJ non dice quale asse è verticale; Genesi prende sempre Y, quindi una parete esportata con Z in alto (frequente in fotogrammetria) esce coricata e con le quote portate al limite. Dal 05/12 la frase lo dice; resta da scegliere come leggerlo bene. *19/12: i due caricatori hanno ancora regole opposte, e in UTM i valori bastano a decidere — vedi l'aggiunta del 19/12 nella sezione 86* | da decidere: indovinare l'asse dalla forma del modello, chiederlo all'utente all'import, o lasciare l'avviso (vedi la sezione 86) |
 | **87** | Genesi: nel disegno per il CAD (DXF) accanto a ogni foro c'è il suo NOME (per i fori disegnati in Genesi la sigla «f1-1», per quelli importati il nome del file), mentre la pianta, la tabella dei fori e il piano di carico lo chiamano col NUMERO dell'ordine di sparo («1», «2»…). Chi apre il DXF accanto al foglio stampato non ritrova i fori per numero (06/12) | da decidere: scrivere il numero, il numero col nome accanto («1 · f1-1»), o lasciare il nome (vedi la sezione 87) |
 | **88** | Genesi: i testi del catalogo esplosivi (finestra «Approfondimento») — e, aggiunto il 17/12, la roccia con cui parte ogni progetto nuovo («Calcare (medio)») — sono scritti attorno a un «progetto-tipo»: «fori asciutti Ø89 mm in calcare», «adatto al progetto-tipo Ø89 bagnato», «riferimento per il calcare bagnato». Se quel progetto-tipo viene dai dati di riferimento del fondatore, per la regola ferrea non deve comparire (06/12) | da confermare: se viene da lì li riscrivo generici (per diametro e condizione d'acqua, senza un progetto-tipo); se no restano (vedi la sezione 88) |
 | **89** | Genesi: la PPV prevista si giudica sul numero pieno a schermo e su quello arrotondato a un decimale nel foglio stampato, nel CSV della scheda e nel riquadro per Sentinella. Su una PPV di 14,99 con soglia 15 lo schermo dice «sotto soglia ma vicino», il foglio «SUPERA — riduci la MIC». È un verdetto di sicurezza: le soglie non cambiano, ma va scelto su quale numero si giudica (06/12) | da scegliere: tutti sul numero pieno (consigliato), e dove l'arrotondato pareggia la soglia si scrivono due decimali («14,99 · limite 15,0»); oppure tutti sul numero mostrato, «pari alla soglia è superamento» anche a schermo (vedi la sezione 89) |
@@ -5202,6 +5202,22 @@ Le strade A e B si possono unire: indovinare, e chiedere conferma solo quando la
   («42,0 L × 2,0 H × 11,5 P»); ora lo gira, e lo prova `genesi-visore-las.mjs`.
 - Per l'**OBJ** la scelta resta questa decisione. Qualunque strada si prenda, conviene che i due caricatori la
   prendano **insieme**.
+
+**Aggiunta del 19/12: in coordinate georeferenziate i valori lo dicono, e gli altri programmi chiedono.**
+- Riaprendo nel visore i modelli di prova scritti da altri programmi, **tre** si vedevano ancora sdraiati senza una
+  parola: l'OBJ di CloudCompare e quello di trimesh con Y in alto (il visore legge l'OBJ con Z), e il **glTF di Open3D**,
+  che scrive Z in alto **contro** la specifica (riletta alla fonte: «glTF defines +Y as up»). Quindi anche per il glTF
+  l'ambiguità c'è — non nel formato, nei programmi che lo scrivono.
+- Quando le coordinate sono georeferenziate la risposta sta nei **numeri**: la «quota» del baricentro vale cinque
+  milioni di metri, cioè è il nord. Da oggi il visore lo **dice** (riga «Assi» del riquadro, col rimedio nel verso del
+  formato); in coordinate locali i numeri non lo dicono. Non cambia la regola: la regola resta questa decisione.
+- Gli altri programmi (ricerca del 19/12 in `docs/RICERCA_CONTINUA_GENESI.md`): Autodesk ReCap fa scegliere «Up Axis»
+  (letto); Blender e Global Mapper hanno un'opzione all'apertura (di seconda mano). Nessuno, fra quelli cercati,
+  dichiara di indovinare l'asse da solo.
+- Quindi una **strada D**, che unisce A e B: quando le coordinate sono georeferenziate decidono i valori (la quota sta
+  dove i numeri sono da quota), negli altri casi si chiede, con la regola scelta come valore proposto e ricordato — e i
+  due caricatori la prendono insieme. **Che cosa farei io:** la D, perché il caso più frequente in cava (il rilievo del
+  drone, in UTM) non chiede niente, e il caso dubbio lo chiede invece di indovinare.
 
 ## 87. Genesi: come si chiama un foro nel disegno per il CAD
 

@@ -793,7 +793,7 @@ test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui 
      di tutte le righe teneva 341 MB, lo scorrimento 201 (e 2,5 s invece di 4,1) */
   ok(!/shifted\.split\(/.test(readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8")), "la passata che toglie le facce non spezza il file in un elenco di righe");
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, _tinta, scarti&&scarti\.facceSenzaVertice, _precisione\);/.test(pag)
+  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, _tinta, scarti&&scarti\.facceSenzaVertice, _precisione, _alto\);/.test(pag)
     && /lasciata fuori/.test(pag) && /tutte le facce del modello usano vertici senza tre coordinate/.test(pag),
     "e il visore lo dice nel riepilogo, o nell'errore se non resta nessuna faccia");
 });
@@ -961,7 +961,7 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/afterPlace\([^\n]*, undefined, _colonneIgnote \? null : passoAParole\(p\.passo, p\.passoCome\), _ordine\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
-  ok(vis.includes("const _pv=passoDeiVertici(group)") && vis.includes("|| passoAParole(_pv, 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
+  ok(vis.includes("const _pv=passoDeiVertici(group)") && vis.includes("|| passoAParole(_pv, 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione, _alto);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
 });
@@ -1070,7 +1070,7 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
   eq(pc.ordineDaControllare(pc.parseXYZ("1 2 8848\n3 4 8000").pos), null, "fino a 10.000 m è una quota possibile");
   eq([pc.ordineDaControllare(null), pc.ordineDaControllare([])], [null, null], "senza punti, niente");
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(vis.includes("const _ordine=ordineDaControllare(p.pos, { conNomi: !!p.conNomi }), _colonneIgnote=!!_ordine && !p.conNomi; if(_colonneIgnote) passoFile=null;") && vis.includes("_colonneIgnote ? null : passoAParole(p.passo, p.passoCome), _ordine);") && vis.includes(`+(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
+  ok(vis.includes("const _ordine=ordineDaControllare(p.pos, { conNomi: !!p.conNomi }), _colonneIgnote=!!_ordine && !p.conNomi; if(_colonneIgnote) passoFile=null;") && vis.includes("_colonneIgnote ? null : passoAParole(p.passo, p.passoCome), _ordine);") && vis.includes(`+(ordine?'<div class="row"><span>'+(/^la terza colonna/.test(ordine)?'Colonne':'Assi')+'</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
     "il visore la mostra nel riepilogo di una nuvola, con la riga «Colonne» — e allora NON la precisione di colonne lette male");
   // ⏱️ 19/12 sera — con gli assi NOMINATI l'ordine non è in dubbio: una Z da milioni è un file con l'alto su un altro asse
   const yUp = "ply\nformat ascii 1.0\nelement vertex 2\nproperty float x\nproperty float y\nproperty float z\nend_header\n500070 309 -4500050\n500075 308 -4500030\n";
@@ -1081,6 +1081,14 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
     "con gli assi nominati la frase parla dell'asse in alto, non dell'ordine del topografo — " + fY);
   eq(pc.ordineDaControllare(pY.pos), pc.ordineDaControllare(pY.pos, { conNomi: false }), "senza l'opzione resta la frase di prima");
   ok(/^la terza colonna/.test(pc.ordineDaControllare(pY.pos)), "e senza nomi la frase resta quella sulle colonne");
+  ok(/e qui si vede coricato: riesportalo con Z in alto$/.test(fY), "e dice che cosa si vede: il modello coricato");
+  // ⏱️ 19/12 mattina — un glTF ha la regola opposta (Y in alto per specifica): la frase lo dice nel suo verso
+  const fG = pc.ordineDaControllare([512345.678, 312.5, 5012345.678], { conNomi: true, gltf: true });
+  ok(/^la coordinata Y vale circa 5\.012\.346 m: non è una quota\. Il glTF tiene l’alto su Y \(lo vuole la sua specifica\) e questo file è scritto con Z in alto, quindi qui si vede coricato: riesportalo con Y in alto$/.test(fG),
+    "un glTF scritto con Z in alto: la frase nomina la Y e il rimedio nel verso del glTF — " + fG);
+  eq(pc.ordineDaControllare([512345.678, 5012345.678, 312.5], { conNomi: true, gltf: true }), null, "un glTF in UTM con la quota giusta: niente");
+  ok(/const _alto=ordineDaControllare\(\[offset\.x, offset\.y, offset\.z\], \{ conNomi:true, gltf:\/\\\.\(glb\|gltf\)\$\/i\.test\(fname\) \}\);\n  afterPlace\([^\n]*_precisione, _alto\);/.test(vis),
+    "il visore lo chiede anche ai MODELLI (OBJ e glTF), sul baricentro vero, e lo scrive nella riga «Assi»");
 });
 
 test("⛔ 19/12 — CloudCompare e le superfici: l'OBJ a dodici decimali non dice niente, il PLY in testo sì (10 m)", () => {

@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — un modello che si apre sdraiato nel visore adesso lo dice; e la regola dell'asse resta la decisione 86** *(19/12)*
+  Aprendo nel visore i modelli di prova scritti da altri programmi, **tre** si vedevano sdraiati senza una parola (la
+  parete da 11,5 m diventava un piazzale alto 2): l'OBJ di CloudCompare e quello di trimesh con l'alto su Y (il visore
+  legge l'OBJ con Z in alto) e il glTF di Open3D scritto con Z in alto contro la sua specifica (che vuole Y: riletta alla
+  fonte). In coordinate georeferenziate lo dicono i valori — la «quota» del baricentro vale cinque milioni di metri — e
+  ora la riga **«Assi»** del riquadro lo scrive col rimedio nel verso del formato; in coordinate locali non si può
+  sapere. E il difetto sotto è di prodotto: «Fronte 3D» legge l'OBJ con **Y** in alto, il visore con **Z**, cioè lo
+  stesso file è dritto in una schermata e sdraiato nell'altra → è la **decisione 86**, già scritta il 05/12 con la stessa scoperta — l'avevo riscritta come 117 e poi trovata, quindi la 117 non c'è e la 86 ha un'aggiunta del 19/12 (consigliata: l'asse lo decidono i valori
+  quando sono georeferenziati, se no lo si chiede). Ricerca sul mondo in `RICERCA_CONTINUA_GENESI.md` (ReCap ha «Up
+  Axis», nessuno indovina da solo). `genesi-visore-precisione` 9 → **12** asserzioni (la sezione dei modelli coricati e
+  dritti); run-pointcloud 74/0 con asserzioni nuove.
 - [x] **Genesi — una Z da milioni in un file CON i nomi degli assi è l'alto sbagliato, non l'ordine del topografo** *(19/12)*
   La superficie in PLY testo di CloudCompare (una parete con l'alto su Y, Z ≈ −5 milioni) faceva scattare la riga
   «Colonne» col rimedio del PNEZD — «Punto, Nord, Est, Quota» — e zittiva la «Precisione». Ma un PLY i nomi degli assi li

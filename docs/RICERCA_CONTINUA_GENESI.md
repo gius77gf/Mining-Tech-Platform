@@ -7368,3 +7368,55 @@ formati dice dove spostano l'origine (`offset.xyz`, `metadata.xml`), non con qua
 - RealityCapture: XYZ in notazione scientifica di serie [seconda mano, forum] — se a sei cifre, sarebbe il caso di
   Open3D: il lettore di Genesi lo dichiarerebbe (la notazione scientifica la sa già leggere);
 - non trovato: le cifre degli XYZ di Pix4D, Metashape, DJI Terra e se i loro PLY binari sono a 32 o 64 bit.
+
+## Quale asse sta in alto quando si apre un modello 3D (ricerca del 19/12, solo il mondo; delta di chi ha il codice in fondo)
+
+Legenda: [letto] = pagina aperta con WebFetch, passaggio letto. [seconda mano] = solo snippet di ricerca o forum. [dedotto] = inferenza mia. "non trovato" = cercato, non trovato con le parole indicate.
+
+Nota di metodo: molti domini (docs.blender.org, registry.khronos.org, pdal.io, asprs.org) hanno risposto 403 o 404 ai percorsi tentati. Dove possibile si è passati a mirror ufficiali (raw.githubusercontent.com). Le pagine ufficiali di Blender OBJ/PLY non sono state lette.
+
+## Tabella per programma
+
+| programma | riconosce da solo? | scelta all'import | ruota / avvisa / niente | fonte | marcatura |
+|---|---|---|---|---|---|
+| CloudCompare | non trovato (wiki principale non documenta l'asse per OBJ/PLY) | non trovato. Un utente in forum riporta un OBJ ruotato di 90 gradi su una macchina e non sull'altra; l'amministratore dice di non ricordare bug correlati | non trovato | https://www.cloudcompare.org/doc/wiki/index.php?title=Main_Page ; https://cloudcompare.org/forum/viewtopic.php?p=30694 | wiki: [letto] non trovato; forum: [seconda mano] |
+| MeshLab | non trovato | non trovato | non trovato | https://www.meshlab.net/ | [letto] pagina home, nessun dettaglio; manuale non aperto |
+| Potree / PotreeConverter | non trovato | non trovato nel README consultato dalla ricerca; nessuna opzione asse trovata | non trovato. Un workflow UCLA ruota la nuvola in CloudCompare prima di convertire | https://uclalibrary.atlassian.net/wiki/spaces/LITKB/pages/440107038/Point+Cloud+Workflow (solo snippet, non aperta) | [seconda mano] |
+| Autodesk ReCap | parziale: la scheda Scan Settings ha un'opzione Up Axis (con Flip Axis per i negativi); non è dichiarato se valga per OBJ/PLY importati | sì: Up Axis con scelta X, Y, Z, Flip Axis. Testo: "The Up Axis setting appoints the axis considered up." | non dichiarato. L'opzione è nelle impostazioni di progetto scansione, quindi avviso/rotazione per OBJ/PLY non verificati | https://help.autodesk.com/cloudhelp/ENU/Reality-Capture/files/Creating_Scan_Projects/scan_project_settings.html | [letto] per l'opzione; [dedotto] sul suo ambito |
+| Agisoft Metashape | non trovato | Export Model: "Local coordinates (m)" conserva scala e orientamento; pulsante "Load default" per lo shift | niente di automatico dichiarato. Forum: un utente vede una rotazione di 90 gradi in un altro programma con vista Metashape corretta | https://agisoft.freshdesk.com/support/solutions/articles/31000162477 | [letto] per le opzioni di export; forum [seconda mano] |
+| Pix4D | non trovato per OBJ | non trovato per OBJ. Esiste un'impostazione di orientamento del sistema di coordinate (Standard sinistrorso / Modified destrorso) in un thread comunitario | non trovato | https://community.pix4d.com/t/left-handed-coordinate-systems/7427 | [seconda mano] |
+| Blender (OBJ) | no: l'import usa sempre le opzioni Forward/Up | sì: Forward Axis e Up Axis. Default dallo snippet: Forward Y, Up Z. Per file Y-up: Forward -Z, Up Y | niente di automatico dichiarato: l'utente sceglie | https://docs.blender.org/manual/en/4.2/files/import_export/obj.html (403, non aperta) | [seconda mano] |
+| Blender (PLY) | non verificato | Forward/Up come per OBJ, da snippet | non verificato | https://docs.blender.org/manual/en/4.2/files/import_export/ply.html (403, non aperta) | [seconda mano] |
+| Blender (glTF) | non verificato | non verificato | non verificato | https://docs.blender.org/manual/en/3.5/addons/import_export/scene_gltf2.html (non aperta) | non verificato |
+| QGIS (vista 3D) | non cercato | non cercato | non cercato | nessuna fonte | non cercato |
+| Global Mapper | non confermato | snippet: opzione "Load Z-up model as Y-up" nelle pagine 3D Models; export "Export model as Y-up" nella pagina OBJ | snippet: "if the model axis is specified wrong, the model will load on its side" (carico di lato) | https://bluemarblegeo.com/knowledgebase/global-mapper/Formats/Wavefront_OBJ.htm | [seconda mano]; pagina aperta, ma senza le opzioni citate, quindi non confermate |
+| Maptek PointStudio / Deswik | non cercato | non cercato | non cercato | nessuna fonte | non cercato |
+
+Osservazione trasversale: Sequoia (Thinkbox) mostra un OBJ Y-up che carica di lato in una scena Y-up, con trasformazione "identity" nascosta. Lo sviluppatore conferma: "the OBJ import does not respect the Z/Y up switch", e apre un bug. [letto] https://forums.thinkboxsoftware.com/t/y-up-versus-z-up/11662
+
+## Specifiche dei formati
+
+- glTF 2.0: [letto] da https://raw.githubusercontent.com/KhronosGroup/glTF/refs/heads/main/specification/2.0/Specification.adoc, sezione 3.5 "Coordinate System and Units" (numero di sezione dedotto dalla numerazione). Testo: "glTF uses a right-handed coordinate system." "glTF defines +Y as up; the front side of a glTF asset faces +Z, and the left side faces +X." "The units for all linear distances are meters." Non sono parole normative RFC 2119. Nota: la pagina HTML ufficiale (registry.khronos.org) ha risposto 403, quindi il testo è dal sorgente AsciiDoc.
+- OBJ: nessuna convenzione d'asse nel formato. [seconda mano] da forum Thinkbox e Maxon: il formato non porta metadati di rotazione, quindi il programma ricevente decide. L'affermazione "OBJ non ha metadati d'asse" è quindi [seconda mano]. Lo standard originale non è stato letto.
+- PLY: non verificato. [dedotto] nessuna convenzione d'asse obbligatoria, come per OBJ. Le pagine Blender PLY non sono state aperte.
+- LAS: non verificato. Non trovato nel testo: il documento LAS 1.4 R15 (asprs.org) ha risposto 404 ai percorsi tentati. Snippet [seconda mano]: il formato memorizza X, Y, Z come interi con scala e offset; la specifica dice che supporta "any 3-dimensional x,y,z tuplet". Che Z sia l'elevazione non è stato confermato da fonte letta: [dedotto] dalla prassi lidar, da verificare nel R15.
+
+**Conclusioni della ricerca (agente, non verificate se non dove marcato [letto])**
+
+1. Nessuno dei programmi cercati dichiara in modo verificato un riconoscimento automatico dell'asse da metadati. Per OBJ e PLY il riconoscimento, se c'è, non è documentato nelle fonti lette.
+2. Le scelte esplicite all'import verificate sono: ReCap (Up Axis, per scansioni), Blender (Forward Axis / Up Axis, OBJ e PLY da snippet), Global Mapper ("Load Z-up model as Y-up", da snippet non confermato). Metashape offre solo esportazione con coordinate locali.
+3. Il caso più concreto è il comportamento di Sequoia: il formato non porta l'asse, e l'import può caricare il modello di lato anche con l'interruttore Y/Z. Vale la pena di trattare l'asse come un'ipotesi da confermare per ogni file, non come dato.
+4. glTF è l'unico formato con asse e unità dichiarati in modo letto: Y su, metri, destrorso, fronte +Z. Un programma che legge glTF non dovrebbe ruotare automaticamente.
+5. Mancano fonti primarie per: CloudCompare, MeshLab, Potree, Pix4D, QGIS, Maptek, Deswik, le pagine ufficiali Blender OBJ/PLY, e la specifica LAS R15. Per chiudere queste righe servono test diretti sui programmi o accesso alle pagine via altri percorsi.
+6. Il punto più utile per il nostro lavoro (come gestire un file non Z) è decidere noi l'asse di ingresso e dichiararlo, invece di affidarci all'euristica del programma. Questo è un giudizio [dedotto] da quanto sopra, non un fatto della ricerca.
+
+⏱️ *Riletto da chi ha il codice, 19/12:* la frase chiave della specifica glTF l'ho riaperta io sul sorgente
+(`raw.githubusercontent.com/KhronosGroup/glTF/main/specification/2.0/Specification.adoc`): «glTF defines +Y as up», «The
+units for all linear distances are meters» — **[letto]**. **Delta, partendo dal meccanismo:** chi decide l'asse alto in
+Genesi? Due posti, con due regole: `nuvola-poc.html` (`loadFile` → `OBJLoader` senza rotazione: OBJ con **Z** in alto; il
+glTF ruotato di 90° perché la sua regola è Y) e `genesi.html` (`loadFrontMeshObject`: OBJ con **Y** in alto, con l'avviso
+«se il modello ha Z in alto… esportalo con Y in alto»). Misurato coi campioni scritti da trimesh, Open3D e CloudCompare:
+tre file si aprono **sdraiati** nel visore. Fatto oggi: quando le coordinate sono georeferenziate il visore lo **dice**
+(riga «Assi», `ordineDaControllare(..., { conNomi:true, gltf })`); scegliere una regola o chiederla all'utente è la
+**decisione 86** (che lo sapeva già dal 05/12: i due caricatori con regole opposte; oggi le si aggiunge il caso georeferenziato). Nessuno dei programmi cercati dichiara di indovinare l'asse da solo: la ricerca non dà un modello da
+copiare, dà la conferma che l'asse si **chiede** (ReCap, Blender) o si **dichiara**.

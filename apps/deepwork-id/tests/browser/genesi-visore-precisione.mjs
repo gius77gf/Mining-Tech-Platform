@@ -34,15 +34,18 @@ const DIFETTI = [
   [MODULO, `  if (n && passoMassimo([passo])) nota =`, `  if (false) nota =`],
   [MODULO, `    const virgolaSpazio = !(mappa && mappa.sep) && !s.includes(';') && /,\\s/.test(s);`, `    const virgolaSpazio = false;`],
   [MODULO, `          if (e >= 0 && nn >= 0 && q >= 0) { m.x = e; m.y = nn; m.z = q; }`, `          if (false) { m.x = e; m.y = nn; m.z = q; }`],
-  [MODULO, `  if (!(tipica > 10000)) return null;`, `  return null;`],
+  /* (19/12 mattina) solo la frase SENZA nomi: zittire tutta la funzione spegnerebbe anche la domanda sui modelli coricati */
+  [MODULO, `  return "la terza colonna vale circa "`, `  return null && "la terza colonna vale circa "`],
   /* 19/12, sera — con le colonne lette male la precisione di quelle colonne tace (la X del PNEZD è il numero del punto) */
   [PAGINA, `_colonneIgnote ? null : passoAParole(p.passo, p.passoCome), _ordine);`, `passoAParole(p.passo, p.passoCome), _ordine);`],
   /* e con gli assi NOMINATI (PLY) il dubbio non è sull'ordine ma sull'asse in alto: la frase lo dice, e la precisione resta */
   [MODULO, "facce, passo, passoCome, conNomi: true };", "facce, passo, passoCome, conNomi: false };"],
   /* e la riga «Precisione» del riquadro, che dice il passo della superficie di CloudCompare */
   [PAGINA, `+(precisione?'<div class="row"><span>Precisione</span>`, `+(false?'<div class="row"><span>Precisione</span>`],
+  /* 19/12 mattina — il modello coricato: con gli assi scambiati nella domanda, i coricati tacciono e i dritti parlano */
+  [PAGINA, "const _alto=ordineDaControllare([offset.x, offset.y, offset.z],", "const _alto=ordineDaControllare([offset.x, offset.z, offset.y],"],
 ];
-const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie"];
+const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti"];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -91,7 +94,7 @@ async function apri(dir, f) {
   await pg.setInputFiles("#file", join(dir, f));
   /* si aspetta il riepilogo OPPURE un errore: un file che il lettore non sa leggere (zero punti) è un esito da giudicare,
      non un soggetto non misurato — è esattamente il difetto che alcune di queste righe esistono per prendere */
-  const su = await pg.waitForFunction(() => /Elementi/.test((document.getElementById("info") || {}).innerText || "")
+  const su = await pg.waitForFunction(() => /Elementi|Triangoli/.test((document.getElementById("info") || {}).innerText || "")
     || ((document.getElementById("err") || {}).textContent || "").trim() !== "", null, { timeout: 15000 }).then(() => true).catch(() => false);
   await pg.waitForTimeout(600);
   if (!su) { nonMisurati.push(`${f}: il visore non ha scritto né il riepilogo né un errore`); await pg.close(); return null; }
@@ -146,15 +149,26 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
 { const pg = await apri(join(CAMP, "ply-da-cloudcompare"), "mesh_testo.ply");
   if (pg) { const r = await leggi(pg); await pg.close();
     dice(/vertici di una superficie: il file ha 3\.360 facce/.test(r.info) && /Precisione il file distingue solo passi di 10 m \(asse Z del file\)/.test(r.info)
-      && /Colonne la coordinata Z vale circa [\d.]+ m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto/.test(r.info) && !/Nord, Est/.test(r.info),
+      && /Assi la coordinata Z vale circa [\d.]+ m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto/.test(r.info) && !/Nord, Est/.test(r.info),
       "⛔ la superficie in PLY testo di CloudCompare: le facce contate, il passo di 10 m sul nord (asse Z) e l'asse in alto che non è Z", r.info.slice(0, 300), "superficie"); } }
+/* 4 · (19/12 mattina) i MODELLI con l'alto sull'asse sbagliato si vedevano coricati senza una parola. In UTM lo dicono i
+   valori: l'OBJ di CloudCompare (alto su Y, il visore legge l'OBJ con Z in alto) e il glTF di Open3D (scritto con Z in alto
+   contro la specifica, che vuole Y). E gli stessi rilievi DRITTI non devono dire niente. */
+{ const casi = [[join(CAMP, "ply-da-cloudcompare"), "mesh.obj", /Assi la coordinata Z vale circa 5\.012\.\d{3} m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto, come i modelli 3D\), e qui si vede coricato: riesportalo con Z in alto/],
+    [join(CAMP, "mesh-da-open3d"), "utm.glb", /Assi la coordinata Y vale circa 5\.012\.\d{3} m: non è una quota\. Il glTF tiene l’alto su Y \(lo vuole la sua specifica\) e questo file è scritto con Z in alto, quindi qui si vede coricato: riesportalo con Y in alto/]];
+  for (const [dir, f, re] of casi) { const pg = await apri(dir, f); if (!pg) continue; const r = await leggi(pg); await pg.close();
+    dice(re.test(r.info) && r.info.includes("42,0 × 2,0 × 11,5 m"), `⛔ ${f}: il modello si apre coricato (42,0 × 2,0 × 11,5 m) e la riga «Assi» lo dice, col rimedio nel verso del formato`, r.info.slice(-330), "coricato"); }
+  const dritti = [];
+  for (const [dir, f] of [[join(CAMP, "mesh-da-open3d"), "utm.obj"], [join(CAMP, "mesh-da-trimesh"), "utm-nel-nodo.glb"]]) {
+    const pg = await apri(dir, f); if (!pg) continue; const r = await leggi(pg); await pg.close(); dritti.push(f + ": " + (/Assi|Colonne/.test(r.info) ? "DICE" : "zitto") + " · " + (r.info.match(/Dimensioni [^A-Z]*/) || [""])[0]); }
+  if (dritti.length === 2) dice(dritti.every((x) => /zitto · Dimensioni 42,0 × 11,5 × /.test(x)), "e gli stessi rilievi DRITTI (OBJ di Open3D, glTF di trimesh) non dicono niente", dritti.join(" | "), "dritti"); }
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 9;
+const ATTESE = 12;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 1 sulla sua superficie, più gli errori)`);
+console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 1 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
 if (CONTROPROVA) {
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);

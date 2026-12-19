@@ -405,7 +405,12 @@ function placeMesh(group, fname, off, scarti){
   const diag=diagOf(bb);
   /* ⏱️ 05/12 — per una mesh si contano i TRIANGOLI, uguali in OBJ e GLB (i vertici no: l'OBJLoader scioglie gli
      indici, e la stessa parete dava 10.080 in OBJ e 1.785 in GLB). */
-  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte, _tinta, scarti&&scarti.facceSenzaVertice, _precisione);
+  /* ⏱️ 19/12, mattina — un modello con l'alto sull'asse sbagliato si vede coricato, senza una parola: una parete da 11,5 m
+     diventava un piazzale alto 2. Se le coordinate sono georeferenziate lo dicono i valori (la «quota» del baricentro vale
+     milioni di metri): trovato aprendo l'OBJ di CloudCompare e il glTF di Open3D dei campioni. In coordinate locali i
+     valori non lo dicono, e non si indovina (decisione 86). Il baricentro VERO, cioè con lo spostamento già tolto. */
+  const _alto=ordineDaControllare([offset.x, offset.y, offset.z], { conNomi:true, gltf:/\.(glb|gltf)$/i.test(fname) });
+  afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte, _tinta, scarti&&scarti.facceSenzaVertice, _precisione, _alto);
 }
 
 function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy=-Infinity,mxz=-Infinity;
@@ -463,7 +468,7 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, ill
     +(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')
     /* 19/12 — una terza colonna che non può essere una quota (`ordineDaControllare`): un file di punti senza intestazione
        nell'ordine del topografo. Solo per le nuvole: un modello ha i suoi assi. */
-    +(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')
+    +(ordine?'<div class="row"><span>'+(/^la terza colonna/.test(ordine)?'Colonne':'Assi')+'</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')
     +(_storicoNo?'<div class="row"><span>Home</span><b style="color:#ff9a70">non entra nell’elenco dei rilievi: '
       +(_storicoNo==='SyntaxError'?'l’elenco salvato su questo dispositivo non si legge':'il browser non ha lasciato scrivere, di solito perché lo spazio di Genesi è pieno')
       +'</b></div>':'');

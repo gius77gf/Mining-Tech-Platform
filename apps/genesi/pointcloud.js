@@ -79,7 +79,7 @@ export function passoDeiVertici(gruppo) {
    il numero del punto in X e l'EST in Z — e si apre senza un errore, come una parete alta mezzo milione di metri. Non si
    indovina l'ordine; si dice quando la terza colonna vale più di 10.000 m (nessuna quota sulla Terra ci arriva), con il
    valore tipico (la mediana di un campione) e il rimedio. `pos` è [x, y, z, …] come lo restituiscono i lettori. */
-export function ordineDaControllare(pos, { conNomi = false } = {}) {
+export function ordineDaControllare(pos, { conNomi = false, gltf = false } = {}) {
   if (!pos || pos.length < 3) return null;
   const n = Math.floor(pos.length / 3), passo = Math.max(1, Math.floor(n / 500)), zs = [];
   for (let i = 0; i < n; i += passo) { const z = pos[i * 3 + 2]; if (Number.isFinite(z)) zs.push(Math.abs(z)); }
@@ -90,8 +90,13 @@ export function ordineDaControllare(pos, { conNomi = false } = {}) {
   /* ⏱️ 19/12, sera — con gli assi NOMINATI (un PLY, un testo con la riga X/Y/Z) l'ordine non è in dubbio: una Z da milioni
      vuol dire che il file tiene l'alto su un altro asse (Y in alto, come i modelli 3D e il glTF). Trovato col PLY di
      CloudCompare costruito da una parete Y-in-alto: la frase sul PNEZD lì non c'entrava. */
+  /* ⏱️ 19/12, mattina — e un glTF ha la regola opposta: la sua specifica vuole Y in alto, e il visore lo raddrizza. Una «quota»
+     da milioni lì vuol dire un file scritto con Z in alto contro la regola (Open3D lo fa: `campioni/mesh-da-open3d/utm.glb`).
+     In tutt'e due i casi il modello si vede coricato: lo si dice, perché a guardarlo una parete sdraiata sembra un piazzale. */
+  if (gltf) return "la coordinata Y vale circa " + gnum(tipica, 0) + " m: non è una quota. Il glTF tiene l’alto su Y (lo vuole la "
+    + "sua specifica) e questo file è scritto con Z in alto, quindi qui si vede coricato: riesportalo con Y in alto";
   if (conNomi) return "la coordinata Z vale circa " + gnum(tipica, 0) + " m: non è una quota. Il file tiene l’alto su un altro asse "
-    + "(Y in alto, come i modelli 3D): riesportalo con Z in alto";
+    + "(Y in alto, come i modelli 3D), e qui si vede coricato: riesportalo con Z in alto";
   return "la terza colonna vale circa " + gnum(tipica, 0) + " m: non è una quota. Se il file è nell’ordine punto, nord, est, quota "
     + "(il PNEZD dei programmi di topografia), aggiungigli in cima la riga dei nomi — Punto, Nord, Est, Quota — e Genesi lo legge giusto";
 }
