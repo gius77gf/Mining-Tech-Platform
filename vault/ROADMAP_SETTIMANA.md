@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — seconde passate di verifica senza difetti nuovi: 1366 px, gesti, ora italiana** *(19/12)*
+  Scatti delle quattro schermate principali su schermo da computer (il pannello del 3D scorre dentro di sé: 598 px
+  visibili su 1290); i gesti della pianta (rotella con Ctrl, pizzico) sono già in `genesi-pianta-schermo.mjs`; il giro
+  `node` con `--tz` dà **94 comandi a posto, 0 caduti** (UTC ed Europe/Rome). Due cose lasciate com'erano con la ragione:
+  il disegno 3D del foro come perforato (fermo sulle decisioni 6/7 e 109, convenzione degli assi del rilievo non
+  confermata) e la spline DXF coi soli punti di adattamento (scelta scritta nel modulo: la curva non è nel file).
 - [x] **Genesi — la riga «resta aperto lo storico multi-volata» del piano: falsa dal giorno in cui è stata scritta** *(19/12)*
   Seconda passata sul piano dei concorrenti (`GENESI_ROADMAP_COMPETITOR.md`). Lo storico delle riconciliazioni si
   salva dal 21/07 e va nell'organizzazione dal 02/09: la nota del 17/12 l'aveva già rimisurato, mancava il «da quando».
