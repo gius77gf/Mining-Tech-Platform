@@ -788,6 +788,10 @@ const BANCHI = [
   ["il fronte 3D importato da un file scritto da trimesh (OBJ e GLB) · controprova", 'genesi-fronte-importato.mjs', ['--controprova'], true],
   ["le nuvole LAS di laspy e PLY di plyfile nel visore, e il ritaglio che esce", 'genesi-visore-las.mjs', []],
   ["le nuvole LAS di laspy e PLY di plyfile nel visore, e il ritaglio che esce · controprova", 'genesi-visore-las.mjs', ['--controprova'], true],
+  /* 19/12 — il passo del file nel volume, nel record e nel ritaglio esportato; i punti del topografo (PNEZD, italiano,
+     virgola e spazio) e la terza colonna che non è una quota: file VERI aperti nel visore */
+  ["il visore dice quanto valgono le coordinate del file, e legge i punti del topografo", 'genesi-visore-precisione.mjs', []],
+  ["il visore dice quanto valgono le coordinate del file · controprova", 'genesi-visore-precisione.mjs', ['--controprova'], true],
   ["le scorciatoie da tastiera del 3D (Spazio, frecce, R, camere, e la guardia nei campi)", 'genesi-tasti-3d.mjs', []],
   ["le scorciatoie da tastiera del 3D (Spazio, frecce, R, camere, e la guardia nei campi) · controprova", 'genesi-tasti-3d.mjs', ['--controprova'], true],
   ["le caselle del Progetto 2D sulla stessa linea anche quando un'etichetta va a capo", 'genesi-campi-allineati.mjs', []],

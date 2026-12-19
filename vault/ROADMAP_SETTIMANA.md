@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — banco nuovo: il visore dice quanto valgono le coordinate del file (`genesi-visore-precisione`)** *(19/12)*
+  Le unità del 19/12 sul passo del file e sul lettore dei punti avevano le prove in `node` ma non nel browser (il giro 51
+  girava, e i banchi esistenti non si toccano a metà giro: questo è un file NUOVO, fuori dal suo elenco). Apre i file veri
+  nel visore: il PLY in testo di CloudCompare (riga del volume, `passoFile: 10` nel record, nota di «Esporta ritaglio» con
+  `4500050.000` nel file) contro lo stesso rilievo in binario (niente, e `4500050.634`); i punti del topografo
+  (`campioni/punti-topografo`, col generatore: PNEZD con e senza nomi, italiano, virgola e spazio). **8/0**; controprova
+  coi sei difetti rimessi: **6/6 righe mirate cadute**. ⚠️ La prima stesura contava come «non misurato» il PNEZD che col
+  difetto dà zero punti — cioè proprio il difetto: adesso l'attesa finisce anche sul messaggio d'errore, che si giudica.
+  `tutti.mjs` 749 → **751** esecuzioni, 341 → **342** file di banco.
 - [x] **Genesi — il lettore dei punti in testo: virgola e spazio, l'intestazione del topografo, la colonna che non è una quota** *(19/12)*
   Tre difetti veri del lettore delle nuvole in testo, tutti silenziosi (si aprivano senza un errore):
   1. **«500070.748, 4500050.634, 309.153»** (virgola e spazio, forma comune) dava X = **500.070.748**, mille volte tanto;
@@ -14578,8 +14587,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **749 esecuzioni** che
-  aprono le pagine in un browser vero, da **341** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **751 esecuzioni** che
+  aprono le pagine in un browser vero, da **342** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

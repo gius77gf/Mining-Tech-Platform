@@ -1,0 +1,14 @@
+{
+ "punti": 400,
+ "primo": {
+  "est": 500000.0,
+  "nord": 4500000.0,
+  "quota": 305.0
+ },
+ "dimensioni_m": {
+  "est": 199.5,
+  "nord": 178.991,
+  "quota": 10.0
+ },
+ "nota": "PNEZD = Point#, Northing, Easting, Elevation, Description (Autodesk Civil 3D, seconda mano)"
+}
