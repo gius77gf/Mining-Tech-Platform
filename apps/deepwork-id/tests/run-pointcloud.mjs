@@ -1074,5 +1074,14 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
     "il visore la mostra nel riepilogo di una nuvola, con la riga «Colonne» — e allora NON la precisione di colonne lette male");
 });
 
+test("⛔ 19/12 — CloudCompare e le superfici: l'OBJ a dodici decimali non dice niente, il PLY in testo sì (10 m)", () => {
+  const dir = join(HERE, "campioni", "ply-da-cloudcompare"), ver = JSON.parse(readFileSync(join(dir, "verita.json"), "utf8"));
+  const o = pc.preShiftOBJ(readFileSync(join(dir, "mesh.obj"), "utf8"));
+  eq(pc.passoAParole(o.passo, o.passoCome), null, "l'OBJ: dodici decimali, nessuna riga");
+  const b = readFileSync(join(dir, "mesh_testo.ply")), p = pc.parsePLY(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  eq([p.facce, p.passoCome, p.passo], [ver["mesh_testo.ply"].facce, "testo", ver["mesh_testo.ply"].passo_m], "il PLY in testo: le facce della verità, e il nord (asse Z) a passi di 10 m");
+  ok(/passi di 10 m \(asse Z del file\)/.test(pc.passoAParole(p.passo, p.passoCome)), "e il visore lo dice");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

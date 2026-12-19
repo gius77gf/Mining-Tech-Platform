@@ -2,5 +2,7 @@
  "generatore": "CloudCompare 2.11.3",
  "binario.ply": { "tipo": "double", "passo": null },
  "testo.ply": { "tipo": "testo, sei cifre significative", "passo_m": [1, 10, 0.001] },
+ "mesh.obj": { "tipo": "OBJ, dodici decimali", "passo": null },
+ "mesh_testo.ply": { "tipo": "PLY testo, sei cifre significative", "passo_m": [1, 0.001, 10], "facce": 3360 },
  "nota": "la nuvola di ../xyz-da-open3d/xyz_utm.xyz (60 punti, est ~500.000, nord ~4.500.000)"
 }
