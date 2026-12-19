@@ -1,9 +1,8 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-18 21:48:30 UTC (ciclo delle 21:47 del 18/12; quello delle 18:47 è arrivato a lavoro in corso e
-  non ha avuto un canarino suo)
-- **Commit di partenza:** 5582bdaf
-- **Cosa sto per fare:** il giro 48 (su 4c90a086) è a metà: lo aspetto e lo leggo. La cartella viva resta ferma finché
-  gira (il banco del primo 3D è cambiato e accuserebbe la copia vecchia); il lavoro va avanti nella copia `wt-3`, già
-  pubblicata. Poi giro 49 sul nuovo HEAD. Prossimo cantiere scritto in roadmap: il contrasto dentro le finestre di
-  Genesi (oggi 3 su 10 aperte). SOLO GENESI.
+- **Avviato:** 2026-12-19 09:02:42 UTC (i cicli delle 00:47, 03:47 e 06:47 del 19/12 sono arrivati insieme, in ritardo,
+  a lavoro in corso: questo canarino li copre tutti e tre)
+- **Commit di partenza:** 2a735b9f
+- **Cosa sto per fare:** il giro 57 (su 208251ec) sta girando: lo leggo mentre cammina e non tocco pagine né banchi di
+  Genesi finché non arriva in fondo. Nel frattempo documenti, ricerca e suite `node`. Il lavoro del mattino (assi dei
+  modelli, file Unicode, modelli in millimetri, decisione 117) è già committato e pubblicato. SOLO GENESI.
