@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-19 18:47:17 UTC (ciclo delle 18:47 del 19/12)
-- **Commit di partenza:** 10714880
-- **Cosa sto per fare:** il giro 59 del browser (su 9db9490d, il bordo scuro sotto i contorni della foto) sta ancora
-  girando, 0 KO veri finora: lo leggo a fine corsa e ne scrivo riga di roadmap e checkpoint. Finché gira, niente
-  modifiche a pagine, modulo o banchi di Genesi; intanto seconde passate su documenti e ricerche. SOLO GENESI.
+- **Avviato:** 2026-12-19 21:47:46 UTC (ciclo delle 21:47 del 19/12)
+- **Commit di partenza:** c4daac67
+- **Cosa sto per fare:** le seconde passate meccaniche su Genesi del 19/12 sono sature (giro 59 verde, bottoni,
+  file, scatti a 320 e 1366 px, gesti, ora italiana). Riprendo dal checkpoint più recente: cerco lavoro su Genesi
+  che non dipenda dalle decisioni ferme del fondatore, partendo dal meccanismo. SOLO GENESI.
