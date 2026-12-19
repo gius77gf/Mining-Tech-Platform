@@ -1,0 +1,4 @@
+Punto;Est;Nord;Quota;Descrizione
+1;500000,123;4500000,456;305,789;Ciglio fronte
+2;500000,5;4500001,25;306;Piede
+3;500001;4500002;306,5;CF

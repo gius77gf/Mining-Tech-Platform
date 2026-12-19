@@ -1083,5 +1083,16 @@ test("⛔ 19/12 — CloudCompare e le superfici: l'OBJ a dodici decimali non dic
   ok(/passi di 10 m \(asse Z del file\)/.test(pc.passoAParole(p.passo, p.passoCome)), "e il visore lo dice");
 });
 
+test("⛔ 19/12 — i punti del topografo salvati DA LIBREOFFICE (italiano): virgola o punto e virgola, descrizione con lo spazio", () => {
+  /* `campioni/csv-da-libreoffice`: un foglio «Punto, Est, Nord, Quota, Descrizione» salvato da LibreOffice in italiano.
+     Scrive il punto decimale col punto e virgola E con la virgola; con la virgola, «Ciglio fronte» porta uno spazio nella
+     riga — che fino a stamattina faceva spezzare la riga sugli spazi e perdere il punto. */
+  for (const f of ["punti_virgola.csv", "punti_puntoevirgola.csv"]) {
+    const r = pc.parseXYZ(readFileSync(join(HERE, "campioni", "csv-da-libreoffice", f), "utf8"));
+    eq([r.count, r.illeggibili, r.pos.slice(0, 3), r.pos.slice(6, 9)], [3, 0, [500000.123, 4500000.456, 305.789], [500001, 4500002, 306.5]],
+      f + ": tre punti, nessuno scartato, est/nord/quota dai NOMI (il numero del punto non entra)");
+  }
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);
