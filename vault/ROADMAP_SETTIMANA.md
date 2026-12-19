@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 50 (su f9128368): 393 banchi a posto, 0 da guardare, in 2h39** *(19/12)*
+  Il primo giro completo con tutto il lavoro della sera del 18/12: il primo 3D che si mostra subito e aspetta i
+  programmi grafici (chiesti per l'immagine degli effetti), `aspettaScena3D` nei cinque banchi che ne avevano bisogno,
+  `genesi-tocco-risponde`, la tinta dei modelli dichiarata, il colore dei .xyzrgb, il ritaglio con la riga dei nomi, i
+  CSV nella codifica di Windows, le facce dei PLY. Nessun KO vero, nessuna riga «non ho guardato», 1.549 KO voluti
+  tenuti fuori. (Il giro 49 era morto a metà col riavvio del contenitore delle 00:00, senza KO fino a lì.)
 - [x] **Genesi — banco nuovo: un tocco sui comandi principali risponde subito (`genesi-tocco-risponde`)** *(18/12)*
   La misura del primo 3D, fatta a tutti i comandi principali e messa fra i banchi perché domani un calcolo pesante su un
   bottone non passi in silenzio: Progetto 2D, tabella dei fori, legge di sito, Home, 3D la seconda volta e di nuovo il
