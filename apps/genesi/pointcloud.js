@@ -11,6 +11,42 @@ import { gnum } from './genesi-formato.js';
 export const MAXPTS = 700000;   // cap punti resi: sopra, si fa downsample (browser)
 
 // ---- Parser XYZ / TXT: righe "x y z [r g b]" separate da spazio, virgola o ';' ----
+/* ⛔ 19/12 — IL PASSO DEL FILE: quanto finemente un file SCRIVE le coordinate. Trovato aprendo nel visore file scritti da
+   altri programmi: Open3D scrive il PLY in testo a SEI cifre significative, e a coordinate UTM «4.50005e+06» vuol dire
+   passi di 10 m sul nord; un GLB coi vertici già in UTM li tiene in virgola mobile a 32 bit, e a cinque milioni di metri
+   il passo è di mezzo metro (misurato: 5 valori diversi su 1.785 vertici). Il visore diceva «metri reali» lo stesso.
+   Non si ripara (quello che il file non ha non si inventa): si DICHIARA, come ogni misura incerta in questa casa. */
+/* il passo di UN numero scritto in testo: 10^(esponente − decimali). «5.01235e+06» → 10; «512346» → 1; «312.537» →
+   0,001; la virgola decimale vale come il punto. Un token che non è un numero → null. */
+export function passoDelNumero(t) {
+  const m = /^[+-]?(\d*)(?:[.,](\d*))?(?:[eE]([+-]?\d+))?$/.exec(String(t == null ? "" : t).trim());
+  if (!m || (!m[1] && !m[2])) return null;
+  return Math.pow(10, (m[3] ? +m[3] : 0) - (m[2] ? m[2].length : 0));
+}
+/* il passo di un numero tenuto in virgola mobile a 32 bit vicino a v (lo scarto fra v e il successivo rappresentabile) */
+export function passoFloat32(v) {
+  const a = Math.abs(v);
+  if (!(a > 0) || !Number.isFinite(a)) return 0;
+  return Math.pow(2, Math.floor(Math.log2(a)) - 23);
+}
+/* il passo più grosso fra i tre assi, a parole — o null se è sotto il centimetro (lì non cambia niente di quello che il
+   visore misura). `passo` è [x, y, z] in metri, `come` dice perché: «testo» (cifre scritte), «float32» o «scala» (LAS). */
+export function passoAParole(passo, come) {
+  if (!Array.isArray(passo)) return null;
+  let p = 0, asse = -1;
+  passo.forEach((v, i) => { if (Number.isFinite(v) && v > p) { p = v; asse = i; } });
+  if (!(p > 0.01)) return null;
+  const quanto = p >= 1 ? p.toLocaleString("it-IT", { maximumFractionDigits: 0, useGrouping: true }) + " m"
+    : p >= 0.1 ? p.toLocaleString("it-IT", { maximumFractionDigits: 2, useGrouping: false }) + " m"
+    : (p * 100).toLocaleString("it-IT", { maximumFractionDigits: 1, useGrouping: false }) + " cm";
+  const perche = come === "float32" ? "le coordinate sono in precisione singola (32 bit), e a quella distanza dall’origine non si scende sotto quel passo"
+    : come === "scala" ? "il file arrotonda le coordinate alla sua scala"
+    : "le coordinate sono scritte con poche cifre";
+  return "il file distingue solo passi di " + quanto + " (asse " + "XYZ"[asse] + " del file): " + perche + ". Forme e volumi più fini di così qui non si vedono — riesporta il rilievo con più cifre, o con lo spostamento a parte";
+}
+const _CAMPIONE_PASSO = 2000;
+const _passoFinito = (p) => (p.every(Number.isFinite) ? p : null);   // righe guardate per il passo: con cifre di comodo un numero «pieno» compare subito
+
 export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
   /* ⛔ 16/12 — UNA NUVOLA DA DRONE NON DEVE CHIUDERE LA SCHEDA DEL TELEFONO. Fino a qui il testo si spezzava in un elenco
      di righe (`txt.split`) e i punti si accumulavano in liste generiche, e solo alla fine si sfoltiva a `maxpts`.
@@ -37,6 +73,7 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
         un negativo, un'intensità fuori scala o tre numeri tutti sotto l'uno (normali che guardano in su sono
         indistinguibili da un colore in 0…1) non sono un colore sicuro, e allora vince la scala per quota. */
   let mappa = null, illeggibili = 0;
+  const passo = [Infinity, Infinity, Infinity];   // il passo del file per asse (sopra, `passoDelNumero`)
   const celle = (s) => (/\s/.test(s) ? s.split(/\s+/) : s.includes(';') ? s.split(';') : s.split(/,+/));
   for (let a = 0, L = txt.length; a <= L; ) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
@@ -69,9 +106,8 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
        punto e virgola è LUI il separatore, e ogni cella si legge con `numIt` (virgola o punto). Una cella vuota si
        legge NaN (`numIt`) e scarta la riga invece di far scorrere le colonne. Solo le righe con le sole virgole restano «12,34,56». */
     const conSpazi = /\s/.test(s);
-    const g = conSpazi ? s.split(/\s+/).map(numIt)
-            : s.includes(';') ? s.split(';').map(numIt)
-            : s.split(/,+/).map(Number);
+    const grezze = conSpazi ? s.split(/\s+/) : s.includes(';') ? s.split(';') : s.split(/,+/);
+    const g = conSpazi || s.includes(';') ? grezze.map(numIt) : grezze.map(Number);
     /* con l'intestazione le colonne si prendono per nome; senza, nell'ordine di sempre. Un colore che l'intestazione
        non nomina ha indice -1: la cella è `undefined`, e la riga resta senza colore */
     /* ⛔ 11/12 — IL .pts DI LEICA: prima riga il numero dei punti, poi «x y z intensità r g b» con l'intensità fra -2048
@@ -90,6 +126,8 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
       if (!(n === 0 && g.length === 1 && Number.isInteger(g[0]))) illeggibili++;
       continue;
     }
+    if (n < _CAMPIONE_PASSO) { const ix = mappa ? [mappa.x, mappa.y, mappa.z] : [0, 1, 2];
+      for (let k = 0; k < 3; k++) { const q = passoDelNumero(grezze[ix[k]]); if (q !== null && q < passo[k]) passo[k] = q; } }
     if (n === cap) cresci();
     pos[n * 3] = p[0]; pos[n * 3 + 1] = p[1]; pos[n * 3 + 2] = p[2];
     // un punto è colorato SOLO se le tre celle r/g/b sono leggibili: a
@@ -132,9 +170,9 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
     for (let i = 0; i < total; i++) {
       if (i % step === 0) { dp.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); if (hasCol) dc.push(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]); }
     }
-    return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step, illeggibili };
+    return { count: dp.length / 3, pos: dp, col: hasCol ? dc : null, total, step, illeggibili, passo: _passoFinito(passo), passoCome: 'testo' };
   }
-  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null, illeggibili };
+  return { count: total, pos: Array.from(pos.subarray(0, n * 3)), col: hasCol ? Array.from(col.subarray(0, n * 3)) : null, illeggibili, passo: _passoFinito(passo), passoCome: 'testo' };
 }
 
 // ---- Parser PLY (ascii + binary_little/big_endian) ----
@@ -204,6 +242,7 @@ export function parsePLY(buf, maxpts = MAXPTS) {
      con NaN dentro, contato fra i punti («3 punti» con uno vuoto) e passato alla scena. Ora resta fuori e si conta
      (fra i vertici LETTI: con una nuvola sfoltita, uno ogni `step`). */
   let illeggibili = 0;
+  const passoT = [Infinity, Infinity, Infinity];   // in testo: dalle cifre scritte (`passoDelNumero`)
   const metti = (x, y, z, r, g, b) => {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) { illeggibili++; return; }
     pos.push(x, y, z); if (hasCol) col.push(r, g, b);
@@ -218,7 +257,8 @@ export function parsePLY(buf, maxpts = MAXPTS) {
       const ln = body.slice(a, e); a = e + 1;
       if (vi >= vcount) break; const s = ln.trim(); if (!s) continue;
       if (salta > 0) { salta--; continue; }
-      if (vi % step === 0) { const v = s.split(/\s+/).map(Number); metti(v[idx.x], v[idx.y], v[idx.z], v[idx.red], v[idx.green], v[idx.blue]); }
+      if (vi % step === 0) { const t = s.split(/\s+/), v = t.map(Number); metti(v[idx.x], v[idx.y], v[idx.z], v[idx.red], v[idx.green], v[idx.blue]);
+        if (pos.length <= 3 * _CAMPIONE_PASSO) [idx.x, idx.y, idx.z].forEach((j, k) => { const q = passoDelNumero(t[j]); if (q !== null && q < passoT[k]) passoT[k] = q; }); }
       vi++;
     }
     if (vi < vcount) throw troncato(vi);
@@ -258,7 +298,17 @@ export function parsePLY(buf, maxpts = MAXPTS) {
      il visore ne mostra i vertici come punti, e il riquadro diceva solo «nuvola di punti». Si conta quante facce
      dichiara l'intestazione, così la pagina lo può dire. Le facce non si leggono: si contano. */
   const ef = elementi.find((e) => e.nome === 'face'), facce = ef && ef.n > 0 ? ef.n : 0;
-  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili, facce };
+  /* il passo del file (vedi `passoDelNumero`): in testo dalle cifre; in binario dal TIPO — un `float` a 32 bit dal
+     valore più lontano dall'origine, un intero vale 1, un `double` non perde niente che il visore misuri */
+  let passo = null, passoCome = format === 'ascii' ? 'testo'
+    : ['x', 'y', 'z'].some((n) => /^float(32)?$/.test(props[idx[n]].type)) ? 'float32' : 'tipo';
+  if (format === 'ascii') passo = _passoFinito(passoT);
+  else {
+    passo = [0, 1, 2].map((k) => { const ty = props[idx['xyz'[k]]].type;
+      if (ty === 'float' || ty === 'float32') { let m = 0; for (let i = k; i < pos.length; i += 3) { const a = Math.abs(pos[i]); if (a > m) m = a; } return passoFloat32(m); }
+      return ty === 'double' || ty === 'float64' ? 0 : 1; });
+  }
+  return { count: pos.length / 3, pos, col: hasCol ? col : null, total: vcount, step, illeggibili, facce, passo, passoCome };
 }
 
 // ---- Parser LAS (nuvola binaria): è il formato PREDEFINITO con cui ODM/WebODM
@@ -323,7 +373,8 @@ export function parseLAS(buf, maxpts = MAXPTS) {
   // a 8 bit (0-255): normalizzo sul divisore giusto per non renderli quasi neri.
   let col = null;
   if (hasCol && rawCol.length) { const d = maxCol > 255 ? 65535 : 255; col = rawCol.map(v => v / d); }
-  return { count: pos.length / 3, pos, col, total: count, step };
+  /* il passo del LAS è la sua scala: le coordinate sono interi × scala (0,01 → un centimetro) */
+  return { count: pos.length / 3, pos, col, total: count, step, passo: [sx, sy, sz].map((v) => Math.abs(v)), passoCome: 'scala' };
 }
 
 // ---- glTF / GLB che il visore non sa aprire (11/12). Misurato con file costruiti

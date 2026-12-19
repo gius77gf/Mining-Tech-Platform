@@ -16,5 +16,12 @@
   8.939,
   9.612
  ],
- "nota": "fori e quote come li ricava Genesi da una parete larga L con interasse 3,5 m; quote fra 5 e 20 m"
+ "nota": "fori e quote come li ricava Genesi da una parete larga L con interasse 3,5 m; quote fra 5 e 20 m",
+ "utm": {
+  "est": 512345.678,
+  "nord": 5012345.678,
+  "quota": 312.5,
+  "passo_nei_vertici_m": 0.5,
+  "nota": "utm-nei-vertici.glb: posizioni a 32 bit; a 5.012.345 m il passo è 2^(22-23) = 0,5 m sul nord (asse Z del glTF)"
+ }
 }

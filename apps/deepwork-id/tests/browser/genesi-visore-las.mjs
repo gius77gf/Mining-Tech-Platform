@@ -35,6 +35,8 @@ const DIFETTI = [
   [PAGINA, `gltf.scene.rotation.x = Math.PI/2; gltf.scene.updateMatrixWorld(true); placeMesh(gltf.scene, f.name); }`, `placeMesh(gltf.scene, f.name); }`],
   /* 05/12 — la mesh contata in vertici del buffer (10.080 in OBJ, 1.785 in GLB) invece che in triangoli */
   [PAGINA, `nv+=(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3;`, `nv+=o.geometry.attributes.position.count;`],
+  /* 19/12 — la riga del passo del file tolta: il GLB coi vertici in UTM e il PLY di Open3D tornano a «metri reali» e basta */
+  [PAGINA, `+(precisione?'<div class="row"><span>Precisione</span>`, `+(false?'<div class="row"><span>Precisione</span>`],
   /* 10/12 — il volume che sotto i 30 punti spariva senza dirlo */
   [PAGINA, `    else volTxt=' · <span style="color:var(--mut)">volume non calcolato: servono almeno 30 punti nel ritaglio</span>';`, ``],
 ];
@@ -141,11 +143,29 @@ for (const { dir, f, ver } of FILE) {
   const triObj = await po.evaluate(() => (((document.getElementById("info") || {}).innerText || "").match(/Triangoli\s+([\d.]+)/) || [])[1] || null);
   await po.close();
   dice(triGlb === "3.360" && triObj === "3.360", `⛔ la stessa parete in GLB e in OBJ conta gli stessi triangoli, 3.360 (letti ${triGlb} e ${triObj}; prima «Elementi» 1.785 e 10.080, i vertici del buffer)`, JSON.stringify([triGlb, triObj])); }
+/* ⛔ 19/12 — IL PASSO DEL FILE. Due GLB di trimesh in coordinate UTM: uno con lo spostamento nel nodo (in doppia
+   precisione: fine), uno coi vertici già in UTM (32 bit: a cinque milioni di metri il passo è mezzo metro, e nel file la
+   parete ha 5 valori di nord su 1.785 vertici). E il PLY in testo di Open3D, sei cifre significative: 10 m sul nord.
+   Prima il visore diceva «metri reali» a tutti e tre. */
+{ const leggi = async (dir, f) => { const pg = await apri(dir, f);
+    const t = await pg.evaluate(() => ((document.getElementById("info") || {}).innerText || "").replace(/\s+/g, " "));
+    await pg.close(); return t; };
+  const mesh = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh"), o3d = join(R, "apps/deepwork-id/tests/campioni/xyz-da-open3d");
+  const nodo = await leggi(mesh, "utm-nel-nodo.glb"), vert = await leggi(mesh, "utm-nei-vertici.glb"), ply = await leggi(o3d, "ply_testo_utm.ply");
+  if (!/Coordinate/.test(nodo + vert + ply)) nonMisurati.push("i tre file in UTM: il visore non ha scritto il riepilogo");
+  else {
+    dice(/georeferenziate/.test(nodo) && !/Precisione/.test(nodo), "⛔ GLB in UTM con lo spostamento nel nodo: metri reali, nessuna riga sul passo", nodo.slice(0, 200));
+    dice(/georeferenziate/.test(vert) && /Precisione il file distingue solo passi di 0,5 m \(asse Z del file\): le coordinate sono in precisione singola/.test(vert),
+      "⛔ GLB coi vertici già in UTM: il riepilogo dice che il file distingue solo passi di 0,5 m (prima: «metri reali» e basta)", vert.slice(0, 300));
+    dice(/Precisione il file distingue solo passi di 10 m \(asse Y del file\): le coordinate sono scritte con poche cifre/.test(ply),
+      "⛔ il PLY in testo di Open3D in UTM: il riepilogo dice passi di 10 m sul nord", ply.slice(0, 300));
+  }
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = FILE.length + 7;
+const ATTESE = FILE.length + 10;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 2 sul volume (aperto e sotto i 30 punti), 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, più gli errori)`);
+console.log(`\nRisultato nuvole LAS nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (1 per file × ${FILE.length} fra LAS e PLY, 2 sul file esportato, 2 sul volume (aperto e sotto i 30 punti), 1 sul GLB in piedi, 1 sui triangoli di OBJ e GLB, 3 sul passo del file in UTM, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

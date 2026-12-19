@@ -770,7 +770,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
   ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha'\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 
@@ -793,7 +793,7 @@ test("⛔ 16/12 — un vertice OBJ rovinato non rovina tutta la superficie: lui 
      di tutte le righe teneva 341 MB, lo scorrimento 201 (e 2,5 s invece di 4,1) */
   ok(!/shifted\.split\(/.test(readFileSync(join(HERE, "../../genesi/pointcloud.js"), "utf8")), "la passata che toglie le facce non spezza il file in un elenco di righe");
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, _tinta, scarti&&scarti\.facceSenzaVertice\);/.test(pag)
+  ok(/placeMesh\(g, f\.name, s\.off, s\);/.test(pag) && /'Triangoli', scarti&&scarti\.verticiIlleggibili, scarti&&scarti\.facceTolte, _tinta, scarti&&scarti\.facceSenzaVertice, _precisione\);/.test(pag)
     && /lasciata fuori/.test(pag) && /tutte le facce del modello usano vertici senza tre coordinate/.test(pag),
     "e il visore lo dice nel riepilogo, o nell'errore se non resta nessuna faccia");
 });
@@ -902,6 +902,68 @@ test("⛔ 17/12 — il modello 3D che non si legge: la stessa frase, in italiano
   /* il «Fronte 3D» la scrive per esteso (un banco del browser ne cita la riga alla lettera): qui si pretende che sia la STESSA */
   ok(gen.includes("toast('Lettura mesh fallita: " + pc.MODELLO_NON_LETTO + "', 'err');"),   /* 17/12: col tono d'errore */
     "e il «Fronte 3D» della pagina principale dice la stessa identica frase del modulo");
+});
+
+test("⛔ 19/12 — il passo di un numero scritto e di un float a 32 bit", () => {
+  eq(pc.passoDelNumero("4.50005e+06"), 10, "sei cifre significative a 4,5 milioni: passi di 10 m");
+  eq(pc.passoDelNumero("500060"), 1, "un intero: passi di 1");
+  eq(pc.passoDelNumero("312.537"), 0.001, "tre decimali");
+  eq(pc.passoDelNumero("312,5"), 0.1, "la virgola decimale vale come il punto");
+  eq(pc.passoDelNumero("-0.25E-1"), 0.001, "segno ed esponente negativo");
+  eq(pc.passoDelNumero("abc"), null, "un token che non è un numero");
+  eq(pc.passoDelNumero(""), null, "una cella vuota");
+  eq(pc.passoFloat32(5012345.678), 0.5, "float32 a cinque milioni: mezzo metro");
+  eq(pc.passoFloat32(512345.678), 0.03125, "a mezzo milione: tre centimetri");
+  eq(pc.passoFloat32(0), 0, "lo zero non ha passo");
+  eq(pc.passoFloat32(NaN), 0, "un NaN non ha passo");
+});
+
+test("⛔ 19/12 — il passo a parole: niente sotto il centimetro, e il perché giusto", () => {
+  eq(pc.passoAParole([0.001, 0.001, 0.001], "testo"), null, "un millimetro: nessuna riga");
+  eq(pc.passoAParole([0.01, 0.01, 0.01], "scala"), null, "un centimetro esatto (la scala comune dei LAS): nessuna riga");
+  eq(pc.passoAParole(null, "testo"), null, "senza passo, nessuna riga");
+  const t = pc.passoAParole([1, 10, 0.001], "testo");
+  ok(/^il file distingue solo passi di 10 m \(asse Y del file\): le coordinate sono scritte con poche cifre\./.test(t) && /riesporta/.test(t), "testo: il passo più grosso, l'asse, il perché, il rimedio — " + t);
+  ok(/passi di 0,5 m \(asse Z del file\): le coordinate sono in precisione singola/.test(pc.passoAParole([0.03125, 0.0000305, 0.5], "float32")), "float32");
+  ok(/passi di 3,1 cm/.test(pc.passoAParole([0.03125, 0, 0], "float32")), "sotto i 10 cm si dice in centimetri");
+  ok(/arrotonda le coordinate alla sua scala/.test(pc.passoAParole([0.1, 0.1, 0.1], "scala")), "LAS con scala 0,1");
+});
+
+test("⛔ 19/12 — il passo dei file scritti da Open3D: il PLY in testo con coordinate UTM ha passi di 10 m", () => {
+  /* Open3D scrive il PLY in testo a sei cifre significative: a 4,5 milioni di metri «4.50005e+06». Il visore diceva
+     «metri reali» lo stesso. Gli altri file della cartella scrivono dieci decimali, o sono binari in doppia precisione. */
+  const ply = (f) => { const b = readFileSync(join(CAMPIONI_O3D, f)); return pc.parsePLY(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+  const u = ply("ply_testo_utm.ply");
+  eq(u.passoCome, "testo", "PLY in testo");
+  eq(u.passo, [1, 10, 0.001], "est a passi di 1 m, nord di 10 m, quota di 1 mm");
+  ok(/passi di 10 m \(asse Y/.test(pc.passoAParole(u.passo, u.passoCome)), "e lo dice");
+  const t = ply("ply_testo.ply");
+  eq(pc.passoAParole(t.passo, t.passoCome), null, "coordinate piccole a sei cifre: millimetri, nessuna riga");
+  const d = ply("ply_binario_utm.ply");
+  eq([d.passoCome, d.passo], ["tipo", [0, 0, 0]], "binario in doppia precisione: niente da dire");
+  const x = pc.parseXYZ(readFileSync(join(CAMPIONI_O3D, "xyz_utm.xyz"), "utf8"));
+  eq(pc.passoAParole(x.passo, x.passoCome), null, "l'XYZ di Open3D scrive dieci decimali: nessuna riga");
+});
+
+test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello del tipo e della scala", () => {
+  const n = 4, testa = "ply\nformat binary_little_endian 1.0\nelement vertex " + n + "\nproperty float x\nproperty float y\nproperty float z\nend_header\n";
+  const h = Buffer.from(testa, "latin1"), b = Buffer.alloc(h.length + n * 12); h.copy(b);
+  [[512345.6, 5012345.6, 312.5], [512346.6, 5012346.6, 313], [512347.6, 5012347.6, 314], [512348.6, 5012348.6, 315]]
+    .forEach((p, i) => p.forEach((v, k) => b.writeFloatLE(v, h.length + i * 12 + k * 4)));
+  const r = pc.parsePLY(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  eq([r.passoCome, r.passo], ["float32", [0.03125, 0.5, 0.000030517578125]], "float32 in UTM: 3 cm in est, mezzo metro in nord");
+  ok(/passi di 0,5 m \(asse Y del file\)/.test(pc.passoAParole(r.passo, r.passoCome)), "e lo dice");
+  const l = pc.parseLAS(scriviLAS(fronteDiCava({ n: 500 })));
+  eq(l.passoCome, "scala", "il LAS: la sua scala");
+  ok(l.passo.every((v) => v > 0 && v <= 0.01), "e la scala del file di prova è al centimetro o sotto: nessuna riga — " + JSON.stringify(l.passo));
+});
+
+test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
+  const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
+  ok(vis.includes("const _precisione=_float ? passoAParole(_passoMesh.map(passoFloat32), 'float32') : null;") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
+    "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
+  ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
