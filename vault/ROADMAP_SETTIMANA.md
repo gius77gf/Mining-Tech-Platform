@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il fronte scritto per Sentinella entra nel banco dei nomi ostili** *(19/12)*
+  `genesi-nomi-ostili` (un nome con dentro del codice resta testo) guardava Home, riconciliazione, legge di sito,
+  confronto A/B e il messaggio di apertura. La finestra «Manda a Sentinella» rimette il fronte salvato dentro un
+  attributo (`value="…"`), dove a rompere è la virgoletta: il codice lo protegge già (`_rEsc` sfugge anche `"` e
+  `'`), ma nessuno lo sorvegliava. Aggiunto: 6 → **7** asserzioni, 7/0; controprova presa, e con la sola iniezione
+  nuova cade proprio e solo quella riga. Letti anche gli altri punti delle finestre che mostrano nomi da fuori (onda,
+  colonne del CSV dei referti, il toast che scrive come testo): passano tutti da `_rEsc` o da `textContent`.
 - [x] **Genesi — due banchi delle finestre guardavano un elenco vecchio: la foto e il confronto A/B entrano** *(19/12)*
   `genesi-finestre-piede` controllava che su un telefono i bottoni di cinque finestre restino in vista e il piede arrivi
   al bordo; la sesta, la misura della pezzatura dalla foto (nata il 12/12), non era nel suo elenco. Aggiunta e misurata:

@@ -14,6 +14,8 @@
    LE DOMANDE, a 1366×860, con un nome ostile in ogni elenco salvato:
      · in ognuno dei quattro posti (Home, riconciliazione, legge di sito, volata aperta) non si esegue niente e non
        nasce nessun elemento dal testo; il nome si legge com'è stato scritto;
+     · ⏱️ 19/12: il fronte salvato per Sentinella, che torna dentro un ATTRIBUTO (`value="…"`): lì il nome si rompe
+       con la virgoletta, non con il `<` — e la finestra si apre solo a volata aperta, quindi la si guarda per ultima;
      · nessun errore di pagina. */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
@@ -32,6 +34,7 @@ const DIFETTI = [
   [PAGINA, `'+_rEsc(nomeRiconciliazione(r))+'</b>`, `'+nomeRiconciliazione(r)+'</b>`],
   [PAGINA, `'+_rEsc(p.nome||('referto '+(i+1)))+'</b> '`, `'+(p.nome||('referto '+(i+1)))+'</b> '`],
   [PAGINA, "const _cmpTesto=(t)=> (t===null||t===undefined||String(t).trim()==='') ? '—' : _rEsc(String(t));", "const _cmpTesto=(t)=> t;"],
+  [PAGINA, `<input id="sent-fronte" type="text" value="'+_rEsc(fronte)+'"`, `<input id="sent-fronte" type="text" value="'+fronte+'"`],
 ];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
@@ -79,6 +82,8 @@ const LS = {
   genesiSito: JSON.stringify({ usa: true, punti: [{ d: 120, w: 50, ppv: 9, fonte: "mano", ts: "2026-06-02", nome: V("referto") }, { d: 260, w: 55, ppv: 3, fonte: V("fonte"), ts: "2026-06-14", nome: "B" }, { d: 430, w: 48, ppv: 1.4, fonte: "csv", ts: "2026-06-30", nome: "C" }] }),
   genesiCmpA: JSON.stringify({ ts: "2026-08-01", kpi: { setup: V("esplosivo"), maglia: "Rettangolare", ppv: 3 } }),
   genesiCmpB: JSON.stringify({ ts: "2026-08-02", kpi: { setup: "ANFO", maglia: "Rettangolare", ppv: 4 } }),
+  /* ⏱️ 19/12: il fronte scritto per Sentinella torna dentro un ATTRIBUTO (`value="…"`): lì a rompere è la virgoletta */
+  genesiSent: JSON.stringify({ fronte: V("fronte") }),
   genesiNuvole: JSON.stringify([{ id: "n1", nome: V("nuvola"), data: "2026-05-01", punti: 1000, volume: V("volume") }]),
 };
 const errori = [];
@@ -101,10 +106,17 @@ for (const [ap, md, dove, parola] of [["riconOpen", "#riconModal", "riconciliazi
 }
 await pg.evaluate(() => { const a = document.querySelector('.hg-item[data-id="v1"] button[data-act="apri"]'); if (a) a.click(); }); await pg.waitForTimeout(700);
 giudica("la volata aperta (il suo messaggio)", await leggi("#toast"), "volata");
+/* la finestra per Sentinella (serve la pianta, quindi a volata aperta): il fronte salvato torna nel campo com'era */
+await pg.evaluate(() => { const x = document.getElementById("sentOpen"); if (x) x.click(); }); await pg.waitForTimeout(500);
+const rs = await pg.evaluate(() => { const m = document.getElementById("sentModal"), i = document.getElementById("sent-fronte");
+  return { aperta: !!m && getComputedStyle(m).display !== "none", eseguiti: (window.__xss || []).slice(), elementi: document.querySelectorAll(".xssB").length, valore: i ? i.value : null }; });
+if (!rs.aperta) nonMisurati.push("la finestra per Sentinella non si è aperta");
+else dice(rs.eseguiti.length === 0 && rs.elementi === 0 && rs.valore === V("fronte"),
+  "⛔ Manda a Sentinella (il fronte salvato, dentro un attributo): niente eseguito, nessun elemento nato dal testo, il campo lo riporta com'è scritto", JSON.stringify(rs));
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 6;
+const ATTESE = 7;
 if (nonMisurati.length) console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
 console.log(`\nRisultato nomi ostili in Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese`);
 if (CONTROPROVA) {
