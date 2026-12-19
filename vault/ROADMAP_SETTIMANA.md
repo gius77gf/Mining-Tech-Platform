@@ -5203,6 +5203,16 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — anche il metodo classico delle fessure, sulle stesse foto vere: un grano su otto** *(19/12)*
+  Due alternative al Tocco provate in scratchpad e misurate sulle 21 foto ridotte come le riduce la pagina (2.603
+  grani; il conto di prima, 2.834, era a piena risoluzione: alla scala vera il Tocco fa 2%, 6% sui grani grandi).
+  Spartiacque sul gradiente con fusione per forza del bordo: **0–2 buoni su 495**, per ogni lisciatura e soglia (a
+  catena unisce mezza foto) — scartato. Fessure scure + distanza + spartiacque (il metodo di WipFrag): **10–12%**,
+  20% sui grani grandi; su granito maculato le macchie della pietra diventano fessure. Tenuto come misura
+  rilanciabile `tests/misura-spartiacque-foto-vere.mjs`, con il righello provato da sé (`--verita`: 495 su 495).
+  Lettore delle tre foto scritto una volta (`campioni/foto-ghiaia-imagegrains/leggi.mjs`), usato dalle due misure.
+  Decisione 118 aggiornata: con qualunque metodo semplice la proposta va confermata; solo un modello addestrato
+  potrebbe cambiare il conto, da misurare qui prima di prometterlo.
 - [x] **Genesi — il «Tocco» misurato su foto VERE: 2% di blocchi presi bene al primo tocco (decisione 118)** *(19/12)*
   Il Tocco era misurato solo sul cumulo sintetico (98%), e quella misura stessa diceva «va rifatto su foto vere».
   Rifatto su ImageGrains 2.0 (Zenodo, CC BY 4.0, ghiaia con i grani contornati a mano): dal suo zip da 956 MB scaricati

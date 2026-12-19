@@ -7508,3 +7508,19 @@ Agente in sottofondo; verificato da chi ha il codice dove indicato.
 **Delta (chi ha il codice):** per la 117 vuol dire che la strada C non è «aprire il file»: è leggerne una **versione
 ridotta** (le sue overview, o una finestra), perché a piena risoluzione su un telefono non ci sta né in memoria né in un
 canvas. Quanto pesa davvero resta da misurare su un file vero: qui la libreria scaricata non si è potuta eseguire.
+
+## 19/12 — Il «Tocco» e un metodo classico, misurati su foto VERE con i contorni a mano
+
+**Il mondo** [letto]: ImageGrains 2.0 (Mair e altri, Zenodo, DOI 10.5281/zenodo.17866827, CC BY 4.0) — foto di ghiaia
+e sedimenti con i grani contornati a mano, un solo zip da 956 MB. Zenodo risponde alle richieste a intervalli, quindi
+si scaricano solo le foto che servono (`tests/campioni/foto-ghiaia-imagegrains/zipremoto.py`). La raccolta di cava
+degli Urali (`openpits asbestos`, Mendeley) risponde 403 con una verifica anti-automi di Cloudflare: non scaricata, e
+non aggirata. Il «Rock Fragment Dataset» (Zenodo 15595524, CC BY 4.0) ha 660 foto e **nessun contorno**: inutile per
+misurare.
+
+**Il delta**, misurato da chi ha il codice, alla scala a cui la pagina analizza la foto (≤ 1000 px), toccando il punto
+più interno di ogni grano: il Tocco di oggi (`regioneDaTocco`, tol 18) prende bene **il 2%** dei 2.603 grani; il
+metodo classico dei programmi di frammentazione (fessure scure, distanza, spartiacque) **il 10–12%**. Le due misure
+stanno in `tests/misura-tocco-foto-vere.mjs` e `tests/misura-spartiacque-foto-vere.mjs`, sulle tre foto committate.
+È ghiaia, non un cumulo di volata [dedotto: la pietra spaccata ha spigoli e ombre più nette, che potrebbero aiutare il
+metodo delle fessure, e più polvere e fini, che lo ostacolano]. Decisione **118**.
