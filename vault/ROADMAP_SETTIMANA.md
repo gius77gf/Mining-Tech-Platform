@@ -5203,6 +5203,17 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il «Tocco» misurato su foto VERE: 2% di blocchi presi bene al primo tocco (decisione 118)** *(19/12)*
+  Il Tocco era misurato solo sul cumulo sintetico (98%), e quella misura stessa diceva «va rifatto su foto vere».
+  Rifatto su ImageGrains 2.0 (Zenodo, CC BY 4.0, ghiaia con i grani contornati a mano): dal suo zip da 956 MB scaricati
+  solo 21 foto e maschere con richieste a intervalli. Su 2.834 grani, toccando il punto più interno di ognuno con le
+  opzioni della pagina: **2%** con IoU ≥ 0,8, **75% spezzati**, 21% fusi; sui grani grandi 4%. Nessuna combinazione di
+  tolleranza 14–34 e lisciatura 1–4 supera il 3%. Prima di crederci: sovrapposizione guardata (i contorni a mano
+  combaciano con la foto; il Tocco si ferma sulle macchie della pietra). La raccolta di cava degli Urali è dietro una
+  verifica anti-automi di Mendeley e non è stata aggirata. Tre foto con le maschere in
+  `tests/campioni/foto-ghiaia-imagegrains/` (con `prepara.mjs` e il lettore dello zip), misura nuova
+  `tests/misura-tocco-foto-vere.mjs` (7 s). Il prodotto non è stato toccato: la proposta che si tiene da sola è una
+  scelta, **decisione 118** (consigliata: un «Tieni» esplicito subito, metodo nuovo misurato su queste foto dopo).
 - [x] **Genesi — giro 57 dei banchi del browser arrivato in fondo: 395 banchi a posto, 0 da guardare** *(19/12)*
   Su `208251ec`, 2h49 (08:45→11:34Z): 821 passate lette, 350 sane, 435 controprove col loro rosso voluto, nessuna riga
   «non ho guardato». I 5 commit arrivati dopo non toccano le superfici misurate (lo dice `leggi-giro`), quindi il verde

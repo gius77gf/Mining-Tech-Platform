@@ -20,7 +20,10 @@
    Resta 18, e la ragione va detta: alzandola si guadagna dove la luce cambia sulla faccia, ma i blocchi FUSI col vicino
    triplicano nel caso difficile — e un blocco fuso è il difetto peggiore dei due, perché sembra un blocco grande
    plausibile e gonfia la misura senza che nessuno se ne accorga, mentre uno spezzato si vede troppo piccolo. Su un
-   cumulo sintetico non c'è abbastanza prova per spostarla: va rifatto su foto vere. */
+   cumulo sintetico non c'è abbastanza prova per spostarla: va rifatto su foto vere.
+   ✅ 19/12: RIFATTO su foto vere (`misura-tocco-foto-vere.mjs`): ghiaia con i grani contornati a mano, 2% buoni al
+   primo tocco contro il 98% di qui, e nessuna tolleranza fra 14 e 34 supera il 3%. Questo cumulo sintetico è quindi
+   OTTIMISTA: la sua grana è rumore per pixel, quella vera è una tessitura. Decisione 118. */
 import * as v from "../../genesi/genesi-data.js";
 const _argL = process.argv.find((a) => a.startsWith("--liscia=")), LISCIA = _argL ? Number(_argL.split("=")[1]) : 1;   // --liscia=0|1|2
 const _argT = process.argv.find((a) => a.startsWith("--tol=")), TOL = _argT ? Number(_argT.split("=")[1]) : 18;   // la tolleranza iniziale della pagina
