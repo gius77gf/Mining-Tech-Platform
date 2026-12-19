@@ -44,6 +44,20 @@ export function passoAParole(passo, come) {
     : "le coordinate sono scritte con poche cifre";
   return "il file distingue solo passi di " + quanto + " (asse " + "XYZ"[asse] + " del file): " + perche + ". Forme e volumi più fini di così qui non si vedono — riesporta il rilievo con più cifre, o con lo spostamento a parte";
 }
+/* il passo dei vertici di un modello già caricato (three.js): le posizioni tenute a 32 bit, guardate PRIMA dei nodi — un
+   GLB con lo spostamento nel nodo resta fine, uno coi vertici già in UTM no. Restituisce [x, y, z] o null se nessuna
+   posizione è a 32 bit. `getX/getY/getZ` e non `array[i]`: un GLB può tenere le posizioni intrecciate con altri dati.
+   La usano il visore e il «Fronte 3D»: una regola, un posto. */
+export function passoDeiVertici(gruppo) {
+  const m = [0, 0, 0]; let trovato = false;
+  if (gruppo && typeof gruppo.traverse === "function") gruppo.traverse((o) => {
+    const a = o && o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+    if (!a || !(a.array instanceof Float32Array)) return;
+    trovato = true;
+    for (let i = 0; i < a.count; i++) { const v = [Math.abs(a.getX(i)), Math.abs(a.getY(i)), Math.abs(a.getZ(i))]; for (let k = 0; k < 3; k++) if (v[k] > m[k]) m[k] = v[k]; }
+  });
+  return trovato ? m.map(passoFloat32) : null;
+}
 const _CAMPIONE_PASSO = 2000;
 const _passoFinito = (p) => (p.every(Number.isFinite) ? p : null);   // righe guardate per il passo: con cifre di comodo un numero «pieno» compare subito
 

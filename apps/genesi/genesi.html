@@ -1843,7 +1843,7 @@ import { sitoFit, testoDelFile, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata,
 import { dataISOEsiste } from '../../shared/deepwork-id-client/dw-shell.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { preShiftOBJ, gltfNonLeggibile, MESH_VUOTA, facceSenzaVerticeAParole } from './pointcloud.js';
+import { preShiftOBJ, gltfNonLeggibile, MESH_VUOTA, facceSenzaVerticeAParole, passoAParole, passoDeiVertici } from './pointcloud.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -4828,10 +4828,14 @@ function loadFrontMeshObject(obj, scarti){
   /* la nota sui vertici rovinati dell'OBJ (vedi `fronteDaOBJ`), da appendere a qualunque frase esca da qui */
   const _nv = (scarti && scarti.verticiIlleggibili) || 0, _nf = (scarti && scarti.facceTolte) || 0;
   const _lo = _nv===1 ? 'lo' : 'li';
+  const _passoTxt = (scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(passoDeiVertici(obj), 'float32');
   const _notaScarti = _nv ? ' — ⚠️ '+_ricPlur(_nv,'vertice','vertici')+' del file senza tre coordinate che si leggano: '
     +(_nf ? (_nf===1 ? '1 faccia che '+_lo+' usa lasciata fuori' : _nf+' facce che '+_lo+' usano lasciate fuori') : 'nessuna faccia '+_lo+' usava') : ''
     /* 17/12 — e le facce che chiamano vertici che il file non ha (`facceSenzaVertice`): la frase la scrive il modulo */
-    + ((scarti && scarti.facceSenzaVertice) ? ' — ⚠️ '+facceSenzaVerticeAParole(scarti.facceSenzaVertice) : '');
+    + ((scarti && scarti.facceSenzaVertice) ? ' — ⚠️ '+facceSenzaVerticeAParole(scarti.facceSenzaVertice) : '')
+    /* ⛔ 19/12 — il passo del file, come nel visore (`passoAParole`): un OBJ di Open3D in UTM distingue solo 10 m sul nord,
+       un GLB coi vertici in UTM mezzo metro; altezze e creste che se ne ricavano non sono più fini di così. Prima: «✓». */
+    + (_passoTxt ? ' — ⚠️ '+_passoTxt : '');
   try{
     clearFrontMesh();
     let box = new THREE.Box3().setFromObject(obj);
@@ -4874,8 +4878,8 @@ function loadFrontMeshObject(obj, scarti){
     if(_forzate>0){ toast('⚠ Fronte 3D importato, ma '+(_forzate===n ? (n===1?"l'unica quota d'altezza è":'tutte le '+n+" quote d'altezza sono") : _forzate+' quote d\'altezza su '+n+' sono')
       +' fuori da 5–20 m e portate al limite: non sono misurate. Se il modello ha Z in alto (frequente nei rilievi), Genesi lo legge coricato: esportalo con Y in alto'+_notaScarti, 'warn'); return; }
     toast((_nProg>0
-      ? '✓ Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
-      : '✓ Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera') + _notaScarti);
+      ? (_passoTxt?'⚠ ':'✓ ')+'Fronte 3D reale importato: '+(_nProg===1?'il foro del Progetto 2D prende':'i '+_nProg+' fori del Progetto 2D prendono')+' altezza e cresta dal fronte vero'
+      : (_passoTxt?'⚠ ':'✓ ')+'Fronte 3D reale importato: '+_ricPlur(n,'foro','fori')+' sulla geometria vera') + _notaScarti, _passoTxt ? 'warn' : undefined);
   }catch(err){ console.warn('fronte 3D:', err); toast('Import fronte fallito: il modello si è letto, ma non se ne ricava un fronte', 'err'); }
 }
 /* ⛔ 16/12 — IL FRONTE 3D PASSA DALLA STESSA LETTURA DEL VISORE. Fin qui l'OBJ andava dritto al lettore di three, e
@@ -4885,7 +4889,7 @@ function loadFrontMeshObject(obj, scarti){
    non valida o vuota». `preShiftOBJ` sposta i vertici in doppia precisione prima del lettore (lo spostamento qui non
    serve rimetterlo: il fronte si porta comunque a minimo zero) e toglie il vertice rovinato con le facce che lo
    usano, contandoli. */
-function fronteDaOBJ(txt){ const s=preShiftOBJ(String(txt||'')); return { gruppo:new OBJLoader().parse(s.shifted), verticiIlleggibili:s.verticiIlleggibili, facceTolte:s.facceTolte, facceSenzaVertice:s.facceSenzaVertice }; }
+function fronteDaOBJ(txt){ const s=preShiftOBJ(String(txt||'')); return { gruppo:new OBJLoader().parse(s.shifted), verticiIlleggibili:s.verticiIlleggibili, facceTolte:s.facceTolte, facceSenzaVertice:s.facceSenzaVertice, passo:s.passo, passoCome:s.passoCome }; }
 function loadFrontMeshFile(file){
   const ext = (file.name.split('.').pop()||'').toLowerCase();
   const reader = new FileReader();

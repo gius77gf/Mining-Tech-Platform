@@ -961,7 +961,7 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
   ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
-  ok(vis.includes("(_float ? passoAParole(_passoMesh.map(passoFloat32), 'float32') : null);") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
+  ok(vis.includes("|| passoAParole(passoDeiVertici(group), 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
 });
@@ -975,8 +975,25 @@ test("⛔ 19/12 — il passo dell'OBJ: Open3D lo scrive a sei cifre, e in UTM so
   const t = pc.preShiftOBJ(readFileSync(join(HERE, "campioni", "mesh-da-trimesh", "fronte.obj"), "utf8"));
   eq(pc.passoAParole(t.passo, t.passoCome), null, "trimesh scrive otto decimali: nessuna riga");
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(vis.includes("const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || (_float ?"),
+  ok(vis.includes("const _precisione=(scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(passoDeiVertici(group)"),
     "il visore, per l'OBJ, prende il passo delle cifre scritte prima di quello a 32 bit");
+});
+
+test("⛔ 19/12 — il passo dei vertici di un modello caricato, e il «Fronte 3D» che lo dice come il visore", () => {
+  /* un finto gruppo di three.js: `traverse`, `isMesh`, e l'attributo delle posizioni con getX/getY/getZ */
+  const attr = (arr) => ({ array: arr, count: arr.length / 3, getX: (i) => arr[i * 3], getY: (i) => arr[i * 3 + 1], getZ: (i) => arr[i * 3 + 2] });
+  const gruppo = (...arrs) => ({ traverse: (f) => { f({ isMesh: false }); for (const a of arrs) f({ isMesh: true, geometry: { attributes: { position: attr(a) } } }); } });
+  eq(pc.passoDeiVertici(gruppo(new Float32Array([512345.6, 312.5, -5012345.6, 512346.6, 313, -5012346.6]))), [0.03125, 0.000030517578125, 0.5],
+    "vertici già in UTM: 3 cm in est, mezzo metro sul nord (l'asse Z di un glTF)");
+  eq(pc.passoDeiVertici(gruppo(new Float32Array([0, 0, 0]), new Float32Array([42, 11.5, -1.2]))), [0.000003814697265625, 9.5367431640625e-7, 1.1920928955078125e-7],
+    "due pezzi: si prende il valore più lontano dall'origine di ogni asse, su tutti i pezzi");
+  eq(pc.passoDeiVertici(gruppo(new Float64Array([5012345.678, 0, 0]))), null, "posizioni non a 32 bit: niente da dire");
+  eq(pc.passoDeiVertici(null), null, "senza un gruppo, niente");
+  const gen = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+  ok(gen.includes("const _passoTxt = (scarti && scarti.passo ? passoAParole(scarti.passo, scarti.passoCome) : null) || passoAParole(passoDeiVertici(obj), 'float32');")
+    && gen.includes("+ (_passoTxt ? ' — ⚠️ '+_passoTxt : '');") && gen.includes("+ _notaScarti, _passoTxt ? 'warn' : undefined);")
+    && gen.includes("passo:s.passo, passoCome:s.passoCome }; }"),
+    "il «Fronte 3D» calcola il passo come il visore, lo appende alla frase dell'importazione e la dice col tono d'avviso");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);

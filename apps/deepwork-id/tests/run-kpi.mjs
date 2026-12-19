@@ -17554,7 +17554,7 @@ test("⛔ Flotta: le ore ignote arrivano ignote anche a chi le chiede due volte"
     ok(/function fronteDaOBJ\(txt\)\{ const s=preShiftOBJ\(String\(txt\|\|''\)\); return \{ gruppo:new OBJLoader\(\)\.parse\(s\.shifted\)/.test(pag), "il testo arriva al lettore di three già spostato in doppia precisione");
     eq((pag.match(/new OBJLoader\(\)\.parse\(/g) || []).length, 1, "e non resta nessun'altra strada che dia l'OBJ grezzo al lettore (il bottone e il gancio di prova passano da fronteDaOBJ)");
     ok(/if\(ext==='obj'\)\{ const s=fronteDaOBJ\(reader\.result\); loadFrontMeshObject\(s\.gruppo, s\); \}/.test(pag), "il bottone «Fronte 3D» passa di lì");
-    ok(/sulla geometria vera'\) \+ _notaScarti\);/.test(pag) && /fuori da 5–20 m e portate al limite[^;]*\+_notaScarti, 'warn'\); return; \}/.test(pag), "e la frase d'esito dice i vertici rovinati, anche quando avvisa delle quote al limite");
+    ok(/sulla geometria vera'\) \+ _notaScarti, _passoTxt \? 'warn' : undefined\);/.test(pag) && /fuori da 5–20 m e portate al limite[^;]*\+_notaScarti, 'warn'\); return; \}/.test(pag), "e la frase d'esito dice i vertici rovinati, anche quando avvisa delle quote al limite");
   });
   test("⛔ Genesi · ogni messaggio di rifiuto della pagina ha il tono d'errore (17/12)", () => {
     const pag = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");

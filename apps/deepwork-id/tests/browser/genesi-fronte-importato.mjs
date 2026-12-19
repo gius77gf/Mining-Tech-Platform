@@ -33,6 +33,8 @@ const DIFETTI = [
   [PAGINA, `if(o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();`, ``],
   [PAGINA, `const _nProg = Array.isArray(P.holes) ? P.holes.length : 0;`, `const _nProg = 0;`],
   [PAGINA, `    if(_forzate>0){ toast(`, `    if(false){ toast(`],
+  /* 19/12 — la nota sul passo del file tolta: il GLB coi vertici in UTM torna «✓ importato» e basta */
+  [PAGINA, `    + (_passoTxt ? ' — ⚠️ '+_passoTxt : '');`, `    + '';`],
 ];
 const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh");
 const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
@@ -124,11 +126,29 @@ if (!nonMisurati.length) {
   dice(/^⚠ Fronte 3D importato, ma tutte le 12 quote d'altezza sono fuori da 5–20 m/.test(fz) && /Z in alto/.test(fz) && !/✓/.test(fz),
     `⛔ fronte-zalto.obj (Z in alto): la frase dice che le quote sono portate al limite e nomina l'asse, invece di «importato» (letto «${fz.slice(0, 130)}»)`, fz);
 }
+/* ⛔ 19/12 — IL PASSO DEL FILE. La stessa parete in coordinate UTM: coi vertici già in UTM (32 bit, mezzo metro sul nord)
+   il fronte si importa — le quote stanno sull'asse fine — ma la frase deve dirlo, col tono d'avviso; con lo spostamento
+   nel nodo (doppia precisione) niente da dire. Prima: «✓ importato» a tutt'e due. */
+if (!nonMisurati.length) {
+  const importa = async (f) => {
+    await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+    await pg.setInputFiles("#meshIn", join(CAMPIONI, f));
+    return pg.waitForFunction(() => { const t = document.getElementById("toast"); return t && /Fronte 3D/.test(t.textContent) ? { frase: t.textContent.trim(), cl: t.className } : false; },
+      null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null); };
+  const vert = await importa("utm-nei-vertici.glb"), nodo = await importa("utm-nel-nodo.glb");
+  if (!vert || !nodo) nonMisurati.push("i due GLB in UTM: nessuna frase d'importazione letta");
+  else {
+    dice(/^⚠ Fronte 3D reale importato/.test(vert.frase) && /⚠️ il file distingue solo passi di 0,5 m \(asse Z del file\)/.test(vert.frase) && /\bwarn\b/.test(vert.cl),
+      `⛔ GLB coi vertici in UTM come fronte: importato, ma la frase comincia con «⚠», dice il passo di 0,5 m e ha il tono d'avviso (letto «${vert.frase.slice(0, 160)}», classe «${vert.cl}»)`, JSON.stringify(vert));
+    dice(/^✓ Fronte 3D reale importato/.test(nodo.frase) && !/passi di/.test(nodo.frase) && !/\bwarn\b/.test(nodo.cl),
+      "GLB in UTM con lo spostamento nel nodo: importato, e niente da dire sul passo", JSON.stringify(nodo));
+  }
+}
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 8;
+const ATTESE = 10;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, più gli errori)`);
+console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, 2 sul passo dei GLB in UTM, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;
