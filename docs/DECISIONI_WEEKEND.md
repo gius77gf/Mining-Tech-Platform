@@ -36,6 +36,27 @@ può procedere con l'attuazione.
 >
 > I conti, le fonti e le ragioni sono nelle sezioni **33**, **66** e **89** più giù. Le altre decisioni aperte non
 > riguardano la sicurezza e possono aspettare.
+>
+> ### 👉 E le quattordici di Genesi, una riga ciascuna *(19/12)* — basta una lettera, per esempio «105 a, 106 a, 113 B»
+>
+> Nessuna tocca la sicurezza. Sono loro che fermano il lavoro su Genesi: le verifiche meccaniche del 19/12 (tutti i
+> bottoni premuti, tutti i file aperti, le schermate guardate a 320 e 1366 px) non trovano più niente da correggere
+> senza una tua scelta. Fra parentesi quadre quella che farei io; il dettaglio è nella riga della tabella più giù.
+>
+> - **105 — il tema chiaro e quello «sole».** a: le schermate di lavoro sì, la scena 3D resta scura · b: anche il 3D · c: Genesi resta scura. **[a]**
+> - **106 — «Annulla» dopo un import o dopo aver cambiato spalla/interasse** rimette i fori vecchi sotto i numeri nuovi. a: «Annulla» rimette pianta e numeri insieme · b: la storia si svuota · c: Genesi chiede conferma. **[a, più c solo per l'import]**
+> - **107 — il resoconto dell'import di una volata sparisce prima di leggerlo.** a: un riquadro con la ✕ · b: il resoconto va in cima al pannello «Parametri» · c: il messaggio resta finché non lo tocchi. **[b]**
+> - **108 — quattro campi si possono scrivere anche quando non valgono.** a: grigi, con scritto perché · b: nascosti · c: restano, con una nota accanto. **[a]**
+> - **109 — il rilievo della deviazione giudica solo la spalla vera.** a: un colore per foro e il conto dei fori fuori tolleranza · b: in più il bersaglio dei colletti · c: com'è. **[a]**
+> - **110 — il visore dei rilievi si chiama ancora «prova».** a: togliere «prova», la nota sui limiti resta · b: lasciarlo · c: «anteprima». **[a]**
+> - **111 — la misura dalla foto: assistita o automatica con correzione?** a: rete automatica più strumenti per correggerla · b: resta assistita · c: un modello d'intelligenza artificiale. **[a, ma serve una foto vera di cumulo col suo vaglio]**
+> - **112 — la finestra Signature-hole cita «il metodo dei big (Orica AVM)».** a: togliere il nome e dire che cosa fa · b: tenere il nome · c: com'è. **[a]**
+> - **113 — le frecce della tastiera non spostano il foro scelto.** A: di 10 cm · B: di un passo della griglia se l'aggancio è acceso, se no 10 cm · C: com'è. **[B]**
+> - **114 — il volume nel visore si misura da una base sola.** A: com'è · B: in più una quota di base scritta a mano · C: anche il piano dal bordo del ritaglio. **[B]**
+> - **115 — i modelli 3D in una tinta sola anche quando il file ha la sua foto.** A: i colori del file, con un interruttore «tinta unica» · B: il contrario · C: com'è. **[A]**
+> - **116 — il volume di un rilievo troppo grossolano.** a: numero con la nota (com'è) · b: la griglia non scende sotto il passo del file · c: «non calcolabile da questo file», col perché. **[c]**
+> - **117 — un'ortofoto del drone sotto la pianta.** A: niente · B: una foto qualsiasi, messa a posto con due punti · C: il GeoTIFF che si mette a posto da solo, più la B. **[C, dopo aver misurato quanto pesa sul telefono]**
+> - **118 — il «🪄 Tocco» prende bene un blocco su cinquanta.** a: serve un «Tieni» esplicito · b: si toglie il Tocco · c: si cambia metodo (cantiere a sé). **[a subito, c come cantiere]**
 
 ---
 

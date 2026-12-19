@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — le quattordici decisioni aperte (105–118) in un riquadro solo, una riga e una lettera ciascuna** *(19/12)*
+  In cima a `docs/DECISIONI_WEEKEND.md`, sotto quello delle tre di sicurezza (fermo al 07/12): ogni decisione in una
+  riga semplice, le sue lettere e fra quadre quella che farei io, tutte rilette dalla riga della tabella (la A della
+  113 e della 114 ricontrollate alla lettera). Ragione: le seconde passate meccaniche non trovano più niente da
+  correggere senza una scelta del fondatore, e quattordici righe da 1.000–4.700 caratteri non si leggono al telefono.
 - [x] **Genesi — seconde passate di verifica senza difetti nuovi: 1366 px, gesti, ora italiana** *(19/12)*
   Scatti delle quattro schermate principali su schermo da computer (il pannello del 3D scorre dentro di sé: 598 px
   visibili su 1290); i gesti della pianta (rotella con Ctrl, pizzico) sono già in `genesi-pianta-schermo.mjs`; il giro
