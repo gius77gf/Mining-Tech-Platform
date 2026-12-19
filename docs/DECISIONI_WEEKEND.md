@@ -3164,7 +3164,9 @@ subito, e i due che si scambiano non cambiano faccia a chi li legge con un progr
 che Genesi fa scaricare, misurati allo stesso modo: l'**onda composita** della signature-hole (14 decimali su 14 arrivano
 come testo) e il **piano di carico** per Campo (48 decimali come testo, gli interi come numeri). Il piano di carico è un
 file per le macchine (lo legge Campo) e resta fuori da tutte e tre le strade; l'onda composita si rilegge in Genesi
-(«Importa onda») ma si apre anche per farne un grafico — se scegli la A va con i quattro, se scegli la B resta col punto.* Costa poco: la misura qui sopra è
+(«Importa onda») ma si apre anche per farne un grafico — se scegli la A va con i quattro, se scegli la B resta col punto.* *19/12, cercato nelle fonti di Microsoft: la marca UTF-8 è proprio
+quello che Microsoft indica per aprire bene un CSV col doppio clic (già fatto); su che cosa fa il doppio clic di un
+Excel italiano con «6.4» nessuna pagina di Microsoft lo dice — resta la tua prova.* Costa poco: la misura qui sopra è
 stata fatta cambiando il punto in virgola solo nelle celle che sono un numero, la stessa regola che il codice userebbe.
 
 ## 37. Genesi sul telefono: per spostare un foro basta trascinarlo, o prima va scelto?

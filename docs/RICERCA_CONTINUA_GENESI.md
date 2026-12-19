@@ -7294,3 +7294,38 @@ codice):** il primo ingresso nel 3D blocca ~1,9 s nel contenitore, che l'estensi
 pagina mostra «preparo la scena…» e poi disegna. Con `compileAsync` al posto del disegno diretto, dove l'estensione c'è
 il blocco si toglierebbe, e dove non c'è resterebbe com'è.
 
+## Excel in italiano e i CSV: decimali, separatore, codifica (ricerca del 19/12, solo il mondo)
+
+Nota di metodo: le fonti Microsoft primarie aperte sono due (sotto). Su separatore e doppio clic in italiano NON esiste una pagina Microsoft aperta che lo descriva: quanto segue viene da forum Microsoft Q&A/Tech Community e da fornitori, marcato di conseguenza.
+
+**1. Separatore di colonna (`;` contro `,`)**
+- Excel usa il separatore di elenco di Windows per i CSV. Con impostazioni italiane è `;`, e un file a virgole si apre in una colonna sola. [seconda mano] https://onlyoffice.com/blog/it/2025/02/delimitatore-csv , https://techcommunity.microsoft.com/discussions/excelgeneral/decimal-separator-after-csv-import/134617/replies/314216 (Gregmac: separatore di elenco = virgola su un PC con altra regione, il CSV non si separava)
+- `sep=;` come prima riga: Excel la legge come istruzione e non la mostra. Non funziona sempre e altri programmi la leggono come dato. [seconda mano] https://kb.paessler.com/en/topic/2293; https://learn.microsoft.com/en-us/answers/questions/4894319/excel-2013-text-to-columns-comma-bug?page=2 . Non verificato in un Excel italiano.
+- Cambiare il separatore di elenco di Windows altera le formule di Excel su tutto il PC. [seconda mano] https://onlyoffice.com/blog/it/2025/02/delimitatore-csv . Un autore Q&A sconsiglia di cambiare le impostazioni di sistema per questo problema. https://learn.microsoft.com/en-us/answers/questions/4377252/(article)-power-query-how-to-import-a-csv-file-tha [letto]
+
+**2. Decimali: «6.4», «6,4», date, «64»**
+- Il «punto come decimale» in un file con localizzazione italiana: [dedotto] il valore può diventare data o testo, perché Power Query e il doppio clic applicano la localizzazione di Windows. Fonte: caso tedesco (punto = separatore migliaia e di data) https://learn.microsoft.com/en-us/answers/questions/4377252/(article)-power-query-how-to-import-a-csv-file-tha [letto]; OpenOffice «1.5» letto come 01.05.2006, https://bz.apache.org/ooo/show_bug.cgi?id=59069 [seconda mano, da risultati di ricerca].
+- «64» come esito di «6.4»: NON trovato in nessuna fonte aperta. Va segnalato come ipotesi, non come fatto.
+- «6,4» con localizzazione che usa il punto: resta testo, «We couldn't convert to number». https://techcommunity.microsoft.com/discussions/excelgeneral/decimal-separator-after-csv-import/134617 [seconda mano, risultato di ricerca]
+
+**3. Codifica (UTF-8 con/senza BOM)**
+- [letto] Microsoft: «You can open a CSV file encoded with UTF-8 normally if it was saved with BOM (Byte Order Mark).» Senza BOM la pagina propone Power Query (Dati > Recupera dati > Da file > Da testo/CSV). https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032
+- Senza BOM Excel usa la codifica ANSI del sistema: accenti e simboli si rompono. [seconda mano] https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N576068.html
+- Re-salvare da Excel può togliere il BOM. [seconda mano] https://donatstudios.com/CSV-An-Encoding-Nightmare
+- «×» e «°» con e senza BOM: NON verificato per Excel italiano.
+
+**4. Doppio clic contro Dati > Da testo/CSV**
+- [letto] Power Query usa la localizzazione del sistema come predefinita, e la gerarchia è: impostazione «Modifica tipo», poi Power Query, poi sistema. Si cambia in Dati > Recupera dati > Opzioni di query, oppure nel passaggio Origine del CSV. https://support.microsoft.com/en-us/excel/set-a-locale-or-region-for-data-power-query
+- [letto] Il passaggio «Modifica tipo > Usa impostazioni locali» permette di scegliere la localizzazione per la singola colonna (es. francese per la virgola). https://techcommunity.microsoft.com/discussions/excelgeneral/decimal-separator-after-csv-import/134617/replies/314216 (SergeiBaklan)
+- [seconda mano] Doppio clic: Excel analizza il file con le impostazioni regionali, senza scegliere niente. Dati > Da testo/CSV permette di scegliere delimitatore e tipo prima del caricamento.
+
+**Da verificare su un Excel italiano reale** (non risolto dalle fonti): comportamento esatto di `sep=;`; «6.4» con doppio clic; «×» e «°» con BOM.
+
+⏱️ *Riletto da chi ha il codice, 19/12: la frase di Microsoft sul BOM («You can open a CSV file encoded with UTF-8
+normally if it was saved with BOM») compare nei risultati di ricerca dell'articolo «Opening CSV UTF-8 files correctly
+in Excel» su support.microsoft.com; la pagina con l'indirizzo citato sopra non si è aperta (404), quindi quella riga va
+letta come [seconda mano] e non [letto].* **Delta (chi ha il codice):** la marca UTF-8 sui quattro CSV per le persone
+(decisione 36, fatta il 14/12) è esattamente quello che Microsoft indica. Sui decimali nessuna fonte di Microsoft dice
+che cosa fa il doppio clic con «6.4» in un Excel italiano: la misura con LibreOffice in italiano resta il solo dato, e
+la prova di due minuti del fondatore resta la sola risposta su Excel.
+
