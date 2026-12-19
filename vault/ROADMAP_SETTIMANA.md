@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — la tastiera nelle finestre provata su cinque finestre, non su una** *(19/12)*
+  `genesi-finestre-esc` provava il giro del Tab (30 avanti e 30 indietro restano dentro) e il ritorno del fuoco al
+  bottone solo sulla riconciliazione. Il meccanismo è uno per tutte, ma una finestra che al disegno si prende il fuoco
+  cadrebbe da sola: adesso la domanda è fatta alle cinque che si aprono dalla pianta (la sesta, la foto, ha il bottone
+  nel 3D: misurata a mano, a posto). Tutte a posto: 13 → **21** asserzioni, 21/0.
+  ⚠️ La prima stesura della prova sul ritorno **non sapeva fallire** sulla legge di sito: 30 Tab avanti e 30 indietro
+  riportano il fuoco al punto di partenza anche senza la gabbia, e il punto di partenza è proprio il bottone. Adesso il
+  ritorno si misura su un'apertura sua, col fuoco messo su un comando dentro la finestra: la controprova «tastiera»
+  cade su **10 righe su 10** (prima 9), «tutto» su 18, «guardie» su 3.
 - [x] **Genesi — il fronte scritto per Sentinella entra nel banco dei nomi ostili** *(19/12)*
   `genesi-nomi-ostili` (un nome con dentro del codice resta testo) guardava Home, riconciliazione, legge di sito,
   confronto A/B e il messaggio di apertura. La finestra «Manda a Sentinella» rimette il fronte salvato dentro un
