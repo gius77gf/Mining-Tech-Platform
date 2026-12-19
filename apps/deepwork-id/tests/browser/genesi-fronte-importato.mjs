@@ -37,6 +37,8 @@ const DIFETTI = [
   [PAGINA, `    + (_passoTxt ? ' — ⚠️ '+_passoTxt : '');`, `    + '';`],
   /* 19/12 mattina — il modello coricato in UTM non si riconosce più: torna «2 quote su 12» */
   [PAGINA, `    const _coricato = Math.abs(_yVera) > 10000;`, `    const _coricato = false;`],
+  /* 19/12 — il modello in millimetri torna a passare per un fronte da 42 km */
+  [PAGINA, "{ const _mis=misuraDaControllare(W); if(_mis){", "{ const _mis=null; if(_mis){"],
 ];
 const CAMPIONI = join(R, "apps/deepwork-id/tests/campioni/mesh-da-trimesh");
 const V = JSON.parse(readFileSync(join(CAMPIONI, "verita.json"), "utf8"));
@@ -152,12 +154,20 @@ if (!nonMisurati.length) {
   else dice(/^⚠ Fronte 3D importato coricato: la sua Y vale circa 5\.012\.\d{3} m, che non è una quota ma una coordinata in pianta — il modello ha Z in alto\. Nessuna delle 12 quote d'altezza è misurata: esportalo con Y in alto/.test(cor.frase)
       && !/portate al limite/.test(cor.frase) && /\bwarn\b/.test(cor.cl),
     `⛔ utm.obj di Open3D (UTM, Z in alto): la frase dice che è coricato e che NESSUNA delle 12 quote è misurata — non «2 su 12» (letto «${cor.frase.slice(0, 170)}»)`, JSON.stringify(cor));
+  /* (19/12) la stessa parete in MILLIMETRI, scritta da trimesh: larga 42.000 «metri». Prima la frase dava la colpa all'asse. */
+  await pg.evaluate(() => document.querySelectorAll(".toast, .dw-toast, #toast").forEach((e) => { e.textContent = ""; }));
+  await pg.setInputFiles("#meshIn", join(CAMPIONI, "fronte-mm.obj"));
+  const mm = await pg.waitForFunction(() => { const t = document.getElementById("toast"); return t && /Lettura mesh|Fronte 3D/.test(t.textContent) ? { frase: t.textContent.trim(), cl: t.className } : false; },
+    null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!mm) nonMisurati.push("fronte-mm.obj: nessuna frase letta");
+  else dice(/^Lettura mesh fallita: il modello è lungo 42\.000 unità, e nessun rilievo di cava arriva a 10 km: se il file è in millimetri sono 42 m/.test(mm.frase) && !/Z in alto/.test(mm.frase) && /\berr\b/.test(mm.cl),
+    `⛔ fronte-mm.obj (millimetri): rifiutato dicendo l'unità, non l'asse (letto «${mm.frase.slice(0, 160)}», classe «${mm.cl}»)`, JSON.stringify(mm));
 }
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 11;
+const ATTESE = 12;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, 2 sul passo dei GLB in UTM, 1 sull'OBJ in UTM coricato, più gli errori)`);
+console.log(`\nRisultato fronte 3D importato di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 per file × 2, 1 sul modello con Z in alto, 2 sul passo dei GLB in UTM, 1 sull'OBJ in UTM coricato, 1 sul modello in millimetri, più gli errori)`);
 await b.close(); srv.close();
 if (CONTROPROVA) {
   const buona = colpiti.size === DIFETTI.length && ko > 0 && !nonMisurati.length;

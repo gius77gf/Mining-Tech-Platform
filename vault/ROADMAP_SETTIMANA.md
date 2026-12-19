@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — i due banchi aprono la parete in millimetri; giro 56 spento perché un commit indietro** *(19/12)*
+  `genesi-fronte-importato` 11 → **12** (il «Fronte 3D» rifiuta `fronte-mm.obj` dicendo l'unità, col tono d'errore, e
+  non nomina l'asse) e `genesi-visore-precisione` 15 → **16** (riga «Unità», «Coordinate relative», nessun «metri
+  reali»); un'iniezione ciascuno, controprove a uscita 0 (la riga nuova cade in tutt'e due). Il giro 56 è stato spento
+  a 80 intestazioni, senza KO veri: attestava il commit prima di quello dei millimetri.
 - [x] **Genesi — un modello esportato in millimetri passava per un rilievo in UTM lungo 42 km** *(19/12)*
   La parete di prova esportata in millimetri (come molti programmi di disegno): il visore diceva «Dimensioni 42.000,0 ×
   2.034,1 × 11.500,0 m · Coordinate **georeferenziate (UTM) → metri reali**» (il centro stava oltre 10.000, come in UTM),

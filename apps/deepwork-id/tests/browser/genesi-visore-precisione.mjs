@@ -42,6 +42,8 @@ const DIFETTI = [
   [MODULO, "facce, passo, passoCome, conNomi: true };", "facce, passo, passoCome, conNomi: false };"],
   /* e la riga «Precisione» del riquadro, che dice il passo della superficie di CloudCompare */
   [PAGINA, `+(precisione?'<div class="row"><span>Precisione</span>`, `+(false?'<div class="row"><span>Precisione</span>`],
+  /* 19/12 — il modello in millimetri torna a passare per un rilievo in UTM */
+  [PAGINA, "misuraFile=misuraDaControllare(Math.max(", "misuraFile=null&&misuraDaControllare(Math.max("],
   /* 19/12 — il lettore torna a decodificare tutto come UTF-8: il file Unicode dà 0 punti */
   ["apps/genesi/nuvola-lettore.js", "parseXYZ(testoDaByte(buf), undefined,", "parseXYZ(new TextDecoder().decode(buf), undefined,"],
   /* 19/12 mattina — il ritaglio esportato non riceve più gli assi in dubbio */
@@ -52,7 +54,7 @@ const DIFETTI = [
   /* 19/12 mattina — il modello coricato: con gli assi scambiati nella domanda, i coricati tacciono e i dritti parlano */
   [PAGINA, "const _alto=ordineDaControllare([offset.x, offset.y, offset.z],", "const _alto=ordineDaControllare([offset.x, offset.z, offset.y],"],
 ];
-const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi", "exportassi", "unicode"];
+const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi", "exportassi", "unicode", "millimetri"];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -179,6 +181,11 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
     [join(CAMP, "mesh-da-open3d"), "utm.glb", /Assi la coordinata Y vale circa 5\.012\.\d{3} m: non è una quota\. Il glTF tiene l’alto su Y \(lo vuole la sua specifica\) e questo file è scritto con Z in alto, quindi qui si vede coricato: riesportalo con Y in alto/]];
   for (const [dir, f, re] of casi) { const pg = await apri(dir, f); if (!pg) continue; const r = await leggi(pg); await pg.close();
     dice(re.test(r.info) && r.info.includes("42,0 × 2,0 × 11,5 m"), `⛔ ${f}: il modello si apre coricato (42,0 × 2,0 × 11,5 m) e la riga «Assi» lo dice, col rimedio nel verso del formato`, r.info.slice(-330), "coricato"); }
+  /* (19/12) la parete in millimetri: riga «Unità», e NON «metri reali» */
+  { const pg = await apri(join(CAMP, "mesh-da-trimesh"), "fronte-mm.obj");
+    if (pg) { const r = await leggi(pg); await pg.close();
+      dice(/Unità il modello è lungo 42\.000 unità, e nessun rilievo di cava arriva a 10 km/.test(r.info) && /Coordinate relative/.test(r.info) && !/metri reali/.test(r.info),
+        "⛔ fronte-mm.obj: la riga «Unità» dice millimetri o centimetri, e il riquadro non dice «metri reali»", r.info.slice(-360), "millimetri"); } }
   const dritti = [];
   for (const [dir, f] of [[join(CAMP, "mesh-da-open3d"), "utm.obj"], [join(CAMP, "mesh-da-trimesh"), "utm-nel-nodo.glb"]]) {
     const pg = await apri(dir, f); if (!pg) continue; const r = await leggi(pg); await pg.close(); dritti.push(f + ": " + (/Assi|Colonne/.test(r.info) ? "DICE" : "zitto") + " · " + (r.info.match(/Dimensioni [^A-Z]*/) || [""])[0]); }
@@ -187,9 +194,9 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 15;
+const ATTESE = 16;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 1 sul file Unicode, 3 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
+console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 1 sul file Unicode, 3 sulla sua superficie, 3 sui modelli coricati e dritti, 1 sul modello in millimetri, più gli errori)`);
 if (CONTROPROVA) {
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
