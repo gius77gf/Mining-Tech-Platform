@@ -23,5 +23,10 @@
   "quota": 312.5,
   "passo_nei_vertici_m": 0.5,
   "nota": "utm-nei-vertici.glb: posizioni a 32 bit; a 5.012.345 m il passo è 2^(22-23) = 0,5 m sul nord (asse Z del glTF)"
+ },
+ "mm": {
+  "file": "fronte-mm.obj",
+  "scala": 1000,
+  "larghezza_unita": 42000.0
  }
 }

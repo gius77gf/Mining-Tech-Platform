@@ -91,6 +91,16 @@ export function passoDeiVertici(gruppo) {
   });
   return trovato ? m.map(passoFloat32) : null;
 }
+/* ⛔ 19/12 — UN MODELLO LUNGO DECINE DI CHILOMETRI È UN MODELLO IN MILLIMETRI. Trovato con la parete di trimesh esportata in
+   millimetri (come la scrivono molti programmi di disegno): il visore diceva «42.000,0 × 2.034,1 × 11.500,0 m ·
+   georeferenziate (UTM) → metri reali» — perché il suo centro sta oltre 10.000, come in UTM — e «Fronte 3D» dava la colpa
+   all'asse. Nessun rilievo di cava arriva a 10 km; i file non dicono l'unità, quindi non si indovina: si dice, con le due
+   letture più probabili. `lunghezza` è la dimensione più grande del modello, nelle unità del file. */
+export function misuraDaControllare(lunghezza) {
+  if (!(lunghezza > 10000)) return null;
+  return "il modello è lungo " + gnum(lunghezza, 0) + " unità, e nessun rilievo di cava arriva a 10 km: se il file è in millimetri sono "
+    + gnum(lunghezza / 1000, 1) + " m, se in centimetri " + gnum(lunghezza / 100, 0) + " m — riesportalo in metri";
+}
 /* ⛔ 19/12 — UNA TERZA COLONNA CHE NON PUÒ ESSERE UNA QUOTA. Un file di punti SENZA intestazione non dice l'ordine delle
    colonne: il PNEZD dei programmi di topografia (numero del punto, nord, est, quota, descrizione) letto come x, y, z mette
    il numero del punto in X e l'EST in Z — e si apre senza un errore, come una parete alta mezzo milione di metri. Non si

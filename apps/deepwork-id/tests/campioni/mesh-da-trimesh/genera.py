@@ -9,6 +9,7 @@
 #   utm-nel-nodo.glb        — (19/12) la stessa parete in coordinate UTM, con lo spostamento nel NODO (doppia precisione)
 #   utm-nei-vertici.glb     — (19/12) la stessa parete coi vertici GIÀ in UTM: il glTF li tiene a 32 bit, e a cinque
 #                             milioni di metri il passo è di mezzo metro — la forma della parete nel file è già persa
+#   fronte-mm.obj           — (19/12) la stessa parete in millimetri: larga 42.000 «unità»
 #   verita.json             — larghezza, altezza della cresta a ogni foro che Genesi dovrebbe ricavare
 # La verità la scrive QUESTO file, con la stessa funzione che costruisce la parete: Genesi non la calcola.
 import json, math, sys, os
@@ -53,5 +54,8 @@ sc = trimesh.Scene(); sc.add_geometry(m, transform=T, node_name="fronte"); sc.ex
 mu = m.copy(); mu.apply_translation([E, Q, -N]); mu.export(os.path.join(out, "utm-nei-vertici.glb"))
 verita["utm"] = {"est": E, "nord": N, "quota": Q, "passo_nei_vertici_m": 0.5,
                  "nota": "utm-nei-vertici.glb: posizioni a 32 bit; a 5.012.345 m il passo è 2^(22-23) = 0,5 m sul nord (asse Z del glTF)"}
+# 19/12 — la stessa parete in MILLIMETRI, come la esportano molti programmi di disegno: larga 42.000 «unità».
+mm = m.copy(); mm.apply_scale(1000.0); mm.export(os.path.join(out, "fronte-mm.obj"))
+verita["mm"] = {"file": "fronte-mm.obj", "scala": 1000, "larghezza_unita": L * 1000}
 json.dump(verita, open(os.path.join(out, "verita.json"), "w"), indent=1, ensure_ascii=False)
 print("scritti fronte.obj, fronte.glb, verita.json —", len(V), "vertici,", len(F), "triangoli")

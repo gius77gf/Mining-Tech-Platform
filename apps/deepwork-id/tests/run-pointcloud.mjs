@@ -1143,5 +1143,24 @@ test("⛔ 19/12 — un file in UNICODE (UTF-16, «Testo Unicode» di Excel e Lib
   }
 });
 
+test("⛔ 19/12 — un modello lungo più di 10 km è un modello in millimetri (o centimetri): si dice, nel visore e nel «Fronte 3D»", () => {
+  const V = JSON.parse(readFileSync(join(HERE, "campioni", "mesh-da-trimesh", "verita.json"), "utf8"));
+  const o = pc.preShiftOBJ(readFileSync(join(HERE, "campioni", "mesh-da-trimesh", V.mm.file), "utf8"));
+  let mx = -Infinity, mn = Infinity; for (const l of o.shifted.split("\n")) if (/^v /.test(l)) { const x = +l.split(/\s+/)[1] + o.off.x; if (x > mx) mx = x; if (x < mn) mn = x; }
+  eq(mx - mn, V.mm.larghezza_unita, "la parete di trimesh in millimetri è larga 42.000 unità (letta dal file, non dal generatore)");
+  eq(pc.misuraDaControllare(mx - mn), "il modello è lungo 42.000 unità, e nessun rilievo di cava arriva a 10 km: se il file è in millimetri sono 42 m, se in centimetri 420 m — riesportalo in metri",
+    "la frase, con le due letture");
+  eq([pc.misuraDaControllare(10000), pc.misuraDaControllare(42), pc.misuraDaControllare(NaN), pc.misuraDaControllare(null)], [null, null, null, null],
+    "fino a 10 km, o senza una lunghezza, niente");
+  const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8"), gen = readFileSync(join(HERE, "../../genesi/genesi.html"), "utf8");
+  ok(vis.includes("misuraFile=misuraDaControllare(Math.max(bb.max.x-bb.min.x, bb.max.y-bb.min.y, bb.max.z-bb.min.z));")
+    && vis.includes("const georef = (Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000) && !misuraFile;")
+    && vis.includes("const _georef = (Math.abs(offset.x) > 10000 || Math.abs(offset.y) > 10000) && !misuraFile;")
+    && vis.includes("+(misuraFile?'<div class=\"row\"><span>Unità</span>"),
+    "il visore scrive la riga «Unità» e non dice «metri reali» (riquadro e volume, una regola sola)");
+  ok(gen.includes("{ const _mis=misuraDaControllare(W); if(_mis){ toast('Lettura mesh fallita: '+_mis+_notaScarti, 'err'); return; } }"),
+    "e il «Fronte 3D» rifiuta il modello dicendo l'unità, come già sotto il metro");
+});
+
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
 if (failed) process.exit(1);

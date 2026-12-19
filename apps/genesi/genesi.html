@@ -1843,7 +1843,7 @@ import { sitoFit, testoDelFile, csvLeggeDiSito, righeDiDatoCsv, csvSchedaVolata,
 import { dataISOEsiste } from '../../shared/deepwork-id-client/dw-shell.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { preShiftOBJ, gltfNonLeggibile, MESH_VUOTA, facceSenzaVerticeAParole, passoAParole, passoDeiVertici } from './pointcloud.js';
+import { preShiftOBJ, gltfNonLeggibile, MESH_VUOTA, facceSenzaVerticeAParole, passoAParole, passoDeiVertici, misuraDaControllare } from './pointcloud.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -4859,6 +4859,9 @@ function loadFrontMeshObject(obj, scarti){
       : (scarti && scarti.facceSenzaVertice && !(_tri>=1)) ? 'Mesh non valida: nessuna faccia da disegnare'+_notaScarti
       : !(_tri>=1) ? 'Lettura mesh fallita: '+MESH_VUOTA+' Per il fronte serve una superficie (in OpenDroneMap: la mesh in OBJ); una nuvola di punti si apre nel visore dei rilievi.'
       : 'Lettura mesh fallita: il modello è largo meno di 1 metro — un fronte di cava si misura in metri: controlla le unità con cui è stato esportato.', 'err'); return; }
+    /* ⛔ 19/12 — e nel verso opposto: una parete esportata in millimetri è larga 42.000 «metri», e la frase dava la colpa
+       all'asse («quote fuori da 5–20 m… Z in alto»). Più di 10 km non è un fronte: si dice l'unità, con la regola del visore. */
+    { const _mis=misuraDaControllare(W); if(_mis){ toast('Lettura mesh fallita: '+_mis+_notaScarti, 'err'); return; } }
     applyRockMaterial(obj);
     frontMeshGroup = new THREE.Group(); frontMeshGroup.add(obj); scene.add(frontMeshGroup); frontMesh = frontMeshGroup;
     const nbins = 64;
