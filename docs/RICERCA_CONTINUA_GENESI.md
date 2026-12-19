@@ -7541,3 +7541,38 @@ dell'articolo, non parola per parola]. I pesi: `IG2_full_set_cp_SAM`, **1,2 GB**
 con IoU ≥ 0,8, e a 0,8 il valore non è pubblicato. **Delta (chi ha il codice):** il conto nostro e il loro non si
 confrontano alla cifra; si confrontano gli ordini di grandezza (2–9% contro ~50–70%), e il modello che li fa non sta
 in un telefono. Decisione 118, strada (c).
+
+## Quanto pesa un'ortofoto GeoTIFF nel browser del telefono (ricerca del 19/12 sera, solo il mondo; per la decisione 117)
+
+Legenda come sopra: [letto] = pagina aperta e passaggio letto; [seconda mano] = da snippet o forum; [dedotto] = inferenza.
+Le tre righe segnate ✔ le ho riaperte io (chi ha il codice) dopo la ricerca.
+
+- **Nessun tempo pubblicato di `geotiff.js` su un telefono** — cercato nelle issue della libreria e di
+  georaster-layer-for-leaflet / OpenLayers con «iPhone», «Safari», «mobile», «memory»: non trovato. Quindi la misura
+  sul telefono che la 117 chiede **non c'è nel mondo**: va fatta.
+- `geotiff.js` sa leggere un **riquadro** (`window`, in pixel) e una **versione ridotta** (`width`/`height`, con la
+  scelta automatica della panoramica interna più adatta, funzione dichiarata sperimentale) [letto, README 3.0.5].
+  I tempi riportati sono tutti su computer e dipendono dalla compressione: LZW lento (≈10 s per un riquadro 256×256 a
+  8 bande da 16 bit, il manutentore non ne garantisce le prestazioni), DEFLATE ≈ 0,7 s sullo stesso riquadro [letto,
+  issue #65]. Il pool di worker aiuta solo con le compressioni pesanti [letto, issue #351].
+- Le librerie di mappe avvertono: un file locale si legge **tutto a piena risoluzione** se non ha le panoramiche
+  (georaster, [letto]); un COG di 3–6 MB ha portato la memoria a ~300 MB su computer (issue #143 di
+  georaster-layer-for-leaflet, [letto], senza risposta).
+- ✔ **Limite del canvas su iPhone**: 4096×4096 fino a iOS 17, alzato a **8192×8192** in WebKit il 15/03/2024
+  (commit 276145@main, bug 271002) [letto]; misurato 8192² su iOS 18 [letto, blog con BrowserStack]. Memoria totale dei
+  canvas su iOS 15: 384 MB [letto, pqina.nl]. Una scheda di Safari su iPhone viene chiusa oltre circa 1,5–3 GB a seconda
+  del modello [letto, bug WebKit 277848 e forum Apple].
+- ✔ **Trimble Siteworks** (il programma di campo di un grande del cantiere): «the Siteworks maximum of 8192 × 8192 pixels
+  for an image size» [letto]. ✔ **Trimble WorksManager** accetta GeoTIFF fino a 10 GB e li **tassella dopo il caricamento**,
+  «which can take minutes», e in alcuni casi l'immagine resta «not ready for display» per diverse ore [letto] — cioè il
+  grosso del lavoro lo fa un server, e al telefono arriva un'immagine già ridotta.
+- QField consiglia un COG JPEG a blocchi da 512 con le panoramiche; senza panoramiche il suo vecchio confronto dava
+  tempi centinaia di volte peggiori [letto, ma su Windows]. OpenDroneMap le panoramiche **non** le crea di default [letto].
+- Programmi di volata (O-Pitblast, SHOTPlus, BlastIQ): nessuna documentazione trovata sull'ortofoto come sfondo.
+
+**Delta (chi ha il codice), dal meccanismo:** dove andrebbe l'ortofoto? Sotto la pianta, che si disegna su una tela
+alta fra 220 e 620 px di schermo per la densità del display (`Hc`, `kT` in `drawDesign2D`): anche con lo zoom della
+vista, a schermo non servono più di qualche migliaio di pixel per lato. Quindi la strada C della 117 vorrebbe dire
+**leggere una versione ridotta** (intorno a 4096 px sul lato lungo, sotto il limite dei canvas di iPhone precedenti a
+iOS 18 e sotto il massimo che si dà Trimble sul campo), mai l'immagine intera. E un'ortofoto di ODM **senza
+panoramiche** costringerebbe a decodificarla tutta per ridurla: il punto da misurare sul telefono è proprio quello.

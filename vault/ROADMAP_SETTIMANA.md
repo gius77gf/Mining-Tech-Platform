@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — decisione 117: quanto pesa un'ortofoto GeoTIFF nel browser del telefono, nel mondo** *(19/12)*
+  Ricerca (solo il mondo) in `RICERCA_CONTINUA_GENESI.md`: nessun tempo pubblicato di `geotiff.js` su telefono (la
+  misura va fatta da noi); i limiti sì — canvas su iPhone 4096² fino a iOS 17 e 8192² da iOS 18 (bug WebKit 271002),
+  Trimble Siteworks si ferma a 8192², WorksManager tassella sul server in minuti o ore. Tre numeri riaperti da me
+  (correzione: «minuti», non «ore» come regola). Delta dal meccanismo: la pianta è una tela da 220–620 px per la densità,
+  quindi la C sarebbe sempre un'ortofoto ridotta. Non misurato `geotiff.js` in casa: l'esecuzione di pacchetti npm
+  appena scaricati era stata rifiutata in questa sessione, e non si riprova.
 - [x] **Genesi — le quattordici decisioni aperte (105–118) in un riquadro solo, una riga e una lettera ciascuna** *(19/12)*
   In cima a `docs/DECISIONI_WEEKEND.md`, sotto quello delle tre di sicurezza (fermo al 07/12): ogni decisione in una
   riga semplice, le sue lettere e fra quadre quella che farei io, tutte rilette dalla riga della tabella (la A della
