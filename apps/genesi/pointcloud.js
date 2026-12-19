@@ -69,6 +69,22 @@ export function passoDeiVertici(gruppo) {
   });
   return trovato ? m.map(passoFloat32) : null;
 }
+/* ⛔ 19/12 — UNA TERZA COLONNA CHE NON PUÒ ESSERE UNA QUOTA. Un file di punti SENZA intestazione non dice l'ordine delle
+   colonne: il PNEZD dei programmi di topografia (numero del punto, nord, est, quota, descrizione) letto come x, y, z mette
+   il numero del punto in X e l'EST in Z — e si apre senza un errore, come una parete alta mezzo milione di metri. Non si
+   indovina l'ordine; si dice quando la terza colonna vale più di 10.000 m (nessuna quota sulla Terra ci arriva), con il
+   valore tipico (la mediana di un campione) e il rimedio. `pos` è [x, y, z, …] come lo restituiscono i lettori. */
+export function ordineDaControllare(pos) {
+  if (!pos || pos.length < 3) return null;
+  const n = Math.floor(pos.length / 3), passo = Math.max(1, Math.floor(n / 500)), zs = [];
+  for (let i = 0; i < n; i += passo) { const z = pos[i * 3 + 2]; if (Number.isFinite(z)) zs.push(Math.abs(z)); }
+  if (!zs.length) return null;
+  zs.sort((a, b) => a - b);
+  const tipica = zs[Math.floor(zs.length / 2)];
+  if (!(tipica > 10000)) return null;
+  return "la terza colonna vale circa " + gnum(tipica, 0) + " m: non è una quota. Se il file è nell’ordine punto, nord, est, quota "
+    + "(il PNEZD dei programmi di topografia), aggiungigli in cima la riga dei nomi — Punto, Nord, Est, Quota — e Genesi lo legge giusto";
+}
 const _CAMPIONE_PASSO = 2000;
 const _passoFinito = (p) => (p.every(Number.isFinite) ? p : null);   // righe guardate per il passo: con cifre di comodo un numero «pieno» compare subito
 
@@ -104,11 +120,27 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
     let e = txt.indexOf('\n', a); if (e < 0) e = L;
     const s = txt.slice(a, e).trim(); a = e + 1; if (!s || s[0] === '#') continue;
     if (!mappa && !n) {
-      const nomi = celle(s.replace(/^\/\//, '').trim()).map((t) => t.trim().toUpperCase());
+      /* ⛔ 19/12 — L'INTESTAZIONE SI SPEZZA SUL SUO SEPARATORE, e i nomi del TOPOGRAFO valgono quanto X/Y/Z. Un CSV di punti
+         esportato da una stazione o da un programma di topografia scrive «Punto, Nord, Est, Quota, Descrizione» (il PNEZD
+         di Civil 3D: numero del punto, nord, est, quota, descrizione — documentazione Autodesk, letta nei risultati di
+         ricerca). Prima: l'intestazione si riconosceva solo con X/Y/Z, e «X, Y, Z» (con lo spazio dopo la virgola) nemmeno
+         quella; i punti si leggevano per posizione, cioè il NUMERO del punto diventava la X — senza un errore. Adesso: X/Y/Z
+         se ci sono; se no est/nord/quota coi loro nomi (italiani e inglesi); e il separatore dell'intestazione vale per
+         tutte le righe, così una descrizione con gli spazi («Ciglio fronte») non spezza la riga. */
+      const testa = s.replace(/^\/\//, '').trim();
+      const sepTesta = testa.includes(';') ? ';' : testa.includes(',') ? ',' : null;
+      const nomi = (sepTesta ? testa.split(sepTesta) : celle(testa)).map((t) => t.trim().toUpperCase());
+      const norm = nomi.map((t) => t.replace(/\s*[([].*$/, '').replace(/[^A-Z0-9]/g, ''));
       if (nomi.length >= 3 && !isFinite(numIt(nomi[0]))) {
         const i = (...n) => nomi.findIndex((x) => n.includes(x));
+        const j = (...n) => norm.findIndex((x) => n.includes(x));
         const m = { x: i('X'), y: i('Y'), z: i('Z'), r: i('R', 'RED'), g: i('G', 'GREEN'), b: i('B', 'BLUE'), fr: i('RF'), fg: i('GF'), fb: i('BF') };
+        if (!(m.x >= 0 && m.y >= 0 && m.z >= 0)) {
+          const e = j('E', 'EST', 'EAST', 'EASTING'), nn = j('N', 'NORD', 'NORTH', 'NORTHING'), q = j('Z', 'QUOTA', 'H', 'ELEVATION', 'ELEV', 'ELEVAZIONE', 'ALTITUDINE', 'ALTITUDE');
+          if (e >= 0 && nn >= 0 && q >= 0) { m.x = e; m.y = nn; m.z = q; }
+        }
         if (m.x >= 0 && m.y >= 0 && m.z >= 0) {
+          m.sep = sepTesta;
           m.float = m.r < 0 && m.fr >= 0 && m.fg >= 0 && m.fb >= 0;
           if (m.float) { m.r = m.fr; m.g = m.fg; m.b = m.fb; }
           mappa = m; continue;
@@ -131,8 +163,17 @@ export function parseXYZ(txt, maxpts = MAXPTS, opz = {}) {
        punto e virgola è LUI il separatore, e ogni cella si legge con `numIt` (virgola o punto). Una cella vuota si
        legge NaN (`numIt`) e scarta la riga invece di far scorrere le colonne. Solo le righe con le sole virgole restano «12,34,56». */
     const conSpazi = /\s/.test(s);
-    const grezze = conSpazi ? s.split(/\s+/) : s.includes(';') ? s.split(';') : s.split(/,+/);
-    const g = conSpazi || s.includes(';') ? grezze.map(numIt) : grezze.map(Number);
+    /* ⛔ 19/12 — UNA VIRGOLA SEGUITA DA UNO SPAZIO SEPARA, NON È UN DECIMALE. La regola qui sopra (con gli spazi la virgola
+       è un decimale) leggeva «500070.748, 4500050.634, 309.153» — la forma «a virgola e spazio» di molti programmi — come
+       X = 500.070.748: mille volte tanto, senza un avviso; «1.5, 2.5» diventava 15 e 25; e «1,5; 2,5; 3,5» dava zero
+       punti. Un decimale italiano non ha MAI lo spazio dopo la virgola: «12,5 3,25» resta com'era. E il punto e virgola,
+       se c'è, è lui il separatore anche con gli spazi intorno. */
+    const virgolaSpazio = !(mappa && mappa.sep) && !s.includes(';') && /,\s/.test(s);
+    const grezze = mappa && mappa.sep ? s.split(mappa.sep).map((t) => t.trim())
+                 : s.includes(';') ? s.split(';').map((t) => t.trim())
+                 : virgolaSpazio ? s.split(/\s*,\s*/)
+                 : conSpazi ? s.split(/\s+/) : s.split(/,+/);
+    const g = (mappa && mappa.sep === ',') || virgolaSpazio || (!conSpazi && !s.includes(';')) ? grezze.map(Number) : grezze.map(numIt);
     /* con l'intestazione le colonne si prendono per nome; senza, nell'ordine di sempre. Un colore che l'intestazione
        non nomina ha indice -1: la cella è `undefined`, e la riga resta senza colore */
     /* ⛔ 11/12 — IL .pts DI LEICA: prima riga il numero dei punti, poi «x y z intensità r g b» con l'intensità fra -2048

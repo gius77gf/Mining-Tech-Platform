@@ -118,7 +118,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { timbroLocale } from '../../shared/deepwork-id-client/dw-shell.js';
 import { gnum, gfix } from './genesi-formato.js';
 import { leggiNuvola } from './nuvola-lettore.js';
-import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO, facceSenzaVerticeAParole, passoAParole, passoDeiVertici, passoMassimo, passoInMisura } from './pointcloud.js';
+import { preShiftOBJ, volumeCumulo, gltfNonLeggibile, puntiOBJ, OBJ_VUOTO, MESH_VUOTA, testoRitaglio, nuvolaSenzaPunti, MODELLO_ROVINATO, facceSenzaVerticeAParole, passoAParole, passoDeiVertici, passoMassimo, passoInMisura, ordineDaControllare } from './pointcloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -354,7 +354,7 @@ function placeCloud(p, fname){
   /* 18/12 — un PLY con le facce è una superficie di cui qui si vedono solo i vertici: lo si dice (`facce` lo conta il lettore) */
   /* prima di `afterPlace`: è lui che calcola il primo volume, e la riga del volume legge `passoFile` */
   { const pm=passoMassimo(p.passo); passoFile=pm?pm.passo:null; }
-  afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha', undefined, passoAParole(p.passo, p.passoCome));
+  afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha', undefined, passoAParole(p.passo, p.passoCome), ordineDaControllare(p.pos));
 }
 
 // ---------- posiziona mesh ----------
@@ -408,7 +408,7 @@ function bbOf(arr){ let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy
   return { min:{x:mnx,y:mny,z:mnz}, max:{x:mxx,y:mxy,z:mxz} }; }
 function diagOf(bb){ return Math.hypot(bb.max.x-bb.min.x, bb.max.y-bb.min.y, bb.max.z-bb.min.z)||1; }
 
-function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte, colore, facceSenzaVertice, precisione){
+function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, illeggibili, facceTolte, colore, facceSenzaVertice, precisione, ordine){
   bounds=bb;
   /* storico lavorazioni per la home di Genesi (localStorage condiviso, max 30) */
   /* ⛔ `punti` qui è quello che si VEDE della nuvola intera — spesso
@@ -456,6 +456,9 @@ function afterPlace(bb, diag, fname, shown, step, total, colInfo, etichetta, ill
     /* ⛔ 19/12 — quanto finemente il FILE scrive le coordinate (`passoAParole`): «metri reali» su un file che distingue
        solo passi di 10 m era una misura incerta detta come certa. La riga c'è solo quando il passo supera il centimetro. */
     +(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')
+    /* 19/12 — una terza colonna che non può essere una quota (`ordineDaControllare`): un file di punti senza intestazione
+       nell'ordine del topografo. Solo per le nuvole: un modello ha i suoi assi. */
+    +(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')
     +(_storicoNo?'<div class="row"><span>Home</span><b style="color:#ff9a70">non entra nell’elenco dei rilievi: '
       +(_storicoNo==='SyntaxError'?'l’elenco salvato su questo dispositivo non si legge':'il browser non ha lasciato scrivere, di solito perché lo spazio di Genesi è pieno')
       +'</b></div>':'');

@@ -770,7 +770,7 @@ test("⛔ 16/12 — le righe e i vertici senza coordinate si CONTANO invece di s
   let msg = ""; try { pc.parsePLY(enc(H.replace("vertex 3", "vertex 2") + "nan 1 1\n1 nan 1\n")); } catch (e) { msg = e.message; }
   ok(/nessuno dei 2 punti ha coordinate che si leggano/.test(msg), "un PLY tutto vuoto non si apre come nuvola da zero punti: lo dice — " + msg);
   const pag = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
+  ok(/afterPlace\(bb, diag, fname, p\.count, p\.step, p\.total, p\.facce>0 \? [^\n]*?: 'nuvola di punti', undefined, p\.illeggibili, undefined, p\.col\?'quello del file':'per quota — il file non ne ha', undefined, passoAParole\(p\.passo, p\.passoCome\), ordineDaControllare\(p\.pos\)\);/.test(pag)   /* 17/12: e la riga «Colore» */ && /<span>Scartati<\/span>/.test(pag) && /senza tre coordinate che si leggano/.test(pag),
     "e il visore lo scrive nel riepilogo del file (riga «Scartati»)");
 });
 
@@ -960,7 +960,7 @@ test("⛔ 19/12 — il passo di un PLY binario in float e di un LAS è quello de
 
 test("⛔ 19/12 — il visore mostra il passo del file, per le nuvole e per i modelli", () => {
   const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
-  ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
+  ok(/afterPlace\([^\n]*, undefined, passoAParole\(p\.passo, p\.passoCome\), ordineDaControllare\(p\.pos\)\);/.test(vis), "la nuvola passa il passo del lettore al riquadro");
   ok(vis.includes("const _pv=passoDeiVertici(group)") && vis.includes("|| passoAParole(_pv, 'float32');") && vis.includes("scarti&&scarti.facceSenzaVertice, _precisione);"),
     "il modello misura i suoi vertici in precisione singola e passa la frase al riquadro");
   ok(vis.includes(`+(precisione?'<div class="row"><span>Precisione</span><b style="color:#ff9a70">'+escq(precisione)+'</b></div>':'')`), "la riga c'è solo se c'è qualcosa da dire");
@@ -1033,6 +1033,45 @@ test("⛔ 19/12 — il ritaglio esportato da un rilievo a passi grossi lo dice n
   const due = pc.testoRitaglio(pos, null, { offset: off, step: 4, total: 8, passo: 0.5 });
   ok(/^Nel file ci sono i 2 punti mostrati: 1 ogni 4[^]*Il rilievo d’origine distingue solo passi di 0,5 m/.test(due.nota), "con il campionamento: le due note, una dopo l'altra — " + due.nota);
   ok(readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8").includes("testoRitaglio(pos, col, { passo:passoFile, offset,"), "e il visore passa il passo del file aperto");
+});
+
+test("⛔ 19/12 — una virgola seguita da uno spazio separa: «500070.748, 4500050.634» non è più mille volte tanto", () => {
+  /* Prima: con gli spazi la virgola era un decimale, quindi «500070.748, 4500050.634, 309.153» dava X = 500.070.748,
+     «1.5, 2.5» dava 15 e 25, e «1,5; 2,5; 3,5» zero punti. Un decimale italiano non ha mai lo spazio dopo la virgola. */
+  const primo = (t) => { const r = pc.parseXYZ(t); return [r.count, r.illeggibili, r.pos.slice(0, 3)]; };
+  eq(primo("500070.748, 4500050.634, 309.153\n500075.2, 4500030.1, 308.273\n500080, 4500040, 310"), [3, 0, [500070.748, 4500050.634, 309.153]], "virgola e spazio in UTM");
+  eq(primo("1.5, 2.5, 3.5\n4.25, 5.5, 6.75\n7, 8, 9"), [3, 0, [1.5, 2.5, 3.5]], "virgola e spazio con decimali");
+  eq(primo("1,5; 2,5; 3,5\n4; 5; 6\n7; 8; 9"), [3, 0, [1.5, 2.5, 3.5]], "punto e virgola con gli spazi, decimali italiani");
+  eq(primo("12,5 3,25 100,75\n13,5 4,25 101,75\n14 5 102"), [3, 0, [12.5, 3.25, 100.75]], "e il decimale italiano separato da spazi resta com'era");
+  eq(primo("1.5,2.5,3.5\n4,5,6\n7,8,9"), [3, 0, [1.5, 2.5, 3.5]], "virgola senza spazi: com'era");
+  const c = pc.parseXYZ("1.5, 2.5, 3.5, 200, 100, 50\n4, 5, 6, 1, 2, 3\n7, 8, 9, 4, 5, 6");
+  eq(c.col.slice(0, 3).map((v) => Math.round(v * 255)), [200, 100, 50], "e il colore della riga a virgola e spazio arriva");
+});
+
+test("⛔ 19/12 — l'intestazione del topografo: Punto, Nord, Est, Quota (il PNEZD) si legge per nome, non per posizione", () => {
+  /* Il PNEZD di Civil 3D: numero del punto, nord, est, quota, descrizione (documentazione Autodesk, letta nei risultati
+     di ricerca). Prima: 2 punti su 3 (la descrizione con lo spazio spezzava la riga) e il NUMERO del punto in X;
+     «Est (m), Nord (m)…» dava ZERO punti. */
+  const primo = (t) => { const r = pc.parseXYZ(t); return [r.count, r.illeggibili, r.pos.slice(0, 3)]; };
+  const V = [500070.748, 4500050.634, 309.153];
+  eq(primo("Point,Northing,Easting,Elevation,Description\n1,4500050.634,500070.748,309.153,Ciglio fronte\n2,4500030.100,500075.200,308.273,Piede\n3,4500040,500080,310,CF"), [3, 0, V], "PNEZD inglese, descrizione con gli spazi");
+  eq(primo("Punto;Est;Nord;Quota;Codice\n1;500070,748;4500050,634;309,153;CF\n2;500075,2;4500030,1;308,273;P\n3;500080;4500040;310;CF"), [3, 0, V], "italiano, punto e virgola, decimali con la virgola");
+  eq(primo("Nome, Est (m), Nord (m), Quota (m)\nA, 500070.748, 4500050.634, 309.153\nB, 500075.2, 4500030.1, 308.273\nC, 500080, 4500040, 310"), [3, 0, V], "i nomi con l'unità fra parentesi");
+  eq(primo("X, Y, Z\n1.5, 2.5, 3.5\n4, 5, 6\n7, 8, 9"), [3, 0, [1.5, 2.5, 3.5]], "«X, Y, Z» con lo spazio dopo la virgola (prima: 15 e 25, e una riga scartata)");
+  eq(primo("N;X;Y;Z\n1;10;20;30\n2;11;21;31\n3;12;22;32"), [3, 0, [10, 20, 30]], "con X, Y e Z presenti vincono loro: la N qui è il numero del punto");
+});
+
+test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topografo: la terza colonna che non è una quota si dice", () => {
+  const p = pc.parseXYZ("1,4500050.634,500070.748,309.153,CF\n2,4500030.1,500075.2,308.273,P\n3,4500040,500080,310,CF");
+  eq(p.pos.slice(0, 3), [1, 4500050.634, 500070.748], "senza nomi l'ordine non si indovina: si legge per posizione");
+  ok(/^la terza colonna vale circa 500\.075 m: non è una quota\. Se il file è nell’ordine punto, nord, est, quota/.test(pc.ordineDaControllare(p.pos)) && /Punto, Nord, Est, Quota/.test(pc.ordineDaControllare(p.pos)),
+    "ma la terza colonna da mezzo milione si dice, col rimedio");
+  eq(pc.ordineDaControllare(pc.parseXYZ("500070.748 4500050.634 309.153\n500075 4500030 308\n500080 4500040 310").pos), null, "una nuvola in UTM con la quota giusta: niente");
+  eq(pc.ordineDaControllare(pc.parseXYZ("1 2 8848\n3 4 8000").pos), null, "fino a 10.000 m è una quota possibile");
+  eq([pc.ordineDaControllare(null), pc.ordineDaControllare([])], [null, null], "senza punti, niente");
+  const vis = readFileSync(join(HERE, "../../genesi/nuvola-poc.html"), "utf8");
+  ok(vis.includes("passoAParole(p.passo, p.passoCome), ordineDaControllare(p.pos));") && vis.includes(`+(ordine?'<div class="row"><span>Colonne</span><b style="color:#ff9a70">'+escq(ordine)+'</b></div>':'')`),
+    "il visore la mostra nel riepilogo di una nuvola, con la riga «Colonne»");
 });
 
 console.log(`\nRisultato pointcloud: ${passed} passati, ${failed} falliti`);
