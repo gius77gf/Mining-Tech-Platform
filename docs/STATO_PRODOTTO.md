@@ -741,6 +741,9 @@ impressione a chi guarda, e aveva la scheda più povera.*
   E apre anche i file salvati da Excel o LibreOffice come «Testo Unicode»: prima il
   visore diceva «0 punti» e la legge di sito leggeva colonne storpiate. E un modello
   esportato in millimetri non viene più scambiato per un rilievo in metri lungo 42 km.
+  E una domanda nuova per te (punto 117): vuoi l'ortofoto del drone sotto la pianta
+  del progetto? Chi fa i rilievi la consegna quasi sempre, e un programma concorrente
+  la apre; Genesi oggi disegna su un fondo vuoto.
 - **Riconciliazione previsto contro reale**: il consuntivo di carico che torna
   da Campo si mette accanto al previsto. È uno dei sei ponti, e con quello delle
   vibrazioni da Sentinella è il motivo per cui il modello migliora invece di
