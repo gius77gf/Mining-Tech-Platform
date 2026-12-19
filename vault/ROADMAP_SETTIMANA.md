@@ -5203,6 +5203,11 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro 57 dei banchi del browser arrivato in fondo: 395 banchi a posto, 0 da guardare** *(19/12)*
+  Su `208251ec`, 2h49 (08:45→11:34Z): 821 passate lette, 350 sane, 435 controprove col loro rosso voluto, nessuna riga
+  «non ho guardato». I 5 commit arrivati dopo non toccano le superfici misurate (lo dice `leggi-giro`), quindi il verde
+  vale per la pagina di oggi. È il primo giro completo di Genesi che chiude dopo le unità del 18–19/12 (assi, unità,
+  testo Unicode, parete in millimetri). Le tre passate più lente sono controprove (barra del tempo 7m54s).
 - [x] **Genesi — quanto pesa un'ortofoto GeoTIFF nel browser: la ricerca per la decisione 117** *(19/12)*
   Il manuale di geotiff.js (riletto da me) dice che la libreria sa leggere **solo un pezzo o una versione ridotta**
   dell'immagine e quali compressioni apre; le misure di memoria (un file LZW che arriva a 2,6 GB) e il limite del disegno
