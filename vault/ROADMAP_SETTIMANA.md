@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — giro del browser 59 (su 9db9490d): 397 banchi a posto, 0 da guardare, in 2h54** *(19/12)*
+  Solo Genesi (`--solo=genesi-`), con dentro le due cure del giorno: il Tocco che non conta due volte un blocco e il
+  bordo scuro sotto i contorni della foto. Nessuna riga «non ho guardato», 0 KO veri (1608 voluti delle controprove,
+  tenuti fuori). Il giro 58 era stato fermato a metà apposta, per misurarle insieme. Accanto, a 320 px, le sei finestre
+  del progetto (confronto A/B, riconciliazione, signature-hole, legge di sito, Sentinella, foto): stanno nello
+  schermo, nessun errore di pagina, niente da correggere.
 - [x] **Genesi — quanto vale la strada (c) della decisione 118: i modelli addestrati sui grani, nel mondo** *(19/12)*
   Ricerca (solo il mondo, 53 righe [letto]) in `research_notes/Modelli addestrati per contornare i grani/note.md`: il
   modello di ImageGrains (Cellpose-SAM) sulle stesse foto ritrova il 93% dei grani, ma pesa 1,2 GB e vuole una GPU; i
