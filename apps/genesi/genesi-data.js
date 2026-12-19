@@ -4383,7 +4383,9 @@ export function rigaRilievoSalvato(e, dataScritta){
   const grosso = !!passoMassimo([pf]) && (!Number.isFinite(cella) || pf > cella);
   const volume = !vol.scritto ? '' : !vol.leggibile ? 'volume non leggibile'
     : 'volume ≈ ' + gnum(vol.valore, 1) + (vol.unita === 'u³' ? ' u³ (unità della nuvola, non m³)' : ' m³')
-      + (grosso ? ' (il file distingue solo passi di ' + passoInMisura(pf) + ')' : '');
+      + (grosso ? ' (il file distingue solo passi di ' + passoInMisura(pf) + ')' : '')
+      /* 19/12 — e se gli assi del file non erano quelli di un rilievo (il visore l'ha detto nella riga «Assi» o «Colonne») */
+      + (c.assiInDubbio === true ? ' (gli assi del file non erano quelli di un rilievo: non è il volume del cumulo)' : '');
   return { nome: nome || 'Rilievo senza nome', senzaNome: !nome,
     sotto: [pulito(dataScritta), _puntiNuvola(o).replace(/^ · /, ''), volume].filter(Boolean).join(' · ') };
 }

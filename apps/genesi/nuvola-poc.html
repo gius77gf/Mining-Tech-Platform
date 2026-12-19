@@ -145,6 +145,7 @@ const grid = new THREE.GridHelper(200, 20, 0x5a4a20, 0x2a2410); grid.rotation.x 
 let obj=null;               // Points o Group(mesh) corrente
 let mats=[];                // materiali su cui applicare il clipping
 let passoFile=null;           // 19/12 — il passo più grosso del file aperto, in metri (`passoMassimo`), o null
+let assiInDubbio=null;        // 19/12 — la frase di `ordineDaControllare` quando gli assi del file non sono quelli di un rilievo
 let bounds=null;            // {min:{x,y,z}, max:{x,y,z}} della geometria CENTRATA
 let offset={x:0,y:0,z:0};   // baricentro tolto (per riesportare in coordinate reali)
 let campione={step:1,total:null,coloreDelFile:false};   // che cosa si vede del file: per dirlo nel ritaglio esportato
@@ -358,7 +359,7 @@ function placeCloud(p, fname){
      niente: nel PNEZD senza nomi la «X» è il NUMERO del punto, e la riga «passi di 1 m (asse X)» stava sopra quella che
      spiega il problema vero. Visto nello scatto a 320 px. Si dice solo «Colonne». */
   /* ma solo SENZA nomi: con gli assi nominati il passo è di un asse vero del file, e resta da dire (19/12 sera) */
-  const _ordine=ordineDaControllare(p.pos, { conNomi: !!p.conNomi }), _colonneIgnote=!!_ordine && !p.conNomi; if(_colonneIgnote) passoFile=null;
+  const _ordine=ordineDaControllare(p.pos, { conNomi: !!p.conNomi }), _colonneIgnote=!!_ordine && !p.conNomi; if(_colonneIgnote) passoFile=null; assiInDubbio=_ordine||null;
   afterPlace(bb, diag, fname, p.count, p.step, p.total, p.facce>0 ? 'vertici di una superficie: il file ha '+gnum(p.facce,0)+(p.facce===1?' faccia, che qui non si disegna':' facce, che qui non si disegnano') : 'nuvola di punti', undefined, p.illeggibili, undefined, p.col?'quello del file':'per quota — il file non ne ha', undefined, _colonneIgnote ? null : passoAParole(p.passo, p.passoCome), _ordine);
 }
 
@@ -409,7 +410,7 @@ function placeMesh(group, fname, off, scarti){
      diventava un piazzale alto 2. Se le coordinate sono georeferenziate lo dicono i valori (la «quota» del baricentro vale
      milioni di metri): trovato aprendo l'OBJ di CloudCompare e il glTF di Open3D dei campioni. In coordinate locali i
      valori non lo dicono, e non si indovina (decisione 86). Il baricentro VERO, cioè con lo spostamento già tolto. */
-  const _alto=ordineDaControllare([offset.x, offset.y, offset.z], { conNomi:true, gltf:/\.(glb|gltf)$/i.test(fname) });
+  const _alto=ordineDaControllare([offset.x, offset.y, offset.z], { conNomi:true, gltf:/\.(glb|gltf)$/i.test(fname) }); assiInDubbio=_alto||null;
   afterPlace(bb, diag, fname, Math.round(nv), 1, Math.round(nv), 'mesh (superficie)', 'Triangoli', scarti&&scarti.verticiIlleggibili, scarti&&scarti.facceTolte, _tinta, scarti&&scarti.facceSenzaVertice, _precisione, _alto);
 }
 
@@ -576,6 +577,10 @@ function updateCrop(veloce){
         /* ⛔ 19/12 — UNA GRIGLIA PIÙ FINE DEL FILE NON AGGIUNGE DETTAGLIO. Se il file distingue solo passi di 10 m (un PLY
            o un OBJ di Open3D in UTM) o di mezzo metro (vertici a 32 bit), una cella da 0,25 m misura i gradini del file,
            non la roccia: il volume esce con tutte le sue cifre e nessuno lo saprebbe. Il passo va anche nel record. */
+        /* ⛔ 19/12 — CON GLI ASSI SBAGLIATI IL VOLUME NON È QUELLO DEL CUMULO. Una parete coricata (riga «Assi») o colonne
+           lette nell'ordine sbagliato (riga «Colonne») danno un numero, con una «quota di base» da milioni di metri: si
+           dice che quel numero non misura il cumulo. Il conto non si tocca (se mostrarlo è la scelta della decisione 116). */
+        +(assiInDubbio ? ' · <b style="color:#ff9a70">gli assi del file non sono quelli di un rilievo (riga «'+(/^la terza colonna/.test(assiInDubbio)?'Colonne':'Assi')+'»): questo non è il volume del cumulo</b>' : '')
         +(passoFile && passoFile > _cella ? ' · <b style="color:#ff9a70">il file distingue solo passi di '+passoInMisura(passoFile)+': la griglia da '+gfix(_cella,2)+(_georef?' m':' u')+' non aggiunge dettaglio</b>' : '')
         /* ⛔ UNA CELLA PIÙ FINE DELLA SPAZIATURA DEI PUNTI FA CROLLARE IL
            VOLUME, in silenzio. Il metodo somma solo le celle che CONTENGONO
@@ -643,7 +648,8 @@ function updateCrop(veloce){
             areaCoperta: v.areaCelle,
             celle: v.celle,
             georeferenziato: _georef,
-            passoFile: passoFile,      // 19/12 — quanto finemente il FILE scrive le coordinate (m), o null sotto il centimetro
+            passoFile: passoFile,
+            assiInDubbio: !!assiInDubbio,   // 19/12 — gli assi del file non erano quelli di un rilievo: il volume non è del cumulo      // 19/12 — quanto finemente il FILE scrive le coordinate (m), o null sotto il centimetro
             ritaglio: { x0: _q(c.x0, offset.x), x1: _q(c.x1, offset.x),
                         y0: _q(c.y0, offset.y), y1: _q(c.y1, offset.y),
                         z0: _q(c.z0, offset.z), z1: _q(c.z1, offset.z) },

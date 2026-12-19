@@ -5203,6 +5203,13 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il volume di un rilievo con gli assi sbagliati dice che non è il volume del cumulo** *(19/12)*
+  Sulla parete coricata il visore calcolava lo stesso «volume ≈ 88 m³» con una «quota di base −5.012.350 m», e lo
+  salvava nella Home come un volume qualunque. Ora, quando il riquadro ha la riga «Assi» (modello coricato) o «Colonne»
+  (colonne lette nell'ordine sbagliato), la riga del volume aggiunge «gli assi del file non sono quelli di un rilievo:
+  questo non è il volume del cumulo», il record porta `calcolo.assiInDubbio`, e la Home lo ripete. Il conto non si
+  tocca: se mostrarlo o dirlo «non calcolabile» è la stessa scelta della decisione 116 (aggiunta una riga).
+  `genesi-visore-precisione` 12 → **13** asserzioni; run-kpi 3490/0 (due asserzioni nuove in una prova esistente).
 - [x] **Genesi — «Fronte 3D» da un modello in UTM con Z in alto: dieci quote su dodici passavano per misurate** *(19/12)*
   Il bottone «Fronte 3D» prende la Y come altezza. L'OBJ di Open3D in UTM tiene Z in alto, quindi in Y c'è il **nord**:
   la parete si leggeva coricata, ma le quote che ne uscivano erano **dieci su dodici dentro i 5–20 m** (10,75 · 11,75 ·

@@ -46891,6 +46891,9 @@ console.log("\n— Conti: il triangolo chiuso con l'inventario dei cumuli —");
     eq(R({ ...base, volume: "", calcolo: { passoFile: 10, cella: 1 } }, "").sotto, "60 punti caricati", "senza volume, niente da avvertire");
     ok(genesi.rigaRilievoSalvato.toString().includes("passoInMisura(pf)") && genesi.rigaRilievoSalvato.toString().includes("passoMassimo([pf])"), "la misura e la soglia vengono dal modulo delle nuvole: una regola, un posto");
     eq(R({ ...base, calcolo: { passoFile: 0.1, cella: 0.05 } }, "").sotto, "60 punti caricati · volume ≈ 2.298 m³", "10 cm: sotto la soglia di passoMassimo, anche con una cella più fine");
+    // 19/12 mattina — e gli assi del file che non erano quelli di un rilievo (riga «Assi» o «Colonne» del visore)
+    eq(R({ ...base, calcolo: { passoFile: null, cella: 0.7, assiInDubbio: true } }, "").sotto, "60 punti caricati · volume ≈ 2.298 m³ (gli assi del file non erano quelli di un rilievo: non è il volume del cumulo)", "gli assi in dubbio: la riga lo dice");
+    eq([R({ ...base, calcolo: { assiInDubbio: false } }, "").sotto, R({ ...base, calcolo: { assiInDubbio: "sì" } }, "").sotto], ["60 punti caricati · volume ≈ 2.298 m³", "60 punti caricati · volume ≈ 2.298 m³"], "solo true lo accende");
   });
 
   test("⛔ Genesi · gli strumenti del pannello 3D leggono la virgola, non restano muti, e la legenda disegna il suo campione (28/11)", () => {

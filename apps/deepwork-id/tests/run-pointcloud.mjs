@@ -1091,7 +1091,7 @@ test("⛔ 19/12 — un file di punti SENZA intestazione nell'ordine del topograf
   ok(/^la coordinata Y vale circa 5\.012\.346 m: non è una quota\. Il glTF tiene l’alto su Y \(lo vuole la sua specifica\) e questo file è scritto con Z in alto, quindi qui si vede coricato: riesportalo con Y in alto$/.test(fG),
     "un glTF scritto con Z in alto: la frase nomina la Y e il rimedio nel verso del glTF — " + fG);
   eq(pc.ordineDaControllare([512345.678, 5012345.678, 312.5], { conNomi: true, gltf: true }), null, "un glTF in UTM con la quota giusta: niente");
-  ok(/const _alto=ordineDaControllare\(\[offset\.x, offset\.y, offset\.z\], \{ conNomi:true, gltf:\/\\\.\(glb\|gltf\)\$\/i\.test\(fname\) \}\);\n  afterPlace\([^\n]*_precisione, _alto\);/.test(vis),
+  ok(/const _alto=ordineDaControllare\(\[offset\.x, offset\.y, offset\.z\], \{ conNomi:true, gltf:\/\\\.\(glb\|gltf\)\$\/i\.test\(fname\) \}\); assiInDubbio=_alto\|\|null;\n  afterPlace\([^\n]*_precisione, _alto\);/.test(vis),
     "il visore lo chiede anche ai MODELLI (OBJ e glTF), sul baricentro vero, e lo scrive nella riga «Assi»");
 });
 

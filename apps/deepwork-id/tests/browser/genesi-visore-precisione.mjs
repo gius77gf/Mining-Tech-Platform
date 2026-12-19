@@ -42,10 +42,13 @@ const DIFETTI = [
   [MODULO, "facce, passo, passoCome, conNomi: true };", "facce, passo, passoCome, conNomi: false };"],
   /* e la riga «Precisione» del riquadro, che dice il passo della superficie di CloudCompare */
   [PAGINA, `+(precisione?'<div class="row"><span>Precisione</span>`, `+(false?'<div class="row"><span>Precisione</span>`],
+  /* 19/12 mattina — la riga del volume e il record non dicono più gli assi in dubbio */
+  [PAGINA, "            assiInDubbio: !!assiInDubbio,", "            assiInDubbio: false,"],
+  [PAGINA, "        +(assiInDubbio ? ' · <b style=", "        +(false ? ' · <b style="],
   /* 19/12 mattina — il modello coricato: con gli assi scambiati nella domanda, i coricati tacciono e i dritti parlano */
   [PAGINA, "const _alto=ordineDaControllare([offset.x, offset.y, offset.z],", "const _alto=ordineDaControllare([offset.x, offset.z, offset.y],"],
 ];
-const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti"];
+const VOLUTI = ["volume", "record", "ritaglio", "virgola", "nomi", "colonne", "superficie", "coricato", "dritti", "volassi"];
 const colpiti = new Set();
 const srv = createServer((q, s) => {
   let p = join(R, decodeURIComponent(q.url.split("?")[0]));
@@ -116,7 +119,7 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
     else {
       dice(/· il file distingue solo passi di 10 m: la griglia da [\d,]+ m non aggiunge dettaglio/.test(rt.vol) && !/il file distingue/.test(rb.vol),
         "⛔ PLY in testo (10 m): la riga del volume dice che la griglia è più fine del file; il binario no", rt.vol.slice(0, 260), "volume");
-      dice(rt.rec && rt.rec.passoFile === 10 && rb.rec && rb.rec.passoFile === null,
+      dice(rt.rec && rt.rec.passoFile === 10 && rb.rec && rb.rec.passoFile === null && rt.rec.assiInDubbio === false && rb.rec.assiInDubbio === false && !/assi del file/.test(rt.vol + rb.vol),
         "⛔ il record del rilievo porta passoFile: 10 per il testo, null per il binario (da lì si compone il verbale)", JSON.stringify({ t: rt.rec && rt.rec.passoFile, b: rb.rec && rb.rec.passoFile }), "record");
     }
     const et = await esporta(t), eb = await esporta(bi);
@@ -150,7 +153,11 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
   if (pg) { const r = await leggi(pg); await pg.close();
     dice(/vertici di una superficie: il file ha 3\.360 facce/.test(r.info) && /Precisione il file distingue solo passi di 10 m \(asse Z del file\)/.test(r.info)
       && /Assi la coordinata Z vale circa [\d.]+ m: non è una quota\. Il file tiene l’alto su un altro asse \(Y in alto/.test(r.info) && !/Nord, Est/.test(r.info),
-      "⛔ la superficie in PLY testo di CloudCompare: le facce contate, il passo di 10 m sul nord (asse Z) e l'asse in alto che non è Z", r.info.slice(0, 300), "superficie"); } }
+      "⛔ la superficie in PLY testo di CloudCompare: le facce contate, il passo di 10 m sul nord (asse Z) e l'asse in alto che non è Z", r.info.slice(0, 300), "superficie");
+    /* (19/12 mattina) e il volume di quella parete coricata non è il volume di un cumulo: la riga e il record lo dicono */
+    if (!/volume ≈/.test(r.vol)) nonMisurati.push("mesh_testo.ply: il volume del ritaglio non si è calcolato");
+    else dice(/· gli assi del file non sono quelli di un rilievo \(riga «Assi»\): questo non è il volume del cumulo/.test(r.vol) && r.rec && r.rec.assiInDubbio === true,
+      "⛔ la parete coricata: la riga del volume dice che non è il volume del cumulo, e il record porta assiInDubbio: true", r.vol.slice(0, 300) + " · rec " + JSON.stringify(r.rec && r.rec.assiInDubbio), "volassi"); } }
 /* 4 · (19/12 mattina) i MODELLI con l'alto sull'asse sbagliato si vedevano coricati senza una parola. In UTM lo dicono i
    valori: l'OBJ di CloudCompare (alto su Y, il visore legge l'OBJ con Z in alto) e il glTF di Open3D (scritto con Z in alto
    contro la specifica, che vuole Y). E gli stessi rilievi DRITTI non devono dire niente. */
@@ -166,9 +173,9 @@ const esporta = async (pg) => { const [dl] = await Promise.all([pg.waitForEvent(
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
 await b.close(); srv.close();
-const ATTESE = 12;
+const ATTESE = 13;
 if (nonMisurati.length) { console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`); console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero."); }
-console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 1 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
+console.log(`\nRisultato precisione del file nel visore di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 sul PLY di CloudCompare, 4 sui punti del topografo, 2 sulla sua superficie, 3 sui modelli coricati e dritti, più gli errori)`);
 if (CONTROPROVA) {
   const mancati = VOLUTI.filter((x) => !caduti.has(x));
   console.log(`(iniezioni: ${colpiti.size}/${DIFETTI.length} hanno trovato il loro pezzo · righe mirate cadute: ${VOLUTI.length - mancati.length}/${VOLUTI.length}${mancati.length ? " — NON cadute: " + mancati.join(", ") : ""})`);
