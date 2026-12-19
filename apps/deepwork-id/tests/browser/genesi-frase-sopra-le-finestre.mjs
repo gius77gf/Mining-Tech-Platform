@@ -15,8 +15,8 @@
    In più la LARGHEZZA: con `left:50%` e nessuna larghezza la frase si stringeva in metà schermo (195 px su 390).
 
    ⚠️ LA PRECONDIZIONE: se una finestra non si apre o il gesto non fa dire niente, lo dichiara e non esce zero.
-   ⚠️ FUORI PERIMETRO, DICHIARATO: qui si provano tre finestre su cinque (le tre che dicono una frase con un
-   gesto solo); le altre le copre la domanda sui piani, che le conta tutte. */
+   ⚠️ FUORI PERIMETRO, DICHIARATO: qui si provano cinque finestre su sei (quelle che dicono una frase con un
+   gesto solo; la sesta, Sentinella, la copre la domanda sui piani, che le conta tutte). */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -100,6 +100,9 @@ const CASI = [
   ["Legge di sito → «Aggiungi» a campi vuoti", "sitoOpen", "sitoModal", async () => { await pg.locator("#sito-add").click(); }],
   ["Riconciliazione → oversize «abc» e «Salva»", "riconOpen", "riconModal", async () => { await pg.locator("#ric-ovs").scrollIntoViewIfNeeded(); await pg.locator("#ric-ovs").click(); await pg.keyboard.type("abc"); await pg.locator("#riconSave").click(); }],
   ["Signature-hole → «Esporta composito» senza onda", "sigOpen", "sigModal", async () => { await pg.locator("#sigExport").click(); }],
+  /* ⏱️ 19/12: le due che dicono una frase con un gesto solo e non c'erano — la foto (nata il 12/12) e il confronto A/B */
+  ["Misura dalla foto → «Usa queste misure» senza nessun blocco", "fotoOpen", "fotoModal", async () => { await pg.locator("#fotoUsa").click(); }],
+  ["Confronto A/B → «Esporta» senza i due progetti", "cmpShow", "cmpModal", async () => { await pg.locator("#cmpExport").click(); }],
 ];
 let lunga = null;
 for (const [nome, apre, modale, gesto] of CASI) {
@@ -130,12 +133,12 @@ if (!lunga) nonMisurati.push("nessuna frase da misurare in larghezza");
 else dice(lunga.larga >= 300 && lunga.larga <= 390 * 0.9 + 1, `⛔ su un telefono da 390 px una frase lunga è larga ${lunga.larga} px: usa lo schermo fino al 90% (prima: 195 px, la metà, e andava su sette righe)`, JSON.stringify(lunga), "larga");
 dice(errori.length === 0, "nessun errore di pagina", errori[0]);
 
-const ATTESE = 6;
+const ATTESE = 8;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato frase sopra le finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (3 finestre, i piani, la larghezza, gli errori)`);
+console.log(`\nRisultato frase sopra le finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (5 finestre, i piani, la larghezza, gli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {

@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — due banchi delle finestre guardavano un elenco vecchio: la foto e il confronto A/B entrano** *(19/12)*
+  `genesi-finestre-piede` controllava che su un telefono i bottoni di cinque finestre restino in vista e il piede arrivi
+  al bordo; la sesta, la misura della pezzatura dalla foto (nata il 12/12), non era nel suo elenco. Aggiunta e misurata:
+  era già a posto a 390, 320 e 1100 px (il piede fisso è della classe comune). 36 → **42** asserzioni, 42/0; la
+  controprova (piede non più fisso) la fa cadere in 4 punti, e quella sul bordo resta presa.
+  Stessa passata su `genesi-frase-sopra-le-finestre` («niente si dipinge sopra la frase detta a finestra aperta»): provava
+  tre finestre su sei; aggiunte la foto («Usa queste misure» senza blocchi) e il confronto A/B («Esporta» senza i due
+  progetti), le due che dicono una frase con un gesto solo. 6 → **8** asserzioni, 8/0; la controprova (frase sotto le
+  finestre) le fa cadere tutt'e due.
 - [x] **Genesi — il banco del contrasto apre anche le sei finestre proprie di Genesi** *(19/12)*
   `contrasto --forzate` misurava solo le finestre della struttura condivisa (`chiedi`, `avvisa`…): le sei `.gmodal`
   di Genesi (confronto A/B, riconciliazione, onda reale, foto della pezzatura, legge di sito, Sentinella) non le apriva

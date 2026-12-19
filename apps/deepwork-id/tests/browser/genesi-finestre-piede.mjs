@@ -78,8 +78,10 @@ const D = { B: 3, S: 3.5, diam: 102, prof: 10, kg: 58, kgAuto: false, stem: 2.2,
   roccia: "calcare", frat: "media", bagnato: false, presplit: false, ucs: 100, eMod: 55, sequenza: "diagonale", ritardo: 42, ritardoFila: 84,
   recNorma: "din-res", recFreq: 25, recDist: 300, perRow: 12, file: 2 };
 /* ⏱️ 29/11, stessa giornata: la quinta è il confronto A/B, che era una finestra scritta a mano con gli stili in
-   linea (a 320×568 i suoi due bottoni erano fuori vista) ed è diventata una `.gmodal` come le altre. */
-const FINESTRE = [["riconOpen", "riconModal", "Riconciliazione"], ["sigOpen", "sigModal", "Signature-hole"], ["sitoOpen", "sitoModal", "Legge di sito"], ["sentOpen", "sentModal", "Manda a Sentinella"], ["cmpShow", "cmpModal", "Confronto A/B"]];
+   linea (a 320×568 i suoi due bottoni erano fuori vista) ed è diventata una `.gmodal` come le altre.
+   ⏱️ 19/12: la sesta è la misura della pezzatura dalla foto, nata il 12/12 e rimasta fuori da questo elenco. Misurata
+   entrando: già a posto alle tre misure (il piede fisso è della classe, non della finestra), e adesso è sorvegliata. */
+const FINESTRE = [["riconOpen", "riconModal", "Riconciliazione"], ["sigOpen", "sigModal", "Signature-hole"], ["sitoOpen", "sitoModal", "Legge di sito"], ["sentOpen", "sentModal", "Manda a Sentinella"], ["cmpShow", "cmpModal", "Confronto A/B"], ["fotoOpen", "fotoModal", "Misura dalla foto"]];
 
 console.log(`\n════════ Genesi: i bottoni delle finestre restano in vista${CONTROPROVA ? " · controprova" + (BORDO ? " (bordo)" : "") : ""} ════════`);
 
@@ -135,14 +137,14 @@ for (const [w, h] of [[390, 664], [320, 568], [1100, 800]]) {
   }
   await cx.close();
 }
-dice(tuttiErrori.length === 0, "nessun errore di pagina aprendo e chiudendo le cinque finestre alle tre misure", tuttiErrori[0]);
+dice(tuttiErrori.length === 0, "nessun errore di pagina aprendo e chiudendo le sei finestre alle tre misure", tuttiErrori[0]);
 
-const ATTESE = 36;
+const ATTESE = 42;
 if (nonMisurati.length) {
   console.log(`\n⚠️ NON MISURATI (${nonMisurati.length}): ${nonMisurati.join(" · ")}`);
   console.log("   Un soggetto non misurato non è un soggetto a posto: il banco non esce zero.");
 }
-console.log(`\nRisultato piede delle finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 per finestra × 5 × 3 misure, 2 sulle righe, 3 sulle unità, 1 sugli errori)`);
+console.log(`\nRisultato piede delle finestre di Genesi: ${ok} passati, ${ko} falliti  ·  ${ATTESE} asserzioni attese (2 per finestra × 6 × 3 misure, 2 sulle righe, 3 sulle unità, 1 sugli errori)`);
 await b.close(); srv.close();
 
 if (CONTROPROVA) {
