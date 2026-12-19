@@ -436,6 +436,14 @@ burden) è chiusa; l'overlay 3D resta un'estensione a sé, non fatta.
   `misurabile`); esce con «Esporta storico (CSV)». Quello che NON viaggia nella
   riga è il dettaglio **foro per foro** (`confrontoPerForo`): resta nella
   sessione del progetto aperto.*
+  ⏱️ *19/12, sopra la nota del 17/12: c'è anche da quando.* Lo storico si salva dal 21/07 e va
+  nell'organizzazione dal 02/09 (commit `5fbe26c2`): la riga «resta aperto lo storico» era falsa già il
+  12/09. Quello che davvero manca è il **riassunto su più volate** («sulle ultime N volate l'x50 reale sta
+  tanto sopra il previsto»: nel modulo nessuna funzione lo calcola, `grep -nE "^export function"
+  apps/genesi/genesi-data.js | grep -iE "tendenz|calibr|sistemat"` → 0). E non è meccanico: la PPV prevista
+  cambia base (`ppv_prev_base`, legge di sito o manuale) e due basi non si mediano; l'x50 reale può essere a
+  occhio o dalla foto (`x50_reale_da`). Va deciso prima **che cosa** si riassume — e per la PPV la risposta
+  del mestiere c'è già: è la legge di sito.
 - **Signature-hole (superposizione d'onda)** — `ondaDaCsv` + `sommaRitardata`,
   2 test dedicati e 40 asserzioni in `run-kpi.mjs` (contate riga per riga,
   non a memoria), wired in pagina (bottone import + pannello di stima PPV

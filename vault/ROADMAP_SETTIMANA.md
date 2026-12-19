@@ -5203,6 +5203,12 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — la riga «resta aperto lo storico multi-volata» del piano: falsa dal giorno in cui è stata scritta** *(19/12)*
+  Seconda passata sul piano dei concorrenti (`GENESI_ROADMAP_COMPETITOR.md`). Lo storico delle riconciliazioni si
+  salva dal 21/07 e va nell'organizzazione dal 02/09: la nota del 17/12 l'aveva già rimisurato, mancava il «da quando».
+  Quello che davvero non c'è è il riassunto su più volate, e non è meccanico (la PPV prevista cambia base, l'x50 reale
+  può essere a occhio o dalla foto): scritto accanto, non costruito. Prima, censimento dei 111 bottoni di Genesi
+  contro i banchi del browser: nessuno senza un banco che lo citi.
 - [x] **Genesi — giro del browser 59 (su 9db9490d): 397 banchi a posto, 0 da guardare, in 2h54** *(19/12)*
   Solo Genesi (`--solo=genesi-`), con dentro le due cure del giorno: il Tocco che non conta due volte un blocco e il
   bordo scuro sotto i contorni della foto. Nessuna riga «non ho guardato», 0 KO veri (1608 voluti delle controprove,
