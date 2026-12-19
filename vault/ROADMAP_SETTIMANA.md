@@ -5203,6 +5203,14 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il banco del contrasto apre anche le sei finestre proprie di Genesi** *(19/12)*
+  `contrasto --forzate` misurava solo le finestre della struttura condivisa (`chiedi`, `avvisa`…): le sei `.gmodal`
+  di Genesi (confronto A/B, riconciliazione, onda reale, foto della pezzatura, legge di sito, Sentinella) non le apriva
+  nessuna passata. Adesso le apre col loro bottone vero, ricavato dal programma della pagina (non scritto a mano), e
+  misura solo quello che c'è dentro: **13 → 136 testi misurati, 0 sotto soglia**, anche a 320 px; controprova presa
+  anche con le sole finestre di Genesi; una finestra che non si apre viene nominata e il banco esce 1 (provato
+  togliendo l'apertura dell'onda: «5 su 6», `#sigModal` nominata). Su Scudo, prima e dopo, numeri identici.
+  Genesi non ha il tema chiaro né quello del sole: il banco lo dichiara, non le misura.
 - [x] **Genesi — giro del browser 50 (su f9128368): 393 banchi a posto, 0 da guardare, in 2h39** *(19/12)*
   Il primo giro completo con tutto il lavoro della sera del 18/12: il primo 3D che si mostra subito e aspetta i
   programmi grafici (chiesti per l'immagine degli effetti), `aspettaScena3D` nei cinque banchi che ne avevano bisogno,

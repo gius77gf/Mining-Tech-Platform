@@ -1330,7 +1330,11 @@ let perW = null;                    // i conti della larghezza in corso
    passaggio invece di dedurlo — e la controprova che la logica della soglia
    funzioni anche alle larghezze nuove, senza riscriverla. */
 let forzateAperte = 0;      /* quante finestre ha fatto comparire la passata --forzate */
-const forzateViste = new Set();   /* le coppie larghezza|superficie su cui almeno una si è aperta */
+const forzateViste = new Set();
+/* le finestre proprie di Genesi (`.gmodal`): la ragione sta dove si aprono */
+const gmodaliFatte = new Set();
+let gmodaliEsistono = 0, gmodaliAperte = 0;
+const gmodaliNonAperte = [];   /* le coppie larghezza|superficie su cui almeno una si è aperta */
 /* ⛔ E LE SUPERFICI DOVE NESSUNA FINESTRA È COMPARSA SI NOMINANO, SEMPRE — non
    solo quando c'è una controprova da giustificare. Fin qui `--forzate`
    stampava «206 aperture su 9 superfici» e le altre cinque sparivano: chi legge
@@ -1843,6 +1847,72 @@ for (const [nome, via] of SUPERFICI) {
           if (m) { m.classList.remove('show'); document.body.classList.remove('modal-open'); }
         }).catch(() => {});
       }
+      /* ══ LE FINESTRE PROPRIE DI GENESI (`.gmodal`, dal 19/12) ══════════════
+         Genesi non apre le sue finestre con la struttura condivisa: ne ha sei
+         sue (`<div class="gmodal">`), che un suo bottone mostra con
+         `style.display='flex'` dopo averle riempite. Nessuna passata le
+         apriva — `--modali` cerca `#modal`, i casi qui sopra chiamano
+         `chiedi`/`avvisa` — quindi il colore dentro di loro non era misurato
+         da nessuno, e «0 sotto soglia» non parlava di loro.
+         L'apri-finestra NON si scrive qui a mano: si ricava dal programma della
+         pagina (`$('X').onclick=()=>{ … $('<id>').style.display='flex' }`),
+         così una finestra nuova entra da sola; e se il bottone non si trova la
+         finestra si DICHIARA non aperta, invece di sparire. Si preme il bottone
+         vero perché è lui che la riempie: forzare il `display` mostrerebbe un
+         guscio vuoto. Una volta per superficie e larghezza, non per sezione.
+         Sulle altre app `.gmodal` non c'è: il blocco non fa niente. */
+      if (!gmodaliFatte.has(`${LARGH}|${nome}`)) {
+        gmodaliFatte.add(`${LARGH}|${nome}`);
+        const coppie = await p.evaluate(() => {
+          const ids = [...document.querySelectorAll('.gmodal[id]')].map((m) => m.id);
+          const src = [...document.scripts].map((s) => s.textContent || '').join('\n');
+          return ids.map((id) => {
+            const re = new RegExp("\\$\\(['\"](\\w+)['\"]\\)\\.onclick\\s*=\\s*\\([^)]*\\)\\s*=>\\s*\\{[^\\n]*?\\$\\(['\"]"
+              + id + "['\"]\\)\\.style\\.display\\s*=\\s*['\"]flex['\"]");
+            const m = src.match(re);
+            return [id, m ? m[1] : null];
+          });
+        }).catch(() => []);
+        for (const [id, apri] of coppie) {
+          gmodaliEsistono++;
+          const ok = apri && await p.evaluate(async ([fin, bot]) => {
+            const b = document.getElementById(bot);
+            if (!b) return false;
+            b.click();
+            await new Promise((r) => setTimeout(r, 300));
+            const m = document.getElementById(fin);
+            return !!(m && getComputedStyle(m).display !== 'none');
+          }, [id, apri]).catch(() => false);
+          if (!ok) { gmodaliNonAperte.push(`${LARGHEZZE.length > 1 ? `${nome} a ${LARGH}px` : nome}: #${id}${apri ? ` (premuto #${apri}, non è comparsa)` : ' (nessun bottone la apre nel programma)'}`); continue; }
+          await fermaAnimazioni(p);
+          if (CONTROPROVA) {
+            const messo = await p.evaluate(([fin, marca, mix]) => {
+              const corpo = document.querySelector(`#${fin} .gmodal-card`) || document.getElementById(fin);
+              if (!corpo) return false;
+              const g = document.createElement('div');
+              g.textContent = marca;
+              g.setAttribute('style', 'color:#8a8a8a; background:#9a9a9a; font-size:13px; padding:4px;'
+                + ' position:relative; z-index:1');
+              corpo.appendChild(g);
+              const t = document.createElement('div');
+              t.textContent = mix;
+              t.setAttribute('style', 'color:#111; background-color:color-mix(in srgb, #fff 96%, #eee);'
+                + ' font-size:13px; padding:4px; position:relative; z-index:1');
+              corpo.appendChild(t);
+              return true;
+            }, [id, MARCA, MARCA_MIX]).catch(() => false);
+            if (messo) { velenoQui++; modaliSuperficiConVeleno++; }
+          }
+          await p.evaluate((fin) => { window.__dwAmbito = `#${fin} *`; }, id).catch(() => {});
+          const dentro = await p.evaluate(MISURA, LATO).catch(() => []);
+          await p.evaluate(() => { window.__dwAmbito = null; }).catch(() => {});
+          for (const m of dentro) { m.finestra = 'genesi · ' + id; raccolte.push(m); }
+          gmodaliAperte++; forzateAperte++; perW.aperture++; perW.finestreQuali.add('#' + id);
+          apertaQui = true;
+          await p.evaluate((fin) => { const m = document.getElementById(fin); if (m) m.style.display = 'none'; }, id).catch(() => {});
+          await p.waitForTimeout(120);
+        }
+      }
       /* ⚠️ e NON si conta qui: questa funzione gira una volta per SEZIONE, e
          contando qui «71 superfici» su quattordici — il denominatore gonfiato
          di cinque volte, che è peggio di non averlo. Si segna la superficie e
@@ -2253,6 +2323,15 @@ if (MODALI) {
       + ' misurato. Queste superfici non hanno la struttura condivisa delle finestre (`chiedi`, `avvisa`,'
       + ' `chiediValore`, `openModal`): non c\'è niente da far comparire.');
   }
+  if (gmodaliEsistono) {
+    /* le finestre proprie di Genesi: il denominatore è quante `.gmodal` c'erano
+       nella pagina, non quante se ne sono aperte */
+    console.log(`   (finestre proprie di Genesi, \`.gmodal\`: ${gmodaliAperte} aperte col loro bottone su ${gmodaliEsistono}`
+      + `${LARGHEZZE.length > 1 ? " (sommate sulle larghezze)" : ""}.)`);
+    if (gmodaliNonAperte.length) {
+      console.log(`   ⚠️ FINESTRE DI GENESI NON APERTE (il colore lì dentro NON è stato misurato): ${gmodaliNonAperte.join("; ")}`);
+    }
+  }
 } else {
   console.log(`   (⛔ QUESTA PASSATA NON APRE NESSUNA FINESTRA DI DIALOGO: cammina sulle sezioni,`
     + ` e \`#modal\` resta \`display:none\`. Nei programmi delle superfici guardate qui ci sono`
@@ -2371,4 +2450,5 @@ if (CONTROPROVA) {
   console.log(`\n⚠️ CONTROPROVA INCOMPLETA: su ${superficiCieche.join(', ')} il testo a 1,15:1 è passato.`);
   process.exit(1);
 }
-process.exit(bocciati ? 1 : 0);
+/* una finestra di Genesi non aperta è un soggetto NON misurato: non si esce zero */
+process.exit(bocciati || gmodaliNonAperte.length ? 1 : 0);
