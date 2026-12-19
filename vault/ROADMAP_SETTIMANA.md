@@ -5203,6 +5203,15 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — il contorno dei blocchi nella misura dalla foto si vede su qualunque foto** *(19/12)*
+  Le linee disegnate sulla foto (proposta verde, blocchi azzurri, contorno in corso giallo, riferimento arancio) sono
+  colori chiari: sulle 21 foto vere di ImageGrains ognuno stava sotto 3:1 su circa tre quarti dei pixel (mediana).
+  Adesso ogni linea e ogni punto hanno un bordo scuro sotto, come le strade sulle mappe (`_fotoAlone` in
+  `_fotoDisegna`): sulle stesse foto 0%. Banco nuovo `genesi-foto-contorno-visibile.mjs` (12 prove su una foto chiara
+  e una verde, contrasto letto sui pixel veri della tela contro la foto; peggiore 4,6–13,9 col bordo, 1,0–2,7 senza);
+  controprova (senza bordo cadono 8) e verifica a parte col bordo sopra il colore (cade la prova del colore).
+  Scatto su foto vera di roccia grigia guardato. Giro 58 fermato a metà (441 passate, 0 KO veri, tutti i banchi
+  della foto già passati: 51/0) per rilanciarlo su questo commit, che contiene anche la correzione del doppio conteggio.
 - [x] **Genesi — il caso migliore del Tocco: anche aggiustando ogni blocco, bene 9 pietre su 100 (decisione 118)** *(19/12)*
   Per ogni grano delle 21 foto vere, tutte le tolleranze che «Più largo»/«Più stretto» sanno dare (lette da
   `_FOTO_TOL` della pagina) e la migliore contro il contorno a mano: IoU ≥ 0,8 nel **9%** (2% al primo tocco), 22% sui
@@ -14793,8 +14802,8 @@ numero scritto dove non era stato misurato niente**.*
   sorvegliati ne contavano sette: due convenzioni per lo stesso numero, che è
   il modo più facile di far sembrare sbagliato un conto giusto. Adesso è una
   sola.*
-  Copertura **751/751** e nessuna funzione scoperta; **751 esecuzioni** che
-  aprono le pagine in un browser vero, da **342** file di banco distinti (contati
+  Copertura **751/751** e nessuna funzione scoperta; **753 esecuzioni** che
+  aprono le pagine in un browser vero, da **343** file di banco distinti (contati
   dalla tabella `BANCHI` di `tutti.mjs`, non a occhio dalla cartella, che di
   `.mjs` ne ha di più perché contiene anche gli aiuti — `giro.mjs`,
   `impronta.mjs`, il runner stesso). *(Ricontato il 19/09 dopo l'annulla

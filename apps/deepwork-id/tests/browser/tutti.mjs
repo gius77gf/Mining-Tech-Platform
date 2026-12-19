@@ -598,6 +598,8 @@ const BANCHI = [
   ['misura dalla foto di Genesi · controprova', 'genesi-misura-foto.mjs', ['--controprova'], true],
   ["il contorno assistito dei blocchi di Genesi («🪄 Tocco»)", 'genesi-foto-tocco.mjs', []],
   ['contorno assistito di Genesi · controprova', 'genesi-foto-tocco.mjs', ['--controprova'], true],
+  ["il contorno dei blocchi di Genesi si vede su qualunque foto", 'genesi-foto-contorno-visibile.mjs', []],
+  ['contorno visibile di Genesi · controprova', 'genesi-foto-contorno-visibile.mjs', ['--controprova'], true],
   ["i campi del pannello dei parametri di Genesi si toccano tutti, anche in fondo", 'genesi-pannello-tocca.mjs', []],
   ['pannello dei parametri toccabile di Genesi · controprova', 'genesi-pannello-tocca.mjs', ['--controprova'], true],
   ["i riquadri di risultato della pianta di Genesi stanno nella colonna", 'genesi-colonna-esiti.mjs', []],

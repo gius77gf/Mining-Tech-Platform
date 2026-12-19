@@ -4036,15 +4036,27 @@ function _fotoDisegna(){
     ctx.drawImage(_foto.img,0,0,W,H);
     const lw=Math.max(2, W/400);
     ctx.lineWidth=lw;
+    /* ⏱️ 19/12 — OGNI LINEA HA UN BORDO SCURO SOTTO, come le strade sulle mappe. I colori sono chiari (verde, azzurro,
+       giallo, arancio): su roccia chiara o su una foto verde la linea spariva. Misurato sulle 21 foto vere di
+       ImageGrains: senza bordo ognuno dei quattro colori stava sotto 3:1 su circa tre quarti dei pixel della foto (in
+       mediana); con il bordo, su nessuno — lo scuro si vede sul chiaro, il colore sullo scuro. Il bordo è sempre
+       pieno, anche sotto una linea tratteggiata. Banco: genesi-foto-contorno-visibile.mjs. */
+    const _fotoAlone='rgba(0,0,0,.8)';
+    const linea=(col, tratt, spessore=lw)=>{
+      if(_fotoAlone){ ctx.setLineDash([]); ctx.strokeStyle=_fotoAlone; ctx.lineWidth=spessore+lw*1.6; ctx.stroke(); }
+      if(tratt) ctx.setLineDash(tratt); ctx.strokeStyle=col; ctx.lineWidth=spessore; ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth=lw; };
+    const punto=(x,y,r,col)=>{
+      if(_fotoAlone){ ctx.beginPath(); ctx.arc(x,y,r+lw*0.8,0,Math.PI*2); ctx.fillStyle=_fotoAlone; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=col; ctx.fill(); };
     const _iProp=_fotoPropostaViva() ? _foto.blocchi.length-1 : -1;
     _foto.blocchi.forEach((b,ib)=>{ ctx.beginPath(); b.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath();
       const prop=ib===_iProp; ctx.fillStyle=prop?'rgba(129,199,132,.28)':'rgba(79,195,247,.22)'; ctx.fill();
-      if(prop) ctx.setLineDash([lw*3,lw*2]); ctx.strokeStyle=prop?'#81c784':'#4fc3f7'; ctx.stroke(); ctx.setLineDash([]); });
+      linea(prop?'#81c784':'#4fc3f7', prop?[lw*3,lw*2]:null); });
     if(_foto.corrente.length){ ctx.beginPath(); _foto.corrente.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-      ctx.setLineDash([lw*3,lw*2]); ctx.strokeStyle='#ffd54f'; ctx.stroke(); ctx.setLineDash([]);
-      for(const p of _foto.corrente){ ctx.beginPath(); ctx.arc(p.x,p.y,lw*2,0,Math.PI*2); ctx.fillStyle='#ffd54f'; ctx.fill(); } }
-    for(const sc of _foto.scale){ ctx.beginPath(); ctx.moveTo(sc.a.x,sc.a.y); ctx.lineTo(sc.b.x,sc.b.y); ctx.strokeStyle='#ffab00'; ctx.lineWidth=lw*1.6; ctx.stroke(); ctx.lineWidth=lw; }
-    for(const p of _foto.scalaInCorso){ ctx.beginPath(); ctx.arc(p.x,p.y,lw*2.5,0,Math.PI*2); ctx.fillStyle='#ffab00'; ctx.fill(); }
+      linea('#ffd54f', [lw*3,lw*2]);
+      for(const p of _foto.corrente) punto(p.x,p.y,lw*2,'#ffd54f'); }
+    for(const sc of _foto.scale){ ctx.beginPath(); ctx.moveTo(sc.a.x,sc.a.y); ctx.lineTo(sc.b.x,sc.b.y); linea('#ffab00', null, lw*1.6); }
+    for(const p of _foto.scalaInCorso) punto(p.x,p.y,lw*2.5,'#ffab00');
   }
   _fotoAggiorna();
 }
