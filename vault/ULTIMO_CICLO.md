@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-21 03:47:52 UTC (ciclo delle 03:47 del 21/12)
-- **Commit di partenza:** 9780ed34
-- **Cosa sto per fare:** nessuna risposta del fondatore dal ciclo prima (né alle quattordici decisioni di Genesi né
-  sulla PR verso `main`, ancora fermo al 03/12). Riprendo dal checkpoint più recente su Genesi, senza toccare scelte
-  ferme. SOLO GENESI.
+- **Avviato:** 2026-12-21 06:47:47 UTC (ciclo delle 06:47 del 21/12)
+- **Commit di partenza:** 50c2b075
+- **Cosa sto per fare:** ancora nessuna risposta del fondatore (decisioni 105–118, PR verso `main` ferma al 03/12).
+  Pagine, modulo e banchi di Genesi sono identici al commit misurato dal giro 59: nessun lavoro libero da scelte in
+  vista. Registro l'avvio e resto in attesa delle risposte. SOLO GENESI.
