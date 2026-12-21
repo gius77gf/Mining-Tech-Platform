@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-19 21:47:46 UTC (ciclo delle 21:47 del 19/12)
-- **Commit di partenza:** c4daac67
-- **Cosa sto per fare:** le seconde passate meccaniche su Genesi del 19/12 sono sature (giro 59 verde, bottoni,
-  file, scatti a 320 e 1366 px, gesti, ora italiana). Riprendo dal checkpoint più recente: cerco lavoro su Genesi
-  che non dipenda dalle decisioni ferme del fondatore, partendo dal meccanismo. SOLO GENESI.
+- **Avviato:** 2026-12-21 00:47:47 UTC (ciclo delle 00:47 del 21/12)
+- **Commit di partenza:** 346d9b95
+- **Cosa sto per fare:** guardo per prima cosa se il fondatore ha risposto alle quattordici decisioni di Genesi
+  (riquadro in cima a `docs/DECISIONI_WEEKEND.md`; `main` è fermo al 03/12, nessuna risposta lì); se no, riprendo dal
+  checkpoint più recente su Genesi, partendo dal meccanismo. SOLO GENESI.
