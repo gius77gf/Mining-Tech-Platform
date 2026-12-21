@@ -5203,6 +5203,10 @@
   guardato» era un falso allarme scritto da me nel ciclo prima: «sbagliati: 0 su 54 stampe» nel banco delle pagine
   del report, che il lettore del registro prende giustamente per «0 guardati su 54». Riscritta come la frase
   accanto («sbagliati: 0; stampe guardate: 54»), come già chiedeva il commento in testa a quel banco.
+- [x] **Genesi — quanto ci mette ad aprirsi su un telefono lento: misurato, niente da correggere** *(21/12)*
+  A 390 px la Home è piena in 0,75–1,5 s col processore normale e in circa 1,6 s col processore 4× più lento, senza
+  errori (tre giri per misura, in casa e senza rete esterna). ⚠️ `main` è fermo al 03/12: il sito pubblicato non ha il
+  lavoro su Genesi delle ultime tre settimane; la PR si apre solo su richiesta del fondatore.
 - [x] **Genesi — decisione 117: quanto pesa un'ortofoto GeoTIFF nel browser del telefono, nel mondo** *(19/12)*
   Ricerca (solo il mondo) in `RICERCA_CONTINUA_GENESI.md`: nessun tempo pubblicato di `geotiff.js` su telefono (la
   misura va fatta da noi); i limiti sì — canvas su iPhone 4096² fino a iOS 17 e 8192² da iOS 18 (bug WebKit 271002),
