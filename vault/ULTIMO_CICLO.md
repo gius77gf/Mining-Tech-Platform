@@ -1,7 +1,7 @@
 # Ultimo ciclo automatico
 
-- **Avviato:** 2026-12-21 00:47:47 UTC (ciclo delle 00:47 del 21/12)
-- **Commit di partenza:** 346d9b95
-- **Cosa sto per fare:** guardo per prima cosa se il fondatore ha risposto alle quattordici decisioni di Genesi
-  (riquadro in cima a `docs/DECISIONI_WEEKEND.md`; `main` è fermo al 03/12, nessuna risposta lì); se no, riprendo dal
-  checkpoint più recente su Genesi, partendo dal meccanismo. SOLO GENESI.
+- **Avviato:** 2026-12-21 03:47:52 UTC (ciclo delle 03:47 del 21/12)
+- **Commit di partenza:** 9780ed34
+- **Cosa sto per fare:** nessuna risposta del fondatore dal ciclo prima (né alle quattordici decisioni di Genesi né
+  sulla PR verso `main`, ancora fermo al 03/12). Riprendo dal checkpoint più recente su Genesi, senza toccare scelte
+  ferme. SOLO GENESI.
